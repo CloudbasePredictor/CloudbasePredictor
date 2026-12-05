@@ -8,7 +8,7 @@
     "check:web:webkit-input": "node scripts/web/check-webkit-input.mjs"
   },
   "devDependencies": {
-    "playwright": "1.61.1"
+    "playwright": "1.65.1"
   },
   "engines": {
     "node": ">=24"
