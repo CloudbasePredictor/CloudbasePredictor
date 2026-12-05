@@ -58,27 +58,35 @@ keytool -genkeypair -v \
   -dname "CN=Cloudbase Predictor, O=CloudbasePredictor"
 ```
 
-This creates a PKCS12 keystore. PKCS12 uses the same password for the keystore and the key entry, so use the same value for `KEYSTORE_PASSWORD` and `KEY_PASSWORD`.
+This creates a PKCS12 keystore. PKCS12 uses the same password for the keystore and the key entry, so `KEYSTORE_PASSWORD` is all the build needs; `KEY_PASSWORD` defaults to it.
 
 Store the keystore securely. **Never commit it to the repository.**
 
 ### GitHub Secrets
 
-Configure these repository secrets in **Settings → Secrets and variables → Actions**:
+The signing secrets are secrets of the `release` environment (**Settings → Environments →
+release**), which only `v*` tags can deploy to. Only the release jobs that name this environment can
+read them; do not add them as repository secrets.
 
 | Secret | Description |
 |--------|-------------|
 | `KEYSTORE_BASE64` | Base64-encoded keystore: `base64 -w0 release.keystore` |
 | `KEYSTORE_PASSWORD` | Keystore password |
 | `KEY_ALIAS` | Key alias (e.g. `cloudbase`) |
-| `KEY_PASSWORD` | Key password (same as `KEYSTORE_PASSWORD` for the PKCS12 command above) |
+| `KEY_PASSWORD` | Optional. Key password, when it differs from `KEYSTORE_PASSWORD`; not needed for the PKCS12 keystore above |
+
+```bash
+gh secret set KEYSTORE_BASE64 --env release < <(base64 -w0 release.keystore)
+gh secret set KEYSTORE_PASSWORD --env release   # prompts for the value
+gh secret set KEY_ALIAS --env release --body cloudbase
+```
 
 For Google Play publishing (optional):
 
 | Secret / Variable | Description |
 |-------------------|-------------|
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON |
-| `GOOGLE_PLAY_ENABLED` (variable) | Set to `true` to enable publishing |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON (a secret of the `release` environment) |
+| `GOOGLE_PLAY_ENABLED` (repository variable) | Set to `true` to enable publishing |
 
 Recommended (optional) repository variable:
 
@@ -92,7 +100,7 @@ Recommended (optional) repository variable:
 2. Create or link a Google Cloud project
 3. Create a service account with **Editor** role
 4. Download the JSON key
-5. Add the full JSON as the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret
+5. Add the full JSON as the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret of the `release` environment
 
 ## Release Process
 
@@ -243,7 +251,7 @@ To build a signed release locally:
 export KEYSTORE_PATH=/path/to/release.keystore
 export KEYSTORE_PASSWORD=<password>
 export KEY_ALIAS=cloudbase
-export KEY_PASSWORD=<password> # same as KEYSTORE_PASSWORD for the PKCS12 command above
+# KEY_PASSWORD is needed only when the key password differs from KEYSTORE_PASSWORD.
 
 ./gradlew :app:assembleRelease
 ./gradlew :app:bundleRelease

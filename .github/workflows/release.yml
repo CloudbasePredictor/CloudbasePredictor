@@ -67,11 +67,34 @@ jobs:
       dist-retention-days: 1
       reports-artifact: release-web-gate-reports
 
+  # F-Droid builds the app from this tag; a non-free dependency or a bundled binary would make that
+  # build fail after the release is already public.
+  verify-fdroid:
+    name: F-Droid scanner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The hash-pinned fdroidserver lock files are resolved for CPython 3.12 and 3.13.
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Scan the source as F-Droid would
+        run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
+
   build-release:
     name: Build signed release
     needs:
       - verify-version
       - verify-android
+      - verify-fdroid
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The signing secrets live in this environment, which only `v*` tags can deploy to.
@@ -96,17 +119,17 @@ jobs:
           cache-disabled: true
 
       # The build signs only when its inputs are present; without this check a missing secret would
-      # produce unsigned artifacts and publish them.
+      # produce unsigned artifacts and publish them. KEY_PASSWORD is optional: the build uses
+      # KEYSTORE_PASSWORD when it is empty, as PKCS12 keystores share one password.
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
             if [ -z "${!name}" ]; then
-              echo "::error title=Missing signing secret::The repository secret ${name} is empty."
+              echo "::error title=Missing signing secret::The secret ${name} of the release environment is empty."
               exit 1
             fi
           done
@@ -242,6 +265,7 @@ jobs:
       - verify-version
       - verify-android
       - verify-web
+      - verify-fdroid
       - build-release
       - github-release
       - publish-google-play
@@ -266,6 +290,7 @@ jobs:
           details: >-
             Job results: version `${{ needs.verify-version.result }}`,
             Android gates `${{ needs.verify-android.result }}`,
+            F-Droid scanner `${{ needs.verify-fdroid.result }}`,
             web gates `${{ needs.verify-web.result }}`,
             build `${{ needs.build-release.result }}`,
             GitHub Release `${{ needs.github-release.result }}`,
