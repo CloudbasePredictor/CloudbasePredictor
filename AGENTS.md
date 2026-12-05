@@ -29,7 +29,9 @@ Manual / non-regular groups:
 
 E2E tests (require running emulator/device AND real network to Open-Meteo backend):
 - `./gradlew :app:connectedE2eTest`
-- Do not run as part of regular verification. Use when explicitly requested or when real backend coverage is required.
+- Do not run as part of regular verification. Use when explicitly requested or when real backend coverage is required. Open-Meteo provides its API for free; keep E2E runs to targeted manual checks.
+- CI never runs E2E on its own (not on pull requests, the periodic schedule or `ci-probe/**` pushes). To run it on GitHub:
+  `gh workflow run periodic.yml --ref <branch> -f checks=e2e`
 
 Screenshot capture (require running emulator/device, uses simulated data):
 - Capture all screens:

@@ -63,18 +63,17 @@ BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 
 ## Testing
 
-```bash
-# Unit tests (JVM)
-./gradlew :app:testDebugUnitTest --rerun
+| Tests | Command | Runs in CI |
+|---|---|---|
+| Unit (JVM) | `./gradlew :app:testDebugUnitTest` | every pull request |
+| Engine and shared (JVM, browser Wasm) | `./gradlew :engine:allTests :shared:allTests` | every pull request |
+| Web browser | `./gradlew :webApp:wasmJsBrowserTest` | every pull request |
+| Instrumentation (emulator, simulated data) | `./gradlew :app:connectedInstrumentationTest` | daily (periodic) |
+| Screenshot capture (emulator, simulated data) | `./gradlew :app:connectedScreenshotTest` | daily (periodic), or manually |
+| E2E (emulator, real Open-Meteo API) | `./gradlew :app:connectedE2eTest` | only on request: `gh workflow run periodic.yml -f checks=e2e` |
 
-# Shared JVM/browser-Wasm tests and web browser tests
-./gradlew :engine:allTests
-./gradlew :shared:allTests
-./gradlew :webApp:wasmJsBrowserTest
-
-# Instrumentation tests (requires emulator)
-./gradlew :app:connectedInstrumentationTest --rerun
-```
+Run E2E only for a targeted manual check, never in regular or scheduled runs:
+Open-Meteo provides its API for free, and the tests should not add load to it.
 
 Production bundle, Chromium parity, and mobile WebKit input checks are
 documented in [Web release gates](docs/web-release-gates.md). The CI

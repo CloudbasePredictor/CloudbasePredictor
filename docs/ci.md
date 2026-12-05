@@ -31,7 +31,7 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 |---|---|
 | `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator |
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
-| `e2e` | `:app:connectedE2eTest` against the real Open-Meteo backend |
+| `e2e` | manual only: `:app:connectedE2eTest` against the real Open-Meteo backend |
 | `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
 | `webkit` | the whole `web-verify.yml`, including the mobile WebKit input gate on macOS |
 | `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`) |
@@ -44,13 +44,19 @@ checks and, for the instrumented checks, a test filter (the runner's `class` arg
 ```bash
 gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
   -f tests="com.cloudbasepredictor.ui.screens.map.MapScreenTest"
-gh workflow run periodic.yml --ref <branch> -f checks="e2e screenshots"
-gh workflow run periodic.yml --ref <branch>            # every check
+gh workflow run periodic.yml --ref <branch> -f checks="screenshots"
+gh workflow run periodic.yml --ref <branch>            # every check except e2e
+gh workflow run periodic.yml --ref <branch> -f checks="e2e"   # real backend, manual only
 ```
+
+E2E calls the real Open-Meteo API, which Open-Meteo provides for free, and its slow or incomplete
+answers can fail the tests without any code change. Run it only for a targeted manual check: it
+never runs on the schedule, in the default selection or on a `ci-probe` push, only when `e2e` is
+named in `checks`.
 
 The run is listed as `Periodic checks: <checks> (<tests>)`. The workflow must exist on the default
 branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
-runs every check (`git push origin HEAD:ci-probe/<name>`).
+runs every check except `e2e` (`git push origin HEAD:ci-probe/<name>`).
 
 ## Release (`.github/workflows/release.yml`)
 

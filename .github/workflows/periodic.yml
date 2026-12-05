@@ -4,8 +4,9 @@ run-name: >-
   || 'Periodic checks' }}
 
 # Checks too slow or too dependent on the outside world for every pull request: the emulator
-# suites, the real Open-Meteo backend, screenshots, the F-Droid scanner and the CodeQL Kotlin
-# analysis. A scheduled run on master is skipped when that commit already passed a scheduled run;
+# suites, screenshots, the F-Droid scanner and the CodeQL Kotlin analysis. E2E against the real
+# Open-Meteo backend is manual only: it runs only when selected (`-f checks=e2e`), never on the
+# schedule, in the default selection or on a ci-probe push, because upstream slowness fails it. A scheduled run on master is skipped when that commit already passed a scheduled run;
 # a failed scheduled run opens an alert issue, and the next passing one closes it.
 #
 # Run a subset on any branch (docs/ci.md):
@@ -22,8 +23,8 @@ on:
     inputs:
       checks:
         description: >-
-          Space-separated check ids to run; empty runs all:
-          instrumented instrumented-16kb e2e screenshots webkit fdroid codeql-kotlin
+          Space-separated check ids to run; empty runs all except e2e:
+          instrumented instrumented-16kb screenshots webkit fdroid codeql-kotlin, and e2e (manual only)
         type: string
         default: ""
       tests:
@@ -69,12 +70,14 @@ jobs:
           HEAD: ${{ github.sha }}
           CHECKS: ${{ inputs.checks }}
         run: |
-          all="instrumented instrumented-16kb e2e screenshots webkit fdroid codeql-kotlin"
-          selected="${CHECKS:-$all}"
+          # e2e (real Open-Meteo backend) is manual only: it runs only when named in CHECKS.
+          default="instrumented instrumented-16kb screenshots webkit fdroid codeql-kotlin"
+          known="$default e2e"
+          selected="${CHECKS:-$default}"
           for id in $selected; do
-            case " $all " in
+            case " $known " in
               *" $id "*) ;;
-              *) echo "::error title=Unknown check::'$id' is not one of: $all"; exit 1 ;;
+              *) echo "::error title=Unknown check::'$id' is not one of: $known"; exit 1 ;;
             esac
           done
           if [ "$EVENT" = schedule ]; then
