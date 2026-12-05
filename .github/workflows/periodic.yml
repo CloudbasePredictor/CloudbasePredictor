@@ -191,6 +191,46 @@ jobs:
       - name: Scan the source as F-Droid would
         run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
 
+  # Needs a Gradle build, so it runs here rather than in codeql.yml. Results go to the Security tab.
+  codeql-kotlin:
+    name: CodeQL (java-kotlin)
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' codeql-kotlin ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      # The extractor sees only what compiles in this build: no daemon, no build cache.
+      - name: Build
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:java-kotlin
+
   report:
     name: Report periodic status
     needs:
@@ -198,6 +238,7 @@ jobs:
       - emulator
       - webkit
       - fdroid
+      - codeql-kotlin
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5

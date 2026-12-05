@@ -83,6 +83,20 @@ jobs:
       dist-artifact: web-production
       reports-artifact: web-release-gate-reports
 
+  # Fails when the pull request adds a dependency with a known vulnerability (GitHub advisory
+  # database) of moderate or higher severity.
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: moderate
+
   # The only check the ruleset requires. `always()` makes it report even when a gate failed or was
   # cancelled; a skipped required job would count as passed, so it must never be skipped.
   required:
@@ -92,6 +106,7 @@ jobs:
       - repository
       - android
       - web
+      - dependency-review
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
