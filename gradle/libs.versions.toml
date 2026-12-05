@@ -15,7 +15,7 @@ kotlin = "2.3.21"
 # detekt 2.0.0-alpha is the first line supporting Kotlin 2.3.x (coordinates moved
 # to the dev.detekt group); alpha.5 is built against AGP 9.2.1 (matching this
 # project). The stable 1.x line does not support Kotlin 2.3 yet.
-detekt = "2.0.0-alpha.5"
+detekt = "2.0.0-alpha.6"
 material = "1.10.0"
 appcompat = "1.7.1"
 serializationJson = "1.10.0"
