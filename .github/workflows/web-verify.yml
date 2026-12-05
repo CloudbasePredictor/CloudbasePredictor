@@ -85,7 +85,35 @@ jobs:
       - name: Run shared tests (JVM and browser Wasm)
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: ./gradlew :shared:allTests
+        run: |
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          marker=org/jetbrains/compose/org.jetbrains.compose.gradle.plugin/1.12.2/org.jetbrains.compose.gradle.plugin-1.12.2.pom
+          printf 'Gradle init scripts and cache directories\n'
+          for directory in "$gradle_home/init.d" "$gradle_home/caches/modules-2"; do
+            if [ -d "$directory" ]; then find "$directory" -mindepth 1 -maxdepth 1 -printf '%f\n'; fi
+          done
+          printf 'Cached Compose plugin marker\n'
+          marker_cache="$gradle_home/caches/modules-2/files-2.1/org.jetbrains.compose/org.jetbrains.compose.gradle.plugin/1.12.2"
+          if [ -d "$marker_cache" ]; then find "$marker_cache" -type f -name '*.pom' -printf '%f %s bytes\n'; fi
+          trace="$RUNNER_TEMP/gradle-resolution"
+          status=0
+          ./gradlew --info --stacktrace "-Dorg.gradle.internal.operations.trace=$trace" :shared:allTests || status=$?
+          if [ "$status" -ne 0 ]; then
+            printf 'Gradle repository operations for the Compose marker\n'
+            if [ -f "$trace-log.txt" ]; then
+              jq -cs --arg marker "$marker" '
+                (map(select((.details.location // "") | endswith($marker))) | map(.id)) as $ids
+                | .[] | select(.id as $id | $ids | index($id))
+                | {id, displayName, result, failureMsg} | with_entries(select(.value != null))
+              ' "$trace-log.txt" || true
+            fi
+            for repo in https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2; do
+              printf '%s Compose marker after failure\n' "$repo"
+              curl -sS -IL -o /dev/null -w 'HEAD HTTP %{http_code}\n' --max-time 15 "$repo/$marker" || true
+              curl -sSL -o /dev/null -w 'GET HTTP %{http_code}\n' --max-time 15 "$repo/$marker" || true
+            done
+          fi
+          exit "$status"
 
       - name: Run web browser tests
         env:
