@@ -44,6 +44,7 @@ kotlin {
     wasmJs {
         outputModuleName.set("cloudbase-shared")
         browser()
+        binaries.executable()
     }
 
     sourceSets {
