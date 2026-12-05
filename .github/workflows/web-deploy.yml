@@ -56,7 +56,7 @@ jobs:
       # Publish exactly the bytes every gate ran against. The previous version built the Pages
       # artifact in the same job as the build, before the WebKit gate had even run.
       - name: Download the verified production distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pages-web-production
           path: dist
@@ -90,7 +90,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Open or close the alert issue
         uses: ./.github/actions/ci-alert
@@ -100,8 +102,9 @@ jobs:
           details: "Job results: verify `${{ needs.verify.result }}`, publish `${{ needs.publish.result }}`."
 
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
-  # the default branch is such activity, so this is the moment to switch the dataset refresh and the
-  # freshness watchdog back on; otherwise they would stay off until someone remembered them.
+  # the default branch is such activity, so this is the moment to switch the dataset refresh, the
+  # freshness watchdog, the periodic checks and CodeQL back on; otherwise they would stay off until
+  # someone remembered them.
   # Enabling an enabled workflow is a no-op. A failure here must not mark the deploy as failed.
   enable-scheduled-workflows:
     name: Re-enable scheduled workflows
@@ -113,11 +116,11 @@ jobs:
       actions: write
 
     steps:
-      - name: Enable the dataset refresh and the freshness watchdog
+      - name: Enable the scheduled workflows
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in web-snapshot-refresh.yml web-freshness.yml; do
+          for workflow in web-snapshot-refresh.yml web-freshness.yml periodic.yml codeql.yml; do
             if gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/enable" --silent; then
               echo "Enabled ${workflow}"
             else

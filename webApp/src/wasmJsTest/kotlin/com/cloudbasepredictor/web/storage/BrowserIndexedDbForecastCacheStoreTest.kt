@@ -201,24 +201,11 @@ private suspend fun createFutureVersionDatabase(databaseName: String) {
 }
 
 private suspend fun databaseHasVersionTwoFetchedAtIndex(databaseName: String): Boolean {
-    return suspendCoroutine { continuation ->
-        inspectDatabaseInterop(
-            databaseName,
-            { hasExpectedIndex -> continuation.resume(hasExpectedIndex) },
-            { errorName -> continuation.resumeWithException(IllegalStateException(errorName)) },
-        )
-    }
+    return awaitTestOperation { success, failure -> inspectDatabaseInterop(databaseName, success, failure) }
 }
 
 private suspend fun readRawValue(databaseName: String, key: String): String? {
-    return suspendCoroutine { continuation ->
-        readRawValueInterop(
-            databaseName,
-            key,
-            { raw -> continuation.resume(raw) },
-            { errorName -> continuation.resumeWithException(IllegalStateException(errorName)) },
-        )
-    }
+    return awaitTestOperation { success, failure -> readRawValueInterop(databaseName, key, success, failure) }
 }
 
 private suspend fun deleteTestDatabase(databaseName: String) {
@@ -230,10 +217,29 @@ private suspend fun deleteTestDatabase(databaseName: String) {
 private suspend fun awaitTestUnitOperation(
     start: (onSuccess: () -> Unit, onFailure: (String) -> Unit) -> Unit,
 ) {
-    suspendCoroutine { continuation ->
+    awaitTestOperation<Unit> { success, failure -> start({ success(Unit) }, failure) }
+}
+
+// Resumes once: a late IndexedDB callback must not resume the coroutine again, which would throw
+// inside a JS callback and fail whichever test runs next.
+private suspend fun <T> awaitTestOperation(
+    start: (onSuccess: (T) -> Unit, onFailure: (String) -> Unit) -> Unit,
+): T {
+    return suspendCoroutine { continuation ->
+        var completed = false
         start(
-            { continuation.resume(Unit) },
-            { errorName -> continuation.resumeWithException(IllegalStateException(errorName)) },
+            { value ->
+                if (!completed) {
+                    completed = true
+                    continuation.resume(value)
+                }
+            },
+            { errorName ->
+                if (!completed) {
+                    completed = true
+                    continuation.resumeWithException(IllegalStateException(errorName))
+                }
+            },
         )
     }
 }
@@ -326,13 +332,23 @@ private fun inspectDatabaseInterop(
         request.onerror = () => onFailure(request.error?.name ?? "UnknownError");
         request.onsuccess = () => {
             const database = request.result;
-            let hasExpectedIndex = false;
-            if (database.version === 2 && database.objectStoreNames.contains("forecast_cache")) {
-                const transaction = database.transaction("forecast_cache", "readonly");
-                hasExpectedIndex = transaction.objectStore("forecast_cache").indexNames.contains("by_fetched_at");
+            if (database.version !== 2 || !database.objectStoreNames.contains("forecast_cache")) {
+                database.close();
+                onSuccess(false);
+                return;
             }
-            database.close();
-            onSuccess(hasExpectedIndex);
+            // Close only after the transaction has finished, so the connection is really closed
+            // when the test deletes the database.
+            const transaction = database.transaction("forecast_cache", "readonly");
+            const hasExpectedIndex = transaction.objectStore("forecast_cache").indexNames.contains("by_fetched_at");
+            transaction.oncomplete = () => {
+                database.close();
+                onSuccess(hasExpectedIndex);
+            };
+            transaction.onabort = () => {
+                database.close();
+                onFailure(transaction.error?.name ?? "AbortError");
+            };
         };
     }""",
 )
@@ -350,14 +366,16 @@ private fun readRawValueInterop(
             const database = request.result;
             const transaction = database.transaction("forecast_cache", "readonly");
             const read = transaction.objectStore("forecast_cache").get(key);
-            read.onsuccess = () => {
+            // Close only after the transaction has finished, so the connection is really closed
+            // when the test deletes the database.
+            transaction.oncomplete = () => {
                 const value = read.result === undefined ? null : JSON.stringify(read.result);
                 database.close();
                 onSuccess(value);
             };
-            read.onerror = () => {
+            transaction.onabort = () => {
                 database.close();
-                onFailure(read.error?.name ?? "UnknownError");
+                onFailure(transaction.error?.name ?? "AbortError");
             };
         };
     }""",
@@ -369,9 +387,9 @@ private fun deleteTestDatabaseInterop(
     onFailure: (String) -> Unit,
 ): Unit = js(
     """{
+        // "blocked" is only advisory: the delete still completes once every connection has closed.
         const request = indexedDB.deleteDatabase(databaseName);
         request.onsuccess = () => onSuccess();
         request.onerror = () => onFailure(request.error?.name ?? "UnknownError");
-        request.onblocked = () => onFailure("BlockedError");
     }""",
 )

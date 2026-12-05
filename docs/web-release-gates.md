@@ -167,7 +167,7 @@ Every gate above answers *is this build good?*. None answer *did that build reac
 production?* — and that gap is how a broken deploy stays invisible. When a release
 gate fails inside `web-deploy.yml`, the Deploy job is **skipped**, not failed:
 GitHub Pages keeps serving the previous build while the same commit still shows a
-green Web CI check. The site has silently fallen behind this way before.
+green `CI` check. The site has silently fallen behind this way before.
 
 `:webApp` therefore emits `build-info.json` (schema version, app version, and the
 built commit) into the distribution, and `check-deployed-freshness.mjs` compares
@@ -234,7 +234,8 @@ which would have left the next merge undeployed and unreported.
   weekly dataset refresh is `web-snapshot-refresh.yml`, which only starts the
   deploy through `workflow_dispatch`.
 - On every push to the default branch the deploy enables
-  `web-snapshot-refresh.yml` and `web-freshness.yml` again. Repository activity
+  `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml` and
+  `codeql.yml` again. Repository activity
   is exactly what ends the inactivity, so this is when they should resume.
 - Do not add a keep-alive that fakes activity: it defeats a GitHub limit and is
   not needed. In a quiet repository only the weekly refresh pauses.
@@ -244,12 +245,14 @@ To switch a workflow back on by hand:
 ```bash
 gh workflow enable web-snapshot-refresh.yml
 gh workflow enable web-freshness.yml
+gh workflow enable periodic.yml
+gh workflow enable codeql.yml
 gh workflow run web-deploy.yml --ref master   # deploy now
 ```
 
 ## One definition of the gates
 
-`web-ci.yml`, `web-deploy.yml`, and `release.yml` all call
+`ci.yml` (job `Web`), `periodic.yml`, `web-deploy.yml`, and `release.yml` all call
 `web-verify.yml` (`workflow_call`) rather than keeping their own copy of the
 steps. They used to keep copies, and the copies drifted: `release.yml` never grew
 the launch-site snapshot step, so the next tag would have failed its browser gate
@@ -260,7 +263,7 @@ The callers differ only in inputs:
 
 | Workflow | Snapshot | `min-sites` | Publishes |
 | --- | --- | --- | --- |
-| `web-ci.yml` | fixture | 1 | nothing |
+| `ci.yml`, `periodic.yml` | fixture | 1 | nothing |
 | `web-deploy.yml` | live (ParaglidingEarth), else the published snapshot | 8000 | GitHub Pages |
 | `release.yml` | fixture | 1 | nothing (APK/AAB only; the result does not block them) |
 

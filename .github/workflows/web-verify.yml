@@ -1,7 +1,7 @@
 name: Verify web distribution
 
-# The single definition of "the web app is good". web-ci.yml, web-deploy.yml, and release.yml all
-# call this instead of keeping their own copy of the steps.
+# The single definition of "the web app is good". ci.yml, periodic.yml, web-deploy.yml, and
+# release.yml all call this instead of keeping their own copy of the steps.
 #
 # They used to keep their own copies, and the copies drifted: release.yml never grew the
 # launch-site snapshot step, so its browser gate would have failed on the missing dataset the next
@@ -58,16 +58,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
@@ -137,10 +139,12 @@ jobs:
           --output webApp/src/wasmJsMain/resources/data/launch-sites
 
       - name: Verify launch-site snapshot
+        env:
+          MIN_SITES: ${{ inputs.min-sites }}
         run: >
           node scripts/launch-sites/verify-snapshot.mjs
           webApp/src/wasmJsMain/resources/data/launch-sites
-          --min-sites ${{ inputs.min-sites }}
+          --min-sites "$MIN_SITES"
 
       - name: Build production web distribution
         run: ./gradlew :webApp:wasmJsBrowserDistribution
@@ -155,7 +159,7 @@ jobs:
 
       - name: Upload web verification reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.reports-artifact }}
           path: |
@@ -169,7 +173,7 @@ jobs:
 
       - name: Upload verified production web distribution
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.dist-artifact }}
           path: webApp/build/dist/wasmJs/productionExecutable/
@@ -184,22 +188,25 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
+      # No lifecycle scripts: Playwright needs none, and its browser comes from the next step.
       - name: Install release-gate dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install Playwright WebKit
         run: npx playwright install webkit
 
       # Runs against the exact bytes verify-web produced, so the gate and the deploy cannot diverge.
       - name: Download verified production web distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.dist-artifact }}
           path: webApp/build/dist/wasmJs/productionExecutable
@@ -209,7 +216,7 @@ jobs:
 
       - name: Upload mobile WebKit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.reports-artifact }}-webkit
           path: webApp/build/reports/release-gates/webkit-input.json

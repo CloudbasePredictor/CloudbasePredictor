@@ -1,18 +1,17 @@
-name: Android Tests
+name: Verify Android
+
+# The single definition of "the Android app is good", like web-verify.yml for the web app. ci.yml
+# runs it for every pull request and release.yml for every tag, so the two cannot drift apart.
+# Instrumented tests need an emulator and run in periodic.yml.
 
 on:
-  push:
-  pull_request:
+  workflow_call:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
   contents: read
-
-concurrency:
-  group: android-tests-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   static-analysis:
@@ -22,10 +21,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -36,12 +37,13 @@ jobs:
       - name: Run detekt
         run: ./gradlew :app:detekt :engine:detekt :shared:detekt
 
+      # lintRelease covers the variant that ships (minified, release manifest and resources).
       - name: Run Android Lint
-        run: ./gradlew :app:lintDebug
+        run: ./gradlew :app:lintDebug :app:lintRelease
 
       - name: Upload reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: static-analysis-reports
           path: |
@@ -59,10 +61,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -79,7 +83,17 @@ jobs:
       - name: Compile androidTest sources
         run: ./gradlew :app:compileDebugAndroidTestKotlin
 
-  # Builds what a tag would publish, on every push and pull request. Until now the minified release
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            engine/build/reports/tests/
+          if-no-files-found: ignore
+
+  # Builds what a tag would publish, for every pull request. Until now the minified release
   # variant was built only after a tag was pushed, so an R8 or resource-shrinking break, a missing
   # signing step or a version mismatch was found when the release was already public. Signing uses
   # a key generated for this run, which exercises the same signing and verification steps as
@@ -91,10 +105,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -113,18 +129,17 @@ jobs:
           echo "REHEARSAL_CERT_SHA256=$digest" >> "$GITHUB_ENV"
 
       # Same two invocations as release.yml; the F-Droid build is the first one with one ABI.
+      # No KEY_PASSWORD, as in the release environment: the build falls back to KEYSTORE_PASSWORD.
       - name: Build minified release APK
         env:
           KEYSTORE_PASSWORD: rehearsal-only
           KEY_ALIAS: rehearsal
-          KEY_PASSWORD: rehearsal-only
         run: KEYSTORE_PATH="$RUNNER_TEMP/rehearsal.keystore" ./gradlew :app:assembleRelease -PABI_FILTERS=arm64-v8a
 
       - name: Build minified release AAB
         env:
           KEYSTORE_PASSWORD: rehearsal-only
           KEY_ALIAS: rehearsal
-          KEY_PASSWORD: rehearsal-only
         run: KEYSTORE_PATH="$RUNNER_TEMP/rehearsal.keystore" ./gradlew :app:bundleRelease
 
       - name: Verify release signatures
@@ -136,47 +151,22 @@ jobs:
       - name: Check that the R8 mapping file exists
         run: test -s app/build/outputs/mapping/release/mapping.txt
 
+      # Google Play requires 16 KB page alignment of native libraries for targetSdk 35 and later.
+      - name: Check 16 KB page alignment
+        run: >
+          bash scripts/android/check-16kb.sh
+          app/build/outputs/apk/release/*.apk
+          app/build/outputs/bundle/release/*.aab
+
+      - name: Check release permissions against the snapshot
+        run: bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
+
       - name: Upload R8 reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-rehearsal-reports
           path: |
             app/build/outputs/mapping/release/
             app/build/reports/
           if-no-files-found: ignore
-
-  instrumented-tests:
-    name: Instrumented Tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    needs: unit-tests
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Enable KVM group permissions
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Run connected tests on emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_7
-          disable-animations: true
-          script: ./gradlew :app:connectedInstrumentationTest

@@ -32,8 +32,8 @@ versionCode = 18  // Monotonically increasing integer (required by Google Play)
 
 `node scripts/release/verify-version.mjs` checks that the version name, the
 version code, the store changelog and the F-Droid metadata describe the same
-release. CI runs it on every push and pull request, and the release workflow
-runs it again against the pushed tag before anything is built.
+release. CI runs it for every pull request, and the release workflow runs it
+again against the pushed tag before anything is built.
 
 Release APKs are split per ABI. The `versionCode` in `app/build.gradle.kts`
 is the base release code. The universal APK uses `versionCode * 10`, and
@@ -58,27 +58,35 @@ keytool -genkeypair -v \
   -dname "CN=Cloudbase Predictor, O=CloudbasePredictor"
 ```
 
-This creates a PKCS12 keystore. PKCS12 uses the same password for the keystore and the key entry, so use the same value for `KEYSTORE_PASSWORD` and `KEY_PASSWORD`.
+This creates a PKCS12 keystore. PKCS12 uses the same password for the keystore and the key entry, so `KEYSTORE_PASSWORD` is all the build needs; `KEY_PASSWORD` defaults to it.
 
 Store the keystore securely. **Never commit it to the repository.**
 
 ### GitHub Secrets
 
-Configure these repository secrets in **Settings → Secrets and variables → Actions**:
+The signing secrets are secrets of the `release` environment (**Settings → Environments →
+release**), which only `v*` tags can deploy to. Only the release jobs that name this environment can
+read them; do not add them as repository secrets.
 
 | Secret | Description |
 |--------|-------------|
 | `KEYSTORE_BASE64` | Base64-encoded keystore: `base64 -w0 release.keystore` |
 | `KEYSTORE_PASSWORD` | Keystore password |
 | `KEY_ALIAS` | Key alias (e.g. `cloudbase`) |
-| `KEY_PASSWORD` | Key password (same as `KEYSTORE_PASSWORD` for the PKCS12 command above) |
+| `KEY_PASSWORD` | Optional. Key password, when it differs from `KEYSTORE_PASSWORD`; not needed for the PKCS12 keystore above |
+
+```bash
+gh secret set KEYSTORE_BASE64 --env release < <(base64 -w0 release.keystore)
+gh secret set KEYSTORE_PASSWORD --env release   # prompts for the value
+gh secret set KEY_ALIAS --env release --body cloudbase
+```
 
 For Google Play publishing (optional):
 
 | Secret / Variable | Description |
 |-------------------|-------------|
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON |
-| `GOOGLE_PLAY_ENABLED` (variable) | Set to `true` to enable publishing |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON (a secret of the `release` environment) |
+| `GOOGLE_PLAY_ENABLED` (repository variable) | Set to `true` to enable publishing |
 
 Recommended (optional) repository variable:
 
@@ -92,7 +100,7 @@ Recommended (optional) repository variable:
 2. Create or link a Google Cloud project
 3. Create a service account with **Editor** role
 4. Download the JSON key
-5. Add the full JSON as the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret
+5. Add the full JSON as the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret of the `release` environment
 
 ## Release Process
 
@@ -137,11 +145,12 @@ checkout's `metadata/com.cloudbasepredictor.yml`.
 
 ### 4. Check the release
 
-Every push and pull request already runs a release rehearsal in CI (the
-`Release Rehearsal` job of `Android Tests`): it builds the minified APK and app
-bundle, signs them with a throwaway key and verifies the signatures, so an R8
-or packaging problem shows up before a tag exists. The version files are
-checked by `Repository Checks`. Locally, the quickest confirmation is:
+Every pull request already runs a release rehearsal in CI (`Android / Release
+Rehearsal` in the `CI` workflow): it builds the minified APK and app bundle,
+signs them with a throwaway key, verifies the signatures, and checks 16 KB page
+alignment and the release permissions, so an R8 or packaging problem shows up
+before a tag exists. The version files are checked by `Repository`. See
+[docs/ci.md](docs/ci.md). Locally, the quickest confirmation is:
 
 ```bash
 node scripts/release/verify-version.mjs --remote-tags
@@ -154,7 +163,8 @@ The full set of gates, if you want to run them yourself:
 ./gradlew :app:testDebugUnitTest
 ./gradlew :engine:allTests
 ./gradlew :app:compileDebugAndroidTestKotlin
-./gradlew :app:detekt :engine:detekt
+./gradlew :app:detekt :engine:detekt :shared:detekt
+./gradlew :app:lintDebug :app:lintRelease
 
 # Shared and web release gates
 CHROME_BIN=/path/to/chrome ./gradlew :shared:allTests
@@ -170,7 +180,7 @@ node scripts/launch-sites/verify-snapshot.mjs \
 BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
 CHROME_BIN=/path/to/chrome node scripts/web/check-browser-release.mjs
-npm ci
+npm ci --ignore-scripts
 npx playwright install webkit
 npm run check:web:webkit-input
 
@@ -180,13 +190,25 @@ npm run check:web:webkit-input
 
 Do not create the release tag until CI is green on the release commit.
 
-### 5. Commit and tag
+### 5. Merge and tag
+
+`master` accepts changes only through pull requests, merged by squash. Open a
+release pull request, wait for `Required checks`, merge it, then tag the squash
+commit it created on `master`:
 
 ```bash
+git switch -c release-v<newVersion>
 git add -A
 git commit -m "Release v<newVersion>"
+git push -u origin release-v<newVersion>
+gh pr create --fill
+# after `Required checks` is green:
+gh pr merge --squash --delete-branch
+git switch master
+git pull --ff-only
+git log -1 --oneline   # must be the "Release v<newVersion>" squash commit
 git tag v<newVersion>
-git push origin master --tags
+git push origin v<newVersion>
 ```
 
 ### 6. Automated pipeline
@@ -195,9 +217,11 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
 
 1. Checks that the tag matches `cloudbaseVersionName` and that the version code,
    changelog and F-Droid metadata agree with it
-2. Runs Android unit/engine tests, instrumentation compilation, and static analysis
-3. Builds signed ABI APKs and AAB, and verifies that all of them are signed by
-   one certificate (the expected one, when `RELEASE_CERT_SHA256` is set)
+2. Runs the Android gates of every pull request (`android-verify.yml`) and the
+   F-Droid scanner on the tagged commit
+3. In the `release` environment, without any build cache, builds signed ABI
+   APKs and AAB, and verifies that all of them are signed by one certificate
+   (the expected one, when `RELEASE_CERT_SHA256` is set)
 4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
 5. Optionally publishes the AAB to Google Play internal track
 
@@ -243,7 +267,7 @@ To build a signed release locally:
 export KEYSTORE_PATH=/path/to/release.keystore
 export KEYSTORE_PASSWORD=<password>
 export KEY_ALIAS=cloudbase
-export KEY_PASSWORD=<password> # same as KEYSTORE_PASSWORD for the PKCS12 command above
+# KEY_PASSWORD is needed only when the key password differs from KEYSTORE_PASSWORD.
 
 ./gradlew :app:assembleRelease
 ./gradlew :app:bundleRelease
