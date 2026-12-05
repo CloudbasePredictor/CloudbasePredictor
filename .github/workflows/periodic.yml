@@ -267,9 +267,10 @@ jobs:
         uses: ./.github/actions/ci-alert
         with:
           title: Periodic checks are failing
-          # A cancelled run says nothing about the code: it neither opens nor closes the issue.
+          # Only scheduled runs report. A cancelled job counts as a failure: a job that hits its
+          # timeout is reported as cancelled, and a hung emulator must not pass silently every night.
           status: >-
-            ${{ contains(needs.*.result, 'failure') && 'failure'
-            || ((contains(needs.*.result, 'cancelled') || needs.plan.outputs.run != 'true') && 'skip')
+            ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure'
+            || (needs.plan.outputs.run != 'true' && 'skip')
             || 'success' }}
           details: Open the run for the failing check and its report artifacts.

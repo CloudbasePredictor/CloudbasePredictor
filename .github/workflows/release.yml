@@ -141,14 +141,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew :app:assembleRelease
+        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache :app:assembleRelease
 
       - name: Build signed release AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew :app:bundleRelease
+        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache :app:bundleRelease
 
       - name: Clean up keystore
         if: always()
