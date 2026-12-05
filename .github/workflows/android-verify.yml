@@ -32,7 +32,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run detekt
         run: ./gradlew :app:detekt :engine:detekt :shared:detekt
@@ -72,7 +72,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
@@ -116,7 +116,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Create a throwaway signing key
         run: |

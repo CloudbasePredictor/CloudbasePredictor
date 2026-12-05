@@ -78,7 +78,7 @@ jobs:
         uses: browser-actions/setup-chrome@v2
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run shared tests (JVM and browser Wasm)
         env:
