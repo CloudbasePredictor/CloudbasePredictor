@@ -104,7 +104,7 @@ jobs:
               jq -cs --arg marker "$marker" '
                 (map(select((.details.location // "") | endswith($marker))) | map(.id)) as $ids
                 | .[] | select(.id as $id | $ids | index($id))
-                | {id, displayName, result, failureMsg} | with_entries(select(.value != null))
+                | {id, displayName, result, failure} | with_entries(select(.value != null))
               ' "$trace-log.txt" || true
             fi
             for repo in https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2; do
