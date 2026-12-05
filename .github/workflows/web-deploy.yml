@@ -115,11 +115,11 @@ jobs:
       actions: write
 
     steps:
-      - name: Enable the dataset refresh and the freshness watchdog
+      - name: Enable the dataset refresh, the freshness watchdog and the periodic checks
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in web-snapshot-refresh.yml web-freshness.yml; do
+          for workflow in web-snapshot-refresh.yml web-freshness.yml periodic.yml; do
             if gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/enable" --silent; then
               echo "Enabled ${workflow}"
             else

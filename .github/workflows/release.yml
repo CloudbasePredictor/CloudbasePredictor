@@ -40,39 +40,13 @@ jobs:
       - name: Check tag, version, changelog and F-Droid metadata
         run: node scripts/release/verify-version.mjs --tag "$GITHUB_REF_NAME" --remote-tags
 
+  # The same Android gates as every pull request (android-verify.yml), run again on the tagged
+  # commit: static analysis, unit tests and a release rehearsal with a throwaway key.
   verify-android:
     name: Verify Android release gates
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-disabled: true
-
-      - name: Run Android unit tests
-        run: ./gradlew :app:testDebugUnitTest
-
-      - name: Run engine tests (JVM and Wasm)
-        run: ./gradlew :engine:allTests
-
-      - name: Compile Android instrumentation tests
-        run: ./gradlew :app:compileDebugAndroidTestKotlin
-
-      - name: Run static analysis
-        run: ./gradlew :app:detekt :engine:detekt
+    permissions:
+      contents: read
+    uses: ./.github/workflows/android-verify.yml
 
   # The web half is the shared definition, not a copy of it. The copy that used to live here had
   # silently lost its launch-site snapshot step, which would have failed the next tag on a missing

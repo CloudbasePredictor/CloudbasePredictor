@@ -1,0 +1,220 @@
+name: Periodic checks
+run-name: >-
+  ${{ (inputs.checks || inputs.tests) && format('Periodic checks: {0}{1}', inputs.checks || 'all', inputs.tests && format(' ({0})', inputs.tests) || '')
+  || 'Periodic checks' }}
+
+# Checks too slow or too dependent on the outside world for every pull request: the emulator
+# suites, the real Open-Meteo backend, screenshots, the F-Droid scanner and the CodeQL Kotlin
+# analysis. A scheduled run on master is skipped when that commit already passed a scheduled run;
+# a failed scheduled run opens an alert issue, and the next passing one closes it.
+#
+# Run a subset on any branch (docs/ci.md):
+#   gh workflow run periodic.yml --ref <branch> -f checks="instrumented" -f tests="<Class[#method]>"
+#
+# GitHub disables this workflow after 60 days without repository activity, like every workflow with
+# a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: >-
+          Space-separated check ids to run; empty runs all:
+          instrumented instrumented-16kb e2e screenshots webkit fdroid codeql-kotlin
+        type: string
+        default: ""
+      tests:
+        description: >-
+          Instrumentation test filter for instrumented and instrumented-16kb, passed as the runner's
+          `class` argument (Class or Class#method, comma-separated); empty runs the whole suite
+        type: string
+        default: ""
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: periodic-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Select checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      checks: ${{ steps.select.outputs.checks }}
+      emulator: ${{ steps.select.outputs.emulator }}
+    steps:
+      - name: Select checks
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          HEAD: ${{ github.sha }}
+          CHECKS: ${{ inputs.checks }}
+        run: |
+          all="instrumented instrumented-16kb e2e screenshots webkit fdroid codeql-kotlin"
+          selected="${CHECKS:-$all}"
+          for id in $selected; do
+            case " $all " in
+              *" $id "*) ;;
+              *) echo "::error title=Unknown check::'$id' is not one of: $all"; exit 1 ;;
+            esac
+          done
+          if [ "$EVENT" = schedule ]; then
+            passed="$(gh run list --workflow periodic.yml --commit "$HEAD" --event schedule \
+              --status success --limit 1 --json databaseId --jq length)"
+            if [ "$passed" != 0 ]; then
+              echo "A scheduled run already passed on ${HEAD}; nothing to check." >> "$GITHUB_STEP_SUMMARY"
+              selected=""
+            fi
+          fi
+          emulator="$(jq -c --arg selected " ${selected} " \
+            '[.[] | select(.id as $id | $selected | contains(" \($id) "))]' <<'JSON'
+          [
+            {"id": "instrumented", "name": "Instrumented tests (API 34)", "api-level": 34, "target": "google_apis"},
+            {"id": "instrumented-16kb", "name": "Instrumented tests (API 36, 16 KB pages)", "api-level": 36, "target": "google_apis_ps16k"},
+            {"id": "e2e", "name": "E2E tests (real backend)", "api-level": 34, "target": "google_apis"},
+            {"id": "screenshots", "name": "Screenshots", "api-level": 34, "target": "google_apis"}
+          ]
+          JSON
+          )"
+          {
+            echo "checks= ${selected} "
+            echo "emulator=${emulator}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Checks: ${selected:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+  # The full instrumented suite on API 34 and on API 36 with 16 KB memory pages, E2E against the
+  # real Open-Meteo backend, and screenshots (simulated data) kept as an artifact for review.
+  emulator:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.emulator != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.emulator) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM group permissions
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the check on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TESTS: ${{ inputs.tests }}
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/ci/emulator-check.sh ${{ matrix.id }}
+
+      - name: Upload screenshots
+        if: matrix.id == 'screenshots' && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: app/screenshots/
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.id }}-reports
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+
+  # The whole web verification, which ends with the mobile WebKit input gate on macOS.
+  webkit:
+    name: Web
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' webkit ')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/web-verify.yml
+    with:
+      snapshot: fixture
+      dist-artifact: periodic-web-production
+      dist-retention-days: 1
+      reports-artifact: periodic-web-gate-reports
+
+  fdroid:
+    name: F-Droid scanner
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' fdroid ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The hash-pinned fdroidserver lock files are resolved for CPython 3.12 and 3.13.
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Scan the source as F-Droid would
+        run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
+
+  report:
+    name: Report periodic status
+    needs:
+      - plan
+      - emulator
+      - webkit
+      - fdroid
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Open or close the alert issue
+        uses: ./.github/actions/ci-alert
+        with:
+          title: Periodic checks are failing
+          status: >-
+            ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure'
+            || (needs.plan.outputs.checks != ' ' && 'success' || 'skip') }}
+          details: Open the run for the failing check and its report artifacts.
