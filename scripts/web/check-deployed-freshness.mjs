@@ -19,6 +19,7 @@
 // working but would otherwise let the dataset age forever without anyone noticing.
 
 import { execFileSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
 
 import { snapshotAgeDays } from "../launch-sites/restore-deployed-snapshot.mjs";
 
@@ -40,68 +41,76 @@ const headAgeMinutes = (Date.now() - headCommittedAt) / 60000;
 console.log(`Site:            ${siteUrl}`);
 console.log(`Default branch:  ${expectedShort} (committed ${headAgeMinutes.toFixed(0)} min ago)`);
 
+// Neither check may terminate the process before the other has reported its result.
+const siteProblem = await findSiteProblem();
 const snapshotProblem = await findSnapshotProblem();
-const buildInfo = await fetchBuildInfo();
+reportResult("site_status", siteProblem);
+reportResult("dataset_status", snapshotProblem);
+process.exitCode = siteProblem || snapshotProblem ? 1 : 0;
 
-if (buildInfo === null) {
-  fail(
-    "The live site does not expose build-info.json.",
-    "The deployed build predates the freshness instrumentation, or the deploy is not publishing it.",
-    "Expected: " + buildInfoUrl,
+async function findSiteProblem() {
+  let buildInfo;
+  try {
+    buildInfo = await fetchBuildInfo();
+  } catch (error) {
+    return [error.message];
+  }
+  if (buildInfo === null) {
+    return [
+      "The live site does not expose build-info.json.",
+      "The deployed build predates the freshness instrumentation, or the deploy is not publishing it.",
+      "Expected: " + buildInfoUrl,
+      "",
+      "If this is the first run after adding generateWebBuildInfo, push to the default branch and let",
+      "the deploy publish once; this check goes green on the next run.",
+    ];
+  }
+
+  const deployedCommit = typeof buildInfo.commit === "string" ? buildInfo.commit : "";
+  const deployedShort = deployedCommit.slice(0, 8) || "unknown";
+  console.log(`Deployed:        ${deployedShort} (version ${buildInfo.version ?? "?"})`);
+  if (!/^[0-9a-f]{40}$/iu.test(deployedCommit)) {
+    return [`${buildInfoUrl} has no readable commit.`];
+  }
+
+  if (deployedCommit === expectedCommit) {
+    console.log(`\nPASS  The live site is serving the default branch (${expectedShort}).`);
+    return null;
+  }
+
+  // The site is behind. Say by how much, and in which direction.
+  const behind = countCommitsBetween(deployedCommit, expectedCommit);
+  let drift;
+  if (behind !== null) {
+    drift = `The live site is ${behind} commit(s) behind the default branch.`;
+  } else if (isShallowRepository()) {
+    // On a shallow clone the deployed commit may simply be a normal ancestor beyond the fetch depth,
+    // so don't accuse a force-push we cannot actually see.
+    drift =
+      `Cannot measure the drift: the deployed commit ${deployedShort} is not in this shallow clone's ` +
+      "history. It may be an ordinary ancestor beyond the fetch depth, a force-push, or a build from elsewhere.";
+  } else {
+    drift = `The deployed commit ${deployedShort} is not in this branch's history (force-push, or a build from elsewhere).`;
+  }
+
+  if (headAgeMinutes < graceMinutes) {
+    console.log(`\nPASS  ${drift}`);
+    console.log(
+      `      HEAD is only ${headAgeMinutes.toFixed(0)} min old and the grace window is ${graceMinutes} min — ` +
+        "a deploy is plausibly still in flight.",
+    );
+    return null;
+  }
+
+  return [
+    `The live site is stale: serving ${deployedShort}, but the default branch is at ${expectedShort}.`,
+    drift,
+    `HEAD has been on the default branch for ${headAgeMinutes.toFixed(0)} min, well past the ${graceMinutes} min grace window,`,
+    "so the deploy did not merely lag — it did not happen, or it failed.",
     "",
-    "If this is the first run after adding generateWebBuildInfo, push to the default branch and let",
-    "the deploy publish once; this check goes green on the next run.",
-  );
-}
-
-const deployedCommit = typeof buildInfo.commit === "string" ? buildInfo.commit : "";
-const deployedShort = deployedCommit.slice(0, 8) || "unknown";
-console.log(`Deployed:        ${deployedShort} (version ${buildInfo.version ?? "?"})`);
-
-if (deployedCommit === expectedCommit) {
-  console.log(`\nPASS  The live site is serving the default branch (${expectedShort}).`);
-  finishWithSnapshotResult();
-}
-
-// The site is behind. Say by how much, and in which direction.
-const behind = countCommitsBetween(deployedCommit, expectedCommit);
-let drift;
-if (behind !== null) {
-  drift = `The live site is ${behind} commit(s) behind the default branch.`;
-} else if (isShallowRepository()) {
-  // On a shallow clone the deployed commit may simply be a normal ancestor beyond the fetch depth,
-  // so don't accuse a force-push we cannot actually see.
-  drift =
-    `Cannot measure the drift: the deployed commit ${deployedShort} is not in this shallow clone's ` +
-    "history. It may be an ordinary ancestor beyond the fetch depth, a force-push, or a build from elsewhere.";
-} else {
-  drift = `The deployed commit ${deployedShort} is not in this branch's history (force-push, or a build from elsewhere).`;
-}
-
-if (headAgeMinutes < graceMinutes) {
-  console.log(`\nPASS  ${drift}`);
-  console.log(
-    `      HEAD is only ${headAgeMinutes.toFixed(0)} min old and the grace window is ${graceMinutes} min — ` +
-      "a deploy is plausibly still in flight.",
-  );
-  finishWithSnapshotResult();
-}
-
-fail(
-  `The live site is stale: serving ${deployedShort}, but the default branch is at ${expectedShort}.`,
-  drift,
-  `HEAD has been on the default branch for ${headAgeMinutes.toFixed(0)} min, well past the ${graceMinutes} min grace window,`,
-  "so the deploy did not merely lag — it did not happen, or it failed.",
-  "",
-  "Check the most recent 'Deploy Web to GitHub Pages' run. A failed release gate SKIPS the deploy",
-  "job rather than turning the deploy red, which is exactly the silence this check exists to break.",
-  ...(snapshotProblem ? ["", ...snapshotProblem] : []),
-);
-
-/** Ends the run once the commit comparison has passed: the dataset age decides the result. */
-function finishWithSnapshotResult() {
-  if (snapshotProblem) fail(...snapshotProblem);
-  process.exit(0);
+    "Check the most recent 'Deploy Web to GitHub Pages' run. A failed release gate SKIPS the deploy",
+    "job rather than turning the deploy red, which is exactly the silence this check exists to break.",
+  ];
 }
 
 /**
@@ -131,7 +140,10 @@ async function findSnapshotProblem() {
     return [`${snapshotManifestUrl} has no readable generatedAt date.`];
   }
   console.log(`Launch sites:    ${manifest.siteCount} sites, dataset generated ${ageDays} day(s) ago`);
-  if (ageDays <= maxSnapshotAgeDays) return null;
+  if (ageDays <= maxSnapshotAgeDays) {
+    console.log("\nPASS  The live launch-site dataset is within the age limit.");
+    return null;
+  }
   return [
     `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`,
     `It was generated ${manifest.generatedAt}; the weekly refresh has not produced a newer one since.`,
@@ -148,12 +160,12 @@ async function fetchBuildInfo() {
     headers: { "Cache-Control": "no-cache" },
     signal: AbortSignal.timeout(fetchTimeoutMillis),
   }).catch((error) => {
-    fail(`Could not reach ${buildInfoUrl}`, String(error));
+    throw new Error(`Could not reach ${buildInfoUrl}: ${error}`);
   });
   if (response.status === 404) return null;
-  if (!response.ok) fail(`${buildInfoUrl} returned HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`${buildInfoUrl} returned HTTP ${response.status}`);
   return response.json().catch(() => {
-    fail(`${buildInfoUrl} is not valid JSON — the deploy published something unexpected.`);
+    throw new Error(`${buildInfoUrl} is not valid JSON — the deploy published something unexpected.`);
   });
 }
 
@@ -180,8 +192,12 @@ function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" }).trim();
 }
 
-function fail(...lines) {
-  console.error(`\nFAIL  ${lines[0]}`);
-  for (const line of lines.slice(1)) console.error(line ? `      ${line}` : "");
-  process.exit(1);
+function reportResult(output, problem) {
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `${output}=${problem ? "failure" : "success"}\n`);
+  }
+  if (problem) {
+    console.error(`\nFAIL  ${problem[0]}`);
+    for (const line of problem.slice(1)) console.error(line ? `      ${line}` : "");
+  }
 }

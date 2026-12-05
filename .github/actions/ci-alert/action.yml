@@ -1,11 +1,11 @@
 name: CI alert issue
 description: >
-  Keeps one tracking issue per failing workflow. The first failure opens it, later failures refresh
+  Keeps one tracking issue per alert title. The first failure opens it, later failures refresh
   its body without posting comments, and the next success closes it.
 
 inputs:
   title:
-    description: Issue title. It identifies the alert, so it must stay the same for a given workflow.
+    description: Issue title. It identifies the alert, so it must stay the same for a given condition.
     required: true
   status:
     description: '"failure" opens or refreshes the issue, "success" closes it, any other value does nothing.'
