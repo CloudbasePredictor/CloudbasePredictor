@@ -77,7 +77,8 @@ BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 ```
 
 Production bundle, Chromium parity, and mobile WebKit input checks are
-documented in [Web release gates](docs/web-release-gates.md).
+documented in [Web release gates](docs/web-release-gates.md). The CI
+workflows and their local equivalents are described in [CI](docs/ci.md).
 
 The engine also checks [independent atmospheric references](docs/forecast-calculation-references.md),
 with documented sources and numerical tolerances, alongside its golden regression fixtures.

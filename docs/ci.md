@@ -1,0 +1,128 @@
+# CI
+
+How the GitHub Actions workflows check this repository, how to run the same checks locally, and
+which repository settings they rely on.
+
+## Pull requests: `CI` (`.github/workflows/ci.yml`)
+
+Runs for every pull request, for pushes to `master` and `release/**`, and on demand. A new push to a
+pull request cancels its unfinished run.
+
+| Job | What it checks |
+|---|---|
+| `Repository` | forbidden files and the 1 MiB file limit (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test` |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (macOS) |
+| `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
+| `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
+
+To add a gate, add its job to `ci.yml` and to the `needs` of `Required checks`. The ruleset needs no
+change.
+
+`CodeQL` (`codeql.yml`) analyses the workflows and the JavaScript tooling for every pull request and
+weekly. Its results go to the Security tab; it is not part of `Required checks`.
+
+## Periodic checks (`.github/workflows/periodic.yml`)
+
+Runs daily on `master` and is skipped when the head commit already passed a scheduled run. A failed
+scheduled run opens the issue `Periodic checks are failing`; the next passing run closes it.
+
+| Check id | What it runs |
+|---|---|
+| `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator |
+| `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
+| `e2e` | `:app:connectedE2eTest` against the real Open-Meteo backend |
+| `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
+| `webkit` | the whole `web-verify.yml`, including the mobile WebKit input gate on macOS |
+| `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`) |
+| `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
+
+Instrumented tests do not run for pull requests. To check a change on a branch, start selected
+checks and, for the instrumented checks, a test filter (the runner's `class` argument: `Class`,
+`Class#method`, comma-separated):
+
+```bash
+gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
+  -f tests="com.cloudbasepredictor.ui.map.MapScreenTest"
+gh workflow run periodic.yml --ref <branch> -f checks="e2e screenshots"
+gh workflow run periodic.yml --ref <branch>            # every check
+```
+
+The run is listed as `Periodic checks: <checks> (<tests>)`. The workflow must exist on the default
+branch before it can be started.
+
+## Release (`.github/workflows/release.yml`)
+
+A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
+version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
+`release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
+
+## Local commands
+
+```bash
+bash scripts/ci/check-repo.sh
+bash scripts/ci/check-secrets.sh
+bash scripts/ci/lint-workflows.sh        # needs shellcheck; zizmor runs offline without GH_TOKEN
+node scripts/release/verify-version.mjs --remote-tags
+npm test
+
+# After a release build (ANDROID_HOME set):
+bash scripts/android/check-16kb.sh app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
+bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
+
+# With an emulator running:
+TESTS=com.cloudbasepredictor.ui.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
+
+# Needs CPython 3.12 or 3.13 (PYTHON=python3.13 to choose one):
+bash scripts/ci/fdroid-scan.sh
+```
+
+When a release legitimately changes the merged permissions, review the change and update the
+snapshot from a release APK:
+
+```bash
+bash scripts/android/check-permissions.sh --update app/build/outputs/apk/release/<apk>
+```
+
+## Secrets and false positives
+
+gitleaks uses its default rules plus the allowlist in `.gitleaks.toml`. Add an allowlist entry only
+for a value that is certainly not a secret, as a regex with a description. A real secret that was
+committed must be revoked; removing it from the history is not enough.
+
+Signing and Google Play secrets exist only in the `release` environment. `lint-workflows.sh` fails
+when a job reads a secret without naming an environment.
+
+## Tool and dependency updates
+
+- Actions are referenced by tag. Dependabot (`.github/dependabot.yml`) opens weekly grouped pull
+  requests for actions, Gradle and npm dependencies, at least seven days after each release.
+  Updates of the release and deploy actions are grouped apart: pull-request CI does not run them,
+  so check them with a manual `web-deploy.yml` run or the next tag.
+- Dependabot cannot update `kotlin-js-store/wasm/yarn.lock`. After a Kotlin or Compose bump, run
+  `./gradlew kotlinWasmUpgradeYarnLock` and push the result to the Dependabot branch.
+- actionlint, zizmor, gitleaks and bundletool are pinned by version and SHA-256 in
+  `scripts/ci/pinned-tool.sh`. To bump one, change the version and the checksum together, taking the
+  checksum from the release's checksum file or, where there is none, from the `digest` of the asset
+  in the GitHub release API (the URL is in the comment next to each tool).
+- fdroidserver is pinned with hashes in `scripts/ci/fdroid/`. Update both files together and check
+  that `scripts/ci/fdroid-scan.sh` installs them cleanly.
+
+## Repository settings the workflows expect
+
+- A `master` ruleset requiring a pull request and the status check `Required checks`; squash
+  merges only.
+- A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`) and
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; no signing secrets at repository level.
+- Repository variables: `RELEASE_CERT_SHA256` (release certificate pin), `GOOGLE_PLAY_ENABLED`.
+- A tag ruleset that protects `v*` tags from being moved or deleted.
+- Default workflow token permissions: read-only.
+- Actions allowlist: actions by GitHub and by Marketplace verified creators, plus
+  `reactivecircus/android-emulator-runner`, `browser-actions/setup-chrome`,
+  `softprops/action-gh-release` and `r0adkll/upload-google-play`.
+- Secret scanning with push protection, Dependabot alerts and security updates, and private
+  vulnerability reporting are on.
+- GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
+  `web-deploy.yml` enables `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml` and
+  `codeql.yml` again on every push to the default branch.

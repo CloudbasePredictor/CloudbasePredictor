@@ -1,7 +1,7 @@
 name: Verify web distribution
 
-# The single definition of "the web app is good". web-ci.yml, web-deploy.yml, and release.yml all
-# call this instead of keeping their own copy of the steps.
+# The single definition of "the web app is good". ci.yml, periodic.yml, web-deploy.yml, and
+# release.yml all call this instead of keeping their own copy of the steps.
 #
 # They used to keep their own copies, and the copies drifted: release.yml never grew the
 # launch-site snapshot step, so its browser gate would have failed on the missing dataset the next

@@ -32,8 +32,8 @@ versionCode = 18  // Monotonically increasing integer (required by Google Play)
 
 `node scripts/release/verify-version.mjs` checks that the version name, the
 version code, the store changelog and the F-Droid metadata describe the same
-release. CI runs it on every push and pull request, and the release workflow
-runs it again against the pushed tag before anything is built.
+release. CI runs it for every pull request, and the release workflow runs it
+again against the pushed tag before anything is built.
 
 Release APKs are split per ABI. The `versionCode` in `app/build.gradle.kts`
 is the base release code. The universal APK uses `versionCode * 10`, and
@@ -145,11 +145,12 @@ checkout's `metadata/com.cloudbasepredictor.yml`.
 
 ### 4. Check the release
 
-Every push and pull request already runs a release rehearsal in CI (the
-`Release Rehearsal` job of `Android Tests`): it builds the minified APK and app
-bundle, signs them with a throwaway key and verifies the signatures, so an R8
-or packaging problem shows up before a tag exists. The version files are
-checked by `Repository Checks`. Locally, the quickest confirmation is:
+Every pull request already runs a release rehearsal in CI (`Android / Release
+Rehearsal` in the `CI` workflow): it builds the minified APK and app bundle,
+signs them with a throwaway key, verifies the signatures, and checks 16 KB page
+alignment and the release permissions, so an R8 or packaging problem shows up
+before a tag exists. The version files are checked by `Repository`. See
+[docs/ci.md](docs/ci.md). Locally, the quickest confirmation is:
 
 ```bash
 node scripts/release/verify-version.mjs --remote-tags
@@ -162,7 +163,8 @@ The full set of gates, if you want to run them yourself:
 ./gradlew :app:testDebugUnitTest
 ./gradlew :engine:allTests
 ./gradlew :app:compileDebugAndroidTestKotlin
-./gradlew :app:detekt :engine:detekt
+./gradlew :app:detekt :engine:detekt :shared:detekt
+./gradlew :app:lintDebug :app:lintRelease
 
 # Shared and web release gates
 CHROME_BIN=/path/to/chrome ./gradlew :shared:allTests
@@ -178,7 +180,7 @@ node scripts/launch-sites/verify-snapshot.mjs \
 BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
 CHROME_BIN=/path/to/chrome node scripts/web/check-browser-release.mjs
-npm ci
+npm ci --ignore-scripts
 npx playwright install webkit
 npm run check:web:webkit-input
 
@@ -188,13 +190,25 @@ npm run check:web:webkit-input
 
 Do not create the release tag until CI is green on the release commit.
 
-### 5. Commit and tag
+### 5. Merge and tag
+
+`master` accepts changes only through pull requests, merged by squash. Open a
+release pull request, wait for `Required checks`, merge it, then tag the squash
+commit it created on `master`:
 
 ```bash
+git switch -c release-v<newVersion>
 git add -A
 git commit -m "Release v<newVersion>"
+git push -u origin release-v<newVersion>
+gh pr create --fill
+# after `Required checks` is green:
+gh pr merge --squash --delete-branch
+git switch master
+git pull --ff-only
+git log -1 --oneline   # must be the "Release v<newVersion>" squash commit
 git tag v<newVersion>
-git push origin master --tags
+git push origin v<newVersion>
 ```
 
 ### 6. Automated pipeline
@@ -203,9 +217,11 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
 
 1. Checks that the tag matches `cloudbaseVersionName` and that the version code,
    changelog and F-Droid metadata agree with it
-2. Runs Android unit/engine tests, instrumentation compilation, and static analysis
-3. Builds signed ABI APKs and AAB, and verifies that all of them are signed by
-   one certificate (the expected one, when `RELEASE_CERT_SHA256` is set)
+2. Runs the Android gates of every pull request (`android-verify.yml`) and the
+   F-Droid scanner on the tagged commit
+3. In the `release` environment, without any build cache, builds signed ABI
+   APKs and AAB, and verifies that all of them are signed by one certificate
+   (the expected one, when `RELEASE_CERT_SHA256` is set)
 4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
 5. Optionally publishes the AAB to Google Play internal track
 
