@@ -49,7 +49,8 @@ gh workflow run periodic.yml --ref <branch>            # every check
 ```
 
 The run is listed as `Periodic checks: <checks> (<tests>)`. The workflow must exist on the default
-branch before it can be started.
+branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
+runs every check (`git push origin HEAD:ci-probe/<name>`).
 
 ## Release (`.github/workflows/release.yml`)
 

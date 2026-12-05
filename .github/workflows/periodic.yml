@@ -10,6 +10,8 @@ run-name: >-
 #
 # Run a subset on any branch (docs/ci.md):
 #   gh workflow run periodic.yml --ref <branch> -f checks="instrumented" -f tests="<Class[#method]>"
+# A push to a `ci-probe/**` branch runs every check, also before this workflow is on the default
+# branch; it never skips and never opens an issue.
 #
 # GitHub disables this workflow after 60 days without repository activity, like every workflow with
 # a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
@@ -30,6 +32,9 @@ on:
           `class` argument (Class or Class#method, comma-separated); empty runs the whole suite
         type: string
         default: ""
+  push:
+    branches:
+      - "ci-probe/**"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -37,8 +42,10 @@ env:
 permissions:
   contents: read
 
+# A manual run and the nightly run on the same branch have separate groups and never cancel each
+# other; only a newer run of the same kind and selection replaces an unfinished one.
 concurrency:
-  group: periodic-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}
+  group: periodic-${{ github.event_name }}-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}
   cancel-in-progress: true
 
 jobs:
@@ -51,6 +58,7 @@ jobs:
     outputs:
       checks: ${{ steps.select.outputs.checks }}
       emulator: ${{ steps.select.outputs.emulator }}
+      run: ${{ steps.select.outputs.run }}
     steps:
       - name: Select checks
         id: select
@@ -90,6 +98,7 @@ jobs:
           {
             echo "checks= ${selected} "
             echo "emulator=${emulator}"
+            if [ -n "$selected" ]; then echo "run=true"; else echo "run=false"; fi
           } >> "$GITHUB_OUTPUT"
           echo "Checks: ${selected:-none}" >> "$GITHUB_STEP_SUMMARY"
 
@@ -158,7 +167,7 @@ jobs:
 
   # The whole web verification, which ends with the mobile WebKit input gate on macOS.
   webkit:
-    name: Web
+    name: Periodic web
     needs: plan
     if: contains(needs.plan.outputs.checks, ' webkit ')
     permissions:
@@ -255,7 +264,9 @@ jobs:
         uses: ./.github/actions/ci-alert
         with:
           title: Periodic checks are failing
+          # A cancelled run says nothing about the code: it neither opens nor closes the issue.
           status: >-
-            ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure'
-            || (needs.plan.outputs.checks != ' ' && 'success' || 'skip') }}
+            ${{ contains(needs.*.result, 'failure') && 'failure'
+            || ((contains(needs.*.result, 'cancelled') || needs.plan.outputs.run != 'true') && 'skip')
+            || 'success' }}
           details: Open the run for the failing check and its report artifacts.

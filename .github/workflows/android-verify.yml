@@ -129,18 +129,17 @@ jobs:
           echo "REHEARSAL_CERT_SHA256=$digest" >> "$GITHUB_ENV"
 
       # Same two invocations as release.yml; the F-Droid build is the first one with one ABI.
+      # No KEY_PASSWORD, as in the release environment: the build falls back to KEYSTORE_PASSWORD.
       - name: Build minified release APK
         env:
           KEYSTORE_PASSWORD: rehearsal-only
           KEY_ALIAS: rehearsal
-          KEY_PASSWORD: rehearsal-only
         run: KEYSTORE_PATH="$RUNNER_TEMP/rehearsal.keystore" ./gradlew :app:assembleRelease -PABI_FILTERS=arm64-v8a
 
       - name: Build minified release AAB
         env:
           KEYSTORE_PASSWORD: rehearsal-only
           KEY_ALIAS: rehearsal
-          KEY_PASSWORD: rehearsal-only
         run: KEYSTORE_PATH="$RUNNER_TEMP/rehearsal.keystore" ./gradlew :app:bundleRelease
 
       - name: Verify release signatures

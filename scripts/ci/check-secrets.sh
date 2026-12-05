@@ -12,7 +12,7 @@ echo "== gitleaks: working tree"
 tree="$(mktemp -d)"
 trap 'rm -rf -- "$tree"' EXIT
 git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' f; do
-  [ -f "$f" ] && printf '%s\0' "$f"
+  if [ -f "$f" ]; then printf '%s\0' "$f"; fi
 done | tar --null -T - -cf - | tar -xf - -C "$tree"
 "$gitleaks" dir --no-banner --redact --exit-code 1 --config .gitleaks.toml "$tree" || status=1
 exit "$status"
