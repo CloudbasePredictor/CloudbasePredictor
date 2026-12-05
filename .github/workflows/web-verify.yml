@@ -79,6 +79,8 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Run shared tests (JVM and browser Wasm)
         env:

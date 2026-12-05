@@ -131,6 +131,8 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Enable KVM group permissions
         run: |
@@ -227,6 +229,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
