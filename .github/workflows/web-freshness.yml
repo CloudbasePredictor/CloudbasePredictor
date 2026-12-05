@@ -17,7 +17,7 @@ name: Verify deployed site is current
 # deploy reuses the published dataset while ParaglidingEarth is unavailable, so without this check
 # an outage of the weekly refresh would be invisible.
 #
-# A failing run opens one tracking issue; the next passing run closes it.
+# Each condition has its own tracking issue, closed only when that condition passes.
 #
 # GitHub disables this workflow after 60 days without repository activity, like every workflow with
 # a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
@@ -58,12 +58,21 @@ jobs:
           node-version: "24"
 
       - name: Compare the deployed commit and dataset age with the default branch
+        id: freshness
         run: node scripts/web/check-deployed-freshness.mjs
 
-      - name: Open or close the alert issue
-        if: always()
+      - name: Open or close the deployed site alert
+        if: always() && !cancelled()
         uses: ./.github/actions/ci-alert
         with:
-          title: Deployed web site is stale
-          status: ${{ job.status }}
-          details: The log of the failing run says whether the site is behind the default branch or the launch-site dataset is too old.
+          title: Deployed web site is behind the default branch
+          status: ${{ steps.freshness.outputs.site_status || 'unknown' }}
+          details: The live site is behind the default branch beyond the deployment grace window, or its build metadata is unavailable. See the run log for details.
+
+      - name: Open or close the dataset alert
+        if: always() && !cancelled()
+        uses: ./.github/actions/ci-alert
+        with:
+          title: Deployed launch-site dataset is stale
+          status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
+          details: The launch-site dataset on the live site is older than 45 days, or its manifest is missing or unreadable. See the run log for details.

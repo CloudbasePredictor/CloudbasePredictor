@@ -185,8 +185,10 @@ predicted. It allows a grace window (default 90 minutes) so an in-flight deploy 
 not reported as a stale site.
 
 The same check reads `data/launch-sites/manifest.json` from the live site and
-fails when the dataset is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45). See
-the next section for why a deploy can publish an old dataset.
+fails when the dataset is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45), or its
+manifest is missing or unreadable. Both conditions are evaluated independently,
+including when build metadata cannot be fetched, and either failure makes the
+job fail. See the next section for why a deploy can publish an old dataset.
 
 ## When ParaglidingEarth is unavailable
 
@@ -221,7 +223,17 @@ scheduled run is visible only on the Actions tab. The deploy, the weekly
 refresh, the freshness check and the release workflow therefore report through
 `.github/actions/ci-alert`: the first failing run opens one issue labelled
 `ci-alert`, later failures refresh its text without adding comments, and the
-next successful run closes it.
+next successful run closes it. Cancelled runs leave issues unchanged.
+
+The freshness check tracks two fixed issue titles independently:
+
+- `Deployed web site is behind the default branch`: the live commit differs
+  beyond the grace window, or build metadata is unavailable or unreadable.
+- `Deployed launch-site dataset is stale`: the dataset is older than 45 days,
+  or its manifest is missing or unreadable.
+
+Each issue closes only when its own condition passes, even if the other
+condition keeps the workflow failing.
 
 ## Scheduled workflows and repository inactivity
 
