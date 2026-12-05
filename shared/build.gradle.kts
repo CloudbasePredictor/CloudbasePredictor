@@ -26,7 +26,7 @@ kotlin {
 
     android {
         namespace = "com.cloudbasepredictor.shared"
-        compileSdk = 36
+        compileSdk = 37
         minSdk = 25
         androidResources.enable = true
         compilerOptions {
