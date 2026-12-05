@@ -12,6 +12,13 @@ plugins {
     alias(libs.plugins.metro) apply false
 }
 
+// Kotlin 2.4.21's bundled Webpack leaves bare import.meta aliases in browser bundles.
+// Use a fixed version so the kotlinx-io imports can load in Karma and the web app.
+plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension>()
+        .versions.webpack.version = "5.113.0"
+}
+
 // The generated npm root package.json inherits the Gradle root project name
 // ("Cloudbase predictor"), which is not a legal npm/yarn package name. The
 // file is a private yarn-workspaces aggregator, so rewrite the name to a
