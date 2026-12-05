@@ -43,7 +43,7 @@ checks and, for the instrumented checks, a test filter (the runner's `class` arg
 
 ```bash
 gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
-  -f tests="com.cloudbasepredictor.ui.map.MapScreenTest"
+  -f tests="com.cloudbasepredictor.ui.screens.map.MapScreenTest"
 gh workflow run periodic.yml --ref <branch> -f checks="e2e screenshots"
 gh workflow run periodic.yml --ref <branch>            # every check
 ```
@@ -72,7 +72,7 @@ bash scripts/android/check-16kb.sh app/build/outputs/apk/release/*.apk app/build
 bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
 
 # With an emulator running:
-TESTS=com.cloudbasepredictor.ui.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
+TESTS=com.cloudbasepredictor.ui.screens.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
 
 # Needs CPython 3.12 or 3.13 (PYTHON=python3.13 to choose one):
 bash scripts/ci/fdroid-scan.sh
