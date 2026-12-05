@@ -56,7 +56,7 @@ jobs:
       # Publish exactly the bytes every gate ran against. The previous version built the Pages
       # artifact in the same job as the build, before the WebKit gate had even run.
       - name: Download the verified production distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pages-web-production
           path: dist
@@ -90,7 +90,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Open or close the alert issue
         uses: ./.github/actions/ci-alert

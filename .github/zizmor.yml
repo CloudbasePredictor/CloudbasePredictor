@@ -1,0 +1,15 @@
+# Suppress a finding with an inline `# zizmor: ignore[rule]` comment next to its reason, not by
+# line number here: line-number ignores silently stop matching when a workflow shifts.
+rules:
+  # Actions are referenced by tag; Dependabot keeps the tags current. The repository's Actions
+  # allowlist limits which third-party actions can run at all (docs/ci.md).
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin
+  # Local actions and reusable workflows keep the `./` form that actionlint checks.
+  self-repository:
+    disable: true
+  # The release keeps softprops/action-gh-release; it is on the Actions allowlist.
+  superfluous-actions:
+    disable: true

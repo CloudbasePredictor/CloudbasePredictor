@@ -1,0 +1,7 @@
+# gitleaks configuration for scripts/ci/check-secrets.sh: the default rules plus an allowlist.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "localStorage key names of the favorites store, not credentials"
+regexes = ['''cbp\.(kmp\.)?favorites(\.v1)?''']
