@@ -1,4 +1,15 @@
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            // Use the published implementation modules to avoid intermittent marker POM lookups.
+            val module = when (requested.id.id) {
+                "org.jetbrains.compose" -> "org.jetbrains.compose:compose-gradle-plugin"
+                "com.google.devtools.ksp" -> "com.google.devtools.ksp:symbol-processing-gradle-plugin"
+                else -> return@eachPlugin
+            }
+            requested.version?.let { useModule("$module:$it") }
+        }
+    }
     repositories {
         google {
             content {
