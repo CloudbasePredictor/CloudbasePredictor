@@ -9,7 +9,7 @@ lifecycle = "2.10.0"
 navigationCompose = "2.10.2"
 composeBom = "2026.03.00"
 room = "2.8.5"
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 ksp = "2.3.14"
 kotlin = "2.4.21"
 # detekt 2.0.0-alpha is the first line supporting Kotlin 2.3.x (coordinates moved
