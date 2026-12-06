@@ -55,6 +55,7 @@ android {
         versionName = providers.gradleProperty("cloudbaseVersionName").getOrElse("1.9.1")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["sqlcipherVersion"] = libs.versions.sqlcipher.get()
 
         when {
             requestedTasks.any { it.endsWith("connectedE2eTest") } ->
