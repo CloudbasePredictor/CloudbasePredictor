@@ -101,6 +101,16 @@ jobs:
           status: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.publish.result == 'success' && 'success' || 'skip') }}
           details: "Job results: verify `${{ needs.verify.result }}`, publish `${{ needs.publish.result }}`."
 
+      - name: Open or close the launch-site refresh alert
+        if: always() && !cancelled()
+        uses: ./.github/actions/ci-alert
+        with:
+          title: Fresh launch-site snapshot could not be built
+          status: >-
+            ${{ needs.verify.outputs.live-snapshot-outcome == 'failure' && 'failure' ||
+                (needs.verify.outputs.live-snapshot-outcome == 'success' && needs.publish.result == 'success' && 'success') || 'skip' }}
+          details: Building or validating fresh ParaglidingEarth data failed. The deploy can reuse the last published snapshot. This alert closes once a fresh snapshot is published.
+
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
   # the default branch is such activity, so this is the moment to switch the dataset refresh, the
   # freshness watchdog, the periodic checks and CodeQL back on; otherwise they would stay off until

@@ -203,9 +203,11 @@ fewer sites than `min-sites`, `web-verify.yml` runs
 publishes, checks every tile against the manifest (size and SHA-256), and hands
 it to the build. The site is its own last-known-good copy: each deploy carries
 the dataset forward until a fresh one can be fetched. The step leaves a warning
-on the run, and the restored manifest keeps its original `generatedAt`, so the
-freshness check above reports a dataset that has not been refreshed for too
-long.
+on the run and the deploy opens or updates the
+`Fresh launch-site snapshot could not be built` issue. The deploy closes that issue
+after publishing a fresh snapshot. The restored manifest keeps its original
+`generatedAt` so the freshness check can still report when the published dataset
+exceeds 45 days.
 
 ```bash
 node scripts/launch-sites/restore-deployed-snapshot.mjs \

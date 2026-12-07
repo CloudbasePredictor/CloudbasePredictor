@@ -42,6 +42,10 @@ on:
         description: Artifact name for the verification reports.
         type: string
         required: true
+    outputs:
+      live-snapshot-outcome:
+        description: Outcome of building and validating the live launch-site snapshot.
+        value: ${{ jobs.verify-web.outputs.live-snapshot-outcome }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -55,6 +59,8 @@ jobs:
     name: Verify Kotlin/Wasm web app
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      live-snapshot-outcome: ${{ steps.live_snapshot.outcome }}
 
     steps:
       - name: Checkout
