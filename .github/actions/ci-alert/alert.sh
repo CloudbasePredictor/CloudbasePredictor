@@ -18,10 +18,10 @@ find_open_issue() {
 case "$ALERT_STATUS" in
   failure)
     gh label create "$label" --repo "$GITHUB_REPOSITORY" --force --color B60205 \
-      --description "Opened automatically while a workflow is failing" >/dev/null
-    body="The **${ALERT_WORKFLOW:-workflow}** workflow is failing.
+      --description "Opened automatically when a workflow reports a problem" >/dev/null
+    body="The **${ALERT_WORKFLOW:-workflow}** workflow reported **${ALERT_TITLE}**.
 
-- Latest failing run: ${ALERT_RUN_URL}
+- Latest run reporting the problem: ${ALERT_RUN_URL}
 - Trigger: \`${ALERT_EVENT:-unknown}\` on \`${ALERT_REF:-unknown}\`
 - Reported: $(date -u '+%Y-%m-%d %H:%M UTC')"
     if [ -n "${ALERT_DETAILS:-}" ]; then
@@ -31,7 +31,7 @@ ${ALERT_DETAILS}"
     fi
     body="${body}
 
-This issue is maintained automatically: each failing run refreshes this text, and the next successful run closes the issue."
+This issue is maintained automatically. Each run that reports the problem updates this issue, and a run that reports recovery closes it."
     number="$(find_open_issue)"
     if [ -n "$number" ]; then
       gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body "$body" >/dev/null
