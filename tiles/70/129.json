@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "10169",
+      "geometry": {
+        "coordinates": [
+          79.7826,
+          50.393
+        ]
+      },
+      "properties": {
+        "name": "Taldy",
+        "place": "paragliding takeoff",
+        "countryCode": "kz",
+        "takeoff_altitude": "201",
+        "takeoff_description": "Semey",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10169",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10169",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

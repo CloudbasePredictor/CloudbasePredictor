@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "14429",
+      "geometry": {
+        "coordinates": [
+          42.051,
+          18.5564
+        ]
+      },
+      "properties": {
+        "name": "Matal Mohayl",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "611",
+        "takeoff_description": "Nice Take Off and Easy \r\nthe best wind for take off abofe 10km.",
+        "landing_lat": "18.5589",
+        "landing_lng": "42.0447",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14429",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14429",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "warm",
+        "landing": {
+          "site": "Matal Mohayl",
+          "landing_name": "",
+          "landing_lat": "18.5589",
+          "landing_lng": "42.0447",
+          "landing_altitude": "465",
+          "landing_description": "you can make Top Landing, when you go down there is a nice landing also"
+        }
+      }
+    },
+    {
+      "id": "14430",
+      "geometry": {
+        "coordinates": [
+          42.3895,
+          18.3258
+        ]
+      },
+      "properties": {
+        "name": "sharamh",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "2707",
+        "takeoff_description": "easy take off nice with wind abofe 10km",
+        "landing_lat": "18.3374",
+        "landing_lng": "42.382",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14430",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14430",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "by 4Ã—4",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "sharamh",
+          "landing_name": "",
+          "landing_lat": "18.3374",
+          "landing_lng": "42.382",
+          "landing_altitude": "2493",
+          "landing_description": "in the vally"
+        }
+      }
+    },
+    {
+      "id": "14431",
+      "geometry": {
+        "coordinates": [
+          42.3312,
+          18.2983
+        ]
+      },
+      "properties": {
+        "name": "Alsamma",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "2192",
+        "takeoff_description": "good",
+        "landing_lat": "18.2825",
+        "landing_lng": "42.3355",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14431",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14431",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "car",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Alsamma",
+          "landing_name": "",
+          "landing_lat": "18.2825",
+          "landing_lng": "42.3355",
+          "landing_altitude": "1676",
+          "landing_description": "good"
+        }
+      }
+    },
+    {
+      "id": "17724",
+      "geometry": {
+        "coordinates": [
+          42.2257,
+          18.6591
+        ]
+      },
+      "properties": {
+        "name": "aljadah",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "2760",
+        "takeoff_description": "The location is very good",
+        "landing_lat": "18.622",
+        "landing_lng": "42.1449",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17724",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17724",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "By car",
+        "comments": "",
+        "weather": "At certain times of the year is fit to fly",
+        "landing": {
+          "site": "aljadah",
+          "landing_name": "",
+          "landing_lat": "18.622",
+          "landing_lng": "42.1449",
+          "landing_altitude": "790",
+          "landing_description": "If the speed of the air top 18 have access to a good landing area"
+        }
+      }
+    },
+    {
+      "id": "18855",
+      "geometry": {
+        "coordinates": [
+          42.8487,
+          18.0404
+        ]
+      },
+      "properties": {
+        "name": "alhbalh club",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "2436",
+        "takeoff_description": "ran way for microlight gyroscope fixed wing",
+        "landing_lat": "18.0404",
+        "landing_lng": "42.8487",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "18855",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18855",
+        "ffvl_site_id": "0",
+        "flight_rules": "capt. Abdulbari +966530250000\nflysaudi1@gmail.com",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "alhbalh club",
+          "landing_name": "",
+          "landing_lat": "18.0404",
+          "landing_lng": "42.8487",
+          "landing_altitude": "2436",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7233",
+      "geometry": {
+        "coordinates": [
+          42.3632,
+          18.2699
+        ]
+      },
+      "properties": {
+        "name": "Al Soodh",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "2896",
+        "takeoff_description": "This beautiful launch and Large is suitable for intermediate and professional pilots.",
+        "landing_lat": "18.2826",
+        "landing_lng": "42.3355",
+        "takeoff_parking_lat": "18.2699",
+        "takeoff_parking_lng": "42.3632",
+        "landing_parking_lat": "18.2826",
+        "landing_parking_lng": "42.3355",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7233",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7233",
+        "ffvl_site_id": "0",
+        "flight_rules": "You can flying afternoon, it is nice from June to August. You can flying long time and make Top Landing. When you go to down it easy to came back by Cable car.",
+        "going_there": "Easy by car from ABHA city only 23km.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Al Soodh",
+          "landing_name": "",
+          "landing_lat": "18.2826",
+          "landing_lng": "42.3355",
+          "landing_altitude": "1676",
+          "landing_description": "The landing zone is clearly visible from launch on the right. near of the cable car Station."
+        }
+      }
+    },
+    {
+      "id": "7597",
+      "geometry": {
+        "coordinates": [
+          42.126,
+          18.6563
+        ]
+      },
+      "properties": {
+        "name": "Hada",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "900",
+        "takeoff_description": "very esey",
+        "landing_lat": "18.6593",
+        "landing_lng": "42.1121",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7597",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7597",
+        "ffvl_site_id": "0",
+        "flight_rules": "call me: 0530250000",
+        "going_there": "any car from abha 110 km.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hada",
+          "landing_name": "",
+          "landing_lat": "18.6593",
+          "landing_lng": "42.1121",
+          "landing_altitude": "549",
+          "landing_description": "large"
+        }
+      }
+    }
+  ]
+}

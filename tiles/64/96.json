@@ -1,0 +1,282 @@
+{
+  "features": [
+    {
+      "id": "14129",
+      "geometry": {
+        "coordinates": [
+          12.8586,
+          38.0002
+        ]
+      },
+      "properties": {
+        "name": "Monte Inici",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "1022",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14129",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14129",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14130",
+      "geometry": {
+        "coordinates": [
+          12.6854,
+          38.1007
+        ]
+      },
+      "properties": {
+        "name": "Monte Cofano",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "245",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14130",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14130",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14498",
+      "geometry": {
+        "coordinates": [
+          12.5786,
+          38.0337
+        ]
+      },
+      "properties": {
+        "name": "Erice",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "620",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14498",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14498",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17898",
+      "geometry": {
+        "coordinates": [
+          13.4101,
+          38.0599
+        ]
+      },
+      "properties": {
+        "name": "Ciaculli(Pa)",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "400",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17898",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17898",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18448",
+      "geometry": {
+        "coordinates": [
+          13.9606,
+          38.0213
+        ]
+      },
+      "properties": {
+        "name": "Il Monte",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "201",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18448",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18448",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18857",
+      "geometry": {
+        "coordinates": [
+          13.1681,
+          38.0405
+        ]
+      },
+      "properties": {
+        "name": "Romitello",
+        "place": "paragliding takeoff",
+        "countryCode": "it",
+        "takeoff_altitude": "934",
+        "takeoff_description": "Get up to Romitello village, drive through it via 'Via Romitello' up to the pick-nick place",
+        "landing_lat": "38.0522",
+        "landing_lng": "13.1453",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18857",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18857",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Soaring along the cliff south of Strada Statale 186.",
+        "weather": "",
+        "landing": {
+          "site": "Romitello",
+          "landing_name": "",
+          "landing_lat": "38.0522",
+          "landing_lng": "13.1453",
+          "landing_altitude": "223",
+          "landing_description": "North east of 'Strada Provinciale 135 north east of Borgetto."
+        }
+      }
+    }
+  ]
+}

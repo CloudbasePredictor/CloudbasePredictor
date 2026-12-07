@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "12238",
+      "geometry": {
+        "coordinates": [
+          -145.38,
+          65.4997
+        ]
+      },
+      "properties": {
+        "name": "Eagle Summit",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1069",
+        "takeoff_description": "There are multiple launches in this area and multiple LZ's\r\nthere are lots of places to fly from\r\narea is above tree line for the most part so there is only low lying vegetation everywhere.\r\nCAUTION: there can be many Sharp rocks on some launches that like to eat wings.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "12238",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12238",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take the Steese Hwy Norh to about mile 104 and there will be a parking area on your left. if you drive past the parking area a bit there will be a dirt road up the side of a hill to the main launch. 4X4 recommended. take road to top and you can launch in many directions.\r\nYou can also fly the hill that is accessed by the hiking trail from the lower parking area as well. There are also other launches in the area that will become obvious once you are there.",
+        "comments": "Please contact local pilots before heading out.\r\nMake sure someone knows you are going out there! Dress warm, even in summer there can still be snow on the north side of hills even in july. it still gets quite cold at night.\r\nBring plenty of Food and water. this is very remote site. no services. closest town is circle and theres not much there.\r\n\r\nRidge soaring and thermal flying possible.",
+        "weather": "Big Trucks on hwy.\r\nstrong winds Possible.\r\ncontact local pilots for more info."
+      }
+    }
+  ]
+}

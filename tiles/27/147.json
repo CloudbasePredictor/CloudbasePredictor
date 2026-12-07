@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "18686",
+      "geometry": {
+        "coordinates": [
+          115.006,
+          -34.0821
+        ]
+      },
+      "properties": {
+        "name": "Contos",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "98",
+        "takeoff_description": "Limestone ledge off the main access road",
+        "landing_lat": "-34.0836",
+        "landing_lng": "115.003",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18686",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18686",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Margaret River Western Australia",
+        "comments": "",
+        "weather": "Westerly but not above 8kts",
+        "landing": {
+          "site": "Contos",
+          "landing_name": "",
+          "landing_lat": "-34.0836",
+          "landing_lng": "115.003",
+          "landing_altitude": "15",
+          "landing_description": "Beach or grassed BBQ area"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "features": [
+    {
+      "id": "14540",
+      "geometry": {
+        "coordinates": [
+          -78.45,
+          38.8706
+        ]
+      },
+      "properties": {
+        "name": "Woodstock",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "552",
+        "takeoff_description": "Slot launch - high trees on both sides",
+        "landing_lat": "38.878",
+        "landing_lng": "-78.47",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14540",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14540",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Woodstock",
+          "landing_name": "New landing for Woodstock",
+          "landing_lat": "38.878",
+          "landing_lng": "-78.47",
+          "landing_altitude": "204",
+          "landing_description": "The official landing is marked. Other landings only to be used in emergencies. Please see site guide for more information http://chgpa.org/weather-and-site-info/"
+        }
+      }
+    },
+    {
+      "id": "16590",
+      "geometry": {
+        "coordinates": [
+          -78.2066,
+          38.8537
+        ]
+      },
+      "properties": {
+        "name": "Dickey's Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "699",
+        "takeoff_description": "Short cliff launch with trees surrounding. Requires very good inflation and cliff launching skills.",
+        "landing_lat": "38.8468",
+        "landing_lng": "-78.2238",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16590",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16590",
+        "ffvl_site_id": "0",
+        "flight_rules": "Site requires a Special Use Permit from the Shenandoah National Park. Permits require a P3 rating with Cliff Launch and are yearly and cost $50. You cannot fly without having a permit. No landing inside the park.",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Dickey's Ridge",
+          "landing_name": "Private LZ",
+          "landing_lat": "38.8468",
+          "landing_lng": "-78.2238",
+          "landing_altitude": "276",
+          "landing_description": "LZ is private property and is sometimes overgrown and is hilly. Make sure you close all gates."
+        }
+      }
+    },
+    {
+      "id": "18673",
+      "geometry": {
+        "coordinates": [
+          -78.5089,
+          38.7251
+        ]
+      },
+      "properties": {
+        "name": "Edith's Gap",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "545",
+        "takeoff_description": "Steep slot launch with tall trees in front and on the sides.",
+        "landing_lat": "38.7205",
+        "landing_lng": "-78.4976",
+        "takeoff_parking_lat": "38.7252",
+        "takeoff_parking_lng": "-78.5093",
+        "landing_parking_lat": "38.7187",
+        "landing_parking_lng": "-78.4966",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18673",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18673",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Edith's Gap",
+          "landing_name": "Mason's LZ",
+          "landing_lat": "38.7205",
+          "landing_lng": "-78.4976",
+          "landing_altitude": "290",
+          "landing_description": "Downsloping! Not suitable for HG. Requires RLF signoff. Very difficult to land when it's thermic. Power lines surround the field. Many people have landed in trees. Seek a site intro and read site guide on recommended approach."
+        }
+      }
+    },
+    {
+      "id": "19779",
+      "geometry": {
+        "coordinates": [
+          -79.62,
+          38.7401
+        ]
+      },
+      "properties": {
+        "name": "Pharis Knob",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1231",
+        "takeoff_description": "",
+        "landing_lat": "38.7314",
+        "landing_lng": "-79.6162",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19779",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19779",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "900 vertical feet. Wide open grassy launch and landing zones. Walk up flying.",
+        "weather": "",
+        "landing": {
+          "site": "Pharis Knob",
+          "landing_name": "LZ",
+          "landing_lat": "38.7314",
+          "landing_lng": "-79.6162",
+          "landing_altitude": "1060",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21300",
+      "geometry": {
+        "coordinates": [
+          -79.4352,
+          38.9989
+        ]
+      },
+      "properties": {
+        "name": "Canaan Valley",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1287",
+        "takeoff_description": "Check with locals.  The launch is located on an existing slope facing southwest approximately 300 feet to the South of the top of the exit for Ski Lift A.  A prime landing zone is located at the Miller farm along east Laneville Road (the Millers have provided permission to make use of their field as a landing zone). Other landing zones are the Canaan Crossing entrance meadow and the Canaan Valley Resort visitor’s center.",
+        "landing_lat": "38.9841",
+        "landing_lng": "-79.4538",
+        "takeoff_parking_lat": "39.0087",
+        "takeoff_parking_lng": "-79.4402",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21300",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21300",
+        "ffvl_site_id": "0",
+        "flight_rules": "All pilots flying Canaan Valley must be a current USHPA member and must sign a waiver of liability and assumption of risk covering the takeoff and landing landowners. A copy of the signed waivers will be kept at the Canaan Valley State Park headquarters.\n\nCanaan Valley is open for flying only for Intermediate (P3), (H3) or above rated pilots.\n\nThe site is unsuitable for mini-wings. The use of mini-wings is not permitted at the site.\n\nPilot Requirements:\n\nAll pilots flying at Canaan Valley must attend a takeoff and landing briefing before flying the site. An acknowledged USHPA site guide that has a signed waiver at the Canaan Valley State Park headquarters must be the person to conduct the site briefing.\n\nAll pilots are restricted from takeoff when winds are more than 45 degrees cross at the available launch points, or when the wind is greater than 15 mph when measured at the launch point.\n\nAll pilots must maintain a minimum 150ft clearance above or around any roadways or power lines along the flight path.\n\nAll pilots must wear a helmet when flying the site.\n\nAll pilots must carry a DHV certified reserve parachute.\n\nAll pilots must fly with a VHF-FM radio.\n\nAll pilots must carry a “tree kit” containing a minimum of 50 feet of rescue cord in case of an unplanned landing in a tree where an extraction may be necessitated.",
+        "going_there": "Any pilot wishing to fly the site must register at the State Park headquarters at Canaan Valley.\n\nAny pilot wishing to fly the site must have a waiver in file at the State Park headquarters. The waiver will include a notice that a site briefing has taken place. The waiver will also include emergency contact information.\n\nAny pilot that attempts to fly without providing the signed waiver or without filing the required paperwork with the State Park will be trespassing on the Park property and will lose flying privileges for the site.",
+        "comments": "Check website for contact info.",
+        "weather": "Do not launch if winds are more than 45º cross on launch.",
+        "landing": {
+          "site": "Canaan Valley",
+          "landing_name": "LZ",
+          "landing_lat": "38.9841",
+          "landing_lng": "-79.4538",
+          "landing_altitude": "845",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23081",
+      "geometry": {
+        "coordinates": [
+          -79.9966,
+          38.4211
+        ]
+      },
+      "properties": {
+        "name": "Snowshoe",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "12400",
+        "takeoff_description": "https://www.rmhpa.org/Downloads/copper/CopperMountainSite_Launch&LZ.pdf",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23081",
+        "last_edit": "2023-02-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=23081",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "7391",
+      "geometry": {
+        "coordinates": [
+          -78.512,
+          38.3105
+        ]
+      },
+      "properties": {
+        "name": "Daniels",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "498",
+        "takeoff_description": "1700 MSL, 880' vertical\r\nGentle slop, slot.\r\nGlide slope to LZ: 4.3:1\r\nCareful with rotor in bowl to right of launch.\r\nSoarable along 1.5 mile ridge.",
+        "landing_lat": "38.2995",
+        "landing_lng": "-78.5098",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7391",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7391",
+        "ffvl_site_id": "0",
+        "flight_rules": "Previously sensitive site.  Now owned by a hang glider pilot and historical issues seem to have been put to rest.",
+        "going_there": "From DC:\r\nI-66 W \r\nto US-29 S (exit 43A) proceed 63 miles\r\nR Fredericksburg Rd, then 4.0 miles\r\nR US-33W, then go 3.2 miles\r\nL Dyke Rd, then go 2.4 miles\r\nR Rosebrook Rd, then R snow mountain road, then onto track",
+        "comments": "Not much parking. Hiking up is an option via a fairly direct 4WD road. Charlottesville airport is 15 miles SE of site.  Track is not currently passable without 4WD.",
+        "weather": "",
+        "landing": {
+          "site": "Daniels",
+          "landing_name": "",
+          "landing_lat": "38.2995",
+          "landing_lng": "-78.5098",
+          "landing_altitude": "221",
+          "landing_description": "Large pasture"
+        }
+      }
+    }
+  ]
+}

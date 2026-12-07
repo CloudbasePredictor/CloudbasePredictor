@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "10867",
+      "geometry": {
+        "coordinates": [
+          -57.5944,
+          -38.1198
+        ]
+      },
+      "properties": {
+        "name": "Mar del Plata acantilados",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "5",
+        "takeoff_description": "",
+        "landing_lat": "-38.1196",
+        "landing_lng": "-57.5942",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10867",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10867",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mar del Plata acantilados",
+          "landing_name": "",
+          "landing_lat": "-38.1196",
+          "landing_lng": "-57.5942",
+          "landing_altitude": "5",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10868",
+      "geometry": {
+        "coordinates": [
+          -57.5316,
+          -38.0147
+        ]
+      },
+      "properties": {
+        "name": "Playa Varesse",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "23",
+        "takeoff_description": "",
+        "landing_lat": "-38.0148",
+        "landing_lng": "-57.5316",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10868",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10868",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Playa Varesse",
+          "landing_name": "",
+          "landing_lat": "-38.0148",
+          "landing_lng": "-57.5316",
+          "landing_altitude": "23",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

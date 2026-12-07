@@ -1,0 +1,261 @@
+{
+  "features": [
+    {
+      "id": "10018",
+      "geometry": {
+        "coordinates": [
+          -75.5481,
+          40.8075
+        ]
+      },
+      "properties": {
+        "name": "Little Gap",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "405",
+        "takeoff_description": "About 1km from the parking lot along the Appalachian Trail, where the trees open up on the right. Just before the power line.",
+        "landing_lat": "40.8188",
+        "landing_lng": "-75.5406",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10018",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10018",
+        "ffvl_site_id": "0",
+        "flight_rules": "USHPA and Water Gap club membership. P2 rating with observer. P-3 and higher required between 12-4 pm............  \n\nAllentown airport Class C- airspace on backside of ridge. Avoid 2800-4400 msl",
+        "going_there": "Usual meeting point for regulars is near the landing zone behind Linda's Country Gap Inne.\r\n\r\nTo get to the top, park at the parking lot on Blue Mountain Road and hike to the launch zone.  Regulars usually carpool to the top together.",
+        "comments": "Nice ridge soaring and strong mid-day thermals sight.  Beware of electric power lines, especially near Secondary landing zone.",
+        "weather": "Need  NW -N- NE winds.",
+        "landing": {
+          "site": "Little Gap",
+          "landing_name": "",
+          "landing_lat": "40.8188",
+          "landing_lng": "-75.5406",
+          "landing_altitude": "138",
+          "landing_description": "Primary:  In the open field behind Linda's Country Gap Inne,  left of the baseball diamond.  \r\n\r\nSecondary:  To the right of the factory, directly down the fall line from the take off"
+        }
+      }
+    },
+    {
+      "id": "10338",
+      "geometry": {
+        "coordinates": [
+          -75.9472,
+          40.1121
+        ]
+      },
+      "properties": {
+        "name": "Mount Parapoo",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "293",
+        "takeoff_description": "North and West slopes, preferably from the Western peak. 4WD may be required to access portions of the Northern slope. Eastern peak is an active landfill.",
+        "landing_lat": "40.1141",
+        "landing_lng": "-75.9477",
+        "takeoff_parking_lat": "40.1119",
+        "takeoff_parking_lng": "-75.9453",
+        "landing_parking_lat": "40.1119",
+        "landing_parking_lng": "-75.9454",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10338",
+        "last_edit": "2024-08-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=10338",
+        "ffvl_site_id": "0",
+        "flight_rules": "Gated site accessible only by accompaniment of site coordinator.\nNO SMOKING.\nValid USHPA membership or equivalent required to fly.\nHelmet required when flying or kiting.\nRadio required for flying.\nhttps://www.chestercountyswa.org/347/Web-Cam\nYou might want to call in advance",
+        "going_there": "Directly off of 322 in Narvon, PA. Site is property of Chester County Solid Waste Authority.",
+        "comments": "West peak elevation is 1130 feet MSL.\r\nNorth ridge is between 1100 and 1110 feet MSL.\r\nLatest topo survey available upon request.\r\n\r\nHours of operation:\r\nMonday - Friday 5:30 PM to sunset\r\nSaturday 12:30 PM to sunset\r\nSunday sunrise to sunset",
+        "weather": "There are 2 weather stations located on site. One is at the base of the Northern slope (Tower) and the second is on the West peak (Site2). They are updated periodically and can be viewed at this site: \nhttp://www.chestercswaweather.org/",
+        "landing": {
+          "site": "Mount Parapoo",
+          "landing_name": "",
+          "landing_lat": "40.1141",
+          "landing_lng": "-75.9477",
+          "landing_altitude": "284",
+          "landing_description": "Preferably on the North and West slopes, at your own discretion. There are several obstacles on the slopes, including methane wellheads, debris fences, and guard rails."
+        }
+      }
+    },
+    {
+      "id": "14830",
+      "geometry": {
+        "coordinates": [
+          -75.5496,
+          40.1602
+        ]
+      },
+      "properties": {
+        "name": "Kolb Field PPG",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "90",
+        "takeoff_description": "POWERED PARAGLIDING & ULTRALITE\r\n\r\n2500' Grass Runway",
+        "landing_lat": "40.1602",
+        "landing_lng": "-75.5494",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14830",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14830",
+        "ffvl_site_id": "0",
+        "flight_rules": "Far part 103",
+        "going_there": "1 mile north ofthe rt23 and rt724 split. Go between 2 white concrete pillars on right and park atgreen hanger. 2500 foot grass runway behind hanger",
+        "comments": "3Hour prior notification required",
+        "weather": "",
+        "landing": {
+          "site": "Kolb Field PPG",
+          "landing_name": "",
+          "landing_lat": "40.1602",
+          "landing_lng": "-75.5494",
+          "landing_altitude": "91",
+          "landing_description": "POWERED PARAGLIDING & ULTRALITE\r\n2500' Grass Runway"
+        }
+      }
+    },
+    {
+      "id": "6696",
+      "geometry": {
+        "coordinates": [
+          -74.4032,
+          41.6726
+        ]
+      },
+      "properties": {
+        "name": "Ellenville",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "414",
+        "takeoff_description": "The main launch faces WNW - NW. It is wide and grassy, with level set up space for twenty hang gliders or dozens of paragliders. There is a separate, narrower launch that faces west.",
+        "landing_lat": "41.6876",
+        "landing_lng": "-74.4075",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "6696",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6696",
+        "ffvl_site_id": "0",
+        "flight_rules": "Ellenville is private and not a USHPA site. You must have a USHPA rating to fly; H4/P4 mid-day in the summer, H3/P3 otherwise. Foreign ratings are not accepted. Before flying you must check in at the LZ, behind the white house on the right at the end of Hang Glider Road, where you can sign a waiver and pay for a day pass. Please get a site briefing from an experienced pilot if it's your first time here.",
+        "going_there": "See rules section.",
+        "comments": "Please make sure and get a briefing. One experienced pilot says, \"Ellenville looks like a country club, but it merits as much respect as the Owens Valley.\" Conditions can be quite rough, sometimes without warning. This is more likely when the wind is northerly, but it's possible anytime. When you come in to land, bring your A game even if the air is calm; dustless dust devils have been known to occur, especially late morning in calm air, and other surprises are possible. // If you're an experienced pilot wanting to go XC, be ready to launch as soon as the thermal cycles get going. This won't be early, since the site faces west, but it might be as early as 11:30. In the summer avoid launching or landing mid-afternoon. The cycles can come through like freight trains. Climbs of 10 m/s (2000 fpm) have been recorded in front of launch on days that were mild after leaving the valley. // For a challenging XC with good landing options and no big retrieve: fly an out-and-return, crosswind, toward or to Kingston (about 80k total). // If you're not a strong XC pilot, you will have a nicer, higher flight and more fun if you wait until late afternoon to launch, or even until evening in the summer, when glass off conditions are common. Make sure the winds are decreasing rather than increasing; either thing can happen and many eager paragliders have been blown back. // These cautions are serious, but also shouldn't scare you away if you're an experienced pilot. Ellenville is a beautiful place to fly. Here's a video: http://www.youtube.com/watch?v=tNa6Ho7azVo",
+        "weather": "See weather tab.",
+        "landing": {
+          "site": "Ellenville",
+          "landing_name": "",
+          "landing_lat": "41.6876",
+          "landing_lng": "-74.4075",
+          "landing_altitude": "103",
+          "landing_description": "The large field on the south side of Hang Glider Road, with the obvious volcano shaped training hill and a white house at the east end against the trees (Tony's house). \r\n\r\nPlease do not land in the next field adjacent to the south, which is used for organic farming."
+        }
+      }
+    },
+    {
+      "id": "7300",
+      "geometry": {
+        "coordinates": [
+          -75.183,
+          40.9377
+        ]
+      },
+      "properties": {
+        "name": "Kirkridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "458",
+        "takeoff_description": "Narrow, almost slot launch.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7300",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7300",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site and LZs in the entire valley are sensitive and LZs have been lost due to inconsiderate use. It is essential to contact the local chapter for the latest use protocols and where to land without further jeopardizing the site.\n\nH4 / P4 Site due to the restricted size of newer allowable LZs.\n\nhttps://www.watergapclub.org/  for more info\n\nKIRKRIDGE.SSE 650’AGL AdvancedFSL PGLZ-6.5/1. HGLZ-5.5/1. Under terms of National Park Service Special Use Permit. \n\nLanding outside primary LZ & toplanding subject to suspension; reinstatement if pilot’s justification accepted by Safety Committee. Advanced must have walk-thru safety signoff by any site monitor; intermediates only by same wing-type monitor. No flying without same wing-type monitor present. PGLZ must be entered at 150' AGL to safely clear power lines (yellow). 2 flights/day max. No training or practice flights. No more than 25 pilots. 20 mph max wind for HG, 15 mph PG due to tree rotors. Launchable 125°-185° ESE-SSW with gust factor <10mphHG <5mphPG. Best winds 150° 8-12mph.",
+        "going_there": "Near Water Gap, Pennsylvania",
+        "comments": "Video: http://www.youtube.com/watch?v=Wg3xnn4FAyE",
+        "weather": ""
+      }
+    }
+  ]
+}

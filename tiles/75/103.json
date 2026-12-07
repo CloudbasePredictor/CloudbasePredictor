@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "10871",
+      "geometry": {
+        "coordinates": [
+          26.1874,
+          61.894
+        ]
+      },
+      "properties": {
+        "name": "Leivonmaki",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "120",
+        "takeoff_description": "Towing on a 1400m runway",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10871",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10871",
+        "ffvl_site_id": "0",
+        "flight_rules": "FL95, airband radio when flying to west- nord",
+        "going_there": "62 17.521â€™ 62 17â€™31.3â€™â€™\r\n\r\n25 37.484â€™ 25 37â€™29.1â€™â€™",
+        "comments": "Many +100km XC flight, best XC time may-aug, in may cloud base can be +2900m from a groud and there -15c =)",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23800",
+      "geometry": {
+        "coordinates": [
+          26.1267,
+          60.9001
+        ]
+      },
+      "properties": {
+        "name": "Isolähde",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "68",
+        "takeoff_description": "Winch towing",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23800",
+        "last_edit": "2025-06-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=23800",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

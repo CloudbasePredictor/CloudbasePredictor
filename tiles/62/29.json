@@ -1,0 +1,343 @@
+{
+  "features": [
+    {
+      "id": "11745",
+      "geometry": {
+        "coordinates": [
+          -121.438,
+          35.9233
+        ]
+      },
+      "properties": {
+        "name": "Big Sur - Knobett",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "675",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11745",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11745",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23949",
+      "geometry": {
+        "coordinates": [
+          -121.46,
+          35.935
+        ]
+      },
+      "properties": {
+        "name": "Big Sur - Lower Hike and Fly",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "305",
+        "takeoff_description": "Takeoff is undeveloped and there are a few smaller trees that you need to fly over after launch. With any wind these should be easily cleared. You might be tempted to launch above the trail to have more clearance, but there is a tree on pilots left that can get in the way (don't ask me how I know), so it's better to launch a tiny but further down with more room. Exact launch coordinates 35.935109, -121.460307",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23949",
+        "last_edit": "2026-07-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23949",
+        "ffvl_site_id": "0",
+        "flight_rules": "National forest... same rules as Prewitt launch",
+        "going_there": "The trail can be found on some maps. basically you follow the trail that is marked as a road on google maps behind the fire station, then take the left after a half mile or so on the trail maked as \"loop trail\". The trail becomes very overgrown and once you can hike straight up the ridge, you should just hike straight up.",
+        "comments": "I only launched here 1.5 times and if you can get a ride to Prewitt, that is better, but this is nice if you only can hike and fly.",
+        "weather": "I launched with a NW wind and it worked well providing over an hour of ridge soaring and wind on launch was probably only 6-8mph cycles coming through. The soarable area is pretty small to pilots right, but fun. Bad sink exist on the lee side in NW. The previous day I launched from Prewitt Ridge and this launch area was the location of the best thermal and I climbed from 850ft to 2800ft... "
+      }
+    },
+    {
+      "id": "6798",
+      "geometry": {
+        "coordinates": [
+          -120.645,
+          35.3471
+        ]
+      },
+      "properties": {
+        "name": "Cuesta Grade",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "626",
+        "takeoff_description": "This site is a drive-up with a fairly nice launch area.  Please get a site checkout from a local SLOSA pilot prior to flying this site.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6798",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6798",
+        "ffvl_site_id": "0",
+        "flight_rules": "None",
+        "going_there": "",
+        "comments": "This site has some XC potential.  Lately PG flights of 22 miles are not uncommon. This site has been popular with HGs for many years. Please contact a local SLOSA pilot for a site checkout prior to flying this site.  www.slosa.net",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7006",
+      "geometry": {
+        "coordinates": [
+          -121.453,
+          35.9709
+        ]
+      },
+      "properties": {
+        "name": "Big Sur - Wild cattle",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "974",
+        "takeoff_description": "Please Note:  The roads to launch are periodically closed, due to forest fires and landslides.  Before traveling to Big Sur for flying, please check with the Los Padres National Forest (805.968.6640) to make sure that the roads to launch are open.  They are serious about the road closures, with fines of $5,000-$10,000 and up to six months in jail, and the local residents are on the lookout for violators.",
+        "landing_lat": "35.9332",
+        "landing_lng": "-121.47",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7006",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7006",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Normally a beginner site, beware of wind shear from lower layer of air from the ocean.",
+        "weather": "The conditions are most reliable from fall through spring.  It is usually too foggy to fly at Big Sur during the summer.  Conditions for soaring are best between Christmas and Martin Luther King's birthday.  You can typically count on having a beautiful, smooth sled ride, but soaring flights can be had on pre- and post-frontal days.",
+        "landing": {
+          "site": "Big Sur - Wild cattle",
+          "landing_name": "",
+          "landing_lat": "35.9332",
+          "landing_lng": "-121.47",
+          "landing_altitude": "43",
+          "landing_description": "Large field."
+        }
+      }
+    },
+    {
+      "id": "7289",
+      "geometry": {
+        "coordinates": [
+          -120.873,
+          35.4283
+        ]
+      },
+      "properties": {
+        "name": "Cayucos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "203",
+        "takeoff_description": "This site is generally a Hike-up site but a 4X4 can make it up if dry.  Please do not attempt to drive up if the road is wet.  The area is private land & has cattle on it. Close all gates.",
+        "landing_lat": "35.4208",
+        "landing_lng": "-120.879",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7289",
+        "last_edit": "2024-05-07",
+        "pge_link": "http://www.paraglidingearth.com/?site=7289",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Please contact the local club: San Luis Soaring Assn.  https://slosoar.org/",
+        "weather": "Thermal block can cause an otherwise nice looking day to be turbulent and tricky.  Get a local pilot to give you a site checkout.",
+        "landing": {
+          "site": "Cayucos",
+          "landing_name": "",
+          "landing_lat": "35.4208",
+          "landing_lng": "-120.879",
+          "landing_altitude": "0",
+          "landing_description": "On the beach - Please be considerate of home owners on the beach & minimize the time you fly over their homes."
+        }
+      }
+    },
+    {
+      "id": "7290",
+      "geometry": {
+        "coordinates": [
+          -120.68,
+          35.2657
+        ]
+      },
+      "properties": {
+        "name": "Laguna Lake",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "112",
+        "takeoff_description": "From the top of the hill. Hike up.",
+        "landing_lat": "35.2643",
+        "landing_lng": "-120.681",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7290",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7290",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contact San Luis Obispo airport to notify that paragliders will be flying the site below moutain height.",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Laguna Lake",
+          "landing_name": "",
+          "landing_lat": "35.2643",
+          "landing_lng": "-120.681",
+          "landing_altitude": "53",
+          "landing_description": "At the base of the hill."
+        }
+      }
+    },
+    {
+      "id": "7291",
+      "geometry": {
+        "coordinates": [
+          -120.878,
+          35.2932
+        ]
+      },
+      "properties": {
+        "name": "Montana de Oro",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "46",
+        "takeoff_description": "Contact the local club.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7291",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7291",
+        "ffvl_site_id": "0",
+        "flight_rules": "Permit requires; USHPA and SLOSA club memberships, sign-in and sign-out at designated area.",
+        "going_there": "",
+        "comments": "THREATENED SITE. MUST CONTACT THE LOCAL CLUB BEFORE GOING THERE: http://www.slosa.net -\r\nCertain months are restricted due to local bird life & you can and WILL be prosecuted by Park Rangers for flying when & where the restrictions apply. CONTACT THE LOCAL CLUB.",
+        "weather": "Thermal Block can cause very turbulent conditions while looking fairly benign.  If locals aren't flying, it's a good idea to avoid MDO."
+      }
+    }
+  ]
+}

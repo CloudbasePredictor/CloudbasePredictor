@@ -1,0 +1,343 @@
+{
+  "features": [
+    {
+      "id": "10958",
+      "geometry": {
+        "coordinates": [
+          -59.02,
+          -34.17
+        ]
+      },
+      "properties": {
+        "name": "LA SIERRA",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "13",
+        "takeoff_description": "",
+        "landing_lat": "-34.17",
+        "landing_lng": "-59.02",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10958",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10958",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "LA SIERRA",
+          "landing_name": "",
+          "landing_lat": "-34.17",
+          "landing_lng": "-59.02",
+          "landing_altitude": "13",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10959",
+      "geometry": {
+        "coordinates": [
+          -59.5014,
+          -34.1814
+        ]
+      },
+      "properties": {
+        "name": "ARECO FLY",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "47",
+        "takeoff_description": "Despegue con Torno (Towing)",
+        "landing_lat": "-34.1815",
+        "landing_lng": "-59.5012",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10959",
+        "last_edit": "2023-08-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=10959",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "ARECO FLY",
+          "landing_name": "Arecofly",
+          "landing_lat": "-34.1815",
+          "landing_lng": "-59.5012",
+          "landing_altitude": "46",
+          "landing_description": "Despegue con Torno (Towing)"
+        }
+      }
+    },
+    {
+      "id": "11884",
+      "geometry": {
+        "coordinates": [
+          -59.1808,
+          -34.2117
+        ]
+      },
+      "properties": {
+        "name": "Ruta 193 Km 20",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "28",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11884",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11884",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from FAVL Argentina League",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19716",
+      "geometry": {
+        "coordinates": [
+          -58.0844,
+          -35.0956
+        ]
+      },
+      "properties": {
+        "name": "Pampa Fly",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "21",
+        "takeoff_description": "",
+        "landing_lat": "-35.0956",
+        "landing_lng": "-58.0844",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19716",
+        "last_edit": "2023-10-11",
+        "pge_link": "http://www.paraglidingearth.com/?site=19716",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pampa Fly",
+          "landing_name": "",
+          "landing_lat": "-35.0956",
+          "landing_lng": "-58.0844",
+          "landing_altitude": "21",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23004",
+      "geometry": {
+        "coordinates": [
+          -59.4565,
+          -34.6431
+        ]
+      },
+      "properties": {
+        "name": "Club Argentino de Aladelta /Flyranch Bs As",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "33",
+        "takeoff_description": "Pista del Aeródromo publico Mercedes",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "23004",
+        "last_edit": "2023-10-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23004",
+        "ffvl_site_id": "0",
+        "flight_rules": "Argentine license or your country, with authorization for aerotowing. 2m VHF radio",
+        "going_there": "26th street and Rio Lujan crossing",
+        "comments": "Aerotowing using Moyes Dragonfly",
+        "weather": "Flight throughout the year. Best in November, December, January and February. Cross country flight in all directions. infinite plain"
+      }
+    },
+    {
+      "id": "23250",
+      "geometry": {
+        "coordinates": [
+          -58.1524,
+          -35.0482
+        ]
+      },
+      "properties": {
+        "name": "Airlider Paramotor",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "21",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23250",
+        "last_edit": "2023-06-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23250",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23966",
+      "geometry": {
+        "coordinates": [
+          -58.176,
+          -34.7604
+        ]
+      },
+      "properties": {
+        "name": "Berazategui",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "2",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23966",
+        "last_edit": "2026-07-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=23966",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

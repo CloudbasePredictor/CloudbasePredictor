@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "17728",
+      "geometry": {
+        "coordinates": [
+          66.6782,
+          24.8578
+        ]
+      },
+      "properties": {
+        "name": "Mubarak Village",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "74",
+        "takeoff_description": "Easy Take off from Sandy Slope.",
+        "landing_lat": "24.8578",
+        "landing_lng": "66.6835",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "17728",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17728",
+        "ffvl_site_id": "0",
+        "flight_rules": "APPI / USPA / BHPA",
+        "going_there": "No Public Transport available, One can use normal vehicle to get there... Light trekking.",
+        "comments": "Excellent Training Site, As the Take off & Landing is Sandy.",
+        "weather": "Best Flying times are either early morning or late afternoon, Mid November to February",
+        "landing": {
+          "site": "Mubarak Village",
+          "landing_name": "",
+          "landing_lat": "24.8578",
+          "landing_lng": "66.6835",
+          "landing_altitude": "29",
+          "landing_description": "As easy as it can be, as its all Sandy."
+        }
+      }
+    },
+    {
+      "id": "17967",
+      "geometry": {
+        "coordinates": [
+          66.6726,
+          24.8533
+        ]
+      },
+      "properties": {
+        "name": "Mubarak Village II",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "63",
+        "takeoff_description": "Small area for take off",
+        "landing_lat": "24.8522",
+        "landing_lng": "66.671",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17967",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17967",
+        "ffvl_site_id": "0",
+        "flight_rules": "BHPA | USPA | APPI",
+        "going_there": "By normal private car.",
+        "comments": "Excellent site for training as you have steady wind coming from sea directly.",
+        "weather": "Flying not possible between Feb - Sep",
+        "landing": {
+          "site": "Mubarak Village II",
+          "landing_name": "",
+          "landing_lat": "24.8522",
+          "landing_lng": "66.671",
+          "landing_altitude": "39",
+          "landing_description": "Cleared area for landing"
+        }
+      }
+    }
+  ]
+}

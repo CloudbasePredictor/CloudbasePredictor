@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "15560",
+      "geometry": {
+        "coordinates": [
+          133.903,
+          34.3616
+        ]
+      },
+      "properties": {
+        "name": "Oogoshi (Sakaide)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "297",
+        "takeoff_description": "Data in map is for EAST -TO/ LZ!\r\nWest TO: N34.36349 E133.89988,270m",
+        "landing_lat": "34.3759",
+        "landing_lng": "133.901",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15560",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15560",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Same access for East and West TO. East TO is 10mins hike from West TO.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Oogoshi (Sakaide)",
+          "landing_name": "",
+          "landing_lat": "34.3759",
+          "landing_lng": "133.901",
+          "landing_altitude": "2",
+          "landing_description": "West LZ: N34.35788 E133.89417, 10m"
+        }
+      }
+    },
+    {
+      "id": "15688",
+      "geometry": {
+        "coordinates": [
+          132.149,
+          34.077
+        ]
+      },
+      "properties": {
+        "name": "Koshojiyama",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "546",
+        "takeoff_description": "",
+        "landing_lat": "34.0708",
+        "landing_lng": "132.132",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "132.123",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15688",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15688",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Koshojiyama",
+          "landing_name": "",
+          "landing_lat": "34.0708",
+          "landing_lng": "132.132",
+          "landing_altitude": "118",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15710",
+      "geometry": {
+        "coordinates": [
+          133.543,
+          35.0833
+        ]
+      },
+      "properties": {
+        "name": "Ohsayama Flight Area (Mt.Osa)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "880",
+        "takeoff_description": "different TO's available for HG and PG.\r\nPG: large for main wind direction.",
+        "landing_lat": "35.0788",
+        "landing_lng": "133.551",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15710",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15710",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "25 minutes' walk from Osakabe Station of JR Kishin Line - or arrange transport from train station...\r\nTransport to TO by bus from flight school",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ohsayama Flight Area (Mt.Osa)",
+          "landing_name": "",
+          "landing_lat": "35.0788",
+          "landing_lng": "133.551",
+          "landing_altitude": "490",
+          "landing_description": "large, easy LZ: but not level, slightly downhill"
+        }
+      }
+    },
+    {
+      "id": "16394",
+      "geometry": {
+        "coordinates": [
+          133.881,
+          34.4614
+        ]
+      },
+      "properties": {
+        "name": "Ojigatake/ Ojigadake",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "218",
+        "takeoff_description": "space for 1 PG at a time",
+        "landing_lat": "34.4565",
+        "landing_lng": "133.881",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16394",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16394",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "car",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ojigatake/ Ojigadake",
+          "landing_name": "",
+          "landing_lat": "34.4565",
+          "landing_lng": "133.881",
+          "landing_altitude": "7",
+          "landing_description": "beach"
+        }
+      }
+    },
+    {
+      "id": "18351",
+      "geometry": {
+        "coordinates": [
+          133.929,
+          34.0595
+        ]
+      },
+      "properties": {
+        "name": "Takayama East",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "519",
+        "takeoff_description": "500m launch site. Able to launch in N ~ S winds.",
+        "landing_lat": "34.0484",
+        "landing_lng": "133.927",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18351",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18351",
+        "ffvl_site_id": "0",
+        "flight_rules": "None",
+        "going_there": "Car required",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Takayama East",
+          "landing_name": "",
+          "landing_lat": "34.0484",
+          "landing_lng": "133.927",
+          "landing_altitude": "68",
+          "landing_description": "Sansan landing area is 1km south of the launch site."
+        }
+      }
+    },
+    {
+      "id": "18814",
+      "geometry": {
+        "coordinates": [
+          133.666,
+          34.1787
+        ]
+      },
+      "properties": {
+        "name": "nio",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "395",
+        "takeoff_description": "",
+        "landing_lat": "34.1894",
+        "landing_lng": "133.649",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18814",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18814",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "nio",
+          "landing_name": "",
+          "landing_lat": "34.1894",
+          "landing_lng": "133.649",
+          "landing_altitude": "4",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19249",
+      "geometry": {
+        "coordinates": [
+          133.823,
+          34.3736
+        ]
+      },
+      "properties": {
+        "name": "Bisan-Seto",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "70",
+        "takeoff_description": "34.3736N\r\n133.8230E",
+        "landing_lat": "34.3844",
+        "landing_lng": "133.823",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19249",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19249",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Bisan-Seto",
+          "landing_name": "",
+          "landing_lat": "34.3844",
+          "landing_lng": "133.823",
+          "landing_altitude": "4",
+          "landing_description": "34.3844N\r\n133.8230E"
+        }
+      }
+    }
+  ]
+}

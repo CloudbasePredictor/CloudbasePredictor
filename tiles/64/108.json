@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "15518",
+      "geometry": {
+        "coordinates": [
+          36.5773,
+          39.8478
+        ]
+      },
+      "properties": {
+        "name": "YÄ±ldÄ±zeli Ã‡al Tepesi",
+        "place": "paragliding takeoff",
+        "countryCode": "tr",
+        "takeoff_altitude": "1802",
+        "takeoff_description": "Ã‡al has got a very wide takeoff area. In front of takeoff area is clear. There is nothing to cause turbulence for takeoff.450 m",
+        "landing_lat": "39.8624",
+        "landing_lng": "36.5737",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15518",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15518",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "A good place for paragliding.",
+        "weather": "",
+        "landing": {
+          "site": "YÄ±ldÄ±zeli Ã‡al Tepesi",
+          "landing_name": "",
+          "landing_lat": "39.8624",
+          "landing_lng": "36.5737",
+          "landing_altitude": "1376",
+          "landing_description": "Landing area clear and wide. Pilots can land the fields at the side of the main road easily."
+        }
+      }
+    },
+    {
+      "id": "15519",
+      "geometry": {
+        "coordinates": [
+          37.0892,
+          39.7142
+        ]
+      },
+      "properties": {
+        "name": "Tatlısu yamaç",
+        "place": "paragliding takeoff",
+        "countryCode": "tr",
+        "takeoff_altitude": "1523",
+        "takeoff_description": "Large enough",
+        "landing_lat": "39.7239",
+        "landing_lng": "37.0861",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15519",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15519",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Tatlısu yamaç",
+          "landing_name": "",
+          "landing_lat": "39.7239",
+          "landing_lng": "37.0861",
+          "landing_altitude": "1334",
+          "landing_description": "Very suitable for beginner pilots."
+        }
+      }
+    }
+  ]
+}

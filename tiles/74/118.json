@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "16598",
+      "geometry": {
+        "coordinates": [
+          57.1266,
+          58.2018
+        ]
+      },
+      "properties": {
+        "name": "Miteyka",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "144",
+        "takeoff_description": "",
+        "landing_lat": "58.2009",
+        "landing_lng": "57.1259",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16598",
+        "last_edit": "2025-05-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=16598",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Лучшая горка в Пермском крае",
+        "weather": "3-5 м/с, Юго-Запад",
+        "landing": {
+          "site": "Miteyka",
+          "landing_name": "",
+          "landing_lat": "58.2009",
+          "landing_lng": "57.1259",
+          "landing_altitude": "107",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

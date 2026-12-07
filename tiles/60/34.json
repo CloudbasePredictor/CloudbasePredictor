@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "9937",
+      "geometry": {
+        "coordinates": [
+          -110.787,
+          31.8172
+        ]
+      },
+      "properties": {
+        "name": "Box Canyon (Tucson)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1858",
+        "takeoff_description": "",
+        "landing_lat": "31.8242",
+        "landing_lng": "-110.807",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9937",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9937",
+        "ffvl_site_id": "0",
+        "flight_rules": "P3, P2 with instructor or local guide. USHGA site insurance, membership required.\r\nRadio: SAHGA club frequency is 151.925 (USHGA Ch. 2)",
+        "going_there": "30 minutes south of Tucson, in the west side of the Santa Rita Mountains.\r\nDirt forest road 2wd to LZ and hike up the front. Arizona State Trust land, individual or family recreational use permits required to hike to launch; or 4wd to back parking and shorter hike up the back over USFS land.",
+        "comments": "Southwest through north winds. An afternoon site with wonderful evening glass-offs.\r\nEmergencies: 911 Pima County Sheriff's Department; St. Mary's hospital, 10 miles north Rt 19 to Rt 10, take Congress St. Exit, west on Congress until it turns north into Silverbell, 0.5 mi. north.",
+        "weather": "Dehydration and heat exhaustion are a real hazard during hot weather. Bring plenty of water for the hike up. \r\nDesert flying is hazardous in hot weather. Inexperienced pilots should limit flights to evenings under the guidance of a local pilot. DO NOT attempt to fly this site for the first time without a local guide! \r\nRain or virga in the desert produces gust fronts and microbursts. Watch for overdevelopment or lines of moving dust. \r\nDesert vegetation has teeth and eats the wings of the unwary or careless.",
+        "landing": {
+          "site": "Box Canyon (Tucson)",
+          "landing_name": "",
+          "landing_lat": "31.8242",
+          "landing_lng": "-110.807",
+          "landing_altitude": "1354",
+          "landing_description": "Fairly large field, about 4400 MSL. Arizona State Trust land under SAHGA group activity permit."
+        }
+      }
+    },
+    {
+      "id": "9938",
+      "geometry": {
+        "coordinates": [
+          -110.493,
+          31.7036
+        ]
+      },
+      "properties": {
+        "name": "Mustang",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1772",
+        "takeoff_description": "Southwest winds. Typically flown in evening glass-offs. This site can be unpredicatble and is easily blown out.\r\nWest-facing walk-up on BLM land, about 5900 feet MSL. Takes winds ssw (200) through wnw (290) up to about 15 mph, depending on pilot's experience level. Rarely flyable if winds aloft are forecast over 10 knots at 6k, 15 knots at 9k. Don't launch in winds over 16 knots (18 mph)!",
+        "landing_lat": "31.6928",
+        "landing_lng": "-110.504",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9938",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9938",
+        "ffvl_site_id": "0",
+        "flight_rules": "Ratings: None. Suggested P2.\r\nRadio: SAHGA club frequency is 151.925 (USHGA Ch. 2)\r\nEmergencies: 911 Santa Cruz County Sheriff's Department.",
+        "going_there": "About 10 miles east of Sonoita; 70 miles southeast of Tucson.\r\nWalk-up site.",
+        "comments": "",
+        "weather": "In strong southwest conditions (common summer afternoons) getting blown over the back is very bad. Rotor lives there and will hurt you. Winds aloft can be considerably different than those on launch or in the LZ, particularly in high pressure weather. \r\nIf winds are northwest aloft the \\'biscuit\\' (the nearby butte - you'll know it when you see it) produces turbulence. \r\nDon't land in fields north and west of launch due to hostile landowners. \r\nDehydration and heat exhaustion are a real hazard during hot weather. Bring plenty of water for the hike up. \r\nRain or virga in the desert sometimes produce gust fronts and microbursts. Watch for overdevelopment or lines of moving dust. \r\nDesert vegetation has teeth and eats the wings of the unwary or careless.",
+        "landing": {
+          "site": "Mustang",
+          "landing_name": "",
+          "landing_lat": "31.6928",
+          "landing_lng": "-110.504",
+          "landing_altitude": "1529",
+          "landing_description": "Very large field, about 5000' MSL."
+        }
+      }
+    },
+    {
+      "id": "9939",
+      "geometry": {
+        "coordinates": [
+          -110.25,
+          31.4333
+        ]
+      },
+      "properties": {
+        "name": "Miller Canyon",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1492",
+        "takeoff_description": "Prevailing wind pattern is light SE in morning and 10-15 NW in afternoon. Perfect launch conditions are light SE winds. However, the launches are east of Miller Peak (~9500â€™) and Carr Peak (~9000â€™), leaving it in the lee of the mountains in prevailing afternoon winds. Often, thermals block the winds that have west in their names, and allow for safe launching. These OTB winds then allow for a great tailwind for XC routes to the E and NE. However, winds are often very shifty on launch due to this rotor and thermal activity. Generally, in the summer launches must occur early (10 to noon), as with any SE facing site, with afternoon winds that blow down. Major XC April through July. Late summer often capped off by over-development. Typically high to very high top of lift.\r\nLaunch 1: SE cliff, 7600 MSL, 2900 above LZ. It has a clear 20+ foot long area to run- which then drops off into a cliff. Low or No-wind launches are fairly safe due to the running room and the cliff. Wind will blow vertically up the cliff face, so appropriate precautions are suggested. AWCL skills will likely be required for winds over 10-15 mph and it gets dangerous over 20mph. If it is soarable, do not expect to launch yourself. The SE launch is generally dangerous for paragliders. A pretty nasty rotor often sets up +15 feet above the ramp, twisting canopies just as you are leaving the ground.\r\nLaunch 2: E slope, 7600' MSL, 1/4 mile hike out. A bit shallow and is subject to crosswinds at end of launch, caution is required in southeast conditions. HG/PG.\r\nLaunch 3: NE slope, 7600' MSL, 1/4 mile hike out. HG/PG.\r\nLaunch owner: USFS. SAHGA has a special use permit, key access. Insured through SAHGA.",
+        "landing_lat": "31.4388",
+        "landing_lng": "-110.253",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9939",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9939",
+        "ffvl_site_id": "0",
+        "flight_rules": "Ratings: USHGA Membership required. H4/P3 - no questions asked. H3/P2 with CL, TURB, AWCL, FL appropriate experience, or lots of guts, also O.K. H2 if local sponsor and conditions are appropriate to skill level. This can be a nasty place to fly- so you owe it to yourself to fly this site ONLY with a local pilot, regardless of rating. Also in keeping with our agreement with the NFS, there is a locked gate a mile from launch. Club members have keys.\r\nRadio: SAHGA club frequency is 151.925 (USHGA Ch. 2)",
+        "going_there": "Sierra Vista, Arizona, USA.\r\n4wd controlled access (key, special use permit).\r\nRoom for 5 vehicles and 25 gliders right at launch. More if road is used.",
+        "comments": "No phone or Facilities at Launches. Dry campground 2 miles from launch includes outhouses, fire pits. USFS fee for camping is $10 per night.\r\nPhone, beer, restrooms, pool tables (free on Saturday), etc at Nickâ€™s Bar- â€˜bout 100 yards south of LZ. Barmaid monitors the club frequency- so speak highly of the establishment during radio communications. Mini-mart, gas and restaurant right next to Nickâ€™s.\r\nEmergency: 911 Cochise county sheriff's department; Sierra Vista hospital, 10 miles.",
+        "weather": "In strong conditions the SE (cliff) launch requires good AWCL skills. \r\nControlled airspace two mile radius around aerostat (tethered balloon) to the north. Do not fly north of Carr Canyon road east of Route 92. \r\nControlled airspace to the north around Ft. Huachuca army base. Check Phoenix sectional chart for details, or consult a local. \r\nUnpredictable, often powerful desert weather. Dust devils will flip gliders on occasion. Zeus will toss lightning at unsuspecting pilots holding bags of aluminum tubing. Occasional Hail. \r\nSome local pilots bite.\r\nBarbed wire fence on the south east corner, and along road on NE side. Stay clear of the cows (and associated material) if present. The sign post at the â€˜Yâ€™ in the road in the LZ is hard to see on some approaches. The Y is a tempting spot to land so pay attention. There are powerlines on three sides of the LZ but are pretty far away- arrive at LZ high to ensure avoiding. Expect turbulance over LZ if winds are from the SW.",
+        "landing": {
+          "site": "Miller Canyon",
+          "landing_name": "",
+          "landing_lat": "31.4388",
+          "landing_lng": "-110.253",
+          "landing_altitude": "1468",
+          "landing_description": "Elevation 4781.1 ft MSL. Nice big field, right next to Nickâ€™s Bar. Slightly upwards sloping towards the south. Mostly Low grasses and shrubs, and occasional small prickly pear cactus and a few bushes on the north end. LZ is not visible from SE launch, but is visible from E and NE launches. LZ is a little less than a 4:1 glide from launch, but with a West (i.e. rotor) wind yaâ€™ may not make it.\r\nLZ owner: Private. Land ownerâ€™s house overlooks LZ (distant). Owner doesnâ€™t appreciate public urination."
+        }
+      }
+    }
+  ]
+}

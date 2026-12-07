@@ -1,0 +1,351 @@
+{
+  "features": [
+    {
+      "id": "11414",
+      "geometry": {
+        "coordinates": [
+          -106.435,
+          35.1965
+        ]
+      },
+      "properties": {
+        "name": "Sandia Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "3121",
+        "takeoff_description": "Takeoff is located atop Sandia Peak and accessible via the Sandia Peak Tramway (see sandiasoaring.org for tramway access details). Other options are to hike in.\r\n\r\nLaunch can have unexpected rotor with most wind directions due to its shape and surrounding features.",
+        "landing_lat": "35.1822",
+        "landing_lng": "-106.519",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11414",
+        "last_edit": "2026-08-24",
+        "pge_link": "http://www.paraglidingearth.com/?site=11414",
+        "ffvl_site_id": "0",
+        "flight_rules": "see sandiasoaring.org for further site info",
+        "going_there": "Albuquerque, New Mexico",
+        "comments": "Launch is at 10,378ft msl and landing at 5,800ft msl",
+        "weather": "Summer brings strong thermal activity and potential for thunderstorms and associated turbulence and gust fronts.",
+        "landing": {
+          "site": "Sandia Peak",
+          "landing_name": "null",
+          "landing_lat": "35.1822",
+          "landing_lng": "-106.519",
+          "landing_altitude": "1763",
+          "landing_description": "Landing area is the Big Sky Landing Area which is a County dedicated park for free flight landings. Large LZ, well maintained.\nSurrounded by residential homes and arroyo (ditch) on east side."
+        }
+      }
+    },
+    {
+      "id": "14814",
+      "geometry": {
+        "coordinates": [
+          -106.5,
+          34.438
+        ]
+      },
+      "properties": {
+        "name": "Blue Springs ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1881",
+        "takeoff_description": "Private property.",
+        "landing_lat": "34.4335",
+        "landing_lng": "-106.507",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14814",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14814",
+        "ffvl_site_id": "0",
+        "flight_rules": "Private property.",
+        "going_there": "Private property.",
+        "comments": "Private property.",
+        "weather": "check the wx",
+        "landing": {
+          "site": "Blue Springs ridge",
+          "landing_name": "",
+          "landing_lat": "34.4335",
+          "landing_lng": "-106.507",
+          "landing_altitude": "1743",
+          "landing_description": "Private property."
+        }
+      }
+    },
+    {
+      "id": "14816",
+      "geometry": {
+        "coordinates": [
+          -107.782,
+          35.2146
+        ]
+      },
+      "properties": {
+        "name": "Farleys (aka Grants East Ridge)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2314",
+        "takeoff_description": "Top of Ridge facing NNW,  park and hike up from base of the ridge as it faces north.",
+        "landing_lat": "35.2252",
+        "landing_lng": "-107.78",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14816",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14816",
+        "ffvl_site_id": "0",
+        "flight_rules": "road is private, but hiking up the front is all public lands.",
+        "going_there": "see map",
+        "comments": "Fun site for HG XC if the winds are right. High desert rowdy air mid-day. About 2 hours from Albuquerque. Flown rarely (it's so far from town), but fun when all the conditions are right.\r\nGreat pg site for newbies early morning or evening or winter",
+        "weather": "yeah",
+        "landing": {
+          "site": "Farleys (aka Grants East Ridge)",
+          "landing_name": "",
+          "landing_lat": "35.2252",
+          "landing_lng": "-107.78",
+          "landing_altitude": "2098",
+          "landing_description": "some private ranchland and some public."
+        }
+      }
+    },
+    {
+      "id": "14817",
+      "geometry": {
+        "coordinates": [
+          -107.756,
+          35.2739
+        ]
+      },
+      "properties": {
+        "name": "La Jara ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2455",
+        "takeoff_description": "National Forest. Hard to find.",
+        "landing_lat": "35.2793",
+        "landing_lng": "-107.742",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14817",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14817",
+        "ffvl_site_id": "0",
+        "flight_rules": "Un-regulated",
+        "going_there": "National Forest. Hard to find.",
+        "comments": "",
+        "weather": "yeah",
+        "landing": {
+          "site": "La Jara ridge",
+          "landing_name": "",
+          "landing_lat": "35.2793",
+          "landing_lng": "-107.742",
+          "landing_altitude": "2453",
+          "landing_description": "National Forest. Hard to find."
+        }
+      }
+    },
+    {
+      "id": "23981",
+      "geometry": {
+        "coordinates": [
+          -106.463,
+          35.1908
+        ]
+      },
+      "properties": {
+        "name": "Dave’s Fabulous T2 Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2427",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23981",
+        "last_edit": "2026-08-19",
+        "pge_link": "http://www.paraglidingearth.com/?site=23981",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23982",
+      "geometry": {
+        "coordinates": [
+          -106.483,
+          35.1055
+        ]
+      },
+      "properties": {
+        "name": "Foothills L1",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1992",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23982",
+        "last_edit": "2026-08-20",
+        "pge_link": "http://www.paraglidingearth.com/?site=23982",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23983",
+      "geometry": {
+        "coordinates": [
+          -106.48,
+          35.1113
+        ]
+      },
+      "properties": {
+        "name": "Foothills L1.8",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2069",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23983",
+        "last_edit": "2026-08-20",
+        "pge_link": "http://www.paraglidingearth.com/?site=23983",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

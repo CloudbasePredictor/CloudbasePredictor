@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17114",
+      "geometry": {
+        "coordinates": [
+          75.4096,
+          22.3098
+        ]
+      },
+      "properties": {
+        "name": "Roopmati Pavilion",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "616",
+        "takeoff_description": "Behind Roopmati Pavilion",
+        "landing_lat": "22.2942",
+        "landing_lng": "75.4173",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17114",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17114",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Closest big town is Indore",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Roopmati Pavilion",
+          "landing_name": "",
+          "landing_lat": "22.2942",
+          "landing_lng": "75.4173",
+          "landing_altitude": "244",
+          "landing_description": "Below in the valley, need to arrange pickup vehicle as there is no local transport available"
+        }
+      }
+    }
+  ]
+}

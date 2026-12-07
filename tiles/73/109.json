@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17202",
+      "geometry": {
+        "coordinates": [
+          38.2095,
+          56.5011
+        ]
+      },
+      "properties": {
+        "name": "GAES",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "192",
+        "takeoff_description": "",
+        "landing_lat": "56.5005",
+        "landing_lng": "38.2073",
+        "takeoff_parking_lat": "56.5014",
+        "takeoff_parking_lng": "38.2097",
+        "landing_parking_lat": "56.5023",
+        "landing_parking_lng": "38.2074",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17202",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17202",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "The best time to fly - winter, when there is no thermal activity. Big field back. There is also a danger of blowing on the village in the Northern part of the slope.",
+        "weather": "",
+        "landing": {
+          "site": "GAES",
+          "landing_name": "",
+          "landing_lat": "56.5005",
+          "landing_lng": "38.2073",
+          "landing_altitude": "169",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

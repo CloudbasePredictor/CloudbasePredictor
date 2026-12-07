@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23072",
+      "geometry": {
+        "coordinates": [
+          75.7912,
+          32.9286
+        ]
+      },
+      "properties": {
+        "name": "Thanalla Top",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2861",
+        "takeoff_description": "Thanalla Top(Bhaderwah, J&K) launch is on the Bhadarwah - Padri Pass road. There is no paragliding activity in the area so please contact someone local there to arrange everything for you.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23072",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=23072",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

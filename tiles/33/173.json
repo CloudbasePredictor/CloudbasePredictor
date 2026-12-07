@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "21808",
+      "geometry": {
+        "coordinates": [
+          166.389,
+          -22.2622
+        ]
+      },
+      "properties": {
+        "name": "Kendu beach cliff",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "9",
+        "takeoff_description": "At the top of a 10-20m hight cliff",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21808",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21808",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "SSW \"strong\" wind"
+      }
+    },
+    {
+      "id": "6881",
+      "geometry": {
+        "coordinates": [
+          166.458,
+          -22.3077
+        ]
+      },
+      "properties": {
+        "name": "Ouen Toro",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "70",
+        "takeoff_description": "On the Ouen Toro hill, 60m hight.",
+        "landing_lat": "-22.3095",
+        "landing_lng": "166.457",
+        "takeoff_parking_lat": "-22.3101",
+        "takeoff_parking_lng": "166.458",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6881",
+        "last_edit": "2023-08-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=6881",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "When driving on the Pierre Vernier promenade, at the place called la cÃ´te blanche, leave your car at the car park and get the path going in the valley. Climb up to the take off, it's a 10 mn walk.",
+        "comments": "A special soaring site downtown with a panoramic view over the shore and the nearby islands.",
+        "weather": "See breezes strenghten the wind late in the morning and the site is no more flyable. Take care not to be trapped behind the ridges at this time, and ever.\r\nThe alarm signal comes from the sea as soon as the white caps appear, it's time to land.",
+        "landing": {
+          "site": "Ouen Toro",
+          "landing_name": "",
+          "landing_lat": "-22.3095",
+          "landing_lng": "166.457",
+          "landing_altitude": "34",
+          "landing_description": "At the top or in the valley on the west side of the take off. Eventualy on the parking lot in front of the site."
+        }
+      }
+    },
+    {
+      "id": "6882",
+      "geometry": {
+        "coordinates": [
+          166.447,
+          -22.1102
+        ]
+      },
+      "properties": {
+        "name": "Dzumac",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "618",
+        "takeoff_description": "At the top of Mt Ouamourai, 635m.\r\nTake off covered with special weather resistant cloth.",
+        "landing_lat": "-22.1446",
+        "landing_lng": "166.458",
+        "takeoff_parking_lat": "-22.1093",
+        "takeoff_parking_lng": "166.447",
+        "landing_parking_lat": "-22.1508",
+        "landing_parking_lng": "166.453",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6882",
+        "last_edit": "2023-08-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=6882",
+        "ffvl_site_id": "0",
+        "flight_rules": "Max Alt 300m/GND (due to vicinity of CTR/ TMA)",
+        "going_there": "From Noumea follow the indications for the Golf Club; at the club house turn left and after 3 km turn right onto the track for the mountain. You'll need a 4WD car to reach the top.",
+        "comments": "This is the main site for cross country flying. Best distance from there at the moment is 96 km flown by Gilles Andrei.",
+        "weather": "No trick on this site, but do not attempt to fly with easterly wind as you'll be leeward with really bad rotors on this side.\r\nWindtalker Tel: 97.11.31",
+        "landing": {
+          "site": "Dzumac",
+          "landing_name": "Dumbea golf field",
+          "landing_lat": "-22.1446",
+          "landing_lng": "166.458",
+          "landing_altitude": "7",
+          "landing_description": "At the bottom of the mountain (or if necessary landing on the northern limits of the golf course is also tolerated.)"
+        }
+      }
+    },
+    {
+      "id": "6883",
+      "geometry": {
+        "coordinates": [
+          166.399,
+          -22.2607
+        ]
+      },
+      "properties": {
+        "name": "Kuendu Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "91",
+        "takeoff_description": "On the Fort Umbo hill, 120m.",
+        "landing_lat": "-22.261",
+        "landing_lng": "166.393",
+        "takeoff_parking_lat": "-22.259",
+        "takeoff_parking_lng": "166.397",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6883",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6883",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Get the main road to Nouville university and go on to the Kuendu beach resort. You can leave your car along the main road and walk on the small path to the top. It's a 10 mn walk under the bush.",
+        "comments": "An alternative site when the trade winds fail and when the west winds come in.",
+        "weather": "A little bumpy in the middle of the sunny days due to thermals comming from the landing field.",
+        "landing": {
+          "site": "Kuendu Beach",
+          "landing_name": "",
+          "landing_lat": "-22.261",
+          "landing_lng": "166.393",
+          "landing_altitude": "4",
+          "landing_description": "A large grass field just down the take off."
+        }
+      }
+    },
+    {
+      "id": "6884",
+      "geometry": {
+        "coordinates": [
+          166.602,
+          -22.2802
+        ]
+      },
+      "properties": {
+        "name": "Mont Dore",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "347",
+        "takeoff_description": "At the south end of the Mont Dore ridge, altitude 400m.",
+        "landing_lat": "-22.2898",
+        "landing_lng": "166.594",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6884",
+        "last_edit": "2023-08-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=6884",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Get the Mont Dore main road , follow Vallon Dore or Plum by the sea side. When arriving at the end of the ridge, look for post signs with the indication of the Eole climbing walk.",
+        "comments": "It's nice but it's hard to reach the take off.\r\nAlways fly on the south end of the ridge as the airport is not really far.\r\nBring water and a replacement tee shirt to fly, the tee shirt used during climbing will be wet.",
+        "weather": "",
+        "landing": {
+          "site": "Mont Dore",
+          "landing_name": "Atterro",
+          "landing_lat": "-22.2898",
+          "landing_lng": "166.594",
+          "landing_altitude": "8",
+          "landing_description": "In a large grass field at a glide ratio of 4 from take off, or just down the take off to the south in a field with horses."
+        }
+      }
+    },
+    {
+      "id": "6885",
+      "geometry": {
+        "coordinates": [
+          166.354,
+          -22.1988
+        ]
+      },
+      "properties": {
+        "name": "Gadji",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "44",
+        "takeoff_description": "The first one is at 100m on the ridge of the hill with a carpet.\nThe second one is on the top of the ridge at 200m (well oriented and very efficient with South-East wind conditions).\nThe last one is on the left side of the landing site, lower and East-oriented.",
+        "landing_lat": "-22.1996",
+        "landing_lng": "166.356",
+        "takeoff_parking_lat": "-22.1999",
+        "takeoff_parking_lng": "166.356",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6885",
+        "last_edit": "2023-08-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=6885",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site is under the limit between Magenta and Tontouta airports CTR. Both of this D class airspace begin at 700ft (213m).\nTake care also that the end of the Maa peak (at the south of the site) is a VFR report point for aircraft transiting between Magenta and Tontouta, airplane and helicopter can fly by this point in the CTR but also under.",
+        "going_there": "Get the expressway following Tontouta airport and 10 km after leaving Noumea take the road on the left to Gadji. Go on 5 km and turn right on the track. You have to drive 5 km more to reach the beach. The site is on your right.",
+        "comments": "It is the main learning site and the wind comes in later than in Noumea. So if you are too late to fly in Ouen Toro you'll have a chance here.\nIt's also a magic site for sunset flight in warm and smooth air at the end of a day !",
+        "weather": "Very efficient site with moderate South-East wind ; fly is possible from SSE to ESE but became dangerous with ENE wind.\nWhen the white caps appear on the water, it's time to land.",
+        "landing": {
+          "site": "Gadji",
+          "landing_name": "",
+          "landing_lat": "-22.1996",
+          "landing_lng": "166.356",
+          "landing_altitude": "7",
+          "landing_description": "In the field down the take off, at a glide ratio of 1."
+        }
+      }
+    }
+  ]
+}

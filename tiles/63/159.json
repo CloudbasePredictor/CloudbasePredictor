@@ -1,0 +1,322 @@
+{
+  "features": [
+    {
+      "id": "19409",
+      "geometry": {
+        "coordinates": [
+          138.497,
+          37.2178
+        ]
+      },
+      "properties": {
+        "name": "Okamidake (Ogami)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "643",
+        "takeoff_description": "640m ASL, wide enough for two paragliders to be laid out side-to-side easily. Artificial traction surface with grass growing through it â€“ very easy launch, plenty of running room, no bushes, entanglements, etc. Plenty of wind indicators. Top landing possible.",
+        "landing_lat": "37.2119",
+        "landing_lng": "138.483",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19409",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19409",
+        "ffvl_site_id": "0",
+        "flight_rules": "The flight area is rarely crowded (only on competition days), so there are no specific flight regulations other than \r\nNo top landing in strong conditions.\r\nDigital radio: channel 5 (I think)",
+        "going_there": "Have to go by car.\r\nGoogle: Okamidake Camping Ground, Niigata Prefecture",
+        "comments": "This area is open from April through the end of November. Closed winters because of snow. It's super reliable for soaring conditions and the area management staff is very helpful. \r\nÂ¥2500/day for visitors; Â¥500/ride up if you don't top land. Sign in at the 'shop' and don't forget to sign out when you leave.\r\nCheck the forecast here: http://weather.yahoo.co.jp/weather/jp/15/5430/15222/9493552.html \r\nLook for south wind becoming northerly or northwesterly with wind speed of 4m or less.",
+        "weather": "No specific weather hazards.",
+        "landing": {
+          "site": "Okamidake (Ogami)",
+          "landing_name": "",
+          "landing_lat": "37.2119",
+          "landing_lng": "138.483",
+          "landing_altitude": "251",
+          "landing_description": "320m ASL, elevated flat area with sloping lee-side approach, trees to both sides. Wind sock and streamer on each side show wind-speed and direction. LZ can be strong thermal source when dry or on warm days, so aim to be short."
+        }
+      }
+    },
+    {
+      "id": "22037",
+      "geometry": {
+        "coordinates": [
+          139.19,
+          36.0066
+        ]
+      },
+      "properties": {
+        "name": "Dodaira W",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "865",
+        "takeoff_description": "",
+        "landing_lat": "36.0122",
+        "landing_lng": "139.18",
+        "takeoff_parking_lat": "36.0075",
+        "takeoff_parking_lng": "139.191",
+        "landing_parking_lat": "36.0125",
+        "landing_parking_lng": "139.18",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22037",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22037",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Dodaira W",
+          "landing_name": "Sky1",
+          "landing_lat": "36.0122",
+          "landing_lng": "139.18",
+          "landing_altitude": "468",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22425",
+      "geometry": {
+        "coordinates": [
+          139.761,
+          36.6181
+        ]
+      },
+      "properties": {
+        "name": "Sky park Utsunomiya",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "466",
+        "takeoff_description": "null",
+        "landing_lat": "36.6129",
+        "landing_lng": "139.757",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "36.6118",
+        "landing_parking_lng": "139.756",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22425",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22425",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Sky park Utsunomiya",
+          "landing_name": "",
+          "landing_lat": "36.6129",
+          "landing_lng": "139.757",
+          "landing_altitude": "219",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22438",
+      "geometry": {
+        "coordinates": [
+          139.677,
+          36.3607
+        ]
+      },
+      "properties": {
+        "name": "Ohira Sky Club",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "383",
+        "takeoff_description": "null",
+        "landing_lat": "36.3499",
+        "landing_lng": "139.686",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22438",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22438",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ohira Sky Club",
+          "landing_name": "",
+          "landing_lat": "36.3499",
+          "landing_lng": "139.686",
+          "landing_altitude": "43",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9749",
+      "geometry": {
+        "coordinates": [
+          138.096,
+          36.3763
+        ]
+      },
+      "properties": {
+        "name": "Paraglider Park Aoki",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1039",
+        "takeoff_description": "2 TOs, accessible by car",
+        "landing_lat": "36.3734",
+        "landing_lng": "138.119",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9749",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=9749",
+        "ffvl_site_id": "0",
+        "flight_rules": "Check with local PG school!",
+        "going_there": "easy access by train from Tokyo to  Ueda; then by bus to Aoki village",
+        "comments": "'Masahiro-san' (owner/ instructor of Aoki PG school) is very helpful and speaks some English.",
+        "weather": "Aoki weather: https://www.jma.go.jp/bosai/#lang=en&pattern=forecast&area_type=class20s&area_code=2034900",
+        "landing": {
+          "site": "Paraglider Park Aoki",
+          "landing_name": "",
+          "landing_lat": "36.3734",
+          "landing_lng": "138.119",
+          "landing_altitude": "579",
+          "landing_description": "large LZ with windsocks;\n(marked) power line along side road"
+        }
+      }
+    },
+    {
+      "id": "9849",
+      "geometry": {
+        "coordinates": [
+          139.018,
+          36.6832
+        ]
+      },
+      "properties": {
+        "name": "Minakami ('Grand-Volee')",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "520",
+        "takeoff_description": "Very nicely maintained TO with minibus and railway to right to takeoff. You can also hike to the top in 45-60 mins . Very nice shrine just below takeoff and nice views of the valley.\r\n\r\nTO only for southerly or SW/SE. Cannot fly in N/W/E conditions.",
+        "landing_lat": "36.6832",
+        "landing_lng": "139.018",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9849",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9849",
+        "ffvl_site_id": "0",
+        "flight_rules": "You need to pay a takeoff and landing fee to the club",
+        "going_there": "Take the Joetsu shinkansen (bullet train) from Tokyo station to Jomo-Kogen. Travel time 1 hr 15 mins",
+        "comments": "Very friendly club and members. A few non Japanese flying in the club. \r\nStaff and instructors speak some English.\r\nClub has food, drink and beer! Also a simple but comfortable  bunkhouse to stay overnight. No showers but can use one of the local hot springs. Flying site is a few KM from the station. 2000 yen taxi ride or the club will pick up.",
+        "weather": "Thunderstorms in summer. Slipping off TO when it's covered in snow in winter :-)",
+        "landing": {
+          "site": "Minakami ('Grand-Volee')",
+          "landing_name": "",
+          "landing_lat": "36.6832",
+          "landing_lng": "139.018",
+          "landing_altitude": "520",
+          "landing_description": "Medium sized landing area a little up the valley. Has practice slopes on the edge and is slightly sloping. Can be very thermic. Approach is figure of eight to the west in the usual southerly flying conditions."
+        }
+      }
+    }
+  ]
+}

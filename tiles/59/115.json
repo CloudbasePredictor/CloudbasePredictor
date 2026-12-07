@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "15444",
+      "geometry": {
+        "coordinates": [
+          51.9202,
+          29.5792
+        ]
+      },
+      "properties": {
+        "name": "Kotal kazeroun",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2538",
+        "takeoff_description": "Felt like home, terrain just like in Spain, no grass but pebbles and dusty.\r\n\r\nIn the air there is a huge valley just in front of yuo that gives you comfort after passing the 'wind channels' of the canyon right in front of take off,\r\n\r\nlanding area near the village, as far as I know, we just picked our spot, near the houses, no power lines,\r\n\r\nWe are in Iran with groups each april and november of each year,\r\nwe are based in Alicante Spain,\r\n\r\nour paragliding set up is called \r\nDoyouwanna Alicante Spain\r\n\r\nHope to meet \r\n\r\nmersee to all Iranean pilots !!!",
+        "landing_lat": "29.5581",
+        "landing_lng": "51.8861",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15444",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15444",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Get a local to bring you of course, do not fly their sites by your own.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kotal kazeroun",
+          "landing_name": "",
+          "landing_lat": "29.5581",
+          "landing_lng": "51.8861",
+          "landing_altitude": "1327",
+          "landing_description": "Huge valley\r\n\r\nwww.doyouwanna.net for more info about the flying in Iran for foreigners"
+        }
+      }
+    },
+    {
+      "id": "19585",
+      "geometry": {
+        "coordinates": [
+          51.3461,
+          29.1669
+        ]
+      },
+      "properties": {
+        "name": "emam zade ebrahim",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "513",
+        "takeoff_description": "Emam zade ebrahim Site(Take off) \r\n 29Â°10'0.92'N 51Â°20'45.94'E\r\n 522 m ASL(Above Sea Level)",
+        "landing_lat": "29.163",
+        "landing_lng": "51.3332",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19585",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19585",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "There are private taxi and vans to take pilots from to Landing zone and the good asphalt road to take off site",
+        "comments": "The weather is hot and humid from May to August and gusty around noon but it is as cool as paradise for paragliding from mid-September to April. Good for thermalling and ridge soaring and also XC.",
+        "weather": "",
+        "landing": {
+          "site": "emam zade ebrahim",
+          "landing_name": "",
+          "landing_lat": "29.163",
+          "landing_lng": "51.3332",
+          "landing_altitude": "255",
+          "landing_description": "Emam zade ebrahim Site(Landing) \r\n 29Â°9'46.88'N 51Â°19'59.37'E\r\n 254 m ASL(Above Sea Level)"
+        }
+      }
+    }
+  ]
+}

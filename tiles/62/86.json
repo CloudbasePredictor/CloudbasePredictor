@@ -1,0 +1,261 @@
+{
+  "features": [
+    {
+      "id": "17489",
+      "geometry": {
+        "coordinates": [
+          -6.73559,
+          34.1477
+        ]
+      },
+      "properties": {
+        "name": "Plage des nations (Plage)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "54",
+        "takeoff_description": "",
+        "landing_lat": "34.1502",
+        "landing_lng": "-6.73639",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17489",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17489",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Plage des nations (Plage)",
+          "landing_name": "",
+          "landing_lat": "34.1502",
+          "landing_lng": "-6.73639",
+          "landing_altitude": "0",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17490",
+      "geometry": {
+        "coordinates": [
+          -6.72611,
+          34.1608
+        ]
+      },
+      "properties": {
+        "name": "Plage des nations (Grande Dune)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "58",
+        "takeoff_description": "",
+        "landing_lat": "34.1611",
+        "landing_lng": "-6.72846",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17490",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17490",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Plage des nations (Grande Dune)",
+          "landing_name": "",
+          "landing_lat": "34.1611",
+          "landing_lng": "-6.72846",
+          "landing_altitude": "4",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17491",
+      "geometry": {
+        "coordinates": [
+          -6.28832,
+          34.8963
+        ]
+      },
+      "properties": {
+        "name": "Moulay Bousselham (Plage)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "54",
+        "takeoff_description": "",
+        "landing_lat": "34.8964",
+        "landing_lng": "-6.2897",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17491",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17491",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Moulay Bousselham (Plage)",
+          "landing_name": "",
+          "landing_lat": "34.8964",
+          "landing_lng": "-6.2897",
+          "landing_altitude": "3",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17492",
+      "geometry": {
+        "coordinates": [
+          -6.29764,
+          34.8678
+        ]
+      },
+      "properties": {
+        "name": "Moulay Bousselham (Grande Dune)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "47",
+        "takeoff_description": "",
+        "landing_lat": "34.8688",
+        "landing_lng": "-6.29881",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17492",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17492",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Moulay Bousselham (Grande Dune)",
+          "landing_name": "",
+          "landing_lat": "34.8688",
+          "landing_lng": "-6.29881",
+          "landing_altitude": "2",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "20008",
+      "geometry": {
+        "coordinates": [
+          -6.51695,
+          34.4824
+        ]
+      },
+      "properties": {
+        "name": "Mnasra Spot",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "22",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20008",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20008",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

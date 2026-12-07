@@ -1,0 +1,253 @@
+{
+  "features": [
+    {
+      "id": "11949",
+      "geometry": {
+        "coordinates": [
+          -76.2789,
+          -13.941
+        ]
+      },
+      "properties": {
+        "name": "Paracas",
+        "place": "paragliding takeoff",
+        "countryCode": "pe",
+        "takeoff_altitude": "29",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11949",
+        "last_edit": "2024-07-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=11949",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16792",
+      "geometry": {
+        "coordinates": [
+          -76.2364,
+          -13.3316
+        ]
+      },
+      "properties": {
+        "name": "Chincha",
+        "place": "paragliding takeoff",
+        "countryCode": "pe",
+        "takeoff_altitude": "37",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16792",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16792",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19820",
+      "geometry": {
+        "coordinates": [
+          -76.2575,
+          -13.9241
+        ]
+      },
+      "properties": {
+        "name": "Cerro El Maldito",
+        "place": "paragliding takeoff",
+        "countryCode": "pe",
+        "takeoff_altitude": "286",
+        "takeoff_description": "",
+        "landing_lat": "-13.9125",
+        "landing_lng": "-76.2625",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19820",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19820",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "walk up and fly down",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cerro El Maldito",
+          "landing_name": "",
+          "landing_lat": "-13.9125",
+          "landing_lng": "-76.2625",
+          "landing_altitude": "58",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9920",
+      "geometry": {
+        "coordinates": [
+          -77.0375,
+          -12.1259
+        ]
+      },
+      "properties": {
+        "name": "Miraflores",
+        "place": "paragliding takeoff",
+        "countryCode": "pe",
+        "takeoff_altitude": "56",
+        "takeoff_description": "The take-off is a relatively small circle of grass specially for paragliding. The take-off is easy but it does get busy with tandem pilots. About 85m.",
+        "landing_lat": "-12.1259",
+        "landing_lng": "-77.0375",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9920",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9920",
+        "ffvl_site_id": "0",
+        "flight_rules": "Ask the local pilots.",
+        "going_there": "Get a taxi or walk if you are staying nearby.",
+        "comments": "This site is a lot of fun and you can fly for hours here in the right dynamic conditions. It is unusual to be able to fly so close to buildings in a major city. You can fly up to the Larcomar shopping centre built into the cliffs in front of the Marriott hotel. Soar along the buildings and see your reflection in the mirrored front of the Marriott hotel.\n\nBecause it is in the most tourist and busy part of Lima, rules on this site are very strict, please respect them, as any accidents or even incidents will influence all the site and pilots, even all commercial pilots and staff making a living from it. More over the image of the sport, the site and their pilots and staff. It isn’t a difficult site but be sure of your skills and level before trying! \n\nI was there at the start of January and the end of March 2008. Not sure how it is the rest of the year.",
+        "weather": "Ask the local pilots.",
+        "landing": {
+          "site": "Miraflores",
+          "landing_name": "",
+          "landing_lat": "-12.1259",
+          "landing_lng": "-77.0375",
+          "landing_altitude": "56",
+          "landing_description": "Landing is back on top at the take-off point. If it is suitable for flying then the lift is normally good just when you want to land. The landing is difficult for the inexperienced as you cannot get down fast enough and the landing is small. It is very common here to use 'big-ears' right up until landing. (see YouTube video). You should never fly behind the back wall of the landing area as there can be rotor in stronger winds and there are lamp posts and trees.\r\n\r\nIf you have to land down on the beach you should get as far right or left from the launch as you can as the beach is wider there. Landing in front of launch is not advisable due to the thin beach, power lines and lamp posts."
+        }
+      }
+    },
+    {
+      "id": "9980",
+      "geometry": {
+        "coordinates": [
+          -76.8395,
+          -12.1904
+        ]
+      },
+      "properties": {
+        "name": "Pachacamac",
+        "place": "paragliding takeoff",
+        "countryCode": "pe",
+        "takeoff_altitude": "451",
+        "takeoff_description": "The Take off area is in the middle of the mountain 'Punta Blanca'. Its a little spot, but easy to lunch. In summer time it is very dusty, but in winter time there are a lot of veggetation, so the glider doesnt get dirty.",
+        "landing_lat": "-12.1973",
+        "landing_lng": "-76.8374",
+        "takeoff_parking_lat": "-12.1902",
+        "takeoff_parking_lng": "-76.8395",
+        "landing_parking_lat": "-12.1972",
+        "landing_parking_lng": "-76.8372",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9980",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9980",
+        "ffvl_site_id": "0",
+        "flight_rules": "No rules in the mountain",
+        "going_there": "You need your own car. You can go by bus and taxi, but it is very hard. The instructors and schools go to this place almost every day, so it is a good idea to talk with them.",
+        "comments": "I like this place. Its very easy and fun to fly. The thermals are nice and not to strong.",
+        "weather": "None",
+        "landing": {
+          "site": "Pachacamac",
+          "landing_name": "Aterrizaje Puerta",
+          "landing_lat": "-12.1973",
+          "landing_lng": "-76.8374",
+          "landing_altitude": "252",
+          "landing_description": "There is a big spot landing. Its very easy to land in paraglider and handglider. The owner of the field is very kind and let the pilots land there. Nevertheless, be carefull because there is another landing place, closer to the take off, where the owner hates the pilots land on their field and could be dangerouse. \r\nWatch out for mountain bikers!"
+        }
+      }
+    }
+  ]
+}

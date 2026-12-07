@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "6752",
+      "geometry": {
+        "coordinates": [
+          -117.177,
+          45.2682
+        ]
+      },
+      "properties": {
+        "name": "Howard",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2396",
+        "takeoff_description": "Please contact the Eagle Cap Paragliding Club (ECPC) for the latest information and updates on flying from Mt. Howard.  \n\nMt. Howard is a foot launch paragliding & hang gliding site located 7 miles south of Joseph, Oregon. The launch site faces north and is most commonly flown from July through the end of September. The Wallowa Lake Tramway (WLT) offers transportation to the public to the top of the mountain. Then, a ½ mile hiking trail leads to the launch site, located on National Forest land. This is a high profile and sensitive flying site so please respect this site guide information and only fly within your limits. \n\nAll pilots are required to be “CURRENT” members of the United States Hang Gliding & Paragliding Association (USHPA).  A minimum Paragliding *Intermediate (P-3) with special skill TUR (Turbulence) or Hang Gliding Advanced (H-4) certification is required.  All licenses will be checked, indemnity waiver signed, site guide review completed, and ECPC membership collected before visiting pilots are signed off to fly.  Please contact the Eagle Cap Paragliding Club before you arrive to organize paperwork, a site briefing, and a time when club members are available.\n\nParagliding Intermediate (P-3) pilots are required to have the turbulence (TUR) special skill, and it is highly recommended to also have the High Altitude (HA), Restricted Landing Field (RLF), and Cross Country (X-C) special skills.",
+        "landing_lat": "45.2841",
+        "landing_lng": "-117.206",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6752",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6752",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please contact the Eagle Cap Paragliding Club before planning your trip!  \nhttps://www.facebook.com/EagleCapParaglidingClub/\neaglecapparagliding@gmail.com",
+        "going_there": "www.wallowalaketramway.com",
+        "comments": "John Saltveit's, December 1997: Mt. Howard is a spectacularly beautiful site, with sheer granite walls, almost a 4000 vertical, snowcapped, 9000 foot peaks, and wilderness all around.  \r\nFor other nearby sites, see Mt. Emily and Mt. Harris. Spectacular soaring flights are quite possible here.",
+        "weather": "Joseph Weather: https://www.josephoregonweather.com/\nCurrent Howard Conditions: https://www.josephoregonweather.com/howardwx/howardwx.php\nHoward forecast: https://www.josephoregonweather.com/howardwx/howardforecast.php",
+        "landing": {
+          "site": "Howard",
+          "landing_name": "River Delta LZ",
+          "landing_lat": "45.2841",
+          "landing_lng": "-117.206",
+          "landing_altitude": "1333",
+          "landing_description": "The Wallowa River Delta landing zone is located on Division of State Lands property where the Wallowa River enters Wallowa Lake. We must land in this river delta area and not on the grassy State Park property. Please contact the ECPC before flying from Mt. Howard to arrange paperwork, site intro, and a time when club members are available. \n\n· This Delta area changes throughout the season, and from year to year. Please plan your flying trips to Mt. Howard accordingly. Contact the local pilots for updates on the delta landing, as it typically doesn’t become large enough for P-4 pilots until mid August. The river normally reaches full volume during the snow melt and spring runoff (Mid June-Mid July). Take high precaution when landing next to the swollen river at this time, as the only possible landing area is very small, rocky, brushy, and surrounded by tall trees!  The swift water could be very dangerous if a wing or a person falls into it!  Usually starting in may, the spring runoff will start to fill the lake as water is held behind the 27-foot tall irrigation dam located at the lake outlet. The lake will continue to fill for most of May, June, and early July until irrigation demands exceed spring runoff flows. Maximum capacity (highest water level) during normal years is around July 15th. After that point, the lake will continue to drop until a huge landing area is exposed by the end of September. \n\n· Landing a hang glider here is normally not recommended. \n\n· All pilots are advised to walk through the landing zone and become familiar with the area. Remember, landing zones always seem large from the ground and much smaller from the air!  Most visiting pilots overshoot their landings due to the thinner air and light wind. \n\n· When the lake is at a higher level (normally mid June-mid July) paraglider landings are not recommended at the lake as the landing area becomes restricted to a very small area with tall trees and a fast flowing river as hazards. Not until August does this landing area normally become easier (not requiring advanced maneuvering skills). It is advised that the river delta landing area be restricted to advanced P4 pilots until mid August when water levels drop and landing becomes more forgiving.\n\n· Do not land on State Park Property! The Wallowa Lake State Park has warned paraglider pilots not to land west of the river delta as it is not an appropriate activity for the park. Please respect the State Park requests and only land in the river delta area!  If the lake is high and the delta landing is too small, go land in the cow pasture or on the east moraine."
+        }
+      }
+    },
+    {
+      "id": "7425",
+      "geometry": {
+        "coordinates": [
+          -116.409,
+          44.005
+        ]
+      },
+      "properties": {
+        "name": "Sehewoki’i Newenee’an Katete",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1731",
+        "takeoff_description": "West and Southeast launches, launch SE in morning, W-NW in afternoon.\nWest:  44° 0' 18.32''N, 116° 24' 45.05''W\nSoutheast:  44° 0' 17.95''N 116 °24' 33.16''W\nwatch your lines with the sharp basalt rocks",
+        "landing_lat": "43.9863",
+        "landing_lng": "-116.376",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7425",
+        "last_edit": "2026-05-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=7425",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Emmett Idaho head North out of town on the main drag (Washington Rd/Highway 52), continue N through all stop signs, Washington rd. turns into N. Van Duessen Rd.  Turn right on Butte Rd (dirt) and follow for 1 mile, turn left (North) on dirt road, follow to launch",
+        "comments": "N-S trending ridge, I suppose top-landing would be possible, but local pilots set shuttles.  Cross country potential, it would be nice to get info from the fading Hangy community on this.",
+        "weather": "",
+        "landing": {
+          "site": "Sehewoki’i Newenee’an Katete",
+          "landing_name": "null",
+          "landing_lat": "43.9863",
+          "landing_lng": "-116.376",
+          "landing_altitude": "1010",
+          "landing_description": "SE LZ:   43°59'10.61''N, 116°22'34.36''W near corralls on Butte Road\nW LZ:   43°59'52.31''N, 116°26'30.76''W near white cinder block storage building, lots of ankle twisting boulders on this slightly sloped hillside, land on dirt road\nHG LZ:   43°57'57.90''N 116°27'39.39''W slightly sloped grassy spread"
+        }
+      }
+    }
+  ]
+}

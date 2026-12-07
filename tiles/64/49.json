@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "21301",
+      "geometry": {
+        "coordinates": [
+          -80.2273,
+          38.2043
+        ]
+      },
+      "properties": {
+        "name": "Cranberry Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1275",
+        "takeoff_description": "If you can get it over the guardrail, good luck!",
+        "landing_lat": "38.1885",
+        "landing_lng": "-80.2194",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21301",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21301",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Long glide to LZ, experts only",
+        "weather": "",
+        "landing": {
+          "site": "Cranberry Mountain",
+          "landing_name": "Unofficial LZ",
+          "landing_lat": "38.1885",
+          "landing_lng": "-80.2194",
+          "landing_altitude": "844",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

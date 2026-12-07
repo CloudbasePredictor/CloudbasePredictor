@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "11301",
+      "geometry": {
+        "coordinates": [
+          -8.377,
+          30.8605
+        ]
+      },
+      "properties": {
+        "name": "Tiz'n Test",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "2041",
+        "takeoff_description": "small place under the hotel 'Bellevue' at Tiz'n Test.\nOther TO: right on the pass, take the dirt road leading to the transmitter station. TO is on the rocky slopes just before you reach the transmitters (N30.86831 W8.37950, 2430m).",
+        "landing_lat": "30.8391",
+        "landing_lng": "-8.39321",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11301",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11301",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Tiz'n Test pass between Oukaimden & Taroudan",
+        "comments": "landing is technical ...",
+        "weather": "often (too) windy",
+        "landing": {
+          "site": "Tiz'n Test",
+          "landing_name": "null",
+          "landing_lat": "30.8391",
+          "landing_lng": "-8.39321",
+          "landing_altitude": "1338",
+          "landing_description": "top landing quite technical or ... on the slopes below (very rocky)\r\nBetter LZ (football field) further down in the valley, can be seen from TO"
+        }
+      }
+    },
+    {
+      "id": "12800",
+      "geometry": {
+        "coordinates": [
+          -9.63844,
+          30.1837
+        ]
+      },
+      "properties": {
+        "name": "Tifnit",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "37",
+        "takeoff_description": "many places to lay out",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12800",
+        "last_edit": "2023-03-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=12800",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14216",
+      "geometry": {
+        "coordinates": [
+          -8.5986,
+          31.2139
+        ]
+      },
+      "properties": {
+        "name": "Mzouda",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1309",
+        "takeoff_description": "cleared patch just below road/ parking;\r\nno wind sock/ streamers...",
+        "landing_lat": "31.2382",
+        "landing_lng": "-8.59244",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14216",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14216",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "good dirt road right up to launch.",
+        "comments": "We flew here when wind direction was North-East and relatively strong. Not a good idea. Rock 'n roll (especially to land).",
+        "weather": "Wind direction: anything more than NNE is no good;\r\nLZ: if it is thermic, thermals will release out of the river bed just in front of LZ, making approach/ landing bumpy/ difficult.",
+        "landing": {
+          "site": "Mzouda",
+          "landing_name": "",
+          "landing_lat": "31.2382",
+          "landing_lng": "-8.59244",
+          "landing_altitude": "767",
+          "landing_description": "'official' LZ: soccer field by the river bed; can be seen from launch.\nATTN: 'aggressive' children, do NOT give them any money as it will only get worse!\nNo wind sock/ streamers! Do not leave any, as the boys will take them away...\nBut basically you can land anywhere: avoid cultivated fields!"
+        }
+      }
+    },
+    {
+      "id": "15904",
+      "geometry": {
+        "coordinates": [
+          -9.73115,
+          30.5693
+        ]
+      },
+      "properties": {
+        "name": "Taghazout",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "286",
+        "takeoff_description": "Take the earthroad to camping 'Terre D'Ocean'\r\nin Taghazout ( 25km north of Agadir )        \r\nN30.56291     W9.74071\r\n\r\nThe takeoff is easy, but not realy big\r\nthe seabreeze can be strong",
+        "landing_lat": "30.5631",
+        "landing_lng": "-9.74089",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15904",
+        "last_edit": "2022-11-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=15904",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Follow the earthroad behind the campsite for about 1km, then turn right, in te direction of Azezoul. Then take the first one to the right. you will need a 4x4.\r\nYou can park near the takeoff.\r\n\r\nOr you can ask at the reception of the camping\r\nHere you can also rent a 4x4 if you stay on the campsite.",
+        "comments": "best time to fly here is from 15:00 until 18:00 ( then the seabreeze is at best ).\r\n\r\nOn the campsite you can also hire rooms, berber tents, and a lovely restaurant.\r\nIf you ask, maybe they can arrange some transport to the takeoff.",
+        "weather": "When there are a lot of white caps on the waves, then the wind is too strong.\r\n(easy to see from takeoff )",
+        "landing": {
+          "site": "Taghazout",
+          "landing_name": "",
+          "landing_lat": "30.5631",
+          "landing_lng": "-9.74089",
+          "landing_altitude": "85",
+          "landing_description": "You can land on the earthroad at the entrance of the campsite.\r\nOr you can choose the beach ( verry big )"
+        }
+      }
+    },
+    {
+      "id": "18611",
+      "geometry": {
+        "coordinates": [
+          -9.8003,
+          30.8352
+        ]
+      },
+      "properties": {
+        "name": "Imsouane",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "320",
+        "takeoff_description": "NOT FOR BEGINNERS\r\n(I'll will add info tomorrow, on 16.05.2014)",
+        "landing_lat": "30.848",
+        "landing_lng": "-9.8206",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18611",
+        "last_edit": "2022-11-20",
+        "pge_link": "http://www.paraglidingearth.com/?site=18611",
+        "ffvl_site_id": "0",
+        "flight_rules": "None?",
+        "going_there": "You cannot miss take-off, if You drive on the road",
+        "comments": "NOT FOR BEGINNERS\r\n(I'll will add info tomorrow, on 16.05.2014)",
+        "weather": "Ocean",
+        "landing": {
+          "site": "Imsouane",
+          "landing_name": "",
+          "landing_lat": "30.848",
+          "landing_lng": "-9.8206",
+          "landing_altitude": "38",
+          "landing_description": "NOT FOR BEGINNERS\r\n(I'll will add info tomorrow, on 16.05.2014)"
+        }
+      }
+    },
+    {
+      "id": "6902",
+      "geometry": {
+        "coordinates": [
+          -8.0654,
+          31.2972
+        ]
+      },
+      "properties": {
+        "name": "Aguergour",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1350",
+        "takeoff_description": "alti: around 1300m.\r\nLittle stones. Big crest.\r\noften strong winds",
+        "landing_lat": "31.3017",
+        "landing_lng": "-8.0917",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "6902",
+        "last_edit": "2026-10-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=6902",
+        "ffvl_site_id": "0",
+        "flight_rules": "Hmax: 2100m; above is TMA of Marrakesh;\n2/17: avoid XC-flights towards the north (Ait Ourir).",
+        "going_there": "From Marrakesh take the Taroudant road for 10 km maximum. Then take the road sign-posted 'Amizmiz' and 'Barrage Lalla Takerkoust'. After 30km and just before the bridge take road to Aguergour (not signed) After 10km you will reach a fork in the road.  This is the landing field. Take the road on your left  to the take off. At the top village just after a small 'shop' take a very small track to the left for take-off. Be very careful when the track is wet (which isn't very often)",
+        "comments": "Most easy flying for starting in Moroco. Many pilots (especially on weekends).\nXC towards Mzouda is possible",
+        "weather": "In summer be careful of dust-devils.",
+        "landing": {
+          "site": "Aguergour",
+          "landing_name": "",
+          "landing_lat": "31.3017",
+          "landing_lng": "-8.0917",
+          "landing_altitude": "803",
+          "landing_description": "alti: around 800 m.\r\nA big flat land."
+        }
+      }
+    }
+  ]
+}

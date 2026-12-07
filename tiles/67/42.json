@@ -1,0 +1,229 @@
+{
+  "features": [
+    {
+      "id": "16557",
+      "geometry": {
+        "coordinates": [
+          -94.7984,
+          44.988
+        ]
+      },
+      "properties": {
+        "name": "Cosmos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "337",
+        "takeoff_description": "2.6 mile long North South tow road also nearby 2.0 mile East West tow road.\r\nMinnesota cross country record set from here.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "16557",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16557",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo\r\n\r\nLocal land owners are very supportive of the flying operations.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23331",
+      "geometry": {
+        "coordinates": [
+          -94.8695,
+          44.9068
+        ]
+      },
+      "properties": {
+        "name": "Cosmos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "340",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "44.9067",
+        "takeoff_parking_lng": "-94.8701",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23331",
+        "last_edit": "2023-09-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23331",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23332",
+      "geometry": {
+        "coordinates": [
+          -94.7992,
+          44.9068
+        ]
+      },
+      "properties": {
+        "name": "Cosmos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "343",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "44.9065",
+        "takeoff_parking_lng": "-94.7989",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23332",
+        "last_edit": "2023-09-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23332",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23333",
+      "geometry": {
+        "coordinates": [
+          -94.7378,
+          44.9648
+        ]
+      },
+      "properties": {
+        "name": "Cosmos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "338",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23333",
+        "last_edit": "2023-09-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23333",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23334",
+      "geometry": {
+        "coordinates": [
+          -94.7984,
+          45.011
+        ]
+      },
+      "properties": {
+        "name": "Cosmos",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "341",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "45.0112",
+        "takeoff_parking_lng": "-94.7983",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23334",
+        "last_edit": "2023-09-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23334",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

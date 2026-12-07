@@ -1,0 +1,184 @@
+{
+  "features": [
+    {
+      "id": "13665",
+      "geometry": {
+        "coordinates": [
+          -126.873,
+          54.7994
+        ]
+      },
+      "properties": {
+        "name": "Smithers, BC",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1454",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13665",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13665",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "20069",
+      "geometry": {
+        "coordinates": [
+          -126.919,
+          54.8481
+        ]
+      },
+      "properties": {
+        "name": "Padella Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1705",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20069",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20069",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "20070",
+      "geometry": {
+        "coordinates": [
+          -127.479,
+          54.9489
+        ]
+      },
+      "properties": {
+        "name": "Kits",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1236",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20070",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20070",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6677",
+      "geometry": {
+        "coordinates": [
+          -127.655,
+          55.4469
+        ]
+      },
+      "properties": {
+        "name": "Tenas Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "825",
+        "takeoff_description": "Old fire lookout at top of hill. Great scenery, ferocious bugs.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6677",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6677",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Launch Directions:\r\n19 km W of New Hazelton, turn W off Hwy 16 onto Comeau Mtn Rd. Take 1st left, drive for 50 minutes up steep rough 4WD road. On foot, follow old road up W side of gully, then choose a route up steep rock / moss / heather slope on your right. At top follow ridge for 15 minutes to old flagging tape. (Allow for 50 minutes of hiking)\r\nLanding Directions:\r\nThe LZ is on the S side of Hwy 16 just W of Comeau Rd turnoff, across from Homesteader Cafe. Usually a windsock in friendly farmerâ€™s Field.",
+        "comments": "Elevation: Launch 2800â€™ asl LZ 1000â€™ asl\r\nDirection of Launch: SW \r\nSite Suitable for: PG (HG for the hale & hearty)\r\nLocation: 20 Minutes N of New Hazelton in Kispiox Valley on PRIVATE PROPERTY\r\nType of Site: Mtn/Hill \r\nType of Flying: Ridge/Thermal\r\nXC Potential: Fair\r\n\r\nHPAC Skill Level Requirements: Student, Nov., Int. or Adv.\r\nMild Conditions: Student Moderate Conditions: Nov Strong Conditions: Int\r\n\r\n50 minutes steep hike from truck parking area. May be flown in SW to NW winds. Phenomenal scenery. Mountain flying.\r\nRadio Frequency 123.4 Mhz (Aircraft) & 173.640 Mhz Ambulance: 1-800-461-9911\r\nFSS Smithers 250-847-3718 Fax: 250-847-4025",
+        "weather": "Flying Season: Assign value 0,1,2,3 0r 4 (highest)\r\nSpring 3 Summer 4 Fall 2 Winter 0"
+      }
+    }
+  ]
+}

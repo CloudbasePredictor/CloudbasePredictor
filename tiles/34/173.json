@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "21807",
+      "geometry": {
+        "coordinates": [
+          166.25,
+          -21.9348
+        ]
+      },
+      "properties": {
+        "name": "Mont Tonta",
+        "place": "paragliding takeoff",
+        "countryCode": "nc",
+        "takeoff_altitude": "1130",
+        "takeoff_description": "There are 2 flat area at the summit of the Mt Tonta (old antenna place). The west one could be used for take off.\nNo difficulty if wind is > 5km from South, without any wind it could be harder because of the flat shape of the launch area...",
+        "landing_lat": "-21.9691",
+        "landing_lng": "166.21",
+        "takeoff_parking_lat": "-21.9667",
+        "takeoff_parking_lng": "166.211",
+        "landing_parking_lat": "-22.261",
+        "landing_parking_lng": "166.39",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21807",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21807",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "You park your vehicle juste before the (closed) mine gate at the entrance of the valley, from this point you have to walk...\nApproximatively 1h of approach walk (flat on dirt track) + Approximatively 2h of hike with 1100m of ascending elevation.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mont Tonta",
+          "landing_name": "Tontouta river shore",
+          "landing_lat": "-21.9691",
+          "landing_lng": "166.21",
+          "landing_altitude": "8",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23309",
+      "geometry": {
+        "coordinates": [
+          166.013,
+          -21.9217
+        ]
+      },
+      "properties": {
+        "name": "Mt Flo",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "174",
+        "takeoff_description": "null",
+        "landing_lat": "-21.9261",
+        "landing_lng": "166.019",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "-21.9265",
+        "landing_parking_lng": "166.018",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23309",
+        "last_edit": "2023-08-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=23309",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Mt Flo",
+          "landing_name": "Carrière",
+          "landing_lat": "-21.9261",
+          "landing_lng": "166.019",
+          "landing_altitude": "9",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

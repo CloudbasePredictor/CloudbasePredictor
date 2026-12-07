@@ -1,0 +1,420 @@
+{
+  "features": [
+    {
+      "id": "14796",
+      "geometry": {
+        "coordinates": [
+          -76.9159,
+          42.1123
+        ]
+      },
+      "properties": {
+        "name": "Harris Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "479",
+        "takeoff_description": "Take off is owned by club.",
+        "landing_lat": "42.1177",
+        "landing_lng": "-76.9234",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14796",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14796",
+        "ffvl_site_id": "0",
+        "flight_rules": "can only be flown with club membership.",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Harris Hill",
+          "landing_name": "",
+          "landing_lat": "42.1177",
+          "landing_lng": "-76.9234",
+          "landing_altitude": "270",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14797",
+      "geometry": {
+        "coordinates": [
+          -76.9188,
+          42.0897
+        ]
+      },
+      "properties": {
+        "name": "Indian Cliffs",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "502",
+        "takeoff_description": "",
+        "landing_lat": "42.1006",
+        "landing_lng": "-76.9172",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14797",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14797",
+        "ffvl_site_id": "0",
+        "flight_rules": "Only to be flown as member of the local club.\r\nIn airspace, inform tower before flying.",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Indian Cliffs",
+          "landing_name": "",
+          "landing_lat": "42.1006",
+          "landing_lng": "-76.9172",
+          "landing_altitude": "295",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19538",
+      "geometry": {
+        "coordinates": [
+          -76.6393,
+          42.0295
+        ]
+      },
+      "properties": {
+        "name": "Katydid",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "487",
+        "takeoff_description": "42Â° 1'46.00' N 76Â° 38'21.52'W",
+        "landing_lat": "42.0278",
+        "landing_lng": "-76.6455",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19538",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19538",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Katydid",
+          "landing_name": "",
+          "landing_lat": "42.0278",
+          "landing_lng": "-76.6455",
+          "landing_altitude": "249",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23311",
+      "geometry": {
+        "coordinates": [
+          -77.7166,
+          43.3036
+        ]
+      },
+      "properties": {
+        "name": "Town of Greece",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "80",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23311",
+        "last_edit": "2023-09-02",
+        "pge_link": "http://www.paraglidingearth.com/?site=23311",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": "...good spot to kite or take off. Consistent winds usually come off the lake. ",
+        "weather": null
+      }
+    },
+    {
+      "id": "7264",
+      "geometry": {
+        "coordinates": [
+          -77.4,
+          42.73
+        ]
+      },
+      "properties": {
+        "name": "Bristol",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "329",
+        "takeoff_description": "1450 MSL\r\nN42 44'47.9 W77 24'08.2\r\nWest Facing Launch\r\nSetup allows approximately 4 hang gliders to be set up at any one time\r\nLocated on Stid Hill across from Bristol Mountain Ski Area\r\nCar pool to launch to avoid congestion\r\nhttp://terraserver.microsoft.com/image.aspx?T=2&S=12&Z=18&X=379&Y=5918&W=3\r\nhttp://terraserver.microsoft.com/image.aspx?T=1&S=11&Z=18&X=758&Y=11837&W=3",
+        "landing_lat": "42",
+        "landing_lng": "-77",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7264",
+        "last_edit": "2022-12-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=7264",
+        "ffvl_site_id": "0",
+        "flight_rules": "...must be member of local club",
+        "going_there": "",
+        "comments": "Soarable in light westerly. Frequent evening wonders. Narrow valley. Strong rotor with 15mph west wind",
+        "weather": "",
+        "landing": {
+          "site": "Bristol",
+          "landing_name": "",
+          "landing_lat": "42",
+          "landing_lng": "-77",
+          "landing_altitude": "543",
+          "landing_description": "450 MSL\r\n2 acre lot"
+        }
+      }
+    },
+    {
+      "id": "7266",
+      "geometry": {
+        "coordinates": [
+          -77.25,
+          42.37
+        ]
+      },
+      "properties": {
+        "name": "Dansville",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "497",
+        "takeoff_description": "1560 MSL\r\nShallow slope launch W/SW\r\nSetup allows 5-7 gliders",
+        "landing_lat": "42.3723",
+        "landing_lng": "-77.2589",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7266",
+        "last_edit": "2022-12-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=7266",
+        "ffvl_site_id": "0",
+        "flight_rules": "...must be member of local club",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Dansville",
+          "landing_name": "",
+          "landing_lat": "42.3723",
+          "landing_lng": "-77.2589",
+          "landing_altitude": "557",
+          "landing_description": "880 MSL\r\n10 Acres in front of south end of ridge"
+        }
+      }
+    },
+    {
+      "id": "7268",
+      "geometry": {
+        "coordinates": [
+          -77.3256,
+          42.335
+        ]
+      },
+      "properties": {
+        "name": "Mossy Banks Memorial Park",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "339",
+        "takeoff_description": "Closed due to nesting birds wildlife preservation\n1550 MSL\nCliff Launch North\nUp to 3 gliders",
+        "landing_lat": "42.335",
+        "landing_lng": "-77.3256",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7268",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7268",
+        "ffvl_site_id": "0",
+        "flight_rules": "Membership in Local Club required -- 3 day pass available",
+        "going_there": "",
+        "comments": "Closed due to nesting birds wildlife preservation",
+        "weather": "",
+        "landing": {
+          "site": "Mossy Banks Memorial Park",
+          "landing_name": "",
+          "landing_lat": "42.335",
+          "landing_lng": "-77.3256",
+          "landing_altitude": "339",
+          "landing_description": "1100 MSL\r\n5 acres below and left of launch\r\nTop landing possible"
+        }
+      }
+    },
+    {
+      "id": "7269",
+      "geometry": {
+        "coordinates": [
+          -77.2623,
+          42.3743
+        ]
+      },
+      "properties": {
+        "name": "Hammondsport",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "527",
+        "takeoff_description": "1750 MSL\r\nTruncated Slope NW\r\n>20 gliders setup at any time",
+        "landing_lat": "42.3716",
+        "landing_lng": "-77.2773",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7269",
+        "last_edit": "2023-07-22",
+        "pge_link": "http://www.paraglidingearth.com/?site=7269",
+        "ffvl_site_id": "0",
+        "flight_rules": "Member of local club\r\nhttp://www.RochesterAreaFlyers.com\r\n3 day pass available",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hammondsport",
+          "landing_name": "",
+          "landing_lat": "42.3716",
+          "landing_lng": "-77.2773",
+          "landing_altitude": "339",
+          "landing_description": "950 MSL directly below launch\r\n850 MSL across from hospital (left of launch)\r\n1750 MSL top fields behind launch"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "21211",
+      "geometry": {
+        "coordinates": [
+          48.1981,
+          55.8722
+        ]
+      },
+      "properties": {
+        "name": "Ptichij polet (Bird flight)",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "137",
+        "takeoff_description": "",
+        "landing_lat": "55.8741",
+        "landing_lng": "48.1983",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21211",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21211",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ptichij polet (Bird flight)",
+          "landing_name": "",
+          "landing_lat": "55.8741",
+          "landing_lng": "48.1983",
+          "landing_altitude": "61",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23786",
+      "geometry": {
+        "coordinates": [
+          48.5968,
+          54.4023
+        ]
+      },
+      "properties": {
+        "name": "Pribrezhka",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "73",
+        "takeoff_description": "",
+        "landing_lat": "54.402",
+        "landing_lng": "48.597",
+        "takeoff_parking_lat": "54.4015",
+        "takeoff_parking_lng": "48.5959",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23786",
+        "last_edit": "2025-06-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=23786",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": "NW (320) 4-6ms",
+        "landing": {
+          "site": "Pribrezhka",
+          "landing_name": "Main",
+          "landing_lat": "54.402",
+          "landing_lng": "48.597",
+          "landing_altitude": "77",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7422",
+      "geometry": {
+        "coordinates": [
+          48.5853,
+          54.1028
+        ]
+      },
+      "properties": {
+        "name": "Shilovka",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "170",
+        "takeoff_description": "",
+        "landing_lat": "54.1066",
+        "landing_lng": "48.5917",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7422",
+        "last_edit": "2025-06-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=7422",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "The North site is located within a National Park. Tickets may be required for entry, especially on weekends.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Shilovka",
+          "landing_name": "Big fields",
+          "landing_lat": "54.1066",
+          "landing_lng": "48.5917",
+          "landing_altitude": "162",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

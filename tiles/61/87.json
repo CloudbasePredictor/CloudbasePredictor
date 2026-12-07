@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "17496",
+      "geometry": {
+        "coordinates": [
+          -4.7422,
+          33.8006
+        ]
+      },
+      "properties": {
+        "name": "MTERBA",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "996",
+        "takeoff_description": "Technical takeoff.\nGPS (33Â°48'02.50')N; (4Â°44'31.00')W.\nElevation :1000m",
+        "landing_lat": "33.8008",
+        "landing_lng": "-4.74806",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17496",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17496",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Will be shown later.",
+        "comments": "Orientations of wind acceptable: N / NW /W",
+        "weather": "",
+        "landing": {
+          "site": "MTERBA",
+          "landing_name": "",
+          "landing_lat": "33.8008",
+          "landing_lng": "-4.74806",
+          "landing_altitude": "893",
+          "landing_description": "GPS (33Â°48'02.85')N; 4Â°44'53.02)W.\r\nElevation : 890m"
+        }
+      }
+    },
+    {
+      "id": "18862",
+      "geometry": {
+        "coordinates": [
+          -4.7366,
+          33.7997
+        ]
+      },
+      "properties": {
+        "name": "Mzedra-Est",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1001",
+        "takeoff_description": "DÃ©collage Nord: Attention par vent d'Est\r\n Take off North: Be careful When wind comes   from East   \r\n DÃ©collage Est: DÃ©collage falaise",
+        "landing_lat": "33.8034",
+        "landing_lng": "-4.734",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18862",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18862",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contactez \r\n\r\nsamir.charaf@gmail.com",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mzedra-Est",
+          "landing_name": "",
+          "landing_lat": "33.8034",
+          "landing_lng": "-4.734",
+          "landing_altitude": "928",
+          "landing_description": "Atterrissage technique\r\nAttention Ã  votre finesse"
+        }
+      }
+    },
+    {
+      "id": "18878",
+      "geometry": {
+        "coordinates": [
+          -4.7431,
+          33.8001
+        ]
+      },
+      "properties": {
+        "name": "MTERBA-West",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1012",
+        "takeoff_description": "",
+        "landing_lat": "33.8001",
+        "landing_lng": "-4.7478",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18878",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18878",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "MTERBA-West",
+          "landing_name": "",
+          "landing_lat": "33.8001",
+          "landing_lng": "-4.7478",
+          "landing_altitude": "904",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22256",
+      "geometry": {
+        "coordinates": [
+          -4.81871,
+          33.3354
+        ]
+      },
+      "properties": {
+        "name": "\"Raven's home\" Crete de Guigou",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "2287",
+        "takeoff_description": "null",
+        "landing_lat": "33.3621",
+        "landing_lng": "-4.81875",
+        "takeoff_parking_lat": "33.3244",
+        "takeoff_parking_lng": "-4.81714",
+        "landing_parking_lat": "33.3628",
+        "landing_parking_lng": "-4.8189",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22256",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22256",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "\"Raven's home\" Crete de Guigou",
+          "landing_name": "Virage guigou",
+          "landing_lat": "33.3621",
+          "landing_lng": "-4.81875",
+          "landing_altitude": "1496",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22257",
+      "geometry": {
+        "coordinates": [
+          -4.70185,
+          33.3212
+        ]
+      },
+      "properties": {
+        "name": "\"ALMOU\" Soaring boulemane",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1962",
+        "takeoff_description": "null",
+        "landing_lat": "33.3233",
+        "landing_lng": "-4.70361",
+        "takeoff_parking_lat": "33.3251",
+        "takeoff_parking_lng": "-4.70715",
+        "landing_parking_lat": "33.3251",
+        "landing_parking_lng": "-4.707",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22257",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22257",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Orienté N / NE face au brise de vallée \"Enzalt \" ce site \" ALMOU \"est très proche et super pour Travaille le gonflage la pente Vol Soaring et Thermique .Very beautiful place at sunset",
+        "weather": "",
+        "landing": {
+          "site": "\"ALMOU\" Soaring boulemane",
+          "landing_name": "Boulemane Landing",
+          "landing_lat": "33.3233",
+          "landing_lng": "-4.70361",
+          "landing_altitude": "1893",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22258",
+      "geometry": {
+        "coordinates": [
+          -4.69644,
+          33.3315
+        ]
+      },
+      "properties": {
+        "name": "Boulemane North learning place",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1910",
+        "takeoff_description": "training place",
+        "landing_lat": "33.3324",
+        "landing_lng": "-4.69891",
+        "takeoff_parking_lat": "33.3322",
+        "takeoff_parking_lng": "-4.69934",
+        "landing_parking_lat": "33.3322",
+        "landing_parking_lng": "-4.69932",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22258",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22258",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Boulemane North learning place",
+          "landing_name": "atterro",
+          "landing_lat": "33.3324",
+          "landing_lng": "-4.69891",
+          "landing_altitude": "1867",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22259",
+      "geometry": {
+        "coordinates": [
+          -4.65856,
+          33.3939
+        ]
+      },
+      "properties": {
+        "name": "Titchouk",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "2774",
+        "takeoff_description": "",
+        "landing_lat": "33.3999",
+        "landing_lng": "-4.66464",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22259",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22259",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Titchouk",
+          "landing_name": "T land",
+          "landing_lat": "33.3999",
+          "landing_lng": "-4.66464",
+          "landing_altitude": "0",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

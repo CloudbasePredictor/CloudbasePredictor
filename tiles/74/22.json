@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "11203",
+      "geometry": {
+        "coordinates": [
+          -135.094,
+          59.7198
+        ]
+      },
+      "properties": {
+        "name": "Fraser Lake",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1338",
+        "takeoff_description": "Walk, ski or snowmachine from the Canada Customs/Border parking lot until you get to a slope suitable for launching. There are several directions to choose from.",
+        "landing_lat": "59.7129",
+        "landing_lng": "-135.104",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11203",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11203",
+        "ffvl_site_id": "0",
+        "flight_rules": "Bring a passport if you plan to fly into Alaska and have to catch a ride back to Canada.",
+        "going_there": "Drive the S. Klondike Hwy to Fraser Station BC. Coming from Whitehorse take a right onto a dirt road before the customs house and drive to the parking area. The 4WD road leaves from there up to a lake where you can hike to a suitable launch.",
+        "comments": "Good soaring site year round. Good paramotoring site for trikes equipped with ski kits as well.",
+        "weather": "Wind can pick up quickly from the south.",
+        "landing": {
+          "site": "Fraser Lake",
+          "landing_name": "",
+          "landing_lat": "59.7129",
+          "landing_lng": "-135.104",
+          "landing_altitude": "1105",
+          "landing_description": "By the lake in the White Pass parking lot or any open area that looks good."
+        }
+      }
+    },
+    {
+      "id": "12919",
+      "geometry": {
+        "coordinates": [
+          -134.377,
+          58.2942
+        ]
+      },
+      "properties": {
+        "name": "Mt. Roberts",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "661",
+        "takeoff_description": "",
+        "landing_lat": "58.2878",
+        "landing_lng": "-134.389",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12919",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12919",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Mt. Roberts",
+          "landing_name": "",
+          "landing_lat": "58.2878",
+          "landing_lng": "-134.389",
+          "landing_altitude": "10",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "16331",
+      "geometry": {
+        "coordinates": [
+          -134.728,
+          58.3966
+        ]
+      },
+      "properties": {
+        "name": "Auke Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "470",
+        "takeoff_description": "",
+        "landing_lat": "58.3945",
+        "landing_lng": "-134.75",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16331",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16331",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Auke Mountain",
+          "landing_name": "",
+          "landing_lat": "58.3945",
+          "landing_lng": "-134.75",
+          "landing_altitude": "5",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "16712",
+      "geometry": {
+        "coordinates": [
+          -135.516,
+          59.2647
+        ]
+      },
+      "properties": {
+        "name": "Mt Ripinski",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1062",
+        "takeoff_description": "From South side of South peak. Good for SE, SW, S, E, launches. From West side of North Peak good for W, NW. North side of both peaks for N launch. Alpine heather cover, clean, no rocks.",
+        "landing_lat": "59.2378",
+        "landing_lng": "-135.495",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16712",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16712",
+        "ffvl_site_id": "0",
+        "flight_rules": "VFR Haines Airport",
+        "going_there": "Hike the W Piedad Trail located at the end of Piedad Rd a half mile north on the Haines Hwy or the Skyline Trail located off of Young Rd. Get trail map at the visitor center.",
+        "comments": "Airband radio recommended, (122.90). Notify local traffic on launch and altitude around airport. Lots of bald eagles to show you where the lift is!",
+        "weather": "Watch for increasing south winds and getting blown up the valley.",
+        "landing": {
+          "site": "Mt Ripinski",
+          "landing_name": "",
+          "landing_lat": "59.2378",
+          "landing_lng": "-135.495",
+          "landing_altitude": "8",
+          "landing_description": "Valley of the Eagles golf course, (private, get permission), Jones Point, Fairgrounds parking lot, Chilkat River beaches or airport."
+        }
+      }
+    },
+    {
+      "id": "16830",
+      "geometry": {
+        "coordinates": [
+          -134.508,
+          58.2544
+        ]
+      },
+      "properties": {
+        "name": "Black Bear Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "798",
+        "takeoff_description": "",
+        "landing_lat": "58.2767",
+        "landing_lng": "-134.515",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16830",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16830",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Black Bear Ridge",
+          "landing_name": "",
+          "landing_lat": "58.2767",
+          "landing_lng": "-134.515",
+          "landing_altitude": "342",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17126",
+      "geometry": {
+        "coordinates": [
+          -135.306,
+          59.5011
+        ]
+      },
+      "properties": {
+        "name": "AB Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1158",
+        "takeoff_description": "From top of ridge facing S/SW.",
+        "landing_lat": "59.4841",
+        "landing_lng": "-135.355",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17126",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17126",
+        "ffvl_site_id": "0",
+        "flight_rules": "VFR Skagway Airport",
+        "going_there": "Drive to AB Mountain trailhead off of the Dyea Rd. Hike up the trail to launch about 2 - 3 hours.",
+        "comments": "Great site in S, SE, W winds",
+        "weather": "Can be gusty, Dyea provides the largest LZ even if you get blown North",
+        "landing": {
+          "site": "AB Mountain",
+          "landing_name": "",
+          "landing_lat": "59.4841",
+          "landing_lng": "-135.355",
+          "landing_altitude": "13",
+          "landing_description": "Dyea Flats or Skagway Valley along the river by the Seven Pastures ball field."
+        }
+      }
+    },
+    {
+      "id": "17494",
+      "geometry": {
+        "coordinates": [
+          -134.885,
+          58.6903
+        ]
+      },
+      "properties": {
+        "name": "Hogsback Mtn",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "940",
+        "takeoff_description": "anywhere in the alpine above 2,000 feet",
+        "landing_lat": "58.6596",
+        "landing_lng": "-134.908",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17494",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17494",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "6 hour bushwack up the southeast ridge",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hogsback Mtn",
+          "landing_name": "",
+          "landing_lat": "58.6596",
+          "landing_lng": "-134.908",
+          "landing_altitude": "5",
+          "landing_description": "on the shore at lowtide in Echo Cove"
+        }
+      }
+    },
+    {
+      "id": "17661",
+      "geometry": {
+        "coordinates": [
+          -134.59,
+          58.4425
+        ]
+      },
+      "properties": {
+        "name": "Mt McGinnis",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "584",
+        "takeoff_description": "Anywhere in the alpine above 2,000 feet",
+        "landing_lat": "58.4112",
+        "landing_lng": "-134.6",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17661",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17661",
+        "ffvl_site_id": "0",
+        "flight_rules": "Close to airport traffic area to the SW and lots of tourism flights in helicopters and light fixed wing aircraft over Glacier.",
+        "going_there": "Trailhead is at the end of the road to the campgrounds.",
+        "comments": "Good in NW-SW winds.",
+        "weather": "High winds from the icefield out of the NE.",
+        "landing": {
+          "site": "Mt McGinnis",
+          "landing_name": "",
+          "landing_lat": "58.4112",
+          "landing_lng": "-134.6",
+          "landing_altitude": "29",
+          "landing_description": "In the gravel pit at the base of the mountain or on the beach of Mendenhall Lake at low tide."
+        }
+      }
+    }
+  ]
+}

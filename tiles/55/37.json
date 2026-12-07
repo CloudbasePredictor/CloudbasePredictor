@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "17238",
+      "geometry": {
+        "coordinates": [
+          -105.238,
+          20.581
+        ]
+      },
+      "properties": {
+        "name": "Concha Chinas",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "131",
+        "takeoff_description": "This is an afternoon site and needs a sea breeze with some South in it.  While the launch has been improved, it is small without a bail-out option.  You need a breeze to be able to launch with only a few steps.  Jungle surrounds the launch.  You will need solid launching skills, this is not a launch for beginners.",
+        "landing_lat": "20.6061",
+        "landing_lng": "-105.238",
+        "takeoff_parking_lat": "20.5885",
+        "takeoff_parking_lng": "-105.239",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17238",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17238",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "The trail to launch exists, but it is overgrown a bit and can be obscured by vegitation.  You want a local guide to lead you up to launch. You do not want to bush whack as the vegitation is too nasty to get through with a pack. Contact Victor at Hotel Rio, 322-222-0366, a local pilot who has repaired the launch site.",
+        "comments": "This site has both ridge lift and thermals.  The thermals may require active flying.",
+        "weather": "You will need the right cycle/breeze to launch. Make sure you can penetrate the breeze to avoid landing in the jungle.",
+        "landing": {
+          "site": "Concha Chinas",
+          "landing_name": "",
+          "landing_lat": "20.6061",
+          "landing_lng": "-105.238",
+          "landing_altitude": "8",
+          "landing_description": "You will be landing on the beach.  While there is a beach below launch, the hotel there is not very pilot friendly.  It is better to land on the beach at:  20Â° 36' 21.38' N 105Â° 14' 17.46 W.  You will need to crab your landing a bit, land on the beach dodging people and then if your spot landing is good, you will not get wet and your wing will land on the dry sand.  You should be able to make this LZ if you leave the flying area at the launch altitude."
+        }
+      }
+    },
+    {
+      "id": "23416",
+      "geometry": {
+        "coordinates": [
+          -104.503,
+          21.106
+        ]
+      },
+      "properties": {
+        "name": "Volcán Ceboruco",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1818",
+        "takeoff_description": "null",
+        "landing_lat": "21.0651",
+        "landing_lng": "-104.489",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23416",
+        "last_edit": "2023-11-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=23416",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Volcán Ceboruco",
+          "landing_name": "Aterrizaje Ahuacatlán",
+          "landing_lat": "21.0651",
+          "landing_lng": "-104.489",
+          "landing_altitude": "1004",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23417",
+      "geometry": {
+        "coordinates": [
+          -105.161,
+          21.4686
+        ]
+      },
+      "properties": {
+        "name": "Tecuitata",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "456",
+        "takeoff_description": "",
+        "landing_lat": "21.4627",
+        "landing_lng": "-105.182",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23417",
+        "last_edit": "2023-11-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23417",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Tecuitata",
+          "landing_name": "Piano Tecuitata",
+          "landing_lat": "21.4627",
+          "landing_lng": "-105.182",
+          "landing_altitude": "56",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9856",
+      "geometry": {
+        "coordinates": [
+          -105.445,
+          20.4842
+        ]
+      },
+      "properties": {
+        "name": "Yelapa Tapita",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "191",
+        "takeoff_description": "Carpeted launch with shade shelter, thorny brush surrounding carpeted area is unforgiving of aborted launches or errant launches.",
+        "landing_lat": "20.4889",
+        "landing_lng": "-105.444",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9856",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9856",
+        "ffvl_site_id": "0",
+        "flight_rules": "$5 US per day to fly; $50 seasonal membership paid to local gringo pilot. No local radio frequency established.",
+        "going_there": "Arrive in Yelapa by water taxi from Puerto Vallarta.  Walk up dirt trail from town to launch in about 20 minutes. No cars in Yelapa.",
+        "comments": "An ideal car-free paragliding destination.  Winds are usually light and cross in morning and straighten out before noon. Stronger winds in afternoon enable ridge soaring.  A fairly mellow and straightforward flying site.",
+        "weather": "Dependent upon sea breeze for flying.  Thermals are generally light but can also be turbulent at moments.",
+        "landing": {
+          "site": "Yelapa Tapita",
+          "landing_name": "",
+          "landing_lat": "20.4889",
+          "landing_lng": "-105.444",
+          "landing_altitude": "5",
+          "landing_description": "Long sandy beach with lagoon on backside, bars & restaurants & sunbathers on beach."
+        }
+      }
+    },
+    {
+      "id": "9857",
+      "geometry": {
+        "coordinates": [
+          -105.461,
+          20.474
+        ]
+      },
+      "properties": {
+        "name": "Yelapa Tapa",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "660",
+        "takeoff_description": "Cleared area near ridgetop where power lines leave ridge for Yelapa.  Two launch spots possible for slightly different wind directions (E & NNE).  Short runway with steep drop-off requires decent launch skills.",
+        "landing_lat": "20.4889",
+        "landing_lng": "-105.444",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9857",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9857",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Arrive in Yelapa by water taxi from Puerto Vallarta. Walk up pathways & a dirt trail from town to parking area near cemetery.  You can hike the road (1.5 hours) to launch, hike a trail that is shorter & shadier, or hire a pickup truck ride for $10 per person from local pilot(25 minutes to launch). No cars in the town of Yelapa itself.",
+        "comments": "Prevailing afternoon winds are from the west which is over the back. Most launches happen mid-morning when thermals begin to blow upslope on the front side, temporarily overpowering the prevailing winds.",
+        "weather": "Opposing winds above launch, variable upslope and over-the-back cycles on launch.",
+        "landing": {
+          "site": "Yelapa Tapa",
+          "landing_name": "",
+          "landing_lat": "20.4889",
+          "landing_lng": "-105.444",
+          "landing_altitude": "5",
+          "landing_description": "Long sandy beach with lagoon on backside, bars & restaurants & sunbathers on beach. Same LZ as for Yelapa Tapita."
+        }
+      }
+    }
+  ]
+}

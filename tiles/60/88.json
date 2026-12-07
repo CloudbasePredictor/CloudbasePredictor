@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "6924",
+      "geometry": {
+        "coordinates": [
+          -3.9922,
+          31.0773
+        ]
+      },
+      "properties": {
+        "name": "Merzouga Dunes",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "808",
+        "takeoff_description": "EVERYWHERE you want !!!!",
+        "landing_lat": "31.0776",
+        "landing_lng": "-3.997",
+        "takeoff_parking_lat": "46.7598",
+        "takeoff_parking_lng": "1.73828",
+        "landing_parking_lat": "31.0818",
+        "landing_parking_lng": "-4.0081",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6924",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6924",
+        "ffvl_site_id": "0",
+        "flight_rules": "Nooooo... ;o)",
+        "going_there": "it's easy but i explain it more later",
+        "comments": "A bout my GPS Point.... I think Google Eart mistaked by a worst GPS Entering point...\r\nYou can see the Merzouga Spot at the East of the GPS Point .... STRANGE",
+        "weather": "Be carafull with DUST Devils !\r\n\r\nBetween Mars to Spetember you can met some Thermals Tempests Everywhere !",
+        "landing": {
+          "site": "Merzouga Dunes",
+          "landing_name": "",
+          "landing_lat": "31.0776",
+          "landing_lng": "-3.997",
+          "landing_altitude": "808",
+          "landing_description": "Everywhere !! it's like a desert !"
+        }
+      }
+    }
+  ]
+}

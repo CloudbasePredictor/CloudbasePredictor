@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17641",
+      "geometry": {
+        "coordinates": [
+          30.516,
+          -0.269
+        ]
+      },
+      "properties": {
+        "name": "Isingero; Felix and Robert's place",
+        "place": "paragliding takeoff",
+        "countryCode": "ug",
+        "takeoff_altitude": "1966",
+        "takeoff_description": "Multiple decently sized takeoffs with low-ish grass, there are many rocky patches so make sure to have your runway planned",
+        "landing_lat": "-0.2839",
+        "landing_lng": "30.5268",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17641",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17641",
+        "ffvl_site_id": "0",
+        "flight_rules": "Nonexistent",
+        "going_there": "It's an hour drive from Mbarara and then another 1.5-2 hour hike to the top.\r\n\r\nBest way is to take a taxi frommbarara to just after Kahihi (ask to be dropped at the Moonshine primary school; wicked name by the way!) from there ask a bodaboda driver to take you to the isingiro trail.",
+        "comments": "You will spend a lot of time talking to the locals. They are all very friendly and love to just hang out.\r\n\r\nMake sure to greet people on the way!",
+        "weather": "it is always windy (usually the right direction for dynamic lift)\r\n\r\nThe plane in front of the site is very wet and often over develops in the afternoons with monstrous clouds.",
+        "landing": {
+          "site": "Isingero; Felix and Robert's place",
+          "landing_name": "",
+          "landing_lat": "-0.2839",
+          "landing_lng": "30.5268",
+          "landing_altitude": "1478",
+          "landing_description": "One big, obvious open schoolyard that is within an easy glide from 100m below launch so if you drop low just pull out. (you'll be greeted by anout 200-300 school kids and locals)\r\n\r\nA couple of smaller bailing zones on the way to the school yard."
+        }
+      }
+    }
+  ]
+}

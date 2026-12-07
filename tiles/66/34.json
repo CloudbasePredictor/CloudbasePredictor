@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "12320",
+      "geometry": {
+        "coordinates": [
+          -110.664,
+          43.5108
+        ]
+      },
+      "properties": {
+        "name": "Curtis Canyon",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2189",
+        "takeoff_description": "alternative to Beaver/ Snow King, if wind (W / NW) there is too strong",
+        "landing_lat": "43.5145",
+        "landing_lng": "-110.662",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "43.5143",
+        "landing_parking_lng": "-110.661",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12320",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12320",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Road + short hike. High clearance vehicle is helpful.",
+        "comments": "Multiple spots to launch from, with the lower and middle benches excellent for kiting practice. Works best in WNW winds. Please contact the local club before flying this site.",
+        "weather": "",
+        "landing": {
+          "site": "Curtis Canyon",
+          "landing_name": "LZ",
+          "landing_lat": "43.5145",
+          "landing_lng": "-110.662",
+          "landing_altitude": "2142",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15903",
+      "geometry": {
+        "coordinates": [
+          -110.78,
+          43.4825
+        ]
+      },
+      "properties": {
+        "name": "East Gros Ventre Butte (EGVB)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2239",
+        "takeoff_description": "hike up >> do NOT drive up to launch: private road!! (750USD fine!)",
+        "landing_lat": "43.4733",
+        "landing_lng": "-110.775",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15903",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15903",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Visiting pilots please contact local club (Jackson Hole Free Flight Club) before flying this site.",
+        "weather": "",
+        "landing": {
+          "site": "East Gros Ventre Butte (EGVB)",
+          "landing_name": "LZ",
+          "landing_lat": "43.4733",
+          "landing_lng": "-110.775",
+          "landing_altitude": "1884",
+          "landing_description": "LZ is more challenging than launch, with significant source of rotor, power lines, and a creek. Please reach out to local club before flying here."
+        }
+      }
+    },
+    {
+      "id": "21302",
+      "geometry": {
+        "coordinates": [
+          -110.632,
+          43.2814
+        ]
+      },
+      "properties": {
+        "name": "Beaver",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2123",
+        "takeoff_description": "Steep; treed; very loose footing.",
+        "landing_lat": "43.2793",
+        "landing_lng": "-110.645",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "43.278",
+        "landing_parking_lng": "-110.646",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21302",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21302",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Works best in light to moderate W winds. Please contact the local club before flying this site.",
+        "weather": "",
+        "landing": {
+          "site": "Beaver",
+          "landing_name": "",
+          "landing_lat": "43.2793",
+          "landing_lng": "-110.645",
+          "landing_altitude": "1896",
+          "landing_description": "Watch for a shift in wind direction in the LZ when things go catabatic- cold air can pump quite strongly down from the canyons."
+        }
+      }
+    },
+    {
+      "id": "21795",
+      "geometry": {
+        "coordinates": [
+          -110.768,
+          43.427
+        ]
+      },
+      "properties": {
+        "name": "Nelson's",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2083",
+        "takeoff_description": "Hike up from parking; ca 30min. steep launch, windsock avbl",
+        "landing_lat": "43.4201",
+        "landing_lng": "-110.772",
+        "takeoff_parking_lat": "43.4216",
+        "takeoff_parking_lng": "-110.775",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21795",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21795",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "eventually flyable if higher launches are too windy",
+        "landing": {
+          "site": "Nelson's",
+          "landing_name": "",
+          "landing_lat": "43.4201",
+          "landing_lng": "-110.772",
+          "landing_altitude": "1887",
+          "landing_description": "no official LZ; at given location there are some windspies...\nATTN: power line!\nAccess: to/ from P at Lower Valley Energy"
+        }
+      }
+    },
+    {
+      "id": "7078",
+      "geometry": {
+        "coordinates": [
+          -110.872,
+          43.596
+        ]
+      },
+      "properties": {
+        "name": "Rendezvous Peak/ JHMR (Jackson Hole Mountain Resort)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "3135",
+        "takeoff_description": "CLOSED",
+        "landing_lat": "43.5861",
+        "landing_lng": "-110.821",
+        "takeoff_parking_lat": "43.5881",
+        "takeoff_parking_lng": "-110.821",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7078",
+        "last_edit": "2021-05-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=7078",
+        "ffvl_site_id": "0",
+        "flight_rules": "No access starting June 1st, 2021.",
+        "going_there": "No access starting June 1st, 2021.",
+        "comments": "This site is closed to recreational free flight effective June 1st, 2021. See details here: https://docs.google.com/document/d/1WSWSBOdSnzPFb9Z6OqmshZEhWxY3tL7UHvi-GCW5dCk/edit?usp=sharing",
+        "weather": "High-alpine site in American West means weather can (and often does) change rapidly. Talk with the locals throughout the morning. Read the local forecast discussion.",
+        "landing": {
+          "site": "Rendezvous Peak/ JHMR (Jackson Hole Mountain Resort)",
+          "landing_name": "null",
+          "landing_lat": "43.5861",
+          "landing_lng": "-110.821",
+          "landing_altitude": "1923",
+          "landing_description": "CLOSED"
+        }
+      }
+    },
+    {
+      "id": "7079",
+      "geometry": {
+        "coordinates": [
+          -110.766,
+          43.4625
+        ]
+      },
+      "properties": {
+        "name": "Snow King (Jackson)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2363",
+        "takeoff_description": "large and grassy",
+        "landing_lat": "43.4733",
+        "landing_lng": "-110.775",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7079",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7079",
+        "ffvl_site_id": "0",
+        "flight_rules": "P4 and current USHPA membership required.",
+        "going_there": "Lift access",
+        "comments": "Snow King is the local ski resort and a great way to see the town when the winds are from the North. A 15 min. chair lift ride gets you to within a 100 yards of the launch. This is an advanced P4 site with rules regarding flying over the lift lines and LZ regulations. Please consult local pilots before flying this site.\nÂ© www.jhffc.org",
+        "weather": "",
+        "landing": {
+          "site": "Snow King (Jackson)",
+          "landing_name": "LZ",
+          "landing_lat": "43.4733",
+          "landing_lng": "-110.775",
+          "landing_altitude": "1883",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7080",
+      "geometry": {
+        "coordinates": [
+          -110.903,
+          43.516
+        ]
+      },
+      "properties": {
+        "name": "Phillips Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2550",
+        "takeoff_description": "Narrow and steep",
+        "landing_lat": "43.5001",
+        "landing_lng": "-110.888",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7080",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7080",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Road",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Phillips Ridge",
+          "landing_name": "",
+          "landing_lat": "43.5001",
+          "landing_lng": "-110.888",
+          "landing_altitude": "1918",
+          "landing_description": "LZ is NOT confirmed (though on can land there...)"
+        }
+      }
+    }
+  ]
+}

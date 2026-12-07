@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "10586",
+      "geometry": {
+        "coordinates": [
+          24.8849,
+          60.6517
+        ]
+      },
+      "properties": {
+        "name": "Hyvinkaa",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "134",
+        "takeoff_description": "The Airstrip of city of Hyvinkaa. Small airfield for sailplanes, paragliders and ultra-like planes. Paraglider towing line beside the runway 04/22.",
+        "landing_lat": "60.6517",
+        "landing_lng": "24.8849",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10586",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10586",
+        "ffvl_site_id": "0",
+        "flight_rules": "Above airstrip G-area section A, max 2500ft ASL, with possibility to have reservations: section A max 4000ft ASL, section B max. 5000ft, C FL50, D & E FL65 or even FL90.",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hyvinkaa",
+          "landing_name": "",
+          "landing_lat": "60.6517",
+          "landing_lng": "24.8849",
+          "landing_altitude": "134",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15212",
+      "geometry": {
+        "coordinates": [
+          25.3114,
+          61.881
+        ]
+      },
+      "properties": {
+        "name": "Himos",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "205",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15212",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15212",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16348",
+      "geometry": {
+        "coordinates": [
+          25.6363,
+          60.9928
+        ]
+      },
+      "properties": {
+        "name": "Pallas",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "91",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16348",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16348",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16608",
+      "geometry": {
+        "coordinates": [
+          25.699,
+          61.1451
+        ]
+      },
+      "properties": {
+        "name": "Vesivehmä airfield",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "152",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16608",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16608",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23285",
+      "geometry": {
+        "coordinates": [
+          25.1427,
+          60.8637
+        ]
+      },
+      "properties": {
+        "name": "Kärkölän varjoliito",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "100",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23285",
+        "last_edit": "2023-07-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=23285",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

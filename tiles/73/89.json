@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "15598",
+      "geometry": {
+        "coordinates": [
+          -1.9926,
+          57.68
+        ]
+      },
+      "properties": {
+        "name": "Fraserburgh Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "gb",
+        "takeoff_altitude": "11",
+        "takeoff_description": "From the base of the sand dunes, kite your wing up and launch left or right.",
+        "landing_lat": "57.6794",
+        "landing_lng": "-1.9894",
+        "takeoff_parking_lat": "57.6805",
+        "takeoff_parking_lng": "-1.9994",
+        "landing_parking_lat": "57.6805",
+        "landing_parking_lng": "-1.9995",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15598",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15598",
+        "ffvl_site_id": "0",
+        "flight_rules": "Open, unrestricted.",
+        "going_there": "Head for the beach after entering Fraserburgh. Turn right at the Tesco's roundabout. Park and walk through on to the beach.",
+        "comments": "",
+        "weather": "Works in a Northerly wind. Can get very windy on the exposed Northern Coast.",
+        "landing": {
+          "site": "Fraserburgh Beach",
+          "landing_name": "",
+          "landing_lat": "57.6794",
+          "landing_lng": "-1.9894",
+          "landing_altitude": "7",
+          "landing_description": "On the beach."
+        }
+      }
+    }
+  ]
+}

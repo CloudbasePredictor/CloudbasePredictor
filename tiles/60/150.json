@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "21823",
+      "geometry": {
+        "coordinates": [
+          120.289,
+          31.8535
+        ]
+      },
+      "properties": {
+        "name": "Hua Shan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "233",
+        "takeoff_description": "",
+        "landing_lat": "31.8455",
+        "landing_lng": "120.282",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "31.8454",
+        "landing_parking_lng": "120.281",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21823",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21823",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hua Shan",
+          "landing_name": "",
+          "landing_lat": "31.8455",
+          "landing_lng": "120.282",
+          "landing_altitude": "12",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23448",
+      "geometry": {
+        "coordinates": [
+          120.762,
+          30.3503
+        ]
+      },
+      "properties": {
+        "name": "DaJianShan/大尖山",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "179",
+        "takeoff_description": "北、西、南",
+        "landing_lat": "30.3516",
+        "landing_lng": "120.755",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "30.3527",
+        "landing_parking_lng": "120.754",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23448",
+        "last_edit": "2025-08-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=23448",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": "导航：大尖山滑翔伞\n可飞风向：北风、北偏东、西北、西风、西南、南风、南偏东\n可飞风力：6米/秒以下",
+        "weather": null,
+        "landing": {
+          "site": "DaJianShan/大尖山",
+          "landing_name": "DaJianShan Landing",
+          "landing_lat": "30.3516",
+          "landing_lng": "120.755",
+          "landing_altitude": "9",
+          "landing_description": "海宁大尖山豪华降落场"
+        }
+      }
+    }
+  ]
+}

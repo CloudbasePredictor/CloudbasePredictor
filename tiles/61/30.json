@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "7086",
+      "geometry": {
+        "coordinates": [
+          -118.369,
+          33.7563
+        ]
+      },
+      "properties": {
+        "name": "Del Cerro",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "357",
+        "takeoff_description": "At the edge of the Del Cerro Park look left.\r\nYou need to launch left of the park 200' to avoid being arrested.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7086",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7086",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Fly at your own legal risk. Ask the locals about current regulations. Territorial R/C club.",
+        "weather": "Look out for Great white shark in water and Sea Bass in bikini down below."
+      }
+    }
+  ]
+}

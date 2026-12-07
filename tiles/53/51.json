@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "11035",
+      "geometry": {
+        "coordinates": [
+          -77.716,
+          17.9688
+        ]
+      },
+      "properties": {
+        "name": "John Crow Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "jm",
+        "takeoff_altitude": "603",
+        "takeoff_description": "Drive-up on rough road;\r\nTakeoff towards SW from shallow slope.",
+        "landing_lat": "17.9638",
+        "landing_lng": "-77.7305",
+        "takeoff_parking_lat": "17.9692",
+        "takeoff_parking_lng": "-77.7161",
+        "landing_parking_lat": "17.9629",
+        "landing_parking_lng": "-77.7311",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11035",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11035",
+        "ffvl_site_id": "0",
+        "flight_rules": "none, but we would appreciate if you could let us know by email or WhatsApp about your activity on this site: paragliding876jamaica@gmail.com",
+        "going_there": "From N: Drive to Santa Cruz and turn S at clock tower traffic lights. Follow road S, keep right and then turn right in Malvern. Follow road until you get to street crossing almost on top of the mountain and continue through big open stone gate posts down the hill on an eroded road.\n\nFrom S: Drive towards Malvern Wells and take the only small asphalt road up the hill. When you reach the crossing, turn sharp left through the stone gate posts and follow the eroded road down.\n\n4x4 recommended!",
+        "comments": "Record flights in Feb 2014 by Lee Haigwood (US) and Dean Warren (US) to Treasure Beach!\r\n\r\nRumor has it that a visiting pilot from San Francisco has flown from here in April 2010 about 20 km upwind (SSE) to Southfield and back (no data available to substantiate the claim).",
+        "weather": "Prevailing easterly trade winds over 10 mph are an impediment. They make launching impossible as it will be tail on launch. Rule of thumb: on a sunny day, thermals will block the trades up to 10 mph of strength.",
+        "landing": {
+          "site": "John Crow Hill",
+          "landing_name": "",
+          "landing_lat": "17.9638",
+          "landing_lng": "-77.7305",
+          "landing_altitude": "15",
+          "landing_description": "Top-landing possible, please respect local vegetable farmers; \nnormal LZ on the flats below - Hounslow sports field or cattle land; watch out for barbed wire fences!"
+        }
+      }
+    },
+    {
+      "id": "17028",
+      "geometry": {
+        "coordinates": [
+          -77.5647,
+          17.9862
+        ]
+      },
+      "properties": {
+        "name": "Spur Tree South",
+        "place": "paragliding takeoff",
+        "countryCode": "jm",
+        "takeoff_altitude": "600",
+        "takeoff_description": "grassy slope accessible from farm road; \r\nnot maintained",
+        "landing_lat": "17.9798",
+        "landing_lng": "-77.5694",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "17028",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17028",
+        "ffvl_site_id": "0",
+        "flight_rules": "none",
+        "going_there": "turn left on top of Spur Tree; only accessible with heavy 4x4",
+        "comments": "the LZ is best accessible from the steep road along the bauxite conveyer belt",
+        "weather": "only launchable in light NW to SE conditions",
+        "landing": {
+          "site": "Spur Tree South",
+          "landing_name": "",
+          "landing_lat": "17.9798",
+          "landing_lng": "-77.5694",
+          "landing_altitude": "280",
+          "landing_description": "huge grassy LZ (rehabilitated bauxite mine)"
+        }
+      }
+    },
+    {
+      "id": "17711",
+      "geometry": {
+        "coordinates": [
+          -77.6612,
+          17.869
+        ]
+      },
+      "properties": {
+        "name": "Lovers Leap",
+        "place": "paragliding takeoff",
+        "countryCode": "jm",
+        "takeoff_altitude": "509",
+        "takeoff_description": "On top of a 1,600 ft coastal bluff facing SSE",
+        "landing_lat": "17.8722",
+        "landing_lng": "-77.6545",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17711",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17711",
+        "ffvl_site_id": "0",
+        "flight_rules": "none",
+        "going_there": "drive up and 200m walk",
+        "comments": "It is advised to bring sufficient water for a possible walk up on a steep slope, if you sink out. Path down starts behind sports field at view point.",
+        "weather": "prevailing sea breeze is from SE, which does not always create sufficient lift",
+        "landing": {
+          "site": "Lovers Leap",
+          "landing_name": "",
+          "landing_lat": "17.8722",
+          "landing_lng": "-77.6545",
+          "landing_altitude": "517",
+          "landing_description": "top landing is advised or if you sink out there is a landable spot at approx. 1'000 ft asl on slope below launch"
+        }
+      }
+    },
+    {
+      "id": "19735",
+      "geometry": {
+        "coordinates": [
+          -76.5864,
+          17.9554
+        ]
+      },
+      "properties": {
+        "name": "Cabbage Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "jm",
+        "takeoff_altitude": "870",
+        "takeoff_description": "terraced and overgrown slope facing S, alternatively from cow patch below the antenna towers; site is not maintained",
+        "landing_lat": "17.9428",
+        "landing_lng": "-76.6078",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19735",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19735",
+        "ffvl_site_id": "0",
+        "flight_rules": "none",
+        "going_there": "1h45m east of Kingston, driving up on partly deteriorating  country roads (mostly asphalted) and walk through private property for last 300m",
+        "comments": "watch out for those pine trees below the launch especially in windy conditions\nvideo: https://youtu.be/oWJdkTVdang",
+        "weather": "often x-wind and too strong trade winds from E",
+        "landing": {
+          "site": "Cabbage Hill",
+          "landing_name": "",
+          "landing_lat": "17.9428",
+          "landing_lng": "-76.6078",
+          "landing_altitude": "200",
+          "landing_description": "on sports field between road fr Easington to Llandewey and Yallas river or in dry river bed"
+        }
+      }
+    }
+  ]
+}

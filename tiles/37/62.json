@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "23164",
+      "geometry": {
+        "coordinates": [
+          -55.6991,
+          -15.0227
+        ]
+      },
+      "properties": {
+        "name": "Rampa do Marcão - Pisca - Lago do Manso",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "418",
+        "takeoff_description": "Grass, easy takeoff",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23164",
+        "last_edit": "2023-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=23164",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "By 4 x 4 car",
+        "comments": null,
+        "weather": "Need strong wind to land betwen 15km/h to 22km/h"
+      }
+    },
+    {
+      "id": "23165",
+      "geometry": {
+        "coordinates": [
+          -55.7043,
+          -15.0257
+        ]
+      },
+      "properties": {
+        "name": "Rampa do Japa - Pisca - Lago do Manso",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "376",
+        "takeoff_description": "Grass",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23165",
+        "last_edit": "2023-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=23165",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "By 4x4 car",
+        "comments": null,
+        "weather": "Wind betwen 15 - 22km/h is better to flight here"
+      }
+    },
+    {
+      "id": "7200",
+      "geometry": {
+        "coordinates": [
+          -55.6881,
+          -15.4801
+        ]
+      },
+      "properties": {
+        "name": "Chapada dos Guimaraes",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "794",
+        "takeoff_description": "Natural grass ramp. Wide, thereâ€™s room for several equipments, itâ€™s easy to take off.",
+        "landing_lat": "-15.48",
+        "landing_lng": "-55.688",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7200",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7200",
+        "ffvl_site_id": "0",
+        "flight_rules": "ABP",
+        "going_there": "Circa 44 miles from CuiabÃ¡ heading to Chapada dos GuimarÃ£es city. There are some signs showing the way to the Mirante GeodÃ©sico belvedere, circa 3 miles from downtown. Easy access to the ramp.",
+        "comments": "Rare ideal wind conditions; place and routes almost unknown to pilots, besides landing spot too far from the ramp.",
+        "weather": "",
+        "landing": {
+          "site": "Chapada dos Guimaraes",
+          "landing_name": "",
+          "landing_lat": "-15.48",
+          "landing_lng": "-55.688",
+          "landing_altitude": "794",
+          "landing_description": "Several landing options. Even though itâ€™s easy to land on the farm right below the ramp, hard walk back to the top, Is usually made under wind conditions that allow top landing, since the landing area below is over 80 miles away from the ramp, making the pick-up very slow."
+        }
+      }
+    },
+    {
+      "id": "7202",
+      "geometry": {
+        "coordinates": [
+          -55.7193,
+          -14.9085
+        ]
+      },
+      "properties": {
+        "name": "Cuiaba",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "505",
+        "takeoff_description": "Natural grass, but very flat!",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7202",
+        "last_edit": "2023-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=7202",
+        "ffvl_site_id": "0",
+        "flight_rules": "Permission to fly required by the property owner, Sr Jair Sorratel. Access to the ramp only in 4-WD cars, flat ramp makes windless take-off very hard.",
+        "going_there": "Access: The Manso Dam lake is located 86 km from Cuiabá. Once there, transport is by ferryboat and from there to the Morro do Chapéu Adventure Center (in project). From the farm to the ramp is 3 km on a road for 4×4 cars only.",
+        "comments": "Pros: Wonderful view, strong thermals, take-off in all wind directions, easy rescue and landing at will.\nCons: Flight only with permission of the property owner, Mr. Jair Sorratel. Access only for 4WD cars. No slope, making take-off without wind more difficult.\n",
+        "weather": "Best Season: N/NE all year round, S from May to September."
+      }
+    }
+  ]
+}

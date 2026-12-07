@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22146",
+      "geometry": {
+        "coordinates": [
+          -92.9037,
+          16.7082
+        ]
+      },
+      "properties": {
+        "name": "Fly In Chiapas Despegue",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1037",
+        "takeoff_description": "",
+        "landing_lat": "16.6859",
+        "landing_lng": "-92.9268",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22146",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22146",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Fly In Chiapas Despegue",
+          "landing_name": "Fly In Chiapas Oficial",
+          "landing_lat": "16.6859",
+          "landing_lng": "-92.9268",
+          "landing_altitude": "538",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

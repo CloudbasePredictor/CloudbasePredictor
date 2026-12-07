@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "11525",
+      "geometry": {
+        "coordinates": [
+          -4.9637,
+          58.0704
+        ]
+      },
+      "properties": {
+        "name": "Ledmore",
+        "place": "paragliding takeoff",
+        "countryCode": "gb",
+        "takeoff_altitude": "375",
+        "takeoff_description": "Directly behind the car parking area there is a small forestry plantation.  From the eastern corner of the plantation, head due east up the shoulder of the hill.  There is plenty of space to launch where the slope levels out just beneath the radio mast and the north west and south west faces can both be accessed from here.",
+        "landing_lat": "58.076",
+        "landing_lng": "-4.9747",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11525",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11525",
+        "ffvl_site_id": "0",
+        "flight_rules": "This area is in the Highland Restricted Area (HRA) and midweek flying is subject to strict restrictions.",
+        "going_there": "Ledmore Junction lies 6 miles south of Inchnadamph, where the A835 from Ullapool meets the A837 running north to Lochinver.  About 400m north of the road junction, on the east side of the road, a track leads up to a convenient parking area.",
+        "comments": "Whilst the 400m high hill that looks down onto Ledmore Junction and is linked to Cnoc na Stroine is rather unremarkable, so much so in fact that the main summit is not even named, its topography and roadside position make it well suited to paragliding.  All around is dramatic landscape of Sutherland, with the unmistakable outlines of Suilven, Cul Mor and Canisp emerging from a wide expanse of moorland and lochs.  Other than the main arteries running north from Ullapool and east along Strath Oykel, there are few roads in this area.  Any XC venture is likely to involve either sticking to the â€˜IFRâ€™ rule (â€˜I follow roadsâ€™) or the prospect of a serious walkout in the event of landing short.\r\n\r\nThe site has two main aspects, a north west face that looks down onto the marble quarry and a more extensive south westerly face which offers a 2km stretch of soarable ridge directly above the road.  In westerly or south westerly condtions, thermals will often track up the shallow gully (Bristeadh aâ€™chnoic) which separates the main top with the radio mast from Cnoc na Stroine.\r\n\r\nIn spring and summer Ledmore is often subjected to the west coast sea breeze pushing inland, sometimes resulting in a marked convergence line above the Assynt hills.  On occasion this will result in the site being blown out quite quickly.",
+        "weather": "",
+        "landing": {
+          "site": "Ledmore",
+          "landing_name": "",
+          "landing_lat": "58.076",
+          "landing_lng": "-4.9747",
+          "landing_altitude": "151",
+          "landing_description": "Landing spots are plentiful.  Watch out for electricity wires running alongside the road in places."
+        }
+      }
+    },
+    {
+      "id": "11526",
+      "geometry": {
+        "coordinates": [
+          -5.0234,
+          58.1987
+        ]
+      },
+      "properties": {
+        "name": "Quinag",
+        "place": "paragliding takeoff",
+        "countryCode": "gb",
+        "takeoff_altitude": "355",
+        "takeoff_description": "From the car park an easy approach along an obvious path soon leads onto the edge of the south east ridge of Spidean Coinich.  Here there are a variety of possible launch points.",
+        "landing_lat": "58.1996",
+        "landing_lng": "-5.0225",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11526",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11526",
+        "ffvl_site_id": "0",
+        "flight_rules": "Quinag is in the Highland Restricted Area (HRA) and midweek flying is subject to strict restrictions.",
+        "going_there": "Traveling north from Skiag Bridge to Kylesku on the A894, parking can be found beside the road at its highpoint where there is a small carpark that is popular with hillwalkers",
+        "comments": "Quinag is the most northerly of the great mountains of Assynt and comprises three tops, SÃ il Ghorm, SÃ il Gharbh and Spidean Coinich, connected by broad ridges arranged in such a way as to form a rough â€˜Yâ€™ shape.\r\n\r\nViewed end-on from the north side, the steep faces of SÃ il Ghorm, SÃ il Gharbh form an imposing sight that dominates the surrounding landscape, whilst, from the south, Spidean Coinich presents a broader south east shoulder dropping down towards Loch Assynt.  From a paraglider pilotâ€™s perspective, the beauty of Quinag lies the fact that this shoulder of Spidean Coinich can be reached in a matter of minutes from the high point of the A894 - offering the potential to easily explore this dramatic mountain from the air.\r\n\r\nThe south east shoulder of Spidean Coinich takes a northerly or north north-easterly breeze.  Because the craggy slope beneath take off is relatively small (initially just a couple of hundred metres high), there does need to be a reasonable breeze at take off in order to maintain height after launching.  Optimal conditions require just sufficient breeze to soar the edge of the shoulder towards the point where the slope steepens towards the Spidean Coinich summit and thermals track up the shallow grassy gully.  Just beyond this point, a series of much bigger cliffs commences.  Unless above summit level, be extremely wary of heading too far west of this point, as deeper into the coire between SÃ il Gharbh and Spidean Coinich it is very likely that there will be rotor.\r\n\r\nIt is important to keep a very close eye on the overall wind direction as any change to a more north westerly or westerly wind direction will result in this side of the mountain becoming leeside.  Given Quinagâ€™s proximity to the coast, it is quite common for a sea breeze to develop, hence this is a good site to fly early on in the day with a view to getting up and away before conditions change.\r\n\r\nIt is worth noting that Quinag can be usefully linked with the flying site at Ledmore Junction just to the south.  Given suitable northerly conditions, this can offer the possibility for an early launch and flight to Ledmore to take advantage of Ledmoreâ€™s more westerly aspect as the day develops.",
+        "weather": "The shape of the mountain, coupled with its craggy slopes presents a number of hazards.  In particular it is very important to keep a close eye on conditions to ensure that the wind does not shift too far to the west.  This will happen if the sea breeze kicks in and will result in the launch described becoming leeside.",
+        "landing": {
+          "site": "Quinag",
+          "landing_name": "",
+          "landing_lat": "58.1996",
+          "landing_lng": "-5.0225",
+          "landing_altitude": "300",
+          "landing_description": "Bottom landing is possible anywhere at the base of the slope, although the ground is very rough in places."
+        }
+      }
+    },
+    {
+      "id": "19015",
+      "geometry": {
+        "coordinates": [
+          -4.39752,
+          58.4921
+        ]
+      },
+      "properties": {
+        "name": "Telegraph Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "gb",
+        "takeoff_altitude": "231",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19015",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19015",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

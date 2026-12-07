@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "21719",
+      "geometry": {
+        "coordinates": [
+          56.8787,
+          57.3935
+        ]
+      },
+      "properties": {
+        "name": "Мыльники аэропорт",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "186",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21719",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21719",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23763",
+      "geometry": {
+        "coordinates": [
+          56.9471,
+          57.3313
+        ]
+      },
+      "properties": {
+        "name": "Dolina termikov",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "182",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23763",
+        "last_edit": "2025-05-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=23763",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

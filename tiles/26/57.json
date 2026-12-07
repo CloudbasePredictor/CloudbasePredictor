@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "10964",
+      "geometry": {
+        "coordinates": [
+          -64.43,
+          -36.71
+        ]
+      },
+      "properties": {
+        "name": "Toay",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "166",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10964",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10964",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

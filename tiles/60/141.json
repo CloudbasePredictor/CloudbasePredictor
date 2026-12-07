@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "21566",
+      "geometry": {
+        "coordinates": [
+          103.398,
+          30.6432
+        ]
+      },
+      "properties": {
+        "name": "Daping",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "954",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21566",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21566",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21784",
+      "geometry": {
+        "coordinates": [
+          103.147,
+          30.3103
+        ]
+      },
+      "properties": {
+        "name": "Tiantaishan Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1152",
+        "takeoff_description": "Take off is beautiful and like a heart to take a view above from air, and full with grass",
+        "landing_lat": "30.3034",
+        "landing_lng": "103.16",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "30.3058",
+        "landing_parking_lng": "103.17",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21784",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21784",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Tiantaishan Mountain",
+          "landing_name": "Tiantaishan Mountain",
+          "landing_lat": "30.3034",
+          "landing_lng": "103.16",
+          "landing_altitude": "664",
+          "landing_description": "Landing is very big with grass and easy for each level"
+        }
+      }
+    },
+    {
+      "id": "23863",
+      "geometry": {
+        "coordinates": [
+          103.778,
+          31.1564
+        ]
+      },
+      "properties": {
+        "name": "Jindouyun 筋斗云",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1346",
+        "takeoff_description": "",
+        "landing_lat": "31.1631",
+        "landing_lng": "103.791",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23863",
+        "last_edit": "2026-02-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=23863",
+        "ffvl_site_id": "0",
+        "flight_rules": "car to takeoff: 25RMB",
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Jindouyun 筋斗云",
+          "landing_name": "",
+          "landing_lat": "31.1631",
+          "landing_lng": "103.791",
+          "landing_altitude": "902",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23896",
+      "geometry": {
+        "coordinates": [
+          103.662,
+          31.0829
+        ]
+      },
+      "properties": {
+        "name": "Puhong",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1190",
+        "takeoff_description": "null",
+        "landing_lat": "31.0695",
+        "landing_lng": "103.669",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23896",
+        "last_edit": "2026-02-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=23896",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Puhong",
+          "landing_name": "",
+          "landing_lat": "31.0695",
+          "landing_lng": "103.669",
+          "landing_altitude": "810",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23916",
+      "geometry": {
+        "coordinates": [
+          103.562,
+          31.0054
+        ]
+      },
+      "properties": {
+        "name": "yuzui850",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1559",
+        "takeoff_description": "",
+        "landing_lat": "31.0145",
+        "landing_lng": "103.588",
+        "takeoff_parking_lat": "31.0147",
+        "takeoff_parking_lng": "103.587",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23916",
+        "last_edit": "2026-04-19",
+        "pge_link": "http://www.paraglidingearth.com/?site=23916",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "yuzui850",
+          "landing_name": "",
+          "landing_lat": "31.0145",
+          "landing_lng": "103.588",
+          "landing_altitude": "744",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7583",
+      "geometry": {
+        "coordinates": [
+          103.558,
+          31.0467
+        ]
+      },
+      "properties": {
+        "name": "Dujiangyan zipingpu",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1275",
+        "takeoff_description": "Laugh site GPS position \r\n31Ã‚Â° 2'48.05\\'N\r\n103Ã‚Â°33'28.17\\'E\r\n\r\na little bit tight, need you handle glider well. but the site still under more construction",
+        "landing_lat": "31.0447",
+        "landing_lng": "103.57",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7583",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7583",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "way to thereÃ¯Â¼Å¡From Chengdu to Dujiangyan ( a city famours for travel)Ã¯Â¼Å’to Erwang temple, Longchi directionÃ¯Â¼Å’you may see the Gps log of flight trackÃ¯Â¼â€º it will took you forty minutes to this site from Chengdu.",
+        "comments": "this site is a easy flying site , just a a little sun shine can offer you thermal strong enugh to keep you in air serval hours.And the dynamic lift with thermal lift here a soft , no bampy;If you want to XC flying , you may go west along the valley,if lost hight, there are many fields you can land. if you go east , you must master skills needed to land small field.And the east side this river is the famours water irregation system jus see belowing introduction.",
+        "weather": "",
+        "landing": {
+          "site": "Dujiangyan zipingpu",
+          "landing_name": "",
+          "landing_lat": "31.0447",
+          "landing_lng": "103.57",
+          "landing_altitude": "936",
+          "landing_description": "Landing Zone GPS position\r\n31Ã‚Â° 2'41.07\\'N\r\n103Ã‚Â°34'11.64\\'E\r\n\r\nhave two landing field, a little bit hard to new guys"
+        }
+      }
+    }
+  ]
+}

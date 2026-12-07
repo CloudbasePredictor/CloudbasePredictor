@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23920",
+      "geometry": {
+        "coordinates": [
+          129.991,
+          32.9463
+        ]
+      },
+      "properties": {
+        "name": "KotohiraSkyPark",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "336",
+        "takeoff_description": "West Very Easy",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23920",
+        "last_edit": "2026-04-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23920",
+        "ffvl_site_id": "0",
+        "flight_rules": "https://flappers.main.jp/kiyaku/kiyaku.html",
+        "going_there": "https://flappers.main.jp/map/map.html",
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

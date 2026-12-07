@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "10003",
+      "geometry": {
+        "coordinates": [
+          -72.9756,
+          -36.7039
+        ]
+      },
+      "properties": {
+        "name": "Lirquen",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "71",
+        "takeoff_description": "the takeoff area is a dedicated space for paragliding so is easy to takeoff.",
+        "landing_lat": "-36.7036",
+        "landing_lng": "-72.9772",
+        "takeoff_parking_lat": "-36.7037",
+        "takeoff_parking_lng": "-72.9751",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10003",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10003",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "the place has no restrictions because is a public zone.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Lirquen",
+          "landing_name": "null",
+          "landing_lat": "-36.7036",
+          "landing_lng": "-72.9772",
+          "landing_altitude": "9",
+          "landing_description": "You can land on the beach ( it's a very short landing area ) or make a top landing on the takeoff area."
+        }
+      }
+    },
+    {
+      "id": "19825",
+      "geometry": {
+        "coordinates": [
+          -73.141,
+          -37.0585
+        ]
+      },
+      "properties": {
+        "name": "Playa Blanca",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "25",
+        "takeoff_description": "",
+        "landing_lat": "-37.0569",
+        "landing_lng": "-73.1416",
+        "takeoff_parking_lat": "-37.0579",
+        "takeoff_parking_lng": "-73.1418",
+        "landing_parking_lat": "-37.0579",
+        "landing_parking_lng": "-73.1418",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19825",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19825",
+        "ffvl_site_id": "0",
+        "flight_rules": "Not Flight regulation",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Playa Blanca",
+          "landing_name": "",
+          "landing_lat": "-37.0569",
+          "landing_lng": "-73.1416",
+          "landing_altitude": "154",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19853",
+      "geometry": {
+        "coordinates": [
+          -72.3011,
+          -37.704
+        ]
+      },
+      "properties": {
+        "name": "Cerro Cochento",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "360",
+        "takeoff_description": "",
+        "landing_lat": "-37.713",
+        "landing_lng": "-72.3002",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19853",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19853",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "road to Negrete city",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cerro Cochento",
+          "landing_name": "",
+          "landing_lat": "-37.713",
+          "landing_lng": "-72.3002",
+          "landing_altitude": "189",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9997",
+      "geometry": {
+        "coordinates": [
+          -72.9584,
+          -36.6402
+        ]
+      },
+      "properties": {
+        "name": "Tome",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "130",
+        "takeoff_description": "Intermedio, requiere dominio en inflado de Vela.",
+        "landing_lat": "-36.6353",
+        "landing_lng": "-72.9579",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "-36.6357",
+        "landing_parking_lng": "-72.9578",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9997",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9997",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "A 30 km. de ConcepciÃƒÂ³n hacia el norte.\r\nEn la cuesta Caracol. VÃƒÂ­a de acceso a TomÃƒÂ©.",
+        "comments": "Desde el despegue se puede observar la ciudad de TomÃƒÂ© y la Isla Quiriquina.",
+        "weather": "",
+        "landing": {
+          "site": "Tome",
+          "landing_name": "",
+          "landing_lat": "-36.6353",
+          "landing_lng": "-72.9579",
+          "landing_altitude": "10",
+          "landing_description": "Facil, en la playa Bellavista."
+        }
+      }
+    },
+    {
+      "id": "9998",
+      "geometry": {
+        "coordinates": [
+          -72.9744,
+          -36.5479
+        ]
+      },
+      "properties": {
+        "name": "Coliumo",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "141",
+        "takeoff_description": "Easy take-off",
+        "landing_lat": "-36.5515",
+        "landing_lng": "-72.9761",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9998",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9998",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "About 40 km. north of Concepcion, along the road to Tome and Dichato.",
+        "comments": "Desde el despegue se puede observar la Playa Blanca de Coliumo, la entrada a la bahÃƒÂ­a de ConcepciÃƒÂ³n y la Isla Quiriquina. Y en vuelo se puede ver TomÃƒÂ©, Dichato y Pingueral. Sin lugar a dudas un hermoso entorno para el vuelo.",
+        "weather": "",
+        "landing": {
+          "site": "Coliumo",
+          "landing_name": "",
+          "landing_lat": "-36.5515",
+          "landing_lng": "-72.9761",
+          "landing_altitude": "18",
+          "landing_description": "Easy landing on the beach (Playa Blanca)."
+        }
+      }
+    }
+  ]
+}

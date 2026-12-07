@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "19300",
+      "geometry": {
+        "coordinates": [
+          120.326,
+          12.0045
+        ]
+      },
+      "properties": {
+        "name": "Marcillia",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "180",
+        "takeoff_description": "Nice take of at only 10mn walk from the road.\r\naltitude 178m",
+        "landing_lat": "12.0072",
+        "landing_lng": "120.335",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19300",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19300",
+        "ffvl_site_id": "0",
+        "flight_rules": "none",
+        "going_there": "1h drive from Coron city",
+        "comments": "Such a beatiful place!",
+        "weather": "fly there when the Wind is Est to Est-NordEst.\r\nThe Wind is in the same direction of the breezes so don't go when the alize is too strong (max 20kms)",
+        "landing": {
+          "site": "Marcillia",
+          "landing_name": "",
+          "landing_lat": "12.0072",
+          "landing_lng": "120.335",
+          "landing_altitude": "0",
+          "landing_description": "On the white beach or on a big field"
+        }
+      }
+    },
+    {
+      "id": "19306",
+      "geometry": {
+        "coordinates": [
+          120.182,
+          12.0771
+        ]
+      },
+      "properties": {
+        "name": "St Nicholas valley",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "180",
+        "takeoff_description": "Watch the pic for dÃ©tails ;)\r\n\r\nAttention! Go to the highest dome (180m), the 3rd. Before that , the direction of the air does not reflect the reality.\r\n\r\nJust after the summit, a dome with a gentler slope will help you to take off with all the security need for all levels, aroud the others slopes are very steep.\r\n\r\nIf the wind is really West it flies well in thermal but it's better to go to another takeoff further, on the next hill. There are plenty of possible landings aroud...\r\n\r\nFor a Est Wind,go to the 3rd take off, good for soaring. Take off is accessible by road from the airport (km 18) turl right on the dirt road. at the bottom near river, the hill will be on your left. The east wind is less strong in this valley.It allows to fly when it's too much strong evrywhere else!",
+        "landing_lat": "12.0786",
+        "landing_lng": "120.185",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19306",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19306",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please note: down the beautiful West range, in the transverse valley lies the airport !!! 5 flights a day, 500 passengers ...\r\n\r\nThey do not approach the mountain, however, do not make mistake: no airmiss report!!! ... Respect",
+        "going_there": "The main launch is reached by taking the road to St Nicholas and 500m before the village there is a bridge.\r\n\r\n30m before the bridge on the left take a small path, park 150m further and climb the mountain in the grass.",
+        "comments": "First fly january 2015 by Albarsark\r\nmany more after...\r\n\r\nReally a great site!!!\r\nLike in evry Philippino site, try to bring 2 wings, a normal one and a small one...",
+        "weather": "",
+        "landing": {
+          "site": "St Nicholas valley",
+          "landing_name": "",
+          "landing_lat": "12.0786",
+          "landing_lng": "120.185",
+          "landing_altitude": "34",
+          "landing_description": "Landing is just below the main take off, 200m of your bikes (you can rent it at Angels in Coron city)\r\nBeware if you land anywhere, a single row of trees can be quite impassable !!"
+        }
+      }
+    },
+    {
+      "id": "23064",
+      "geometry": {
+        "coordinates": [
+          120.205,
+          12.0054
+        ]
+      },
+      "properties": {
+        "name": "Mount Tapyas",
+        "place": "paragliding takeoff",
+        "countryCode": "",
+        "takeoff_altitude": "159",
+        "takeoff_description": "172 Steps to start place.\nEast starting place\nHigh grass with stones",
+        "landing_lat": "11.9951",
+        "landing_lng": "120.204",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23064",
+        "last_edit": "2023-02-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=23064",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Mount Tapyas",
+          "landing_name": "",
+          "landing_lat": "11.9951",
+          "landing_lng": "120.204",
+          "landing_altitude": "0",
+          "landing_description": "...I always doo top landing.\nBut you can land on  the place where the tourist boat start."
+        }
+      }
+    },
+    {
+      "id": "9932",
+      "geometry": {
+        "coordinates": [
+          120.719,
+          13.4674
+        ]
+      },
+      "properties": {
+        "name": "Kasay beach flight park",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "310",
+        "takeoff_description": "Launch is at +300meters. Area is covered by very low grass. Flyable wind direction is northeast and eastnorthest. Skill level required is novice and up.",
+        "landing_lat": "13.4762",
+        "landing_lng": "120.726",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9932",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9932",
+        "ffvl_site_id": "0",
+        "flight_rules": "Do not land on planted rice paddies.",
+        "going_there": "From Manila: Ride to Batangas City Port then take ferry boat to Abra de Ilog port. From Abra port hire a tricycle motorbike taxi to Kasay beach resort in Kabignayan. Total about 5 hours.",
+        "comments": "Abra de Ilog is not for beginners. Novice pilots fly early morning or late afternoon.",
+        "weather": "This site is good between October and May during the northeasterly wind season.",
+        "landing": {
+          "site": "Kasay beach flight park",
+          "landing_name": "",
+          "landing_lat": "13.4762",
+          "landing_lng": "120.726",
+          "landing_altitude": "2",
+          "landing_description": "Sandy beach in front of Kasay Resort and Flat open rice field (just choose a paddy with no rice planted on)"
+        }
+      }
+    }
+  ]
+}

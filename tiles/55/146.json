@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "17399",
+      "geometry": {
+        "coordinates": [
+          113.16,
+          21.8602
+        ]
+      },
+      "properties": {
+        "name": "Hebao island No. 1",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "55",
+        "takeoff_description": "",
+        "landing_lat": "21.8589",
+        "landing_lng": "113.161",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17399",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17399",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hebao island No. 1",
+          "landing_name": "",
+          "landing_lat": "21.8589",
+          "landing_lng": "113.161",
+          "landing_altitude": "6",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17401",
+      "geometry": {
+        "coordinates": [
+          113.172,
+          21.8605
+        ]
+      },
+      "properties": {
+        "name": "Hebao island No. 2",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "86",
+        "takeoff_description": "",
+        "landing_lat": "21.8589",
+        "landing_lng": "113.161",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17401",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17401",
+        "ffvl_site_id": "0",
+        "flight_rules": "Jack \r\ntel: 186 88168 256 \r\nmail: jide_id@163.com \r\nQQ/wechat: 106918637",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hebao island No. 2",
+          "landing_name": "",
+          "landing_lat": "21.8589",
+          "landing_lng": "113.161",
+          "landing_altitude": "79",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

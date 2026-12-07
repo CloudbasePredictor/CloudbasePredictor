@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23617",
+      "geometry": {
+        "coordinates": [
+          -17.489,
+          14.7125
+        ]
+      },
+      "properties": {
+        "name": "Dakar",
+        "place": "paragliding takeoff",
+        "countryCode": "sn",
+        "takeoff_altitude": "20",
+        "takeoff_description": "After the parking on the Corniche, you have to walk 100 meters right to the cliff. Find a place to take off.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23617",
+        "last_edit": "2024-09-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=23617",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": "Strong SW during the rainy season. Often with gusts"
+      }
+    }
+  ]
+}

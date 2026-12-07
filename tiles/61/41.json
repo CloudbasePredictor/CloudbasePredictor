@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "12256",
+      "geometry": {
+        "coordinates": [
+          -96.3644,
+          33.3807
+        ]
+      },
+      "properties": {
+        "name": "Indian Creek Air Park",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "212",
+        "takeoff_description": "This is a scooter tow site. Suitable winds are se to sw and ne to nw. Light winds any direction. Only open to flying when the Pro is here. Call 972-390-9090 to find out if it is open.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12256",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12256",
+        "ffvl_site_id": "0",
+        "flight_rules": "Primarily an instruction site. Recreational pilots welcome, but may need scooter tow training. \r\n\r\nMust be USHPA members. Temp membership available. Only fly there with permission from Dave Broyles",
+        "going_there": "Directions to Indian Creek Flight Park\r\nComing from  Dallas:\r\n\r\nGo north on US75 towards McKinney.\r\nGo 4.1 miles past SR380 on US75 to SR121 North exit.\r\nExit on SR121 North, and go 13.7 miles NE to SR 160.\r\nTurn right on SR160 and go south for approximately 1/2 mile to SR78.\r\nTurn left on SR78 towards Leonard.\r\nGo 1.9 miles on SR78 to Nobility which is a very small town consisting of about 3 houses and some mobile homes.\r\nIn the center of Nobility, turn left on FM4910 to the north.\r\nGo north about .55 miles on FM4910, (the road zigs left and right) until you hit a T intersection.\r\nTurn right at the T intersection and go about 1/4 mile.\r\nThe road will turn left, but there are gates on the right and left. Fields to north and south are flying sites. Don't bother people in Mobile home. Parking immediately inside the south gate, or inside the north gate at launch area. South gate must be kept closed if cattle present. If you find the gate closed, keep it closed.",
+        "comments": "Longest Cross country flight from this site 22 miles, 6000 ft altitude gain. Dave Broyles, Gin Rebel Paraglider.\r\n\r\n\r\nIf hay is growing in the fields, the owner does not want cars or trucks driving on it. In no case should cars or trucks drive down the center of the field.",
+        "weather": "heavy rains temporarily make the fields unusable.\r\n\r\n\r\nStrong wings > 10 mph won't work for paragliders.\r\n\r\nVery strong wings > 15 mph won't work for hang gliding."
+      }
+    }
+  ]
+}

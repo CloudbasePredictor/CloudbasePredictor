@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "10404",
+      "geometry": {
+        "coordinates": [
+          137.816,
+          36.6974
+        ]
+      },
+      "properties": {
+        "name": "Hakuba -Happo One",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1395",
+        "takeoff_description": "Different TO's available: coordinates given for 'Gondola TO': just outside first section of gondola.\r\n- HG-TO: by top of second section\r\n- competition TO (PG) (> see pix)",
+        "landing_lat": "36.6957",
+        "landing_lng": "137.839",
+        "takeoff_parking_lat": "36.7021",
+        "takeoff_parking_lng": "137.837",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10404",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=10404",
+        "ffvl_site_id": "0",
+        "flight_rules": "You have to go through a local PG school, in order to be allowed to fly here (as in most of JPN flight areas!)\r\n- http://www.x-stage.co.jp/ELS/pg/\r\n- http://www.geocities.jp/skyblue_pgs/\r\nVisitor Fee: 2600Â¥/day + 860Â¥/gondolatrip",
+        "going_there": "By train:\r\n- from Tokyo (Shinjuku) (dct) trains to Hakuba; - from Osaka via Nagano - Matsumoto\r\nFrom Hakuba Station by taxi to LZ or pre-arrange pick-up.\r\nto TO: by gondola",
+        "comments": "very interesting flight area, which often holds competitions, ie Pre-PWC 2008",
+        "weather": "",
+        "landing": {
+          "site": "Hakuba -Happo One",
+          "landing_name": "null",
+          "landing_lat": "36.6957",
+          "landing_lng": "137.839",
+          "landing_altitude": "758",
+          "landing_description": "at the foot of Olympic juming stadium: watch for power lines (marked)!"
+        }
+      }
+    },
+    {
+      "id": "16787",
+      "geometry": {
+        "coordinates": [
+          136.647,
+          36.4463
+        ]
+      },
+      "properties": {
+        "name": "Sky Shishiku",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "577",
+        "takeoff_description": "artficial 'grass', right in front of gondola",
+        "landing_lat": "36.4428",
+        "landing_lng": "136.638",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16787",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16787",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "gondola",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Sky Shishiku",
+          "landing_name": "",
+          "landing_lat": "36.4428",
+          "landing_lng": "136.638",
+          "landing_altitude": "149",
+          "landing_description": "large field with marked landing circle, windsock"
+        }
+      }
+    },
+    {
+      "id": "16986",
+      "geometry": {
+        "coordinates": [
+          137.916,
+          36.4217
+        ]
+      },
+      "properties": {
+        "name": "Ikusaka",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "681",
+        "takeoff_description": "Top landing possible",
+        "landing_lat": "36.4257",
+        "landing_lng": "137.92",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16986",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16986",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "good infrastructure on launch: club house, toilets, etc",
+        "weather": "",
+        "landing": {
+          "site": "Ikusaka",
+          "landing_name": "",
+          "landing_lat": "36.4257",
+          "landing_lng": "137.92",
+          "landing_altitude": "487",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19628",
+      "geometry": {
+        "coordinates": [
+          137.816,
+          36.6614
+        ]
+      },
+      "properties": {
+        "name": "Paratopia (Goryu)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1498",
+        "takeoff_description": "Top of the telecabins 'Hakuba Goryu Escal Plaza'.",
+        "landing_lat": "36.6732",
+        "landing_lng": "137.839",
+        "takeoff_parking_lat": "36.6638",
+        "takeoff_parking_lng": "137.837",
+        "landing_parking_lat": "36.6738",
+        "landing_parking_lng": "137.838",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19628",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=19628",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Train + bus or car",
+        "comments": "Please contact Fieldjoy for booking flights and other information",
+        "weather": "",
+        "landing": {
+          "site": "Paratopia (Goryu)",
+          "landing_name": "",
+          "landing_lat": "36.6732",
+          "landing_lng": "137.839",
+          "landing_altitude": "737",
+          "landing_description": "In a field not far from the bottom of the telecabins"
+        }
+      }
+    },
+    {
+      "id": "21171",
+      "geometry": {
+        "coordinates": [
+          137.426,
+          36.5617
+        ]
+      },
+      "properties": {
+        "name": "JMB Tateyama",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1044",
+        "takeoff_description": "",
+        "landing_lat": "36.576",
+        "landing_lng": "137.428",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21171",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21171",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "...",
+        "weather": "wind: https://de.windfinder.com/windstatistics/jmb_tateyama\n10-day fcst: https://weather.com/weather/tenday/l/Tateyama+Japan+JAXX1632",
+        "landing": {
+          "site": "JMB Tateyama",
+          "landing_name": "",
+          "landing_lat": "36.576",
+          "landing_lng": "137.428",
+          "landing_altitude": "551",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21583",
+      "geometry": {
+        "coordinates": [
+          137.223,
+          36.1274
+        ]
+      },
+      "properties": {
+        "name": "Harayama",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "791",
+        "takeoff_description": "",
+        "landing_lat": "36.1313",
+        "landing_lng": "137.22",
+        "takeoff_parking_lat": "36.1312",
+        "takeoff_parking_lng": "137.219",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21583",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21583",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Harayama",
+          "landing_name": "",
+          "landing_lat": "36.1313",
+          "landing_lng": "137.22",
+          "landing_altitude": "662",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22424",
+      "geometry": {
+        "coordinates": [
+          136.574,
+          36.0744
+        ]
+      },
+      "properties": {
+        "name": "Jam sport",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "947",
+        "takeoff_description": "",
+        "landing_lat": "36.071",
+        "landing_lng": "136.559",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22424",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22424",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Jam sport",
+          "landing_name": "Main landing",
+          "landing_lat": "36.071",
+          "landing_lng": "136.559",
+          "landing_altitude": "624",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22967",
+      "geometry": {
+        "coordinates": [
+          137.823,
+          36.5713
+        ]
+      },
+      "properties": {
+        "name": "Lake Kisaki / Kizaki / 木崎湖フライトパーク/",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1281",
+        "takeoff_description": "ENGLISH please - thank you",
+        "landing_lat": "36.5671",
+        "landing_lng": "137.834",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22967",
+        "last_edit": "2022-10-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=22967",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Lake Kisaki / Kizaki / 木崎湖フライトパーク/",
+          "landing_name": "",
+          "landing_lat": "36.5671",
+          "landing_lng": "137.834",
+          "landing_altitude": "760",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

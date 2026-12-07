@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "15873",
+      "geometry": {
+        "coordinates": [
+          140.193,
+          38.0639
+        ]
+      },
+      "properties": {
+        "name": "Nanyo Skypark",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "500",
+        "takeoff_description": "The lady running this private club has problems with foreigners. She is requiring to have a “ radio” for 3,5 minutes fly time. She refused to let us fly because we did not have radio with us. Ridiculous lady. Dont try here.\n- Mt.Jubuichi (500m above sea level.)\n40m wide by 150m long\nsouth-east to south-west wind is best.\n- Mt.Takatsumuji (700m above sea level.)\nwestward 60m wide by 25m long.eastward 60m wide by 25m long.\nBoth site can drive right up to the takeoff.",
+        "landing_lat": "38.0536",
+        "landing_lng": "140.183",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15873",
+        "last_edit": "2023-11-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=15873",
+        "ffvl_site_id": "0",
+        "flight_rules": "pilot(IPPI ParaPro stage 4)",
+        "going_there": "You can access by train (Shinkansen Akayu station .)\r\nYou can arrive at the Nanyo sky park after 15 minutes from the station by the paragliding school's car.\r\nFor more infomation, ask to soaring systems paragliding school. They have much information.",
+        "comments": "very easy to take off and landing.\r\nYou can enjoy relax flight and also flatland XC.\r\n\r\nHG ladys world championship(1993)\r\nPG accuracy national championship(2008&2011)\r\nHG national championship(2002&2006)",
+        "weather": "all season you can fly.",
+        "landing": {
+          "site": "Nanyo Skypark",
+          "landing_name": "",
+          "landing_lat": "38.0536",
+          "landing_lng": "140.183",
+          "landing_altitude": "200",
+          "landing_description": "flat lawn (150mÃ—100m)"
+        }
+      }
+    },
+    {
+      "id": "21935",
+      "geometry": {
+        "coordinates": [
+          140.165,
+          38.2265
+        ]
+      },
+      "properties": {
+        "name": "Shirataka",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "989",
+        "takeoff_description": "The lady running this private club has problems with foreigners. She is requiring to have a “ radio” for 3,5 minutes fly time. She refused to let us fly because we did not have radio with us. Ridiculous lady. Dont try here.",
+        "landing_lat": "38.2333",
+        "landing_lng": "140.149",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21935",
+        "last_edit": "2023-11-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=21935",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Shirataka",
+          "landing_name": "Shirataka LD",
+          "landing_lat": "38.2333",
+          "landing_lng": "140.149",
+          "landing_altitude": "485",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

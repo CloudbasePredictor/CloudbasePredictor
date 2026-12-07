@@ -1,0 +1,322 @@
+{
+  "features": [
+    {
+      "id": "10576",
+      "geometry": {
+        "coordinates": [
+          51.0415,
+          32.3438
+        ]
+      },
+      "properties": {
+        "name": "gardaneh rokh",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2659",
+        "takeoff_description": "2 way take off, can go up by car and, winters SUV cars are better.\r\nSummers: Fly to North Take-off.\r\nOther Seasons :Almost fly to South Take off.",
+        "landing_lat": "32.3508",
+        "landing_lng": "51.057",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10576",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10576",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "by car. In the way of Esfahan to Shahre-kord, when you find red cross office(helal ahmar in Iran) there is a sandroad to the Microwave Antenas. go to this Road.Fly to north Take off is 100 meters nearer than the South fly take off.",
+        "comments": "Suitable for XC paragliding. Strong termals even in winters(while there is not to much snow cover)",
+        "weather": "Usually in the noon too much turbolances.\r\nyou can fly till 35km/h headwinds.\r\nIf the wind speed is too much in the morning it keeps so till the night.",
+        "landing": {
+          "site": "gardaneh rokh",
+          "landing_name": "",
+          "landing_lat": "32.3508",
+          "landing_lng": "51.057",
+          "landing_altitude": "2112",
+          "landing_description": "big landings area in both sides. Safe landing areas."
+        }
+      }
+    },
+    {
+      "id": "11460",
+      "geometry": {
+        "coordinates": [
+          51.0367,
+          32.3428
+        ]
+      },
+      "properties": {
+        "name": "Rokh - south",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2690",
+        "takeoff_description": "There is one site for paragliding take off , this site is relatively small in compare to the other lunching site og GARDANE ROKH north position.\r\nTherefore launch will take place one by one towards the south.\r\nThe beginner pilot are not allowed to take off at this site.\r\nIt isn't advisable for paramotors , because it doesn't have enough space.\r\n\r\n\r\nEdit by : Farshid torkamanzadeh\r\n===>>http://www.paragliderclub.com",
+        "landing_lat": "32.3253",
+        "landing_lng": "51.0333",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11460",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11460",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site it was be dangerous when you have start.\r\nThe runway is very short and leads to a row of rocks , therefore you should take off immediately.",
+        "going_there": "By car or rented taxi from ESFAHAN to SHAHR e KORD - step two ZARIN SHAHR to BEROJEN - before 4K.m to tunnel , getting to SAMAN rod - U can easily see one radio tower up the mountain in left hand , \r\nin this rod you find red cross office( helal ahmar in Iran) there is one path to the to go .",
+        "comments": "It's in your best concern to consult the local pilots.\r\nThe site is the best site for Novice pilot & intermediate pilot.\r\nBeginner pilot's can't fly unaccompanied in this site.\r\nIndubitable it is the best site for Professional practice. \r\n\r\nEdit by : Farshid torkamanzadeh\r\n===>>http://www.paragliderclub.com",
+        "weather": "You have good south wind which is good for a thermal flight and and good ridge .\r\nYou can stay up for a long duration.\r\nFALL and summer is the best season for flight and spring is too peerless.",
+        "landing": {
+          "site": "Rokh - south",
+          "landing_name": "",
+          "landing_lat": "32.3253",
+          "landing_lng": "51.0333",
+          "landing_altitude": "2237",
+          "landing_description": "For landing you can easily land at any desirable place.\r\nThe best site to land is near the same path aviculture ( chicken nurture ). when you have an overview look is the left hand .\r\nYou can easily see the landing area .\r\nGPS coordinates Landing : 35Â°19'31' N; 51Â°02'00' E - Elevation : 2237 m.\r\n\r\n\r\nEdit by : Farshid torkamanzadeh\r\n===>>http://www.paragliderclub.com"
+        }
+      }
+    },
+    {
+      "id": "15539",
+      "geometry": {
+        "coordinates": [
+          51.2036,
+          32.2447
+        ]
+      },
+      "properties": {
+        "name": "Farshid-1 Eagle Roost",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2605",
+        "takeoff_description": "There is one site for  paragliding take off , this site is relatively small in compare to the other lunching site.\r\nTherefore launch will take place one by one  towards the north.\r\n\r\n>>>You have to take off in 5 M in reverse mod<<<\r\n\r\nThe beginner pilot are not allowed to take off at this site.\r\nIt isn't advisable for paramotors , because it doesn't have enough space.\r\nGPS coordinates take off : 32Â°14'41' N; 51Â°12'13' E - Elevation : 2605 m.\r\nYou can see the take off site when you are on the landing area.\r\n\r\nMore information  and Persian translation  => http://www.paragliderclub.com/",
+        "landing_lat": "32.2575",
+        "landing_lng": "51.215",
+        "takeoff_parking_lat": "32.2419",
+        "takeoff_parking_lng": "51.2111",
+        "landing_parking_lat": "32.2586",
+        "landing_parking_lng": "51.2125",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15539",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15539",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site is solitude & lonely was be dangerous when you have start.\r\nThe runway is very short and leads to a row of  rocks , therefore you should take off immediately.\r\n\r\nMore information  and Persian translation  => http://www.paragliderclub.com/",
+        "going_there": "step one - by car or rented taxi from ESFAHAN to ZARIN SHAHR - step two ZARIN SHAHR to BEROJEN - before 3K.m to FAJR tunnel , on the left hand , you can see the site position.\r\nAll the time required is 30 or 35 minute.\r\nTo get to site Farshid 1 (eagle  roost) from site Farshid 2 (eagle  eyes ) , it's best to travel by a 4WD vehicle.\r\n\r\nMore information  and Persian translation  => http://www.paragliderclub.com/",
+        "comments": "It's in your best concern to consult the local pilots.\r\nThe site is the best site for Novice pilot & intermediate pilot.\r\nBeginner pilot's can't fly  unaccompanied  in this site.\r\nIndubitable it is the best site  for  Professional practice.\r\nThis site was named Farshid 1 â€“ eagle roost   by Farshid Torkamanzadeh who discovered this site and take off from this site , for the first time.\r\n\r\nMore information  and Persian translation  => http://www.paragliderclub.com/fa/index.php?option=com_content&view=category&id=35&Itemid=182",
+        "weather": "You have good south wind which is good for a thermal flight without turbulence and you can stay up for a long duration.\r\nFALL and summer is the best season for flight and spring is too peerless.",
+        "landing": {
+          "site": "Farshid-1 Eagle Roost",
+          "landing_name": "",
+          "landing_lat": "32.2575",
+          "landing_lng": "51.215",
+          "landing_altitude": "2140",
+          "landing_description": "For landing you can easily land at any desirable place.\r\nThe best site to land is the left hand side path near the same path . when you have an overview look.\r\nYou can easily see the landing site or area when you take off.\r\nGPS coordinates Landing : 35Â°15'27' N; 51Â°12'54' E - Elevation : 2140 m.\r\nIt's better to come with a local pilot.\r\n\r\nMore information  and Persian translation  => http://www.paragliderclub.com/"
+        }
+      }
+    },
+    {
+      "id": "15540",
+      "geometry": {
+        "coordinates": [
+          51.2108,
+          32.2489
+        ]
+      },
+      "properties": {
+        "name": "Farshid-2 Eagle Eyes",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2380",
+        "takeoff_description": "At the  top of the  old waytowards the  gas pipeline â€“ you  can  EASILY take off by paramotors  & paragliders.\r\nThere is tow different paths for taking off by paragliders by which tow people at a time can take off.\r\nThere is enough space for take off in any desirable direction . : 32Â°14'56' N; 51Â°12'39' E - Elevation : 2380 m.\r\nfor paramotor take off there is a big horizontal place with great radius  GPS 32Â°14'14' N; 51Â°12'42' E  : 2420 m\r\n\r\n>>>Beginner pilots can take off easily at this site<<<\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "landing_lat": "32.2575",
+        "landing_lng": "51.215",
+        "takeoff_parking_lat": "32.2419",
+        "takeoff_parking_lng": "51.2111",
+        "landing_parking_lat": "32.2586",
+        "landing_parking_lng": "51.2125",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15540",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15540",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site is solitude & lonely was be dangerous when you have start.\r\nMay can control  beginner  pilot when have start to finish.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "going_there": "Step one -by car or rented taxi from ESFAHAN to ZARIN SHAHR , step two ZARIN SHAHR to BEROJEN.\r\nBefore 3K.m to FAJR tunnel , on the left hand , you can see the site position \r\nAll the time required is 30 or 35 minute.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "comments": "It's better to come with a local pilot and the site is the best for beginner pilot.\r\nBeginner pilot's can unaccompanied  solo in this site.\r\nIndubitable For beginner pilot it is the best site for Professional practice.\r\n                      \r\nThis site was named Farshid 2 â€“ Eagle Eyes   by Farshid Torkamanzadeh who discovered this site and take off from this site . for the first time.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "weather": "you have good south wind which is good for a thermal flight without turbulence and you can stay up for a long duration.\r\nFALL & summer is the best season for flight and spring is too peerless.",
+        "landing": {
+          "site": "Farshid-2 Eagle Eyes",
+          "landing_name": "",
+          "landing_lat": "32.2575",
+          "landing_lng": "51.215",
+          "landing_altitude": "2140",
+          "landing_description": "For landing you can easily land at any desirable place.\r\nThe best site to land is the left hand side path near the same path . when you have an overview look.\r\nGPS  35Â°15'27' N; 51Â°12'54' E - Elevation : 2140 m.\r\nYou can easily see the landing site or area when you take off.\r\nNovice pilot & intermediate pilots can  also top land easily.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/"
+        }
+      }
+    },
+    {
+      "id": "15541",
+      "geometry": {
+        "coordinates": [
+          51.175,
+          32.2278
+        ]
+      },
+      "properties": {
+        "name": "Farshid-3 Eagle Fly",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2550",
+        "takeoff_description": "For  paraglider have one big area for take off position , you can EASILY take off by paramotors  & paragliders.\nCan Take off beginner pilot in this area : 32 13 41 N; 51 10 26 E - Elevation : 2570 m.\nFor paramotor take off there is a big horizontal place with great radius : 32 13 44  N; 51 10 33 E Elevation  : 2550 m.\n\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "landing_lat": "32.2203",
+        "landing_lng": "51.1544",
+        "takeoff_parking_lat": "32.2292",
+        "takeoff_parking_lng": "51.1735",
+        "landing_parking_lat": "32.2213",
+        "landing_parking_lng": "51.1514",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15541",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15541",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site is solitude & lonely was be dangerous when you have start.\r\nThe runway is very short and leads to a row of  rocks , therefore you should take off immediately.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "going_there": "Step one , by car or rented taxi from  ESFAHAN to ZARIN SHAHR - step two ZARIN SHAHR to BOROJEN , before 20.M FAJR tunnel , to your right hand side you have a path.\r\nAfter 1 K.M you can see site position whit tow radio towers.\r\nAll the time required is 40 or 35 minute.\r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "comments": "Indubitable it is the best site for  Professional practice.\r\nIt's better to come with a local pilot.\r\nThe site is the best site for Novice pilot & intermediate pilot.\r\nYou can see the take off site when you are on the landing area.\r\n\r\nThis site was named Farshid 3 â€“ Eagle Fly   by Farshid Torkamanzadeh who discovered this site and take off from this site , for the first time. \r\n\r\nMore information and Persian translation => http://www.paragliderclub.com/",
+        "weather": "You have good north wind which is good for a thermal flight and good ridge without turbulence and you can stay up for a long duration.\r\nFALL & summer is the best season for flight and spring is too peerless.",
+        "landing": {
+          "site": "Farshid-3 Eagle Fly",
+          "landing_name": "",
+          "landing_lat": "32.2203",
+          "landing_lng": "51.1544",
+          "landing_altitude": "2266",
+          "landing_description": "The best area for landing is the path near the mining quarry. with a 1.7 KM distance from take off: 32 13 05 N; 51 09 36 E - Elevation : 2263 m.\nFor landing you can easily land at any desirable place.\nIf you can Travel XC more than 3 Km , have a landing area close to BEROJEN road , GPS  32 13 51 N; 51 08 36 E - Elevation : 2318 m. have 3 Km, distance to take of.\nNovice pilot & intermediate pilots can also top land easily.\n\nMore information and Persian translation => http://www.paragliderclub.com/"
+        }
+      }
+    },
+    {
+      "id": "19285",
+      "geometry": {
+        "coordinates": [
+          50.1147,
+          32.4499
+        ]
+      },
+      "properties": {
+        "name": "Chelgerd",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2684",
+        "takeoff_description": "The top of the old lower and water ski tunnel",
+        "landing_lat": "32.4551",
+        "landing_lng": "50.1289",
+        "takeoff_parking_lat": "32.4581",
+        "takeoff_parking_lng": "50.1176",
+        "landing_parking_lat": "32.4546",
+        "landing_parking_lng": "50.1279",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19285",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19285",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Chelgerd",
+          "landing_name": "",
+          "landing_lat": "32.4551",
+          "landing_lng": "50.1289",
+          "landing_altitude": "2309",
+          "landing_description": "Downstream water transfer tunnel"
+        }
+      }
+    }
+  ]
+}

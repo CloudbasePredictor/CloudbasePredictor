@@ -1,0 +1,200 @@
+{
+  "features": [
+    {
+      "id": "11172",
+      "geometry": {
+        "coordinates": [
+          76.9276,
+          9.6553
+        ]
+      },
+      "properties": {
+        "name": "Vagamon - Summer Sands",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1095",
+        "takeoff_description": "Grass land",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11172",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11172",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Vagamon, one minute walk from Summer Sand resort.",
+        "comments": "This site is not frequently flown by any local pilot. Flyable when the winds are north and north to north east.",
+        "weather": "East is also flyable but crossed and very \r\nturbulent."
+      }
+    },
+    {
+      "id": "11572",
+      "geometry": {
+        "coordinates": [
+          76.7045,
+          8.73463
+        ]
+      },
+      "properties": {
+        "name": "Varkala Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "13",
+        "takeoff_description": "From the helipad",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11572",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11572",
+        "ffvl_site_id": "0",
+        "flight_rules": "VFR only",
+        "going_there": "Nearest Airport : Trivandrum\r\nNearest Railway Station: Varkala",
+        "comments": "A good place to hang out and have some fun",
+        "weather": "sometimes it gets really bad"
+      }
+    },
+    {
+      "id": "13180",
+      "geometry": {
+        "coordinates": [
+          76.9146,
+          9.647
+        ]
+      },
+      "properties": {
+        "name": "Vagamon - Main Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1113",
+        "takeoff_description": "The takeoff is located in a place known as 'Suicide Point'. Drive up to take-off. Ridge of about 10 km in length 3000 ft up.",
+        "landing_lat": "9.6167",
+        "landing_lng": "76.8879",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "13180",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13180",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Nearest international airport is Kochi. A taxi from the airport to Vagamon should cost just above 2000 INR.\r\n\r\nAlternatively, travel by train to Kottayam (Kerala) and take an early morning bus to Vagamon.\r\n\r\nBus to Pala, call Vinyl from there. He will get you in his jeep.",
+        "comments": "Vagamon is a hill top resort near Palai, in Idukki District, Kerala, India. The area is famous for its cool climate. Temperature between 10 and 23 degree Celsius. It is situated 1,100 metres above sea level.\r\nKurisumala monastery is situated there. It is around 33 km from Palai. The area is full of Tea estates. Indo-Swiss Project dairy farms is situated in Kurisumala. Vagamon is surrounded by three hills namely, Thangal hill, Murugan hill and Kurisumala. Tea estates, grass lands, meadows, mist and shola forests add to the charm of Vagamon environment. Vagamon is at the fringe of western ghats and the foot hills on its lower side reach up to Teekoy with a gradual descend. Traveling by the hill highway in this section is an exhilarating experience with deep valleys and magnificent views all around. Wagamon presents very spectacular views with an ethereal touch.",
+        "weather": "",
+        "landing": {
+          "site": "Vagamon - Main Ridge",
+          "landing_name": "",
+          "landing_lat": "9.6167",
+          "landing_lng": "76.8879",
+          "landing_altitude": "128",
+          "landing_description": "Top-landing is the main option. It is easy as there is plenty of room clear of obstacles. Just make sure you stay away of the areas that might have rotor. Bottom landing is also possible, but landing sites are few and going back up to the take off area is not so easy."
+        }
+      }
+    },
+    {
+      "id": "7256",
+      "geometry": {
+        "coordinates": [
+          76.8349,
+          9.7596
+        ]
+      },
+      "properties": {
+        "name": "Vagamon",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "996",
+        "takeoff_description": "",
+        "landing_lat": "9.702",
+        "landing_lng": "76.8288",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7256",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7256",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "See info in Vagamon's main flying site:\r\nhttp://www.paraglidingearth.com/pgearth/index.php?site=13180",
+        "comments": "This site is not frequently flown by any local pilot. In fact most don't even know about this place and have never been there.",
+        "weather": "",
+        "landing": {
+          "site": "Vagamon",
+          "landing_name": "",
+          "landing_lat": "9.702",
+          "landing_lng": "76.8288",
+          "landing_altitude": "59",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

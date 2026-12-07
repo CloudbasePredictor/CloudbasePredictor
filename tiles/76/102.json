@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11130",
+      "geometry": {
+        "coordinates": [
+          25.1184,
+          63.1279
+        ]
+      },
+      "properties": {
+        "name": "EFKV, Kivijärvi",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "150",
+        "takeoff_description": "In runway safety area",
+        "landing_lat": "63.1274",
+        "landing_lng": "25.117",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11130",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11130",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "EFKV, Kivijärvi",
+          "landing_name": "",
+          "landing_lat": "63.1274",
+          "landing_lng": "25.117",
+          "landing_altitude": "150",
+          "landing_description": "In runway safety area"
+        }
+      }
+    }
+  ]
+}

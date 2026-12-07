@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "18242",
+      "geometry": {
+        "coordinates": [
+          40.9213,
+          56.2601
+        ]
+      },
+      "properties": {
+        "name": "Patakino",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "103",
+        "takeoff_description": "south wind only",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18242",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18242",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "hill for training",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21899",
+      "geometry": {
+        "coordinates": [
+          40.331,
+          56.2189
+        ]
+      },
+      "properties": {
+        "name": "Goritsy",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "151",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21899",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21899",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "тренировочная горка, высота 15 метров",
+        "weather": "ЗСЗ; З; ЗЮЗ"
+      }
+    },
+    {
+      "id": "21908",
+      "geometry": {
+        "coordinates": [
+          41.7416,
+          56.3455
+        ]
+      },
+      "properties": {
+        "name": "Shustovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "83",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21908",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21908",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

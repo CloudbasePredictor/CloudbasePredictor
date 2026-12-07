@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "15156",
+      "geometry": {
+        "coordinates": [
+          28.4962,
+          49.8803
+        ]
+      },
+      "properties": {
+        "name": "Berdichev",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "266",
+        "takeoff_description": "W-E road 3 km for towing",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "2",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15156",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15156",
+        "ffvl_site_id": "0",
+        "flight_rules": "No",
+        "going_there": "",
+        "comments": "Local paragliding club",
+        "weather": ""
+      }
+    }
+  ]
+}

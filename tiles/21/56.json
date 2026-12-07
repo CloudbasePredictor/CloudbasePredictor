@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "19758",
+      "geometry": {
+        "coordinates": [
+          -67.5993,
+          -46.0137
+        ]
+      },
+      "properties": {
+        "name": "Punta Peligro",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "133",
+        "takeoff_description": "se accede a pie, con una caminata de 25 minutos, es bastante tecnico.",
+        "landing_lat": "-46.0098",
+        "landing_lng": "-67.5933",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19758",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19758",
+        "ffvl_site_id": "0",
+        "flight_rules": "no regulation",
+        "going_there": "se llega en auto o vehiculo a 15 km de comodoro rivadavia",
+        "comments": "sitio abierto por mi hace 3 aÃ±os con una Litlle Cloud 18 L",
+        "weather": "strong wind",
+        "landing": {
+          "site": "Punta Peligro",
+          "landing_name": "",
+          "landing_lat": "-46.0098",
+          "landing_lng": "-67.5933",
+          "landing_altitude": "8",
+          "landing_description": "el aterrizaje es abierto y con varias zonas posibles de aterrizaje"
+        }
+      }
+    },
+    {
+      "id": "19759",
+      "geometry": {
+        "coordinates": [
+          -67.5913,
+          -46.0229
+        ]
+      },
+      "properties": {
+        "name": "Punta Peligro Sur",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "55",
+        "takeoff_description": "Take Off : 'Albatros'",
+        "landing_lat": "-46.0239",
+        "landing_lng": "-67.5949",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19759",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19759",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Punta Peligro Sur",
+          "landing_name": "",
+          "landing_lat": "-46.0239",
+          "landing_lng": "-67.5949",
+          "landing_altitude": "8",
+          "landing_description": "Albatros  or street landing"
+        }
+      }
+    },
+    {
+      "id": "19760",
+      "geometry": {
+        "coordinates": [
+          -67.178,
+          -46.694
+        ]
+      },
+      "properties": {
+        "name": "La Grulla",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "51",
+        "takeoff_description": "",
+        "landing_lat": "-46.6939",
+        "landing_lng": "-67.1822",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19760",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19760",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "La Grulla",
+          "landing_name": "",
+          "landing_lat": "-46.6939",
+          "landing_lng": "-67.1822",
+          "landing_altitude": "23",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

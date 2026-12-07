@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "11211",
+      "geometry": {
+        "coordinates": [
+          -136.471,
+          59.5986
+        ]
+      },
+      "properties": {
+        "name": "Three Guardsmen Pass",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1162",
+        "takeoff_description": "Follow an old mining road to an alpine launch spot. You can ridge soar just above the highway. There are many other spots to fly in this area.",
+        "landing_lat": "59.5879",
+        "landing_lng": "-136.466",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11211",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11211",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Drive the Haines Highway from Haines Alaska or Haines Junction Yukon to KM 86 - 88. Look for a dirt road heading up the west side of the highway.",
+        "comments": "Great alpine soaring site",
+        "weather": "Coastal/interior transition zone",
+        "landing": {
+          "site": "Three Guardsmen Pass",
+          "landing_name": "",
+          "landing_lat": "59.5879",
+          "landing_lng": "-136.466",
+          "landing_altitude": "946",
+          "landing_description": "Several choices beside the highway."
+        }
+      }
+    },
+    {
+      "id": "16744",
+      "geometry": {
+        "coordinates": [
+          -136.63,
+          59.6943
+        ]
+      },
+      "properties": {
+        "name": "Nadahini",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1198",
+        "takeoff_description": "Hike in on the old mining access road about a mile to a rocky knob on the right. Head up the south facing slope to a suitable launch site.",
+        "landing_lat": "59.7029",
+        "landing_lng": "-136.603",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16744",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16744",
+        "ffvl_site_id": "0",
+        "flight_rules": "N/A",
+        "going_there": "Drive the Haines Highway from Haines Alaska or Haines Junction Yukon to KM 117. Park at the turnout with an outhouse in the parking area. The trail heads west from the parking lot.",
+        "comments": "Great alpine flying site with easy walk to launch.",
+        "weather": "Mountain flying, coastal/interior transition zone.",
+        "landing": {
+          "site": "Nadahini",
+          "landing_name": "",
+          "landing_lat": "59.7029",
+          "landing_lng": "-136.603",
+          "landing_altitude": "1015",
+          "landing_description": "Parking area, alpine tundra or top landing on a ridge."
+        }
+      }
+    }
+  ]
+}

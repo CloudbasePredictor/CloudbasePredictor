@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22864",
+      "geometry": {
+        "coordinates": [
+          111.719,
+          40.9303
+        ]
+      },
+      "properties": {
+        "name": "mt. DaQingShan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1534",
+        "takeoff_description": "null",
+        "landing_lat": "40.9125",
+        "landing_lng": "111.726",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22864",
+        "last_edit": "2024-06-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=22864",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "mt. DaQingShan",
+          "landing_name": "",
+          "landing_lat": "40.9125",
+          "landing_lng": "111.726",
+          "landing_altitude": "1140",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

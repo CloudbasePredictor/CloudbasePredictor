@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "6291",
+      "geometry": {
+        "coordinates": [
+          99.1333,
+          10.5833
+        ]
+      },
+      "properties": {
+        "name": "Chumpon  - Khoa Pang",
+        "place": "paragliding takeoff",
+        "countryCode": "th",
+        "takeoff_altitude": "41",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "6291",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6291",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Travel on Highway No. 4 towards Petchburi, Prachuab - 19 kms. before\r\nreaching Chumpon - on the left side you\r\nwill see Khao Pang. You can ask for\r\nan entrance to Khao Pang at PTT gas\r\nstation. Journey time is 5 to 6\r\nhours from Bangkok.\r\nAlternatively, you can travel by bus from Bangkok and get off at PTT gas station.\r\nOr, if you prefer, you can travel by\r\ntrain - get off at Chumpon and take\r\na bus to Khao Phang (about 20 kms.).\r\nTake off area is about 4 kms.\r\nfrom PTT gas station.",
+        "comments": "Khao Pang is another classic XC site, a 3 Km ridge with East and West side take off areas, good flatlands flying and ample landing areas.",
+        "weather": ""
+      }
+    }
+  ]
+}

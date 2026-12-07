@@ -1,0 +1,282 @@
+{
+  "features": [
+    {
+      "id": "16044",
+      "geometry": {
+        "coordinates": [
+          -95.3342,
+          28.9126
+        ]
+      },
+      "properties": {
+        "name": "Quintana Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1",
+        "takeoff_description": "Small ridge that backs directly onto the beach. Inflate your wing on the beach and walk backwards towards the small ridge / cliff. \r\n\r\nIt may also be possible to take off on the top of the ridge with a PG, but it would be difficult due to scrub and angle of the cliff.\r\n\r\nHG could probably take off on the top without too much trouble.",
+        "landing_lat": "28.9125",
+        "landing_lng": "-95.3341",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16044",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16044",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "The main bridge to Quinana beach will ensure you arrive right on the beach. From there, the ridge is visible a few hundred meters to the east. Driving on the beach is permitted, so it is possible to drive all the way to a launch site.",
+        "comments": "Not a high ridge, but easily soarable and plenty of room for practicing wing overs, and generally playing around. The ride is at least 500m long, so >10 PG could play together without any problems.\r\n\r\n................. \r\nI've added a couple of videos showing how difficult backing up the bluff or soaring from the top might be!",
+        "weather": "",
+        "landing": {
+          "site": "Quintana Beach",
+          "landing_name": "",
+          "landing_lat": "28.9125",
+          "landing_lng": "-95.3341",
+          "landing_altitude": "1",
+          "landing_description": "Anywhere"
+        }
+      }
+    },
+    {
+      "id": "19542",
+      "geometry": {
+        "coordinates": [
+          -95.1113,
+          29.0865
+        ]
+      },
+      "properties": {
+        "name": "West Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "0",
+        "takeoff_description": "West Beach on Galveston Island offers a large 25+ acre flat sandy area for foot launching paramotors.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19542",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19542",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Exit to the beach access road just prior to the Toll booth.  Depending upon earlier weather, the beach may be soft sand if we have been without rain for some time.",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19543",
+      "geometry": {
+        "coordinates": [
+          -94.7389,
+          29.3295
+        ]
+      },
+      "properties": {
+        "name": "East Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1",
+        "takeoff_description": "This area is only suitable for flying during the months of November through February.  Outside of this timeframe, the city of Galveston charges a fee to access the beach as it is very crowded.\r\n\r\nIn the past, all ultralights were banned from this area due to problems, however we have now restored access.  Do not use the beach for flying outside of the months of November, December, January, and February.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19543",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19543",
+        "ffvl_site_id": "0",
+        "flight_rules": "One can not fly any further west than Pleasure Pier before entering Class D airspace.  One may cross over to the Bolivar Peninsula if one maintains a safe altitude.  For PPG pilots, the recommendation is > 4000' AGL as it is a 2.25 mile water crossing and only flyable when the winds are appropriate.  Know your wind direction and wind speeds aloft.",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19544",
+      "geometry": {
+        "coordinates": [
+          -94.8883,
+          29.4034
+        ]
+      },
+      "properties": {
+        "name": "Texas City Levee",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "6",
+        "takeoff_description": "Launch site is on the bay side of the levee.  Access to the LZ is via approach to the Texas City Dike where one must pay the $5 toll to get onto the Dike whereby one must then take a U-turn to get onto the levee.\r\n\r\nOne can use this as a launching site for further inland travels.  Should one follow the shoreline north beyond the floodgates, be aware landing on the other side of the floodgates could result in a 4 mile walkout as the access road is padlocked shut.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19544",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19544",
+        "ffvl_site_id": "0",
+        "flight_rules": "Do not fly over the refinery nor over the water areas of the park.  Texas City has this as a protected nesting ground for various migratory species.",
+        "going_there": "",
+        "comments": "",
+        "weather": "Only fly when the winds are from the north to the southeast.  Winds from the south and/or southwest will result in very turbulent air due to the refinery."
+      }
+    },
+    {
+      "id": "19545",
+      "geometry": {
+        "coordinates": [
+          -94.9873,
+          29.5972
+        ]
+      },
+      "properties": {
+        "name": "El Jardin Park",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "5",
+        "takeoff_description": "This is a very tight place for PPG flights only.  Winds from the southeast to south are the only suitable launch direction.  The area open/closes at sunrise/sunset with other times being padlocked shut.  One must fly the shoreline out over the water and be prepared and skilled to do spot (< 25') landings should you encounter an engine problem.  If you do not have the skill, then you need to seek other LZ's.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19545",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19545",
+        "ffvl_site_id": "0",
+        "flight_rules": "You have a 2000 foot ceiling at this LZ due to the neighboring airports.",
+        "going_there": "",
+        "comments": "Out local PPG pilots consider this to be an Advanced LZ for launching and landing.  It is not recommended for beginner nor intermediate pilots.   One has a very tight LZ to launch from as well as landing options can be a challenge for anyone not able to do a spot landing.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19547",
+      "geometry": {
+        "coordinates": [
+          -94.3796,
+          29.5523
+        ]
+      },
+      "properties": {
+        "name": "High Island",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1",
+        "takeoff_description": "Takeoff is on a narrow strip of shoreline suitable for PPG pilots only.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19547",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19547",
+        "ffvl_site_id": "0",
+        "flight_rules": "Be aware there is a wildlife refuge protected area to the east.  Do not fly inland as the local game wardens will ticket you for harassing wildlife.",
+        "going_there": "Approach High Island from the northern I-10 route through Winnie.   If you approach from Galveston, you can not carry any fuel cans with you on the ferry crossing.",
+        "comments": "About 5 miles east from the indicated marker, there is an unofficial nudist beach area.  The area extends for about 5 miles with some parties going topless.  Our club calls these individuals Double Breasted Beach Thrashers.",
+        "weather": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "19389",
+      "geometry": {
+        "coordinates": [
+          102.952,
+          5.4988
+        ]
+      },
+      "properties": {
+        "name": "Bukit Bidong",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "95",
+        "takeoff_description": "The TO is situated at about 195m ASL facing E and the hill is located about a few kilometers from the sea, therefore the prevailing wind will be quite laminar for an easy top-to-bottom slide down.",
+        "landing_lat": "5.49915",
+        "landing_lng": "102.956",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19389",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19389",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "This site was just discovered and developed in the year 2015, it is still under experimental stage where more test-flights will be required before more advice can be given.",
+        "weather": "",
+        "landing": {
+          "site": "Bukit Bidong",
+          "landing_name": "",
+          "landing_lat": "5.49915",
+          "landing_lng": "102.956",
+          "landing_altitude": "13",
+          "landing_description": "Landing Zone is an empty field about 300m from the TO and accessible by car."
+        }
+      }
+    },
+    {
+      "id": "19715",
+      "geometry": {
+        "coordinates": [
+          102.618,
+          5.79029
+        ]
+      },
+      "properties": {
+        "name": "Bukit Bubus",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "50",
+        "takeoff_description": "The TO is situated on small hill 100ft ASL facing NE and receiving a constant, all day long wind from the sea.\r\n\r\nLaunch area is spacious, easy to launch and easy to stay airborne using dynamic lift. When enough height, it is possible to hop to the adjacent hill for longer ridge soaring.\r\n\r\nThis site is very suitable for tandem flights for its spacious launch area, easy dynamic lifts for long airtime and spacious LZ.",
+        "landing_lat": "5.78747",
+        "landing_lng": "102.619",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "5.78815",
+        "landing_parking_lng": "102.619",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19715",
+        "last_edit": "2025-09-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=19715",
+        "ffvl_site_id": "0",
+        "flight_rules": "This area is situated adjacent to military airforce area and during their training, expect some jet buzzing by but the altitude difference wouldn't be something that you need to worry about - it's very hard to get beyond 1000ft at this hill using dynamic lift. There's no known thermal flights here.",
+        "going_there": "From Kuala Terengganu airport, take the direction to Bukit Keluang in Kuala Besut. Nearby the destination, take the exit to Tembila and look for the access to the beach and by the time you reach the end of road, you will definitely see the hill.\r\n\r\nFrom KL if by car, it takes approximately 5 hours drive via the new highway. By flight, usually Kota Bharu airport is nearer - at about 40km distance.",
+        "comments": "This is a newly developed site, please expect some time for the grass at the launch area to grow properly though the wind condition is good to fly all year long (well except when it rains during monsoon season).",
+        "weather": "Rain, especially during monsoon season between November-February",
+        "landing": {
+          "site": "Bukit Bubus",
+          "landing_name": "Besut Paragliding Park Official",
+          "landing_lat": "5.78747",
+          "landing_lng": "102.619",
+          "landing_altitude": "0",
+          "landing_description": "LZ is the wide beach area situated right next to the hill, you won't miss it and there's plenty of space even for the most conservative pilots."
+        }
+      }
+    },
+    {
+      "id": "23315",
+      "geometry": {
+        "coordinates": [
+          102.176,
+          5.89357
+        ]
+      },
+      "properties": {
+        "name": "Bukit Panau Paragliding Park",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "232",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "23315",
+        "last_edit": "2023-09-13",
+        "pge_link": "http://www.paraglidingearth.com/?site=23315",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

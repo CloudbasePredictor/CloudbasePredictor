@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "23180",
+      "geometry": {
+        "coordinates": [
+          -40.69,
+          -9.23274
+        ]
+      },
+      "properties": {
+        "name": "Petrolina-PE",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "620",
+        "takeoff_description": "Decolagem curta porem muito segura, não catapulta e permite decolagem com ventos fracos ou de até 22km/h ",
+        "landing_lat": "-9.22717",
+        "landing_lng": "-40.6824",
+        "takeoff_parking_lat": "-9.23528",
+        "takeoff_parking_lng": "-40.6895",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23180",
+        "last_edit": "2026-09-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=23180",
+        "ffvl_site_id": "0",
+        "flight_rules": "Mantenha o ambiente Limpo!",
+        "going_there": "Cerca de 32km de Petrolina-PE, sentido BR407 na saída para Afrânio, Asfalto até a subida da serra na vila Ponta da Serra, permite subida de carros sem tração.",
+        "comments": "Predominante ESE, Levante seguro de 800m sem gueps ou rotores, Atenção a Térmicas fortes a esquerda da decolagem próximo ao pouso e térmicas mais fracas a frente da antena.",
+        "weather": "Sertão com clima seco e quente, vegetação caatinga, com grande potencial térmico",
+        "landing": {
+          "site": "Petrolina-PE",
+          "landing_name": "",
+          "landing_lat": "-9.22717",
+          "landing_lng": "-40.6824",
+          "landing_altitude": "475",
+          "landing_description": "pouso grande cerca de 1000m² de pasto sem obstáculos "
+        }
+      }
+    },
+    {
+      "id": "23182",
+      "geometry": {
+        "coordinates": [
+          -40.8116,
+          -9.40474
+        ]
+      },
+      "properties": {
+        "name": "Sobradinho-BA",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "552",
+        "takeoff_description": "Rampa de Asa delta com estrutura de concreto",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23182",
+        "last_edit": "2026-09-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=23182",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Rua calçada até o topo da serra",
+        "comments": "Rampa de Asa Delta, Atenção a redes de energia de alta tenção nas proximidades!",
+        "weather": "Vento forte Predominante na maior parte do ano acima dos 20km\\h"
+      }
+    }
+  ]
+}

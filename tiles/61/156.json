@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "12122",
+      "geometry": {
+        "coordinates": [
+          133.964,
+          33.992
+        ]
+      },
+      "properties": {
+        "name": "Misunomaru",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1070",
+        "takeoff_description": "",
+        "landing_lat": "34.0436",
+        "landing_lng": "133.943",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12122",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12122",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "https://www.windfinder.com/forecast/misunomaru",
+        "landing": {
+          "site": "Misunomaru",
+          "landing_name": "",
+          "landing_lat": "34.0436",
+          "landing_lng": "133.943",
+          "landing_altitude": "70",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22427",
+      "geometry": {
+        "coordinates": [
+          132.638,
+          33.6551
+        ]
+      },
+      "properties": {
+        "name": "Futami",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "817",
+        "takeoff_description": "",
+        "landing_lat": "33.6857",
+        "landing_lng": "132.634",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "33.6865",
+        "landing_parking_lng": "132.636",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22427",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22427",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Futami",
+          "landing_name": "",
+          "landing_lat": "33.6857",
+          "landing_lng": "132.634",
+          "landing_altitude": "9",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

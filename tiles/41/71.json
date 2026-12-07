@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "16092",
+      "geometry": {
+        "coordinates": [
+          -37.3834,
+          -7.25277
+        ]
+      },
+      "properties": {
+        "name": "Pico do Jabre, Matureia",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "1168",
+        "takeoff_description": "alti:1170m. The northeast Brazil highest ramp. hight Rocky ground without grass.",
+        "landing_lat": "-7.2686",
+        "landing_lng": "-37.3916",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16092",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16092",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Access from MaturÃ©ia through about 5km dirt road and a 2km paved climb. Matureia is at about 330km from JoÃ£o Pessoa and 190km from Campina Grande, ParaÃ­ba, Brazil.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pico do Jabre, Matureia",
+          "landing_name": "",
+          "landing_lat": "-7.2686",
+          "landing_lng": "-37.3916",
+          "landing_altitude": "797",
+          "landing_description": "alti:800m. Landing is on the grass areas below. Easy access to rescue."
+        }
+      }
+    },
+    {
+      "id": "21270",
+      "geometry": {
+        "coordinates": [
+          -37.079,
+          -6.43896
+        ]
+      },
+      "properties": {
+        "name": "Caico (RN)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "183",
+        "takeoff_description": "Airfield 'Rui Mariz'",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "21270",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21270",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "'discovered' by http://www.flywithandy.com/\nAlternative to Quixada or Tacima?",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7173",
+      "geometry": {
+        "coordinates": [
+          -37.627,
+          -6.15
+        ]
+      },
+      "properties": {
+        "name": "Patu (PB)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "552",
+        "takeoff_description": "Dirt ramp: quite wide, but can be tricky to launch if wind is not straight-in.",
+        "landing_lat": "-6.16161",
+        "landing_lng": "-37.6234",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7173",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7173",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Circa 196 miles from Natal. Santuario ramp is on the Serra do Lima mountain ridge in the city of Patu. Access to the ramp is on a paved road up to the sanctuary, on the top of a hill, and then on a dirt road.",
+        "comments": "Strong conditions with thermals in between 5 to 10 m/s, and higher air routes from 5,100 to 10,000 ft. Great for XC flights, due to the many landing options and large amount of roads for pilot pick-up.",
+        "weather": "Windy take-off place requiring some technique and patience",
+        "landing": {
+          "site": "Patu (PB)",
+          "landing_name": "",
+          "landing_lat": "-6.16161",
+          "landing_lng": "-37.6234",
+          "landing_altitude": "230",
+          "landing_description": "Different bail-out LZ's in front of launch, with an option of landing in the city.\r\n(the given coordinates are just for one possible landing spot)"
+        }
+      }
+    }
+  ]
+}

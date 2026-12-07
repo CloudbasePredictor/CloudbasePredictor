@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17394",
+      "geometry": {
+        "coordinates": [
+          109.254,
+          28.8364
+        ]
+      },
+      "properties": {
+        "name": "Bamianshan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1250",
+        "takeoff_description": "dayanmen",
+        "landing_lat": "28.8374",
+        "landing_lng": "109.262",
+        "takeoff_parking_lat": "28.8366",
+        "takeoff_parking_lng": "109.253",
+        "landing_parking_lat": "28.8366",
+        "landing_parking_lng": "109.26",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17394",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17394",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "http://www.accuweather.com/en/cn/liye-town/70746/weather-forecast/70746\r\nhttp://www.windfinder.com/forecast/bamianshan",
+        "landing": {
+          "site": "Bamianshan",
+          "landing_name": "",
+          "landing_lat": "28.8374",
+          "landing_lng": "109.262",
+          "landing_altitude": "900",
+          "landing_description": "uoziping\r\nliye"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "6753",
+      "geometry": {
+        "coordinates": [
+          -49.3333,
+          -15.7961
+        ]
+      },
+      "properties": {
+        "name": "Jaragua",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "994",
+        "takeoff_description": "Alti: 1013 m\r\nGood, 3 to 4 paragliders at once.",
+        "landing_lat": "-15.7905",
+        "landing_lng": "-49.3211",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "6753",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6753",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Circa 81 miles from GoiÃ¢nia. Good uphill dirt access road for circa 6 miles.",
+        "comments": "Possibilities of long distance ï¬‚ights. Easy pilot pick up along the highways.",
+        "weather": "Turbulence around the take-off when the wind is coming from the right (east wind). With such wind it is better not to turn right inmediately after launching, but rather fly straight away from the ridge or left.",
+        "landing": {
+          "site": "Jaragua",
+          "landing_name": "",
+          "landing_lat": "-15.7905",
+          "landing_lng": "-49.3211",
+          "landing_altitude": "689",
+          "landing_description": "Ofï¬cial landing site on pasture ï¬elds on the bottom of the hill, circa 8 miles from the ramp. Many landing options along the roads, making XC ï¬‚ights pilots pick-up very easy."
+        }
+      }
+    }
+  ]
+}

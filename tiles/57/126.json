@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "15908",
+      "geometry": {
+        "coordinates": [
+          72.696,
+          24.5979
+        ]
+      },
+      "properties": {
+        "name": "Mount Abu",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1099",
+        "takeoff_description": "Mt. Abu :-It is about 280 Km. from Jodhpur towards the South, 4500 feet AGL, there is a launch place facing the SW near the Honeymoon point near the â€œBaileyâ€™s trackâ€ there is a good clear rock with no vegetation it is ideal for a PG and hence very good for a HG. Thermals are very strong here I have flown my PG and HG here.For NE winds during winter (from October to Feb) the Launch place is near 'Guru shikhar' but this launch point is bit tricky and the one needs permission from the Radar authorities, the LZ is near Abu Road, I have not flown here during the winter season so I can not tell you much but My. Instructor has done an XC flight from there and he had a blast as he told me.A word of caution here:- Since the launch point is located near the 'Honeymoon point' on the Bailey's track which is located at a secluded place it is better one flies here with a group or has some people to assist him, there have been instances where people were robbed by the local tribesman...",
+        "landing_lat": "24.6183",
+        "landing_lng": "72.6749",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15908",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15908",
+        "ffvl_site_id": "0",
+        "flight_rules": "Paragliding is a non regulated sport in India and there are very few sites where one needs permission to fly...\r\n\r\nOne can not fly here without the permission from the SDM Mount Abu or the CO at the airforce station but it's a pitty that the even the authorities have no clear idea about how to give the permission and they have been embarrassed when a pilot approaches then, I say this to avoid you a wasted trip. This site has the best potential for a flatland XC flight and it's a pitty that this site has not clear set of rules. I am working my way and hope to do something about it.",
+        "going_there": "20 km from Abu Road, paved road going up, the retrival is almost 60km taking a round of the Mountain via Tartoli.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mount Abu",
+          "landing_name": "",
+          "landing_lat": "24.6183",
+          "landing_lng": "72.6749",
+          "landing_altitude": "292",
+          "landing_description": "There are several good LZ below the village is called 'Anadra village' the best place to land is in front of the temple â€œBhairu tarak dham â€œ it is a Jain temple and one can get a nice cup of tea at the nearby local stall.. This side of the mountain is ideal for SW winds which are prevalent from March to October."
+        }
+      }
+    }
+  ]
+}

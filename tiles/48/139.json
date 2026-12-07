@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "19255",
+      "geometry": {
+        "coordinates": [
+          98.3062,
+          7.7702
+        ]
+      },
+      "properties": {
+        "name": "Nai Harn Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "th",
+        "takeoff_altitude": "35",
+        "takeoff_description": "Two options:\n-At Windmill (70m), just under on the grass area. Very large and easy. Needs due West wind.\n-From Black Rock on the northern side of the beach (300m). S-SW wind.\n",
+        "landing_lat": "7.7743",
+        "landing_lng": "98.3067",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19255",
+        "last_edit": "2025-05-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=19255",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "To Windmill its a ten minutes hike from the beach through a little path starting from the southern end of the beach or get a Tuk-tuk.\nTo Black Rock you can hike from the north-east end of the lagoon to the top in about 45 minutes through rubber plantation and forest (mostly in the shade) or go by road to the road to Nui Beach.\nRenting a scooter cost 200 baht a day. follow the road from google map to take off.",
+        "comments": "Dont fly unless there is enough wind to give enough lift. Theres not much to land at the bottom.",
+        "weather": "Due west is highly recommended.\nBy WSW the little island creates rotors. By WNW Leam Krating (Krating point), on the northern end of the bay, also creates rotors that makes landing on the beach unsafe.",
+        "landing": {
+          "site": "Nai Harn Beach",
+          "landing_name": "",
+          "landing_lat": "7.7743",
+          "landing_lng": "98.3067",
+          "landing_altitude": "5",
+          "landing_description": "Top landing fairly easy.\nIf not enough wind, make it to the beach on your right. It s quite impressive to go somewhere you havent seen before with a glide above the water. But the wind pusking you give a bit of lift and push you to the beach. Avoid maybe if first time and no wind at all. the glide ratio is 10 from my calculation."
+        }
+      }
+    },
+    {
+      "id": "21206",
+      "geometry": {
+        "coordinates": [
+          99.8164,
+          6.36821
+        ]
+      },
+      "properties": {
+        "name": "Gunung Raya",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "793",
+        "takeoff_description": "The TO is situated at 900m MSL facing West, though due to the clearance of the area it is possible for NW and SW wind take-off.\r\n\r\nFrom the car park, pilots need to walk about 200m to the launch area.",
+        "landing_lat": "6.3376",
+        "landing_lng": "99.7771",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21206",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21206",
+        "ffvl_site_id": "0",
+        "flight_rules": "This island has an international airport and very strict airspace rules applies. Please coordinate with local operator for the detailed flight path and NOTAM arrangements.\r\n\r\nDO NOT simply walk up and fly this site without prior arrangement with the local operator, else strict enforcement by the local authorities over un-informed use of airspace.",
+        "going_there": "By flight : Langkawi International Airport, then take taxi to Gunung Raya.\r\n\r\nBy ferry : you can embark either from Kuala Kedah or Kuala Perlis jetty, disembark at Kuah town jetty and take taxi to Gunung Raya.\r\n\r\nThe site is accessible by car to the resort at the mountain top.",
+        "comments": "This site was first established and tested almost 10 years ago, only recently it was further developed and  able to accommodate many pilots to launch in sequence.\r\n\r\nThe view is spectacular, but the airspace is very strict.",
+        "weather": "Strong winds and rain.",
+        "landing": {
+          "site": "Gunung Raya",
+          "landing_name": "",
+          "landing_lat": "6.3376",
+          "landing_lng": "99.7771",
+          "landing_altitude": "16",
+          "landing_description": "The mountain is facing a huge area of paddy fields, a few locations has been designated as the official landing zone although during dry season it is possibel to land just about anywhere."
+        }
+      }
+    }
+  ]
+}

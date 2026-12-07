@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "19316",
+      "geometry": {
+        "coordinates": [
+          54.0486,
+          29.1612
+        ]
+      },
+      "properties": {
+        "name": "dakal stahban",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2427",
+        "takeoff_description": "",
+        "landing_lat": "29.1294",
+        "landing_lng": "54.0641",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19316",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19316",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "dakal stahban",
+          "landing_name": "",
+          "landing_lat": "29.1294",
+          "landing_lng": "54.0641",
+          "landing_altitude": "1733",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23270",
+      "geometry": {
+        "coordinates": [
+          54.573,
+          28.8515
+        ]
+      },
+      "properties": {
+        "name": "Darab- Azarakhsh",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2355",
+        "takeoff_description": "It is located in the valley where winds get stronger toward the day So its recommended to take-off Earlier than expected and doing that you do not need to worry because there are good ridges on both sides of take off specially the one on the west that you may enjoy for at least 10 km.",
+        "landing_lat": "28.8264",
+        "landing_lng": "54.5428",
+        "takeoff_parking_lat": "28.8517",
+        "takeoff_parking_lng": "54.5731",
+        "landing_parking_lat": "28.8255",
+        "landing_parking_lng": "54.5416",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "23270",
+        "last_edit": "2023-07-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=23270",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "By Car",
+        "comments": null,
+        "weather": "this is one of the most challenging geographic locations! the landscape and the second its most of the time located on the border of two different atmospheric systems. You have high altitudes lands on the north and much lower one in the south its kind of anabatic and katabatic winds fighting all day long ",
+        "landing": {
+          "site": "Darab- Azarakhsh",
+          "landing_name": "Darab- Azarakhsh Landing Site",
+          "landing_lat": "28.8264",
+          "landing_lng": "54.5428",
+          "landing_altitude": "1485",
+          "landing_description": "Its on the mild slope but its also long enough. Aim more carefully base on the wind speed."
+        }
+      }
+    }
+  ]
+}

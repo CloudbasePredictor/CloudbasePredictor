@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "10111",
+      "geometry": {
+        "coordinates": [
+          -107.823,
+          37.8942
+        ]
+      },
+      "properties": {
+        "name": "Telluride Gold Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "3700",
+        "takeoff_description": "Morning launch is East into Bear Creek, it is best with very light wind forcast, you launch into nice cycles coming straight in. Evening launch is West into prevailing West winds.\r\n\r\nGPS coordinates of launch are \r\nN 37.89416 W 107.82339",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10111",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10111",
+        "ffvl_site_id": "0",
+        "flight_rules": "P3 and a guide pilot are required for this site as you can not see any of the LZ's from launch.",
+        "going_there": "Take highway 62X right into Telluride.",
+        "comments": "All out of town pilots must fly with a guide pilot please see www.tellurideairforce.org",
+        "weather": "This is a very high altitude mountain site. Conditions can be very strong."
+      }
+    }
+  ]
+}

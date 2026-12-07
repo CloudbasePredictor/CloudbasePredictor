@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "21775",
+      "geometry": {
+        "coordinates": [
+          141.971,
+          47.4532
+        ]
+      },
+      "properties": {
+        "name": "Чехов",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "58",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21775",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21775",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "https://www.youtube.com/watch?v=EgehkFbf2Ko",
+        "weather": ""
+      }
+    }
+  ]
+}

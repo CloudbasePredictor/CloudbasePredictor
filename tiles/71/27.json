@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "12982",
+      "geometry": {
+        "coordinates": [
+          -125.338,
+          52.5363
+        ]
+      },
+      "properties": {
+        "name": "Rainbow Mountain  (BC)",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1084",
+        "takeoff_description": "Spectacular Scenery -exact location to be verified!!\r\n\r\nAnahim Lake - In the Chilcotin Plateau of Central West B.C. Canada",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "12982",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12982",
+        "ffvl_site_id": "0",
+        "flight_rules": "None.",
+        "going_there": "Anahim Lake is located on Highway 20, a scenic four-hour drive west from Williams Lake British Columbia Canada.\r\nSee:  http://www.hellobc.com/anahim-lake/transportation-maps.aspx",
+        "comments": "Initialy imported from International Leonardo",
+        "weather": "http://images.drivebc.ca/bchighwaycam/pub/html/www/139.html"
+      }
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "11225",
+      "geometry": {
+        "coordinates": [
+          -97.1122,
+          18.9286
+        ]
+      },
+      "properties": {
+        "name": "Loma Maria",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1833",
+        "takeoff_description": "1833 m asl E SE oriented",
+        "landing_lat": "18.929",
+        "landing_lng": "-97.0996",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11225",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11225",
+        "ffvl_site_id": "0",
+        "flight_rules": "none",
+        "going_there": "Once you are in Orizaba, go to La Perla Town, heading N; after that you reach El Zapote (there is an entrance road to the right and go through 'Macuilacatl El Chico' In that place there is an antenna for TV broadcast, locals know how to go to Loma Maria Launch -just ask. There is a 15 min very easy down hill walk.",
+        "comments": "Locals help carrying the gliders with their mules. give a tip of 100 pesos each mule. (4x glider each mule)",
+        "weather": "Don't take off if visibility is less than 100 meters",
+        "landing": {
+          "site": "Loma Maria",
+          "landing_name": "",
+          "landing_lat": "18.929",
+          "landing_lng": "-97.0996",
+          "landing_altitude": "1370",
+          "landing_description": "El paraiso, is next to a river with fresh and very clean water; perfect for a splash after landing. Believe me YOU WILL LOVE IT."
+        }
+      }
+    },
+    {
+      "id": "17074",
+      "geometry": {
+        "coordinates": [
+          -96.7147,
+          19.6135
+        ]
+      },
+      "properties": {
+        "name": "Alto Lucero",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1060",
+        "takeoff_description": "Alto Lucero is the new place for flying close to the capital of Veracruz State. \r\nGreat place for XC, the place is termic and soaring spot. The glass off or 'restituciÃ³n' is amazing in the evening but the XC potential in the morning and before 3.00pm is asome.",
+        "landing_lat": "19.6186",
+        "landing_lng": "-96.7086",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "17074",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17074",
+        "ffvl_site_id": "0",
+        "flight_rules": "about 4km back of the mountain there is a High power line. be carefull",
+        "going_there": "Only 40 minutes from Xalapa and 2:30 from Puebla and 3.40 from Mexico city.\r\nTake the highway to Veracruz and crossing puebla you will find an exit to Xalapa. Once in Xalapa go ENE and follow directions to Alto Lucero.",
+        "comments": "",
+        "weather": "Only Flyable with E and NE winds",
+        "landing": {
+          "site": "Alto Lucero",
+          "landing_name": "",
+          "landing_lat": "19.6186",
+          "landing_lng": "-96.7086",
+          "landing_altitude": "690",
+          "landing_description": "Known as 'los Huajes' very close to Take off mountain. less than 2 km away from mountain. you can see it fron the take off. next to th LZ there use to be a little circular lake."
+        }
+      }
+    },
+    {
+      "id": "20074",
+      "geometry": {
+        "coordinates": [
+          -96.3781,
+          19.5832
+        ]
+      },
+      "properties": {
+        "name": "La Mancha Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "48",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20074",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20074",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23546",
+      "geometry": {
+        "coordinates": [
+          -96.934,
+          18.7715
+        ]
+      },
+      "properties": {
+        "name": "Coetzala",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1300",
+        "takeoff_description": "",
+        "landing_lat": "18.7854",
+        "landing_lng": "-96.92",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23546",
+        "last_edit": "2024-05-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23546",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Coetzala",
+          "landing_name": "Cancha futbol",
+          "landing_lat": "18.7854",
+          "landing_lng": "-96.92",
+          "landing_altitude": "645",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23764",
+      "geometry": {
+        "coordinates": [
+          -96.9739,
+          18.7952
+        ]
+      },
+      "properties": {
+        "name": "Naranjal",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1471",
+        "takeoff_description": "",
+        "landing_lat": "18.8079",
+        "landing_lng": "-96.9601",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23764",
+        "last_edit": "2025-05-09",
+        "pge_link": "http://www.paraglidingearth.com/?site=23764",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Naranjal",
+          "landing_name": "Piano",
+          "landing_lat": "18.8079",
+          "landing_lng": "-96.9601",
+          "landing_altitude": "723",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "6827",
+      "geometry": {
+        "coordinates": [
+          -97.0038,
+          18.8697
+        ]
+      },
+      "properties": {
+        "name": "Fortin de las Flores",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1294",
+        "takeoff_description": "Mountan named Cerro de san Juan de las Antenas\r\nthere is a road that take you to the launch directly by car. There are some antenas for radio &tv broadcast, microwave, cell phones etc. the take off is 1350 m. asl and we fly with E and SE wind.",
+        "landing_lat": "18.865",
+        "landing_lng": "-96.9919",
+        "takeoff_parking_lat": "18.8699",
+        "takeoff_parking_lng": "-97.0038",
+        "landing_parking_lat": "18.8652",
+        "landing_parking_lng": "-96.9925",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "6827",
+        "last_edit": "2024-04-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=6827",
+        "ffvl_site_id": "0",
+        "flight_rules": "There is an airport in front of the take off in Cordoba city, don´t fly close from it.",
+        "going_there": "you can get here from Orizaba or Cordoba the main cities arround. then get to Fortin de las Flores and take the road 'Orizaba Libre' there is a sign for the entrance to the 'cerro san juan de las antenas' take it anf folow it til the end. you will find take off.",
+        "comments": "the place is for soaring and termaql flights.\r\nTop Landing is common",
+        "weather": "be carful with antenas. be carefull about pilots in top landing procedure.",
+        "landing": {
+          "site": "Fortin de las Flores",
+          "landing_name": "",
+          "landing_lat": "18.865",
+          "landing_lng": "-96.9919",
+          "landing_altitude": "879",
+          "landing_description": "the town is Coapichapan and is SE from the take off. 900 m. asl"
+        }
+      }
+    }
+  ]
+}

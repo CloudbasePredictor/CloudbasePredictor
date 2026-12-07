@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "10370",
+      "geometry": {
+        "coordinates": [
+          -62.9712,
+          46.0733
+        ]
+      },
+      "properties": {
+        "name": "Point Prim",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "29",
+        "takeoff_description": "Sheer sandstone cliff, Freshly groomed (06/2012) natural sloped launch with laminar conditions. Launch winds reflect actual soaring conditions.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10370",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10370",
+        "ffvl_site_id": "0",
+        "flight_rules": "CLOSED UFN  >> http://hpaac.ca/flying-sites/point-prim/",
+        "going_there": "Directions can be found at the cottage site that grants access.\r\nhttp://www.shipwreckshores.com/",
+        "comments": "Please contact HPAC local for site specific instructions.\r\n\r\nCan be soared in as low as 12k with bay heat release. Shallow bay which retains heat on high tide and can generate significant thermic lift as beaches are exposed.",
+        "weather": "Tide Can remove beach bailout"
+      }
+    },
+    {
+      "id": "10371",
+      "geometry": {
+        "coordinates": [
+          -62.896,
+          46.1061
+        ]
+      },
+      "properties": {
+        "name": "Halliday Bank",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "22",
+        "takeoff_description": "Farmer's active pasture to fenced Sheer Cliff",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10371",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10371",
+        "ffvl_site_id": "0",
+        "flight_rules": "http://hpaac.ca",
+        "going_there": "Near Point Prim in Eldon PEI on trans Canada Highway.\r\n\r\nPaved Road to dirt near shore at only gas station in area.\r\n\r\nFarmer / Owner may grant drive to access via field. Owners require meet and greet prior to flying site. Last farm on left before paved road goes to dirt.",
+        "comments": "Bay heat retention can allow soaring in light winds if timed for tidal shift. XC possible inland as site is at corner of bay in NW winds. Tides dictate bay release.\r\n\r\nShares Bay with Point Prim to the West:\r\nhttp://www.marees.gc.ca/cgi-bin/tide-shc.cgi?queryType=showFrameset&zone=4&language=english&region=4&stnnum=1690\r\n\r\nContact HPAAC Member for site specific conditions",
+        "weather": "Cross Wind can throw mechanical off undercut areas. Flights beyond point to left of launch in crosswind (N)conditions may push a pilot toward Belfast highlands golf course, which has denied access for fliers. High tides remove beach bailout other then old pier near launch.\nTides: http://www.marees.gc.ca/eng/station?sid=1690"
+      }
+    },
+    {
+      "id": "21802",
+      "geometry": {
+        "coordinates": [
+          -62.8838,
+          46.1156
+        ]
+      },
+      "properties": {
+        "name": "Ross' Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "CA",
+        "takeoff_altitude": "18",
+        "takeoff_description": "Launch is large enough to set up only one wing at a time. It has an excellent slope. Do not walk through farmer’s crop.  Go around field perimeter to launch. Launch  is short –maintained natural grass with some roughness to ground.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21802",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21802",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Membership is mandatory. USHPA is not adequate, as required by land owner.",
+        "going_there": "",
+        "comments": "Need to have strong launching and Top-landing skills at >25 kph winds at launch.  Even a slight cross-wind at launch can dramatically affect lift.  And always double check for sticks in your lines.  Rapidly changing conditions are possible/not uncommon –  ATTENTION is required!\n\nLarge Farm Field. Has high crops at some times of the year. Do not land here.\nDo not land behind trees. Trees at the edge of the cliff can create significant mechanical turbulence and rotor.  At the end of day, as the seabreeze diminishes, conditions can change rapidly. Turbulences become less of a factor in top landing but you may only get one chance making a beach landing mandatory.\nSandstone cliffs may not be stable. Care must be taken near edge of cliff – falling hazard.\n\nAll day. West facing sites are best from noon to sunset. During most of the year it is advised to fly when the tide permits beach landing as an alternate LZ.  For tide and coastal wind information consult: http://www.windfinder.com/weatherforecast/point_prim   Point Prim, Canada\nTides: http://www.marees.gc.ca/eng/station?sid=1690",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21803",
+      "geometry": {
+        "coordinates": [
+          -63.5962,
+          46.5516
+        ]
+      },
+      "properties": {
+        "name": "Cousins Shore",
+        "place": "paragliding takeoff",
+        "countryCode": "CA",
+        "takeoff_altitude": "8",
+        "takeoff_description": "Nice grassy area to set up and launch from. can sometimes be hard to inflate with the sharp edge of the bank. Try to stay out of the fields. Launching is usually best between the small point and the little gorge that is on launch.",
+        "landing_lat": "46.5516",
+        "landing_lng": "-63.5955",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21803",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21803",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Membership is mandatory",
+        "going_there": "",
+        "comments": "The bank is really sharp and has an undercut half way down in some places which can pull the air down. If you get below 3/4 of the bank keep an eye on your speed and hand position as the undercut can change the wind direction. Extreme rotor/turbulence is possible the further back (<10m) you get from the edge as the bank it very sharp. There's no need to fly super close to the bank because the lift band is usually further in front.",
+        "weather": "NNE winds 20-35 Km/h is ideal.",
+        "landing": {
+          "site": "Cousins Shore",
+          "landing_name": "Beach",
+          "landing_lat": "46.5516",
+          "landing_lng": "-63.5955",
+          "landing_altitude": "4",
+          "landing_description": "Beach is nice and big even at high tide."
+        }
+      }
+    },
+    {
+      "id": "21804",
+      "geometry": {
+        "coordinates": [
+          -63.4011,
+          46.171
+        ]
+      },
+      "properties": {
+        "name": "Shaws Bank",
+        "place": "paragliding takeoff",
+        "countryCode": "CA",
+        "takeoff_altitude": "10",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21804",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21804",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "Tides: http://www.marees.gc.ca/eng/station?sid=1715"
+      }
+    }
+  ]
+}

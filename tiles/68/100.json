@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "11597",
+      "geometry": {
+        "coordinates": [
+          21.7137,
+          46.3282
+        ]
+      },
+      "properties": {
+        "name": "Pancota",
+        "place": "paragliding takeoff",
+        "countryCode": "ro",
+        "takeoff_altitude": "202",
+        "takeoff_description": "Clean rather small spot with space for one paraglider at a time. Gentle take off slope of about 25m long that ends with a steep edge.",
+        "landing_lat": "46.3308",
+        "landing_lng": "21.7109",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11597",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11597",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Arad: -> Siria -> Pancota. \r\nFrom here, there is a rather good macadam road that goes by the cemetery to the top of the ridge.",
+        "comments": "Good soaring conditions for wind speeds more than 5m/s.\r\n\r\nGood for student pilots and beginners.",
+        "weather": "",
+        "landing": {
+          "site": "Pancota",
+          "landing_name": "",
+          "landing_lat": "46.3308",
+          "landing_lng": "21.7109",
+          "landing_altitude": "128",
+          "landing_description": "Nice, wide flatland, some small obstructions but nothing dangerous. No power line or fences."
+        }
+      }
+    },
+    {
+      "id": "11833",
+      "geometry": {
+        "coordinates": [
+          20.0078,
+          47.8755
+        ]
+      },
+      "properties": {
+        "name": "Kékestető",
+        "place": "paragliding takeoff",
+        "countryCode": "hu",
+        "takeoff_altitude": "943",
+        "takeoff_description": "Restricted launch!",
+        "landing_lat": "47.9006",
+        "landing_lng": "20.0053",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11833",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11833",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kékestető",
+          "landing_name": "",
+          "landing_lat": "47.9006",
+          "landing_lng": "20.0053",
+          "landing_altitude": "414",
+          "landing_description": "Little bit tricky. Check the landing area first!"
+        }
+      }
+    },
+    {
+      "id": "15588",
+      "geometry": {
+        "coordinates": [
+          21.8443,
+          46.383
+        ]
+      },
+      "properties": {
+        "name": "Mocrea",
+        "place": "paragliding takeoff",
+        "countryCode": "ro",
+        "takeoff_altitude": "304",
+        "takeoff_description": "two places for take off, one on south,one on south west.very steep,rocky terrain. you don't need to run,just make one small step :)there's room just for 2 gliders.",
+        "landing_lat": "46.3776",
+        "landing_lng": "21.8437",
+        "takeoff_parking_lat": "46.3775",
+        "takeoff_parking_lng": "21.8438",
+        "landing_parking_lat": "46.3775",
+        "landing_parking_lng": "21.8436",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15588",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15588",
+        "ffvl_site_id": "0",
+        "flight_rules": "there's an airfield at about 700 meters in front of the launch.low air traffic.",
+        "going_there": "arad-siria-pancota->mocrea-by car or train,and then hiking \r\nit's 60 km from arad",
+        "comments": "best for dynamic soaring in winds >4 m/s",
+        "weather": "",
+        "landing": {
+          "site": "Mocrea",
+          "landing_name": "",
+          "landing_lat": "46.3776",
+          "landing_lng": "21.8437",
+          "landing_altitude": "135",
+          "landing_description": "anywhere in the open field"
+        }
+      }
+    },
+    {
+      "id": "15674",
+      "geometry": {
+        "coordinates": [
+          21.6812,
+          46.2759
+        ]
+      },
+      "properties": {
+        "name": "Galsa",
+        "place": "paragliding takeoff",
+        "countryCode": "ro",
+        "takeoff_altitude": "378",
+        "takeoff_description": "",
+        "landing_lat": "46.2788",
+        "landing_lng": "21.6728",
+        "takeoff_parking_lat": "46.2793",
+        "takeoff_parking_lng": "21.6718",
+        "landing_parking_lat": "46.2791",
+        "landing_parking_lng": "21.6723",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15674",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15674",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "arad->siria->galsa->foresteria guesthouse->",
+        "comments": "good place for the first flights",
+        "weather": "",
+        "landing": {
+          "site": "Galsa",
+          "landing_name": "",
+          "landing_lat": "46.2788",
+          "landing_lng": "21.6728",
+          "landing_altitude": "213",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "16081",
+      "geometry": {
+        "coordinates": [
+          21.3839,
+          47.4588
+        ]
+      },
+      "properties": {
+        "name": "Hajdúszoboszló",
+        "place": "paragliding takeoff",
+        "countryCode": "hu",
+        "takeoff_altitude": "88",
+        "takeoff_description": "",
+        "landing_lat": "47.4592",
+        "landing_lng": "21.3838",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "16081",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16081",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hajdúszoboszló",
+          "landing_name": "",
+          "landing_lat": "47.4592",
+          "landing_lng": "21.3838",
+          "landing_altitude": "88",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "6591",
+      "geometry": {
+        "coordinates": [
+          20.412,
+          47.9288
+        ]
+      },
+      "properties": {
+        "name": "Nagy-Eged",
+        "place": "paragliding takeoff",
+        "countryCode": "hu",
+        "takeoff_altitude": "506",
+        "takeoff_description": "There are take offs for 3 wind directions on the mountai Eged: NW-W, SW-S, S-SE.",
+        "landing_lat": "47.9258",
+        "landing_lng": "20.3983",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "6591",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6591",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Just hit the road heading to a village called Noszvaj. On your way you will see a small airport on the right. Go there and ask the local pilots, this airport is a meeting point for the paragliders.",
+        "comments": "One of the best sites in Hungary.",
+        "weather": "",
+        "landing": {
+          "site": "Nagy-Eged",
+          "landing_name": "",
+          "landing_lat": "47.9258",
+          "landing_lng": "20.3983",
+          "landing_altitude": "245",
+          "landing_description": "Two huge landing areas, easy to reach."
+        }
+      }
+    },
+    {
+      "id": "8275",
+      "geometry": {
+        "coordinates": [
+          21.6583,
+          46.2662
+        ]
+      },
+      "properties": {
+        "name": "Siria",
+        "place": "paragliding takeoff",
+        "countryCode": "ro",
+        "takeoff_altitude": "411",
+        "takeoff_description": "nice place to fly, first hills after Panonian fields, suitable for flatland XC",
+        "landing_lat": "46.2633",
+        "landing_lng": "21.6486",
+        "takeoff_parking_lat": "46.266",
+        "takeoff_parking_lng": "21.6593",
+        "landing_parking_lat": "46.2633",
+        "landing_parking_lng": "21.6486",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "8275",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=8275",
+        "ffvl_site_id": "0",
+        "flight_rules": "Max. 1200 m ASL for normal VFR flights. Since 2012 there is a TMA over Siria.",
+        "going_there": "30 km from Arad on the way to Pancota",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Siria",
+          "landing_name": "",
+          "landing_lat": "46.2633",
+          "landing_lng": "21.6486",
+          "landing_altitude": "257",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

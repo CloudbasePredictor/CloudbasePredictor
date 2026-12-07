@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "15909",
+      "geometry": {
+        "coordinates": [
+          72.8764,
+          26.2355
+        ]
+      },
+      "properties": {
+        "name": "Arna",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "278",
+        "takeoff_description": "150 Feet high, walk up..",
+        "landing_lat": "26.2306",
+        "landing_lng": "72.8716",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15909",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15909",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Road",
+        "comments": "Jodhpur :- There are few small hills Arna is one of them, situated near my Home it is just 150 feet in height and quarter KM long, It is a small ridge suitable for SW winds, vast landing fields in front.",
+        "weather": "",
+        "landing": {
+          "site": "Arna",
+          "landing_name": "",
+          "landing_lat": "26.2306",
+          "landing_lng": "72.8716",
+          "landing_altitude": "238",
+          "landing_description": "open field in front"
+        }
+      }
+    },
+    {
+      "id": "15911",
+      "geometry": {
+        "coordinates": [
+          72.7043,
+          26.35
+        ]
+      },
+      "properties": {
+        "name": "Bavarli",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "274",
+        "takeoff_description": "Bavarli / Bambor is 35 Km far on the Jaiselmer highway and is flyable in SW and NE and has road going to the top, it is 250 feet high, I fly here all through the winter and summer. \r\nAlso Towing is done using Hydraulic payout winch at several open fields and gives good potential for an XC. Contact Samarth to arrange for Towing.",
+        "landing_lat": "26.352",
+        "landing_lng": "72.7057",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15911",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15911",
+        "ffvl_site_id": "0",
+        "flight_rules": "NO",
+        "going_there": "By road",
+        "comments": "Dirt road goes up to the takeoff.",
+        "weather": "",
+        "landing": {
+          "site": "Bavarli",
+          "landing_name": "",
+          "landing_lat": "26.352",
+          "landing_lng": "72.7057",
+          "landing_altitude": "224",
+          "landing_description": "Vast landing fields all over"
+        }
+      }
+    },
+    {
+      "id": "17970",
+      "geometry": {
+        "coordinates": [
+          72.8985,
+          26.724
+        ]
+      },
+      "properties": {
+        "name": "Osiyan dune",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "351",
+        "takeoff_description": "Osiyan:-Located about 65 Km from Jodhpur towards the N, flyable in NE winds has a good restaurant at the top of the dune, it is an average dune flying site.\r\nThe dune is 50 feet high.",
+        "landing_lat": "26.7257",
+        "landing_lng": "72.8996",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17970",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17970",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "By Road and Train from Jodhpur",
+        "comments": "Dune flying sites in Rajasthan :-Pls. note due to the shear nature of the dunes they are only flyable in winter only, the NE winds blow during the winter and it is ideal for them.  One can predict good flying days from the snowfall in the northern regions.  At least for three continuous days after the snowfall the wind blows and one can have  a good time. Min. 10-15 km/hr wind is good for dune flying if its directly perpendicular to the dunes. Its possible to fly almost as long as the wind blows ; generally half an hour Ground skimming can be fun too if the wind is slow.",
+        "weather": "",
+        "landing": {
+          "site": "Osiyan dune",
+          "landing_name": "",
+          "landing_lat": "26.7257",
+          "landing_lng": "72.8996",
+          "landing_altitude": "326",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

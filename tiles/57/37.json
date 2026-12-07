@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "22244",
+      "geometry": {
+        "coordinates": [
+          -104.702,
+          24.1357
+        ]
+      },
+      "properties": {
+        "name": "Chupaderos",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "2123",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22244",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22244",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

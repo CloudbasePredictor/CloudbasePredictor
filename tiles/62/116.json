@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "51",
+      "geometry": {
+        "coordinates": [
+          52.0416,
+          35.778
+        ]
+      },
+      "properties": {
+        "name": "Emam Zadeh Hashem (Mosha)",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2730",
+        "takeoff_description": "On the way to Amol at Haraz road after passing Ab-e-Ali ski resort continue to Emam Zadeh Hashem shrine.The flying site will be at right hand side just behind & above shops & inn. Fallow a short off road on right side after parking & shops to East  & turn back to West (about 500M). This road is not accessible in winter due to snow coverage hence you have to park car down on parking & hike about 200 meter up to take off site. See map photo\r\nCoordinate is 35 46 40N - 52 02 28E",
+        "landing_lat": "35.7643",
+        "landing_lng": "52.0345",
+        "takeoff_parking_lat": "35.7785",
+        "takeoff_parking_lng": "52.0388",
+        "landing_parking_lat": "35.7636",
+        "landing_parking_lng": "52.0355",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "51",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=51",
+        "ffvl_site_id": "0",
+        "flight_rules": "As rules are changing better get update info at the time from local flying pilots.",
+        "going_there": "By car or rented taxi from Tehran.",
+        "comments": "Long XC flights are possible in spring & summer but not at winter time.\r\nTry not to land on privet garden, houses & agriculture frames.\r\nPeople usually land at the military parachuting school site. The guards are familiar with the situation.\r\n\r\nAlways park you car at landing. Walk to the main road 2 blocks south of the landing site(5 min walk), from there just hitch a ride with a taxi(minimal fare) or call a local cab company just a few blocks south west(they are are familiar with pilots around here). You may be able to ask for their # from the guards at the site (ask for Taksi Telefoni).",
+        "weather": "Strong wind on spring & fall",
+        "landing": {
+          "site": "Emam Zadeh Hashem (Mosha)",
+          "landing_name": "",
+          "landing_lat": "35.7643",
+          "landing_lng": "52.0345",
+          "landing_altitude": "2288",
+          "landing_description": "LZ is on south of take off. Coordinate is 35 45 55N - 52 02 06E"
+        }
+      }
+    },
+    {
+      "id": "52",
+      "geometry": {
+        "coordinates": [
+          52.135,
+          35.7129
+        ]
+      },
+      "properties": {
+        "name": "Abb-E-Sard",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2844",
+        "takeoff_description": "Take off area is relatively small therefore launch will be one by one in to the south.\r\nHang glider take off site is on the wast side about 200m away.",
+        "landing_lat": "35.6996",
+        "landing_lng": "52.1158",
+        "takeoff_parking_lat": "35.7131",
+        "takeoff_parking_lng": "52.1351",
+        "landing_parking_lat": "35.6994",
+        "landing_parking_lng": "52.1161",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "52",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=52",
+        "ffvl_site_id": "0",
+        "flight_rules": "Better to check with local pilots",
+        "going_there": "From Damavand town you go to east to Chenar Shargh village. Parking & LZ is located at east of villag. You can go up to take off by salon car but better to go by 4X4. There is a local driver who can take you up.\r\nYou can see the takeoff when you are on the landing area.",
+        "comments": "Local pilots said it's a verry good start for XC.\r\nAlireza Esna ashree did XC (Boomrang 5) from here to Shahran site (Tehran) on summer of 2009",
+        "weather": "Strong wind\r\nStrong 'Thermals' at middle of day in summer",
+        "landing": {
+          "site": "Abb-E-Sard",
+          "landing_name": "",
+          "landing_lat": "35.6996",
+          "landing_lng": "52.1158",
+          "landing_altitude": "2232",
+          "landing_description": "Near parking area where ever you can land but not on the farms."
+        }
+      }
+    }
+  ]
+}

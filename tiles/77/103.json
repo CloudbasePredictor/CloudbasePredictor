@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19505",
+      "geometry": {
+        "coordinates": [
+          27.3479,
+          64.2683
+        ]
+      },
+      "properties": {
+        "name": "Ã„rjÃ¤nsaari",
+        "place": "paragliding takeoff",
+        "countryCode": "fi",
+        "takeoff_altitude": "151",
+        "takeoff_description": "",
+        "landing_lat": "64.2683",
+        "landing_lng": "27.3474",
+        "takeoff_parking_lat": "64.2337",
+        "takeoff_parking_lng": "27.3521",
+        "landing_parking_lat": "64.2336",
+        "landing_parking_lng": "27.352",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19505",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19505",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ã„rjÃ¤nsaari",
+          "landing_name": "",
+          "landing_lat": "64.2683",
+          "landing_lng": "27.3474",
+          "landing_altitude": "151",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "11987",
+      "geometry": {
+        "coordinates": [
+          150.918,
+          -34.4923
+        ]
+      },
+      "properties": {
+        "name": "Hill 60",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "9",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11987",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11987",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12158",
+      "geometry": {
+        "coordinates": [
+          150.58,
+          -34.8015
+        ]
+      },
+      "properties": {
+        "name": "Mt Cambewarra",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "487",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12158",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12158",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17529",
+      "geometry": {
+        "coordinates": [
+          150.709,
+          -34.068
+        ]
+      },
+      "properties": {
+        "name": "Camden Park",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "70",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17529",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17529",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17867",
+      "geometry": {
+        "coordinates": [
+          150.686,
+          -34.0448
+        ]
+      },
+      "properties": {
+        "name": "Camden Park",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "66",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17867",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17867",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "4648",
+      "geometry": {
+        "coordinates": [
+          150.997,
+          -34.2242
+        ]
+      },
+      "properties": {
+        "name": "Stanwell Park",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "161",
+        "takeoff_description": "",
+        "landing_lat": "-34.2286",
+        "landing_lng": "150.99",
+        "takeoff_parking_lat": "-34.2238",
+        "takeoff_parking_lng": "150.997",
+        "landing_parking_lat": "-34.2283",
+        "landing_parking_lng": "150.988",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "4648",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4648",
+        "ffvl_site_id": "0",
+        "flight_rules": "* Pilots must be members of the club. For visiting pilots a temporary membership is available online, payable by credit card. \r\n\r\n* Numerous site use regulations and traffic rules. Study the posters well! (or get the PDF on their website: The Site-Stanwell procedures). The rules are result of various incidents and negotiations with the town's council. Please respect them to keep this spectacular flying site open.\r\n\r\n* Cones must be in place while flying",
+        "going_there": "",
+        "comments": "Small soaring XC: after taking off, fly to NE for approximately 7km where the hills finish. Its a very easz and safe soaring XC.\r\nAnother possibility is flying to Wollongong but that's a bit more tricky, you need the right wind and emergency landings are not everywhere.",
+        "weather": "Sea breeze may get too strong. For PG: Observe the white wash of the waves, when they appear,  plan your landing soon. See what the local pilots are doing.",
+        "landing": {
+          "site": "Stanwell Park",
+          "landing_name": "",
+          "landing_lat": "-34.2286",
+          "landing_lng": "150.99",
+          "landing_altitude": "6",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

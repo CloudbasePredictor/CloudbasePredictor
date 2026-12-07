@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17078",
+      "geometry": {
+        "coordinates": [
+          108.274,
+          16.1179
+        ]
+      },
+      "properties": {
+        "name": "Son Tra Peninsula",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "573",
+        "takeoff_description": "573m ASL, can launch in 2 directions: East and South; thanks to Da Nang City support we - Ha Noi Paragliding Club - have renovated and clear a nice and wide area for preparation and take-off.  The launch site is easily accessible by motorcycles and cars by newly completed asphalt pave road [see videos and pictures we made in recent trip to Son Tra flying site].\r\nCoordinates: 16.1179 108.2738, Alt: 573 m, Timezone: ICT (UTC+7)",
+        "landing_lat": "16.1008",
+        "landing_lng": "108.257",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "17078",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17078",
+        "ffvl_site_id": "0",
+        "flight_rules": "Restricted area: see picture in the link below, restricted area is marked by these 4 coordinates: 16005â€™00â€N - 108013â€™40â€E; 16002â€™50â€N - 108013â€™40â€E; 16002â€™50â€N - 108012â€™25â€E; 16004â€™18â€N - 108012â€™25â€E.\r\n- height limit: from ground level to 1500m high.\r\n- restricted time: 24/24 h of a day.\r\nhttp://www.danangrc.com/forum/attachment.php?s=8db77fd159b95c97896121c427711b05&attachmentid=450&d=1213891762",
+        "going_there": "a nice and wide asphalt paved road to the launch site is completed recently by Da Nang city, therefore the launch site can be easily accessed by motorcycles and cars.",
+        "comments": "some pictures taken in recent trip to Son Tra flying site by Ha Noi Paragliding Club, http://www.flickr.com/photos/64610213@N05/sets/72157631418048794/",
+        "weather": "",
+        "landing": {
+          "site": "Son Tra Peninsula",
+          "landing_name": "",
+          "landing_lat": "16.1008",
+          "landing_lng": "108.257",
+          "landing_altitude": "6",
+          "landing_description": "THO QUANG beach, 2.5km below the take-off site, a long sand beach gives you plenty of spaces for nice and safe landing.\r\nCoordinates: 16.100768Â° 108.257243Â°"
+        }
+      }
+    }
+  ]
+}

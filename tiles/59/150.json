@@ -1,0 +1,253 @@
+{
+  "features": [
+    {
+      "id": "16605",
+      "geometry": {
+        "coordinates": [
+          121.662,
+          29.383
+        ]
+      },
+      "properties": {
+        "name": "Ningbou New Site",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "405",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16605",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16605",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23484",
+      "geometry": {
+        "coordinates": [
+          120.774,
+          28.3406
+        ]
+      },
+      "properties": {
+        "name": "kamayami paragliding(nanxijiang river)",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "520",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23484",
+        "last_edit": "2024-02-11",
+        "pge_link": "http://www.paraglidingearth.com/?site=23484",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23770",
+      "geometry": {
+        "coordinates": [
+          120.959,
+          29.6247
+        ]
+      },
+      "properties": {
+        "name": "ShaoXing HeiBao/黑豹",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "386",
+        "takeoff_description": "西南、南、东南",
+        "landing_lat": "29.6193",
+        "landing_lng": "120.952",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "29.6196",
+        "landing_parking_lng": "120.952",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23770",
+        "last_edit": "2025-05-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23770",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "ShaoXing HeiBao/黑豹",
+          "landing_name": "HeiBao landing",
+          "landing_lat": "29.6193",
+          "landing_lng": "120.952",
+          "landing_altitude": "101",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23771",
+      "geometry": {
+        "coordinates": [
+          120.908,
+          29.2377
+        ]
+      },
+      "properties": {
+        "name": "BaiHe/白鹤",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "535",
+        "takeoff_description": "东北、东南、东",
+        "landing_lat": "29.242",
+        "landing_lng": "120.928",
+        "takeoff_parking_lat": "29.2371",
+        "takeoff_parking_lng": "120.908",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23771",
+        "last_edit": "2025-05-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23771",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "BaiHe/白鹤",
+          "landing_name": "BaiHe landing",
+          "landing_lat": "29.242",
+          "landing_lng": "120.928",
+          "landing_altitude": "126",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23829",
+      "geometry": {
+        "coordinates": [
+          120.968,
+          28.9903
+        ]
+      },
+      "properties": {
+        "name": "Anjishan/安基山",
+        "place": "paragliding takeoff",
+        "countryCode": "",
+        "takeoff_altitude": "484",
+        "takeoff_description": "南、东、东南、西南、西",
+        "landing_lat": "28.9723",
+        "landing_lng": "120.961",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23829",
+        "last_edit": "2025-09-09",
+        "pge_link": "http://www.paraglidingearth.com/?site=23829",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Anjishan/安基山",
+          "landing_name": "安基山降落场",
+          "landing_lat": "28.9723",
+          "landing_lng": "120.961",
+          "landing_altitude": "70",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

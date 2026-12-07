@@ -1,0 +1,322 @@
+{
+  "features": [
+    {
+      "id": "11004",
+      "geometry": {
+        "coordinates": [
+          45.9721,
+          37.6759
+        ]
+      },
+      "properties": {
+        "name": "Azarshahr",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2250",
+        "takeoff_description": "take off is available at 2230m form all direction but East.\r\nthe best direction to take off is when the wind direction is NW.",
+        "landing_lat": "37.6615",
+        "landing_lng": "45.9624",
+        "takeoff_parking_lat": "37.6766",
+        "takeoff_parking_lng": "45.9801",
+        "landing_parking_lat": "37.6613",
+        "landing_parking_lng": "45.9633",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11004",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11004",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "it takes 1 hour form tabriz to get to the top of site.",
+        "comments": "according to the cliffs on the ground, heavy thermals is mostly seen on the site",
+        "weather": "",
+        "landing": {
+          "site": "Azarshahr",
+          "landing_name": "",
+          "landing_lat": "37.6615",
+          "landing_lng": "45.9624",
+          "landing_altitude": "1769",
+          "landing_description": "landing is available in 2 km form take off zone across the road."
+        }
+      }
+    },
+    {
+      "id": "11489",
+      "geometry": {
+        "coordinates": [
+          44.8084,
+          37.3949
+        ]
+      },
+      "properties": {
+        "name": "khalil",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2934",
+        "takeoff_description": "",
+        "landing_lat": "37.4242",
+        "landing_lng": "44.8795",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11489",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11489",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "khalil",
+          "landing_name": "",
+          "landing_lat": "37.4242",
+          "landing_lng": "44.8795",
+          "landing_altitude": "1567",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14495",
+      "geometry": {
+        "coordinates": [
+          45.1562,
+          37.6204
+        ]
+      },
+      "properties": {
+        "name": "faze 2",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1397",
+        "takeoff_description": "",
+        "landing_lat": "37.6176",
+        "landing_lng": "45.158",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14495",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14495",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "faze 2",
+          "landing_name": "",
+          "landing_lat": "37.6176",
+          "landing_lng": "45.158",
+          "landing_altitude": "1310",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15603",
+      "geometry": {
+        "coordinates": [
+          44.8082,
+          37.3953
+        ]
+      },
+      "properties": {
+        "name": "koohe khalil",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2934",
+        "takeoff_description": "Ú©ÙˆÙ‡ Ø®Ù„ÛŒÙ„ Ø§Ø±ÙˆÙ…ÛŒÙ‡",
+        "landing_lat": "37.4242",
+        "landing_lng": "44.8795",
+        "takeoff_parking_lat": "37.3953",
+        "takeoff_parking_lng": "44.8082",
+        "landing_parking_lat": "37.4242",
+        "landing_parking_lng": "44.8795",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15603",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15603",
+        "ffvl_site_id": "0",
+        "flight_rules": "No prohibition\r\nCoordination â€‹â€‹with the urmia sky aviation club",
+        "going_there": "",
+        "comments": "",
+        "weather": "non-flight is late fall and winter",
+        "landing": {
+          "site": "koohe khalil",
+          "landing_name": "",
+          "landing_lat": "37.4242",
+          "landing_lng": "44.8795",
+          "landing_altitude": "1567",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18174",
+      "geometry": {
+        "coordinates": [
+          45,
+          36
+        ]
+      },
+      "properties": {
+        "name": "yedi gez",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "477",
+        "takeoff_description": "36Â°55'56.65'N\r\n 45Â°23'35.60'E",
+        "landing_lat": "36",
+        "landing_lng": "45",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18174",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18174",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "yedi gez",
+          "landing_name": "",
+          "landing_lat": "36",
+          "landing_lng": "45",
+          "landing_altitude": "477",
+          "landing_description": "36Â°56'10.66'N\r\n 45Â°23'39.75'E"
+        }
+      }
+    },
+    {
+      "id": "23280",
+      "geometry": {
+        "coordinates": [
+          45.0145,
+          37.4578
+        ]
+      },
+      "properties": {
+        "name": "takeoff Heydarloo",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2204",
+        "takeoff_description": "Suitable for wind up to 15 km",
+        "landing_lat": "37.4818",
+        "landing_lng": "45.0516",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "37.4821",
+        "landing_parking_lng": "45.0511",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "23280",
+        "last_edit": "2023-07-25",
+        "pge_link": "http://www.paraglidingearth.com/?site=23280",
+        "ffvl_site_id": "0",
+        "flight_rules": ">> kindly change text to ENGLISH - otherwise site will be deleted!\nMany thanks\nTaggi (Mod)",
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "takeoff Heydarloo",
+          "landing_name": "لندینگ موقت حیدرلو",
+          "landing_lat": "37.4818",
+          "landing_lng": "45.0516",
+          "landing_altitude": "1483",
+          "landing_description": "\tLandscaping is agricultural land and the landowner by keeping the land wasted, directly or indirectly to the flying community of Urmia (really hand of Marvd)"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "18883",
+      "geometry": {
+        "coordinates": [
+          -4.9679,
+          34.1055
+        ]
+      },
+      "properties": {
+        "name": "Zalagh",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "859",
+        "takeoff_description": "Technical Takeoff.",
+        "landing_lat": "34.0795",
+        "landing_lng": "-4.9675",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18883",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18883",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Very good view off the old part off Fez city Town,when you are soaring the south-East face off de site.",
+        "weather": "",
+        "landing": {
+          "site": "Zalagh",
+          "landing_name": "",
+          "landing_lat": "34.0795",
+          "landing_lng": "-4.9675",
+          "landing_altitude": "320",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

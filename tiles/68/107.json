@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19687",
+      "geometry": {
+        "coordinates": [
+          34.2131,
+          47.5324
+        ]
+      },
+      "properties": {
+        "name": "Kapulovka",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "49",
+        "takeoff_description": "",
+        "landing_lat": "47.542",
+        "landing_lng": "34.178",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19687",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19687",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kapulovka",
+          "landing_name": "",
+          "landing_lat": "47.542",
+          "landing_lng": "34.178",
+          "landing_altitude": "25",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

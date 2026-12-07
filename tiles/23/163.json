@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "11177",
+      "geometry": {
+        "coordinates": [
+          147.275,
+          -42.129
+        ]
+      },
+      "properties": {
+        "name": "Tunbridge Tiers",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "894",
+        "takeoff_description": "A wide clearing in the trees on the steep face of Tunbridge Tier. Thermic from 11:00am on a good day, but watch out for turbulence from cross winds, or lee conditions.",
+        "landing_lat": "-42.1173",
+        "landing_lng": "147.327",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11177",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11177",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Tunbridge head west towards Interlaken.\r\nLocked gates involved, so need to be with a THPA member.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Tunbridge Tiers",
+          "landing_name": "",
+          "landing_lat": "-42.1173",
+          "landing_lng": "147.327",
+          "landing_altitude": "263",
+          "landing_description": "In a paddock by the road side.,"
+        }
+      }
+    },
+    {
+      "id": "12136",
+      "geometry": {
+        "coordinates": [
+          147.235,
+          -42.8932
+        ]
+      },
+      "properties": {
+        "name": "Mount Wellington",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "1219",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12136",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12136",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12789",
+      "geometry": {
+        "coordinates": [
+          146.293,
+          -42.8429
+        ]
+      },
+      "properties": {
+        "name": "Mount Wedge",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "1010",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12789",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12789",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15574",
+      "geometry": {
+        "coordinates": [
+          146.068,
+          -42.7758
+        ]
+      },
+      "properties": {
+        "name": "Twelve Trees Ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "648",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15574",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15574",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from Australian Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16870",
+      "geometry": {
+        "coordinates": [
+          147.925,
+          -43.0223
+        ]
+      },
+      "properties": {
+        "name": "Eaglehawk Neck",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "29",
+        "takeoff_description": "Eaglehawk Neck - Lower Launch",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16870",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16870",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6802",
+      "geometry": {
+        "coordinates": [
+          147.219,
+          -42.6752
+        ]
+      },
+      "properties": {
+        "name": "Winton",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "166",
+        "takeoff_description": "Grassy south facing ridge that collects the afternoon seabreeze. Can give good thermic flying (leading to XC) at times.\r\n\r\nNB: This site is only open October thru April. Contact the THPA (see below) for detailed info.",
+        "landing_lat": "-42.6796",
+        "landing_lng": "147.224",
+        "takeoff_parking_lat": "-42.6835",
+        "takeoff_parking_lng": "147.223",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "6802",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6802",
+        "ffvl_site_id": "0",
+        "flight_rules": "3500 ft asl ceiling above/behind launch, but changes to 2500 ft, approx 2.5 klms in a SE direction out front.",
+        "going_there": "30 minutes from Hobart. The site is on private land. Please travel to this site with a THPA member, and only during the open period.",
+        "comments": "The current Winton site record (straightline distance from launch to landing) was set in Jan 2005 by Rob Steane. It started at this site and after a 60 klm flight in a NW direction, ended at Catagunya Rd, NW of Ouse. This was also the open Tasmanian record, for the next six years.",
+        "weather": "Watch for a sudden increase in strength of the seabreeze.",
+        "landing": {
+          "site": "Winton",
+          "landing_name": "",
+          "landing_lat": "-42.6796",
+          "landing_lng": "147.224",
+          "landing_altitude": "38",
+          "landing_description": "Easy, big paddocks."
+        }
+      }
+    }
+  ]
+}

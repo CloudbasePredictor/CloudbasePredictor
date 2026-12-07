@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "18315",
+      "geometry": {
+        "coordinates": [
+          27.67,
+          53.31
+        ]
+      },
+      "properties": {
+        "name": "Varonickae Balota (Viezhy)",
+        "place": "paragliding takeoff",
+        "countryCode": "by",
+        "takeoff_altitude": "166",
+        "takeoff_description": "Only towed takeoff is possible here",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "18315",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18315",
+        "ffvl_site_id": "0",
+        "flight_rules": "Place is located in Minsk-2 airport operation zone, therefore flying on altitudes above 6000 feet (1829 meters) above ground level is strictly prohibited at all times.",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

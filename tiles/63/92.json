@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "19341",
+      "geometry": {
+        "coordinates": [
+          4.476,
+          36.5621
+        ]
+      },
+      "properties": {
+        "name": "Aiit Ziki",
+        "place": "paragliding takeoff",
+        "countryCode": "dz",
+        "takeoff_altitude": "1335",
+        "takeoff_description": "",
+        "landing_lat": "36.5898",
+        "landing_lng": "4.4496",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19341",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19341",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Aiit Ziki",
+          "landing_name": "",
+          "landing_lat": "36.5898",
+          "landing_lng": "4.4496",
+          "landing_altitude": "429",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19342",
+      "geometry": {
+        "coordinates": [
+          5.2477,
+          36.6206
+        ]
+      },
+      "properties": {
+        "name": "Aokas",
+        "place": "paragliding takeoff",
+        "countryCode": "dz",
+        "takeoff_altitude": "378",
+        "takeoff_description": "",
+        "landing_lat": "36.6412",
+        "landing_lng": "5.25",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19342",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19342",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Aokas",
+          "landing_name": "",
+          "landing_lat": "36.6412",
+          "landing_lng": "5.25",
+          "landing_altitude": "49",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19496",
+      "geometry": {
+        "coordinates": [
+          4.7439,
+          36.5114
+        ]
+      },
+      "properties": {
+        "name": "seddouk",
+        "place": "paragliding takeoff",
+        "countryCode": "dz",
+        "takeoff_altitude": "1127",
+        "takeoff_description": "le site a une pente douce volable NO/NNO 1120M 700M DE dÃ©nivelÃ©",
+        "landing_lat": "36.5255",
+        "landing_lng": "4.6806",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "4.7434",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19496",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19496",
+        "ffvl_site_id": "0",
+        "flight_rules": "non",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "seddouk",
+          "landing_name": "",
+          "landing_lat": "36.5255",
+          "landing_lng": "4.6806",
+          "landing_altitude": "271",
+          "landing_description": "grand"
+        }
+      }
+    }
+  ]
+}

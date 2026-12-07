@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23145",
+      "geometry": {
+        "coordinates": [
+          -71.7785,
+          -50.3075
+        ]
+      },
+      "properties": {
+        "name": "Cacchiporra",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "343",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23145",
+        "last_edit": "2023-04-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=23145",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

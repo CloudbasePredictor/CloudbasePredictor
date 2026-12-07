@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10904",
+      "geometry": {
+        "coordinates": [
+          -90.6317,
+          19.784
+        ]
+      },
+      "properties": {
+        "name": "Rusty Pelican",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "60",
+        "takeoff_description": "Coordenadas: 19 47 2.44 N 90 37 54.11 W Altura: 60 mts.",
+        "landing_lat": "19.7931",
+        "landing_lng": "-90.624",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10904",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10904",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "The club of Flight of the South-east has the taste to communicate that we have open a new takeoff to them in Logwood, with marine laminar wind and 4 km approx of slope to fly, to which sincerely are invited to come. The takeoff was inaugurated Monday 4 of May of the 2009 and cut to the ribbon Alfonso de la PeÃ±a (pioneering of the South-east free flight in the Mexican) and the first flight was realised  by Armando Ferrat (that discover the place). The event was very funny and them Annex a small video so that they share with us our joy. \r\nhttp://www.youtube.com/watch?v=sJ33v8RpzMw",
+        "weather": "Forecast meteorological : wind speed, wind direction, precipitation, temperature, cloudiness. Thanks to ' windfinder' \r\n\r\nhttp://www.windfinder.com/forecast/rusty_pelican",
+        "landing": {
+          "site": "Rusty Pelican",
+          "landing_name": "",
+          "landing_lat": "19.7931",
+          "landing_lng": "-90.624",
+          "landing_altitude": "1",
+          "landing_description": "19Â°47'35' (19.7931)N; 90Â°37'26' (90.624)W Alt: 0 mts"
+        }
+      }
+    }
+  ]
+}

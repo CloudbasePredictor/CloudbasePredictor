@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "23199",
+      "geometry": {
+        "coordinates": [
+          -61.0423,
+          -34.6556
+        ]
+      },
+      "properties": {
+        "name": "Club Asociacion Parapentes Junin",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "75",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23199",
+        "last_edit": "2023-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=23199",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23201",
+      "geometry": {
+        "coordinates": [
+          -61.0432,
+          -34.6554
+        ]
+      },
+      "properties": {
+        "name": "Parapentes Junin",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "79",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23201",
+        "last_edit": "2023-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=23201",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

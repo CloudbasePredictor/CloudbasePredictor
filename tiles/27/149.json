@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "4662",
+      "geometry": {
+        "coordinates": [
+          118.105,
+          -34.3475
+        ]
+      },
+      "properties": {
+        "name": "Mt Trio, Stirling Range",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "799",
+        "takeoff_description": "Is a 45 to 60min step hike on a good track the SW and SE side has a good sized clearing on a large rock pad. The north sides are a no go as the bush is thick and deep.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "4662",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4662",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Undeveloped takeoff in Stirling Range, not officially approved for paragliding.  Takeoff is covered in prickly bushes and rocks and quite difficult.",
+        "weather": ""
+      }
+    }
+  ]
+}

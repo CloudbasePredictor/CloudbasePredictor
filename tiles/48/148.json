@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "10798",
+      "geometry": {
+        "coordinates": [
+          116.279,
+          6.1362
+        ]
+      },
+      "properties": {
+        "name": "Ruhiang Hill Tamparuli",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "278",
+        "takeoff_description": "Welcome to Ruhiang Hill Tamparuli\r\nElevation is 300m\r\n360 degree Take Off\r\nMany Koreans have test fly and they say\r\nit is fantastic take off, will invite more koreans and counterpart to come to Ruhiang Hill Tamparuli.",
+        "landing_lat": "6.1334",
+        "landing_lng": "116.268",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10798",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10798",
+        "ffvl_site_id": "0",
+        "flight_rules": "All paragliders are advised to adhered the instructor advised before take off.",
+        "going_there": "Please contact us at info@borneoairsports.com\r\nor call us at 0143596499 for packages.\r\n\r\nPlease visit www.borneoairsports.com\r\nfor more details\r\n\r\nThank you",
+        "comments": "You'll be fascinated",
+        "weather": "Weather forecast will be informed before take off by our instructor",
+        "landing": {
+          "site": "Ruhiang Hill Tamparuli",
+          "landing_name": "",
+          "landing_lat": "6.1334",
+          "landing_lng": "116.268",
+          "landing_altitude": "14",
+          "landing_description": "The landing site will be at the flat land near\r\nCultural House."
+        }
+      }
+    },
+    {
+      "id": "10909",
+      "geometry": {
+        "coordinates": [
+          116.21,
+          6.0291
+        ]
+      },
+      "properties": {
+        "name": "Kokol Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "844",
+        "takeoff_description": "",
+        "landing_lat": "6.0566",
+        "landing_lng": "116.178",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10909",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10909",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "in a perfect weather you can easily reach cloud base and go for xc",
+        "weather": "pls contact kota kinabalu paraglider for weather hazards",
+        "landing": {
+          "site": "Kokol Hill",
+          "landing_name": "",
+          "landing_lat": "6.0566",
+          "landing_lng": "116.178",
+          "landing_altitude": "28",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14807",
+      "geometry": {
+        "coordinates": [
+          116.546,
+          6.49862
+        ]
+      },
+      "properties": {
+        "name": "Lambayan",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "300",
+        "takeoff_description": "easy..facing the sea..sea breeze soaring",
+        "landing_lat": "6.49862",
+        "landing_lng": "116.546",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14807",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14807",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "by car.. about 1 hour from kota Kinabalu",
+        "comments": "easy to access.. park and fly",
+        "weather": "no",
+        "landing": {
+          "site": "Lambayan",
+          "landing_name": "",
+          "landing_lat": "6.49862",
+          "landing_lng": "116.546",
+          "landing_altitude": "5",
+          "landing_description": "top land is possible..or just land at the beach"
+        }
+      }
+    },
+    {
+      "id": "14841",
+      "geometry": {
+        "coordinates": [
+          116.565,
+          6.0652
+        ]
+      },
+      "properties": {
+        "name": "Mount Kinabalu South Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "3665",
+        "takeoff_description": "Sloap on rocky mountain",
+        "landing_lat": "6.0125",
+        "landing_lng": "116.597",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14841",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14841",
+        "ffvl_site_id": "0",
+        "flight_rules": "very big take-off sloap..forward launch or reverse",
+        "going_there": "Climb via Kinabalu Park",
+        "comments": "Flying for Great achievement n satisfaction. Fly above cloudes",
+        "weather": "Clouds and strong wind",
+        "landing": {
+          "site": "Mount Kinabalu South Peak",
+          "landing_name": "",
+          "landing_lat": "6.0125",
+          "landing_lng": "116.597",
+          "landing_altitude": "1480",
+          "landing_description": "1. Kundasang Village road site\r\n2. Mesilau Golf Resort"
+        }
+      }
+    }
+  ]
+}

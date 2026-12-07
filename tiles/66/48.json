@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11310",
+      "geometry": {
+        "coordinates": [
+          -82.1304,
+          43.0962
+        ]
+      },
+      "properties": {
+        "name": "Blue Point",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "194",
+        "takeoff_description": "North facing steep slope launch located in a residential back yard. Check with resident on status.\r\n\r\nThis is not a public site. Charlie owns the property we park and set up on. We have kept the pilots to a minimum and always call first to OK it with him. In other words this is not a group site. Set up on the other side of the tree line if possible.",
+        "landing_lat": "43.0962",
+        "landing_lng": "-82.1304",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11310",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11310",
+        "ffvl_site_id": "0",
+        "flight_rules": "Can not go more the 700 feet above take-off with out proper training du to controlled air above the site",
+        "going_there": "",
+        "comments": "New power lines behind take-off make this site to advanced for beginner pilots",
+        "weather": "Not much lift if the wind more the 30Â° off and ruff",
+        "landing": {
+          "site": "Blue Point",
+          "landing_name": "",
+          "landing_lat": "43.0962",
+          "landing_lng": "-82.1304",
+          "landing_altitude": "194",
+          "landing_description": "No landing on strong wind days because the lakes water level is all the way up to the ridge. Must Top land on take-off"
+        }
+      }
+    }
+  ]
+}

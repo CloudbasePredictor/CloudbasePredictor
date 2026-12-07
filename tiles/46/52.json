@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "10369",
+      "geometry": {
+        "coordinates": [
+          -75.9217,
+          2.39638
+        ]
+      },
+      "properties": {
+        "name": "la Plata",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "1613",
+        "takeoff_description": "Takeoff complicated because small",
+        "landing_lat": "2.386",
+        "landing_lng": "-75.9053",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10369",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10369",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Flights thermal and dynamic with the potential for cross",
+        "weather": "",
+        "landing": {
+          "site": "la Plata",
+          "landing_name": "",
+          "landing_lat": "2.386",
+          "landing_lng": "-75.9053",
+          "landing_altitude": "1081",
+          "landing_description": "Landing comprehensive and clear"
+        }
+      }
+    },
+    {
+      "id": "19677",
+      "geometry": {
+        "coordinates": [
+          -75.1673,
+          2.83635
+        ]
+      },
+      "properties": {
+        "name": "CHAPURO",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "1690",
+        "takeoff_description": "WIND SW\r\nBIG TAKEOFF",
+        "landing_lat": "2.8594",
+        "landing_lng": "-75.1936",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19677",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19677",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "40 MINS BY CAR",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "CHAPURO",
+          "landing_name": "",
+          "landing_lat": "2.8594",
+          "landing_lng": "-75.1936",
+          "landing_altitude": "770",
+          "landing_description": "EL TRIUNFO"
+        }
+      }
+    },
+    {
+      "id": "23126",
+      "geometry": {
+        "coordinates": [
+          -75.4869,
+          2.4208
+        ]
+      },
+      "properties": {
+        "name": "Mano de Gigante",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "1609",
+        "takeoff_description": "...\t\r\nThis is the main launch at Gigante, Huila; large, grassy, ",
+        "landing_lat": "2.40736",
+        "landing_lng": "-75.528",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "23126",
+        "last_edit": "2023-03-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23126",
+        "ffvl_site_id": "0",
+        "flight_rules": "maxAlt: 2400m",
+        "going_there": "last part of the road only by 4WD!",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Mano de Gigante",
+          "landing_name": "Gigante",
+          "landing_lat": "2.40736",
+          "landing_lng": "-75.528",
+          "landing_altitude": "893",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

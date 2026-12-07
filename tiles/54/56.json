@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "14508",
+      "geometry": {
+        "coordinates": [
+          -67.0513,
+          18.5086
+        ]
+      },
+      "properties": {
+        "name": "el farallon",
+        "place": "paragliding takeoff",
+        "countryCode": "pr",
+        "takeoff_altitude": "72",
+        "takeoff_description": "",
+        "landing_lat": "18.5107",
+        "landing_lng": "-67.0511",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14508",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14508",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "el farallon",
+          "landing_name": "",
+          "landing_lat": "18.5107",
+          "landing_lng": "-67.0511",
+          "landing_altitude": "8",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18841",
+      "geometry": {
+        "coordinates": [
+          -66.4461,
+          18.2961
+        ]
+      },
+      "properties": {
+        "name": "Morovis",
+        "place": "paragliding takeoff",
+        "countryCode": "pr",
+        "takeoff_altitude": "409",
+        "takeoff_description": "",
+        "landing_lat": "18.3038",
+        "landing_lng": "-66.4396",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18841",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18841",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Morovis",
+          "landing_name": "",
+          "landing_lat": "18.3038",
+          "landing_lng": "-66.4396",
+          "landing_altitude": "77",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18842",
+      "geometry": {
+        "coordinates": [
+          -66.2125,
+          18.0042
+        ]
+      },
+      "properties": {
+        "name": "Rancho Guayama",
+        "place": "paragliding takeoff",
+        "countryCode": "pr",
+        "takeoff_altitude": "198",
+        "takeoff_description": "",
+        "landing_lat": "17.9954",
+        "landing_lng": "-66.2158",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "18842",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18842",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Rancho Guayama",
+          "landing_name": "",
+          "landing_lat": "17.9954",
+          "landing_lng": "-66.2158",
+          "landing_altitude": "45",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18844",
+      "geometry": {
+        "coordinates": [
+          -66.2254,
+          18.0547
+        ]
+      },
+      "properties": {
+        "name": "Salinas",
+        "place": "paragliding takeoff",
+        "countryCode": "pr",
+        "takeoff_altitude": "551",
+        "takeoff_description": "",
+        "landing_lat": "18.0343",
+        "landing_lng": "-66.2397",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "18844",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18844",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Salinas",
+          "landing_name": "",
+          "landing_lat": "18.0343",
+          "landing_lng": "-66.2397",
+          "landing_altitude": "78",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18845",
+      "geometry": {
+        "coordinates": [
+          -66.0264,
+          18.2674
+        ]
+      },
+      "properties": {
+        "name": "Caguas",
+        "place": "paragliding takeoff",
+        "countryCode": "pr",
+        "takeoff_altitude": "256",
+        "takeoff_description": "",
+        "landing_lat": "18.2599",
+        "landing_lng": "-66.0326",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "18845",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18845",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Caguas",
+          "landing_name": "",
+          "landing_lat": "18.2599",
+          "landing_lng": "-66.0326",
+          "landing_altitude": "56",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23474",
+      "geometry": {
+        "coordinates": [
+          107.142,
+          47.8968
+        ]
+      },
+      "properties": {
+        "name": "Bayanzurh Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "mn",
+        "takeoff_altitude": "1817",
+        "takeoff_description": "North, Northwest takeoff. \nBit rocky and have tree stumps.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23474",
+        "last_edit": "2025-04-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=23474",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please contact with local pilots and get proper guidance.\nThis site is not for beginners and need technical guidance if you flying there first time,   ",
+        "going_there": "Access the parking lot up the mountain by car and reach the summit by stairs.",
+        "comments": null,
+        "weather": "Reliable north and westerly wind during summer evenings. Winds can be high for beginners."
+      }
+    }
+  ]
+}

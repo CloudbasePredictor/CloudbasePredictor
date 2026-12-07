@@ -1,0 +1,245 @@
+{
+  "features": [
+    {
+      "id": "15389",
+      "geometry": {
+        "coordinates": [
+          36.1987,
+          54.2617
+        ]
+      },
+      "properties": {
+        "name": "Voronovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "152",
+        "takeoff_description": "",
+        "landing_lat": "54.2606",
+        "landing_lng": "36.1903",
+        "takeoff_parking_lat": "54.2605",
+        "takeoff_parking_lng": "36.2061",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15389",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15389",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "A small hill under the West wind. \nThe best time to fly is in winter when there is no thermal activity.",
+        "weather": "",
+        "landing": {
+          "site": "Voronovo",
+          "landing_name": "",
+          "landing_lat": "54.2606",
+          "landing_lng": "36.1903",
+          "landing_altitude": "126",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15475",
+      "geometry": {
+        "coordinates": [
+          36.1544,
+          54.366
+        ]
+      },
+      "properties": {
+        "name": "Zhelohovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "147",
+        "takeoff_description": "",
+        "landing_lat": "54.3654",
+        "landing_lng": "36.1548",
+        "takeoff_parking_lat": "54.3661",
+        "takeoff_parking_lng": "36.1539",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15475",
+        "last_edit": "2023-01-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=15475",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "The elevation of 50m. Great slide for soaring under the South wind. The best time to fly is in winter when there is no thermal activity. Under the East wind training slide to fly from top to bottom. In summer it is possible to fly on the route.",
+        "weather": "",
+        "landing": {
+          "site": "Zhelohovo",
+          "landing_name": "",
+          "landing_lat": "54.3654",
+          "landing_lng": "36.1548",
+          "landing_altitude": "121",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22410",
+      "geometry": {
+        "coordinates": [
+          37.2102,
+          55.3339
+        ]
+      },
+      "properties": {
+        "name": "Voronovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "174",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "22410",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22410",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23404",
+      "geometry": {
+        "coordinates": [
+          36.0049,
+          55.9745
+        ]
+      },
+      "properties": {
+        "name": "Nelidovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "182",
+        "takeoff_description": "Active winch",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "23404",
+        "last_edit": "2023-11-02",
+        "pge_link": "http://www.paraglidingearth.com/?site=23404",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": "April-October on weekends. \nFlights officialy allowed up to 900m AGL. winching height- 300-350m.   \nCross-country flights available according to individual flight plans.",
+        "weather": null
+      }
+    },
+    {
+      "id": "6823",
+      "geometry": {
+        "coordinates": [
+          37.0308,
+          55.7858
+        ]
+      },
+      "properties": {
+        "name": "Obushkovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "159",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6823",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6823",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

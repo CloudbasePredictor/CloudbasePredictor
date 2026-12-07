@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "23310",
+      "geometry": {
+        "coordinates": [
+          124.141,
+          41.2153
+        ]
+      },
+      "properties": {
+        "name": "mt.wansuishan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "675",
+        "takeoff_description": "",
+        "landing_lat": "41.2171",
+        "landing_lng": "124.126",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23310",
+        "last_edit": "2024-02-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=23310",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "mt.wansuishan",
+          "landing_name": "mt.wansuishan/万岁山",
+          "landing_lat": "41.2171",
+          "landing_lng": "124.126",
+          "landing_altitude": "262",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

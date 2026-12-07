@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23098",
+      "geometry": {
+        "coordinates": [
+          83.8758,
+          55.0835
+        ]
+      },
+      "properties": {
+        "name": "Сопка Лысая",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "334",
+        "takeoff_description": "null",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "55.081",
+        "landing_parking_lng": "83.8716",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23098",
+        "last_edit": "2023-03-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=23098",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

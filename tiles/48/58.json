@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "19700",
+      "geometry": {
+        "coordinates": [
+          -62.4619,
+          7.9075
+        ]
+      },
+      "properties": {
+        "name": "Cerro de Jorge",
+        "place": "paragliding takeoff",
+        "countryCode": "ve",
+        "takeoff_altitude": "476",
+        "takeoff_description": "",
+        "landing_lat": "7.9084",
+        "landing_lng": "-62.4597",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19700",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19700",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cerro de Jorge",
+          "landing_name": "",
+          "landing_lat": "7.9084",
+          "landing_lng": "-62.4597",
+          "landing_altitude": "397",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19701",
+      "geometry": {
+        "coordinates": [
+          -63.2199,
+          7.4681
+        ]
+      },
+      "properties": {
+        "name": "El Rey",
+        "place": "paragliding takeoff",
+        "countryCode": "ve",
+        "takeoff_altitude": "511",
+        "takeoff_description": "",
+        "landing_lat": "7.4734",
+        "landing_lng": "-63.2137",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19701",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19701",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "El Rey",
+          "landing_name": "",
+          "landing_lat": "7.4734",
+          "landing_lng": "-63.2137",
+          "landing_altitude": "295",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

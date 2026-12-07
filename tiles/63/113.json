@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11002",
+      "geometry": {
+        "coordinates": [
+          46.6375,
+          37.9803
+        ]
+      },
+      "properties": {
+        "name": "Tak Alti",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2612",
+        "takeoff_description": "take off is possible at 2586m and it's OK to take off in all directions but North wind. \r\nthere are 3 main area to take off where the wind direction is form SW,S and SE.",
+        "landing_lat": "37.9653",
+        "landing_lng": "46.6089",
+        "takeoff_parking_lat": "37.9788",
+        "takeoff_parking_lng": "46.639",
+        "landing_parking_lat": "37.9653",
+        "landing_parking_lng": "46.609",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11002",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11002",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "it takes half an hour to get to the top of site from Tabriz.",
+        "comments": "",
+        "weather": "more attention should be taken in cloudy weather because there would be minimum field of view.",
+        "landing": {
+          "site": "Tak Alti",
+          "landing_name": "",
+          "landing_lat": "37.9653",
+          "landing_lng": "46.6089",
+          "landing_altitude": "1825",
+          "landing_description": "generally there are 2 landing zone, one for basic soaring with 1.5km length and the 2nd one is for thermal flying with 2.8km length. \r\nin case of XC flying it's OK to land wherever you like, there are lots of accessing roads."
+        }
+      }
+    }
+  ]
+}

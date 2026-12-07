@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "10490",
+      "geometry": {
+        "coordinates": [
+          2.436,
+          41.775
+        ]
+      },
+      "properties": {
+        "name": "Montseny - Turó de l Home",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "1640",
+        "takeoff_description": "-Altitude: 1,700 m. \r\n\r\n-Altitude: 1400 m. \r\n\r\nGuidance: SO. and S. \r\n\r\nLow-finesse: 5.5. \r\n\r\n-Access: a road paved with the intermediate section of track, but in good condition. \r\n\r\n-Off, flight, landing: progressive and off easy, comprehensive and grass. Flight thermal and dynamic throughout their side, then a 7-km long glide. (power line in half). Landing better Mosqueroles fields, with some alternative, should check beforehand. \r\n\r\nConditions favorable winds and breezes loose component S. \r\n\r\n-Plan: S.G.E., Series L, No. 364, E / 1:50.000.",
+        "landing_lat": "41.7156",
+        "landing_lng": "2.4593",
+        "takeoff_parking_lat": "41.7714",
+        "takeoff_parking_lng": "2.4409",
+        "landing_parking_lat": "41.7154",
+        "landing_parking_lng": "2.4594",
+        "N": "0",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10490",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10490",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "This summit is the highest in the Pre-Serralada Litora, with its 1712 m. is very close to Barcelona, besides constituting Park since 1978 (although it was a protected area since l928 under Royal Decree). Since its inception, was traditionally fly zone for hang gliders, but the evolution of the gliders as performance is concerned, in recent years has also enabled us to enjoy this flight, though, considering our sailing around 6 finesse, if not better alternatives. Its location is a popular flight season invemal view of the inclement weather affecting many areas of this region closer to the mountains.",
+        "weather": "Spanish pilots prefer the winter season to fly here, because of heavy wind and rocky thermals in summer.",
+        "landing": {
+          "site": "Montseny - Turó de l Home",
+          "landing_name": "",
+          "landing_lat": "41.7156",
+          "landing_lng": "2.4593",
+          "landing_altitude": "268",
+          "landing_description": "For there's a lot of forrest arround check 3 landing-sites first bevore takeoff."
+        }
+      }
+    },
+    {
+      "id": "11019",
+      "geometry": {
+        "coordinates": [
+          2.1835,
+          41.7131
+        ]
+      },
+      "properties": {
+        "name": "Cingles de Bertí",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "642",
+        "takeoff_description": "Small exit to die of a venturi",
+        "landing_lat": "41.7024",
+        "landing_lng": "2.1911",
+        "takeoff_parking_lat": "41.7125",
+        "takeoff_parking_lng": "2.1831",
+        "landing_parking_lat": "41.7027",
+        "landing_parking_lng": "2.191",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11019",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11019",
+        "ffvl_site_id": "0",
+        "flight_rules": "It is not allowed to fly on the mountain that overlooks the takeoff in the summer season.\r\n\r\nNo land in the fields. Just landed in the parking lot.",
+        "going_there": "From Bigues i Riells take the road to Riells. After about 2 km take the left track to the restaurant La Pineda. This is the landing.\r\n\r\nThe takeoff is 14 km towards Mollà from Sant Feliu de Codines. Take the turn right towards Centelles. After about 2 km take the right track to the farmhouse and follow the path above. 1 km is the takeoff.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cingles de Bertí",
+          "landing_name": "",
+          "landing_lat": "41.7024",
+          "landing_lng": "2.1911",
+          "landing_altitude": "281",
+          "landing_description": "Official and only landing in the parking lot of the restaurant La Pineda."
+        }
+      }
+    },
+    {
+      "id": "22365",
+      "geometry": {
+        "coordinates": [
+          2.20289,
+          41.8029
+        ]
+      },
+      "properties": {
+        "name": "Puigsagordi",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "949",
+        "takeoff_description": "",
+        "landing_lat": "41.8019",
+        "landing_lng": "2.21377",
+        "takeoff_parking_lat": "41.8032",
+        "takeoff_parking_lng": "2.20239",
+        "landing_parking_lat": "41.7996",
+        "landing_parking_lng": "2.21619",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22365",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22365",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Puigsagordi",
+          "landing_name": "",
+          "landing_lat": "41.8019",
+          "landing_lng": "2.21377",
+          "landing_altitude": "567",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9173",
+      "geometry": {
+        "coordinates": [
+          2.6889,
+          41.6418
+        ]
+      },
+      "properties": {
+        "name": "Turo de la Guardia",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "214",
+        "takeoff_description": "",
+        "landing_lat": "41.6389",
+        "landing_lng": "2.6872",
+        "takeoff_parking_lat": "41.6444",
+        "takeoff_parking_lng": "2.6889",
+        "landing_parking_lat": "41.6385",
+        "landing_parking_lng": "2.6875",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9173",
+        "last_edit": "2023-11-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=9173",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "imported from http://xc.dhv.de",
+        "weather": "",
+        "landing": {
+          "site": "Turo de la Guardia",
+          "landing_name": "",
+          "landing_lat": "41.6389",
+          "landing_lng": "2.6872",
+          "landing_altitude": "86",
+          "landing_description": "The landing in the description is too small to my taste. \nI've landed in the fields west from the launch (41.640309, 2.679606). Some powerlines around, but much bigger"
+        }
+      }
+    }
+  ]
+}

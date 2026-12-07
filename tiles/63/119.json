@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11446",
+      "geometry": {
+        "coordinates": [
+          59.1161,
+          36.1806
+        ]
+      },
+      "properties": {
+        "name": "Darrud",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2534",
+        "takeoff_description": "",
+        "landing_lat": "36.154",
+        "landing_lng": "59.0694",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11446",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11446",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Darrud",
+          "landing_name": "",
+          "landing_lat": "36.154",
+          "landing_lng": "59.0694",
+          "landing_altitude": "1512",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

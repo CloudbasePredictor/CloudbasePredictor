@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "18852",
+      "geometry": {
+        "coordinates": [
+          134.504,
+          33.9576
+        ]
+      },
+      "properties": {
+        "name": "katsuura",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "733",
+        "takeoff_description": "",
+        "landing_lat": "33.9365",
+        "landing_lng": "134.524",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18852",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18852",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "katsuura",
+          "landing_name": "",
+          "landing_lat": "33.9365",
+          "landing_lng": "134.524",
+          "landing_altitude": "28",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

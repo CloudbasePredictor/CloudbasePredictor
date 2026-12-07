@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "23193",
+      "geometry": {
+        "coordinates": [
+          118.041,
+          35.4749
+        ]
+      },
+      "properties": {
+        "name": "TianMeng  Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "c ",
+        "takeoff_altitude": "1001",
+        "takeoff_description": "There are two separate paragliding take-off sites. All wind directions can be accommodated here. ",
+        "landing_lat": "35.4743",
+        "landing_lng": "118.081",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "35.4745",
+        "landing_parking_lng": "118.08",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "23193",
+        "last_edit": "2024-02-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=23193",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please observe the base rules",
+        "going_there": "45 minutes drive from the High Speed Rail station",
+        "comments": null,
+        "weather": "All wind direction launch requirements can be met here",
+        "landing": {
+          "site": "TianMeng  Mountain",
+          "landing_name": "land",
+          "landing_lat": "35.4743",
+          "landing_lng": "118.081",
+          "landing_altitude": "222",
+          "landing_description": "Landing site 4km away from the launch site"
+        }
+      }
+    }
+  ]
+}

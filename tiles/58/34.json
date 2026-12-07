@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "16050",
+      "geometry": {
+        "coordinates": [
+          -111.903,
+          26.8488
+        ]
+      },
+      "properties": {
+        "name": "Teta Azul de la Misión",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "126",
+        "takeoff_description": "The launch site is located ten minutes past Playa Santtispac and is accessed via a well marked and two wheel drive gravel road on your right. The best launch is 25 feet north of the gate to the antenna and just below the road. The prevailing winds are from the east which creates a slight side hill launch situation. If the winds clock to the north then you can lay your wing at the edge of the road and you will have a very clear and level launching path right toward the LZ.",
+        "landing_lat": "26.8556",
+        "landing_lng": "-111.91",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16050",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16050",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "About 75 minutes north of Loreto just east of Highway 1.\r\nLat: 26.848789\r\nLon: -111.903176",
+        "comments": "There are guy wires to the north and south of the launch area but they do not obstruct launch in any way. If you are ridge soaring then a couple of wings could comfortably fly between these two obstructions. Because of the east facing slope thermal flying will end in the middle of the afternoon but ridge soaring will still be possible.",
+        "weather": "",
+        "landing": {
+          "site": "Teta Azul de la Misión",
+          "landing_name": "",
+          "landing_lat": "26.8556",
+          "landing_lng": "-111.91",
+          "landing_altitude": "5",
+          "landing_description": "The LZ is access via a gravel road just 2 or 3 minutes past the turnoff to the antenna. Again, this is two wheel drive accessible and will get your vehicle to with 200 feet of the beach. The parking area is also the best landing area and there is plenty of room for both. Landing on the beach either near the parking area or closer to the antenna is a good option although you will need to make a crosswind final with a very short turn into the wind right before touchdown.\r\n\r\nIf you leave the mountain within 100 feet of launch, you should have no problem making it to the parking area LZ. If you scratch down lower then a bailout beach landing will be required with a five minute walk back to the parking area."
+        }
+      }
+    }
+  ]
+}

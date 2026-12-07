@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23804",
+      "geometry": {
+        "coordinates": [
+          -47.8287,
+          -7.1996
+        ]
+      },
+      "properties": {
+        "name": "Babaçulândia",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "414",
+        "takeoff_description": "E, SE, NE",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "23804",
+        "last_edit": "2026-06-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=23804",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Subida da base ao topo por trilha",
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

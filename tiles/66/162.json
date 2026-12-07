@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "21339",
+      "geometry": {
+        "coordinates": [
+          144.252,
+          43.6497
+        ]
+      },
+      "properties": {
+        "name": "Bihoro Tōge",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "516",
+        "takeoff_description": "null",
+        "landing_lat": "43.6439",
+        "landing_lng": "144.252",
+        "takeoff_parking_lat": "43.6488",
+        "takeoff_parking_lng": "144.249",
+        "landing_parking_lat": "43.6431",
+        "landing_parking_lng": "144.252",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21339",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21339",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Bihoro Tōge",
+          "landing_name": "",
+          "landing_lat": "43.6439",
+          "landing_lng": "144.252",
+          "landing_altitude": "385",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

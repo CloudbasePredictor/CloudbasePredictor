@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "14992",
+      "geometry": {
+        "coordinates": [
+          -114.211,
+          34.1227
+        ]
+      },
+      "properties": {
+        "name": "Black Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "356",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14992",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14992",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21783",
+      "geometry": {
+        "coordinates": [
+          -114.94,
+          35.8774
+        ]
+      },
+      "properties": {
+        "name": "el dorado PPG",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "523",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21783",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21783",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7008",
+      "geometry": {
+        "coordinates": [
+          -115.496,
+          35.8941
+        ]
+      },
+      "properties": {
+        "name": "Goodsprings (Las Vegas)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1877",
+        "takeoff_description": "",
+        "landing_lat": "35.863",
+        "landing_lng": "-115.486",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7008",
+        "last_edit": "2021-05-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=7008",
+        "ffvl_site_id": "0",
+        "flight_rules": "Just outside any restrictions, but towards LZ max alt is 8000ft, then even lower if flying towards LAS! (>> see US Sectional chart on http://www.skyvector.com !)",
+        "going_there": "To reach Goodsprings, aka Lower Potosi, take I-15 south to the Jean exit (mile marker 12) and then turn West toward the town of Goodsprings. At Goodsprings, turn right at the main intersection (stop sign). Turn left at the T-junction and follow the road past the volunteer fire department. Continue along this dirt road and follow the right hand turnoff. This road is well maintained and winds its way to the top of Lower Potosi. There is sufficient parking for five or six vehicles.",
+        "comments": "",
+        "weather": "Good weatherlinks on the webpage of the local club: www.desertskywalkers.com",
+        "landing": {
+          "site": "Goodsprings (Las Vegas)",
+          "landing_name": "",
+          "landing_lat": "35.863",
+          "landing_lng": "-115.486",
+          "landing_altitude": "1353",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7077",
+      "geometry": {
+        "coordinates": [
+          -115.251,
+          35.7898
+        ]
+      },
+      "properties": {
+        "name": "Jean Ridge- Dry bed (Las Vegas)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "846",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7077",
+        "last_edit": "2021-05-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=7077",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Travel south on I-15 from Las Vegas. Take the Sloan exit [exit 25] turn left, it will loop back under the freeway. At the intersection, turn right (south) to continue travelling parallel and east of the freeway. After 6 miles, turn left. The turn is marked by a white sign for 'Southern Nevada Liteweight' gravel company. This road is wide and partially paved. After 2 miles turn onto a dirt road (at this point the paved road makes a dramatic turn to the left, continue straight on the dirt road. Travel .6 miles to turn left at another dirt road. This road leads directly to the parking/landing area. Four-wheel drive vehicles are recommended, but not necessary.",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

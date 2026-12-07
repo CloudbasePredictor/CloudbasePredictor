@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "7321",
+      "geometry": {
+        "coordinates": [
+          127.978,
+          26.6956
+        ]
+      },
+      "properties": {
+        "name": "Nakijin",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "21",
+        "takeoff_description": "A tight, grassy spot with room for one glider at a time. North facing (winter site). About 30 metres above the beach. Walk back up a paved road in 5 minutes to get back to the launch.",
+        "landing_lat": "26.6949",
+        "landing_lng": "127.98",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7321",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7321",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Naha city, drive north through Nago city, then head over to the coast (e-mail me for details).",
+        "comments": "The bluffs are flyable for over 2 km.",
+        "weather": "",
+        "landing": {
+          "site": "Nakijin",
+          "landing_name": "",
+          "landing_lat": "26.6949",
+          "landing_lng": "127.98",
+          "landing_altitude": "11",
+          "landing_description": "A big, beautiful sandy beach."
+        }
+      }
+    }
+  ]
+}

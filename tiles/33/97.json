@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "16139",
+      "geometry": {
+        "coordinates": [
+          14.4999,
+          -23.3086
+        ]
+      },
+      "properties": {
+        "name": "Sandwich Harbour",
+        "place": "paragliding takeoff",
+        "countryCode": "na",
+        "takeoff_altitude": "23",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16139",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16139",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16177",
+      "geometry": {
+        "coordinates": [
+          14.2438,
+          -22.0813
+        ]
+      },
+      "properties": {
+        "name": "Henties Bay",
+        "place": "paragliding takeoff",
+        "countryCode": "na",
+        "takeoff_altitude": "8",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16177",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16177",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17307",
+      "geometry": {
+        "coordinates": [
+          14.5434,
+          -22.7685
+        ]
+      },
+      "properties": {
+        "name": "Langstrand Dunes",
+        "place": "paragliding takeoff",
+        "countryCode": "na",
+        "takeoff_altitude": "13",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17307",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17307",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19359",
+      "geometry": {
+        "coordinates": [
+          14.986,
+          -23.057
+        ]
+      },
+      "properties": {
+        "name": "Vogelberg",
+        "place": "paragliding takeoff",
+        "countryCode": "na",
+        "takeoff_altitude": "518",
+        "takeoff_description": "On the large space on top of the rock.",
+        "landing_lat": "-23.0544",
+        "landing_lng": "14.9854",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19359",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19359",
+        "ffvl_site_id": "0",
+        "flight_rules": "not an official site",
+        "going_there": "About 40 km from Walvis Bay, right at the road C 14.",
+        "comments": "Isolated rock in a flat desert. Easy to reach but remote. The surface of the rock is rough. Therefore, good reverse starting skills required to avoid damages on the equipment.\r\n\r\nLarge space on the top of the rock, basically all wind directions usable.",
+        "weather": "It is a soaring site but be aware that the desert around can heat up and develop dangerous thermals!",
+        "landing": {
+          "site": "Vogelberg",
+          "landing_name": "",
+          "landing_lat": "-23.0544",
+          "landing_lng": "14.9854",
+          "landing_altitude": "481",
+          "landing_description": "Anywhere in the desert around."
+        }
+      }
+    }
+  ]
+}

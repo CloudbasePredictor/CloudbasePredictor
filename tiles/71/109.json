@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "12305",
+      "geometry": {
+        "coordinates": [
+          39.8859,
+          52.6402
+        ]
+      },
+      "properties": {
+        "name": "Plekhanovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "133",
+        "takeoff_description": "within 1 km from the specified coordinates, depending on the wind direction",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "12305",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12305",
+        "ffvl_site_id": "0",
+        "flight_rules": "Saturday, Sunday and public holidays",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "10429",
+      "geometry": {
+        "coordinates": [
+          13.0817,
+          63.4269
+        ]
+      },
+      "properties": {
+        "name": "Åre",
+        "place": "paragliding takeoff",
+        "countryCode": "se",
+        "takeoff_altitude": "1300",
+        "takeoff_description": "Are (or Åre in Swedish) is mainly the biggest ski area in Sweden. But it is also a great place for both hang- and paragliding. There are 3 maintained launch zones all year-round for beginners from NE to NW. The biggest is called 'the 1000-meter' and is located at 1280 m ASL. There are also possibilities for XC flying, mainly from April until September.\nThe mountain is easy accessed by a tram from January until August. In the other months, you can just walk up the mountain, or in summer time catch the local club shuttle/buss or by Skysports shuttle/buss.",
+        "landing_lat": "63.4026",
+        "landing_lng": "13.054",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10429",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10429",
+        "ffvl_site_id": "0",
+        "flight_rules": "3000 m ASL",
+        "going_there": "By flight to Åre/Östersund Airport, then take a Taxi, Buss or Train for an hour or fly to Trondheim and catch a train for 3 hrs.\nBy Car: https://goo.gl/maps/YkoKeT1R9CEKHHaR7",
+        "comments": "Åre is a great place - when the weather is good! \nSkysport paragliding school is situated next to the landingfield. BBQ area and shop. \nAlways speak to the locals - they are both friendly and informative!\nIn May 2008 two local pilots (Fredrik Lindholm and Pal Hammar) flew 240 km from this site.",
+        "weather": "Åre is a mountain and must be dealt with carefully. Lenticularis in the sky is a bad sign. \r\nThe landing might be difficult in NW winds as the landing itself acts as a thermal trigger (because of the location by the lake).",
+        "landing": {
+          "site": "Åre",
+          "landing_name": "",
+          "landing_lat": "63.4026",
+          "landing_lng": "13.054",
+          "landing_altitude": "379",
+          "landing_description": "The landing is called Draklanda and is located between the bottom of the Olympia slope and the lake. Beware of the train power lines on the side of the LZ. Height: 375 m ASL"
+        }
+      }
+    },
+    {
+      "id": "10970",
+      "geometry": {
+        "coordinates": [
+          12.0197,
+          62.9059
+        ]
+      },
+      "properties": {
+        "name": "Skarsfjellet",
+        "place": "paragliding takeoff",
+        "countryCode": "no",
+        "takeoff_altitude": "1206",
+        "takeoff_description": "In a slope on the mountain. Sutable for many direktions.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10970",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10970",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "About 1-2 hours walking from the car.",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "11626",
+      "geometry": {
+        "coordinates": [
+          12.1052,
+          62.986
+        ]
+      },
+      "properties": {
+        "name": "Nedalsklompen",
+        "place": "paragliding takeoff",
+        "countryCode": "no",
+        "takeoff_altitude": "1014",
+        "takeoff_description": "Altitude 1014m abowe msl, about 300m abowe lake.",
+        "landing_lat": "62.9777",
+        "landing_lng": "12.0982",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11626",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11626",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Nedalsklompen",
+          "landing_name": "",
+          "landing_lat": "62.9777",
+          "landing_lng": "12.0982",
+          "landing_altitude": "800",
+          "landing_description": "Road. parkingspot, wetlands..."
+        }
+      }
+    },
+    {
+      "id": "22911",
+      "geometry": {
+        "coordinates": [
+          13.085,
+          63.4106
+        ]
+      },
+      "properties": {
+        "name": "Åre - Morvikshummeln",
+        "place": "paragliding takeoff",
+        "countryCode": "se",
+        "takeoff_altitude": "874",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22911",
+        "last_edit": "2021-06-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=22911",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "22912",
+      "geometry": {
+        "coordinates": [
+          13.0549,
+          63.4024
+        ]
+      },
+      "properties": {
+        "name": "Åre - Skysport",
+        "place": "paragliding takeoff",
+        "countryCode": "se",
+        "takeoff_altitude": "420",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22912",
+        "last_edit": "2021-06-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=22912",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23554",
+      "geometry": {
+        "coordinates": [
+          13.3198,
+          62.1295
+        ]
+      },
+      "properties": {
+        "name": "Lofsdalen, Hovärken ",
+        "place": "paragliding takeoff",
+        "countryCode": "se",
+        "takeoff_altitude": "1125",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23554",
+        "last_edit": "2024-05-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23554",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

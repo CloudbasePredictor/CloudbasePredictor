@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19447",
+      "geometry": {
+        "coordinates": [
+          19.0461,
+          63.9433
+        ]
+      },
+      "properties": {
+        "name": "Balberget SW (Harahemberget)",
+        "place": "paragliding takeoff",
+        "countryCode": "se",
+        "takeoff_altitude": "443",
+        "takeoff_description": "This is a cliff launch with hang glider ramp at the cliffs edge.  The ramp needs some maintenance (rotting at the top).  The ramp is held to large bolts in the rocks by rope that could be also degraded.  I think it hasn't been maintained in at least 10 years.  Paragliders should make their walls further up the clearing away from the cliff.  there it is mostly free of large obstacles, but careful layout is required to avoid snagging lines.  Winter snow would make this site much easier to launch.",
+        "landing_lat": "63.9359",
+        "landing_lng": "19.0366",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19447",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19447",
+        "ffvl_site_id": "0",
+        "flight_rules": "Airspace is standard FL95 for this area, though UmeÃ¥ TMA at FL20 is not far off to the East.",
+        "going_there": "Hike up the front can be challenging.  Public road goes only part way up the mountain.  A gate blocks the road the rest of the way.  apparently a military road and not even depicted on public maps (including google earth).  Legend has it that the a key was given to the local soaring club that seems out of action these days.  This site would be nice to launch from in the winter since the snow would smooth out the take-off area. It would, however, be difficult to access, requiring about a 3-4km snow-shoe through the forest along a shallower grade than the steep front.",
+        "comments": "This is an intermediate-expert paragliding launch since cliffs are generally unforgiving and present unique wind currents.  Fly with caution!  That being said, it is below the top of the mountain so has less venturi than other options on Balberget. The XC potential of this site seems great with a south wind to help progress NorthWest along the a line of hills, or North into the flatlands.  Other parts of the mountain may be better in SE winds the are best for flying inland along the range, but landing areas are more challenging in those places.  Who will be the first to fly to SkellefteÃ¥ or LuleÃ¥ from here? The day will come!",
+        "weather": "Cliff launch means sharp wind gradient on launch with potential for stall and/or collapse.  Beware of cross-winds. Landing area may be in the lee of low rolling hills in stronger south winds but not likely.  Wave is also likely given rolling hills in front of launch, so beware of unusual gusts in the laminar of non-thermic days.",
+        "landing": {
+          "site": "Balberget SW (Harahemberget)",
+          "landing_name": "",
+          "landing_lat": "63.9359",
+          "landing_lng": "19.0366",
+          "landing_altitude": "241",
+          "landing_description": "Landing area directly below with an easy glide.  Seek farmers' permission to land in the fields, or land on the dirt road."
+        }
+      }
+    }
+  ]
+}

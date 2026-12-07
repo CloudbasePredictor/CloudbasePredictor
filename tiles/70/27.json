@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23865",
+      "geometry": {
+        "coordinates": [
+          -125.703,
+          50.2844
+        ]
+      },
+      "properties": {
+        "name": "Kitchener",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1115",
+        "takeoff_description": "Classic Vancouver Island logging road. A few different options exist in the general area.\n\nThe pinned one is the largest, and south facing. Walk towards the east to make sure you're not in the lee behind the hill.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23865",
+        "last_edit": "2025-11-20",
+        "pge_link": "http://www.paraglidingearth.com/?site=23865",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC insurance recommended. HAGAR required above 2200ft AGL.",
+        "going_there": "Easy logging road access. No gates as of 2025.",
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

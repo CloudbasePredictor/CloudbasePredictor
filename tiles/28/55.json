@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "14812",
+      "geometry": {
+        "coordinates": [
+          -68.9334,
+          -32.8397
+        ]
+      },
+      "properties": {
+        "name": "SkyTour.com.ar",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1611",
+        "takeoff_description": "Easy take off with winds of: east, northeast, southeast.\r\nMedium Level: south wind\r\nNot Possible: west, northwest",
+        "landing_lat": "-32.8623",
+        "landing_lng": "-68.9222",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14812",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14812",
+        "ffvl_site_id": "0",
+        "flight_rules": "No regulations",
+        "going_there": "From the Parque General San Martin go to El Challao. Follow the prompts on our map in the section the place on the website skytour.com.ar",
+        "comments": "Very nice place for flying near cordillera de Los Andes. Strong termals during the summer. Very good place for XC.",
+        "weather": "Dont Fly with pressure under 922 Hp.\r\nDont Fly  with strong south wind.\r\nNever Fly with zonda wind.",
+        "landing": {
+          "site": "SkyTour.com.ar",
+          "landing_name": "",
+          "landing_lat": "-32.8623",
+          "landing_lng": "-68.9222",
+          "landing_altitude": "1053",
+          "landing_description": "Big green circle for land in all directions.\r\nFind the coordinates of landing in the section the place on the website skytour.com.ar"
+        }
+      }
+    },
+    {
+      "id": "6830",
+      "geometry": {
+        "coordinates": [
+          -68.9336,
+          -32.8397
+        ]
+      },
+      "properties": {
+        "name": "Cerro Arco (Mendoza)",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1640",
+        "takeoff_description": "The take off has 270Â°, easiest with easterly winds.",
+        "landing_lat": "-32.8626",
+        "landing_lng": "-68.9263",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6830",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6830",
+        "ffvl_site_id": "0",
+        "flight_rules": "no regulation",
+        "going_there": "Getting up the mountain is only possible using a 4*4.  Contact Horacio  +54(0)2616506155 (mob) Leo Jury +54 2615058803 who at the time of writing could offer transportation up the mountain for 30 pesos per trip.",
+        "comments": "There are two clubs using Cerro Arco.  One has a clubhouse with large circular grassy landing area (club Cerro Arco), clubhouse, parking area, bar and BBQ.",
+        "weather": "Mendoza has a weather condition called Zonda (similar to Foic in the Swiss alps), a turbulent wind system which usually occurs in winter when it's snowing in the andes to the west.\r\n\r\nNever fly in these conditions at any time in the day.  As always consult with local pilots before flying.\r\n\r\nThe following three days after a Zonda are generally excellent, with good themals and southerly winds.\r\n\r\nSummer is generally excellent for thermals, with winter being more tranquil.",
+        "landing": {
+          "site": "Cerro Arco (Mendoza)",
+          "landing_name": "",
+          "landing_lat": "-32.8626",
+          "landing_lng": "-68.9263",
+          "landing_altitude": "1000",
+          "landing_description": "You can not see the landing from the take off, it is big.  Two landing areas, one large and circular belonging to club cerro arco, or the road."
+        }
+      }
+    }
+  ]
+}

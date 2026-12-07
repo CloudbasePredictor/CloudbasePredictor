@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "14441",
+      "geometry": {
+        "coordinates": [
+          31.3094,
+          -16.4458
+        ]
+      },
+      "properties": {
+        "name": "St Albert's Mission",
+        "place": "paragliding takeoff",
+        "countryCode": "zw",
+        "takeoff_altitude": "1264",
+        "takeoff_description": "Flatish on top to quite steep and the thermals really rip up the front in summer so take care.\r\nWinching is possible on the road that runs east along the base of the escarpment.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "14441",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14441",
+        "ffvl_site_id": "0",
+        "flight_rules": "None.",
+        "going_there": "Follow the road to Centenary and Muzarabani. Drive 30km past Centenary and take the St Albert's mission turning to the right before you go down the escarpment. Drive past the St Albert's mission hospital and turn left at S160 28' 09.8'  E31018'43.3'. Follow the track down to the saddle and up to the promentary. 4WD is necessary for the last 200m though you can leave your vehicle if you like. The track might be passable to low clearance vehicles but they are NOT recommended.\r\n\r\nTo get to the base of the take-off you will need to go all the way back to the tar road that goes to Muzarabani, turn right at the T junction in the bottom of the valley and follow the escarpment east. It's a long drive over not marvelous road so have a good flight and keep your retrieve driver happy!",
+        "comments": "This site can be flown throughout the year and is essentially escarpment and flatland flying due to the open nature of the topography. \r\n\r\nThe Zambezi Valley is renowned for its heat so summer flying here can be quite draining especially if you end up with a walk. Take LOTS OF WATER! Best flying is in the winter months which is also out of season for the mosquitoes and malaria,\r\n\r\nThe site faces East and easterlies are the most common. In general the escarpment works best but the flatland can work too especially in the region of the Muvhuradhona mountains some 20km to the west.\r\n\r\nThe site works best late morning and well into the afternoon. Good climbs are not uncommon as late as 16h00 in the winter. It also works well in summer but thermals can be rough. \r\n\r\nWatch out for dust devils close to the ground.\r\n\r\nNO CELL PHONE COVERAGE! There is a hospital of sorts at St Albert's Mission proper but it is pretty basic. \r\n\r\nThis site only really lends itself to flying west along the escarpment though if you have a northerly drift it could be possible to head back to Centenary. It is usually quite reliable but once you get to Muzarabani (30km west) where the tar road comes out of the escarpment the Muvhuradhona mountains peter out and you have to make a decision to follow the escarpment back south or do a bit of flatland flying over the irrigated fields and then join up with the much lower mountains to the west on the other side of the river.\r\n\r\nKeep going until you reach Mahuwe and the Bakasa site another 30km west. You can keep going west until you reach the Hunyani river another 30km west. The gravel road heads north here so if you feel like a LONG walk stay on the escarpment. Alternatively try and head a bit north and follow the main gravel road that goes through Mushumbi Pools and on to the Zambezi river a long way to the west. It may be best to do this in the region of Mahuwe where the main gravel road heads north-west (and where the tar road exits the escarpment) if there is not too much westerly drift in the thermals.\r\n\r\nThe site record is 102km.",
+        "weather": "Just the obvious ones. Check for smoke in the valley floor to ensure that you are experiencing the true wind on take off."
+      }
+    },
+    {
+      "id": "14442",
+      "geometry": {
+        "coordinates": [
+          30.6559,
+          -17.3214
+        ]
+      },
+      "properties": {
+        "name": "Caesar Mine",
+        "place": "paragliding takeoff",
+        "countryCode": "zw",
+        "takeoff_altitude": "1640",
+        "takeoff_description": "A bit rough in places but generally easy - suitable for beginners.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "14442",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14442",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site is on the edge of Delta 70, an aircraft training area but they very seldom come this far.",
+        "going_there": "Take the Mazowe/Bindura road north out of Harare. Turn left up the Mvurwi road just after Mazowe. Take the next tar road left - signposted Mutoroshanga. Climb up a long hill on narrow tar and take the next tar road left signposted to Barwick School. Still on narrow tar you will now be approaching the Great Dyke, an unmistakable chain of low hills. Turn right at the Zimbabwe Alloys Caesar Mine road and turn left at the T junction. Go through the remains of a gate and wind along the gravel road. It takes a sharp right bend and climbs up the Dyke. Go over a cattle grid and about 200m later turn left up a track - you will see the remains of a hut on top of the take-off. The trip out of Harare takes about an hour.",
+        "comments": "The site faces due east which is the direction of the prevailing wind. It can be flown in NE wind and ESE wind but a south-easter makes for a tricky launch. Thermals can be strong during the day but this site is frequently gusty or alternatively dead. Ridge soaring in the evening is worth waiting for as the view is great but it often requires good strong wind launch techniques because it is such a small hill (150m).  \r\n\r\nIntermittent cell phone coverage.",
+        "weather": "Be aware of gust fronts from distant storms in summer."
+      }
+    }
+  ]
+}

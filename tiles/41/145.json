@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "10682",
+      "geometry": {
+        "coordinates": [
+          111.141,
+          -7.5952
+        ]
+      },
+      "properties": {
+        "name": "Kemuning",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "1151",
+        "takeoff_description": "",
+        "landing_lat": "-7.5948",
+        "landing_lng": "111.14",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10682",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10682",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kemuning",
+          "landing_name": "",
+          "landing_lat": "-7.5948",
+          "landing_lng": "111.14",
+          "landing_altitude": "1133",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14053",
+      "geometry": {
+        "coordinates": [
+          110.896,
+          -7.845
+        ]
+      },
+      "properties": {
+        "name": "Wonogiri",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "597",
+        "takeoff_description": "From a prepared hanggliding take off.",
+        "landing_lat": "-7.8575",
+        "landing_lng": "110.911",
+        "takeoff_parking_lat": "-7.8447",
+        "takeoff_parking_lng": "110.897",
+        "landing_parking_lat": "-7.858",
+        "landing_parking_lng": "110.911",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14053",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14053",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please note that the CTR from Solo City Airport starts north of the takeoff. Flights into this direction are generally prohibited. \r\nCTR from Yogyakarta Airport starts ~60km West of the takeoff. \r\nFor all XC flights previous clearance by the local site officer  is needed.\r\nXC flights during weekdays are prohibited.",
+        "going_there": "Fly in to Yogyakarta / Solo City. 1-2 hours drive to take off site.",
+        "comments": "Late morning is best time to fly. After take off there is a ridge for some initial soaring before catching thermals off the terrace farms.",
+        "weather": "",
+        "landing": {
+          "site": "Wonogiri",
+          "landing_name": "",
+          "landing_lat": "-7.8575",
+          "landing_lng": "110.911",
+          "landing_altitude": "137",
+          "landing_description": "In big football field by the lake. Lot of space to set up for landing."
+        }
+      }
+    },
+    {
+      "id": "16940",
+      "geometry": {
+        "coordinates": [
+          110.347,
+          -7.1924
+        ]
+      },
+      "properties": {
+        "name": "Gedongsongo",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "1904",
+        "takeoff_description": "1500m asl . 20 minutes walking from parking area. can reach by horse riding too",
+        "landing_lat": "-7.1976",
+        "landing_lng": "110.348",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16940",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16940",
+        "ffvl_site_id": "0",
+        "flight_rules": "free for all pilots",
+        "going_there": "private passenger car",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Gedongsongo",
+          "landing_name": "",
+          "landing_lat": "-7.1976",
+          "landing_lng": "110.348",
+          "landing_altitude": "1572",
+          "landing_description": "very wide grass field. parking car available"
+        }
+      }
+    },
+    {
+      "id": "16942",
+      "geometry": {
+        "coordinates": [
+          110.48,
+          -7.0835
+        ]
+      },
+      "properties": {
+        "name": "Meteseh",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "191",
+        "takeoff_description": "simple parking area. suitable for beginner",
+        "landing_lat": "-7.0805",
+        "landing_lng": "110.483",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "110.479",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16942",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16942",
+        "ffvl_site_id": "0",
+        "flight_rules": "students & all grade pilot are wellcome",
+        "going_there": "private passanger car",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Meteseh",
+          "landing_name": "",
+          "landing_lat": "-7.0805",
+          "landing_lng": "110.483",
+          "landing_altitude": "96",
+          "landing_description": "very wide grass field"
+        }
+      }
+    }
+  ]
+}

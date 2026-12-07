@@ -1,0 +1,412 @@
+{
+  "features": [
+    {
+      "id": "19388",
+      "geometry": {
+        "coordinates": [
+          -110.973,
+          45.7147
+        ]
+      },
+      "properties": {
+        "name": "The Bozeman 'M'",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1802",
+        "takeoff_description": "Two launches, above the M and 3/4 up hill.",
+        "landing_lat": "45.7097",
+        "landing_lng": "-110.978",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19388",
+        "last_edit": "2023-11-22",
+        "pge_link": "http://www.paraglidingearth.com/?site=19388",
+        "ffvl_site_id": "0",
+        "flight_rules": "Help keep this site open...And avoid proximity flying near any established trails or hikers, we have heard complaints from  hikers that they felt pilots flew too close to them while hiking the ridge trail. Clear the LZ immediately and pack your wing in the area between the LZ and parking lot.",
+        "going_there": "Parking at the M trailhead, off Bridger Canyon RD. Bozeman, MT",
+        "comments": "",
+        "weather": "SW facing slope, avoid launching when winds are cross, often west or NW winds aren't felt till wing is overhead. Be alert for down-canyon katabatic winds, the valley winds VS the east katabatic flow occurs when sun is rising or setting creating a shear layer above the LZ. Take a look at the fish hatchery flag across the street it can show the direction of the canyon flow.",
+        "landing": {
+          "site": "The Bozeman 'M'",
+          "landing_name": "",
+          "landing_lat": "45.7097",
+          "landing_lng": "-110.978",
+          "landing_altitude": "1515",
+          "landing_description": "LZ is west of parking and has a wind sock."
+        }
+      }
+    },
+    {
+      "id": "19527",
+      "geometry": {
+        "coordinates": [
+          -110.94,
+          45.6257
+        ]
+      },
+      "properties": {
+        "name": "Bear Canyon Bozeman Learning Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1665",
+        "takeoff_description": "Grass launch, facing SW that falls away with mildly steep slope. 300 Ft vertical between takeoff and landing zone. ",
+        "landing_lat": "45.6259",
+        "landing_lng": "-110.944",
+        "takeoff_parking_lat": "45.6271",
+        "takeoff_parking_lng": "-110.961",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19527",
+        "last_edit": "2026-06-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=19527",
+        "ffvl_site_id": "0",
+        "flight_rules": "Do not hike, launch or land on private lands, they are watching and will complain.",
+        "going_there": "As off 2/1/2021 Private access from Bear Canyon Rd is closed. Now you must park at Mt Elliss trailhead and hike aprox. 2 miles, staying on State land. You must have a MT state lands recreation permit ($3.00) Purchase anywhere a hunting license is sold.",
+        "comments": "Trails run close to private property. Please contact local flyers to make sure you know the way in without trespassing.",
+        "weather": "SW, W, NW winds, LZ can be thermic. Avoid winds greater then 15 MPH, Blow back potential no LZ on lee side.",
+        "landing": {
+          "site": "Bear Canyon Bozeman Learning Hill",
+          "landing_name": "",
+          "landing_lat": "45.6259",
+          "landing_lng": "-110.944",
+          "landing_altitude": "1600",
+          "landing_description": "Large flat grassy field. Can land in any direction."
+        }
+      }
+    },
+    {
+      "id": "21288",
+      "geometry": {
+        "coordinates": [
+          -111.046,
+          45.9643
+        ]
+      },
+      "properties": {
+        "name": "Johnson",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2043",
+        "takeoff_description": "",
+        "landing_lat": "45.9608",
+        "landing_lng": "-111.06",
+        "takeoff_parking_lat": "45.9647",
+        "takeoff_parking_lng": "-111.046",
+        "landing_parking_lat": "45.9594",
+        "landing_parking_lng": "-111.062",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21288",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21288",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Johnson",
+          "landing_name": "Big LZ",
+          "landing_lat": "45.9608",
+          "landing_lng": "-111.06",
+          "landing_altitude": "1758",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21611",
+      "geometry": {
+        "coordinates": [
+          -111.008,
+          45.8644
+        ]
+      },
+      "properties": {
+        "name": "Corbly Gulch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1967",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21611",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21611",
+        "ffvl_site_id": "0",
+        "flight_rules": "Temporarily closed due to landowner disputes near road and landing areas.",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21612",
+      "geometry": {
+        "coordinates": [
+          -110.798,
+          45.2497
+        ]
+      },
+      "properties": {
+        "name": "Dailey Lake",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2038",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21612",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21612",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22621",
+      "geometry": {
+        "coordinates": [
+          -110.965,
+          45.6011
+        ]
+      },
+      "properties": {
+        "name": "Little Ellis",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2187",
+        "takeoff_description": "Rocky, slightly bushy takeoff about 1.5 hours up on the spine of little Ellis. Plenty of room for 1-2 gliders to takeoff. Not recommended to try taking off in a tail wind.",
+        "landing_lat": "45.6257",
+        "landing_lng": "-110.965",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "45.6276",
+        "landing_parking_lng": "-110.96",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22621",
+        "last_edit": "2023-11-22",
+        "pge_link": "http://www.paraglidingearth.com/?site=22621",
+        "ffvl_site_id": "0",
+        "flight_rules": "Do not fly near horses on the trail or near the houses. Landowners are very concerned about being injured from a spooked horse.",
+        "going_there": "Drive to MT. Ellis Lane in Bozeman. Park off the road near the MT Ellis Trailhead. Please, do not block any ranch gates or driveways. Enter the trailhead onto State land at the gate. As you are hiking towards the timber you are in the large,  down sloping LZ.  Plan on landing in the field, west of the trail, across the line of bushes and away from the houses to the north. Do not fly or land near horses on the trail or near the houses. Landowners are concerned about a spooked horse causing injury.\n\n The trail to launch is approximately a 1.5 hour hike and not marked, it's advisable to be guided on your first hike.",
+        "comments": "",
+        "weather": "Soars in SW-NW with glass-off and XC potential.",
+        "landing": {
+          "site": "Little Ellis",
+          "landing_name": "",
+          "landing_lat": "45.6257",
+          "landing_lng": "-110.965",
+          "landing_altitude": "1637",
+          "landing_description": "Land in the field west of the trailhead, across the first row of bushes, and away from the houses to the north. Be especially careful when horses are on the trail or at the house by the trailhead. Gliders approaching landing have previously spooked horses, endangering riders and angering nearby landowners."
+        }
+      }
+    },
+    {
+      "id": "23198",
+      "geometry": {
+        "coordinates": [
+          -110.971,
+          45.7171
+        ]
+      },
+      "properties": {
+        "name": "Big Lew's Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1906",
+        "takeoff_description": "Launch faces West. Ground is dirt and small rocks. Winds often cycle from the North, NW. ",
+        "landing_lat": "45.7096",
+        "landing_lng": "-110.979",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23198",
+        "last_edit": "2026-06-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=23198",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please, experienced pilots only.",
+        "going_there": null,
+        "comments": "Get a site intro from an experienced local before flying here.",
+        "weather": "West is ideal.",
+        "landing": {
+          "site": "Big Lew's Launch",
+          "landing_name": "",
+          "landing_lat": "45.7096",
+          "landing_lng": "-110.979",
+          "landing_altitude": "1515",
+          "landing_description": "Land at the grass LZ to the south, near the M trailhead (not visible from launch)"
+        }
+      }
+    },
+    {
+      "id": "7087",
+      "geometry": {
+        "coordinates": [
+          -110.631,
+          45.5269
+        ]
+      },
+      "properties": {
+        "name": "Hogback",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1557",
+        "takeoff_description": "Northeast facing launch. ground is grass. South side of the ridge is not recommended.",
+        "landing_lat": "45.5252",
+        "landing_lng": "-110.624",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "45.5256",
+        "landing_parking_lng": "-110.623",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7087",
+        "last_edit": "2026-06-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=7087",
+        "ffvl_site_id": "0",
+        "flight_rules": "No access allowed during hunting season ",
+        "going_there": "Hogsback parking, launch  are on private land. We are thankful to the family that allows us to hike and fly here. There is livestock on this land, so ensure you close gates behind  you. The  two dogs at large (Daisy & Boz), live here and are part of our scene. One will roll rocks to you, the other will closely monitor your launch.\n\nHogsback is located in Paradise valley, south of Livingston off Divide RD.  near the Music Ranch\nBegin your hike up to launch by passing through the small  spacing  between the fence posts (you’ll need to pass your gear over the fence, it won't fit through on your back.)  Follow the well defined trail across the canal up to  launch.  You’ll  know you’ve reached launch when you see a picnic bench on your left and the weather station a bit beyond on the right.",
+        "comments": "AS of 2025 THERE IS NO LZ WE HAVE LOST ACESS TO OUR LZ.\nLaunch is on private land, landowners have given permission unless posted (seasonally)\n3 mile  ridge facing NE and SW. 300' hike up from parking lot. HG and PG friendly.\nWinds can get extremely strong in this area and change rapidly.  Afternoon soaring will put the west sun in your eyes. With ridge on your left give a wide berth to avoid  oncoming pilots. Before hiking up take a good look at where power lines are located. Buzzworms, its not unusual to bump into a rattlesnake.    Give them respect and they'll respect you.",
+        "weather": "Northeast winds are ideal.",
+        "landing": {
+          "site": "Hogback",
+          "landing_name": "LZ",
+          "landing_lat": "45.5252",
+          "landing_lng": "-110.624",
+          "landing_altitude": "1453",
+          "landing_description": "As of 2025 we have lost access to the LZ. Do not land on the old LZ South of the parking area (Del Poggio INC on land records). "
+        }
+      }
+    }
+  ]
+}

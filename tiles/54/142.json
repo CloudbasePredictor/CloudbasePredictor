@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "15313",
+      "geometry": {
+        "coordinates": [
+          105.946,
+          19.8797
+        ]
+      },
+      "properties": {
+        "name": "Linh Truong mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "189",
+        "takeoff_description": "Small take off at top, accessable by a SUV car.",
+        "landing_lat": "19.8768",
+        "landing_lng": "105.946",
+        "takeoff_parking_lat": "19.8809",
+        "takeoff_parking_lng": "105.947",
+        "landing_parking_lat": "19.8726",
+        "landing_parking_lng": "105.947",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15313",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15313",
+        "ffvl_site_id": "0",
+        "flight_rules": "Pilot should be a member of local Northern Aviation Club (Vietwings Hanoi).",
+        "going_there": "4h by car from Hanoi.",
+        "comments": "Nice and relax fly site, but not yet open to visiting pilot.\r\nIt's a military area, just alow local club member only.\r\nWe are trying to open it to foreigner pilot soon!",
+        "weather": "",
+        "landing": {
+          "site": "Linh Truong mountain",
+          "landing_name": "",
+          "landing_lat": "19.8768",
+          "landing_lng": "105.946",
+          "landing_altitude": "11",
+          "landing_description": "LZ on peanut field."
+        }
+      }
+    },
+    {
+      "id": "22551",
+      "geometry": {
+        "coordinates": [
+          105.537,
+          18.7571
+        ]
+      },
+      "properties": {
+        "name": "Đại Tuệ",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "405",
+        "takeoff_description": "Dai Tue Pagoda",
+        "landing_lat": "18.7432",
+        "landing_lng": "105.545",
+        "takeoff_parking_lat": "18.7576",
+        "takeoff_parking_lng": "105.536",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22551",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22551",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please contact the local club",
+        "going_there": "Lam Hong Aviation Association",
+        "comments": "A relatively new site but huge potential. We welcome all pilots to come and fly. But please strictly follow the rules and regulations of the local club. This is a densely militarized area. Please contact the person below.",
+        "weather": "Best Season: May - August, SouthWest wind",
+        "landing": {
+          "site": "Đại Tuệ",
+          "landing_name": "Military Training Field",
+          "landing_lat": "18.7432",
+          "landing_lng": "105.545",
+          "landing_altitude": "37",
+          "landing_description": "Strictly available to registered pilots only. Please contact the local clubs for permission. This is a very sensitive area."
+        }
+      }
+    }
+  ]
+}

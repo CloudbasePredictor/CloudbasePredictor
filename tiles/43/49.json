@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "11852",
+      "geometry": {
+        "coordinates": [
+          -80.0071,
+          -2.1761
+        ]
+      },
+      "properties": {
+        "name": "Bototillo",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "312",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11852",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11852",
+        "ffvl_site_id": "0",
+        "flight_rules": "PRIVATE PROPERTY TAKE OFF",
+        "going_there": "",
+        "comments": "PWC 2017 (28.10.- 4.11.) held here",
+        "weather": ""
+      }
+    }
+  ]
+}

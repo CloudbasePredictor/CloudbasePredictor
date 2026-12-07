@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "19561",
+      "geometry": {
+        "coordinates": [
+          111.587,
+          22.0746
+        ]
+      },
+      "properties": {
+        "name": "Qiguling",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "207",
+        "takeoff_description": "",
+        "landing_lat": "22.0726",
+        "landing_lng": "111.597",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19561",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19561",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Qiguling",
+          "landing_name": "",
+          "landing_lat": "22.0726",
+          "landing_lng": "111.597",
+          "landing_altitude": "21",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19562",
+      "geometry": {
+        "coordinates": [
+          111.601,
+          22.1811
+        ]
+      },
+      "properties": {
+        "name": "Goujiding",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "855",
+        "takeoff_description": "",
+        "landing_lat": "22.1602",
+        "landing_lng": "111.626",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19562",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19562",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Goujiding",
+          "landing_name": "",
+          "landing_lat": "22.1602",
+          "landing_lng": "111.626",
+          "landing_altitude": "27",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "14298",
+      "geometry": {
+        "coordinates": [
+          -67.1084,
+          47.1733
+        ]
+      },
+      "properties": {
+        "name": "Bald Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "609",
+        "takeoff_description": "Need to buy a pass to drive past the gate",
+        "landing_lat": "47.1727",
+        "landing_lng": "-67.1212",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14298",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14298",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Drive and walk up",
+        "comments": "nice, rocks on take-off",
+        "weather": "",
+        "landing": {
+          "site": "Bald Peak",
+          "landing_name": "",
+          "landing_lat": "47.1727",
+          "landing_lng": "-67.1212",
+          "landing_altitude": "321",
+          "landing_description": "Road"
+        }
+      }
+    },
+    {
+      "id": "14303",
+      "geometry": {
+        "coordinates": [
+          -67.5693,
+          46.4356
+        ]
+      },
+      "properties": {
+        "name": "Florenceville",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "264",
+        "takeoff_description": "small",
+        "landing_lat": "46.4324",
+        "landing_lng": "-67.57",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14303",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14303",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "walk up",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Florenceville",
+          "landing_name": "",
+          "landing_lat": "46.4324",
+          "landing_lng": "-67.57",
+          "landing_altitude": "152",
+          "landing_description": "big"
+        }
+      }
+    }
+  ]
+}

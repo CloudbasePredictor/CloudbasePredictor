@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "13703",
+      "geometry": {
+        "coordinates": [
+          143.01,
+          -35.8156
+        ]
+      },
+      "properties": {
+        "name": "Birchip Tow Paddock",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "91",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "13703",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13703",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

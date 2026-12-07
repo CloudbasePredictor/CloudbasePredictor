@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "11195",
+      "geometry": {
+        "coordinates": [
+          -136.793,
+          62.577
+        ]
+      },
+      "properties": {
+        "name": "Minto Landing",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "615",
+        "takeoff_description": "Take dirt road to radio tower. Launch is a short hike. Gentle slope for take-off with lots of room. \r\n\r\nView of turnoff to get to launch (heading North on Klondike Highway) http://maps.google.com/maps?source=earth&layer=c&cbll=62.596572,-136.855376&cbp=13,8.8,,0,8.39&ie=UTF8&ll=62.596373,-136.855091&spn=0,359.987168&z=17&panoid=zH_iuefPRB0mIBUVkbj7qg",
+        "landing_lat": "62.5715",
+        "landing_lng": "-136.818",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11195",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11195",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Head North from Whitehorse 233 kilometres up Klondike Highway. You will see a radio tower on the right. Access road is below tower along the straight stretch.",
+        "comments": "Only been flown once as far as we know. It's a long way to go for a so-so location. Good place to try if heading to Dawson.",
+        "weather": "",
+        "landing": {
+          "site": "Minto Landing",
+          "landing_name": "",
+          "landing_lat": "62.5715",
+          "landing_lng": "-136.818",
+          "landing_altitude": "547",
+          "landing_description": "Lots of choices by clear areas beside highway. \r\n\r\nView of landing with tower (launch) in distance: http://maps.google.com/maps?source=earth&layer=c&cbll=62.571096,-136.818178&cbp=13,59.94,,0,11.51&ie=UTF8&ll=62.571089,-136.8146&spn=0.000005,0.01295&z=17&panoid=-DtDIGAUbyxYYmhO67uZIQ"
+        }
+      }
+    },
+    {
+      "id": "11197",
+      "geometry": {
+        "coordinates": [
+          -136.776,
+          63.409
+        ]
+      },
+      "properties": {
+        "name": "Stewart Crossing",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "700",
+        "takeoff_description": "This is only a theoretical take-off. Nobody has flown here yet.  If you take the dirt road to the radio tower about half way (4 km), which is reasonably close the the ridge, you may be able to hike out to the ridge and launch.",
+        "landing_lat": "63.404",
+        "landing_lng": "-136.789",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11197",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11197",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Drive past Steward Crossing. Turn left past the bridge and continue north up the Klondike Highway. Look for the radio tower road on the right about 2 km north of the gravel pit or 9 km north of the bridge.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Stewart Crossing",
+          "landing_name": "",
+          "landing_lat": "63.404",
+          "landing_lng": "-136.789",
+          "landing_altitude": "592",
+          "landing_description": "There is a gravel pit below launch. Again, this site is untested and this is only theoretical."
+        }
+      }
+    }
+  ]
+}

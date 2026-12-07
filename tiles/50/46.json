@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "10175",
+      "geometry": {
+        "coordinates": [
+          -86.057,
+          11.9416
+        ]
+      },
+      "properties": {
+        "name": "diriomito",
+        "place": "paragliding takeoff",
+        "countryCode": "ni",
+        "takeoff_altitude": "397",
+        "takeoff_description": "Apoyo lagoon\nDiriomito (villagename)\nWas here on February 2020, I was told the take off is now private land and they have built a restaurant where the takeoff used to be. Not sure if there is an alternative takeoff. -AlbertoSanchezA",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10175",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10175",
+        "ffvl_site_id": "0",
+        "flight_rules": "normal",
+        "going_there": "km 37 highway Managua Granada. take left (east) follow road for aprox 5 km.",
+        "comments": "thermo dynamic site",
+        "weather": "in dry season southeast might come in strong"
+      }
+    },
+    {
+      "id": "14760",
+      "geometry": {
+        "coordinates": [
+          -86.06,
+          11.9366
+        ]
+      },
+      "properties": {
+        "name": "Diriomito",
+        "place": "paragliding takeoff",
+        "countryCode": "ni",
+        "takeoff_altitude": "397",
+        "takeoff_description": "Diriomito, 300 m above the lake apoyo.\n\nWas here on February 2020, I was told the take off is now private land and they have built a restaurant where the takeoff used to be. Not sure if there is an alternative takeoff. -AlbertoSanchezA",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14760",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14760",
+        "ffvl_site_id": "0",
+        "flight_rules": "jeje",
+        "going_there": "Diriomito on the border of the craterlake laguna de apoyo.\r\nKm 37 highway Managua  Granada, follow signs Laguna de apoyo.\r\nFrom the entranceroad on the border of the crater aprox 1 km south",
+        "comments": "december-januari strong winds\r\nDry season between february and may, thermal flying\r\nWet season may-november, calmer conditions dynamic flight.",
+        "weather": "South east wind required until 10 knots your ok"
+      }
+    }
+  ]
+}

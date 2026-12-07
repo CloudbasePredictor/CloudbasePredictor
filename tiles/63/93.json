@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "21998",
+      "geometry": {
+        "coordinates": [
+          7.71994,
+          36.9348
+        ]
+      },
+      "properties": {
+        "name": "Decollage Bona (capfun seraidi)",
+        "place": "paragliding takeoff",
+        "countryCode": "dz",
+        "takeoff_altitude": "427",
+        "takeoff_description": "Private Site, you must contact site manager before using 00213665996613\neasy takeoff, wind north north-west",
+        "landing_lat": "36.9487",
+        "landing_lng": "7.70631",
+        "takeoff_parking_lat": "36.9347",
+        "takeoff_parking_lng": "7.72259",
+        "landing_parking_lat": "36.948",
+        "landing_parking_lng": "7.70833",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21998",
+        "last_edit": "2025-01-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=21998",
+        "ffvl_site_id": "0",
+        "flight_rules": "Free entry to mono pilotes / tandem flights not allowed / no smoking area / no disturbance (noise ) / entry allowed only to pilotes / parking outside only ",
+        "going_there": "Private site, Must contact Site Manager before entering\n\n002136659913 phone / whatsaap",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Decollage Bona (capfun seraidi)",
+          "landing_name": "Landing Beach",
+          "landing_lat": "36.9487",
+          "landing_lng": "7.70631",
+          "landing_altitude": "8",
+          "landing_description": "on beach, a big and easy landing (beautiful view)"
+        }
+      }
+    },
+    {
+      "id": "21999",
+      "geometry": {
+        "coordinates": [
+          7.6779,
+          36.9441
+        ]
+      },
+      "properties": {
+        "name": "Zriba ",
+        "place": "paragliding takeoff",
+        "countryCode": "dz",
+        "takeoff_altitude": "537",
+        "takeoff_description": "",
+        "landing_lat": "36.9494",
+        "landing_lng": "7.70472",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "36.9476",
+        "landing_parking_lng": "7.70742",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21999",
+        "last_edit": "2025-01-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=21999",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Free ",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zriba ",
+          "landing_name": "Beach Landing",
+          "landing_lat": "36.9494",
+          "landing_lng": "7.70472",
+          "landing_altitude": "7",
+          "landing_description": "Landing on the beach"
+        }
+      }
+    }
+  ]
+}

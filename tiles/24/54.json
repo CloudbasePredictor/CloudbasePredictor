@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "15762",
+      "geometry": {
+        "coordinates": [
+          -71.3763,
+          -41.1442
+        ]
+      },
+      "properties": {
+        "name": "Cerro Otto",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1393",
+        "takeoff_description": "",
+        "landing_lat": "-41.1285",
+        "landing_lng": "-71.3686",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15762",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15762",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cerro Otto",
+          "landing_name": "",
+          "landing_lat": "-41.1285",
+          "landing_lng": "-71.3686",
+          "landing_altitude": "827",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19963",
+      "geometry": {
+        "coordinates": [
+          -71.8159,
+          -41.1766
+        ]
+      },
+      "properties": {
+        "name": "Meiling",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1828",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19963",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19963",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19975",
+      "geometry": {
+        "coordinates": [
+          -71.1312,
+          -40.5983
+        ]
+      },
+      "properties": {
+        "name": "Paso del Cordoba",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1603",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19975",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19975",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21819",
+      "geometry": {
+        "coordinates": [
+          -71.2753,
+          -40.1613
+        ]
+      },
+      "properties": {
+        "name": "Cerro Chapelco Chico",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1403",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21819",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21819",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6840",
+      "geometry": {
+        "coordinates": [
+          -71.4676,
+          -41.1553
+        ]
+      },
+      "properties": {
+        "name": "Piedra del Condor",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1704",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6840",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6840",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7228",
+      "geometry": {
+        "coordinates": [
+          -71.479,
+          -41.973
+        ]
+      },
+      "properties": {
+        "name": "El Bolson",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1173",
+        "takeoff_description": "At the end of the 'Piltriquitron' trail.\r\nAlt. 1180m.\r\n\r\nThe route up is way up the hill on a long a rough road. Most pilots share taxis up to the car park at 'la plataforma' and the takeoff is 100m to the right of that. There is a clear sign with local instructions.",
+        "landing_lat": "-41.9731",
+        "landing_lng": "-71.5156",
+        "takeoff_parking_lat": "-41.9724",
+        "takeoff_parking_lng": "-71.4788",
+        "landing_parking_lat": "-41.9725",
+        "landing_parking_lng": "-71.5159",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7228",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7228",
+        "ffvl_site_id": "0",
+        "flight_rules": "All pilots must have a reserve and a radio. \n- Use of radio is obligatory. Flying radio frequency 143.890\n- Do not fly over the city\n- Do not fly West of the axis of the local airport runway\n- Do not fly with notherly winds\n- Before take off, call on the flying frequency 143.890 to check if the airport landing zone is operational \n- Before committing to landing on the airport landing zone call on the flying frequency 143.890 for clearance",
+        "going_there": "Road south from Bariloche",
+        "comments": "",
+        "weather": "North wind coming suddenly in the valley",
+        "landing": {
+          "site": "El Bolson",
+          "landing_name": "",
+          "landing_lat": "-41.9731",
+          "landing_lng": "-71.5156",
+          "landing_altitude": "377",
+          "landing_description": "Official Landing: Cabañas Arroyito.\n\nnear the camping in the city.\nOther landings :\n- a field at the north end of the city. GPS: 41Â°57.33S, 71Â°31.88W"
+        }
+      }
+    }
+  ]
+}

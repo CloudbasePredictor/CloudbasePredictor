@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "12409",
+      "geometry": {
+        "coordinates": [
+          -35.7862,
+          -8.46112
+        ]
+      },
+      "properties": {
+        "name": "São Joaquim do Monte",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "715",
+        "takeoff_description": "Excellent takeoff, for pilots of all levels. Gentle slope with grass, possible for may parigliders at the same time.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12409",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12409",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Go to the city of Sao Joaquim do Monte and drive to Frei Damiao monument. Get the unpaved road to the right and go on. At the few intersections follow the sequence right, left, and right (about 5 Km).",
+        "comments": "initially imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12455",
+      "geometry": {
+        "coordinates": [
+          -35.4742,
+          -9.35992
+        ]
+      },
+      "properties": {
+        "name": "Carro Quebrado - AL",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "0",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12455",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12455",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14999",
+      "geometry": {
+        "coordinates": [
+          -35.4402,
+          -8.1465
+        ]
+      },
+      "properties": {
+        "name": "Abacaxi",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "393",
+        "takeoff_description": "Easy. Winds area usually strong",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14999",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14999",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Recife, go to Pombos (BR 232) keep going past the city (on the highway) and get an unpaved road to the right just after a return on the highway. Ask locals (look for a radio antenna towards left).",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15597",
+      "geometry": {
+        "coordinates": [
+          -35.2588,
+          -8.2986
+        ]
+      },
+      "properties": {
+        "name": "Cidadão",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "280",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15597",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15597",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18700",
+      "geometry": {
+        "coordinates": [
+          -35.6987,
+          -9.6237
+        ]
+      },
+      "properties": {
+        "name": "Parque Ecológico",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "59",
+        "takeoff_description": "",
+        "landing_lat": "-9.6251",
+        "landing_lng": "-35.7001",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18700",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18700",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Parque Ecológico",
+          "landing_name": "",
+          "landing_lat": "-9.6251",
+          "landing_lng": "-35.7001",
+          "landing_altitude": "53",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7169",
+      "geometry": {
+        "coordinates": [
+          -35.9161,
+          -8.1544
+        ]
+      },
+      "properties": {
+        "name": "Riacho das Almas (PE)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "823",
+        "takeoff_description": "Big area natural ramp to several equipaments take off at same time, 30Âº step.",
+        "landing_lat": "-8.1529",
+        "landing_lng": "-35.904",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7169",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7169",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "By BR 262,130 km far to Recife or by PE 090 road.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Riacho das Almas (PE)",
+          "landing_name": "",
+          "landing_lat": "-8.1529",
+          "landing_lng": "-35.904",
+          "landing_altitude": "533",
+          "landing_description": "Many alternatives, oficial just below"
+        }
+      }
+    }
+  ]
+}

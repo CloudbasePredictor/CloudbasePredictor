@@ -1,0 +1,184 @@
+{
+  "features": [
+    {
+      "id": "23053",
+      "geometry": {
+        "coordinates": [
+          -59.5661,
+          -33.9366
+        ]
+      },
+      "properties": {
+        "name": "4CamimosBaradero",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "35",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23053",
+        "last_edit": "2023-02-01",
+        "pge_link": "http://www.paraglidingearth.com/?site=23053",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23054",
+      "geometry": {
+        "coordinates": [
+          -59.5862,
+          -33.921
+        ]
+      },
+      "properties": {
+        "name": "4Caminos Oeste",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "29",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23054",
+        "last_edit": "2023-02-01",
+        "pge_link": "http://www.paraglidingearth.com/?site=23054",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23055",
+      "geometry": {
+        "coordinates": [
+          -59.5552,
+          -33.9165
+        ]
+      },
+      "properties": {
+        "name": "4Caminos Norte",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "30",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23055",
+        "last_edit": "2023-02-01",
+        "pge_link": "http://www.paraglidingearth.com/?site=23055",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23056",
+      "geometry": {
+        "coordinates": [
+          -59.5599,
+          -33.9413
+        ]
+      },
+      "properties": {
+        "name": "4Caminos Este",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "31",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23056",
+        "last_edit": "2023-02-01",
+        "pge_link": "http://www.paraglidingearth.com/?site=23056",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

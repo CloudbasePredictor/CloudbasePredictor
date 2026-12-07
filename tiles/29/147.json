@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "18680",
+      "geometry": {
+        "coordinates": [
+          115.689,
+          -31.6632
+        ]
+      },
+      "properties": {
+        "name": "Quinns Beach Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "0",
+        "takeoff_description": "Beach takeoff for ridge soaring.\nPark in the Ocean Drive and Camira Way car park.\nWalk north onto the beach and launch off the sand dune ridge.\nDo not walk on or damage vegetation on the dunes.\n\nThere is also a new top Launch and Landing pad just south of the Jindalee Beachshack cafe up on the ridge.",
+        "landing_lat": "-31.6632",
+        "landing_lng": "115.689",
+        "takeoff_parking_lat": "-31.6635",
+        "takeoff_parking_lng": "115.69",
+        "landing_parking_lat": "-31.6634",
+        "landing_parking_lng": "115.69",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18680",
+        "last_edit": "2026-08-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=18680",
+        "ffvl_site_id": "0",
+        "flight_rules": "Be polite to dog walkers and pedestrians. Maintain separation.",
+        "going_there": "Ocean Drive Quinns Rocks\r\nCamira Way Quinns Rocks",
+        "comments": "Do not damage sand dune vegetation",
+        "weather": "Fly in Westerly 9-15 Knots to get sufficient lift on the dunes.\nProximity to roads and power lines.\nSevere rotor to the East of the ridge line",
+        "landing": {
+          "site": "Quinns Beach Launch",
+          "landing_name": "",
+          "landing_lat": "-31.6632",
+          "landing_lng": "115.689",
+          "landing_altitude": "0",
+          "landing_description": "Beach landing and or the new Top Launch pad."
+        }
+      }
+    },
+    {
+      "id": "21347",
+      "geometry": {
+        "coordinates": [
+          115.715,
+          -31.7249
+        ]
+      },
+      "properties": {
+        "name": "Burns Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "15",
+        "takeoff_description": "This site takes a SW  to a W (certain sections can been flown in a SSW e.g the dunes to the far north, but not worth the effort). Go there if the bom is registering 10-17 kts at the Ocean Reef weather station and at least 9 kts at Hillarys, over 17 kts you need a mini wing or you risk being blown back. You don't want to be blown back as there are heaps of snakes, rocks and fences there. To launch - go down to the beach, ground handle your wind up, then walk up the dune into the lift zone and push off (don't go too far up the dune or you will been dragged back over the dune).  Stay in front of the dunes to be safe.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21347",
+        "last_edit": "2025-10-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=21347",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "This site takes a SW to a W. Go there if the bom is registering 10-17 kts at the Ocean Reef weather station and at least 9 kts at Hillarys, over 17 kts you need a mini wing or you risk being blown back. "
+      }
+    },
+    {
+      "id": "21427",
+      "geometry": {
+        "coordinates": [
+          115.689,
+          -31.6622
+        ]
+      },
+      "properties": {
+        "name": "Quinns Rocks",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "10",
+        "takeoff_description": "After over 30 years of use, in 2018 a licence was approved for a formal launch site. Takeoff is a clear astroturfed area at the top of the dunes. Take care not to damage the dune vegetation in the area. This is a public beach so watch out for spectators. There is potential for long flights to the north, possibly linking sites at Pippidinny road and Yanchep/Two Rocks in the right conditions. City of Wanneroo is to be informed before each days flying. Details are on the sign, on site.\n\n",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21427",
+        "last_edit": "2025-10-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=21427",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "This site is subject to conditions issued by the City of Wanneroo which may be terminated at any time. The Dog Beach further to the south, which has good lift over higher dunes, is primarily a legislated dog walking beach - and as such has priority over paragliders. Complaints to the council about pilots making a nuisance or close calls could result either cancellation or non-renewal of the agreement.\n\n",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "4664",
+      "geometry": {
+        "coordinates": [
+          115.583,
+          -31.4922
+        ]
+      },
+      "properties": {
+        "name": "Two Rocks, North of Perth",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "14",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "4664",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4664",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Very nice spot on the beach! \nI do not have much info about this place because I have just been there once.....",
+        "weather": ""
+      }
+    }
+  ]
+}

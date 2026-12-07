@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "7423",
+      "geometry": {
+        "coordinates": [
+          -105.886,
+          32.9274
+        ]
+      },
+      "properties": {
+        "name": "Dry Canyon",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2121",
+        "takeoff_description": "Getting there: 105Â°53'10.00'W x 32Â°55'38.50'N. Accessible by 4x4 only on a badly eroded US Forest Service Rd. Turnoff from main road is here: 105Â°53'6.71'W x  32Â°56'54.82'N. You will have to go to Google Earth to see the road.  \r\n\r\nRatings: This site is P3 because you have a very short space (< 10 m) to launch because of rotor behind the ridge.  \r\n\r\nHG launch: This is where the F.S. road takes you. This is not the recommended launch for PGs. It is more difficult to inflate the wing there because of the steep hill and rotor. Make sure you have good kiting skills as PG pilot. NO TOP LANDING!  \r\n\r\nPG launch: From the HG launch, hike east to a rock band. There is an opening that allows to walk down to a col where the launch is located. It is clear of bushes and features a perfect 30-40 degrees rolling slope, no rotors, and slightly lower winds. HG to PG launch is a 5-7 min hike. 105Â°53'3.58'W x 32Â°55'35.33'N\r\n\r\nYou can soar the ridge for hours, go XC, or do a sledride of about 15 minutes. This is a fun site but there is substantial turbulence, especially in the spring and summer. Paragliders should launch before 10AM or after 4PM during the summer as it often gets blown out in between those times -- hang gliders only. In the fall and winter, PG is often good the whole day.  For the longest PG flights, get to launch around noon or 1PM and wait until conditions are appropriate.  This is not a crowded site.",
+        "landing_lat": "32.9284",
+        "landing_lng": "-105.945",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7423",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7423",
+        "ffvl_site_id": "0",
+        "flight_rules": "Don't land or fly too near the hospital due to helicopter traffic. \r\n\r\nThere is a large restricted airspace (White Sands Missile Range and Holloman Air Force Base) west of Hwy 54. There is the civil airport and its class C airspace south of the city.\r\n\r\nNorth and east of Hwy 54 is where most XC happens and is ok.\r\n\r\nConsult a sectional chart before going XC!",
+        "going_there": "To takeoff: From HWY 54, go north past Alamogordo and turn east on HWY 82. Go about 5.7 miles and turn off to the right through a gate.  Follow a Google Earth printout to the site.\r\n\r\nTo LZ: From Hwy 54, take Fairgrounds Rd up towards the mountains. After a baseball field, the large LZ field is located on the left. There is a windsock and gazebo for shade.\r\n\r\nTakeoff is about 1:00 to 1:15 from the LZ.",
+        "comments": "For PG pilots, this web address has some more helpful info & photos: http://elpasoparagliding.com/SiteInfo/DryCanyon/dry_canyon.htm \r\n\r\nLocal club: Rio Grande Soaring Association (RGSA)\r\nhttp://www.rgsa.info",
+        "weather": "DANGERS: If you see or hear thunderstorms to the east or see the white sand being kicked up 15 miles west of the site, GET DOWN! \r\n\r\nBeware of the typical very rough southwest desert air in the spring/summer.",
+        "landing": {
+          "site": "Dry Canyon",
+          "landing_name": "",
+          "landing_lat": "32.9284",
+          "landing_lng": "-105.945",
+          "landing_altitude": "1352",
+          "landing_description": "The LZ is a large flat mown grass field free of any obstructions (the best in the state!). 105Â°56'43.22'W x  32Â°55'42.17'N. It is located somewhat in the town and is visible from the HG launch. The glide ratio to get there from the takeoff is large: without any lift, PGs are unlikely to make it. It is recommended to leave the ridge and go for the LZ as soon as you drop below the first rock band. BEWARE OF HELICOPTERS FLYING LOW AND OVER THE LZ FROM/TO THE HOSPITAL.\r\n\r\nIf you can't reach the main LZ, paragliders can safely land almost anywhere out in front of launch. The best bailout for PGs is the dirt road that runs SW to NE for a mile or so in way below and in front of launch (it is easily visible from launch). Another great option is a dirt road next to red roofed apartments and allows easy retrieval along Scenic Dr.\r\n\r\nHang glider pilots should always land at the LZ!"
+        }
+      }
+    }
+  ]
+}

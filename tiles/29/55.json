@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "21847",
+      "geometry": {
+        "coordinates": [
+          -68.6562,
+          -31.4812
+        ]
+      },
+      "properties": {
+        "name": "Tres Marías (Ullum Dam)",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1047",
+        "takeoff_description": "Despegue orientado al sur sur-este, al mismo se llega después de una agradable caminata de 40 minutos con vista al lago desde el parador en el dique de Ullum.",
+        "landing_lat": "-31.4883",
+        "landing_lng": "-68.6484",
+        "takeoff_parking_lat": "-31.4758",
+        "takeoff_parking_lng": "-68.6518",
+        "landing_parking_lat": "-31.4887",
+        "landing_parking_lng": "-68.6488",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21847",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21847",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "El viento predominante es del sureste, eventualmente se presenta viento foehn localmente llamado \"viento Zonda\".",
+        "landing": {
+          "site": "Tres Marías (Ullum Dam)",
+          "landing_name": "Aterrizaje oficial",
+          "landing_lat": "-31.4883",
+          "landing_lng": "-68.6484",
+          "landing_altitude": "724",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

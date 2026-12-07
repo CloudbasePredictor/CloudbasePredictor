@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "21222",
+      "geometry": {
+        "coordinates": [
+          104.086,
+          29.9132
+        ]
+      },
+      "properties": {
+        "name": "Ren Shou",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "648",
+        "takeoff_description": "",
+        "landing_lat": "29.9108",
+        "landing_lng": "104.095",
+        "takeoff_parking_lat": "29.9132",
+        "takeoff_parking_lng": "104.086",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21222",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21222",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ren Shou",
+          "landing_name": "",
+          "landing_lat": "29.9108",
+          "landing_lng": "104.095",
+          "landing_altitude": "429",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

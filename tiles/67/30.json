@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "7094",
+      "geometry": {
+        "coordinates": [
+          -119.551,
+          44.6023
+        ]
+      },
+      "properties": {
+        "name": "Lands Inn",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1566",
+        "takeoff_description": "",
+        "landing_lat": "44.5927",
+        "landing_lng": "-119.563",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7094",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7094",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Lands Inn",
+          "landing_name": "",
+          "landing_lat": "44.5927",
+          "landing_lng": "-119.563",
+          "landing_altitude": "1187",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

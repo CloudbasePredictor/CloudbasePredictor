@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "11903",
+      "geometry": {
+        "coordinates": [
+          -70.5243,
+          47.5081
+        ]
+      },
+      "properties": {
+        "name": "Mont des Florents",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "321",
+        "takeoff_description": "",
+        "landing_lat": "47.506",
+        "landing_lng": "-70.517",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11903",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11903",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Mont des Florents",
+          "landing_name": "",
+          "landing_lat": "47.506",
+          "landing_lng": "-70.517",
+          "landing_altitude": "73",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15940",
+      "geometry": {
+        "coordinates": [
+          -71.1981,
+          46.0313
+        ]
+      },
+      "properties": {
+        "name": "Mont Adstock",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "622",
+        "takeoff_description": "DÃ©collage Nord\r\nType de surface : Plate-forme de bois\r\nDÃ©nivelÃ© : 305 m. (1000 pi.)\r\nOrientation : 0Â° dÃ©collable de 330Â° Ã  30Â°\r\nPortage : 35 m. (100 pi.)\r\nManche Ã  air : Non\r\nEspace d'assemblage : 5 ailes.\r\n\r\nDÃ©collage sud La DÃ©fi\r\nDÃ©nivelÃ© : 305 m. (1000 pi.)\r\nOrientation : 180Â° dÃ©collable de 165Â° Ã  210Â°\r\nPortage : Aucun\r\nManche Ã  air : Non\r\nType de surface : Naturelle\r\nEspace d'assemblage : 10 ailes.\r\nDifficultÃ©s : Surface inÃ©gale. Piste de ski l'hiver.",
+        "landing_lat": "46.0284",
+        "landing_lng": "-71.1887",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15940",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15940",
+        "ffvl_site_id": "0",
+        "flight_rules": "Vol\r\nType de vol : Ascendance dynamique et thermique.\r\nVol de distance : TrÃ¨s bon potentiel vers Thetford Mines, peu exploitÃ© jusqu'Ã  prÃ©sent.\r\nRestrictions : Avertir la responsable de l'aÃ©roport de Thetford Mines 418-335-3121 avant de voler. DÃ©tenir le certificat HAGAR pour faire du vol de distance.",
+        "going_there": "Latitude N 46Â° 01' 53'\r\nLongitude O 71Â° 11' 25'\r\n\r\nPrendre la sortie 228 et la route 165 direction sud jusqu'Ã  Black Lake. Tournez Ã  gauche et roulez jusqu'Ã  Thetford Mines.\r\nPrendre la sortie 81 pour VallÃ©e-Jonction. Prendre la route 112 direction Ouest jusqu'Ã  Thetford Mines.\r\nPrendre la route 112 Est jusqu'Ã  Thetford Mines.\r\nPrendre la route 267 direction Sud. Suivre les indication pour le Mont-Adstock situÃ© Ã  15 km du centre-ville.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mont Adstock",
+          "landing_name": "",
+          "landing_lat": "46.0284",
+          "landing_lng": "-71.1887",
+          "landing_altitude": "417",
+          "landing_description": "Atterrissages du bout de la montagne\r\nDescription : Petit champ.\r\nObligations : Respecter entente avec propriÃ©taire.\r\nRoute d'accÃ¨s : Sur le cÃ´tÃ© de la route 267\r\nStationnement : Dans le champ, le long de la route publique'\r\nCommoditÃ©s : DÃ©panneur 5 km\r\nDifficultÃ©s : Petit champ pour delta performant. Approches IMPECCABLES seulement\r\n\r\nAtterrissages du Golf\r\nDescription : Terrain de golf.\r\nRoute d'accÃ¨s : Station de ski Mont-Adstock.\r\nStationnement : Station de ski.\r\nDifficultÃ©s : Lignes Ã©lectriques\r\nRestrictions : Utilisation hivernale seulement.\r\nObligations : Respecter entente avec propriÃ©taire."
+        }
+      }
+    },
+    {
+      "id": "18354",
+      "geometry": {
+        "coordinates": [
+          -71.1001,
+          46.1373
+        ]
+      },
+      "properties": {
+        "name": "Le Grand Morne",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "585",
+        "takeoff_description": "Plateforme de bois avec revÃªtement anti-accros pour parapente.\r\n\r\n46Â°08'14.4'N 71Â°06'00.2'W\r\n(46.137341, -71.100049)",
+        "landing_lat": "46.1401",
+        "landing_lng": "-71.1113",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "18354",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18354",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Club de Vol Libre de Thetford Mines\r\n1802 Chemin de la Grande Ligne\r\nAdstock, QC G0N 1S0\r\n\r\n(Stationnement officiel)\r\n(46.139431, -71.112594)",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Le Grand Morne",
+          "landing_name": "",
+          "landing_lat": "46.1401",
+          "landing_lng": "-71.1113",
+          "landing_altitude": "374",
+          "landing_description": "Grand champ, accessible aux parapentes (100 m. par 500 m.)\r\n\r\n46Â°08'24.5'N 71Â°06'40.7'W\r\n(46.140140, -71.111301)"
+        }
+      }
+    },
+    {
+      "id": "22617",
+      "geometry": {
+        "coordinates": [
+          -71.8053,
+          46.678
+        ]
+      },
+      "properties": {
+        "name": "Cap-Santé",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "22",
+        "takeoff_description": "",
+        "landing_lat": "46.678",
+        "landing_lng": "-71.8053",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22617",
+        "last_edit": "2022-09-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=22617",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Cap-Santé",
+          "landing_name": "",
+          "landing_lat": "46.678",
+          "landing_lng": "-71.8053",
+          "landing_altitude": "22",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9741",
+      "geometry": {
+        "coordinates": [
+          -70.9347,
+          47.0807
+        ]
+      },
+      "properties": {
+        "name": "Mont-Sainte-Anne",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "757",
+        "takeoff_description": "Altitude at the summit : 805 meters (2 625 feet) \r\nVertical drop : 625 meters (2 050 feet) \r\ntakeoffs : , ski trails, 6 orientations, NO (expert only), O-NO, O-SO, S, SE & E (wind lower than 20 km/h only)\r\n1 high speed gondola system open 10 months per year or paragliding school shuttle during closing times (contact Aerostyle : 418 955 3117)",
+        "landing_lat": "47.0744",
+        "landing_lng": "-70.9046",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9741",
+        "last_edit": "2025-02-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=9741",
+        "ffvl_site_id": "0",
+        "flight_rules": "Several airzones controlled in the immediate proximity of the flight site. Check the information board on the landing. If you want to go in XC flight, inform near the pilots or of the school of parapente Aerostyle.",
+        "going_there": "From Quebec City\r\nTake Highway Dufferin-Montmorency (#440 East) and Route 138 East, following indications for Sainte-Anne-de-BeauprÃ© and Mont-Sainte-Anne. In Beaupre, follow Route 360 to Mont-Sainte-Anne. \r\n\r\n\r\nFrom Sainte-Foy or Pierre-Laporte Bridge\r\nTake Highway Henri 1V North (#73 North), and Highway 40 East, then Route 138 East, following indications for Sainte-Anne-de-BeauprÃ© and Mont-Sainte-Anne. In Beaupre, follow Route 360 to Mont-Sainte-Anne. \r\n\r\n\r\nFrom Montreal\r\nTake either Highway 20 East or 40 East to Highway Henri 1V Nord (#73 North), and Highway 40 East, then Route 138 East, following indications for Sainte-Anne-de-Beaupre and Mont-Sainte-Anne. In Beaupre, follow Route 360 to Mont-Sainte-Anne. \r\n\r\nBy Train or Bus\r\n\r\nTrains : Via Rail\r\nBus : Intercar\r\n\r\nBy plane\r\nQuÃ©bec City International Airport (Jean-Lesage) is serviced by : Air Canada , Air Canada Jazz, Air Transat, Northwest Airlines, Continental Airlines,Zoom Airlines \r\n\r\nDirect flights from the United States with :\r\nAir Transat, Northwest Airlines,Continental Airlines \r\nTable of distances \r\nQuebec 40 km ) \r\nMontreal 253 km\r\nHalifax 1109 km \r\nOttawa 452 km\r\nToronto 806 km \r\nBoston 613 km\r\nNew York 925 km",
+        "comments": "In addition to paragliding , alpine skiing, cross-country skiing and snowboarding, for which Mont-Sainte-Anne is more renowned, Mont-Sainte-Anne offers a large variety of outdoor winter activities (Dogsledding, Canyoning and Canyoning on ice, Snowmobile, Ice skating, mountain bike, rafting. Whether you prefer quiet outings in the woods or 'soft adventure', you will find at Mont-Sainte-Anne numerous activities that will guaranty days filled with 'Joie de vivre'.",
+        "weather": "August and July : Strong breezes starting from 13h PM during",
+        "landing": {
+          "site": "Mont-Sainte-Anne",
+          "landing_name": "",
+          "landing_lat": "47.0744",
+          "landing_lng": "-70.9046",
+          "landing_altitude": "171",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

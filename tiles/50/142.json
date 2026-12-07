@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17127",
+      "geometry": {
+        "coordinates": [
+          104.024,
+          10.6229
+        ]
+      },
+      "properties": {
+        "name": "Bokor",
+        "place": "paragliding takeoff",
+        "countryCode": "kh",
+        "takeoff_altitude": "1017",
+        "takeoff_description": "Takeoff is located on a mountain near the Old Casino",
+        "landing_lat": "10.5876",
+        "landing_lng": "103.979",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17127",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17127",
+        "ffvl_site_id": "0",
+        "flight_rules": "For accommodation in the hotel, the hotel Thansur Bokor takes all questions with the permission for flights to Bokor National Park",
+        "going_there": "The best option is to stay in a hotel Thansur Bokor Highland Resort, which is located right on the mountain. http://www.thansurbokor.com/pages/how-to-get-there \r\nTotal costs of $ 60 per room. In the hotel twice daily buses from Phnom Penh\r\nhttp://www.thansurbokor.com/pages/bus-schedule-details",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Bokor",
+          "landing_name": "",
+          "landing_lat": "10.5876",
+          "landing_lng": "103.979",
+          "landing_altitude": "14",
+          "landing_description": "At the southern and south-west wind toplending possible. Established landing is near the road to the sea at a distance of about 5 km. the slope. Requires a preview! Along the way, at a different distance, high-voltage wires go!"
+        }
+      }
+    }
+  ]
+}

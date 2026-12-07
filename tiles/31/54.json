@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "16716",
+      "geometry": {
+        "coordinates": [
+          -70.1525,
+          -27.1311
+        ]
+      },
+      "properties": {
+        "name": "Medanoso Dune",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "1298",
+        "takeoff_description": "Walking to the little hill and then take off to the sand dune.",
+        "landing_lat": "-27.1372",
+        "landing_lng": "-70.1492",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16716",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16716",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "We recommend 4x4",
+        "comments": "Medanoso is the highest dune in Chile and maybe in south america.\r\nThe place is 40 kilometres from Copiapo, we recommend to bring a GPS and water.",
+        "weather": "All year you have good condition for fly.",
+        "landing": {
+          "site": "Medanoso Dune",
+          "landing_name": "",
+          "landing_lat": "-27.1372",
+          "landing_lng": "-70.1492",
+          "landing_altitude": "1133",
+          "landing_description": "Landing in the base of the sand dune."
+        }
+      }
+    }
+  ]
+}

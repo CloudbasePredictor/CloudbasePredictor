@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "12388",
+      "geometry": {
+        "coordinates": [
+          134.979,
+          35.2398
+        ]
+      },
+      "properties": {
+        "name": "Iwayasan Flight Area",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "640",
+        "takeoff_description": "open field",
+        "landing_lat": "35.2493",
+        "landing_lng": "134.994",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "12388",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=12388",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Train from Osaka to Kaibara, then by bus to 'Aogaki-Saji' (pronounced: 'saatschi') or take a taxi.",
+        "comments": "One of the best JP sites with good XC-potential. Also open 7/7.\r\nYou have to go through one of the schools here: I recommentd http://www.tak.ne.jp\r\n'Tak-san', the owner is a very experienced HG/ PG pilot/ instructor",
+        "weather": "Wx fcst of nearby Fukuchiyama City: https://www.meteoblue.com/en/weather/week/fukuchiyama_japan_1864009",
+        "landing": {
+          "site": "Iwayasan Flight Area",
+          "landing_name": "",
+          "landing_lat": "35.2493",
+          "landing_lng": "134.994",
+          "landing_altitude": "135",
+          "landing_description": "different launches, partly built on scaffolding"
+        }
+      }
+    },
+    {
+      "id": "15853",
+      "geometry": {
+        "coordinates": [
+          135.668,
+          35.1684
+        ]
+      },
+      "properties": {
+        "name": "Keihoku",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "640",
+        "takeoff_description": "Acces to TO only possible by contacting flight school (> private road/ locked gates/ dirt road, requires 4x4).\r\nParking space at club house.",
+        "landing_lat": "35.1743",
+        "landing_lng": "135.661",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15853",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15853",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Unfortunately only by bus; best is to organize pick-up by local pilot(s) in Osaka/ Kyoto.\r\nDetailed describtion on 'JHF'-page (see below).",
+        "comments": "Thermal activity starts as early as 1000.\r\nLater the wind cane become rather strong, so good 'reverse' launch skills are a must.\r\nOften good restitution in the late afternoon.",
+        "weather": "",
+        "landing": {
+          "site": "Keihoku",
+          "landing_name": "",
+          "landing_lat": "35.1743",
+          "landing_lng": "135.661",
+          "landing_altitude": "252",
+          "landing_description": "Large LZ by the river; beware of cable on west side! Only a few minutes walk back to school/ club house."
+        }
+      }
+    },
+    {
+      "id": "17400",
+      "geometry": {
+        "coordinates": [
+          135.682,
+          34.4549
+        ]
+      },
+      "properties": {
+        "name": "Mt. Katsuragi",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "936",
+        "takeoff_description": "Located on top of Mt. Katsuragi (alt. 950m).\r\nThere are two take offs, one is facing west (alt. 930m), the other is facing east (alt. 830m). In order to get to take offs, you have to ride Mt. Katsuragi Rope Way which costs 760JPY.",
+        "landing_lat": "34.4345",
+        "landing_lng": "135.712",
+        "takeoff_parking_lat": "34.4636",
+        "takeoff_parking_lng": "135.701",
+        "landing_parking_lat": "34.4339",
+        "landing_parking_lng": "135.712",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17400",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17400",
+        "ffvl_site_id": "0",
+        "flight_rules": "The flight is not allowed in May due to the rope way congestion caused by tourists visiting the mountain for azalia flowers on top of the mountain.",
+        "going_there": "The nearest train station is Gose Station of Kitetsu Line. You have to first vist LZ and register for visitor flight.",
+        "comments": "Please contact local club first to fly this site.",
+        "weather": "",
+        "landing": {
+          "site": "Mt. Katsuragi",
+          "landing_name": "",
+          "landing_lat": "34.4345",
+          "landing_lng": "135.712",
+          "landing_altitude": "169",
+          "landing_description": "Located 4km south-east of the Takeoffs. Alt 230m"
+        }
+      }
+    },
+    {
+      "id": "18813",
+      "geometry": {
+        "coordinates": [
+          134.439,
+          34.2025
+        ]
+      },
+      "properties": {
+        "name": "hiketa",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "185",
+        "takeoff_description": "",
+        "landing_lat": "34.2078",
+        "landing_lng": "134.435",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18813",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18813",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "hiketa",
+          "landing_name": "",
+          "landing_lat": "34.2078",
+          "landing_lng": "134.435",
+          "landing_altitude": "3",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21217",
+      "geometry": {
+        "coordinates": [
+          134.231,
+          35.5453
+        ]
+      },
+      "properties": {
+        "name": "Tottori -Sakyu (Sanddunes)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "20",
+        "takeoff_description": "the Japanese version of 'Dune du Pyla' - not as large, but you can still 'play' as long as you like...",
+        "landing_lat": "35.5453",
+        "landing_lng": "134.231",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21217",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21217",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "bus/ taxi from JR Tottori station",
+        "comments": "if the wind is too strong for your large (new)glider, the school might lend you a smaller (old) wing for playing around.",
+        "weather": "",
+        "landing": {
+          "site": "Tottori -Sakyu (Sanddunes)",
+          "landing_name": "",
+          "landing_lat": "35.5453",
+          "landing_lng": "134.231",
+          "landing_altitude": "20",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21258",
+      "geometry": {
+        "coordinates": [
+          135.382,
+          34.2418
+        ]
+      },
+      "properties": {
+        "name": "Kinokawa Flight Park",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "298",
+        "takeoff_description": "large, but rather flat!",
+        "landing_lat": "34.249",
+        "landing_lng": "135.374",
+        "takeoff_parking_lat": "34.2417",
+        "takeoff_parking_lng": "135.382",
+        "landing_parking_lat": "34.2494",
+        "landing_parking_lng": "135.374",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21258",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21258",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kinokawa Flight Park",
+          "landing_name": "",
+          "landing_lat": "34.249",
+          "landing_lng": "135.374",
+          "landing_altitude": "24",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22426",
+      "geometry": {
+        "coordinates": [
+          135.886,
+          35.2088
+        ]
+      },
+      "properties": {
+        "name": "Biwako sky park",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "1158",
+        "takeoff_description": "",
+        "landing_lat": "35.2057",
+        "landing_lng": "135.936",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22426",
+        "last_edit": "2023-04-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=22426",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Shuttle bus from JR Shiga station to Biwako Valley Ropeway (Timetable > see pix)",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Biwako sky park",
+          "landing_name": "",
+          "landing_lat": "35.2057",
+          "landing_lng": "135.936",
+          "landing_altitude": "84",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9750",
+      "geometry": {
+        "coordinates": [
+          135.582,
+          35.0737
+        ]
+      },
+      "properties": {
+        "name": "Kameoka -Birds -Air Park Kyoto",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "558",
+        "takeoff_description": "",
+        "landing_lat": "35.0686",
+        "landing_lng": "135.569",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9750",
+        "last_edit": "2023-04-02",
+        "pge_link": "http://www.paraglidingearth.com/?site=9750",
+        "ffvl_site_id": "0",
+        "flight_rules": ">> 2023: no more visitors accepted :-((",
+        "going_there": "- Train: Kyoto - Chiokawa; then taxi or pick-up",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kameoka -Birds -Air Park Kyoto",
+          "landing_name": "",
+          "landing_lat": "35.0686",
+          "landing_lng": "135.569",
+          "landing_altitude": "115",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

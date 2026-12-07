@@ -1,0 +1,367 @@
+{
+  "features": [
+    {
+      "id": "10389",
+      "geometry": {
+        "coordinates": [
+          -113.476,
+          37.0472
+        ]
+      },
+      "properties": {
+        "name": "St.George -the 'Usual' (the 'U')",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1036",
+        "takeoff_description": "Quite large cleared place on top of the ridge with some wind indicators.\r\nCliff like launch, but with a some headwind easily doable...",
+        "landing_lat": "37.0474",
+        "landing_lng": "-113.484",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10389",
+        "last_edit": "2021-05-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=10389",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "(bad) dirt track from the backside (4WD with high clearance recommended)",
+        "comments": "> Check out the 'Utah Paragliding and Hang Gliding Handbook' by Stacy Whitmore for more info about Utah sites: http://www.cuasa.com/Handbook.htm",
+        "weather": "...",
+        "landing": {
+          "site": "St.George -the 'Usual' (the 'U')",
+          "landing_name": "",
+          "landing_lat": "37.0474",
+          "landing_lng": "-113.484",
+          "landing_altitude": "868",
+          "landing_description": "At the foot of TO there is a little travelled road..."
+        }
+      }
+    },
+    {
+      "id": "15855",
+      "geometry": {
+        "coordinates": [
+          -113.048,
+          37.7046
+        ]
+      },
+      "properties": {
+        "name": "Cedar City Training Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1921",
+        "takeoff_description": "Launch is on top of the 3rd Hill.  S/SW is the best launching angle.",
+        "landing_lat": "37.705",
+        "landing_lng": "-113.058",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15855",
+        "last_edit": "2026-01-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=15855",
+        "ffvl_site_id": "0",
+        "flight_rules": "Try to avoid the Golf Course.",
+        "going_there": "It's a steep 45-minute hike up 3 hills.  Hiking sticks help.  Park here : 37.709340, -113.057640, on the street in front of Crimson Heights, 1789 N Wedgewood Lane.  Walk the flat dirt trail heading South about 1/8th mile, noticing the LZ empty lot to your right and the CV Hill to your left.  Start hiking up the CV Hill, passing the CV letters, which will be on your left.  Hike up and over that hill, down the backside a bit, and then hike up the second hill, also steep.  Then hike up the third hill, which is a bit easier.  At the top of the third hill, you will see a good S/SW launching area to your right. ",
+        "comments": "I love this hill.  Quick and easy DIY 45-min Hike, Launch, and Land by your car.",
+        "weather": "There is a small window where it is really good.  Personally, I like when weatherunderground.com says 7-8mph S/SW.",
+        "landing": {
+          "site": "Cedar City Training Hill",
+          "landing_name": "",
+          "landing_lat": "37.705",
+          "landing_lng": "-113.058",
+          "landing_altitude": "1754",
+          "landing_description": "Landing zone is either in the empty lot at the bottom of the CV Hill, or if necessary, the Golf Course Hole 16, which angles South and uphill."
+        }
+      }
+    },
+    {
+      "id": "18471",
+      "geometry": {
+        "coordinates": [
+          -113.302,
+          37.0916
+        ]
+      },
+      "properties": {
+        "name": "Hurricane Flag Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1455",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18471",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18471",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18863",
+      "geometry": {
+        "coordinates": [
+          -113.298,
+          37.0013
+        ]
+      },
+      "properties": {
+        "name": "Honeymoon",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1304",
+        "takeoff_description": "From www.cuasa.com/Handbook.htm\r\n (Hurricane) Launch: 4300ft/1372m GPS 37 00'77â€ N 113 17'55â€W 10 miles down the same ridge from Molly's, but a much faster turnaround time. 4WD drive-up site; 10 minute turn around.",
+        "landing_lat": "37.0034",
+        "landing_lng": "-113.305",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18863",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18863",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take I-15 to US-9 \r\nthen go to Hurricane.\r\nTurn Right on Airport Road.\r\nTurn Right on W 2060 S\r\nContinue on S 1100 W\r\nKeep going Straight\r\nstay close to Ridge keeping it on your left.\r\ncontinue south Left at Fork.\r\nKeep going along base of Ridge until just before you reach Utah  / Arizona Border. \r\nLZ  is along Road, and Launch is on top of ridge to east, Keep driving  on 4WD road, it wraps around on top, launch on the left.",
+        "comments": "",
+        "weather": "Wind Gusts.",
+        "landing": {
+          "site": "Honeymoon",
+          "landing_name": "",
+          "landing_lat": "37.0034",
+          "landing_lng": "-113.305",
+          "landing_altitude": "1077",
+          "landing_description": "Small clearing next to road, \nLZ: 3520ft/1073m GPS 37 00'12''N 113 18'22''W"
+        }
+      }
+    },
+    {
+      "id": "21204",
+      "geometry": {
+        "coordinates": [
+          -113.471,
+          37.7025
+        ]
+      },
+      "properties": {
+        "name": "Silver (Newcastle)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2240",
+        "takeoff_description": "Pioneered and cut out of the trees by Josh and fellow local pilots. Space for just 1 glider. No room for error when launching (kind of cliff launch).",
+        "landing_lat": "37.707",
+        "landing_lng": "-113.509",
+        "takeoff_parking_lat": "37.7026",
+        "takeoff_parking_lng": "-113.47",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "21204",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21204",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "inquire locally. Hard to find!\r\nBAD(!) 4WD-track, which requires low gear in places",
+        "comments": "",
+        "weather": "Overdevelopment",
+        "landing": {
+          "site": "Silver (Newcastle)",
+          "landing_name": "",
+          "landing_lat": "37.707",
+          "landing_lng": "-113.509",
+          "landing_altitude": "1620",
+          "landing_description": "'official' LZ not visible from TO (> see pix):\r\nATTN: power-lines!\r\nBail-out LZ in front of launch.\r\nBut landing basically is possible anywhere:  best near the road which follows the power lines along the foot hills."
+        }
+      }
+    },
+    {
+      "id": "6681",
+      "geometry": {
+        "coordinates": [
+          -113.03,
+          37.6255
+        ]
+      },
+      "properties": {
+        "name": "Cedar Mountain (the 'C')",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2850",
+        "takeoff_description": "You have a window of opportunity for launching. Too early you sink out. Too late and the wind get too strong.\nAlternative TO (especially in Winter) at the 'C': 37 38 32.9 W113 02 05.3 (2513m)\nIn 2024, Cedar lit up the letter C with electrical conduits that are a foot off the ground all the way around the C.  A total tripping hazard for paragliders launching.  This makes this site quite a bit more dangerous.",
+        "landing_lat": "37.6616",
+        "landing_lng": "-113.067",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6681",
+        "last_edit": "2026-01-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=6681",
+        "ffvl_site_id": "0",
+        "flight_rules": "Max Alt: 18000ft",
+        "going_there": "Paved Road all the way to the C.  In the winter, this road is not plowed.  Take 14 East 5.1 miles to Right Hand Road.  Take a Right onto Right Hand Road and go 4.8 miles to the C, on the right.  Parking and Pit Toilet provided.",
+        "comments": "> Check out the 'Utah Paragliding and Hang Gliding Handbook' by Stacy Whitmore (http://www.cuasa.com/Handbook.htm) for more info about Utah sites.",
+        "weather": "Southwset Utah wx: http://www.wrh.noaa.gov/slc/current/meso.swut.php",
+        "landing": {
+          "site": "Cedar Mountain (the 'C')",
+          "landing_name": "",
+          "landing_lat": "37.6616",
+          "landing_lng": "-113.067",
+          "landing_altitude": "1818",
+          "landing_description": "Land at the bottom of the hill anywhere in the big field."
+        }
+      }
+    },
+    {
+      "id": "6682",
+      "geometry": {
+        "coordinates": [
+          -113.298,
+          37.1239
+        ]
+      },
+      "properties": {
+        "name": "Mollies Nipple (Hurricane- St.George)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1333",
+        "takeoff_description": "You have a window of opportunity for launching. Too early you sink out. Too late and the wind get too strong. They don't call it Hurricane for nothing.",
+        "landing_lat": "37.1288",
+        "landing_lng": "-113.309",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6682",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6682",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Take along a tarp for launch!",
+        "weather": "Southwest Utah wx: http://www.wrh.noaa.gov/slc/current/meso.swut.php",
+        "landing": {
+          "site": "Mollies Nipple (Hurricane- St.George)",
+          "landing_name": "",
+          "landing_lat": "37.1288",
+          "landing_lng": "-113.309",
+          "landing_altitude": "1012",
+          "landing_description": "There are fields at the base of the ridge."
+        }
+      }
+    }
+  ]
+}

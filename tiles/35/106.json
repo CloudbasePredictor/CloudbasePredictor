@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "10521",
+      "geometry": {
+        "coordinates": [
+          32.7688,
+          -18.1724
+        ]
+      },
+      "properties": {
+        "name": "Worlds View",
+        "place": "paragliding takeoff",
+        "countryCode": "zw",
+        "takeoff_altitude": "2319",
+        "takeoff_description": "There are several takeoffs all easily accessible by a short walk from the road to the viewing site. All are steep so no second chances! Some are prone to wind shadow so beware when pulling up of the glider suddenly entering the airflow and pulling you off your feet.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10521",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10521",
+        "ffvl_site_id": "0",
+        "flight_rules": "Military camp to the west is prohibited. Try not to fly over the police camp in Nyanga Village. ESSENTIAL to tell the police of your intentions. We have been flying there for around 20 years so it's not a problem.",
+        "going_there": "Three hours east of Harare on a good road (except for the last 6kms). Take the road to Marondera and turn left for Nyanga in Rusape. Take your time over this 80km stretch to Juliasdale, the rock formations are stunning. Turn left in Juliasdale for Nyanga village and turn right some 3km before Nyanga where the signpost says Troutbeck hotel (expensive). Climb up for about 12km and turn left at the World's View sign just by some horse stables. The road isn't great but you can get up it in a normal car with a bit of care. The road takes a gentle right curve as you get to the edge of the escarpment. Turn left onto a track by some Eucalyptus trees and park just off the road. If the wind is N to NW you will need to walk over to the edge along a wooden fence line. If it's more westerly you will have to go along the track to one of the westerly take offs. If coming through Mutare, take the Harare road and turn right some 10kms out of town onto the Nyanga/Juliasdale road.",
+        "comments": "This site can be flown most times of the year but highest cloud-base occurs during the dry, hot months of August and September. It can be very rough in summer. \r\nThere are a number of sites along the escarpment, all are easily accessible, you may have to walk 150m at the most! The sites can be flown in winds blowing anything from northerly to south west. Chose your take-off site accordingly. Be wary of soaring the cliffs just to the north of take off in a northerly wind - you may well get slapped! \r\nSome exceptional flying is to be had at this site.  Always keep an eye open for convergence cloud when in the vicinity of the site as it's a really good indicator that the site's working and it can be surprisingly localized. It is not unusual for the wind to be NE at Troutbeck Hotel and flyable at World's View. The convergence will often move west off the face of the escarpment during the day so beware of rotor and wind direction when landing. Don't delay if it's flyable at the takeoff but NE at the hotel! \r\nStorms can build VERY rapidly during summer due to the nature of the surrounding topography - Mt Nyangani and the Honde Valley are just to the east. If you are unsure of the weather conditions, DON'T FLY! \r\nThe site works best from midday onwards. \r\n\r\nHas reasonable cell phone coverage. No decent medical facilities nearby.\r\n\r\nSite record is 84km towards Harare. Long O&Rs are possible too; we had a comp task here of 66km that was completed by 2 pilots.",
+        "weather": "Storms in the summer months can build fast.\r\n\r\nConvergence is common so check landing directions."
+      }
+    },
+    {
+      "id": "14440",
+      "geometry": {
+        "coordinates": [
+          32.7318,
+          -18.5226
+        ]
+      },
+      "properties": {
+        "name": "Samanga",
+        "place": "paragliding takeoff",
+        "countryCode": "zw",
+        "takeoff_altitude": "1769",
+        "takeoff_description": "Takeoff is at 1600m ASL east facing over a big valley that drops to 600m at it's lowest point in the North. Takeoff is big and friendly though can be a bit over grown. Top landings are possible for the more experienced pilots.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14440",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14440",
+        "ffvl_site_id": "0",
+        "flight_rules": "None.",
+        "going_there": "About 3.5 hours east of Harare by a good road and about 1 hour south of World's View . Take the Marondera road out of Harare and turn left to Nyanga/Juliasdale in Rusape. Turn right at Juliasdale and then left at the Honde Valley turn off some 22km south. Go down this road for about 6km and turn sharp left just over a small bridge on a very sharp right hand bend. Keep going up the gravel road (don't turn down left) until you get to a forester's house where you MUST report in. \r\n\r\nGo back a short distance to the road and turn left and contour around the valley behind takeoff. Bear right up a steep incline to a sharp right bend and follow the road as it winds up the hill. Cross over a neck behind the takeoff and take a sharp right hand turn which will take you to the take off.\r\n \r\nComing from Mutare, take the Nyanga/Juliasdale road that turns left some 10km out on the Harare road. The Honde Valley road branches right off this road after about 48km.",
+        "comments": "Essential to check in with the forester on the way up -  this is private forestry land and open fires are forbidden under ANY conditions.\r\n\r\nDownwind potential is limited at this site due to the rough terrrain. Flying into wind can be difficult but hugely rewarding, especially if there is a SE component which allows you to fly past the spectacular waterfalls that tumble over the escarpment. This is the most scenic site in Zimbabwe and there is nothing like soaring the evening breeze and watching the sunset reflected in the clouds and plains of Mozambique.\r\n\r\nTheft can be a problem on this site so take care of your belongings.\r\n\r\nHas cell phone coverage but nearest medical facilities are in Mutare +1hr.",
+        "weather": "Just the obvious."
+      }
+    }
+  ]
+}
