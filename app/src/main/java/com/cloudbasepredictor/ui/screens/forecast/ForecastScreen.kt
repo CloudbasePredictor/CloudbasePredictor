@@ -359,6 +359,7 @@ private fun ForecastReadyContent(
         ) { mode ->
             when (mode) {
                 ForecastMode.THERMIC -> {
+                    val chartRequestedModel = uiState.chartRequestedModel
                     ThermicForecastView(
                         uiState = uiState,
                         onVisibleTopAltitudeChange = onForecastViewportTopChanged,
@@ -367,7 +368,7 @@ private fun ForecastReadyContent(
                             BackHandler(enabled = enabled, onBack = onBack)
                         },
                         modifier = Modifier.fillMaxSize().semantics {
-                            uiState.chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
+                            chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
                         },
                     )
                 }
