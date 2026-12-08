@@ -2,7 +2,9 @@ package com.cloudbasepredictor.e2e
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -12,6 +14,7 @@ import com.cloudbasepredictor.CloudbasePredictorApplication
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ChartRequestedModelKey
 import com.cloudbasepredictor.ui.screens.forecast.ForecastRoute
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FORECAST_ERROR_MESSAGE
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_OPTION_PREFIX
@@ -120,7 +123,7 @@ class ForecastModelE2eTest {
         composeRule.onNodeWithTag(MODEL_OPTION_PREFIX + model.apiName).performClick()
 
         waitForChartLoaded(model)
-        composeRule.onNodeWithTag(THERMIC_VIEW).assertIsDisplayed()
+        composeRule.onNode(thermicChartFor(model)).assertIsDisplayed()
     }
 
     private fun waitForChartLoaded(model: ForecastModel) {
@@ -131,8 +134,11 @@ class ForecastModelE2eTest {
                 val message = error.config[SemanticsProperties.Text].joinToString { it.text }
                 throw AssertionError("${model.displayName} (${model.apiName}) forecast failed: $message")
             }
-            composeRule.onAllNodesWithTag(THERMIC_VIEW)
+            composeRule.onAllNodes(thermicChartFor(model))
                 .fetchSemanticsNodes().isNotEmpty()
         }
     }
+
+    private fun thermicChartFor(model: ForecastModel): SemanticsMatcher =
+        hasTestTag(THERMIC_VIEW) and SemanticsMatcher.expectValue(ChartRequestedModelKey, model)
 }

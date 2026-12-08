@@ -53,6 +53,20 @@ class ForecastReducerTest {
     }
 
     @Test
+    fun readyChartKeepsSnapshotRequestIdentityDuringModelSwitch() {
+        val state = reduce(
+            inputs = inputs(
+                place = place,
+                snapshot = snapshot(hourly = forecastData()).copy(resolvedModel = ForecastModel.ICON_EU),
+            ).copy(chartRequestedModel = ForecastModel.ICON_D2),
+        ) as ForecastReadyUiState
+
+        assertEquals(ForecastModel.ICON_SEAMLESS, state.selectedModel)
+        assertEquals(ForecastModel.ICON_EU, state.resolvedModel)
+        assertEquals(ForecastModel.ICON_D2, state.chartRequestedModel)
+    }
+
+    @Test
     fun failedRefreshPreservesCachedForecast() {
         // A background refresh failed (error present) but a usable cached forecast still exists,
         // so the chart must stay up rather than being wiped by a full-screen error.
