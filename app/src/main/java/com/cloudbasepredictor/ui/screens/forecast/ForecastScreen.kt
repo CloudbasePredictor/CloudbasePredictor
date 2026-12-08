@@ -317,6 +317,7 @@ private fun ForecastErrorContent(
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = errorMessage,
+            modifier = Modifier.testTag(ForecastTestTags.FORECAST_ERROR_MESSAGE),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

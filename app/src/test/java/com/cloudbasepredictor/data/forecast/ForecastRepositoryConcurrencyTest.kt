@@ -15,6 +15,8 @@ import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.WeatherCode
+import com.cloudbasepredictor.model.WeatherCondition
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -240,6 +242,28 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
+    fun aromeHdWithMissingWeatherCodesPublishesAndCachesBothDays() = runBlocking {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val fixture = Fixture(model = model)
+        val valid = twoDayResponse()
+        fixture.api.nextResponse = valid.copy(
+            daily = requireNotNull(valid.daily).copy(weatherCodes = listOf(null, null)),
+        )
+
+        fixture.load(forecastDays = 2)
+
+        val snapshot = requireNotNull(fixture.repository.observeForecast(PLACE.id, model).first())
+        val days = requireNotNull(snapshot.hourlyData).dailyForecasts
+        assertEquals(model, snapshot.resolvedModel)
+        assertEquals(2, snapshot.forecastDays)
+        assertEquals(listOf("2099-01-01", "2099-01-02"), days.map { it.date })
+        assertEquals(List(2) { WeatherCondition.UNKNOWN }, days.map { WeatherCode.condition(it.weatherCode) })
+        val cached = requireNotNull(fixture.store.read(PLACE.id, model.apiName))
+        assertEquals(2, cached.forecastDays)
+        assertEquals(snapshot.hourlyData, Json.decodeFromString<HourlyForecastData>(cached.hourlyDataJson))
+    }
+
+    @Test
     fun validationChecksOnlyTheRequestedPartOfALongerResponse() = runBlocking {
         val fixture = Fixture()
         fixture.api.nextResponse = responseWithUnmatchedSecondDay()
@@ -273,17 +297,7 @@ class ForecastRepositoryConcurrencyTest {
     fun databaseRecordWithOverstatedHorizonIsReplacedByANetworkForecast() = runBlocking {
         val fixture = Fixture()
         fixture.store.upsert(record().copy(forecastDays = 2))
-        val twoDays = responseWithUnmatchedSecondDay().let { data ->
-            data.copy(
-                hourly = data.hourly.copy(
-                    time = listOf("2099-01-01T12:00", "2099-01-02T12:00"),
-                    temperature2m = listOf(18.0, 19.0),
-                    dewPoint2m = listOf(9.0, 10.0),
-                    windSpeed10m = listOf(12.0, 14.0),
-                    windDirection10m = listOf(180.0, 190.0),
-                ),
-            )
-        }
+        val twoDays = twoDayResponse()
         fixture.api.nextResponse = twoDays
 
         fixture.load(forceRefresh = false, forecastDays = 2)
@@ -317,12 +331,12 @@ class ForecastRepositoryConcurrencyTest {
         assertEquals(previousRecord, fixture.store.read(PLACE.id, MODEL.apiName))
     }
 
-    private class Fixture(networkGate: Gate? = null) {
+    private class Fixture(networkGate: Gate? = null, private val model: ForecastModel = MODEL) {
         val store = GatedStore()
         val sources = InMemoryDataSourceRepository()
         private val context = ContextWrapper(null)
         val errors = DatabaseErrorManager(context)
-        val api = FakeApi(networkGate)
+        val api = FakeApi(networkGate, model)
         val repository = InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
             dataSourceRepository = sources,
@@ -335,12 +349,12 @@ class ForecastRepositoryConcurrencyTest {
 
         suspend fun load(place: SavedPlace = PLACE, forceRefresh: Boolean = true, forecastDays: Int = 1) {
             api.expectedForecastDays = forecastDays
-            repository.loadForecast(place, forceRefresh, MODEL, forecastDays)
+            repository.loadForecast(place, forceRefresh, model, forecastDays)
         }
 
         suspend fun assertEmpty() {
-            assertNull(repository.observeForecast(PLACE.id, MODEL).first())
-            assertNull(store.read(PLACE.id, MODEL.apiName))
+            assertNull(repository.observeForecast(PLACE.id, model).first())
+            assertNull(store.read(PLACE.id, model.apiName))
         }
     }
 
@@ -377,7 +391,7 @@ class ForecastRepositoryConcurrencyTest {
         override suspend fun deleteAll() = delegate.deleteAll()
     }
 
-    private class FakeApi(private val gate: Gate?) : OpenMeteoApi {
+    private class FakeApi(private val gate: Gate?, private val model: ForecastModel) : OpenMeteoApi {
         var nextResponse = response()
         var expectedForecastDays = 1
 
@@ -399,7 +413,7 @@ class ForecastRepositoryConcurrencyTest {
             models: String?,
         ): OpenMeteoHourlyForecastResponse {
             assertEquals(expectedForecastDays, forecastDays)
-            assertEquals(MODEL.apiName, models)
+            assertEquals(model.apiName, models)
             gate?.await()
             return nextResponse.copy(latitude = latitude, longitude = longitude)
         }
@@ -440,6 +454,19 @@ class ForecastRepositoryConcurrencyTest {
                     temperatureMaxCelsius = listOf(18.0, 19.0),
                     temperatureMinCelsius = listOf(9.0, 10.0),
                     weatherCodes = listOf(1, 1),
+                ),
+            )
+        }
+
+        private fun twoDayResponse(): OpenMeteoHourlyForecastResponse {
+            val data = responseWithUnmatchedSecondDay()
+            return data.copy(
+                hourly = data.hourly.copy(
+                    time = listOf("2099-01-01T12:00", "2099-01-02T12:00"),
+                    temperature2m = listOf(18.0, 19.0),
+                    dewPoint2m = listOf(9.0, 10.0),
+                    windSpeed10m = listOf(12.0, 14.0),
+                    windDirection10m = listOf(180.0, 190.0),
                 ),
             )
         }

@@ -39,6 +39,7 @@ object ForecastTestTags {
     const val MODEL_OPTION_PREFIX = "forecast_model_option_"
 
     const val FORECAST_CHART_AREA = "forecast_chart_area"
+    const val FORECAST_ERROR_MESSAGE = "forecast_error_message"
     const val MAP_PANEL = "forecast_map_panel"
     const val MAP_PANEL_SURFACE = "forecast_map_panel_surface"
     const val DAY_CHIP_PREFIX = "forecast_day_chip_"

@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.remote
 
 import com.cloudbasepredictor.model.DailyForecast
+import com.cloudbasepredictor.model.WeatherCode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -35,12 +36,11 @@ fun OpenMeteoForecastResponse.toDomainModels(): List<DailyForecast> {
     return (0 until itemsCount).mapNotNull { index ->
         val maxTemp = daily.temperatureMaxCelsius[index] ?: return@mapNotNull null
         val minTemp = daily.temperatureMinCelsius[index] ?: return@mapNotNull null
-        val weatherCode = daily.weatherCodes[index] ?: return@mapNotNull null
         DailyForecast(
             date = daily.time[index],
             maxTemperatureCelsius = maxTemp,
             minTemperatureCelsius = minTemp,
-            weatherCode = weatherCode,
+            weatherCode = daily.weatherCodes[index] ?: WeatherCode.UNKNOWN,
         )
     }
 }
