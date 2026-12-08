@@ -123,22 +123,13 @@ class ForecastViewModel @Inject constructor(
         previous.place?.id == current.place?.id && previous.model == current.model
     }
 
-    private val selectedForecast = forecastTarget.flatMapLatest { target ->
+    private val observedForecast = forecastTarget.flatMapLatest { target ->
         val place = target.place
         if (place == null) {
-            flowOf(null)
+            flowOf(ObservedForecast(target, snapshot = null))
         } else {
             forecastRepository.observeForecast(place.id, target.model)
-        }
-    }
-
-    private val forecastRefreshTarget = forecastTarget.flatMapLatest { target ->
-        val place = target.place
-        if (place == null) {
-            flowOf(ForecastRefreshTarget(target, snapshot = null))
-        } else {
-            forecastRepository.observeForecast(place.id, target.model)
-                .map { snapshot -> ForecastRefreshTarget(target, snapshot) }
+                .map { snapshot -> ObservedForecast(target, snapshot) }
         }
     }
 
@@ -176,17 +167,18 @@ class ForecastViewModel @Inject constructor(
 
     private val uiInputs = combine(
         selectedPlace,
-        selectedForecast,
+        observedForecast,
         chartContext,
         isLoading,
         errorMessage,
-    ) { place, snapshot, currentChartContext, loading, currentError ->
+    ) { place, forecast, currentChartContext, loading, currentError ->
         ForecastUiInputs(
             place = place,
-            snapshot = snapshot,
+            snapshot = forecast.snapshot,
             chartContext = currentChartContext,
             isLoading = loading,
             errorMessage = currentError,
+            chartRequestedModel = forecast.target.model,
         )
     }
 
@@ -255,7 +247,7 @@ class ForecastViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            combine(forecastRefreshTarget, refreshFailures) { target, failures -> target to failures }
+            combine(observedForecast, refreshFailures) { target, failures -> target to failures }
                 .collectLatest { (refreshTarget, failures) ->
                     scheduleRefreshForSnapshot(refreshTarget, failures)
                 }
@@ -444,7 +436,7 @@ class ForecastViewModel @Inject constructor(
     }
 
     private suspend fun scheduleRefreshForSnapshot(
-        refreshTarget: ForecastRefreshTarget,
+        refreshTarget: ObservedForecast,
         failures: Int,
     ) {
         val target = refreshTarget.target
@@ -497,6 +489,7 @@ internal data class ForecastUiInputs(
     val chartContext: ForecastChartContext,
     val isLoading: Boolean,
     val errorMessage: String?,
+    val chartRequestedModel: ForecastModel? = null,
 )
 
 internal data class MapAndUnitPreferences(
@@ -633,7 +626,10 @@ internal fun reduceForecastUiState(
             ),
         ),
     )
-    return readyState?.copy(isRefreshing = loading) ?: ForecastErrorUiState(
+    return readyState?.copy(
+        isRefreshing = loading,
+        chartRequestedModel = inputs.chartRequestedModel,
+    ) ?: ForecastErrorUiState(
         errorMessage = incompleteDataError,
         selectedPlace = place,
         selectedForecastMode = currentChartContext.selectedForecastMode,
@@ -652,7 +648,7 @@ private data class ForecastLoadTarget(
     val model: ForecastModel,
 )
 
-private data class ForecastRefreshTarget(
+private data class ObservedForecast(
     val target: ForecastLoadTarget,
     val snapshot: ForecastSnapshot?,
 )

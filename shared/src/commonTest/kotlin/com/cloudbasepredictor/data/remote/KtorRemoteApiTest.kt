@@ -3,6 +3,7 @@ package com.cloudbasepredictor.data.remote
 import com.cloudbasepredictor.model.ForecastModel
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -117,6 +118,45 @@ class KtorRemoteApiTest {
                 )
             }
             assertEquals(500, exception.statusCode)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun hourlyForecast_retriesTheSameRequestOnceAfterSocketTimeout() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        var failAllAttempts = false
+        val engine = MockEngine { request ->
+            requests += request
+            if (requests.size == 1 || failAllAttempts) {
+                throw SocketTimeoutException("Timed out reading response", null)
+            }
+            respondJson(HOURLY_FORECAST_RESPONSE)
+        }
+        val client = createCloudbaseHttpClient(engine, testJson)
+        val api = KtorOpenMeteoApi(client, TEST_OPEN_METEO_BASE_URL)
+
+        try {
+            val response = api.getHourlyForecast(
+                latitude = 46.5,
+                longitude = 7.8,
+                forecastDays = 6,
+                models = ForecastModel.ICON_SEAMLESS.apiName,
+            )
+
+            assertEquals(46.5, response.latitude)
+            assertEquals(2, requests.size)
+            assertEquals(requests[0].url, requests[1].url)
+            assertEquals("6", requests[1].url.parameters["forecast_days"])
+            assertEquals("icon_seamless", requests[1].url.parameters["models"])
+
+            requests.clear()
+            failAllAttempts = true
+            assertFailsWith<SocketTimeoutException> {
+                api.getHourlyForecast(latitude = 46.5, longitude = 7.8)
+            }
+            assertEquals(2, requests.size)
         } finally {
             client.close()
         }

@@ -1,10 +1,12 @@
 package com.cloudbasepredictor.e2e
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,13 +14,14 @@ import com.cloudbasepredictor.CloudbasePredictorApplication
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ChartRequestedModelKey
 import com.cloudbasepredictor.ui.screens.forecast.ForecastRoute
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FORECAST_ERROR_MESSAGE
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_OPTION_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTOR_BUTTON
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
-import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -48,14 +51,12 @@ class ForecastModelE2eTest {
     )
 
     private val loadTimeoutMs = 60_000L
+    private val startingModel = ForecastModel.ICON_SEAMLESS
 
     @Before
     fun setUp() {
         val appGraph = (composeRule.activity.application as CloudbasePredictorApplication).appGraph
-        assertSame(
-            appGraph.openMeteoRemoteDataSource,
-            appGraph.openMeteoRemoteDataSource,
-        )
+        appGraph.forecastModelRepository.selectModel(startingModel)
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,
@@ -73,8 +74,7 @@ class ForecastModelE2eTest {
 
     @Test
     fun bestMatch_loadsAndShowsThermicChart() {
-        waitForChartLoaded()
-        composeRule.onNodeWithTag(THERMIC_VIEW).assertIsDisplayed()
+        selectModelAndVerifyChart(ForecastModel.BEST_MATCH)
     }
 
     @Test
@@ -113,7 +113,7 @@ class ForecastModelE2eTest {
     }
 
     private fun selectModelAndVerifyChart(model: ForecastModel) {
-        waitForChartLoaded()
+        waitForChartLoaded(startingModel)
 
         composeRule.onNodeWithTag(MODEL_SELECTOR_BUTTON).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -122,24 +122,23 @@ class ForecastModelE2eTest {
         }
         composeRule.onNodeWithTag(MODEL_OPTION_PREFIX + model.apiName).performClick()
 
-        waitForForecastReady()
-        composeRule.onNodeWithTag(THERMIC_VIEW).assertIsDisplayed()
+        waitForChartLoaded(model)
+        composeRule.onNode(thermicChartFor(model)).assertIsDisplayed()
     }
 
-    private fun waitForChartLoaded() {
+    private fun waitForChartLoaded(model: ForecastModel) {
         composeRule.waitUntil(timeoutMillis = loadTimeoutMs) {
-            composeRule.onAllNodesWithTag(THERMIC_VIEW)
+            val error = composeRule.onAllNodesWithTag(FORECAST_ERROR_MESSAGE)
+                .fetchSemanticsNodes().firstOrNull()
+            if (error != null) {
+                val message = error.config[SemanticsProperties.Text].joinToString { it.text }
+                throw AssertionError("${model.displayName} (${model.apiName}) forecast failed: $message")
+            }
+            composeRule.onAllNodes(thermicChartFor(model))
                 .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    private fun waitForForecastReady() {
-        composeRule.waitUntil(timeoutMillis = loadTimeoutMs) {
-            val chartVisible = composeRule.onAllNodesWithTag(THERMIC_VIEW)
-                .fetchSemanticsNodes().isNotEmpty()
-            val retryVisible = composeRule.onAllNodesWithText("Retry")
-                .fetchSemanticsNodes().isNotEmpty()
-            chartVisible || retryVisible
-        }
-    }
+    private fun thermicChartFor(model: ForecastModel): SemanticsMatcher =
+        hasTestTag(THERMIC_VIEW) and SemanticsMatcher.expectValue(ChartRequestedModelKey, model)
 }

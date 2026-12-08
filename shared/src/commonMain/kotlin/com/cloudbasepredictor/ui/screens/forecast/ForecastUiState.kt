@@ -118,4 +118,6 @@ data class ForecastReadyUiState(
     override val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     override val unitPreset: UnitPreset = UnitPreset.METRIC_KMH,
     override val displayUnits: DisplayUnits = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+    /** Requested model of the snapshot supplying the chart data. */
+    val chartRequestedModel: ForecastModel? = null,
 ) : ForecastUiState

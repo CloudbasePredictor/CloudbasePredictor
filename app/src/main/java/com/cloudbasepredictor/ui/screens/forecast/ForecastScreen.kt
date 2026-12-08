@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,6 +69,8 @@ import com.cloudbasepredictor.ui.screens.forecast.views.WindForecastView
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.collectLatest
+
+internal val ChartRequestedModelKey = SemanticsPropertyKey<ForecastModel>("ChartRequestedModel")
 
 @Composable
 fun ForecastRoute(
@@ -317,6 +321,7 @@ private fun ForecastErrorContent(
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = errorMessage,
+            modifier = Modifier.testTag(ForecastTestTags.FORECAST_ERROR_MESSAGE),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -354,6 +359,7 @@ private fun ForecastReadyContent(
         ) { mode ->
             when (mode) {
                 ForecastMode.THERMIC -> {
+                    val chartRequestedModel = uiState.chartRequestedModel
                     ThermicForecastView(
                         uiState = uiState,
                         onVisibleTopAltitudeChange = onForecastViewportTopChanged,
@@ -361,7 +367,9 @@ private fun ForecastReadyContent(
                         overlayBackHandler = { enabled, onBack ->
                             BackHandler(enabled = enabled, onBack = onBack)
                         },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().semantics {
+                            chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
+                        },
                     )
                 }
                 ForecastMode.STUVE -> {

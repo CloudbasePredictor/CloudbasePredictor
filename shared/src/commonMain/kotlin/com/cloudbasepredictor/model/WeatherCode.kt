@@ -19,6 +19,8 @@ enum class WeatherCondition {
 }
 
 object WeatherCode {
+    const val UNKNOWN = -1
+
     fun condition(code: Int): WeatherCondition = when (code) {
         0 -> WeatherCondition.CLEAR_SKY
         1, 2, 3 -> WeatherCondition.PARTLY_CLOUDY

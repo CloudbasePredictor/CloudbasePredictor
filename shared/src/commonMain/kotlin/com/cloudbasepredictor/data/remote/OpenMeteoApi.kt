@@ -1,8 +1,12 @@
 package com.cloudbasepredictor.data.remote
 
 import io.ktor.client.HttpClient
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 interface OpenMeteoApi {
     suspend fun getForecast(
@@ -63,7 +67,7 @@ class KtorOpenMeteoApi(
         timezone: String,
         models: String?,
     ): OpenMeteoHourlyForecastResponse {
-        return executeJsonRequest {
+        val request: suspend () -> HttpResponse = {
             httpClient.get(forecastEndpoint) {
                 parameter("latitude", latitude)
                 parameter("longitude", longitude)
@@ -75,6 +79,13 @@ class KtorOpenMeteoApi(
                     parameter("models", models)
                 }
             }
+        }
+        return try {
+            executeJsonRequest(request)
+        } catch (_: SocketTimeoutException) {
+            // OkHttp does not retry a socket timeout after it has sent the request.
+            currentCoroutineContext().ensureActive()
+            executeJsonRequest(request)
         }
     }
 }
