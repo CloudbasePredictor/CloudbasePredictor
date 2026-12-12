@@ -218,7 +218,7 @@ jobs:
         run: mv artifacts/mapping/mapping.txt "artifacts/mapping/CloudbasePredictor_${GITHUB_REF_NAME}_mapping.txt"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: true
