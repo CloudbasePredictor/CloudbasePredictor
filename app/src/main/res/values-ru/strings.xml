@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">Данные карты: © участники OpenStreetMap (ODbL), SRTM\nСтиль карты: © OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">Исходные данные OpenMapTiles</string>
     <string name="about_openstreetmap">Участники OpenStreetMap</string>
-    <string name="about_nasa_gibs">NASA GIBS</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20 true colour)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">При поддержке Esri\nИсточники: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © участники OpenStreetMap, TomTom, Garmin, FAO, NOAA и сообщество пользователей ГИС</string>
     <string name="about_technology">Технологии</string>
@@ -134,7 +134,7 @@
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">Данные карты: © участники OpenStreetMap (ODbL), SRTM\nСтиль карты: © OpenTopoMap (CC-BY-SA)</string>
     <string name="map_attribution_nasa_gibs_compact">NASA GIBS</string>
-    <string name="map_attribution_nasa_gibs_full">Изображения: NASA Global Imagery Browse Services (GIBS)</string>
+    <string name="map_attribution_nasa_gibs_full">Изображения: NASA GIBS, VIIRS NOAA-20 Corrected Reflectance (True Color)</string>
     <string name="map_attribution_esri_world_imagery_compact">При поддержке Esri · Источники</string>
     <string name="map_attribution_esri_world_imagery_full">При поддержке Esri\nИсточники: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © участники OpenStreetMap, TomTom, Garmin, FAO, NOAA и сообщество пользователей ГИС</string>
     <string name="map_attribution_paraglidingearth_compact">© ParaglidingEarth CC BY-SA</string>

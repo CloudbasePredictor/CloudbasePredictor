@@ -38,7 +38,7 @@ Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepre
 - **Favourite places** — save your flying sites, switch between them instantly, and choose whether Favorites opens on startup
 - **Interactive map** — pick any location on an OpenStreetMap-based map to get a forecast
 - **Launch sites** — browse nearby ParaglidingEarth launches and disable launch-site loading when you do not need it
-- **Selectable map layers** — switch between OpenFreeMap, OpenTopoMap, NASA GIBS true-colour imagery, and Esri World Imagery
+- **Selectable map layers** — switch between OpenFreeMap, OpenTopoMap, NASA GIBS true-colour imagery (VIIRS NOAA-20), and Esri World Imagery
 - **Pinch-to-zoom** — adjust the visible altitude range on all chart views
 - **Dark theme** — full Material 3 dark-mode support
 
@@ -86,7 +86,7 @@ with documented sources and numerical tolerances, alongside its golden regressio
 
 - Forecast data is provided by [Open-Meteo](https://open-meteo.com/), including pressure-level forecast profiles from models such as ICON and GFS.
 - Paragliding launch site data is provided by [ParaglidingEarth](https://paragliding.earth/) and licensed under Creative Commons Attribution-ShareAlike 3.0. Launch-site loading can be disabled in Settings.
-- Map layers include the [OpenFreeMap](https://openfreemap.org/) Liberty style, [OpenTopoMap](https://opentopomap.org/about), [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) true-colour imagery, and [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
+- Map layers include the [OpenFreeMap](https://openfreemap.org/) Liberty style, [OpenTopoMap](https://opentopomap.org/about), [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) true-colour imagery from the VIIRS NOAA-20 Corrected Reflectance product, and [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
 - OpenFreeMap uses [OpenMapTiles](https://openmaptiles.org/) and data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenTopoMap uses data from OpenStreetMap contributors and SRTM, with map style by OpenTopoMap (CC-BY-SA).
 - Maps use [MapLibre Compose](https://maplibre.org/maplibre-compose/) and MapLibre for Android; the web app embeds MapLibre GL JS in a DOM host.
 

@@ -1,6 +1,8 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.NASA_GIBS_MAX_NATIVE_ZOOM
+import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
 
 internal sealed interface WebMapStyle {
     data class Url(val value: String) : WebMapStyle
@@ -30,12 +32,8 @@ internal fun buildWebMapStyle(
     )
     MapLayerPreference.NASA_GIBS -> WebMapStyle.Raster(
         sourceId = "nasa-gibs-true-color",
-        tileUrls = listOf(
-            "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/" +
-                "MODIS_Terra_CorrectedReflectance_TrueColor/default/$nasaDateUtc/" +
-                "GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
-        ),
-        maxNativeZoom = 9,
+        tileUrls = listOf(nasaGibsTrueColorTileUrl(nasaDateUtc)),
+        maxNativeZoom = NASA_GIBS_MAX_NATIVE_ZOOM,
         attribution = layer.attributionFull,
     )
     MapLayerPreference.ESRI_WORLD_IMAGERY -> WebMapStyle.Raster(

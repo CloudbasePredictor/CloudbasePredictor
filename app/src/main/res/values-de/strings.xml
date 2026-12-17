@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), SRTM\nKartenstil: © OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">OpenMapTiles-Quelldaten</string>
     <string name="about_openstreetmap">OpenStreetMap-Mitwirkende</string>
-    <string name="about_nasa_gibs">NASA GIBS</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20 true colour)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">Bereitgestellt von Esri\nQuellen: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © OpenStreetMap-Mitwirkende, TomTom, Garmin, FAO, NOAA und die GIS-Nutzergemeinschaft</string>
     <string name="about_technology">Technologie</string>
@@ -134,7 +134,7 @@
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), SRTM\nKartenstil: © OpenTopoMap (CC-BY-SA)</string>
     <string name="map_attribution_nasa_gibs_compact">NASA GIBS</string>
-    <string name="map_attribution_nasa_gibs_full">Bilddaten: NASA Global Imagery Browse Services (GIBS)</string>
+    <string name="map_attribution_nasa_gibs_full">Bilddaten: NASA GIBS, VIIRS NOAA-20 Corrected Reflectance (True Color)</string>
     <string name="map_attribution_esri_world_imagery_compact">Bereitgestellt von Esri · Quellen</string>
     <string name="map_attribution_esri_world_imagery_full">Bereitgestellt von Esri\nQuellen: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © OpenStreetMap-Mitwirkende, TomTom, Garmin, FAO, NOAA und die GIS-Nutzergemeinschaft</string>
     <string name="map_attribution_paraglidingearth_compact">© ParaglidingEarth CC BY-SA</string>

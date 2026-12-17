@@ -2,11 +2,11 @@ package com.cloudbasepredictor.ui.map
 
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapLayerStyleTest {
@@ -21,8 +21,11 @@ class MapLayerStyleTest {
     fun nasaGibsTrueColorTileUrl_usesExplicitDateAndGoogleMapsCompatibleTiles() {
         val url = nasaGibsTrueColorTileUrl("2026-05-14")
 
-        assertTrue(url.contains("/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-05-14/"))
-        assertTrue(url.contains("/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg"))
+        assertEquals(
+            "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/" +
+                "default/2026-05-14/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpeg",
+            url,
+        )
     }
 
     @Test
