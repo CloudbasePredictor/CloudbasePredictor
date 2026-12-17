@@ -7,6 +7,8 @@ For every file that defines `@Composable` UI, add at least one `@Preview` functi
 
 Keep preview sample data for UI models in a dedicated preview data layer (for example `ui/preview/PreviewData.kt` or feature-level `PreviewData.kt`) and reuse it from previews instead of hardcoding values inline.
 
+A pull request that changes the UI or rendered output shows before and after screenshots of the affected views side by side, following dev-flow `pr-media.md` (images linked from the `pr-assets` branch); capture them on an emulator from release builds of the base and of the head.
+
 Manual test commands (agent and user):
 
 Regular verification groups:
