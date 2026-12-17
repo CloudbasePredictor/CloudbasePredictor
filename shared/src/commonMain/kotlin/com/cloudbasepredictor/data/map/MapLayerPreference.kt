@@ -20,7 +20,7 @@ enum class MapLayerPreference(
     NASA_GIBS(
         label = "Satellite (GIBS)",
         attributionCompact = "NASA GIBS",
-        attributionFull = "Imagery: NASA GIBS, $NASA_GIBS_TRUE_COLOR_PRODUCT",
+        attributionFull = NASA_GIBS_ATTRIBUTION_FULL,
     ),
     ESRI_WORLD_IMAGERY(
         label = "Satellite (Esri)",

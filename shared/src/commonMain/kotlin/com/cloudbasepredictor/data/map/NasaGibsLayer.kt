@@ -3,6 +3,12 @@ package com.cloudbasepredictor.data.map
 /** Daily true-colour product shown by the NASA GIBS map layer. */
 const val NASA_GIBS_TRUE_COLOR_PRODUCT = "VIIRS NOAA-20 Corrected Reflectance (True Color)"
 
+/** Short source name for About screens. */
+const val NASA_GIBS_SOURCE_NAME = "NASA GIBS (VIIRS NOAA-20)"
+
+/** Full map attribution; Android string resources repeat it with a localised "Imagery" prefix. */
+const val NASA_GIBS_ATTRIBUTION_FULL = "Imagery: NASA GIBS, $NASA_GIBS_TRUE_COLOR_PRODUCT"
+
 /** Deepest level of the GIBS `GoogleMapsCompatible_Level9` tile matrix set. */
 const val NASA_GIBS_MAX_NATIVE_ZOOM = 9
 

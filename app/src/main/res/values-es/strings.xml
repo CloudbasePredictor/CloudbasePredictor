@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">Datos del mapa: © colaboradores de OpenStreetMap (ODbL), SRTM\nEstilo del mapa: © OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">Datos de origen de OpenMapTiles</string>
     <string name="about_openstreetmap">Colaboradores de OpenStreetMap</string>
-    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20 true colour)</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">Con tecnología de Esri\nFuentes: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © colaboradores de OpenStreetMap, TomTom, Garmin, FAO, NOAA y la comunidad de usuarios de SIG</string>
     <string name="about_technology">Tecnología</string>

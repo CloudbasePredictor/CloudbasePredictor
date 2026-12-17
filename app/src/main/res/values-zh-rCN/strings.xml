@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">地图数据：© OpenStreetMap 贡献者 (ODbL)、SRTM\n地图样式：© OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">OpenMapTiles 源数据</string>
     <string name="about_openstreetmap">OpenStreetMap 贡献者</string>
-    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20 true colour)</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">由 Esri 提供技术支持\n来源：Esri、Vantor、GeoEye、Earthstar Geographics、CNES/Airbus DS、USDA、USGS、AeroGRID、IGN、© OpenStreetMap 贡献者、TomTom、Garmin、FAO、NOAA 以及 GIS 用户社区</string>
     <string name="about_technology">技术</string>

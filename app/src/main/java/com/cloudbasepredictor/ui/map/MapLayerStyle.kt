@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.NASA_GIBS_MAX_NATIVE_ZOOM
-import com.cloudbasepredictor.data.map.NASA_GIBS_TRUE_COLOR_PRODUCT
+import com.cloudbasepredictor.data.map.NASA_GIBS_ATTRIBUTION_FULL
 import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.text.SimpleDateFormat
@@ -33,7 +33,6 @@ private const val OPENTOPOMAP_ATTRIBUTION_HTML =
 private const val OPENTOPOMAP_MAX_NATIVE_ZOOM = 17
 private const val OPENTOPOMAP_TILE_SIZE = 256
 private const val NASA_GIBS_LAYER_ID = "nasa-gibs-true-color"
-private const val NASA_GIBS_ATTRIBUTION_HTML = "NASA GIBS: $NASA_GIBS_TRUE_COLOR_PRODUCT"
 private const val NASA_GIBS_TILE_SIZE = 256
 private const val ESRI_WORLD_IMAGERY_LAYER_ID = "esri-world-imagery"
 private const val ESRI_WORLD_IMAGERY_TILE_URL =
@@ -79,7 +78,7 @@ internal fun MapRasterBaseLayer(layer: MapLayerPreference) {
                 options = TileSetOptions(
                     minZoom = 0,
                     maxZoom = NASA_GIBS_MAX_NATIVE_ZOOM,
-                    attributionHtml = NASA_GIBS_ATTRIBUTION_HTML,
+                    attributionHtml = NASA_GIBS_ATTRIBUTION_FULL,
                 ),
                 tileSize = NASA_GIBS_TILE_SIZE,
             )
