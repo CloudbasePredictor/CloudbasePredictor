@@ -449,12 +449,12 @@ fun buildWindChartFromData(
             cellList += cell
         }
 
-        // Keep the closest real sample beyond each edge for interpolation.
-        hourlyCells.lastOrNull { it.altitudeKm < visibleAltitudes.start }?.let(cellList::add)
+        // Keep the closest real sample above the ceiling for interpolation. Levels below the
+        // terrain are model extrapolation and are never used.
         hourlyCells.firstOrNull { it.altitudeKm > visibleAltitudes.endInclusive }?.let(cellList::add)
     }
 
-    if (cellList.isEmpty()) {
+    if (altitudeSet.isEmpty()) {
         return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
     }
 

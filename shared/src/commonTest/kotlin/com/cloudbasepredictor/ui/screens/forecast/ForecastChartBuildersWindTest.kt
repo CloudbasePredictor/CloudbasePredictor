@@ -37,7 +37,7 @@ class ForecastChartBuildersWindTest {
     }
 
     @Test
-    fun buildWindChartFromData_interpolatesAcrossViewportEdges() {
+    fun buildWindChartFromData_interpolatesAboveCeilingAndIgnoresLevelsBelowTerrain() {
         val chart = buildWindChartFromData(
             hourlyData = HourlyForecastData(
                 latitude = 45.9,
@@ -65,7 +65,8 @@ class ForecastChartBuildersWindTest {
         assertEquals(listOf(0.51f, 5.6f), chart.modelLevelAltitudesKm)
         assertEquals(chart.modelLevelAltitudesKm, chart.altitudeBandsKm)
         val profile = buildWindProfiles(chart.cells).getValue(12)
-        assertEquals(listOf(0.4f, 0.51f, 5.6f, 7.2f), profile.map { it.altitudeKm })
+        // 950 hPa at 0.4 km lies below the 0.5 km terrain and must not shape the profile.
+        assertEquals(listOf(0.51f, 5.6f, 7.2f), profile.map { it.altitudeKm })
 
         // Glyphs, background colour and cursor all sample the same wind vector.
         val midpoint = checkNotNull(interpolateWind(profile, 6.4f))
