@@ -7,7 +7,7 @@ import androidx.security.crypto.MasterKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.data.local.AppDatabase
-import com.cloudbasepredictor.data.local.MIGRATION_1_2
+import com.cloudbasepredictor.data.local.ALL_MIGRATIONS
 import com.cloudbasepredictor.data.local.SavedPlaceEntity
 import kotlinx.coroutines.runBlocking
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -91,7 +91,7 @@ class KeystoreDatabasePassphraseStoreTest {
         System.loadLibrary("sqlcipher")
         return Room.databaseBuilder(context, AppDatabase::class.java, TEST_DB_NAME)
             .openHelperFactory(SupportOpenHelperFactory(passphrase.toByteArray()))
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(*ALL_MIGRATIONS)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

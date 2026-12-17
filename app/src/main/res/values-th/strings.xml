@@ -69,7 +69,7 @@
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_launch_sites_label">จุดบินขึ้น</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
-    <string name="about_paraglidingearth_detail">ข้อมูลจุดบินขึ้นจัดทำโดย ParaglidingEarth และอยู่ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 3.0</string>
+    <string name="about_paraglidingearth_detail">ข้อมูลจุดบินขึ้นจัดทำโดย ParaglidingEarth และอยู่ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 3.0 แอปอ่านสำเนารายสัปดาห์จากเว็บไซต์ Cloudbase Predictor</string>
     <string name="about_map_services_label">บริการแผนที่และภาพถ่าย</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>

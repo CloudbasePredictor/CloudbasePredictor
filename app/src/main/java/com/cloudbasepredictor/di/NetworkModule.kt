@@ -1,10 +1,12 @@
 package com.cloudbasepredictor.di
 
+import android.content.Context
+import com.cloudbasepredictor.data.launch.BundledLaunchSiteSnapshot
+import com.cloudbasepredictor.data.launch.CachingLaunchSiteSnapshotSource
+import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
-import com.cloudbasepredictor.data.remote.KtorParaglidingEarthApi
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
-import com.cloudbasepredictor.data.remote.ParaglidingEarthApi
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -12,6 +14,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.IOException
 
 @BindingContainer
 object NetworkModule {
@@ -41,9 +45,30 @@ object NetworkModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideParaglidingEarthApi(
+    fun provideLaunchSiteSnapshotRepository(
+        context: Context,
         httpClient: HttpClient,
-    ): ParaglidingEarthApi = KtorParaglidingEarthApi(httpClient)
+        json: Json,
+    ): StaticLaunchSiteRepository {
+        val assets = context.applicationContext.assets
+        val bundled = BundledLaunchSiteSnapshot { relativePath ->
+            try {
+                assets.open("${CachingLaunchSiteSnapshotSource.BUNDLED_ASSET_DIRECTORY}/$relativePath")
+                    .use { it.readBytes() }
+            } catch (_: IOException) {
+                null
+            }
+        }
+        return StaticLaunchSiteRepository(
+            CachingLaunchSiteSnapshotSource(
+                httpClient = httpClient,
+                json = json,
+                baseUrl = CachingLaunchSiteSnapshotSource.PUBLISHED_SNAPSHOT_URL,
+                cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.BUNDLED_ASSET_DIRECTORY),
+                bundled = bundled,
+            ),
+        )
+    }
 
     @Provides
     @SingleIn(AppScope::class)

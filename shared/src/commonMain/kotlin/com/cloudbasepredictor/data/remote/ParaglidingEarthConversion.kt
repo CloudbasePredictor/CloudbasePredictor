@@ -47,7 +47,7 @@ private fun ParaglidingEarthProperties.toDomainModel(
             comments = comments.compactMultilineText(),
             weather = weather.compactMultilineText(),
             lastEdit = lastEdit.orSanitizedNull(),
-            link = pgeLink.orSanitizedNull()?.replace("http://", "https://"),
+            link = pgeLink.orSanitizedNull()?.toSafeLink(),
             orientations = launchSiteOrientations(),
             activities = launchSiteActivities(),
             landingName = landing?.landingName.orSanitizedNull(),
@@ -99,6 +99,15 @@ private fun MutableList<String>.addActivity(
     if (value == "1") add(label)
 }
 
+/** Keeps only web links (upgraded to https); any other scheme from the data is dropped. */
+private fun String.toSafeLink(): String? {
+    return when {
+        startsWith(HTTPS_PREFIX, ignoreCase = true) -> HTTPS_PREFIX + substring(HTTPS_PREFIX.length)
+        startsWith(HTTP_PREFIX, ignoreCase = true) -> HTTPS_PREFIX + substring(HTTP_PREFIX.length)
+        else -> null
+    }?.takeIf { it.length > HTTPS_PREFIX.length }
+}
+
 private fun String?.orSanitizedNull(): String? {
     return this
         ?.trim()
@@ -116,6 +125,8 @@ private data class LaunchCoordinates(
     val longitude: Double,
 )
 
+private const val HTTP_PREFIX = "http://"
+private const val HTTPS_PREFIX = "https://"
 private const val LONGITUDE_INDEX = 0
 private const val LATITUDE_INDEX = 1
 private const val MINIMUM_LATITUDE = -90.0

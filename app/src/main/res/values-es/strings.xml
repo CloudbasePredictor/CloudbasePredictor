@@ -69,7 +69,7 @@
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_launch_sites_label">Sitios de despegue</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
-    <string name="about_paraglidingearth_detail">Los datos de los sitios de despegue los proporciona ParaglidingEarth y están licenciados bajo Creative Commons Attribution-ShareAlike 3.0.</string>
+    <string name="about_paraglidingearth_detail">Los datos de los sitios de despegue los proporciona ParaglidingEarth y están licenciados bajo Creative Commons Attribution-ShareAlike 3.0. La aplicación lee una copia semanal desde el sitio web de Cloudbase Predictor.</string>
     <string name="about_map_services_label">Servicios de mapas e imágenes</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>

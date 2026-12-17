@@ -67,3 +67,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+/** Drops the launch-site cache of the former live ParaglidingEarth client; the snapshot replaced it. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `paragliding_launch_bounds_sites`")
+        db.execSQL("DROP TABLE IF EXISTS `paragliding_launch_bounds_cache`")
+        db.execSQL("DROP TABLE IF EXISTS `paragliding_launch_sites`")
+    }
+}
+
+/** Every migration, in order; the database builder and the migration test both use this list. */
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)

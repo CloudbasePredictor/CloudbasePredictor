@@ -162,40 +162,6 @@ class KtorRemoteApiTest {
         }
     }
 
-    @Test
-    fun paraglidingEarthApi_buildsBoundingBoxRequest() = runTest {
-        val requests = mutableListOf<HttpRequestData>()
-        val engine = MockEngine { request ->
-            requests += request
-            respondJson(PARAGLIDING_EARTH_RESPONSE)
-        }
-        val client = createCloudbaseHttpClient(engine, testJson)
-
-        try {
-            val response = KtorParaglidingEarthApi(
-                httpClient = client,
-                baseUrl = TEST_PARAGLIDING_EARTH_BASE_URL,
-            ).getLaunchSitesInBounds(
-                north = 46.0,
-                south = 45.0,
-                west = 6.0,
-                east = 7.0,
-            )
-
-            assertEquals(1, response.features.size)
-            val request = requests.single()
-            assertEquals("/api/geojson/getBoundingBoxSites.php", request.url.encodedPath)
-            assertEquals("46.0", request.url.parameters["north"])
-            assertEquals("45.0", request.url.parameters["south"])
-            assertEquals("6.0", request.url.parameters["west"])
-            assertEquals("7.0", request.url.parameters["east"])
-            assertEquals("150", request.url.parameters["limit"])
-            assertEquals("detailled", request.url.parameters["style"])
-        } finally {
-            client.close()
-        }
-    }
-
     private companion object {
         val testJson = Json {
             ignoreUnknownKeys = true
@@ -204,13 +170,10 @@ class KtorRemoteApiTest {
 
         const val TEST_USER_AGENT = "CloudbasePredictor/test"
         const val TEST_OPEN_METEO_BASE_URL = "https://open-meteo.test"
-        const val TEST_PARAGLIDING_EARTH_BASE_URL = "https://paragliding.test/api"
         const val DAILY_FORECAST_RESPONSE =
             """{"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
         const val HOURLY_FORECAST_RESPONSE =
             """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]}}"""
-        const val PARAGLIDING_EARTH_RESPONSE =
-            """{"features":[{"id":"launch-1"}]}"""
         const val ERROR_RESPONSE = """{"error":true}"""
     }
 }

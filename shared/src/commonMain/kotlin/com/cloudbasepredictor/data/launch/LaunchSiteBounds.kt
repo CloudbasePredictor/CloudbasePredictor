@@ -6,8 +6,7 @@ import kotlin.math.roundToInt
 
 /**
  * Geographic bounding box used to query paragliding launch sites, normalized to a stable grid so
- * repeated map interactions reuse the same cache/tile selection. Shared between the Android live-API
- * cache (`DefaultLaunchSiteRepository`) and the web static-snapshot repository.
+ * repeated map interactions reuse the same tile selection. Used by the Android and web maps.
  */
 data class LaunchSiteBounds(
     val north: Double,

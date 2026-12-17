@@ -118,6 +118,15 @@ Increment the base version code in `app/build.gradle.kts`:
 versionCode = <nextBaseCode>        // increment
 ```
 
+Refresh the launch-site snapshot bundled in the APK, which the app uses until it
+can download the published one:
+
+```bash
+node scripts/launch-sites/export-android-snapshot.mjs \
+  --base-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites \
+  --output app/src/main/assets/launch-sites
+```
+
 ### 2. Add the store changelog
 
 Create `fastlane/metadata/android/en-US/changelogs/<versionCode * 10>.txt`
