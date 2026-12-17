@@ -57,6 +57,19 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     @Test
+    fun tileFromAnotherDataset_servesTheRequestButIsNotStored() = runBlocking {
+        server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")))
+        val manifest = source().loadManifest()
+        server.publish(dataset = "v2", tiles = mapOf(ALPS to tileJson("Niederhorn")))
+
+        val first = source().loadTile(manifest.tiles.single())
+        source().loadTile(manifest.tiles.single())
+
+        assertEquals(listOf("Niederhorn"), first.siteNames())
+        assertEquals(2, server.tileRequests.count { it == ALPS })
+    }
+
+    @Test
     fun firstLaunchOffline_usesBundledSnapshot() = runBlocking {
         server.offline = true
         val tile = tileJson("Beatenberg")

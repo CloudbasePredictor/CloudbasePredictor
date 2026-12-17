@@ -86,7 +86,11 @@ class CachingLaunchSiteSnapshotSource(
             ensureSuccess(response)
             val bytes = response.bodyAsBytes()
             json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString())
-                .also { writeAtomically(storedFile, bytes) }
+                .also {
+                    // A tile from another dataset (the site changed mid-session) serves this request
+                    // only; storing it would never match the manifest and force a download each time.
+                    if (sha256(bytes) == tile.sha256) writeAtomically(storedFile, bytes)
+                }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: IOException) {
@@ -110,10 +114,13 @@ class CachingLaunchSiteSnapshotSource(
         val bytes = response.bodyAsBytes()
         val manifest = json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString())
         require(manifest.tiles.isNotEmpty()) { "Launch-site manifest lists no tiles." }
-        writeAtomically(manifestFile, bytes)
-        val etag = response.headers[HttpHeaders.ETag].orEmpty()
-        val lastModified = response.headers[HttpHeaders.LastModified].orEmpty()
-        writeAtomically(validatorsFile, "$etag\n$lastModified".encodeToByteArray())
+        // Validators only describe a stored manifest: a failed write must not earn a 304 later.
+        validatorsFile.delete()
+        if (writeAtomically(manifestFile, bytes)) {
+            val etag = response.headers[HttpHeaders.ETag].orEmpty()
+            val lastModified = response.headers[HttpHeaders.LastModified].orEmpty()
+            writeAtomically(validatorsFile, "$etag\n$lastModified".encodeToByteArray())
+        }
         return manifest
     }
 
@@ -184,15 +191,15 @@ private fun ensureSuccess(response: HttpResponse) {
 private fun readOrNull(file: File): ByteArray? =
     runCatching { file.takeIf(File::isFile)?.readBytes() }.getOrNull()
 
-private fun writeAtomically(file: File, bytes: ByteArray) {
-    runCatching {
+/** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */
+private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
+    val stored = runCatching {
         file.parentFile?.mkdirs()
         val temporary = File(file.parentFile, "${file.name}.tmp")
         temporary.writeBytes(bytes)
-        if (!temporary.renameTo(file)) {
-            temporary.delete()
-        }
+        temporary.renameTo(file).also { renamed -> if (!renamed) temporary.delete() }
     }.onFailure { error -> Timber.w(error, "Could not store a launch-site snapshot file") }
+    return stored.getOrDefault(false)
 }
 
 private fun sha256(bytes: ByteArray): String =

@@ -1,15 +1,16 @@
 package com.cloudbasepredictor.data.local
 
 import androidx.room.testing.MigrationTestHelper
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
-@RunWith(AndroidJUnit4::class)
-class DatabaseMigrationTest {
+/** Schema 1 shipped up to v1.3.0 and schema 2 since; both must reach the latest one intact. */
+@RunWith(Parameterized::class)
+class DatabaseMigrationTest(private val startVersion: Int) {
     @get:Rule
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
@@ -18,15 +19,17 @@ class DatabaseMigrationTest {
 
     @Test
     fun migrateToLatest_keepsSavedPlacesAndDropsLaunchSiteCache() {
-        helper.createDatabase(TEST_DB_NAME, 2).use { db ->
+        helper.createDatabase(TEST_DB_NAME, startVersion).use { db ->
             db.execSQL(
                 "INSERT INTO saved_places (id, name, latitude, longitude, isFavorite) " +
                     "VALUES ('brauneck', 'Brauneck', 47.66, 11.52, 1)",
             )
-            db.execSQL(
-                "INSERT INTO paragliding_launch_bounds_cache " +
-                    "(boundsKey, south, west, north, east, fetchedAtMillis) VALUES ('k', 0, 0, 1, 1, 0)",
-            )
+            if (startVersion >= 2) {
+                db.execSQL(
+                    "INSERT INTO paragliding_launch_bounds_cache " +
+                        "(boundsKey, south, west, north, east, fetchedAtMillis) VALUES ('k', 0, 0, 1, 1, 0)",
+                )
+            }
         }
 
         helper.runMigrationsAndValidate(TEST_DB_NAME, LATEST_VERSION, true, *ALL_MIGRATIONS).use { db ->
@@ -41,8 +44,12 @@ class DatabaseMigrationTest {
         }
     }
 
-    private companion object {
-        const val TEST_DB_NAME = "migration-test.db"
-        const val LATEST_VERSION = 3
+    companion object {
+        private const val TEST_DB_NAME = "migration-test.db"
+        private const val LATEST_VERSION = 3
+
+        @JvmStatic
+        @Parameterized.Parameters(name = "from version {0}")
+        fun startVersions(): List<Int> = listOf(1, 2)
     }
 }
