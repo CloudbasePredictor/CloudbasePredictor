@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,10 +22,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.testutil.ShellInput
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -231,7 +230,10 @@ class MapScreenTest {
 
         performShellSwipe(mapSwipeRightFromLaunchSiteIconCoordinates())
 
-        waitForCameraMove(beforeDrag, cameraPosition)
+        composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+            val afterDrag = cameraPosition.get() ?: return@waitUntil false
+            cameraTargetChanged(beforeDrag, afterDrag)
+        }
 
         composeRule.runOnIdle {
             val afterDrag = requireNotNull(cameraPosition.get())
@@ -309,7 +311,10 @@ class MapScreenTest {
 
         performShellSwipe(mapSwipeRightFromCenterCoordinates())
 
-        waitForCameraMove(beforeDrag, cameraPosition)
+        composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+            val afterDrag = cameraPosition.get() ?: return@waitUntil false
+            cameraTargetChanged(beforeDrag, afterDrag)
+        }
 
         composeRule.runOnIdle {
             val afterDrag = requireNotNull(cameraPosition.get())
@@ -459,28 +464,13 @@ class MapScreenTest {
     }
 
     private fun performShellSwipe(coordinates: ShellSwipeCoordinates) {
-        ShellInput.swipe(
-            activity = composeRule.activity,
-            startX = coordinates.startX,
-            startY = coordinates.startY,
-            endX = coordinates.endX,
-            endY = coordinates.endY,
-        )
-    }
-
-    private fun waitForCameraMove(
-        beforeDrag: CameraPosition,
-        cameraPosition: AtomicReference<CameraPosition>,
-    ) {
-        try {
-            composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
-                val afterDrag = cameraPosition.get() ?: return@waitUntil false
-                cameraTargetChanged(beforeDrag, afterDrag)
-            }
-        } catch (timeout: ComposeTimeoutException) {
-            ShellInput.dumpDiagnostics("camera did not move after the shell swipe")
-            throw timeout
-        }
+        InstrumentationRegistry.getInstrumentation()
+            .uiAutomation
+            .executeShellCommand(
+                "input swipe ${coordinates.startX} ${coordinates.startY} " +
+                    "${coordinates.endX} ${coordinates.endY} 500",
+            )
+            .close()
     }
 
     private data class ShellSwipeCoordinates(
