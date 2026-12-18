@@ -1,5 +1,7 @@
 New in 1.9.1:
 
-- Refresh forecasts manually while keeping the current data visible, with clear progress and failure feedback.
-- Wind profiles now interpolate correctly between pressure levels and use clearer arrow and speed labels.
-- Keep the last good forecast when the weather service returns incomplete hourly data.
+- Launch sites come from a bundled snapshot, so they show offline and while ParaglidingEarth is down.
+- Refresh forecasts manually while keeping the current data visible.
+- Wind profiles interpolate correctly between pressure levels, with clearer arrows and labels up to the chart top.
+- Keep the last good forecast when the weather service returns incomplete data.
+- Fixed the black NASA satellite layer and the duplicate "Today" date label.
