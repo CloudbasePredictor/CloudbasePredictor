@@ -14,7 +14,8 @@ package com.cloudbasepredictor.buildlogic.maplibre
 //    TODO: link the upstream issue once filed; search maplibre-native issues for
 //    "SwiftShader u_is_text ternary" or "SwiftShader SDF icon color".
 //
-// Drop the patch when a MapLibre Android release contains both fixes.
+// The two parts are separate: #4625 fixes only the first. Drop each part when a MapLibre Android
+// release fixes its defect, and the whole patch only when both are fixed.
 
 /** MapLibre Android SDK version whose shaders this patch matches. */
 const val PATCHED_MAPLIBRE_VERSION = "12.0.1"
@@ -25,10 +26,14 @@ const val EXPECTED_BLOCK_SWAPS = 5
 /** `u_is_text` selects in the symbol fragment shaders. */
 const val EXPECTED_SELECTS = 11
 
-const val MAPLIBRE_PATCH_ISSUES =
-    "https://github.com/maplibre/maplibre-native/issues/3648, " +
-        "https://github.com/maplibre/maplibre-native/issues/3939, " +
-        "https://github.com/maplibre/maplibre-native/pull/4625"
+/** What a maintainer checks in a new MapLibre release before changing the patch. */
+const val MAPLIBRE_PATCH_FIXES_TO_CHECK =
+    "two separate SwiftShader fixes: (1) uniform block order, " +
+        "https://github.com/maplibre/maplibre-native/issues/3648 and " +
+        "https://github.com/maplibre/maplibre-native/issues/3939, fixed by " +
+        "https://github.com/maplibre/maplibre-native/pull/4625; (2) the `u_is_text ? text : icon` " +
+        "selects that give SDF icons wrong colours, not reported upstream yet. Drop only the parts " +
+        "whose fix the release contains"
 
 private val blockSwaps = listOf(
     "SymbolTilePropsUBO" to "SymbolEvaluatedPropsUBO",
@@ -84,8 +89,15 @@ fun patchMapLibreShaders(binary: ByteArray): ByteArray {
     check(swaps == EXPECTED_BLOCK_SWAPS && selects == EXPECTED_SELECTS) {
         "MapLibre shaders do not match the SwiftShader patch for MapLibre $PATCHED_MAPLIBRE_VERSION " +
             "(block swaps $swaps of $EXPECTED_BLOCK_SWAPS, selects $selects of $EXPECTED_SELECTS). " +
-            "Check whether the new MapLibre release fixes $MAPLIBRE_PATCH_ISSUES; then drop or " +
-            "update buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre/MapLibreShaderPatch.kt."
+            "Check the new MapLibre release for $MAPLIBRE_PATCH_FIXES_TO_CHECK, in " +
+            "buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre/MapLibreShaderPatch.kt."
     }
     return out.toString().toByteArray(charset)
+}
+
+/** True when [binary] holds every select rewrite of [patchMapLibreShaders] and none of the originals. */
+fun isPatchedMapLibreLibrary(binary: ByteArray): Boolean {
+    val text = binary.toString(Charsets.ISO_8859_1)
+    return Regex("""= mix\(u_icon_\w+, u_text_\w+, float\(u_is_text\)\);""").findAll(text).count() ==
+        EXPECTED_SELECTS && !select.containsMatchIn(text)
 }

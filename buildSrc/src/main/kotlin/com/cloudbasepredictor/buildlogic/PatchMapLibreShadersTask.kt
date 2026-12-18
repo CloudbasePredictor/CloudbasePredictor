@@ -1,6 +1,6 @@
 package com.cloudbasepredictor.buildlogic
 
-import com.cloudbasepredictor.buildlogic.maplibre.MAPLIBRE_PATCH_ISSUES
+import com.cloudbasepredictor.buildlogic.maplibre.MAPLIBRE_PATCH_FIXES_TO_CHECK
 import com.cloudbasepredictor.buildlogic.maplibre.PATCHED_MAPLIBRE_VERSION
 import com.cloudbasepredictor.buildlogic.maplibre.patchMapLibreShaders
 import org.gradle.api.DefaultTask
@@ -39,8 +39,8 @@ abstract class PatchMapLibreShadersTask : DefaultTask() {
         val version = mapLibreVersion.get()
         check(version == PATCHED_MAPLIBRE_VERSION) {
             "The SwiftShader shader patch matches MapLibre Android $PATCHED_MAPLIBRE_VERSION, " +
-                "but $version is resolved. Check whether it fixes $MAPLIBRE_PATCH_ISSUES; then " +
-                "drop or update the patch (buildSrc, com.cloudbasepredictor.buildlogic.maplibre)."
+                "but $version is resolved. Check it for $MAPLIBRE_PATCH_FIXES_TO_CHECK " +
+                "(buildSrc, com.cloudbasepredictor.buildlogic.maplibre)."
         }
         val output = outputDirectory.get().asFile
         output.deleteRecursively()

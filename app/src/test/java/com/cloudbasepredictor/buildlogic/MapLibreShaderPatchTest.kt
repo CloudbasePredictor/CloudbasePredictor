@@ -1,7 +1,9 @@
 package com.cloudbasepredictor.buildlogic
 
+import com.cloudbasepredictor.buildlogic.maplibre.isPatchedMapLibreLibrary
 import com.cloudbasepredictor.buildlogic.maplibre.patchMapLibreShaders
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,6 +29,8 @@ class MapLibreShaderPatchTest {
         assertEquals(11, Regex("""= mix\(u_icon_\w+, u_text_\w+, float\(u_is_text\)\);""").findAll(patched).count())
         assertTrue(patched, "u_is_text ? u_text" !in patched)
         assertTrue(patched, "float fontScale = u_is_text ? size / 24.0 : size;" in patched)
+        assertTrue(isPatchedMapLibreLibrary(patched.toByteArray(Charsets.ISO_8859_1)))
+        assertFalse(isPatchedMapLibreLibrary(original.toByteArray(Charsets.ISO_8859_1)))
     }
 
     @Test
