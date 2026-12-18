@@ -5,7 +5,8 @@
 # - zizmor: workflow security (.github/zizmor.yml). Online when GH_TOKEN is set (CI), so that the
 #   audits which ask GitHub about action refs also run; offline otherwise.
 # - zizmor auditor pass, restricted to secrets-outside-env: a secret may be read only by a job
-#   that names an environment (the signing and Play secrets live in the `release` environment).
+#   that names an environment (the signing and Play secrets live in the `release` and `play`
+#   environments).
 #   Ignore comments do not apply to this pass.
 # - shellcheck over every tracked or new *.sh file.
 set -euo pipefail

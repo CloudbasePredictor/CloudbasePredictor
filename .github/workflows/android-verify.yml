@@ -167,6 +167,36 @@ jobs:
       - name: Check release permissions against the snapshot
         run: bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
 
+      # The Google Play half of release.yml: an unsigned rebuild of the bundle, signed by the same
+      # script with a second throwaway key standing in for the upload key.
+      - name: Build unsigned AAB for Google Play
+        run: |
+          mapping=app/build/outputs/mapping/release/mapping.txt
+          before="$(sha256sum < "$mapping")"
+          rm -rf app/build/outputs/bundle/release
+          ./gradlew :app:bundleRelease
+          if [ "$(sha256sum < "$mapping")" != "$before" ]; then
+            echo "::error title=R8 mapping changed::The unsigned bundle build ran R8 again with a different result."
+            exit 1
+          fi
+
+      - name: Sign AAB with a throwaway upload key
+        env:
+          SIGN_STORE_PASSWORD: rehearsal-upload-only
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/upload.keystore" -storetype PKCS12 \
+            -alias upload -keyalg RSA -keysize 2048 -validity 2 \
+            -storepass rehearsal-upload-only -dname "CN=Upload rehearsal"
+          digest="$(keytool -list -v -keystore "$RUNNER_TEMP/upload.keystore" \
+            -storepass rehearsal-upload-only -alias upload | sed -n 's/^[[:space:]]*SHA256: //p')"
+          test -n "$digest"
+          mkdir -p "$RUNNER_TEMP/play"
+          for bundle in app/build/outputs/bundle/release/*.aab; do
+            bash scripts/release/sign-bundle.sh "$RUNNER_TEMP/upload.keystore" upload \
+              "$bundle" "$RUNNER_TEMP/play/$(basename "$bundle")"
+          done
+          bash scripts/release/verify-signature.sh --expected-sha256 "$digest" "$RUNNER_TEMP"/play/*.aab
+
       - name: Upload R8 reports
         if: failure()
         uses: actions/upload-artifact@v7

@@ -11,7 +11,7 @@ pull request cancels its unfinished run.
 | Job | What it checks |
 |---|---|
 | `Repository` | forbidden files and the 1 MiB file limit (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test` |
-| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`), then the unsigned Google Play bundle signed with a second throwaway key by `scripts/release/sign-bundle.sh` |
 | `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (macOS) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
@@ -62,7 +62,9 @@ runs every check except `e2e` (`git push origin HEAD:ci-probe/<name>`).
 
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
 version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
-`release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
+`release` environment, build and sign the artifacts without any Gradle cache. The
+`sign-play-bundle` job, in the `play` environment, signs the Google Play bundle with the upload key.
+See `RELEASE.md`.
 
 ## Local commands
 
@@ -97,7 +99,7 @@ gitleaks uses its default rules plus the allowlist in `.gitleaks.toml`. Add an a
 for a value that is certainly not a secret, as a regex with a description. A real secret that was
 committed must be revoked; removing it from the history is not enough.
 
-Signing and Google Play secrets exist only in the `release` environment. `lint-workflows.sh` fails
+Signing and Google Play secrets exist only in the `release` and `play` environments. `lint-workflows.sh` fails
 when a job reads a secret without naming an environment.
 
 ## Tool and dependency updates
@@ -128,6 +130,9 @@ when a job reads a secret without naming an environment.
 - A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
   `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`) and
   `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; no signing secrets at repository level.
+- A `play` environment that only `v*` tags can deploy to, holding `PLAY_UPLOAD_KEYSTORE_BASE64`,
+  `PLAY_UPLOAD_KEYSTORE_PASSWORD`, `PLAY_UPLOAD_KEY_ALIAS` (and optionally
+  `PLAY_UPLOAD_KEY_PASSWORD`) and the variable `PLAY_UPLOAD_CERT_SHA256` (upload certificate pin).
 - Repository variables: `RELEASE_CERT_SHA256` (release certificate pin), `GOOGLE_PLAY_ENABLED`.
 - A tag ruleset that protects `v*` tags from being moved or deleted.
 - Default workflow token permissions: read-only.

@@ -94,6 +94,68 @@ Recommended (optional) repository variable:
 |----------|-------------|
 | `RELEASE_CERT_SHA256` | SHA-256 digest of the release signing certificate. When set, the release workflow refuses to publish artifacts signed by any other certificate. Read it with `keytool -list -v -keystore release.keystore -alias cloudbase` (the `SHA256:` line; colons are accepted). |
 
+### Google Play upload key
+
+Google Play gets the app bundle signed with a separate upload key. Play App Signing holds the
+release key and signs the app that users install, so APKs from GitHub Releases, F-Droid and Google
+Play share one certificate. The upload key lives in its own `play` environment, apart from the
+release key. The release key itself is enrolled in Play App Signing with PEPK on a trusted machine.
+
+1. On a trusted machine, generate the upload key and export its certificate. `keytool` asks for a
+   new password; PKCS12 uses it for the keystore and the key:
+
+   ```bash
+   keytool -genkeypair -v \
+     -keystore upload.keystore \
+     -storetype PKCS12 \
+     -alias upload \
+     -keyalg RSA -keysize 2048 -validity 10000 \
+     -dname "CN=Cloudbase Predictor upload, O=CloudbasePredictor"
+   keytool -export -rfc -keystore upload.keystore -alias upload -file upload_certificate.pem
+   ```
+
+   Keep `upload.keystore` and its password as safe as the release keystore. **Never commit them.**
+
+2. Create the `play` environment (**Settings → Environments → New environment**), allow only `v*`
+   tags to deploy to it (**Deployment branches and tags → Selected branches and tags**, tag rule
+   `v*`), and add its secrets and variable:
+
+   | Name | Kind | Value |
+   |------|------|-------|
+   | `PLAY_UPLOAD_KEYSTORE_BASE64` | secret | `base64 -w0 upload.keystore` |
+   | `PLAY_UPLOAD_KEYSTORE_PASSWORD` | secret | the keystore password |
+   | `PLAY_UPLOAD_KEY_ALIAS` | secret | `upload` |
+   | `PLAY_UPLOAD_KEY_PASSWORD` | secret, optional | the key password, when it differs from the keystore password |
+   | `PLAY_UPLOAD_CERT_SHA256` | variable | SHA-256 digest of the upload certificate; the release workflow refuses a bundle signed by any other certificate |
+
+   ```bash
+   gh secret set PLAY_UPLOAD_KEYSTORE_BASE64 --env play < <(base64 -w0 upload.keystore)
+   gh secret set PLAY_UPLOAD_KEYSTORE_PASSWORD --env play   # prompts for the value
+   gh secret set PLAY_UPLOAD_KEY_ALIAS --env play --body upload
+   gh variable set PLAY_UPLOAD_CERT_SHA256 --env play \
+     --body "$(keytool -printcert -file upload_certificate.pem | sed -n 's/^[[:space:]]*SHA256: //p')"
+   ```
+
+3. Register the upload certificate in Play Console (**Test and release → App integrity → Play app
+   signing**): attach `upload_certificate.pem` as the upload key certificate while enrolling the
+   release key with PEPK. If the app is already enrolled, use **Request upload key reset** there
+   and attach `upload_certificate.pem`.
+
+4. Upload the first bundle by hand: after the next tag, download the `play-aab` artifact of its
+   Release run (`gh run download <run-id> --name play-aab`) and upload it as a new release of the
+   closed testing track. At least 12 testers must stay opted in to closed testing for 14
+   consecutive days before the app can apply for production. Enable automated publishing
+   (`GOOGLE_PLAY_ENABLED`) only after this first upload.
+
+Until step 2 is done, the `Sign Google Play bundle` job of each Release run fails with
+`Missing upload key` and the run opens its failure issue. The GitHub Release, with its APKs and an
+AAB signed by the release key, is still published. After adding the key, use **Re-run failed jobs**
+on that run.
+
+Planned: Google Play publishing will authenticate with Workload Identity Federation instead of a
+service account JSON key. Its provider resource name and service account email will be variables
+of the same `play` environment.
+
 ### Google Play Service Account
 
 1. Go to [Google Play Console](https://play.google.com/console) → Setup → API access
@@ -157,7 +219,8 @@ checkout's `metadata/com.cloudbasepredictor.yml`.
 Every pull request already runs a release rehearsal in CI (`Android / Release
 Rehearsal` in the `CI` workflow): it builds the minified APK and app bundle,
 signs them with a throwaway key, verifies the signatures, and checks 16 KB page
-alignment and the release permissions, so an R8 or packaging problem shows up
+alignment and the release permissions; it also signs the unsigned Google Play
+bundle with a second throwaway key, as the `play` environment would, so an R8 or packaging problem shows up
 before a tag exists. The version files are checked by `Repository`. See
 [docs/ci.md](docs/ci.md). Locally, the quickest confirmation is:
 
@@ -230,9 +293,13 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
    F-Droid scanner on the tagged commit
 3. In the `release` environment, without any build cache, builds signed ABI
    APKs and AAB, and verifies that all of them are signed by one certificate
-   (the expected one, when `RELEASE_CERT_SHA256` is set)
+   (the expected one, when `RELEASE_CERT_SHA256` is set); then builds the same
+   bundle unsigned for Google Play
 4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
-5. Optionally publishes the AAB to Google Play internal track
+5. In the `play` environment, signs the Google Play bundle with the upload key
+   and checks it against `PLAY_UPLOAD_CERT_SHA256`; the result is the
+   `play-aab` artifact of the run
+6. Optionally publishes that bundle to the Google Play internal track
 
 The workflow also runs the shared web release gates on the tagged commit. They
 report on that commit but do not hold back the Android artifacts: a tag
