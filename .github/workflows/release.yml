@@ -97,7 +97,8 @@ jobs:
       - verify-fdroid
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # The signing secrets live in this environment, which only `v*` tags can deploy to.
+    # The signing secrets live in this environment, which `v*` tags can deploy to (and
+    # `release-check-*` tags while the optional rule for package-registration.yml is in place).
     environment: release
 
     steps:

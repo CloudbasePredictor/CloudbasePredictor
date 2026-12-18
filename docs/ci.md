@@ -129,8 +129,9 @@ when a job reads a secret without naming an environment.
 
 - A `master` ruleset requiring a pull request and the status check `Required checks`; squash
   merges only.
-- A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
-  `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`) and
+- A `release` environment that `v*` tags can deploy to (and `release-check-*` tags while the
+  optional rule for the developer verification APK is in place, see `RELEASE.md`), holding
+  `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`) and
   `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; no signing secrets at repository level.
 - Repository variables: `RELEASE_CERT_SHA256` (release certificate pin), `GOOGLE_PLAY_ENABLED`.
 - A tag ruleset that protects `v*` tags from being moved or deleted.

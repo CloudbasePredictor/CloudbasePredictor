@@ -5,8 +5,9 @@ name: Package registration APK
 # assets/adi-registration.properties, signed with the release key. It is uploaded in the Console,
 # never published. See RELEASE.md, "Android developer verification".
 #
-# It runs only when dispatched on a `release-check-*` tag, the one ref besides `v*` that the release
-# environment admits. Pushing such a tag starts nothing: no workflow has a tag trigger but `v*`.
+# It runs only when dispatched on a `release-check-*` tag, which the release environment admits while
+# the operator's optional rule for it is in place. Pushing such a tag starts nothing: no workflow has
+# a tag trigger but `v*`.
 on:
   workflow_dispatch:
     inputs:
@@ -14,11 +15,6 @@ on:
         description: Snippet from the Console, pasted as one line
         required: true
         type: string
-  # Only so that GitHub registers the workflow and it can be dispatched before it reaches the default
-  # branch. Every job is skipped for this event.
-  pull_request:
-    paths:
-      - .github/workflows/package-registration.yml
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true

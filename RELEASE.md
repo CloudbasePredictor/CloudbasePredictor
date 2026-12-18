@@ -65,8 +65,9 @@ Store the keystore securely. **Never commit it to the repository.**
 ### GitHub Secrets
 
 The signing secrets are secrets of the `release` environment (**Settings → Environments →
-release**), which only `v*` tags can deploy to. Only the release jobs that name this environment can
-read them; do not add them as repository secrets.
+release**), which `v*` tags can deploy to, and `release-check-*` tags too while the optional rule for
+[Android developer verification](#android-developer-verification) is in place. Only the jobs that
+name this environment can read them; do not add them as repository secrets.
 
 | Secret | Description |
 |--------|-------------|
@@ -268,9 +269,9 @@ APK plus that asset, signed in the `release` environment, checked against
 The workflow runs only when dispatched on a `release-check-*` tag. Pushing such
 a tag starts no workflow, and the Release workflow matches only `v*`.
 
-One-time setup: **Settings → Environments → release → Deployment branches and
-tags → Add deployment branch or tag rule**, type *Tag*, name pattern
-`release-check-*`.
+Before a run, unless it is already there, add the optional environment rule:
+**Settings → Environments → release → Deployment branches and tags → Add
+deployment branch or tag rule**, type *Tag*, name pattern `release-check-*`.
 
 1. In the Console, select the release certificate and copy the snippet
    (base32: `A-Z`, `2-7`).
@@ -280,12 +281,21 @@ tags → Add deployment branch or tag rule**, type *Tag*, name pattern
    `gh workflow run package-registration.yml --ref release-check-<name> -f snippet=<snippet>`
 4. Download the `package-registration-apk` artifact from the run (kept for 3
    days), unzip it and upload the `.apk` inside it in the Console.
-5. Delete the tag: `git push origin :refs/tags/release-check-<name>`.
+5. Delete the tag: `git push origin :refs/tags/release-check-<name>`, and
+   remove the environment rule unless creations are restricted as below.
 
-Anyone who can push tags can push a `release-check-*` tag on any commit, and
-that commit's workflow then reaches the signing secrets. Remove the
-environment rule when it is no longer needed, or protect the pattern with a
-tag ruleset.
+Anyone who can push tags can create a `release-check-*` tag on any commit, and
+that commit's workflows then reach the signing secrets. The same holds for `v*`
+today: the `releasetags` ruleset blocks updating and deleting `v*` tags, not
+creating them. Either:
+
+- add a tag ruleset (**Settings → Rules → Rulesets → New tag ruleset**) for
+  `refs/tags/v*` and `refs/tags/release-check-*` with **Restrict creations**,
+  and the maintainers or apps that create these tags in its bypass list. Do not
+  restrict deletion for `release-check-*`: step 5 deletes the tag. This closes
+  both patterns; or
+- remove the `release-check-*` environment rule after each run (this leaves the
+  `v*` exposure as it is).
 
 ## F-Droid
 
