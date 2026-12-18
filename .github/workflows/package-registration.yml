@@ -4,6 +4,9 @@ name: Package registration APK
 # verification): the release APK for arm64-v8a with the Console snippet in
 # assets/adi-registration.properties, signed with the release key. It is uploaded in the Console,
 # never published. See RELEASE.md, "Android developer verification".
+#
+# It runs only when dispatched on a `release-check-*` tag, the one ref besides `v*` that the release
+# environment admits. Pushing such a tag starts nothing: no workflow has a tag trigger but `v*`.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +14,11 @@ on:
         description: Snippet from the Console, pasted as one line
         required: true
         type: string
+  # Only so that GitHub registers the workflow and it can be dispatched before it reaches the default
+  # branch. Every job is skipped for this event.
+  pull_request:
+    paths:
+      - .github/workflows/package-registration.yml
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -26,6 +34,7 @@ jobs:
   # Runs outside the release environment, so a malformed snippet never reaches the signing key.
   validate:
     name: Validate snippet
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/release-check-')
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -43,10 +52,10 @@ jobs:
   build:
     name: Build signed registration APK
     needs: validate
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/release-check-')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # The signing secrets live in this environment; its deployment policy decides which refs may run
-    # this job.
+    # The signing secrets live in this environment, which admits `v*` and `release-check-*` tags.
     environment: release
 
     steps:

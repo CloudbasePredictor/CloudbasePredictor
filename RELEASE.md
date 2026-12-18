@@ -265,22 +265,27 @@ package name, signed by the release key, that carries the Console's snippet in
 APK plus that asset, signed in the `release` environment, checked against
 `RELEASE_CERT_SHA256`, and kept as an artifact for 3 days. It is not published.
 
-The `release` environment admits only `v*` tags, so allow the default branch
-for the duration of the run:
+The workflow runs only when dispatched on a `release-check-*` tag. Pushing such
+a tag starts no workflow, and the Release workflow matches only `v*`.
 
-1. In the Console, select the release certificate and copy the snippet.
-2. **Settings → Environments → release → Deployment branches and tags → Add
-   deployment branch or tag rule**: type *Branch*, name `master`.
-3. Run the workflow on `master`:
-   `gh workflow run package-registration.yml --ref master -f snippet='<snippet>'`
-   (or **Actions → Package registration APK → Run workflow**).
-4. Download the `package-registration-apk` artifact from the run, unzip it and
-   upload the `.apk` inside it in the Console.
-5. Delete the `master` rule from step 2, leaving only `v*`.
+One-time setup: **Settings → Environments → release → Deployment branches and
+tags → Add deployment branch or tag rule**, type *Tag*, name pattern
+`release-check-*`.
 
-Without the settings change, the workflow can also run on a release tag that
-contains it: `gh workflow run package-registration.yml --ref v<version> -f snippet='<snippet>'`.
-Dispatching a workflow does not start the Release workflow.
+1. In the Console, select the release certificate and copy the snippet
+   (base32: `A-Z`, `2-7`).
+2. Tag the commit to build and push the tag:
+   `git tag release-check-<name> <commit> && git push origin release-check-<name>`
+3. Dispatch on that tag:
+   `gh workflow run package-registration.yml --ref release-check-<name> -f snippet=<snippet>`
+4. Download the `package-registration-apk` artifact from the run (kept for 3
+   days), unzip it and upload the `.apk` inside it in the Console.
+5. Delete the tag: `git push origin :refs/tags/release-check-<name>`.
+
+Anyone who can push tags can push a `release-check-*` tag on any commit, and
+that commit's workflow then reaches the signing secrets. Remove the
+environment rule when it is no longer needed, or protect the pattern with a
+tag ruleset.
 
 ## F-Droid
 
