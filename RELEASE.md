@@ -255,6 +255,33 @@ After verifying the internal build:
 1. Go to Google Play Console → Release → Testing → Internal testing
 2. Promote the release to Production (or Open testing first)
 
+## Android developer verification
+
+Registering `com.cloudbasepredictor` in the Play Console or the Android
+Developer Console needs proof that we hold the release key: an APK with that
+package name, signed by the release key, that carries the Console's snippet in
+`assets/adi-registration.properties`. The **Package registration APK** workflow
+(`.github/workflows/package-registration.yml`) builds it: the arm64-v8a release
+APK plus that asset, signed in the `release` environment, checked against
+`RELEASE_CERT_SHA256`, and kept as an artifact for 3 days. It is not published.
+
+The `release` environment admits only `v*` tags, so allow the default branch
+for the duration of the run:
+
+1. In the Console, select the release certificate and copy the snippet.
+2. **Settings → Environments → release → Deployment branches and tags → Add
+   deployment branch or tag rule**: type *Branch*, name `master`.
+3. Run the workflow on `master`:
+   `gh workflow run package-registration.yml --ref master -f snippet='<snippet>'`
+   (or **Actions → Package registration APK → Run workflow**).
+4. Download the `package-registration-apk` artifact from the run, unzip it and
+   upload the `.apk` inside it in the Console.
+5. Delete the `master` rule from step 2, leaving only `v*`.
+
+Without the settings change, the workflow can also run on a release tag that
+contains it: `gh workflow run package-registration.yml --ref v<version> -f snippet='<snippet>'`.
+Dispatching a workflow does not start the Release workflow.
+
 ## F-Droid
 
 F-Droid builds the app from source using the metadata in `metadata/com.cloudbasepredictor.yml`.

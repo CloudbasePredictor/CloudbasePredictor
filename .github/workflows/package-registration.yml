@@ -1,0 +1,126 @@
+name: Package registration APK
+
+# Builds the APK that proves to Google that we hold the release key (Android developer
+# verification): the release APK for arm64-v8a with the Console snippet in
+# assets/adi-registration.properties, signed with the release key. It is uploaded in the Console,
+# never published. See RELEASE.md, "Android developer verification".
+on:
+  workflow_dispatch:
+    inputs:
+      snippet:
+        description: Snippet from the Console, pasted as one line
+        required: true
+        type: string
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-registration
+  cancel-in-progress: false
+
+jobs:
+  # Runs outside the release environment, so a malformed snippet never reaches the signing key.
+  validate:
+    name: Validate snippet
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # The snippet is data: it is read from the environment and written to a file, never evaluated.
+      - name: Check the snippet format
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+        run: |
+          if ! [[ "$SNIPPET" =~ ^[A-Z2-7]{16,64}$ ]]; then
+            echo "::error title=Invalid snippet::The snippet must be 16 to 64 characters from A-Z and 2-7 (base32), with no spaces or line breaks."
+            exit 1
+          fi
+
+  build:
+    name: Build signed registration APK
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The signing secrets live in this environment; its deployment policy decides which refs may run
+    # this job.
+    environment: release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # No cache: the signed build must not restore anything a branch build saved.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      # Exactly the snippet, without a trailing newline. Written into the workspace only; the asset
+      # is never committed.
+      - name: Add the snippet asset
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+        run: printf '%s' "$SNIPPET" > app/src/main/assets/adi-registration.properties
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS RELEASE_CERT_SHA256; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Missing signing input::${name} is empty."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore"
+
+      - name: Build signed release APK for arm64-v8a
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: >
+          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          ./gradlew --no-build-cache :app:assembleRelease -PABI_FILTERS=arm64-v8a
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Verify signature, package name and snippet
+        env:
+          RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+          SNIPPET: ${{ inputs.snippet }}
+        run: |
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "::error::Expected one APK, found ${#apks[@]}."
+            exit 1
+          fi
+          bash scripts/release/verify-signature.sh --expected-sha256 "$RELEASE_CERT_SHA256" "${apks[0]}"
+          bash scripts/release/verify-registration-apk.sh "${apks[0]}" com.cloudbasepredictor "$SNIPPET"
+
+      - name: Upload registration APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-registration-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 3

@@ -64,6 +64,9 @@ A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged co
 version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
 `release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
 
+`package-registration.yml` is started by hand: it builds the release-signed APK that carries the
+Android developer verification snippet (`RELEASE.md`, "Android developer verification").
+
 ## Local commands
 
 ```bash
