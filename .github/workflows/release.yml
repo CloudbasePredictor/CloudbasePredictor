@@ -191,7 +191,10 @@ jobs:
       # Google Play gets the bundle signed with the separate upload key, which lives in the `play`
       # environment; this job never sees it. The bundle is built again here without signing. R8 is
       # up to date, so its content and the mapping file stay the same; the step fails if they do not.
+      # These two steps serve only Google Play: if they fail, sign-play-bundle fails on the missing
+      # artifact, while the APKs and the GitHub Release go ahead.
       - name: Build unsigned AAB for Google Play
+        continue-on-error: true
         run: |
           mapping=app/build/outputs/mapping/release/mapping.txt
           before="$(sha256sum < "$mapping")"
@@ -203,6 +206,7 @@ jobs:
           fi
 
       - name: Upload unsigned AAB artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: play-aab-unsigned

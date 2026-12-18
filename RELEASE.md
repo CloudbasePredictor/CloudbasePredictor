@@ -97,8 +97,8 @@ Recommended (optional) repository variable:
 ### Google Play upload key
 
 Google Play gets the app bundle signed with a separate upload key. Play App Signing holds the
-release key and signs the app that users install, so APKs from GitHub Releases, F-Droid and Google
-Play share one certificate. The upload key lives in its own `play` environment, apart from the
+release key and signs the app that users install, so APKs from GitHub Releases and Google Play share
+one certificate. The upload key lives in its own `play` environment, apart from the
 release key. The release key itself is enrolled in Play App Signing with PEPK on a trusted machine.
 
 1. On a trusted machine, generate the upload key and export its certificate. `keytool` asks for a
@@ -116,8 +116,8 @@ release key. The release key itself is enrolled in Play App Signing with PEPK on
 
    Keep `upload.keystore` and its password as safe as the release keystore. **Never commit them.**
 
-2. Create the `play` environment (**Settings → Environments → New environment**), allow only `v*`
-   tags to deploy to it (**Deployment branches and tags → Selected branches and tags**, tag rule
+2. Create the `play` environment (**Settings → Environments → New environment**), or open it if a
+   Release run already created it without rules, allow only `v*` tags to deploy to it (**Deployment branches and tags → Selected branches and tags**, tag rule
    `v*`), and add its secrets and variable:
 
    | Name | Kind | Value |
