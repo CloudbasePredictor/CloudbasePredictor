@@ -23,7 +23,7 @@ data class WindForecastChartUiModel(
     val altitudeBands: List<WindAltitudeBand> = emptyList(),
     /** Representative ASL heights where direct, non-synthetic model wind data is available. */
     val modelLevelAltitudesKm: List<Float> = altitudeBandsKm,
-    /** Grid cells with wind speed and direction per hour × altitude. */
+    /** Hourly wind samples for interpolation, including the nearest level above the viewport. */
     val cells: List<WindForecastCellUiModel>,
     /** Freezing level per hour (0 °C isotherm), km ASL. */
     val freezingLevelKm: List<WindLevelMarker> = emptyList(),

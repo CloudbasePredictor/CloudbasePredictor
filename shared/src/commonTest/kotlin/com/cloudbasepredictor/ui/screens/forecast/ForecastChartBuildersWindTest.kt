@@ -37,6 +37,46 @@ class ForecastChartBuildersWindTest {
     }
 
     @Test
+    fun buildWindChartFromData_interpolatesAboveCeilingAndIgnoresLevelsBelowTerrain() {
+        val chart = buildWindChartFromData(
+            hourlyData = HourlyForecastData(
+                latitude = 45.9,
+                longitude = 6.13,
+                elevation = 500.0,
+                hourlyPoints = listOf(
+                    openMeteoFozaHour(
+                        hour = 12,
+                        surfaceWindSpeed = 8.0,
+                        surfaceWindDirection = 90.0,
+                        pressureLevels = listOf(
+                            level(950, 10.0, 5.0, 6.0, 90.0, 400.0),
+                            level(500, -20.0, -25.0, 20.0, 90.0, 5_600.0),
+                            level(400, -30.0, -35.0, 40.0, 0.0, 7_200.0),
+                            level(300, -45.0, -50.0, 60.0, 0.0, 9_000.0),
+                        ),
+                    ),
+                ),
+                dailyForecasts = emptyList(),
+            ),
+            dayIndex = 0,
+            maxAltitudeKm = 6.5f,
+        )
+
+        assertEquals(listOf(0.51f, 5.6f), chart.modelLevelAltitudesKm)
+        assertEquals(chart.modelLevelAltitudesKm, chart.altitudeBandsKm)
+        val profile = buildWindProfiles(chart.cells).getValue(12)
+        // 950 hPa at 0.4 km lies below the 0.5 km terrain and must not shape the profile.
+        assertEquals(listOf(0.51f, 5.6f, 7.2f), profile.map { it.altitudeKm })
+
+        // Glyphs, background colour and cursor all sample the same wind vector.
+        val midpoint = checkNotNull(interpolateWind(profile, 6.4f))
+        assertEquals(22.36f, midpoint.speedKmh, absoluteTolerance = 0.01f)
+        assertEquals(26.57f, midpoint.directionDeg, absoluteTolerance = 0.01f)
+        val nearCeiling = checkNotNull(interpolateWind(profile, 6.8f))
+        assertEquals(30.41f, nearCeiling.speedKmh, absoluteTolerance = 0.01f)
+    }
+
+    @Test
     fun buildWindChartFromData_cclIgnoresPressureLevelsBelowTerrain() {
         val elevationM = 1500.0
         val chart = buildWindChartFromData(

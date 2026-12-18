@@ -432,23 +432,29 @@ fun buildWindChartFromData(
             val averageHeightKm = samples.map { it.heightAslKm }.average().toFloat()
             kotlin.math.round(averageHeightKm * 20f) / 20f
         }
-        .filterValues { heightAslKm ->
-            heightAslKm >= elevationKm && heightAslKm <= elevationKm + maxAltitudeKm
+
+    val visibleAltitudes = elevationKm..(elevationKm + maxAltitudeKm)
+    pressureSamples.groupBy { it.hour }.forEach { (_, samples) ->
+        val hourlyCells = samples.map { sample ->
+            WindForecastCellUiModel(
+                hour = sample.hour,
+                altitudeKm = representativeAltitudeByPressure.getValue(sample.pressureHpa),
+                speedKmh = sample.speedKmh,
+                directionDeg = sample.directionDeg,
+            )
+        }.sortedBy { it.altitudeKm }
+
+        hourlyCells.filter { it.altitudeKm in visibleAltitudes }.forEach { cell ->
+            altitudeSet.add(cell.altitudeKm)
+            cellList += cell
         }
 
-    pressureSamples.forEach { sample ->
-        val heightAslKm = representativeAltitudeByPressure[sample.pressureHpa]
-            ?: return@forEach
-        altitudeSet.add(heightAslKm)
-        cellList += WindForecastCellUiModel(
-            hour = sample.hour,
-            altitudeKm = heightAslKm,
-            speedKmh = sample.speedKmh,
-            directionDeg = sample.directionDeg,
-        )
+        // Keep the closest real sample above the ceiling for interpolation. Levels below the
+        // terrain are model extrapolation and are never used.
+        hourlyCells.firstOrNull { it.altitudeKm > visibleAltitudes.endInclusive }?.let(cellList::add)
     }
 
-    if (cellList.isEmpty()) {
+    if (altitudeSet.isEmpty()) {
         return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
     }
 
