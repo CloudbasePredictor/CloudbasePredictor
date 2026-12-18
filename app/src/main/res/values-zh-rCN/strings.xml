@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">地图数据：© OpenStreetMap 贡献者 (ODbL)、SRTM\n地图样式：© OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">OpenMapTiles 源数据</string>
     <string name="about_openstreetmap">OpenStreetMap 贡献者</string>
-    <string name="about_nasa_gibs">NASA GIBS</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">由 Esri 提供技术支持\n来源：Esri、Vantor、GeoEye、Earthstar Geographics、CNES/Airbus DS、USDA、USGS、AeroGRID、IGN、© OpenStreetMap 贡献者、TomTom、Garmin、FAO、NOAA 以及 GIS 用户社区</string>
     <string name="about_technology">技术</string>
@@ -134,7 +134,7 @@
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">地图数据：© OpenStreetMap 贡献者 (ODbL)、SRTM\n地图样式：© OpenTopoMap (CC-BY-SA)</string>
     <string name="map_attribution_nasa_gibs_compact">NASA GIBS</string>
-    <string name="map_attribution_nasa_gibs_full">影像：NASA Global Imagery Browse Services (GIBS)</string>
+    <string name="map_attribution_nasa_gibs_full">影像：NASA GIBS, VIIRS NOAA-20 Corrected Reflectance (True Color)</string>
     <string name="map_attribution_esri_world_imagery_compact">由 Esri 提供技术支持 · 来源</string>
     <string name="map_attribution_esri_world_imagery_full">由 Esri 提供技术支持\n来源：Esri、Vantor、GeoEye、Earthstar Geographics、CNES/Airbus DS、USDA、USGS、AeroGRID、IGN、© OpenStreetMap 贡献者、TomTom、Garmin、FAO、NOAA 以及 GIS 用户社区</string>
     <string name="map_attribution_paraglidingearth_compact">© ParaglidingEarth CC BY-SA</string>

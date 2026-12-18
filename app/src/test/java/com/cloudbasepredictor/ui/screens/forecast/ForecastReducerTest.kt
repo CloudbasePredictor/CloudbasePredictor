@@ -49,7 +49,8 @@ class ForecastReducerTest {
         state as ForecastReadyUiState
         assertEquals(place, state.selectedPlace)
         assertEquals(summary, state.forecastText)
-        assertTrue(state.dayChips.isNotEmpty())
+        assertEquals(ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul"), state.dayChips.first())
+        assertEquals(ForecastDayChipUiModel(title = "Sun", subtitle = "12 Jul"), state.dayChips[1])
     }
 
     @Test

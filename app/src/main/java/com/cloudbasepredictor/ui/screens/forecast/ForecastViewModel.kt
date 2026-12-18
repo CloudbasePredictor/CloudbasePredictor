@@ -34,7 +34,6 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -744,14 +743,8 @@ private fun localizedWeatherLabel(resources: AppStringResources, weatherCode: In
     return resources.getString(resourceId)
 }
 
-private fun buildDayChips(days: List<DailyForecast>): List<ForecastDayChipUiModel> {
-    return days.take(MAX_FORECAST_DAYS).mapIndexed { index, day ->
-        ForecastDayChipUiModel(
-            title = if (index == 0) "Today" else formatDayTitle(day.date),
-            subtitle = formatDaySubtitle(day.date, index),
-        )
-    }
-}
+private fun buildDayChips(days: List<DailyForecast>): List<ForecastDayChipUiModel> =
+    buildForecastDayChips(days.take(MAX_FORECAST_DAYS))
 
 private fun buildDisplayedDayChips(
     loadedDays: List<DailyForecast>,
@@ -778,31 +771,6 @@ private fun placeholderDayChip(index: Int): ForecastDayChipUiModel {
         title = if (index == 0) "Today" else SimpleDateFormat("EEE", Locale.US).format(calendar.time),
         subtitle = SimpleDateFormat("d MMM", Locale.US).format(calendar.time),
     )
-}
-
-private fun formatDayTitle(date: String): String {
-    return parseForecastDate(date)?.let { parsedDate ->
-        SimpleDateFormat("EEE", Locale.US).format(parsedDate)
-    } ?: date
-}
-
-private fun formatDaySubtitle(
-    date: String,
-    selectedDayIndex: Int,
-): String {
-    if (selectedDayIndex == 0) {
-        return "Today"
-    }
-
-    return parseForecastDate(date)?.let { parsedDate ->
-        SimpleDateFormat("d MMM", Locale.US).format(parsedDate)
-    } ?: date
-}
-
-private fun parseForecastDate(date: String): Date? {
-    return runCatching {
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
-    }.getOrNull()
 }
 
 private fun formatTemperature(resources: AppStringResources, valueCelsius: Double): String {

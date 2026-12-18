@@ -13,6 +13,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.NASA_GIBS_MAX_NATIVE_ZOOM
+import com.cloudbasepredictor.data.map.NASA_GIBS_ATTRIBUTION_FULL
+import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -30,9 +33,6 @@ private const val OPENTOPOMAP_ATTRIBUTION_HTML =
 private const val OPENTOPOMAP_MAX_NATIVE_ZOOM = 17
 private const val OPENTOPOMAP_TILE_SIZE = 256
 private const val NASA_GIBS_LAYER_ID = "nasa-gibs-true-color"
-private const val NASA_GIBS_TILE_MATRIX_SET = "GoogleMapsCompatible_Level9"
-private const val NASA_GIBS_ATTRIBUTION_HTML = "NASA Global Imagery Browse Services (GIBS)"
-private const val NASA_GIBS_MAX_NATIVE_ZOOM = 9
 private const val NASA_GIBS_TILE_SIZE = 256
 private const val ESRI_WORLD_IMAGERY_LAYER_ID = "esri-world-imagery"
 private const val ESRI_WORLD_IMAGERY_TILE_URL =
@@ -78,7 +78,7 @@ internal fun MapRasterBaseLayer(layer: MapLayerPreference) {
                 options = TileSetOptions(
                     minZoom = 0,
                     maxZoom = NASA_GIBS_MAX_NATIVE_ZOOM,
-                    attributionHtml = NASA_GIBS_ATTRIBUTION_HTML,
+                    attributionHtml = NASA_GIBS_ATTRIBUTION_FULL,
                 ),
                 tileSize = NASA_GIBS_TILE_SIZE,
             )
@@ -141,12 +141,6 @@ internal fun nasaGibsTileDateUtc(nowMillis: Long = System.currentTimeMillis()): 
     return SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
         timeZone = UTC
     }.format(calendar.time)
-}
-
-internal fun nasaGibsTrueColorTileUrl(date: String): String {
-    return "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/" +
-        "MODIS_Terra_CorrectedReflectance_TrueColor/default/" +
-        "$date/$NASA_GIBS_TILE_MATRIX_SET/{z}/{y}/{x}.jpg"
 }
 
 internal fun esriWorldImageryTileUrl(): String = ESRI_WORLD_IMAGERY_TILE_URL

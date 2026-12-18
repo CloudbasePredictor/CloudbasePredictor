@@ -76,7 +76,7 @@
     <string name="about_opentopomap_detail">რუკის მონაცემები: © OpenStreetMap-ის მონაწილეები (ODbL), SRTM\nრუკის სტილი: © OpenTopoMap (CC-BY-SA)</string>
     <string name="about_openmaptiles_source">OpenMapTiles-ის საწყისი მონაცემები</string>
     <string name="about_openstreetmap">OpenStreetMap-ის მონაწილეები</string>
-    <string name="about_nasa_gibs">NASA GIBS</string>
+    <string name="about_nasa_gibs">NASA GIBS (VIIRS NOAA-20)</string>
     <string name="about_esri_world_imagery">Esri World Imagery</string>
     <string name="about_esri_world_imagery_detail">უზრუნველყოფილია Esri-ის მიერ\nწყაროები: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © OpenStreetMap-ის მონაწილეები, TomTom, Garmin, FAO, NOAA და GIS-ის მომხმარებელთა საზოგადოება</string>
     <string name="about_technology">ტექნოლოგია</string>
@@ -134,7 +134,7 @@
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">რუკის მონაცემები: © OpenStreetMap-ის მონაწილეები (ODbL), SRTM\nრუკის სტილი: © OpenTopoMap (CC-BY-SA)</string>
     <string name="map_attribution_nasa_gibs_compact">NASA GIBS</string>
-    <string name="map_attribution_nasa_gibs_full">გამოსახულებები: NASA Global Imagery Browse Services (GIBS)</string>
+    <string name="map_attribution_nasa_gibs_full">გამოსახულებები: NASA GIBS, VIIRS NOAA-20 Corrected Reflectance (True Color)</string>
     <string name="map_attribution_esri_world_imagery_compact">უზრუნველყოფილია Esri-ის მიერ · წყაროები</string>
     <string name="map_attribution_esri_world_imagery_full">უზრუნველყოფილია Esri-ის მიერ\nწყაროები: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © OpenStreetMap-ის მონაწილეები, TomTom, Garmin, FAO, NOAA და GIS-ის მომხმარებელთა საზოგადოება</string>
     <string name="map_attribution_paraglidingearth_compact">© ParaglidingEarth CC BY-SA</string>

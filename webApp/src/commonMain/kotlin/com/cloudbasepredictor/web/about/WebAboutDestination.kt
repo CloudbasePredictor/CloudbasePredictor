@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
 import com.cloudbasepredictor.web.WebBuildConfig
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 
@@ -97,7 +98,7 @@ fun WebAboutDestination(
                     AboutLink(title = "OpenMapTiles", url = OPENMAPTILES_URL, onOpenUrl = openUrl)
                     AboutLink(title = "OpenStreetMap contributors", url = OPENSTREETMAP_URL, onOpenUrl = openUrl)
                     AboutLink(title = "OpenTopoMap", url = OPENTOPOMAP_URL, onOpenUrl = openUrl)
-                    AboutLink(title = "NASA GIBS", url = NASA_GIBS_URL, onOpenUrl = openUrl)
+                    AboutLink(title = NASA_GIBS_SOURCE_NAME, url = NASA_GIBS_URL, onOpenUrl = openUrl)
                     AboutLink(title = "Esri World Imagery", url = ESRI_WORLD_IMAGERY_URL, onOpenUrl = openUrl)
                 }
                 AboutProvider(title = strings.aboutMapRendering) {
