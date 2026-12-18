@@ -150,12 +150,7 @@ jobs:
           target: ${{ matrix.target }}
           profile: pixel_7
           disable-animations: true
-          # An ANR or crash dialog of a system app (seen: the launcher) takes the window focus,
-          # and shell gestures in the tests land on it. Hide such dialogs and close any shown.
-          script: |
-            adb shell settings put global hide_error_dialogs 1
-            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-            bash scripts/ci/emulator-check.sh ${{ matrix.id }}
+          script: bash scripts/ci/emulator-check.sh ${{ matrix.id }}
 
       - name: Upload screenshots
         if: matrix.id == 'screenshots' && !cancelled()
