@@ -41,4 +41,13 @@ class ForecastCanvasDrawingTest {
 
         assertEquals(listOf(5.0f), visible)
     }
+
+    @Test
+    fun altitudeTicksNearTheAxisBoundsAreLeftOut() {
+        // Brauneck (1523 m) with the default 4.5 km view: 6.0 sits 23 m below the top.
+        assertEquals(
+            listOf(1.523f, 2f, 3f, 4f, 5f, 6.023f),
+            buildAltitudeAxisTicks(minAltitudeKm = 1.523f, maxAltitudeKm = 6.023f, stepKm = 1f),
+        )
+    }
 }

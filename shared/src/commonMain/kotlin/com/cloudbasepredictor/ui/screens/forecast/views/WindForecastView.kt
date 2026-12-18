@@ -322,7 +322,7 @@ private fun WindChartCanvas(
             )
         }
 
-        val altitudeTicks = buildAltitudeTicks(
+        val altitudeTicks = buildAltitudeAxisTicks(
             minAltitudeKm = minAltitudeKm,
             maxAltitudeKm = effectiveTopAltitudeKm,
             stepKm = if (effectiveTopAltitudeKm <= 3.5f) 0.5f else 1f,
@@ -495,15 +495,14 @@ private fun WindChartCanvas(
             style = unitLabelStyle,
         ).verticalSpanAt(unitLabelBaseline)
 
+        // Tick labels share one style and one line, so one sample gives every label's height.
+        val tickLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
         ticksClearOfSpan(
             ticks = altitudeTicks,
             reservedSpan = unitLabelSpan,
             gap = 2.dp.toPx(),
         ) { altKm ->
-            textMeasurer.measureCanvasText(
-                formatAltitudeAxisValue(altKm, displayUnits),
-                axisLabelStyle,
-            ).verticalSpanAt(tickLabelBaseline(altKm))
+            tickLabelSample.verticalSpanAt(tickLabelBaseline(altKm))
         }.forEach { altKm ->
             drawCanvasText(
                 textMeasurer = textMeasurer,
@@ -866,21 +865,6 @@ private fun yToAltitude(
 ): Float {
     val normalizedAltitude = (plotBottom - y) / (plotBottom - plotTop)
     return minAltitudeKm + normalizedAltitude * (maxAltitudeKm - minAltitudeKm)
-}
-
-private fun buildAltitudeTicks(
-    minAltitudeKm: Float,
-    maxAltitudeKm: Float,
-    stepKm: Float,
-): List<Float> {
-    val ticks = mutableListOf(minAltitudeKm)
-    var nextTick = ceil(minAltitudeKm / stepKm) * stepKm
-    while (nextTick < maxAltitudeKm) {
-        if (nextTick > minAltitudeKm + 0.001f) ticks += nextTick
-        nextTick += stepKm
-    }
-    if (maxAltitudeKm - ticks.last() > 0.001f) ticks += maxAltitudeKm
-    return ticks.distinctBy { (it * 100f).toInt() }
 }
 
 private const val WIND_MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f

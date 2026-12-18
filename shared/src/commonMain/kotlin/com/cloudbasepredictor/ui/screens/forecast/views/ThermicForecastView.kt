@@ -244,12 +244,12 @@ private fun ThermicForecastGrid(
                 elevationKm + visibleTopAltitudeKm,
                 elevationKm + MIN_VISIBLE_ALTITUDE_RANGE_KM,
             )
-            val majorAltitudeTicks = buildAltitudeTicks(
+            val majorAltitudeTicks = buildAltitudeAxisTicks(
                 minAltitudeKm = elevationKm,
                 maxAltitudeKm = effectiveTopAltitudeKm,
                 stepKm = thermicMajorAltitudeStepKm(effectiveTopAltitudeKm - elevationKm),
             )
-            val minorAltitudeTicks = buildAltitudeTicks(
+            val minorAltitudeTicks = buildAltitudeAxisTicks(
                 minAltitudeKm = elevationKm,
                 maxAltitudeKm = effectiveTopAltitudeKm,
                 stepKm = 0.25f,
@@ -562,15 +562,14 @@ private fun ThermicForecastGrid(
                 style = unitLabelStyle,
             ).verticalSpanAt(unitLabelBaseline)
 
+            // Tick labels share one style and one line, so one sample gives every label's height.
+            val tickLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
             ticksClearOfSpan(
                 ticks = majorAltitudeTicks,
                 reservedSpan = unitLabelSpan,
                 gap = 2.dp.toPx(),
             ) { altitudeKm ->
-                textMeasurer.measureCanvasText(
-                    formatAltitudeAxisValue(altitudeKm, displayUnits),
-                    axisLabelStyle,
-                ).verticalSpanAt(tickLabelBaseline(altitudeKm))
+                tickLabelSample.verticalSpanAt(tickLabelBaseline(altitudeKm))
             }.forEach { altitudeKm ->
                 drawCanvasText(
                     textMeasurer = textMeasurer,
@@ -940,30 +939,6 @@ private fun shouldDrawTimeLabel(
 
 private fun thermicMajorAltitudeStepKm(maxAltitudeKm: Float): Float {
     return if (maxAltitudeKm <= 3.5f) 0.5f else 1f
-}
-
-private fun buildAltitudeTicks(
-    minAltitudeKm: Float,
-    maxAltitudeKm: Float,
-    stepKm: Float,
-): List<Float> {
-    val ticks = mutableListOf(minAltitudeKm)
-    var nextTick = ceil(minAltitudeKm / stepKm) * stepKm
-
-    while (nextTick < maxAltitudeKm) {
-        if (nextTick > minAltitudeKm + ALTITUDE_EPSILON) {
-            ticks += nextTick
-        }
-        nextTick += stepKm
-    }
-
-    if (maxAltitudeKm - ticks.last() > ALTITUDE_EPSILON) {
-        ticks += maxAltitudeKm
-    }
-
-    return ticks.distinctBy { tick ->
-        (tick * 100f).toInt()
-    }
 }
 
 private fun altitudeToY(

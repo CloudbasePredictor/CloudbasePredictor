@@ -9,6 +9,8 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToLong
 
 internal enum class CanvasTextAnchor {
@@ -47,6 +49,27 @@ internal fun DrawScope.drawCanvasText(
         topLeft = Offset(left, baselineY - layout.firstBaseline),
     )
     return layout
+}
+
+/**
+ * Altitude axis ticks: both bounds plus every multiple of [stepKm] between them. A multiple closer
+ * than a quarter step to a bound is left out, so it does not draw a second, nearly identical label
+ * or grid line next to that bound.
+ */
+internal fun buildAltitudeAxisTicks(
+    minAltitudeKm: Float,
+    maxAltitudeKm: Float,
+    stepKm: Float,
+): List<Float> {
+    require(stepKm > 0f)
+    val minimumGapKm = stepKm * MIN_TICK_GAP_STEP_FRACTION
+    val firstIndex = ceil((minAltitudeKm + minimumGapKm) / stepKm).toInt()
+    val lastIndex = floor((maxAltitudeKm - minimumGapKm) / stepKm).toInt()
+    return buildList {
+        add(minAltitudeKm)
+        for (index in firstIndex..lastIndex) add(index * stepKm)
+        if (maxAltitudeKm > minAltitudeKm) add(maxAltitudeKm)
+    }
 }
 
 /** Vertical extent of a single-line label drawn by [drawCanvasText] at [baselineY]. */
@@ -112,3 +135,4 @@ internal fun formatPaddedInt(
 }
 
 private const val DECIMAL_RADIX = 10L
+private const val MIN_TICK_GAP_STEP_FRACTION = 0.25f
