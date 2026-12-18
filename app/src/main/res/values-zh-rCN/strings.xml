@@ -64,6 +64,7 @@
     <string name="about_version_format">v%1$s (%2$s)</string>
     <string name="about_foss_label">是自由开源软件</string>
     <string name="about_source_code">源代码</string>
+    <string name="about_privacy_policy">隐私政策</string>
     <string name="about_data_sources">数据来源</string>
     <string name="about_forecast_data_label">预报数据</string>
     <string name="about_open_meteo">Open-Meteo</string>

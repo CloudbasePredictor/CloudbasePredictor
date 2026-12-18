@@ -12,6 +12,8 @@ Built with Jetpack Compose, it visualises atmospheric sounding data from [Open-M
 
 Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepredictor.github.io/CloudbasePredictor/)
 
+Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
+
 ## Preview
 
 <p align="center">

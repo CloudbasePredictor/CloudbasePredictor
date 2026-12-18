@@ -79,6 +79,7 @@ fun WebAboutDestination(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 AboutLink(title = strings.aboutSourceCode, url = SOURCE_CODE_URL, onOpenUrl = openUrl)
+                AboutLink(title = strings.aboutPrivacyPolicy, url = PRIVACY_POLICY_URL, onOpenUrl = openUrl)
             }
 
             AboutSection(title = strings.aboutDataSources) {
@@ -170,6 +171,7 @@ private fun AboutLink(
 }
 
 private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/CloudbasePredictor"
+private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
 private const val OPEN_METEO_URL = "https://open-meteo.com"
 private const val PARAGLIDINGEARTH_URL = "https://paragliding.earth"
 private const val OPENFREEMAP_URL = "https://openfreemap.org"

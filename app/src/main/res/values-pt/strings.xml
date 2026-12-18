@@ -64,6 +64,7 @@
     <string name="about_version_format">v%1$s (%2$s)</string>
     <string name="about_foss_label">é software livre e de código aberto</string>
     <string name="about_source_code">Código-fonte</string>
+    <string name="about_privacy_policy">Política de privacidade</string>
     <string name="about_data_sources">Fontes de dados</string>
     <string name="about_forecast_data_label">Dados de previsão</string>
     <string name="about_open_meteo">Open-Meteo</string>
