@@ -69,7 +69,7 @@
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_launch_sites_label">起飞场</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
-    <string name="about_paraglidingearth_detail">起飞场数据由 ParaglidingEarth 提供，依据 Creative Commons Attribution-ShareAlike 3.0 许可。</string>
+    <string name="about_paraglidingearth_detail">起飞场数据由 ParaglidingEarth 提供，依据 Creative Commons Attribution-ShareAlike 3.0 许可。应用从 Cloudbase Predictor 网站读取每周更新的副本。</string>
     <string name="about_map_services_label">地图服务与影像</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>

@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.web.launch
 
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import io.ktor.client.HttpClient
@@ -25,8 +28,8 @@ class KtorLaunchSiteSnapshotSource(
         return response.body()
     }
 
-    override suspend fun loadTile(relativePath: String): ParaglidingEarthFeatureCollection {
-        val response = httpClient.get("$normalizedBaseUrl${relativePath.trimStart('/')}")
+    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
+        val response = httpClient.get("$normalizedBaseUrl${tile.path.trimStart('/')}")
         ensureSuccess(response)
         return response.body()
     }

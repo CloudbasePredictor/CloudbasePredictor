@@ -36,6 +36,18 @@ class ParaglidingEarthFeatureTest {
         assertNull(site)
     }
 
+    @Test
+    fun toDomainModel_keepsOnlyWebLinks() {
+        fun linkFor(pgeLink: String): String? = detailedFeature()
+            .let { it.copy(properties = it.properties?.copy(pgeLink = pgeLink)) }
+            .toDomainModel()
+            ?.link
+
+        assertEquals("https://example.org/site", linkFor(" HTTPS://example.org/site "))
+        assertNull(linkFor("javascript:alert(1)"))
+        assertNull(linkFor("intent://example.org#Intent;end"))
+    }
+
     private fun detailedFeature(): ParaglidingEarthFeature {
         return ParaglidingEarthFeature(
             id = "6176",

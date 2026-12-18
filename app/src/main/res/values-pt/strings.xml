@@ -69,7 +69,7 @@
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_launch_sites_label">Locais de descolagem</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
-    <string name="about_paraglidingearth_detail">Os dados dos locais de descolagem são fornecidos pela ParaglidingEarth e licenciados sob a Creative Commons Attribution-ShareAlike 3.0.</string>
+    <string name="about_paraglidingearth_detail">Os dados dos locais de descolagem são fornecidos pela ParaglidingEarth e licenciados sob a Creative Commons Attribution-ShareAlike 3.0. A aplicação lê uma cópia semanal a partir do site do Cloudbase Predictor.</string>
     <string name="about_map_services_label">Serviços de mapas e imagens</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>

@@ -4,10 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.local.ALL_MIGRATIONS
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.ForecastCacheDao
-import com.cloudbasepredictor.data.local.LaunchSiteCacheDao
-import com.cloudbasepredictor.data.local.MIGRATION_1_2
 import com.cloudbasepredictor.data.local.RoomFavoritePlaceStore
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.local.SavedPlaceDao
@@ -55,7 +54,7 @@ object DatabaseModule {
             "cloudbase_predictor.db",
         )
             .openHelperFactory(factory)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(*ALL_MIGRATIONS)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }
@@ -81,11 +80,6 @@ object DatabaseModule {
     fun provideFavoritePlaceStore(
         savedPlaceDao: SavedPlaceDao,
     ): FavoritePlaceStore = RoomFavoritePlaceStore(savedPlaceDao)
-
-    @Provides
-    fun provideLaunchSiteCacheDao(
-        appDatabase: AppDatabase,
-    ): LaunchSiteCacheDao = appDatabase.launchSiteCacheDao()
 
     @Provides
     @SingleIn(AppScope::class)

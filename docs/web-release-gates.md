@@ -215,6 +215,10 @@ node scripts/launch-sites/restore-deployed-snapshot.mjs \
   --output webApp/src/wasmJsMain/resources/data/launch-sites
 ```
 
+The Android app reads the same published `data/launch-sites/` manifest and tiles
+at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the
+manifest format (`schemaVersion` 1, tile `sha256`) are a contract with installed apps.
+
 `verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
 was produced, so a near-empty map cannot be published either way.
 

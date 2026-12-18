@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
@@ -10,7 +11,6 @@ import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.forecast.WebForecastSource
 import com.cloudbasepredictor.web.i18n.browserLanguageTag
 import com.cloudbasepredictor.web.launch.KtorLaunchSiteSnapshotSource
-import com.cloudbasepredictor.web.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.web.launch.browserLaunchSiteSnapshotBaseUrl
 import com.cloudbasepredictor.web.map.WebMapCameraStore
 import com.cloudbasepredictor.web.preferences.WebPreferences
