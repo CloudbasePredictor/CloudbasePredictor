@@ -1,0 +1,134 @@
+# Google Play store listing
+
+Listing texts and graphics for Google Play. Every image is produced by a
+script; nothing is edited by hand.
+
+| File | Play field | Limits | Produced by |
+|---|---|---|---|
+| `title.txt` | App name | 30 characters | written by hand |
+| `short_description.txt` | Short description | 80 characters | written by hand |
+| `full_description.txt` | Full description | 4000 characters | written by hand |
+| `images/icon.png` | App icon | 512×512, 32-bit PNG | `scripts/store/render-graphics.mjs` |
+| `images/featureGraphic.png` | Feature graphic | 1024×500, PNG without alpha | `scripts/store/render-graphics.mjs` |
+| `images/phoneScreenshots/*.png` | Phone screenshots | 2–8, 9:16, 24-bit PNG | `scripts/store/capture-screenshots.mjs` |
+
+The texts are adapted from `fastlane/metadata/android/en-US/` and the README.
+The data attributions follow the About screen
+(`app/src/main/res/values/strings.xml`, `about_*` and `map_attribution_*`).
+
+## Phone screenshots
+
+1080×1920 (9:16), opaque 24-bit PNG, captured from a release build on an
+emulator with a clean status bar (System UI demo mode, clock 10:30).
+
+| File | Shows |
+|---|---|
+| `01-map-launch-sites.png` | Map around Lake Lucerne with ParaglidingEarth launch sites and favourites |
+| `02-launch-site-card.png` | Brauneck launch-site card |
+| `03-thermic-forecast.png` | Thermic view: updraft, thermal top, cloud layer |
+| `04-stuve-sounding.png` | Sounding (Skew-T log-P) view |
+| `05-wind-forecast.png` | Wind view with freezing level and cumulus base |
+| `06-cloud-forecast.png` | Cloud, sunshine, radiation and rain view |
+| `07-favourites.png` | Favourites list |
+| `08-stuve-sounding-dark.png` | Sounding view in the dark theme |
+
+How the script works:
+
+- It installs the APK on a clean state (uninstall, then `adb install -g`) and
+  drives the app with uiautomator dumps and `adb shell input` events.
+- Forecast views use the app's **Simulated** data source (Settings > Data
+  source): a bundled Open-Meteo ICON Seamless snapshot for Brauneck from
+  18 April 2026 (`app/src/main/assets/simulated/`). While those views are
+  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin so the
+  day chips match the data; the clock and time zone are restored afterwards.
+- The map and launch-site views use live map tiles (OpenFreeMap), so the
+  device needs network access. Launch sites come from the snapshot bundled in
+  the APK.
+- The map camera is positioned with test location providers
+  (`cmd location providers`) and the app's "Current location" button, then
+  zoomed with mouse-wheel events.
+- Favourites are added through the app's "Add manually" dialog with the
+  bundled launch-site coordinates; Brauneck is saved with the forecast-screen
+  star.
+- Raw captures go to `build/store/raw/`; the script converts them to opaque
+  24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
+  device to `build/store/fonts/` for the feature graphic.
+
+**Map rendering on the software-GL emulator.** The screenshots were captured
+from commit `f6264e6`, the head of pull request #44, which patches the MapLibre
+shaders so map symbols (launch-site flags, favourite markers, place labels) draw
+on SwiftShader. That change is on master since `1a048a3`, so any later release
+build renders them on an emulator.
+
+## Feature graphic and icon
+
+- `images/icon.png`: the adaptive launcher icon composed at 512×512: the
+  background colour from `app/src/main/res/drawable/ic_launcher_background.xml`
+  and the foreground bitmap
+  `app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp` scaled over the
+  full 108dp canvas. Saved as a 32-bit PNG (RGBA, fully opaque).
+- `images/featureGraphic.png`: an HTML template rendered with Playwright
+  Chromium: brand colours from `ui/theme/Color.kt`, the icon above, and the
+  screenshots `03-thermic-forecast.png` and `01-map-launch-sites.png` in phone
+  frames. Saved as a 24-bit PNG without an alpha channel.
+
+## Regenerate
+
+Requirements: JDK and Android SDK for the build, Node.js with the repository's
+`npm ci` (Playwright and its Chromium), ImageMagick 7 (`magick`), and a
+1080×1920 emulator or device that `adb` can reach. If several devices are
+connected, set `ANDROID_SERIAL`.
+
+1. Build and sign a release APK from master. A throwaway signing key is enough:
+
+   ```bash
+   git fetch origin master
+   git worktree add --detach ../wt-store-capture origin/master
+   cd ../wt-store-capture
+   mkdir -p build/store
+   keytool -genkeypair -keystore build/store/capture.keystore -storepass capture -keypass capture \
+     -alias capture -keyalg RSA -keysize 2048 -validity 30 -dname CN=capture
+   KEYSTORE_PATH="$PWD/build/store/capture.keystore" KEYSTORE_PASSWORD=capture KEY_ALIAS=capture \
+     ./gradlew :app:assembleRelease
+   ```
+
+   The APK for an x86_64 emulator is
+   `app/build/outputs/apk/release/CloudbasePredictor_v1.9.1_x86_64.apk`
+   (the version in the name follows `versionName`).
+
+2. Capture the screenshots (about 15–20 minutes on a software-rendered
+   emulator), from the repository that holds `docs/store/`:
+
+   ```bash
+   npm ci
+   node scripts/store/capture-screenshots.mjs \
+     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.9.1_x86_64.apk
+   ```
+
+   The script uninstalls the app first, so its data on the device is lost.
+
+3. Render the icon and the feature graphic:
+
+   ```bash
+   node scripts/store/render-graphics.mjs
+   ```
+
+4. Check sizes and channels:
+
+   ```bash
+   magick identify -format "%f %wx%h %[channels]\n" docs/store/images/*.png docs/store/images/phoneScreenshots/*.png
+   ```
+
+## Optional AI-generated assets
+
+The pipeline does not depend on generated art. Two images could gain from it,
+as an option:
+
+- **Icon:** the launcher foreground exists only as a 432×432 bitmap, so the
+  512×512 icon is scaled up by about 18%. A vector redraw of the logo
+  (by hand or AI-assisted, then committed as the source) would give a sharper
+  icon and launcher bitmaps.
+- **Feature graphic background:** a generated landscape (mountains, cumulus,
+  a paraglider) could replace the gradient behind the phone frames. Commit the
+  generated image and reference it from the template so the render stays
+  reproducible.

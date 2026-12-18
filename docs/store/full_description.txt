@@ -1,0 +1,39 @@
+Cloudbase Predictor helps paragliding, hang-gliding and sailplane pilots judge the flying day at their launch site. It turns Open-Meteo forecast soundings into clear charts for thermals, cloud base, wind and the vertical structure of the air.
+
+FREE, OPEN SOURCE AND ON YOUR DEVICE
+• Free and open-source software under the GNU GPL v3.0 or later, with every feature available to every pilot.
+• Your favourites, settings and forecast cache are stored on your device. Favourites can move to a new phone with Android backup.
+• The app talks directly to public data services: Open-Meteo for forecasts, the project's website for launch sites, and the map tile providers.
+
+FORECAST VIEWS
+• Thermic: estimated updraft strength by hour and altitude, with the thermal top and the possible cloud layer, so you see when the day starts working and how high it goes.
+• Sounding (Skew-T log-P diagram): temperature, dew point, parcel path and estimated cumulus base for any forecast hour. Tap or drag the chart to read values at a level, and drag the parcel handle to try a warmer or cooler start.
+• Wind: speed and direction from the ground upwards through the day, colour-coded, with the freezing level and the estimated cumulus base.
+• Cloud: low, mid and high cloud cover, sunshine, solar radiation at the ground, and rain probability and amount.
+• Pinch to zoom the altitude range of the charts.
+
+WEATHER MODELS
+Compare ICON Seamless, ICON D2, ICON EU, ICON Global, ECMWF IFS, GFS Seamless, AROME HD, ARPEGE EU and Open-Meteo's best match, with forecasts of up to 14 days depending on the model. When a model does not cover the place, the app switches to a suitable one and shows which.
+
+MAP AND LAUNCH SITES
+• Tap any point on the map to get its forecast, or centre the map on your position.
+• Browse ParaglidingEarth launch sites with altitude, suitable wind directions, flying types and landing notes. The launch-site data ships with the app and also works offline; show or hide it in Settings.
+• Switch map layers: OpenFreeMap streets, OpenTopoMap topography, NASA GIBS true-colour satellite imagery and Esri World Imagery.
+
+FAVOURITES
+• Save launch sites and any other place as named favourites and switch between them in one tap.
+• Add a favourite by coordinates, in decimal degrees or degrees, minutes and seconds.
+• Choose whether the app opens with your favourites.
+
+SETTINGS
+• Units: metric (km/h or m/s), imperial (mph, ft) or aviation (kt, ft).
+• Light, dark or system theme.
+• Languages: English, German, French, Spanish, Portuguese, Russian, Chinese (Simplified), Thai and Georgian.
+
+Source code: https://github.com/CloudbasePredictor/CloudbasePredictor
+
+DATA SOURCES
+• Forecast data is provided by Open-Meteo (open-meteo.com).
+• Launch site data is provided by ParaglidingEarth and licensed under Creative Commons Attribution-ShareAlike 3.0. The app reads a weekly copy from the Cloudbase Predictor website.
+• Map layers: OpenFreeMap with OpenMapTiles and © OpenStreetMap contributors (ODbL); OpenTopoMap, map data © OpenStreetMap contributors (ODbL) and SRTM, map style © OpenTopoMap (CC-BY-SA); NASA GIBS imagery, VIIRS NOAA-20 Corrected Reflectance (True Color); Esri World Imagery, powered by Esri (sources: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, © OpenStreetMap contributors, TomTom, Garmin, FAO, NOAA, and the GIS User Community).
+• Maps are rendered with MapLibre.
