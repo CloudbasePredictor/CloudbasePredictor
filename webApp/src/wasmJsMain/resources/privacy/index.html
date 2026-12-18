@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Privacy policy of Cloudbase Predictor for Android and the web." />
+<title>Privacy policy - Cloudbase Predictor</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0f4c81" />
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fbfdff;color:#163044}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.6}
+main{max-width:44rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+h1{margin:0 0 .25rem;font-size:1.9rem;line-height:1.25}
+h2{margin:2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid #00000024;font-size:1.25rem}
+p,li{font-size:1rem}
+ul{padding-left:1.25rem}
+li{margin:.35rem 0}
+a{color:#176b87;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+code{font-size:.92em}
+.updated{margin:0;color:#55636c}
+.summary{margin:1.5rem 0;padding:1rem 1.1rem;border-radius:.9rem;background:#e6f1f5}
+.home{display:inline-block;margin-bottom:1.25rem}
+@media (prefers-color-scheme:dark){
+:root{background:#0a2236;color:#eaf3fa}
+h2{border-color:#ffffff2e}
+a{color:#7fcfe8}
+.updated{color:#a9bccb}
+.summary{background:#123a55}
+}
+</style>
+</head>
+<body>
+<main>
+<a class="home" href="../">Cloudbase Predictor</a>
+<h1>Privacy policy</h1>
+<p class="updated">Last updated: 18 December 2026</p>
+
+<p>Cloudbase Predictor is free, open-source software (GNU GPL v3.0 or later), published by CloudbasePredictor. Its complete source code is public at <a href="https://github.com/CloudbasePredictor/CloudbasePredictor">github.com/CloudbasePredictor/CloudbasePredictor</a>, so every statement in this policy can be checked in the code. This policy covers the Android app and the web app on this site.</p>
+
+<p class="summary"><strong>In short:</strong> everything you save is kept on your device and in your own Android backup; in the web app, it is kept in your browser. The app connects directly to public forecast and map services to show you forecasts, maps and launch sites.</p>
+
+<h2>1. Data kept on your device</h2>
+<ul>
+<li>Your favourite places, settings, the last map position and downloaded forecasts are stored in the app's private storage on your device. Favourites and forecasts are kept in an encrypted database (SQLCipher) whose key is protected by the Android Keystore.</li>
+<li>A copy of your favourite places is included in Android backup to your own Google account and in device-to-device transfer, so they return when you set up a new phone. On Android 12 and later, the app includes them in cloud backup only when Android encrypts that backup end-to-end.</li>
+<li>You can remove favourites in the app at any time. Clearing the app's storage or uninstalling the app deletes all app data from your device.</li>
+</ul>
+
+<h2>2. Your device location</h2>
+<ul>
+<li>Location permission is optional. The app asks for it when you tap the "my location" button on the map.</li>
+<li>The app uses your device position on your device: to draw your position marker and to centre the map on it.</li>
+</ul>
+
+<h2>3. Connections the app makes</h2>
+<p>The app connects directly from your device, always over encrypted HTTPS, to these services:</p>
+<ul>
+<li><strong>Open-Meteo</strong> (api.open-meteo.com), for forecasts: the latitude and longitude of the place you selected, the forecast model, the number of forecast days and the list of weather values to return. When you select your own position on the map, these coordinates describe where you are.</li>
+<li><strong>Map tile servers</strong>, for the map area you view, from the map layer you choose: OpenFreeMap (default), OpenTopoMap, NASA GIBS or Esri World Imagery.</li>
+<li><strong>The project's website on GitHub Pages</strong> (cloudbasepredictor.github.io), for launch-site data of the area you view. You can turn launch sites off in Settings.</li>
+</ul>
+<p>Each service receives the request itself, your IP address and an app identifier (<code>CloudbasePredictor/&lt;version&gt;</code>), as every web request does, and handles them under its own terms and privacy policy:</p>
+<ul>
+<li>Open-Meteo: <a href="https://open-meteo.com/en/terms">open-meteo.com/en/terms</a></li>
+<li>OpenFreeMap: <a href="https://openfreemap.org">openfreemap.org</a></li>
+<li>OpenTopoMap: <a href="https://opentopomap.org/about">opentopomap.org/about</a></li>
+<li>NASA Earthdata (GIBS): <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">earthdata.nasa.gov GIBS API</a></li>
+<li>Esri: <a href="https://www.esri.com/en-us/privacy/overview">esri.com/en-us/privacy/overview</a></li>
+<li>GitHub Pages: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a></li>
+</ul>
+<p>The app sends data only to these services and only to show you forecasts, maps and launch sites. CloudbasePredictor runs no server of its own and receives no data from the app.</p>
+
+<h2>4. The web app</h2>
+<ul>
+<li>The web app at <a href="https://cloudbasepredictor.github.io/CloudbasePredictor/">cloudbasepredictor.github.io/CloudbasePredictor</a> is served by GitHub Pages and keeps your favourite places, settings and the last map position in your browser's local storage, and downloaded forecasts in your browser's IndexedDB, for this site only. Clearing this site's data in your browser deletes them.</li>
+<li>When you tap "Use my location", your browser asks for your permission. The web app then uses your position once to centre the map and select that place.</li>
+<li>The web app connects to the same services as the Android app, from your browser, with the identifier your browser sends.</li>
+</ul>
+
+<h2>5. Audience</h2>
+<p>The app is made for pilots and outdoor enthusiasts and is intended for a general adult audience.</p>
+
+<h2>6. Changes</h2>
+<p>Updates to this policy are published at this address with a new date. Every earlier version stays visible in the public repository history.</p>
+
+<h2>7. Contact</h2>
+<p>Questions and requests: <a href="https://github.com/CloudbasePredictor/CloudbasePredictor/issues">github.com/CloudbasePredictor/CloudbasePredictor/issues</a></p>
+</main>
+</body>
+</html>

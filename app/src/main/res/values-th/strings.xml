@@ -64,6 +64,7 @@
     <string name="about_version_format">v%1$s (%2$s)</string>
     <string name="about_foss_label">เป็นซอฟต์แวร์เสรีและโอเพนซอร์ส</string>
     <string name="about_source_code">ซอร์สโค้ด</string>
+    <string name="about_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="about_data_sources">แหล่งข้อมูล</string>
     <string name="about_forecast_data_label">ข้อมูลพยากรณ์</string>
     <string name="about_open_meteo">Open-Meteo</string>
