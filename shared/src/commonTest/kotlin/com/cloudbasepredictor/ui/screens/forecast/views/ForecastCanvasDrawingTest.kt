@@ -22,4 +22,23 @@ class ForecastCanvasDrawingTest {
         assertEquals("-06", formatPaddedInt(-6, minimumDigits = 2))
         assertEquals("-2147483648", formatPaddedInt(Int.MIN_VALUE, minimumDigits = 2))
     }
+
+    @Test
+    fun axisTicksWhoseLabelMeetsTheUnitLabelAreSkipped() {
+        val unitLabel = 4f..18f
+        val labelSpans = mapOf(
+            6.0f to -3f..11f,
+            5.8f to 12f..26f,
+            5.5f to 19f..33f,
+            5.0f to 40f..54f,
+        )
+
+        val visible = ticksClearOfSpan(
+            ticks = labelSpans.keys.toList(),
+            reservedSpan = unitLabel,
+            gap = 2f,
+        ) { labelSpans.getValue(it) }
+
+        assertEquals(listOf(5.0f), visible)
+    }
 }

@@ -545,30 +545,41 @@ private fun ThermicForecastGrid(
             // Nominal dry thermal top line
             drawDiagnosticLine(thermalTopColor, pathEffect = null, strokeWidth = diagLineWidth * 1.2f) { it.topNominalKm }
 
-            majorAltitudeTicks.forEach { altitudeKm ->
-                val y = altitudeToY(
-                    altitudeKm = altitudeKm,
-                    minAltitudeKm = elevationKm,
-                    maxAltitudeKm = effectiveTopAltitudeKm,
-                    plotTop = plotTop,
-                    plotBottom = plotBottom,
-                )
+            fun tickLabelBaseline(altitudeKm: Float): Float = altitudeToY(
+                altitudeKm = altitudeKm,
+                minAltitudeKm = elevationKm,
+                maxAltitudeKm = effectiveTopAltitudeKm,
+                plotTop = plotTop,
+                plotBottom = plotBottom,
+            ) + with(density) { 12.sp.toPx() } * 0.35f
+
+            val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
+            val unitLabelSpan = drawCanvasText(
+                textMeasurer = textMeasurer,
+                text = altitudeAxisUnitLabel(displayUnits),
+                x = outerHorizontalPadding + 8.dp.toPx(),
+                baselineY = unitLabelBaseline,
+                style = unitLabelStyle,
+            ).verticalSpanAt(unitLabelBaseline)
+
+            ticksClearOfSpan(
+                ticks = majorAltitudeTicks,
+                reservedSpan = unitLabelSpan,
+                gap = 2.dp.toPx(),
+            ) { altitudeKm ->
+                textMeasurer.measureCanvasText(
+                    formatAltitudeAxisValue(altitudeKm, displayUnits),
+                    axisLabelStyle,
+                ).verticalSpanAt(tickLabelBaseline(altitudeKm))
+            }.forEach { altitudeKm ->
                 drawCanvasText(
                     textMeasurer = textMeasurer,
                     text = formatAltitudeAxisValue(altitudeKm, displayUnits),
                     x = outerHorizontalPadding + 8.dp.toPx(),
-                    baselineY = y + with(density) { 12.sp.toPx() } * 0.35f,
+                    baselineY = tickLabelBaseline(altitudeKm),
                     style = axisLabelStyle,
                 )
             }
-
-            drawCanvasText(
-                textMeasurer = textMeasurer,
-                text = altitudeAxisUnitLabel(displayUnits),
-                x = outerHorizontalPadding + 8.dp.toPx(),
-                baselineY = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx(),
-                style = unitLabelStyle,
-            )
 
             displayChart.timeSlots.forEachIndexed { index, startMinute ->
                 if (!shouldDrawTimeLabel(

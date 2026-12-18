@@ -49,6 +49,26 @@ internal fun DrawScope.drawCanvasText(
     return layout
 }
 
+/** Vertical extent of a single-line label drawn by [drawCanvasText] at [baselineY]. */
+internal fun TextLayoutResult.verticalSpanAt(baselineY: Float): ClosedFloatingPointRange<Float> {
+    val top = baselineY - firstBaseline
+    return top..(top + size.height)
+}
+
+/**
+ * Keeps the axis ticks whose label stays clear of [reservedSpan], such as the axis unit label,
+ * with at least [gap] between them.
+ */
+internal fun <T> ticksClearOfSpan(
+    ticks: List<T>,
+    reservedSpan: ClosedFloatingPointRange<Float>,
+    gap: Float = 0f,
+    labelSpan: (T) -> ClosedFloatingPointRange<Float>,
+): List<T> = ticks.filter { tick ->
+    val span = labelSpan(tick)
+    span.endInclusive + gap <= reservedSpan.start || span.start >= reservedSpan.endInclusive + gap
+}
+
 internal fun formatFixedDecimal(
     value: Float,
     fractionDigits: Int,

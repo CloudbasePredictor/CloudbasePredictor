@@ -482,26 +482,37 @@ private fun WindChartCanvas(
         }
 
         // Axis labels
-        altitudeTicks.forEach { altKm ->
-            val y = altitudeToY(
-                altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
-            )
+        fun tickLabelBaseline(altKm: Float): Float = altitudeToY(
+            altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
+        ) + with(density) { 12.sp.toPx() } * 0.35f
+
+        val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
+        val unitLabelSpan = drawCanvasText(
+            textMeasurer = textMeasurer,
+            text = altitudeAxisUnitLabel(displayUnits),
+            x = 8.dp.toPx(),
+            baselineY = unitLabelBaseline,
+            style = unitLabelStyle,
+        ).verticalSpanAt(unitLabelBaseline)
+
+        ticksClearOfSpan(
+            ticks = altitudeTicks,
+            reservedSpan = unitLabelSpan,
+            gap = 2.dp.toPx(),
+        ) { altKm ->
+            textMeasurer.measureCanvasText(
+                formatAltitudeAxisValue(altKm, displayUnits),
+                axisLabelStyle,
+            ).verticalSpanAt(tickLabelBaseline(altKm))
+        }.forEach { altKm ->
             drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = formatAltitudeAxisValue(altKm, displayUnits),
                 x = 8.dp.toPx(),
-                baselineY = y + with(density) { 12.sp.toPx() } * 0.35f,
+                baselineY = tickLabelBaseline(altKm),
                 style = axisLabelStyle,
             )
         }
-
-        drawCanvasText(
-            textMeasurer = textMeasurer,
-            text = altitudeAxisUnitLabel(displayUnits),
-            x = 8.dp.toPx(),
-            baselineY = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx(),
-            style = unitLabelStyle,
-        )
 
         // Wind speed color legend and time axis at bottom.
         val legendSteps = listOf(0f, 5f, 10f, 15f, 20f, 30f, 40f, 50f, 60f)
