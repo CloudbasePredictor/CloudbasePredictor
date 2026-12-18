@@ -1,4 +1,9 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.gradle.internal.tasks.FinalizeBundleTask
+import com.cloudbasepredictor.buildlogic.PatchMapLibreShadersTask
+import com.cloudbasepredictor.buildlogic.VerifyMapLibreShadersTask
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.attributes.Attribute
 
 plugins {
     alias(libs.plugins.android.application)
@@ -80,6 +85,10 @@ android {
 
     // Room's exported schemas, read by the database migration test.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
+    sourceSets.getByName("test").kotlin.directories.add(
+        "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre"
+    )
 
     signingConfigs {
         create("release") {
@@ -187,6 +196,50 @@ androidComponents {
                     extension = "apk"
                 )
             )
+        }
+    }
+}
+
+// MapLibre symbol layers draw nothing on SwiftShader GLES (Android emulator, GPU-less devices).
+// Each variant packages a copy of libmaplibre.so with patched shaders. AGP keeps the app's copy
+// over the dependency's and logs "2 files found for path 'lib/<abi>/libmaplibre.so'" per ABI.
+// verify<Variant>MapLibreShaders fails the build if the merged libraries hold an unpatched copy.
+// Details and the upstream issues: buildSrc/.../maplibre/MapLibreShaderPatch.kt.
+androidComponents {
+    onVariants { variant ->
+        val mapLibreJni = variant.runtimeConfiguration.incoming.artifactView {
+            attributes { attribute(Attribute.of("artifactType", String::class.java), "android-jni") }
+            componentFilter {
+                it is ModuleComponentIdentifier && it.group == "org.maplibre.gl" && it.module == "android-sdk"
+            }
+        }
+        val patchTask = tasks.register<PatchMapLibreShadersTask>(
+            "patch${variant.name.replaceFirstChar { it.uppercase() }}MapLibreShaders"
+        ) {
+            mapLibreNativeLibs.from(mapLibreJni.files)
+            mapLibreVersion.set(
+                mapLibreJni.artifacts.resolvedArtifacts.map { artifacts ->
+                    artifacts.map { (it.id.componentIdentifier as ModuleComponentIdentifier).version }
+                        .distinct()
+                        .joinToString()
+                }
+            )
+        }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(
+            patchTask,
+            PatchMapLibreShadersTask::outputDirectory,
+        )
+
+        val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val verifyTask = tasks.register<VerifyMapLibreShadersTask>("verify${variantName}MapLibreShaders") {
+            mergedNativeLibs.set(variant.artifacts.get(SingleArtifact.MERGED_NATIVE_LIBS))
+            report.set(layout.buildDirectory.file("intermediates/maplibreShaderCheck/${variant.name}.txt"))
+        }
+        // Runs with every native library merge, and before the variant's APK or bundle is done.
+        tasks.matching {
+            it.name in setOf("merge${variantName}NativeLibs", "assemble$variantName", "bundle$variantName")
+        }.configureEach {
+            if (name.startsWith("merge")) finalizedBy(verifyTask) else dependsOn(verifyTask)
         }
     }
 }

@@ -26,6 +26,7 @@ ktor = "3.6.2"
 metro = "1.6.0"
 kotlinxBrowser = "0.6.1"
 maplibreGl = "5.24.0"
+# Brings MapLibre Android 12.0.1, which the SwiftShader shader patch in buildSrc matches (docs/ci.md).
 maplibreCompose = "0.12.1"
 securityCrypto = "1.1.0"
 sqlite = "2.5.1"
