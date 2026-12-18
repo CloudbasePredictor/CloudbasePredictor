@@ -1,4 +1,7 @@
 import com.android.build.gradle.internal.tasks.FinalizeBundleTask
+import com.cloudbasepredictor.buildlogic.PatchMapLibreShadersTask
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.attributes.Attribute
 
 plugins {
     alias(libs.plugins.android.application)
@@ -80,6 +83,10 @@ android {
 
     // Room's exported schemas, read by the database migration test.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
+    sourceSets.getByName("test").kotlin.directories.add(
+        "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre"
+    )
 
     signingConfigs {
         create("release") {
@@ -188,6 +195,37 @@ androidComponents {
                 )
             )
         }
+    }
+}
+
+// MapLibre symbol layers draw nothing on SwiftShader GLES (Android emulator, GPU-less devices).
+// Each variant packages a copy of libmaplibre.so with patched shaders. AGP keeps the app's copy
+// over the dependency's and logs "2 files found for path 'lib/<abi>/libmaplibre.so'" per ABI.
+// Details and the upstream issues: buildSrc/.../maplibre/MapLibreShaderPatch.kt.
+androidComponents {
+    onVariants { variant ->
+        val mapLibreJni = variant.runtimeConfiguration.incoming.artifactView {
+            attributes { attribute(Attribute.of("artifactType", String::class.java), "android-jni") }
+            componentFilter {
+                it is ModuleComponentIdentifier && it.group == "org.maplibre.gl" && it.module == "android-sdk"
+            }
+        }
+        val patchTask = tasks.register<PatchMapLibreShadersTask>(
+            "patch${variant.name.replaceFirstChar { it.uppercase() }}MapLibreShaders"
+        ) {
+            mapLibreNativeLibs.from(mapLibreJni.files)
+            mapLibreVersion.set(
+                mapLibreJni.artifacts.resolvedArtifacts.map { artifacts ->
+                    artifacts.map { (it.id.componentIdentifier as ModuleComponentIdentifier).version }
+                        .distinct()
+                        .joinToString()
+                }
+            )
+        }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(
+            patchTask,
+            PatchMapLibreShadersTask::outputDirectory,
+        )
     }
 }
 

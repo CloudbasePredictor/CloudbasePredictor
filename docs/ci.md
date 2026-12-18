@@ -106,6 +106,10 @@ when a job reads a secret without naming an environment.
   requests for actions, Gradle and npm dependencies, at least seven days after each release.
   Updates of the release and deploy actions are grouped apart: pull-request CI does not run them,
   so check them with a manual `web-deploy.yml` run or the next tag.
+- The build patches the shaders in MapLibre Android's `libmaplibre.so` so map symbols render on
+  SwiftShader GLES (`buildSrc/.../maplibre/MapLibreShaderPatch.kt`). It fails on any other MapLibre
+  Android version than the one it matches. Drop the patch once a MapLibre release contains both
+  upstream fixes; otherwise update it with the bump.
 - Dependabot cannot update `kotlin-js-store/wasm/yarn.lock`. After a Kotlin or Compose bump, run
   `./gradlew kotlinWasmUpgradeYarnLock` and push the result to the Dependabot branch.
 - actionlint, zizmor, gitleaks and bundletool are pinned by version and SHA-256 in
