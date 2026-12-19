@@ -96,16 +96,9 @@ Recommended (optional) repository variable:
 
 ### Google Play signing
 
-The Release run signs the AAB with the release key, which is also the Google Play upload key.
-
-1. Enrol Play App Signing in Play Console (**Test and release → App integrity → Play app signing**)
-   by uploading the release key with PEPK on a trusted machine. Do not register a separate upload
-   certificate.
-2. Upload the first AAB from a Release run by hand to the closed testing track. At least 12 testers
-   must then stay opted in for 14 consecutive days before the app can apply for production.
-
-A `play` environment will later hold only the Workload Identity Federation publishing variables:
-the provider resource name and the service account email.
+The release key also serves as the Play upload key. Enrol Play App Signing by uploading it with PEPK.
+Upload the first AAB of a Release run by hand to closed testing; 12 testers must then stay opted in
+for 14 days. The `play` environment will hold only the Workload Identity Federation variables.
 
 ### Google Play Service Account
 
