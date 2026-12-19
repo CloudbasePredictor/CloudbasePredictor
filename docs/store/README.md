@@ -54,11 +54,12 @@ How the script works:
   24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
   device to `build/store/fonts/` for the feature graphic.
 
-**Map rendering on the software-GL emulator.** The screenshots were captured
-from commit `f6264e6`, the head of pull request #44, which patches the MapLibre
-shaders so map symbols (launch-site flags, favourite markers, place labels) draw
-on SwiftShader. That change is on master since `1a048a3`, so any later release
-build renders them on an emulator.
+The screenshots were captured from master at commit `13501fd`.
+
+**Map rendering on the software-GL emulator.** Master patches the MapLibre
+shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
+place labels) draw on SwiftShader, so a release build from master renders them
+on an emulator.
 
 ## Feature graphic and icon
 
