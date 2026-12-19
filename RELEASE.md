@@ -94,6 +94,12 @@ Recommended (optional) repository variable:
 |----------|-------------|
 | `RELEASE_CERT_SHA256` | SHA-256 digest of the release signing certificate. When set, the release workflow refuses to publish artifacts signed by any other certificate. Read it with `keytool -list -v -keystore release.keystore -alias cloudbase` (the `SHA256:` line; colons are accepted). |
 
+### Google Play signing
+
+The release key also serves as the Play upload key. Enrol Play App Signing by uploading it with PEPK.
+Upload the first AAB of a Release run by hand to closed testing; 12 testers must then stay opted in
+for 14 days. The `play` environment will hold only the Workload Identity Federation variables.
+
 ### Google Play Service Account
 
 1. Go to [Google Play Console](https://play.google.com/console) → Setup → API access
