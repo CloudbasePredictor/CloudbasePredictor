@@ -37,7 +37,6 @@ import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.sin
 import androidx.compose.ui.tooling.preview.Preview
@@ -149,7 +148,7 @@ private fun ForecastRiskGrid(
             maxAltitudeKm = effectiveTopAltitudeKm,
             stepKm = altitudeBandStepKm(effectiveTopAltitudeKm),
         )
-        val altitudeTicks = buildAltitudeTicks(
+        val altitudeTicks = buildAltitudeAxisTicks(
             minAltitudeKm = minAltitudeKm,
             maxAltitudeKm = effectiveTopAltitudeKm,
             stepKm = altitudeTickStepKm(effectiveTopAltitudeKm),
@@ -334,30 +333,6 @@ private fun buildAltitudeBands(
     return bands
 }
 
-private fun buildAltitudeTicks(
-    minAltitudeKm: Float,
-    maxAltitudeKm: Float,
-    stepKm: Float,
-): List<Float> {
-    val ticks = mutableListOf(minAltitudeKm)
-    var nextTick = ceil(minAltitudeKm / stepKm) * stepKm
-
-    while (nextTick < maxAltitudeKm) {
-        if (nextTick > minAltitudeKm + ALTITUDE_EPSILON) {
-            ticks += nextTick
-        }
-        nextTick += stepKm
-    }
-
-    if (maxAltitudeKm - ticks.last() > ALTITUDE_EPSILON) {
-        ticks += maxAltitudeKm
-    }
-
-    return ticks.distinctBy { tick ->
-        (tick * 100f).toInt()
-    }
-}
-
 private fun altitudeToY(
     altitudeKm: Float,
     minAltitudeKm: Float,
@@ -439,7 +414,6 @@ private data class AltitudeBand(
 )
 
 private const val MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f
-private const val ALTITUDE_EPSILON = 0.001f
 private const val CELL_TINT_FRACTION = 0.18f
 private val LOCAL_FORECAST_HOURS = (6..22).toList()
 

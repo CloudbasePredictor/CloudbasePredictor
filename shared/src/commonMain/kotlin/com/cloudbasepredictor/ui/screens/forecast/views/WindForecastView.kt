@@ -322,7 +322,7 @@ private fun WindChartCanvas(
             )
         }
 
-        val altitudeTicks = buildAltitudeTicks(
+        val altitudeTicks = buildAltitudeAxisTicks(
             minAltitudeKm = minAltitudeKm,
             maxAltitudeKm = effectiveTopAltitudeKm,
             stepKm = if (effectiveTopAltitudeKm <= 3.5f) 0.5f else 1f,
@@ -482,26 +482,36 @@ private fun WindChartCanvas(
         }
 
         // Axis labels
-        altitudeTicks.forEach { altKm ->
-            val y = altitudeToY(
-                altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
-            )
+        fun tickLabelBaseline(altKm: Float): Float = altitudeToY(
+            altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
+        ) + with(density) { 12.sp.toPx() } * 0.35f
+
+        val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
+        val unitLabelSpan = drawCanvasText(
+            textMeasurer = textMeasurer,
+            text = altitudeAxisUnitLabel(displayUnits),
+            x = 8.dp.toPx(),
+            baselineY = unitLabelBaseline,
+            style = unitLabelStyle,
+        ).verticalSpanAt(unitLabelBaseline)
+
+        // Tick labels share one style and one line, so one sample gives every label's height.
+        val tickLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
+        ticksClearOfSpan(
+            ticks = altitudeTicks,
+            reservedSpan = unitLabelSpan,
+            gap = 2.dp.toPx(),
+        ) { altKm ->
+            tickLabelSample.verticalSpanAt(tickLabelBaseline(altKm))
+        }.forEach { altKm ->
             drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = formatAltitudeAxisValue(altKm, displayUnits),
                 x = 8.dp.toPx(),
-                baselineY = y + with(density) { 12.sp.toPx() } * 0.35f,
+                baselineY = tickLabelBaseline(altKm),
                 style = axisLabelStyle,
             )
         }
-
-        drawCanvasText(
-            textMeasurer = textMeasurer,
-            text = altitudeAxisUnitLabel(displayUnits),
-            x = 8.dp.toPx(),
-            baselineY = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx(),
-            style = unitLabelStyle,
-        )
 
         // Wind speed color legend and time axis at bottom.
         val legendSteps = listOf(0f, 5f, 10f, 15f, 20f, 30f, 40f, 50f, 60f)
@@ -855,21 +865,6 @@ private fun yToAltitude(
 ): Float {
     val normalizedAltitude = (plotBottom - y) / (plotBottom - plotTop)
     return minAltitudeKm + normalizedAltitude * (maxAltitudeKm - minAltitudeKm)
-}
-
-private fun buildAltitudeTicks(
-    minAltitudeKm: Float,
-    maxAltitudeKm: Float,
-    stepKm: Float,
-): List<Float> {
-    val ticks = mutableListOf(minAltitudeKm)
-    var nextTick = ceil(minAltitudeKm / stepKm) * stepKm
-    while (nextTick < maxAltitudeKm) {
-        if (nextTick > minAltitudeKm + 0.001f) ticks += nextTick
-        nextTick += stepKm
-    }
-    if (maxAltitudeKm - ticks.last() > 0.001f) ticks += maxAltitudeKm
-    return ticks.distinctBy { (it * 100f).toInt() }
 }
 
 private const val WIND_MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f
