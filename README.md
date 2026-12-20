@@ -14,6 +14,12 @@ Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepre
 
 Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
 
+## Google Play testing
+
+1. Join [the testers group](https://groups.google.com/g/cloudbase-predictor-testers).
+2. Open [the testing page](https://play.google.com/apps/testing/com.cloudbasepredictor) and tap "Become a tester".
+3. Install [Cloudbase Predictor from Google Play](https://play.google.com/store/apps/details?id=com.cloudbasepredictor).
+
 ## Preview
 
 <p align="center">
