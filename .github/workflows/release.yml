@@ -252,8 +252,6 @@ jobs:
       contents: read
       id-token: write
     env:
-      # Google Play track of every release (RELEASE.md, Google Play publishing): alpha is closed testing.
-      PLAY_TRACK: alpha
       PLAY_PACKAGE: com.cloudbasepredictor
       PLAY_WORKLOAD_IDENTITY_PROVIDER: projects/6946756009/locations/global/workloadIdentityPools/github/providers/github
       PLAY_SERVICE_ACCOUNT: cloudbase-publisher@heyvasily-studio.iam.gserviceaccount.com
@@ -264,8 +262,15 @@ jobs:
         id: gate
         env:
           GOOGLE_PLAY_ENABLED: ${{ vars.GOOGLE_PLAY_ENABLED }}
+          # Play track of every release (RELEASE.md, Google Play publishing): alpha is closed testing.
+          GOOGLE_PLAY_TRACK: ${{ vars.GOOGLE_PLAY_TRACK || 'alpha' }}
         run: |
           if [[ "$GOOGLE_PLAY_ENABLED" == true ]]; then
+            case "$GOOGLE_PLAY_TRACK" in
+              alpha | production) ;;
+              *) printf '::error::GOOGLE_PLAY_TRACK must be alpha or production\n'; exit 1 ;;
+            esac
+            printf 'PLAY_TRACK=%s\n' "$GOOGLE_PLAY_TRACK" >> "$GITHUB_ENV"
             printf 'enabled=true\n' >> "$GITHUB_OUTPUT"
           else
             message='Google Play publishing is off until the release environment variable GOOGLE_PLAY_ENABLED is true (RELEASE.md, Google Play publishing); the GitHub Release is published.'

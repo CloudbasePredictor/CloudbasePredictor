@@ -128,7 +128,7 @@ when a job reads a secret without naming an environment.
   merges only.
 - A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
   `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`), and the variable
-  `GOOGLE_PLAY_ENABLED` (Google Play publishing gate); no signing secrets at repository level.
+  `GOOGLE_PLAY_ENABLED` (Google Play publishing gate) and `GOOGLE_PLAY_TRACK` (`alpha` or `production`); no signing secrets at repository level.
 - Repository variable: `RELEASE_CERT_SHA256` (release certificate pin).
 - A tag ruleset that protects `v*` tags from being moved or deleted.
 - Default workflow token permissions: read-only.

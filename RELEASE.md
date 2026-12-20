@@ -93,8 +93,8 @@ The release key also serves as the Play upload key. Enrol Play App Signing by up
 
 ### Google Play publishing
 
-The `publish-google-play` job of the Release workflow uploads the AAB of the GitHub Release to the
-`alpha` track (closed testing) of `com.cloudbasepredictor` and commits it as a completed release.
+The `publish-google-play` job of the Release workflow uploads the AAB of the GitHub Release to a
+Google Play track of `com.cloudbasepredictor` and commits it as a completed release.
 
 - **Authentication:** Workload Identity Federation, without a service account key. In the
   `release` environment, `google-github-actions/auth` exchanges the job's GitHub OIDC token at the
@@ -107,8 +107,8 @@ The `publish-google-play` job of the Release workflow uploads the AAB of the Git
   match, sets the track release with the `en-US` notes and commits the edit. An uncommitted edit
   is deleted after a failure.
 - **Release notes:** the store changelog of the version (step 2); the job summary shows it.
-- **Track:** `PLAY_TRACK` in the job. Once Play grants production access, set it to `production`
-  and give the service account release rights for production in Play Console.
+- **Track:** the `release` environment variable `GOOGLE_PLAY_TRACK`, `alpha` (closed testing,
+  the default) or `production`. Set it to `production` once Play grants production access.
 - **Gate:** the job publishes only when the `release` environment variable `GOOGLE_PLAY_ENABLED`
   is `true`; otherwise it shows a notice and passes. Until Google approved the first release
   the app is a draft and the API creates only draft releases, so upload the first AAB of a Release
@@ -247,7 +247,7 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
    APKs and AAB, and verifies that all of them are signed by one certificate
    (the expected one, when `RELEASE_CERT_SHA256` is set)
 4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
-5. Publishes the AAB to the Google Play `alpha` track (see [Google Play publishing](#google-play-publishing))
+5. Publishes the AAB to the Google Play track (see [Google Play publishing](#google-play-publishing))
 
 The workflow also runs the shared web release gates on the tagged commit. They
 report on that commit but do not hold back the Android artifacts: a tag
@@ -265,7 +265,7 @@ that build back into readable names.
 
 ### 7. Promote on Google Play
 
-Promote the `alpha` release in Google Play Console when it should reach more users.
+While `GOOGLE_PLAY_TRACK` is `alpha`, promote the release in Google Play Console when it should reach more users.
 
 ## F-Droid
 
