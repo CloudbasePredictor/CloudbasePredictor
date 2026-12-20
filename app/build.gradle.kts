@@ -62,6 +62,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         when {
+            // An explicit `class` filter (-Pandroid.testInstrumentationRunnerArguments.class=...)
+            // selects the tests by itself, so a single E2E or screenshot test can be run.
+            providers.gradleProperty("android.testInstrumentationRunnerArguments.class").isPresent -> Unit
+
             requestedTasks.any { it.endsWith("connectedE2eTest") } ->
                 testInstrumentationRunnerArguments["class"] =
                     "com.cloudbasepredictor.e2e.ForecastModelE2eTest"

@@ -27,6 +27,15 @@ Recommended regular order:
 - `compileDebugAndroidTestKotlin` when Android test sources changed or need a compile-only check
 - instrumentation tests
 
+CI checks for a branch (details in `docs/ci.md`):
+- Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, web tests and gates. Emulator suites do not run there.
+- Extended checks run nightly on `master` and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `webkit`, `fdroid`, `codeql-kotlin`; `e2e` only when named.
+- While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies or build: `fdroid`, `instrumented-16kb`:
+  `gh workflow run periodic.yml --ref <branch> -f checks="instrumented screenshots"`
+- Target classes or methods in the emulator checks: `-f tests="<Class>[#method],..."`.
+- Everything except E2E: `gh workflow run periodic.yml --ref <branch>`.
+- Dispatch only while `gh run list --status queued` is empty (shared runner pool). Results: `gh run list --workflow periodic.yml --branch <branch>`, `gh run view <id> --log-failed`, `gh run download <id>`; link the run in the PR.
+
 Manual / non-regular groups:
 
 E2E tests (require running emulator/device AND real network to Open-Meteo backend):
