@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -370,13 +372,20 @@ fun MapScreen(
             onMapLayerSelected = onMapLayerSelected,
         )
 
-        // Button navigation draws theme-coloured icons over the map; the scrim keeps them visible.
+        // System bars draw theme-coloured icons over the map; the scrims keep them visible.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
+        )
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .windowInsetsBottomHeight(WindowInsets.tappableElement)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = NAVIGATION_BAR_SCRIM_ALPHA)),
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
         )
 
         MapSelectionCards(
@@ -421,7 +430,7 @@ fun MapScreen(
 }
 
 private const val MIN_FAVORITES_FOR_STARTUP_DIALOG = 2
-private const val NAVIGATION_BAR_SCRIM_ALPHA = 0.7f
+private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
 
 private fun cameraPositionForDeviceLocation(
     currentPosition: CameraPosition,
