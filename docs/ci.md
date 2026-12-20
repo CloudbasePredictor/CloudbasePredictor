@@ -33,18 +33,20 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
 | `e2e` | manual only: `:app:connectedE2eTest` against the real Open-Meteo backend |
 | `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
+| `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact |
 | `webkit` | the whole `web-verify.yml`, including the mobile WebKit input gate on macOS |
 | `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
-Instrumented tests do not run for pull requests. To check a change on a branch, start selected
-checks and, for the instrumented checks, a test filter (the runner's `class` argument: `Class`,
-`Class#method`, comma-separated):
+Emulator checks do not run for pull requests. To check a change on a branch, start selected
+checks and, optionally, a test filter for the emulator checks (the runner's `class` argument:
+`Class`, `Class#method`, comma-separated), which replaces each check's own test selection:
 
 ```bash
 gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
   -f tests="com.cloudbasepredictor.ui.screens.map.MapScreenTest"
-gh workflow run periodic.yml --ref <branch> -f checks="screenshots"
+gh workflow run periodic.yml --ref <branch> -f checks="screenshots" \
+  -f tests="com.cloudbasepredictor.screenshot.ScreenshotCaptureTest#captureStuveForecast"
 gh workflow run periodic.yml --ref <branch>            # every check except e2e
 gh workflow run periodic.yml --ref <branch> -f checks="e2e"   # real backend, manual only
 ```
@@ -54,7 +56,10 @@ answers can fail the tests without any code change. Run it only for a targeted m
 never runs on the schedule, in the default selection or on a `ci-probe` push, only when `e2e` is
 named in `checks`.
 
-The run is listed as `Periodic checks: <checks> (<tests>)`. The workflow must exist on the default
+The run is listed as `Periodic checks: <checks> (<tests>)`. Find and follow it with
+`gh run list --workflow periodic.yml --branch <branch>` and `gh run watch <id> --interval 120`;
+`gh run view <id> --log-failed` shows the failing steps and `gh run download <id>` fetches the
+screenshots and test reports. The workflow must exist on the default
 branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
 runs every check except `e2e` (`git push origin HEAD:ci-probe/<name>`).
 
