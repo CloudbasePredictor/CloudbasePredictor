@@ -1,4 +1,4 @@
-# Cloudbase Predictor
+# [Cloudbase Predictor](https://heyvasily.com/#cloudbase-predictor)
 
 <p>
   <a href="https://f-droid.org/packages/com.cloudbasepredictor/">
