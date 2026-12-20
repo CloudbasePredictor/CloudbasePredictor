@@ -81,13 +81,6 @@ gh secret set KEYSTORE_PASSWORD --env release   # prompts for the value
 gh secret set KEY_ALIAS --env release --body cloudbase
 ```
 
-For Google Play publishing (optional):
-
-| Secret / Variable | Description |
-|-------------------|-------------|
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Google Play API service account JSON (a secret of the `release` environment) |
-| `GOOGLE_PLAY_ENABLED` (repository variable) | Set to `true` to enable publishing |
-
 Recommended (optional) repository variable:
 
 | Variable | Description |
@@ -97,16 +90,32 @@ Recommended (optional) repository variable:
 ### Google Play signing
 
 The release key also serves as the Play upload key. Enrol Play App Signing by uploading it with PEPK.
-Upload the first AAB of a Release run by hand to closed testing; 12 testers must then stay opted in
-for 14 days. The `play` environment will hold only the Workload Identity Federation variables.
 
-### Google Play Service Account
+### Google Play publishing
 
-1. Go to [Google Play Console](https://play.google.com/console) → Setup → API access
-2. Create or link a Google Cloud project
-3. Create a service account with **Editor** role
-4. Download the JSON key
-5. Add the full JSON as the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret of the `release` environment
+The `publish-google-play` job of the Release workflow uploads the AAB of the GitHub Release to the
+`alpha` track (closed testing) of `com.cloudbasepredictor` and commits it as a completed release.
+
+- **Authentication:** Workload Identity Federation, without a service account key. In the
+  `release` environment, `google-github-actions/auth` exchanges the job's GitHub OIDC token at the
+  provider `projects/6946756009/locations/global/workloadIdentityPools/github/providers/github`
+  for a 30-minute `androidpublisher` access token of
+  `cloudbase-publisher@heyvasily-studio.iam.gserviceaccount.com`, which accepts only this
+  repository's `release` environment.
+- **Upload:** `scripts/release/play-publish.sh` uploads the bundle, whose SHA-256 the job checks
+  against the digest the build job recorded, requires Play's digest of the received bundle to
+  match, sets the track release with the `en-US` notes and commits the edit. An uncommitted edit
+  is deleted after a failure.
+- **Release notes:** the store changelog of the version (step 2); the job summary shows it.
+- **Track:** `PLAY_TRACK` in the job. Once Play grants production access, set it to `production`
+  and give the service account release rights for production in Play Console.
+- **Gate:** the job publishes only when the `release` environment variable `GOOGLE_PLAY_ENABLED`
+  is `true`; otherwise it shows a notice and passes. Until Google approved the first release
+  the app is a draft and the API creates only draft releases, so upload the first AAB of a Release
+  run by hand to closed testing and set the variable after that release is approved.
+- **Re-run:** the job runs after the GitHub Release, so a Play failure leaves the release in place.
+  Re-run it only while the version is not on the track: once the edit was committed, the
+  version code is used and the upload fails.
 
 ## Release Process
 
@@ -238,7 +247,7 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
    APKs and AAB, and verifies that all of them are signed by one certificate
    (the expected one, when `RELEASE_CERT_SHA256` is set)
 4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
-5. Optionally publishes the AAB to Google Play internal track
+5. Publishes the AAB to the Google Play `alpha` track (see [Google Play publishing](#google-play-publishing))
 
 The workflow also runs the shared web release gates on the tagged commit. They
 report on that commit but do not hold back the Android artifacts: a tag
@@ -256,10 +265,7 @@ that build back into readable names.
 
 ### 7. Promote on Google Play
 
-After verifying the internal build:
-
-1. Go to Google Play Console → Release → Testing → Internal testing
-2. Promote the release to Production (or Open testing first)
+Promote the `alpha` release in Google Play Console when it should reach more users.
 
 ## F-Droid
 

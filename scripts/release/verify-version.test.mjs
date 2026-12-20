@@ -120,6 +120,7 @@ test("changelog problems: empty and longer than the store limit", () => {
   assert.match(findVersionProblems(consistentFacts({ changelog: "  \n" }))[0], /is empty/u);
   assert.match(findVersionProblems(consistentFacts({ changelog: "x".repeat(501) }))[0], /501 characters; the limit is 500/u);
   assert.deepEqual(findVersionProblems(consistentFacts({ changelog: `${"я".repeat(500)}\n` })), []);
+  assert.match(findVersionProblems(consistentFacts({ changelog: "🪂".repeat(251) }))[0], /502 characters/u);
 });
 
 test("F-Droid entry mistakes: wrong ABI, wrong commit, and a version code above the current one", () => {

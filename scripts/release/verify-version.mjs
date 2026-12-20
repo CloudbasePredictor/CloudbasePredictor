@@ -141,9 +141,10 @@ export function findVersionProblems(facts, { tag = null, existingTags = null } =
     problems.push(`Missing store changelog ${changelogPath} (named after versionCode * 10)`);
   } else if (changelog.trim().length === 0) {
     problems.push(`Store changelog ${changelogPath} is empty`);
-  } else if ([...changelog.trim()].length > MAX_CHANGELOG_CHARACTERS) {
+  } else if (changelog.trim().length > MAX_CHANGELOG_CHARACTERS) {
+    // UTF-16 code units, the release notes Google Play gets: never fewer than the characters it counts.
     problems.push(
-      `Store changelog ${changelogPath} has ${[...changelog.trim()].length} characters; the limit is ${MAX_CHANGELOG_CHARACTERS}`,
+      `Store changelog ${changelogPath} has ${changelog.trim().length} characters; the limit is ${MAX_CHANGELOG_CHARACTERS}`,
     );
   }
 

@@ -97,13 +97,14 @@ gitleaks uses its default rules plus the allowlist in `.gitleaks.toml`. Add an a
 for a value that is certainly not a secret, as a regex with a description. A real secret that was
 committed must be revoked; removing it from the history is not enough.
 
-Signing and Google Play secrets exist only in the `release` environment. `lint-workflows.sh` fails
+Signing secrets exist only in the `release` environment. `lint-workflows.sh` fails
 when a job reads a secret without naming an environment.
 
 ## Tool and dependency updates
 
-- Actions are referenced by tag. Dependabot (`.github/dependabot.yml`) opens weekly grouped pull
-  requests for actions, Gradle and npm dependencies, at least seven days after each release.
+- Actions are referenced by tag, except the Google Play job's, pinned by commit SHA. Dependabot
+  (`.github/dependabot.yml`) opens weekly grouped pull requests for actions, Gradle and npm
+  dependencies, at least seven days after each release.
   Updates of the release and deploy actions are grouped apart: pull-request CI does not run them,
   so check them with a manual `web-deploy.yml` run or the next tag.
 - The build patches the shaders in MapLibre Android's `libmaplibre.so` so map symbols render on
@@ -126,14 +127,14 @@ when a job reads a secret without naming an environment.
 - A `master` ruleset requiring a pull request and the status check `Required checks`; squash
   merges only.
 - A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
-  `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`) and
-  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; no signing secrets at repository level.
-- Repository variables: `RELEASE_CERT_SHA256` (release certificate pin), `GOOGLE_PLAY_ENABLED`.
+  `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`), and the variable
+  `GOOGLE_PLAY_ENABLED` (Google Play publishing gate); no signing secrets at repository level.
+- Repository variable: `RELEASE_CERT_SHA256` (release certificate pin).
 - A tag ruleset that protects `v*` tags from being moved or deleted.
 - Default workflow token permissions: read-only.
 - Actions allowlist: actions by GitHub and by Marketplace verified creators, plus
   `reactivecircus/android-emulator-runner`, `browser-actions/setup-chrome`,
-  `softprops/action-gh-release` and `r0adkll/upload-google-play`.
+  `softprops/action-gh-release`.
 - Secret scanning with push protection, Dependabot alerts and security updates, and private
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
