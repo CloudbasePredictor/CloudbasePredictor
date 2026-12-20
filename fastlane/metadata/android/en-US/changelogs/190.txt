@@ -1,0 +1,6 @@
+New in 1.9.2:
+
+- The status bar and navigation buttons stay readable over the map.
+- Altitude labels no longer overlap the axis unit.
+- About links to the privacy policy.
+- Map labels, launch-site flags and favourites show on devices without a usable GPU driver.
