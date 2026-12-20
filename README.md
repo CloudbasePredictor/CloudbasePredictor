@@ -4,6 +4,12 @@
   <a href="https://f-droid.org/packages/com.cloudbasepredictor/">
     <img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />
   </a>
+  <a href="https://github.com/CloudbasePredictor/CloudbasePredictor/releases/latest">
+    <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="80" />
+  </a>
+  <a href="https://play.google.com/store/apps/details?id=com.cloudbasepredictor">
+    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80" />
+  </a>
 </p>
 
 Weather forecast app for soaring and free-flight pilots (paragliding, hang-gliding, sailplanes).
@@ -13,6 +19,14 @@ Built with Jetpack Compose, it visualises atmospheric sounding data from [Open-M
 Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepredictor.github.io/CloudbasePredictor/)
 
 Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
+
+## Google Play testing
+
+Google Play releases go to a closed test first. To join it:
+
+1. Join the [Cloudbase Predictor testers group](https://groups.google.com/g/cloudbase-predictor-testers) with your Google account.
+2. Open the [testing page](https://play.google.com/apps/testing/com.cloudbasepredictor) with the same account and tap "Become a tester".
+3. Install [Cloudbase Predictor from Google Play](https://play.google.com/store/apps/details?id=com.cloudbasepredictor).
 
 ## Preview
 
@@ -95,3 +109,5 @@ with documented sources and numerical tolerances, alongside its golden regressio
 ## License
 
 This project is licensed under the [GNU General Public License v3.0 or later](LICENSE).
+
+Google Play and the Google Play logo are trademarks of Google LLC.
