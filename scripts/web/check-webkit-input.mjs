@@ -108,7 +108,10 @@ try {
     `hasTouch=${String(device.hasTouch)}`,
   );
 
-  const mapControl = page.getByRole("button", { name: "Map", exact: true });
+  // Compose Multiplatform 1.13 exposes navigation bar items as tabs; earlier versions as buttons.
+  const mapControl = page
+    .getByRole("tab", { name: "Map", exact: true })
+    .or(page.getByRole("button", { name: "Map", exact: true }));
   await mapControl.waitFor({
     state: "attached",
     timeout: config.browser.forecastReadyTimeoutMillis,
