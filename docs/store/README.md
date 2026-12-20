@@ -73,6 +73,11 @@ on an emulator.
   screenshots `03-thermic-forecast.png` and `01-map-launch-sites.png` in phone
   frames. Saved as a 24-bit PNG without an alpha channel.
 
+The web app's `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` and
+`icon-512.png` in `webApp/src/wasmJsMain/resources/` are composed the same way
+by `node scripts/web/render-icons.mjs` (ImageMagick 7 only). Rerun it after the
+launcher icon changes.
+
 ## Regenerate
 
 Requirements: JDK and Android SDK for the build, Node.js with the repository's

@@ -15,14 +15,13 @@
 //
 // Usage: node scripts/store/render-graphics.mjs
 
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { describe, launcherIconArgs, magick } from "./launcher-icon.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const resources = join(repositoryRoot, "app/src/main/res");
 const imagesDirectory = join(repositoryRoot, "docs/store/images");
 const screenshotsDirectory = join(imagesDirectory, "phoneScreenshots");
 const workDirectory = join(repositoryRoot, "build/store");
@@ -41,25 +40,9 @@ const COLORS = {
   white: "#FBFDFF",
 };
 
-function magick(args) {
-  return execFileSync("magick", args, { encoding: "utf8" });
-}
-
-function launcherBackgroundColor() {
-  const xml = readFileSync(join(resources, "drawable/ic_launcher_background.xml"), "utf8");
-  const argb = xml.match(/android:color="#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})"/)?.[1];
-  if (!argb) throw new Error("Cannot read the launcher background colour");
-  return `#${argb.length === 8 ? argb.slice(2) : argb}`;
-}
-
 function renderIcon(outputPath) {
-  const foreground = join(resources, "mipmap-xxxhdpi/ic_launcher_foreground.webp");
-  // The adaptive icon is a 108dp square: the background shape fills it and the
-  // foreground bitmap is drawn with gravity=fill, so both scale to 512px.
   magick([
-    "-size", `${ICON_SIZE}x${ICON_SIZE}`, `xc:${launcherBackgroundColor()}`,
-    "(", foreground, "-filter", "Lanczos", "-resize", `${ICON_SIZE}x${ICON_SIZE}!`, ")",
-    "-compose", "over", "-composite",
+    ...launcherIconArgs(ICON_SIZE),
     // Play asks for a 32-bit PNG: keep an (opaque) alpha channel.
     "-alpha", "set", "-strip", `PNG32:${outputPath}`,
   ]);
@@ -146,10 +129,6 @@ async function renderFeatureGraphic(iconPath, outputPath) {
   } finally {
     await browser.close();
   }
-}
-
-function describe(path) {
-  return magick(["identify", "-format", "%wx%h %[channels]", path]).trim();
 }
 
 async function main() {
