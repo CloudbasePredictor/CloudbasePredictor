@@ -7,12 +7,16 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -366,6 +370,15 @@ fun MapScreen(
             onMapLayerSelected = onMapLayerSelected,
         )
 
+        // Button navigation draws theme-coloured icons over the map; the scrim keeps them visible.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.tappableElement)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = NAVIGATION_BAR_SCRIM_ALPHA)),
+        )
+
         MapSelectionCards(
             selectedPlace = uiState.selectedPlace,
             selectedLaunchSite = uiState.selectedLaunchSite,
@@ -408,6 +421,7 @@ fun MapScreen(
 }
 
 private const val MIN_FAVORITES_FOR_STARTUP_DIALOG = 2
+private const val NAVIGATION_BAR_SCRIM_ALPHA = 0.7f
 
 private fun cameraPositionForDeviceLocation(
     currentPosition: CameraPosition,
