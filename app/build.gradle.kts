@@ -50,7 +50,9 @@ fun releaseArtifactFileName(version: String, suffix: String = "", extension: Str
 
 android {
     namespace = "com.cloudbasepredictor"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.cloudbasepredictor"
