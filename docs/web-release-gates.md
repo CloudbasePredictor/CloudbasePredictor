@@ -54,8 +54,13 @@ The browser gate verifies:
   navigation;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
-- changing units, theme, map layer, startup behavior, and forecast model, then
-  observing their selected accessibility states again after a page reload;
+- a favicon linked from `index.html` and published in the distribution;
+- changing units, theme, map layer, startup behavior, forecast model, and
+  launch sites, then observing their selected accessibility states again after
+  a page reload;
+- launch sites shown by default: no launch-site requests on the map once they
+  are turned off, and same-origin snapshot tiles and markers once they are
+  turned on again;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
 - uncaught exceptions during startup and the complete parity journey.

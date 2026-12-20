@@ -239,6 +239,7 @@ try {
     language: document.documentElement.lang,
     viewport: document.querySelector('meta[name="viewport"]')?.content ?? "",
     manifest: document.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? "",
+    favicon: document.querySelector('link[rel="icon"]')?.getAttribute("href") ?? "",
     hash: location.hash,
     viewportWidth: document.querySelector("#cloudbase-app")?.firstElementChild?.getBoundingClientRect().width ?? 0,
     viewportHeight: document.querySelector("#cloudbase-app")?.firstElementChild?.getBoundingClientRect().height ?? 0
@@ -247,6 +248,11 @@ try {
   check("document language", documentState.language === "en", documentState.language);
   check("responsive viewport metadata", documentState.viewport.includes("width=device-width"));
   check("web app manifest", documentState.manifest.length > 0, documentState.manifest);
+  check(
+    "favicon is linked and published",
+    documentState.favicon.length > 0 && existsSync(join(distDirectory, documentState.favicon)),
+    documentState.favicon,
+  );
   check("shareable forecast URL survives startup", documentState.hash === shareableHash, documentState.hash);
   check(
     "Compose viewport is visible",
@@ -328,6 +334,37 @@ try {
   check("forecast model sheet lists all models including Best Effort", modelSheetListsBestEffort);
   await clickAccessibleControl(browser, "Close", config.browser.interactionTimeoutMillis);
 
+  // Launch sites are on by default, like on Android. Turn them off before the first map visit: the
+  // favorite journey below then sees no launch site merged with the saved location, and the map
+  // must not request launch-site data while the feature is disabled. The persistence journey turns
+  // them on again.
+  const launchSitesControlName = config.browser.persistenceSelections
+    .find((selection) => selection.id === "launch-sites").controlName;
+  await clickAccessibleControl(browser, "Settings", config.browser.interactionTimeoutMillis);
+  const defaultLaunchSitesNodes = await waitForAccessibility(
+    browser,
+    (nodes) => findAccessibleControl(nodes, launchSitesControlName) !== undefined,
+    config.browser.interactionTimeoutMillis,
+    "launch-site toggle",
+  );
+  const defaultLaunchSitesControl = findAccessibleControl(defaultLaunchSitesNodes, launchSitesControlName);
+  check(
+    "launch sites are shown by default",
+    accessibleNodeMatchesState(defaultLaunchSitesControl, "checked"),
+    describeAccessibleState(defaultLaunchSitesControl),
+  );
+  await clickAccessibleControl(browser, launchSitesControlName, config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => accessibleControlHasExpectedState(nodes, {
+      controlName: launchSitesControlName,
+      expectedState: "unchecked",
+    }),
+    config.browser.interactionTimeoutMillis,
+    "launch sites turned off",
+  );
+  const disabledMapTransfersStart = transfers.length;
+
   await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
   await waitForExpression(
     browser,
@@ -355,6 +392,14 @@ try {
     mapState.geolocationLabel,
   );
   check("MapLibre canvas mounts", mapState.mapCanvasCount > 0, String(mapState.mapCanvasCount));
+  const disabledLaunchTransfers = transfers
+    .slice(disabledMapTransfersStart)
+    .filter((transfer) => transfer.path.startsWith("data/launch-sites"));
+  check(
+    "launch-site data is not requested on the map while disabled",
+    disabledLaunchTransfers.length === 0,
+    disabledLaunchTransfers.map((transfer) => transfer.path).join(", "),
+  );
 
   // The map camera is written to the durable user-state document on load, so it can be restored
   // (default Berlin) on the next open/reload, matching Android's SharedPreferencesMapCameraStore.
@@ -609,15 +654,15 @@ try {
     );
   }
 
-  // Default OFF: nothing under data/launch-sites is requested during startup (before the toggle was
-  // enabled in the persistence journey above).
+  // Launch sites are on by default, but their data loads only with the map: nothing under
+  // data/launch-sites is requested while the forecast route starts up.
   check(
-    "launch-site data is not requested during startup while disabled",
+    "launch-site data is not requested during forecast startup",
     initialTransfers.every((transfer) => !transfer.path.startsWith("data/launch-sites")),
     initialTransfers.filter((transfer) => transfer.path.startsWith("data/launch-sites")).map((transfer) => transfer.path).join(", "),
   );
 
-  // The persistence journey already enabled "Show paragliding launch sites"; open the map (route is
+  // The persistence journey turned "Show paragliding launch sites" back on; open the map (route is
   // centered on the deterministic location) and confirm the tiles for the viewport are loaded.
   const launchTransfersStart = transfers.length;
   await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);

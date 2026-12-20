@@ -22,7 +22,7 @@ class WebPreferencesTest {
         first.selectMapLayer(MapLayerPreference.NASA_GIBS)
         first.setStartWithFavorites(false)
         first.selectForecastModel(ForecastModel.ECMWF_IFS)
-        first.setShowLaunchSites(true)
+        first.setShowLaunchSites(false)
         first.selectLanguage(WebLanguage.RUSSIAN)
 
         val restored = WebPreferences(storage).state.value
@@ -31,15 +31,15 @@ class WebPreferencesTest {
         assertEquals(MapLayerPreference.NASA_GIBS, restored.mapLayer)
         assertFalse(restored.startWithFavorites)
         assertEquals(ForecastModel.ECMWF_IFS, restored.forecastModel)
-        assertTrue(restored.showLaunchSites)
+        assertFalse(restored.showLaunchSites)
         assertEquals(WebLanguage.RUSSIAN, restored.language)
     }
 
     @Test
-    fun showLaunchSitesDefaultsToDisabledOnWeb() {
+    fun showLaunchSitesDefaultsToEnabledLikeAndroid() {
         val preferences = WebPreferences(InMemoryKeyValueStorage())
 
-        assertFalse(preferences.state.value.showLaunchSites)
+        assertTrue(preferences.state.value.showLaunchSites)
     }
 
     @Test

@@ -16,7 +16,7 @@ data class WebPreferencesState(
     val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     val startWithFavorites: Boolean = true,
     val forecastModel: ForecastModel = ForecastModel.ICON_SEAMLESS,
-    val showLaunchSites: Boolean = false,
+    val showLaunchSites: Boolean = true,
     val language: WebLanguage = WebLanguage.SYSTEM,
 )
 
@@ -80,7 +80,7 @@ class WebPreferences(
             forecastModel = storage.getString(FORECAST_MODEL_KEY)
                 ?.let(ForecastModel::fromApiName)
                 ?: ForecastModel.ICON_SEAMLESS,
-            showLaunchSites = storage.getBoolean(SHOW_LAUNCH_SITES_KEY) ?: false,
+            showLaunchSites = storage.getBoolean(SHOW_LAUNCH_SITES_KEY) ?: true,
             // A stored choice that is no longer offered (see WebLanguage.canvasFontAvailable) is shown
             // as SYSTEM. The stored value is left alone, so the choice returns once it is offered again.
             language = storage.getString(LANGUAGE_KEY)
