@@ -12,7 +12,7 @@ updates:
       release-and-deploy:
         patterns:
           - "softprops/*"
-          - "r0adkll/*"
+          - "google-github-actions/*"
           - "actions/configure-pages"
           - "actions/upload-pages-artifact"
           - "actions/deploy-pages"
