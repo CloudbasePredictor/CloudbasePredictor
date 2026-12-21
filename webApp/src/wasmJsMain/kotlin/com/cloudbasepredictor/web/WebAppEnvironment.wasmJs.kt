@@ -17,7 +17,6 @@ import com.cloudbasepredictor.web.preferences.WebPreferences
 import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
-import io.ktor.client.plugins.HttpResponseValidator
 import kotlinx.serialization.json.Json
 
 actual fun createWebAppEnvironment(): WebAppEnvironment {
@@ -25,16 +24,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
-    val httpClient = createCloudbaseHttpClient(jsonConfiguration = json).config {
-        // The browser engine reports a failed fetch (offline, DNS, CORS) as a Kotlin Error wrapping
-        // a JsError, not as an Exception. Callers treat network failures as exceptions and show an
-        // error with Retry; an escaping Error would instead crash the whole app.
-        HttpResponseValidator {
-            handleResponseExceptionWithRequest { cause, _ ->
-                if (cause !is Exception) throw BrowserNetworkException(cause)
-            }
-        }
-    }
+    val httpClient = createCloudbaseHttpClient(jsonConfiguration = json)
     val remoteDataSource = OpenMeteoRemoteDataSource(KtorOpenMeteoApi(httpClient))
     val cacheStore = BrowserIndexedDbForecastCacheStore()
     val keyValueStorage = BrowserLocalStorageKeyValueStorage()
@@ -66,8 +56,6 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         closeAction = httpClient::close,
     )
 }
-
-private class BrowserNetworkException(cause: Throwable) : Exception("Browser network request failed.", cause)
 
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()
 
