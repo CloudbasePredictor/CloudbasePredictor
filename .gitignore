@@ -1,6 +1,6 @@
 *.iml
 .gradle
-agent-local/
+private/
 /local.properties
 /.kotlin/*
 /.idea/*
