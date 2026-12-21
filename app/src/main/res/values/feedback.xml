@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Feedback chat linked from About: the Russian UI (values-ru) links the Russian group,
+         every other UI language links the English one. -->
+    <string name="about_feedback_chat_url" tools:ignore="MissingTranslation">https://t.me/cloudbasepredictor_en</string>
+</resources>

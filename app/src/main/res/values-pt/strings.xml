@@ -65,6 +65,8 @@
     <string name="about_foss_label">é software livre e de código aberto</string>
     <string name="about_source_code">Código-fonte</string>
     <string name="about_privacy_policy">Política de privacidade</string>
+    <string name="about_feedback">Feedback e discussão</string>
+    <string name="about_feedback_detail">Chat no Telegram</string>
     <string name="about_data_sources">Fontes de dados</string>
     <string name="about_forecast_data_label">Dados de previsão</string>
     <string name="about_open_meteo">Open-Meteo</string>

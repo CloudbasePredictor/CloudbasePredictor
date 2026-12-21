@@ -18,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
 import com.cloudbasepredictor.web.WebBuildConfig
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.i18n.russianWebStrings
 
 /**
  * Web "About" screen. Mirrors the Android AboutScreen attribution content so the four navigation
@@ -80,6 +82,12 @@ fun WebAboutDestination(
                 )
                 AboutLink(title = strings.aboutSourceCode, url = SOURCE_CODE_URL, onOpenUrl = openUrl)
                 AboutLink(title = strings.aboutPrivacyPolicy, url = PRIVACY_POLICY_URL, onOpenUrl = openUrl)
+                AboutLink(title = strings.aboutFeedback, url = strings.aboutFeedbackUrl, onOpenUrl = openUrl)
+                Text(
+                    text = strings.aboutFeedbackDetail,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
 
             AboutSection(title = strings.aboutDataSources) {
@@ -198,5 +206,15 @@ private val ProviderSpacing = 6.dp
 private fun WebAboutDestinationPreview() {
     MaterialTheme {
         WebAboutDestination()
+    }
+}
+
+@Preview(name = "Web about, Russian", showBackground = true, widthDp = 1024, heightDp = 760)
+@Composable
+private fun WebAboutDestinationRussianPreview() {
+    MaterialTheme {
+        CompositionLocalProvider(LocalWebStrings provides russianWebStrings) {
+            WebAboutDestination()
+        }
     }
 }

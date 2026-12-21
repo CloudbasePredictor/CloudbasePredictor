@@ -20,6 +20,8 @@ Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepre
 
 Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
 
+Feedback and discussion on Telegram: [English](https://t.me/cloudbasepredictor_en) · [Русский](https://t.me/cloudbasepredictor_ru)
+
 ## Google Play testing
 
 Google Play releases go to a closed test first. To join it:
