@@ -130,9 +130,10 @@ text through WebKit keyboard events, saves, and requires the typed location to
 be parsed and written to durable favorite storage.
 It also fails on uncaught page errors or a WebKit page crash and writes
 `webkit-input.json` beside the Chromium report. On Linux, install browser and
-system dependencies with `npx playwright install --with-deps webkit`; CI runs
-this gate on macOS because that is the closest automated approximation of
-shipping Safari. This remains WebKit engine and Mobile Safari device emulation,
+system dependencies with `npx playwright install --with-deps webkit`. Pull requests,
+deploys and releases run this gate on Linux so they never wait for the macOS runner
+pool; the nightly Periodic run uses macOS, the closest automated approximation of
+shipping Safari. Both are WebKit engine and Mobile Safari device emulation,
 not a physical-iPhone or App Store Safari test.
 
 The budgets intentionally leave limited headroom over the Compose/Skiko

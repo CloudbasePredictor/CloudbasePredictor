@@ -42,6 +42,13 @@ on:
         description: Artifact name for the verification reports.
         type: string
         required: true
+      webkit-runner:
+        description: >
+          Runner for the mobile WebKit input gate. Linux by default, so pull requests, deploys and
+          releases never wait for the macOS pool; the nightly run uses macOS, whose WebKit port is
+          closer to Safari.
+        type: string
+        default: ubuntu-latest
     outputs:
       live-snapshot-outcome:
         description: Outcome of building and validating the live launch-site snapshot.
@@ -191,7 +198,7 @@ jobs:
   verify-webkit-input:
     name: Verify mobile WebKit input
     needs: verify-web
-    runs-on: macos-latest
+    runs-on: ${{ inputs.webkit-runner }}
     timeout-minutes: 15
 
     steps:
@@ -210,7 +217,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install Playwright WebKit
-        run: npx playwright install webkit
+        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} webkit
 
       # Runs against the exact bytes verify-web produced, so the gate and the deploy cannot diverge.
       - name: Download verified production web distribution

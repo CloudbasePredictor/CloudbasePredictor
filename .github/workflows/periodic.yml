@@ -174,7 +174,7 @@ jobs:
             app/build/outputs/androidTest-results/
           if-no-files-found: ignore
 
-  # The whole web verification, which ends with the mobile WebKit input gate on macOS.
+  # The whole web verification, with the mobile WebKit input gate on macOS (Linux everywhere else).
   webkit:
     name: Periodic web
     needs: plan
@@ -187,6 +187,7 @@ jobs:
       dist-artifact: periodic-web-production
       dist-retention-days: 1
       reports-artifact: periodic-web-gate-reports
+      webkit-runner: macos-latest
 
   fdroid:
     name: F-Droid scanner
