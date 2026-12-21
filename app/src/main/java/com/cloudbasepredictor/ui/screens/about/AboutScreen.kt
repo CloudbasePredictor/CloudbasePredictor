@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/CloudbasePredictor"
@@ -61,6 +62,7 @@ fun AboutRoute(
 fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    feedbackChatUrl: String = stringResource(R.string.about_feedback_chat_url),
 ) {
     val uriHandler = LocalUriHandler.current
     val linkColor = MaterialTheme.colorScheme.primary
@@ -142,6 +144,19 @@ fun AboutScreen(
                         url = PRIVACY_POLICY_URL,
                         linkColor = linkColor,
                         onOpenUrl = ::openUrl,
+                    )
+
+                    LinkText(
+                        title = stringResource(R.string.about_feedback),
+                        url = feedbackChatUrl,
+                        linkColor = linkColor,
+                        onOpenUrl = ::openUrl,
+                    )
+
+                    Text(
+                        text = stringResource(R.string.about_feedback_detail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -401,6 +416,21 @@ private data class DataSourceLink(
 @Composable
 private fun AboutScreenPreview() {
     CloudbasePredictorTheme {
-        AboutScreen(onBack = {})
+        AboutScreen(
+            onBack = {},
+            feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_ENGLISH,
+        )
+    }
+}
+
+@Preview(showBackground = true, locale = "ru")
+@Composable
+@Suppress("FunctionNaming")
+private fun AboutScreenRussianPreview() {
+    CloudbasePredictorTheme {
+        AboutScreen(
+            onBack = {},
+            feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_RUSSIAN,
+        )
     }
 }

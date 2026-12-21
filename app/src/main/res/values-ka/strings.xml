@@ -65,6 +65,8 @@
     <string name="about_foss_label">არის თავისუფალი და ღია წყაროს პროგრამა</string>
     <string name="about_source_code">საწყისი კოდი</string>
     <string name="about_privacy_policy">კონფიდენციალურობის პოლიტიკა</string>
+    <string name="about_feedback">გამოხმაურება და განხილვა</string>
+    <string name="about_feedback_detail">Telegram-ის ჩატი</string>
     <string name="about_data_sources">მონაცემთა წყაროები</string>
     <string name="about_forecast_data_label">პროგნოზის მონაცემები</string>
     <string name="about_open_meteo">Open-Meteo</string>

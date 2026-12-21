@@ -1,14 +1,21 @@
 package com.cloudbasepredictor.ui.screens.about
 
+import android.content.res.Configuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import java.util.Locale
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,5 +54,52 @@ class AboutScreenTest {
 
         composeRule.onAllNodesWithText("Map tiles", substring = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("Esri attribution", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aboutScreen_feedbackLinkOpensChatUrl() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val openedUrls = mutableListOf<String>()
+        val uriHandler = object : UriHandler {
+            override fun openUri(uri: String) {
+                openedUrls += uri
+            }
+        }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+                CloudbasePredictorTheme {
+                    AboutScreen(onBack = {}, feedbackChatUrl = ENGLISH_CHAT_URL)
+                }
+            }
+        }
+
+        composeRule.onNodeWithText(context.getString(R.string.about_feedback_detail))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.about_feedback))
+            .performScrollTo()
+            .performClick()
+
+        assertEquals(listOf(ENGLISH_CHAT_URL), openedUrls)
+    }
+
+    @Test
+    fun feedbackChatUrl_followsUiLanguage() {
+        assertEquals(RUSSIAN_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("ru")))
+        assertEquals(ENGLISH_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("en")))
+        assertEquals(ENGLISH_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("de")))
+        assertEquals(ENGLISH_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("zh-CN")))
+    }
+
+    private fun feedbackChatUrlFor(locale: Locale): String {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
+        return context.createConfigurationContext(configuration).getString(R.string.about_feedback_chat_url)
+    }
+
+    private companion object {
+        const val ENGLISH_CHAT_URL = "https://t.me/cloudbasepredictor_en"
+        const val RUSSIAN_CHAT_URL = "https://t.me/cloudbasepredictor_ru"
     }
 }

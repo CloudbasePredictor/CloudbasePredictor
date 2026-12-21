@@ -35,6 +35,9 @@ object PreviewData {
     val settingsShowLaunchSites = true
     val settingsStartWithFavorites = true
 
+    const val ABOUT_FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
+    const val ABOUT_FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_ru"
+
     val savedPlace = SavedPlace(
         id = "place:46.5582:7.8354",
         name = "Interlaken",

@@ -65,6 +65,8 @@
     <string name="about_foss_label">— свободное программное обеспечение с открытым исходным кодом</string>
     <string name="about_source_code">Исходный код</string>
     <string name="about_privacy_policy">Политика конфиденциальности</string>
+    <string name="about_feedback">Отзывы и обсуждение</string>
+    <string name="about_feedback_detail">Чат в Telegram</string>
     <string name="about_data_sources">Источники данных</string>
     <string name="about_forecast_data_label">Данные прогноза</string>
     <string name="about_open_meteo">Open-Meteo</string>

@@ -159,4 +159,16 @@ class WebLanguageTest {
             labels,
         )
     }
+
+    @Test
+    fun feedbackChatIsRussianOnlyForRussian() {
+        WebLanguage.entries.forEach { language ->
+            val expected = if (language == WebLanguage.RUSSIAN) {
+                "https://t.me/cloudbasepredictor_ru"
+            } else {
+                "https://t.me/cloudbasepredictor_en"
+            }
+            assertEquals(expected, webStringsFor(language).aboutFeedbackUrl, language.name)
+        }
+    }
 }

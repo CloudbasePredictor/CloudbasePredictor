@@ -65,6 +65,8 @@
     <string name="about_foss_label">ist freie und quelloffene Software</string>
     <string name="about_source_code">Quellcode</string>
     <string name="about_privacy_policy">Datenschutzerklärung</string>
+    <string name="about_feedback">Feedback und Diskussion</string>
+    <string name="about_feedback_detail">Telegram-Chat</string>
     <string name="about_data_sources">Datenquellen</string>
     <string name="about_forecast_data_label">Vorhersagedaten</string>
     <string name="about_open_meteo">Open-Meteo</string>
