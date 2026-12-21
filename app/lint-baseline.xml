@@ -157,17 +157,6 @@
 
     <issue
         id="GradleDependency"
-        message="A newer version of androidx.security:security-crypto than 1.1.0-alpha06 is available: 1.1.0"
-        errorLine1="androidx-security-crypto = { group = &quot;androidx.security&quot;, name = &quot;security-crypto&quot;, version = &quot;1.1.0-alpha06&quot; }"
-        errorLine2="                                                                                              ~~~~~~~~~~~~~~~">
-        <location
-            file="$HOME/code/_active/CloudbasePredictor-2/gradle/libs.versions.toml"
-            line="29"
-            column="95"/>
-    </issue>
-
-    <issue
-        id="GradleDependency"
         message="A newer version of androidx.sqlite:sqlite-ktx than 2.5.1 is available: 2.6.2"
         errorLine1="androidx-sqlite = { group = &quot;androidx.sqlite&quot;, name = &quot;sqlite-ktx&quot;, version = &quot;2.5.1&quot; }"
         errorLine2="                                                                              ~~~~~~~">
@@ -230,17 +219,6 @@
             file="$HOME/code/_active/CloudbasePredictor-2/gradle/libs.versions.toml"
             line="24"
             column="21"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
-        message="A newer version of net.zetetic:sqlcipher-android than 4.14.1 is available: 4.16.0"
-        errorLine1="net-sqlcipher = { group = &quot;net.zetetic&quot;, name = &quot;sqlcipher-android&quot;, version = &quot;4.14.1&quot; }"
-        errorLine2="                                                                               ~~~~~~~~">
-        <location
-            file="$HOME/code/_active/CloudbasePredictor-2/gradle/libs.versions.toml"
-            line="31"
-            column="80"/>
     </issue>
 
     <issue
@@ -394,17 +372,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="93"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            prefs.edit().putString(KEY_DB_PASSPHRASE, generated).apply()"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/cloudbasepredictor/di/DatabaseModule.kt"
-            line="99"
             column="13"/>
     </issue>
 

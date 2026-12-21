@@ -296,9 +296,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    implementation(libs.net.sqlcipher)
     implementation(libs.androidx.sqlite)
-    implementation(libs.androidx.security.crypto)
     implementation(libs.metrox.viewmodel.compose)
 
     implementation(libs.kotlinx.serialization.json)

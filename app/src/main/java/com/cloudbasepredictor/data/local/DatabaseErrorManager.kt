@@ -22,7 +22,7 @@ class DatabaseErrorManager @Inject constructor(
     }
 
     fun clearDatabaseAndRestart() {
-        context.deleteDatabase("cloudbase_predictor.db")
+        context.deleteDatabase(AppDatabase.DATABASE_NAME)
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
