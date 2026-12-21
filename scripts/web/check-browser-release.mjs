@@ -28,6 +28,7 @@ const MOCK_LOCATION = Object.freeze({
   longitude: 11.5217,
 });
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
+const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
 const INTERACTIVE_ROLES = new Set([
@@ -791,6 +792,70 @@ try {
   check("About screen exposes the source-code link", aboutSourceControl !== undefined);
   check("About screen exposes data-source attribution", aboutForecastAttribution !== undefined);
 
+  // --- Offline forecast and recovery ---
+  // A location without a cached forecast, opened while the network is down, must show the load
+  // error with Retry rather than a spinner, and Retry must load the forecast once the network is
+  // back. The page is left first so the forecast cache can be cleared without an open connection.
+  await browser.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(browser, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
+  await browser.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  apiMocks.offline = true;
+  const offlineRequestsBefore = apiMocks.offlineRequests;
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  const offlineErrorNodes = await waitForAccessibility(
+    browser,
+    (nodes) => nodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR) &&
+      findAccessibleControl(nodes, "Retry") !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "offline forecast error",
+  );
+  const offlineState = {
+    failedRequests: apiMocks.offlineRequests - offlineRequestsBefore,
+    showsError: offlineErrorNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR),
+    showsRetry: findAccessibleControl(offlineErrorNodes, "Retry") !== undefined,
+    showsForecast: isForecastReadyAccessibility(offlineErrorNodes),
+    recovered: false,
+  };
+  check("offline forecast load reached the network layer", offlineState.failedRequests > 0, String(offlineState.failedRequests));
+  check("offline forecast shows the load error with Retry", offlineState.showsError && offlineState.showsRetry);
+  check("offline forecast without a cached copy shows no forecast", !offlineState.showsForecast);
+  apiMocks.offline = false;
+  await clickAccessibleControl(browser, "Retry", config.browser.interactionTimeoutMillis);
+  const recoveredNodes = await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast after Retry");
+  offlineState.recovered = !recoveredNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR);
+  check("Retry loads the forecast once the network is back", offlineState.recovered);
+
+  // --- Interface language ---
+  // Choosing a language translates the interface at once and survives a reload. The fresh profile
+  // starts in English, so the German names are absent until the choice is made.
+  await clickAccessibleControl(browser, "Settings", config.browser.interactionTimeoutMillis);
+  const germanNavigation = ["Karte", "Vorhersage", "Einstellungen", "Info"];
+  const hasGermanNavigation = (nodes) =>
+    germanNavigation.every((name) => findAccessibleControl(nodes, name)?.name.trim() === name);
+  const languageState = {
+    germanBeforeSelection: hasGermanNavigation(await accessibilitySnapshot(browser)),
+    germanAfterSelection: false,
+    germanAfterReload: false,
+  };
+  check("interface starts in English", !languageState.germanBeforeSelection);
+  await clickAccessibleControl(browser, "Language option: Deutsch", config.browser.interactionTimeoutMillis);
+  languageState.germanAfterSelection = hasGermanNavigation(await waitForAccessibility(
+    browser,
+    (nodes) => hasGermanNavigation(nodes) &&
+      findAccessibleControl(nodes, "Sprache option: Deutsch selected") !== undefined,
+    config.browser.interactionTimeoutMillis,
+    "German interface",
+  ));
+  check("choosing Deutsch translates the navigation", languageState.germanAfterSelection);
+  await reloadCurrentPage(browser);
+  languageState.germanAfterReload = hasGermanNavigation(await waitForAccessibility(
+    browser,
+    hasGermanNavigation,
+    config.browser.forecastReadyTimeoutMillis,
+    "German interface after reload",
+  ));
+  check("interface language survives reload", languageState.germanAfterReload);
+
   check(
     "deterministic API interception has no failures",
     apiMocks.failures.length === 0,
@@ -831,6 +896,8 @@ try {
         storageBeforeReload: favoriteStorageBeforeReload,
         storageAfterReload: favoriteStorageAfterReload,
       },
+      offlineRecovery: offlineState,
+      language: languageState,
       preferences: {
         beforeReload: preferenceResultsBeforeReload,
         afterReload: preferenceResultsAfterReload,
@@ -842,6 +909,7 @@ try {
       forecastFixture: toPosix(relative(repositoryRoot, forecastFixturePath)),
       forecastRequests: apiMocks.forecastRequests,
       forecastRequestParams: apiMocks.forecastRequestParams,
+      offlineRequests: apiMocks.offlineRequests,
       failures: apiMocks.failures,
     },
     initialExceptions,
@@ -946,6 +1014,8 @@ function installDeterministicApiMocks(client) {
     forecastRequests: 0,
     forecastRequestParams: [],
     failures: [],
+    offline: false,
+    offlineRequests: 0,
   };
 
   client.on("Fetch.requestPaused", (params) => {
@@ -972,6 +1042,11 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   let body;
   if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
+    if (state.offline) {
+      if (!isPreflight) state.offlineRequests++;
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
     body = isPreflight ? "{}" : forecastBody;
   } else {
     await client.send("Fetch.continueRequest", { requestId: params.requestId });

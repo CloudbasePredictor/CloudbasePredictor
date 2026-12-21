@@ -61,6 +61,10 @@ The browser gate verifies:
 - launch sites shown by default: no launch-site requests on the map once they
   are turned off, and same-origin snapshot tiles and markers once they are
   turned on again;
+- with the forecast cache cleared and the network down, the forecast route
+  showing the load error with Retry, and Retry loading the forecast once the
+  network is back;
+- choosing Deutsch translating the navigation at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
 - uncaught exceptions during startup and the complete parity journey.

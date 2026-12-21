@@ -51,6 +51,12 @@ gh workflow run periodic.yml --ref <branch>            # every check except e2e
 gh workflow run periodic.yml --ref <branch> -f checks="e2e"   # real backend, manual only
 ```
 
+The main user journey on Android, from Settings through adding a favorite to every forecast view
+and removing the favorite, is `com.cloudbasepredictor.MainUserJourneyInstrumentedTest`; it runs the
+real app with the bundled simulated forecast, so it needs no network. Run it alone with
+`-f checks="instrumented" -f tests="com.cloudbasepredictor.MainUserJourneyInstrumentedTest"`. The
+web journeys run in the browser release gate of every pull request (see `docs/web-release-gates.md`).
+
 E2E calls the real Open-Meteo API, which Open-Meteo provides for free, and its slow or incomplete
 answers can fail the tests without any code change. Run it only for a targeted manual check: it
 never runs on the schedule, in the default selection or on a `ci-probe` push, only when `e2e` is
