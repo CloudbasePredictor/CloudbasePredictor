@@ -813,10 +813,12 @@ try {
     failedRequests: apiMocks.offlineRequests - offlineRequestsBefore,
     showsError: offlineErrorNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR),
     showsRetry: findAccessibleControl(offlineErrorNodes, "Retry") !== undefined,
+    showsForecast: isForecastReadyAccessibility(offlineErrorNodes),
     recovered: false,
   };
   check("offline forecast load reached the network layer", offlineState.failedRequests > 0, String(offlineState.failedRequests));
   check("offline forecast shows the load error with Retry", offlineState.showsError && offlineState.showsRetry);
+  check("offline forecast without a cached copy shows no forecast", !offlineState.showsForecast);
   apiMocks.offline = false;
   await clickAccessibleControl(browser, "Retry", config.browser.interactionTimeoutMillis);
   const recoveredNodes = await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast after Retry");
