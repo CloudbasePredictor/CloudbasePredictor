@@ -65,7 +65,7 @@ class DatabaseResilienceTest {
         LegacyDatabaseCleanup.LEGACY_PREFS_NAMES.forEach { name ->
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().putString("k", "v").commit()
         }
-        generateKeystoreKey(LegacyDatabaseCleanup.LEGACY_KEY_ALIASES.first())
+        LegacyDatabaseCleanup.LEGACY_KEY_ALIASES.forEach(::generateKeystoreKey)
 
         LegacyDatabaseCleanup(context, DispatcherModule.provideApplicationScope(Dispatchers.IO)).run()
 

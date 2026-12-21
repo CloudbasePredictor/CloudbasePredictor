@@ -32,23 +32,28 @@ class LegacyDatabaseCleanup @Inject constructor(
             LEGACY_PREFS_NAMES.any { File(prefsDir, "$it.xml").exists() }
         if (!hasLegacyState) return
 
-        step("delete legacy Keystore keys") {
+        val keysDeleted = step("delete legacy Keystore keys") {
             val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
             LEGACY_KEY_ALIASES.filter(keyStore::containsAlias).forEach(keyStore::deleteEntry)
         }
         step("delete legacy database") { context.deleteDatabase(LEGACY_DATABASE_NAME) }
-        LEGACY_PREFS_NAMES.forEach { name ->
-            step("delete $name") { context.deleteSharedPreferences(name) }
+        // The preferences files keep the cleanup pending until the keys are gone too.
+        if (keysDeleted) {
+            LEGACY_PREFS_NAMES.forEach { name ->
+                step("delete $name") { context.deleteSharedPreferences(name) }
+            }
         }
     }
 
     // Keystore and file errors are device specific; none of them may reach startup.
     @Suppress("TooGenericExceptionCaught")
-    private inline fun step(name: String, block: () -> Unit) {
-        try {
+    private inline fun step(name: String, block: () -> Unit): Boolean {
+        return try {
             block()
+            true
         } catch (e: Exception) {
             Timber.w(e, "Legacy database cleanup: %s failed", name)
+            false
         }
     }
 
