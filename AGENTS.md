@@ -2,6 +2,7 @@ Use only English for documentation and commands in the code.
 
 Private overlay:
 - An operator may keep private rules, task plans and notes in `private/`, a separate repository ignored here. If `./private/AGENTS.md` exists, read it after this file and follow it as well.
+- The operator syncs `private/` by invoking [private-sync](.agents/skills/private-sync/SKILL.md) manually; agents never invoke it on their own.
 
 For every file that defines `@Composable` UI, add at least one `@Preview` function at the end of that same file with realistic example input.
 
