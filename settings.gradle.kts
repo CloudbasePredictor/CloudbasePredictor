@@ -18,6 +18,14 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // In GitHub Actions, Google's Maven Central mirror comes first: Maven Central answers bursts
+        // of CI requests with HTTP 429. Maven Central stays next for anything the mirror lacks.
+        if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true") {
+            mavenCentral {
+                name = "MavenCentralMirror"
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -26,6 +34,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true") {
+            mavenCentral {
+                name = "MavenCentralMirror"
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+            }
+        }
         mavenCentral()
         // Kotlin/Wasm toolchain distributions, declared centrally so the
         // Kotlin plugin does not need project-level repositories (their

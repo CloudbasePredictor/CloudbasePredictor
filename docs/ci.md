@@ -69,6 +69,15 @@ A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged co
 version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
 `release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
 
+## Dependency downloads
+
+Maven Central answers bursts of CI requests with HTTP 429. In GitHub Actions (`GITHUB_ACTIONS=true`)
+`settings.gradle.kts` and `buildSrc/settings.gradle.kts` put Google's Maven Central mirror
+(`maven-central.storage-download.googleapis.com`) before Maven Central, which stays next for anything
+the mirror lacks; local builds keep the original order. `gradle.properties` makes Gradle retry a
+transient repository error (HTTP 408, 429, 5xx, timeouts) up to four attempts in all, after 5, 10 and
+20 s, in every build, the signed release build included. Builds and tests themselves are never retried.
+
 ## Local commands
 
 ```bash
