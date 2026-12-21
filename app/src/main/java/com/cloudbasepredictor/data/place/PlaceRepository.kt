@@ -13,12 +13,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 interface PlaceRepository {
     val selectedPlace: StateFlow<SavedPlace?>
@@ -55,13 +58,13 @@ class DefaultPlaceRepository @Inject constructor(
     override fun observeSavedPlaces(): Flow<List<SavedPlace>> {
         return savedPlaceDao.observeSavedPlaces().map { entities ->
             entities.map(SavedPlaceEntity::toDomainModel)
-        }
+        }.catch { error -> emitBackupFavorites(error) }
     }
 
     override fun observeFavoritePlaces(): Flow<List<SavedPlace>> {
         return savedPlaceDao.observeFavoritePlaces().map { entities ->
             entities.map(SavedPlaceEntity::toDomainModel)
-        }
+        }.catch { error -> emitBackupFavorites(error) }
     }
 
     override suspend fun saveAndSelectPlace(place: SavedPlace) = withContext(ioDispatcher) {
@@ -118,6 +121,12 @@ class DefaultPlaceRepository @Inject constructor(
 
     override suspend fun selectPlace(place: SavedPlace) {
         mutableSelectedPlace.value = place
+    }
+
+    /** The database is unusable this session; show the favorites from the backup instead of failing. */
+    private suspend fun FlowCollector<List<SavedPlace>>.emitBackupFavorites(error: Throwable) {
+        Timber.e(error, "Saved places unavailable; showing favorites from the backup")
+        emit(favoritePlacesBackupStore.readFavoritePlaces())
     }
 
     private suspend fun restoreFavoritePlacesFromBackup() = withContext(ioDispatcher) {

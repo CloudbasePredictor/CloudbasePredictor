@@ -40,6 +40,7 @@ class CloudbasePredictorApplication : Application() {
                 },
             )
 
+        appGraph.legacyDatabaseCleanup.schedule()
         appGraph.forecastCacheMaintenance.scheduleStartupCleanup()
     }
 

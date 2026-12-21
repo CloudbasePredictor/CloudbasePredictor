@@ -15,8 +15,6 @@ import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.SharedPreferencesMapCameraStore
 import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupContract
-import com.cloudbasepredictor.data.security.DatabasePassphraseStore
-import com.cloudbasepredictor.data.security.KeystoreDatabasePassphraseStore
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
 import dev.zacsweers.metro.AppScope
@@ -24,7 +22,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.Qualifier
 import dev.zacsweers.metro.SingleIn
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -35,25 +32,14 @@ object DatabaseModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDatabasePassphraseStore(
-        context: Context,
-    ): DatabasePassphraseStore = KeystoreDatabasePassphraseStore(context)
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun provideAppDatabase(
         context: Context,
-        passphraseStore: DatabasePassphraseStore,
     ): AppDatabase {
-        System.loadLibrary("sqlcipher")
-        val passphrase = passphraseStore.getOrCreate()
-        val factory = SupportOpenHelperFactory(passphrase.toByteArray())
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
-            "cloudbase_predictor.db",
+            AppDatabase.DATABASE_NAME,
         )
-            .openHelperFactory(factory)
             .addMigrations(*ALL_MIGRATIONS)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()

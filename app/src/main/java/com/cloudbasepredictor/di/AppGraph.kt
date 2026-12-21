@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.cloudbasepredictor.data.forecast.ForecastCacheMaintenance
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
+import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.theme.ThemeRepository
 import dev.zacsweers.metro.AppScope
@@ -32,6 +33,7 @@ interface AppGraph : ViewModelGraph {
     val databaseErrorManager: DatabaseErrorManager
     val forecastCacheMaintenance: ForecastCacheMaintenance
     val forecastModelRepository: ForecastModelRepository
+    val legacyDatabaseCleanup: LegacyDatabaseCleanup
     val openMeteoRemoteDataSource: OpenMeteoRemoteDataSource
     val themeRepository: ThemeRepository
 
