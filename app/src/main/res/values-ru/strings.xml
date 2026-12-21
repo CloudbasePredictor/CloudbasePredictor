@@ -62,7 +62,7 @@
     <string name="title_about">О приложении</string>
     <string name="about_app_name">Cloudbase Predictor</string>
     <string name="about_version_format">v%1$s (%2$s)</string>
-    <string name="about_foss_label">— свободное программное обеспечение с открытым исходным кодом</string>
+    <string name="about_foss_label">Свободное программное обеспечение с открытым исходным кодом.</string>
     <string name="about_source_code">Исходный код</string>
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_feedback">Отзывы и обсуждение</string>
