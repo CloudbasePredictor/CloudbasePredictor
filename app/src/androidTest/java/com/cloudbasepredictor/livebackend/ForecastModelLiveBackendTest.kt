@@ -1,4 +1,4 @@
-package com.cloudbasepredictor.e2e
+package com.cloudbasepredictor.livebackend
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -28,22 +28,22 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * E2E tests that exercise the real Open-Meteo backend.
+ * Live backend tests (real Open-Meteo API).
  *
  * Each test opens the forecast on the thermic tab for a known European location
  * and verifies that selecting each weather model loads successfully and renders a chart.
  *
- * Run with: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.cloudbasepredictor.e2e.ForecastModelE2eTest
+ * Run with: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest
  */
 @RunWith(AndroidJUnit4::class)
-class ForecastModelE2eTest {
+class ForecastModelLiveBackendTest {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<ForecastTestActivity>()
 
     /** Innsbruck, Austria — Central Europe, covered by ICON D2 and AROME fallback chain. */
     private val testPlace = SavedPlace(
-        id = "e2e_innsbruck",
+        id = "live_innsbruck",
         name = "Innsbruck",
         latitude = 47.2692,
         longitude = 11.4041,

@@ -1,4 +1,4 @@
-package com.cloudbasepredictor.e2e
+package com.cloudbasepredictor.livebackend
 
 import androidx.activity.ComponentActivity
 

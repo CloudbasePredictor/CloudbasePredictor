@@ -5,8 +5,8 @@ name: CI
 #
 # No `schedule` trigger, ever: GitHub disables a scheduled workflow after 60 days without activity,
 # and a disabled workflow ignores pull requests too, so the required check would never report.
-# Long checks (emulator, screenshots) run in periodic.yml instead; real-backend E2E runs only on
-# explicit manual request there.
+# Long checks (emulator, screenshots) run in periodic.yml instead; live backend tests (real
+# Open-Meteo API) run only on explicit manual request there.
 on:
   push:
     branches:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one emulator check of periodic.yml against the running emulator or device. Also usable
 # locally with an emulator started (AGENTS.md).
-# Usage: emulator-check.sh instrumented|instrumented-16kb|e2e|screenshots|design-screenshots
+# Usage: emulator-check.sh instrumented|instrumented-16kb|live-backend|screenshots|design-screenshots
 # TESTS, when set, is passed to the instrumentation runner as its `class` filter
 # (Class or Class#method, comma-separated) and replaces the check's own test selection.
 set -euo pipefail
@@ -13,11 +13,11 @@ cd "$ROOT"
 adb shell settings put global hide_error_dialogs 1
 filter=()
 [ -z "${TESTS:-}" ] || filter=("-Pandroid.testInstrumentationRunnerArguments.class=$TESTS")
-case "${1:?usage: emulator-check.sh instrumented|instrumented-16kb|e2e|screenshots|design-screenshots}" in
+case "${1:?usage: emulator-check.sh instrumented|instrumented-16kb|live-backend|screenshots|design-screenshots}" in
   instrumented|instrumented-16kb)
     ./gradlew --stacktrace :app:connectedInstrumentationTest "${filter[@]}"
     ;;
-  e2e) ./gradlew :app:connectedE2eTest "${filter[@]}" ;;
+  live-backend) ./gradlew :app:connectedLiveBackendTest "${filter[@]}" ;;
   screenshots)
     ./gradlew :app:connectedScreenshotTest "${filter[@]}"
     mkdir -p app/screenshots
