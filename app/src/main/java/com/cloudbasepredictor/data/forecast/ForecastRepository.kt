@@ -267,10 +267,18 @@ class InMemoryForecastRepository @Inject constructor(
         minForecastDays: Int,
     ): ForecastSnapshot? {
         if (!databaseErrorManager.isCacheAvailable) return null
-        return try {
-            val entity = forecastCacheStore.read(placeId, model.apiName)
-                ?: return null
+        val entity = try {
+            forecastCacheStore.read(placeId, model.apiName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load from DB cache")
+            handleDbError(e)
+            null
+        } ?: return null
 
+        // A row that cannot be decoded is a cache miss, not a database failure.
+        return try {
             val now = System.currentTimeMillis()
             if (entity.forecastDays < minForecastDays) return null
 
@@ -305,8 +313,7 @@ class InMemoryForecastRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Timber.e(e, "Failed to load from DB cache")
-            handleDbError(e)
+            Timber.e(e, "Cached forecast unreadable; loading it again")
             null
         }
     }
@@ -320,17 +327,16 @@ class InMemoryForecastRepository @Inject constructor(
         fetchedAtMillis: Long,
     ) {
         if (!databaseErrorManager.isCacheAvailable) return
+        val entity = ForecastCacheRecord(
+            placeId = placeId,
+            requestedModelApiName = requestedModel.apiName,
+            resolvedModelApiName = resolvedModel.apiName,
+            forecastDays = forecastDays,
+            hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
+            fetchedAtMillis = fetchedAtMillis,
+            nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
+        )
         try {
-            val hourlyJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData)
-            val entity = ForecastCacheRecord(
-                placeId = placeId,
-                requestedModelApiName = requestedModel.apiName,
-                resolvedModelApiName = resolvedModel.apiName,
-                forecastDays = forecastDays,
-                hourlyDataJson = hourlyJson,
-                fetchedAtMillis = fetchedAtMillis,
-                nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
-            )
             forecastCacheStore.upsert(entity)
             databaseErrorManager.reportSuccess()
         } catch (e: CancellationException) {
@@ -341,6 +347,7 @@ class InMemoryForecastRepository @Inject constructor(
         }
     }
 
+    /** Only exceptions from [forecastCacheStore] calls reach here, so they come from the database. */
     private fun handleDbError(e: Exception) {
         databaseErrorManager.reportError(e)
     }

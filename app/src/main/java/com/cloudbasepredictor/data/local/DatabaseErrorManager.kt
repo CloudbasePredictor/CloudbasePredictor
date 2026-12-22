@@ -52,11 +52,14 @@ class DatabaseErrorManager @Inject constructor(
     /** A database write succeeded, so an earlier reset fixed the database. */
     fun reportSuccess() {
         if (prefs.getBoolean(KEY_RESET_DONE, false)) {
-            prefs.edit { remove(KEY_RESET_DONE) }
+            prefs.edit(commit = true) { remove(KEY_RESET_DONE) }
         }
     }
 
-    /** Runs the reset scheduled by [reportError]; call it before the database is opened. */
+    /**
+     * Runs the reset scheduled by [reportError]. The database calls it right before it
+     * first opens the file, on a background thread.
+     */
     fun applyPendingReset() {
         if (!prefs.getBoolean(KEY_RESET_PENDING, false)) return
         Timber.w("Resetting the local database after a failure in the previous session")
@@ -84,7 +87,11 @@ class DatabaseErrorManager @Inject constructor(
     }
 }
 
-/** SQLite and Room state errors; cancellation and unrelated errors are not database failures. */
+/**
+ * SQLite errors and Room's state errors (failed migration or integrity check, closed
+ * database). An [IllegalStateException] counts only because callers report exceptions from
+ * database calls alone; class names cannot narrow it further, since R8 renames them.
+ */
 internal fun isDatabaseError(error: Throwable): Boolean {
     if (error is CancellationException) return false
     return error is SQLiteException || error is IllegalStateException

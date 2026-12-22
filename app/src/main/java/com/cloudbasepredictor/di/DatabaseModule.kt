@@ -3,9 +3,11 @@ package com.cloudbasepredictor.di
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.local.ALL_MIGRATIONS
 import com.cloudbasepredictor.data.local.AppDatabase
+import com.cloudbasepredictor.data.local.BeforeOpenHelperFactory
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.ForecastCacheDao
 import com.cloudbasepredictor.data.local.RoomFavoritePlaceStore
@@ -41,12 +43,14 @@ object DatabaseModule {
         context: Context,
         databaseErrorManager: DatabaseErrorManager,
     ): AppDatabase {
-        databaseErrorManager.applyPendingReset()
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
             AppDatabase.DATABASE_NAME,
         )
+            .openHelperFactory(
+                BeforeOpenHelperFactory(FrameworkSQLiteOpenHelperFactory(), databaseErrorManager::applyPendingReset),
+            )
             .addMigrations(*ALL_MIGRATIONS)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()

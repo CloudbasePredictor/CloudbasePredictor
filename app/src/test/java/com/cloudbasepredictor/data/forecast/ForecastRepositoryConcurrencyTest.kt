@@ -50,6 +50,28 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
+    fun undecodableCachedRowIsACacheMissNotADatabaseFailure() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.upsert(
+            ForecastCacheRecord(
+                placeId = PLACE.id,
+                requestedModelApiName = MODEL.apiName,
+                resolvedModelApiName = MODEL.apiName,
+                forecastDays = 1,
+                hourlyDataJson = "{not json",
+                fetchedAtMillis = System.currentTimeMillis(),
+                nextExpectedUpdateMillis = Long.MAX_VALUE,
+            ),
+        )
+
+        fixture.load(forceRefresh = false)
+
+        assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertTrue(fixture.errors.isCacheAvailable)
+        assertEquals(2, fixture.store.writes)
+    }
+
+    @Test
     fun clearDuringNetworkLoadPreventsMemoryAndDatabaseRepopulation() = runBlocking {
         withTimeout(5_000) {
             val gate = Gate()
