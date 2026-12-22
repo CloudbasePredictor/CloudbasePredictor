@@ -206,7 +206,8 @@
 
     <!-- Database error dialog -->
     <string name="db_error_title">Error de base de datos</string>
-    <string name="db_error_message">La base de datos local ha encontrado un error de esquema y no se puede usar. Puedes borrar la base de datos para solucionar este problema (se perderán los lugares guardados) o cerrar la app.</string>
+    <string name="db_error_message">La base de datos local sigue fallando tras un restablecimiento automático. Bórrala y reinicia la app, o cierra la app. Los lugares guardados se conservan: se recuperan de la copia de seguridad.</string>
     <string name="db_error_clear">Borrar base de datos</string>
     <string name="db_error_close_app">Cerrar la app</string>
+    <string name="favorite_update_failed">No se pudieron actualizar los lugares guardados. Inténtalo de nuevo.</string>
 </resources>

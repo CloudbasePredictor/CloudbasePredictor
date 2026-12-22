@@ -172,6 +172,7 @@ class InMemoryForecastRepository @Inject constructor(
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = withContext(ioDispatcher) {
+        if (!databaseErrorManager.isCacheAvailable) return@withContext
         try {
             val deleted = forecastCacheStore.deleteOlderThan(cutoffMillis)
             if (deleted > 0) {
@@ -265,10 +266,19 @@ class InMemoryForecastRepository @Inject constructor(
         model: ForecastModel,
         minForecastDays: Int,
     ): ForecastSnapshot? {
-        return try {
-            val entity = forecastCacheStore.read(placeId, model.apiName)
-                ?: return null
+        if (!databaseErrorManager.isCacheAvailable) return null
+        val entity = try {
+            forecastCacheStore.read(placeId, model.apiName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load from DB cache")
+            handleDbError(e)
+            null
+        } ?: return null
 
+        // A row that cannot be decoded is a cache miss, not a database failure.
+        return try {
             val now = System.currentTimeMillis()
             if (entity.forecastDays < minForecastDays) return null
 
@@ -303,8 +313,7 @@ class InMemoryForecastRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Timber.e(e, "Failed to load from DB cache")
-            handleDbError(e)
+            Timber.e(e, "Cached forecast unreadable; loading it again")
             null
         }
     }
@@ -317,18 +326,19 @@ class InMemoryForecastRepository @Inject constructor(
         hourlyData: HourlyForecastData,
         fetchedAtMillis: Long,
     ) {
+        if (!databaseErrorManager.isCacheAvailable) return
+        val entity = ForecastCacheRecord(
+            placeId = placeId,
+            requestedModelApiName = requestedModel.apiName,
+            resolvedModelApiName = resolvedModel.apiName,
+            forecastDays = forecastDays,
+            hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
+            fetchedAtMillis = fetchedAtMillis,
+            nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
+        )
         try {
-            val hourlyJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData)
-            val entity = ForecastCacheRecord(
-                placeId = placeId,
-                requestedModelApiName = requestedModel.apiName,
-                resolvedModelApiName = resolvedModel.apiName,
-                forecastDays = forecastDays,
-                hourlyDataJson = hourlyJson,
-                fetchedAtMillis = fetchedAtMillis,
-                nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
-            )
             forecastCacheStore.upsert(entity)
+            databaseErrorManager.reportSuccess()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -337,10 +347,9 @@ class InMemoryForecastRepository @Inject constructor(
         }
     }
 
+    /** Only exceptions from [forecastCacheStore] calls reach here, so they come from the database. */
     private fun handleDbError(e: Exception) {
-        if (isReportableDatabaseError(e)) {
-            databaseErrorManager.reportError(e)
-        }
+        databaseErrorManager.reportError(e)
     }
 }
 
@@ -355,12 +364,6 @@ private fun cacheKey(placeId: String, model: ForecastModel): String {
 internal fun estimateModelRunTimeInternal(fetchedAtMillis: Long, model: ForecastModel): Long {
     val interval = model.updateIntervalMillis
     return (fetchedAtMillis / interval) * interval
-}
-
-internal fun isReportableDatabaseError(error: Throwable): Boolean {
-    if (error is CancellationException) return false
-    return error is android.database.sqlite.SQLiteException ||
-        error is IllegalStateException
 }
 
 private fun generateFakeDays(count: Int): List<DailyForecast> {

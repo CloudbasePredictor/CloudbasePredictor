@@ -3,9 +3,12 @@ package com.cloudbasepredictor.di
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.local.ALL_MIGRATIONS
 import com.cloudbasepredictor.data.local.AppDatabase
+import com.cloudbasepredictor.data.local.BeforeOpenHelperFactory
+import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.ForecastCacheDao
 import com.cloudbasepredictor.data.local.RoomFavoritePlaceStore
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
@@ -27,6 +30,10 @@ import dev.zacsweers.metro.SingleIn
 @Retention(AnnotationRetention.BINARY)
 annotation class FavoritePlacesBackupPreferences
 
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DatabaseHealthPreferences
+
 @BindingContainer
 object DatabaseModule {
 
@@ -34,12 +41,16 @@ object DatabaseModule {
     @SingleIn(AppScope::class)
     fun provideAppDatabase(
         context: Context,
+        databaseErrorManager: DatabaseErrorManager,
     ): AppDatabase {
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
             AppDatabase.DATABASE_NAME,
         )
+            .openHelperFactory(
+                BeforeOpenHelperFactory(FrameworkSQLiteOpenHelperFactory(), databaseErrorManager::applyPendingReset),
+            )
             .addMigrations(*ALL_MIGRATIONS)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
@@ -87,6 +98,14 @@ object DatabaseModule {
         context: Context,
     ): SharedPreferences =
         context.getSharedPreferences(FavoritePlacesBackupContract.PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    @DatabaseHealthPreferences
+    fun provideDatabaseHealthPreferences(
+        context: Context,
+    ): SharedPreferences =
+        context.getSharedPreferences(DatabaseErrorManager.PREFS_NAME, Context.MODE_PRIVATE)
 
     @Provides
     @SingleIn(AppScope::class)

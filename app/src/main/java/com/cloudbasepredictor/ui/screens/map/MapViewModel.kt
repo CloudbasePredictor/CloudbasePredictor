@@ -50,6 +50,9 @@ data class MapUiState(
 
 sealed interface MapEvent {
     data class OpenForecast(val placeLocation: PlaceLocation) : MapEvent
+
+    /** Saving a favorite could not be stored. */
+    data object FavoriteUpdateFailed : MapEvent
 }
 
 @ContributesIntoMap(AppScope::class)
@@ -180,10 +183,18 @@ class MapViewModel @Inject constructor(
 
     fun addManualFavorite(place: SavedPlace) {
         val favoritePlace = place.copy(isFavorite = true)
+        val previousPlace = selectedPlaceDraft.value
+        val previousLaunchSite = selectedLaunchSiteDraft.value
         selectedLaunchSiteDraft.value = null
         selectedPlaceDraft.value = favoritePlace
         viewModelScope.launch {
-            placeRepository.saveFavoritePlace(favoritePlace)
+            if (!placeRepository.saveFavoritePlace(favoritePlace)) {
+                // Undo the optimistic selection unless the user has moved on since.
+                if (selectedPlaceDraft.compareAndSet(favoritePlace, previousPlace)) {
+                    selectedLaunchSiteDraft.value = previousLaunchSite
+                }
+                mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
+            }
         }
     }
 

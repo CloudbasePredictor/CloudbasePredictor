@@ -102,6 +102,12 @@ fun ForecastRoute(
         }
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.favoriteUpdateFailedEvent.collectLatest {
+            Toast.makeText(context, R.string.favorite_update_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     ForecastScreen(
         uiState = uiState,
         onDateSelected = viewModel::selectDay,

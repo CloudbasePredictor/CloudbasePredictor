@@ -206,7 +206,8 @@
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>
-    <string name="db_error_message">ฐานข้อมูลในเครื่องพบข้อผิดพลาดของสคีมาและไม่สามารถใช้งานได้ คุณสามารถล้างฐานข้อมูลเพื่อแก้ไขปัญหานี้ (สถานที่ที่บันทึกไว้จะหายไป) หรือปิดแอป</string>
+    <string name="db_error_message">ฐานข้อมูลในเครื่องยังคงล้มเหลวหลังจากการรีเซ็ตอัตโนมัติ ล้างฐานข้อมูลแล้วเริ่มแอปใหม่ หรือปิดแอป สถานที่ที่บันทึกไว้จะยังอยู่ โดยจะกู้คืนจากข้อมูลสำรอง</string>
     <string name="db_error_clear">ล้างฐานข้อมูล</string>
     <string name="db_error_close_app">ปิดแอป</string>
+    <string name="favorite_update_failed">ไม่สามารถอัปเดตสถานที่ที่บันทึกไว้ได้ ลองอีกครั้ง</string>
 </resources>

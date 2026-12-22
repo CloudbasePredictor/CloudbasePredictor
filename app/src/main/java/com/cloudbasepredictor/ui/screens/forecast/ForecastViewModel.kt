@@ -83,6 +83,11 @@ class ForecastViewModel @Inject constructor(
     private val _networkErrorEvent = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val networkErrorEvent: SharedFlow<String> = _networkErrorEvent
 
+    private val _favoriteUpdateFailedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits when saving or removing a favorite could not be stored. */
+    val favoriteUpdateFailedEvent: SharedFlow<Unit> = _favoriteUpdateFailedEvent
+
     private val refreshFailures = MutableStateFlow(0)
 
     private val forecastPlace: StateFlow<SavedPlace?> = placeLocation
@@ -313,19 +318,20 @@ class ForecastViewModel @Inject constructor(
     fun saveFavorite(name: String) {
         val place = selectedPlace.value ?: return
         viewModelScope.launch {
-            placeRepository.saveFavoritePlace(
+            val saved = placeRepository.saveFavoritePlace(
                 place.copy(
                     name = name,
                     isFavorite = true,
                 ),
             )
+            if (!saved) _favoriteUpdateFailedEvent.tryEmit(Unit)
         }
     }
 
     fun deleteFavorite() {
         val place = selectedPlace.value ?: return
         viewModelScope.launch {
-            placeRepository.deleteFavorite(place.id)
+            if (!placeRepository.deleteFavorite(place.id)) _favoriteUpdateFailedEvent.tryEmit(Unit)
         }
     }
 

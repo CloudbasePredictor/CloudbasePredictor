@@ -80,11 +80,17 @@ fun MapRoute(
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
             when (event) {
                 is MapEvent.OpenForecast -> onOpenForecast(event.placeLocation)
+                MapEvent.FavoriteUpdateFailed -> Toast.makeText(
+                    context,
+                    R.string.favorite_update_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
         }
     }
