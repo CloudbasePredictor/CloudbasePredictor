@@ -30,16 +30,17 @@ class FavoritePlacesBackupStore @Inject constructor(
     @param:FavoritePlacesBackupPreferences private val prefs: SharedPreferences,
     private val json: Json,
 ) {
+    private val writeLock = Any()
+
     fun readFavoritePlaces(): List<SavedPlace> = readPayload()?.toFavoritePlaces().orEmpty()
 
     fun saveFavoritePlaces(places: List<SavedPlace>) {
-        savePayload(currentPayload().withPlaces(places))
+        updatePayload { it.withPlaces(places) }
     }
 
     /** Replaces the stored favorites with [transform] applied to them. */
     fun updateFavoritePlaces(transform: (List<SavedPlace>) -> List<SavedPlace>) {
-        val payload = currentPayload()
-        savePayload(payload.withPlaces(transform(payload.toFavoritePlaces())))
+        updatePayload { it.withPlaces(transform(it.toFavoritePlaces())) }
     }
 
     fun readUnitPreset(): UnitPreset? {
@@ -48,7 +49,7 @@ class FavoritePlacesBackupStore @Inject constructor(
     }
 
     fun saveUnitPreset(unitPreset: UnitPreset) {
-        savePayload(currentPayload().copy(unitPreset = JsonPrimitive(unitPreset.name)))
+        updatePayload { it.copy(unitPreset = JsonPrimitive(unitPreset.name)) }
     }
 
     fun readMapLayer(): MapLayerPreference? {
@@ -57,7 +58,7 @@ class FavoritePlacesBackupStore @Inject constructor(
     }
 
     fun saveMapLayer(mapLayer: MapLayerPreference) {
-        savePayload(currentPayload().copy(mapLayer = JsonPrimitive(mapLayer.name)))
+        updatePayload { it.copy(mapLayer = JsonPrimitive(mapLayer.name)) }
     }
 
     fun readThemePreference(): ThemePreference? {
@@ -73,7 +74,7 @@ class FavoritePlacesBackupStore @Inject constructor(
         val stored = themePreference
             .takeUnless { it == ThemePreference.AUTO }
             ?.let { JsonPrimitive(it.name) }
-        savePayload(currentPayload().copy(themePreference = stored))
+        updatePayload { it.copy(themePreference = stored) }
     }
 
     fun readStartWithFavorites(): Boolean? {
@@ -81,11 +82,20 @@ class FavoritePlacesBackupStore @Inject constructor(
     }
 
     fun saveStartWithFavorites(startWithFavorites: Boolean) {
-        savePayload(currentPayload().copy(startWithFavorites = JsonPrimitive(startWithFavorites)))
+        updatePayload { it.copy(startWithFavorites = JsonPrimitive(startWithFavorites)) }
     }
 
-    private fun currentPayload(): FavoritePlacesBackupPayload =
-        readPayload() ?: FavoritePlacesBackupPayload()
+    /**
+     * Every write rewrites the whole payload, and callers run on the main and I/O
+     * dispatchers; the lock keeps one read-modify-write from dropping another's field.
+     * `apply()` updates the in-memory preferences before it returns, so the next writer
+     * inside the lock reads the new payload.
+     */
+    private fun updatePayload(transform: (FavoritePlacesBackupPayload) -> FavoritePlacesBackupPayload) {
+        synchronized(writeLock) {
+            savePayload(transform(readPayload() ?: FavoritePlacesBackupPayload()))
+        }
+    }
 
     private fun readPayload(): FavoritePlacesBackupPayload? {
         val payload = prefs.getString(KEY_PAYLOAD, null) ?: return null
