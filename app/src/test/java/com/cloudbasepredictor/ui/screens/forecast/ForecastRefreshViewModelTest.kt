@@ -114,16 +114,36 @@ class ForecastRefreshViewModelTest {
         assertEquals(0, repository.successfulRefreshes)
     }
 
-    private fun createViewModel(repository: ForecastRepository): ForecastViewModel = ForecastViewModel(
+    @Test
+    fun failedFavoriteWrites_emitFailureEvents() = runTest {
+        val viewModel = createViewModel(RefreshRepository(), favoriteWritesSucceed = false)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        val failures = mutableListOf<Unit>()
+        backgroundScope.launch { viewModel.favoriteUpdateFailedEvent.collect { failures += it } }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+
+        viewModel.saveFavorite("Interlaken")
+        runCurrent()
+        viewModel.deleteFavorite()
+        runCurrent()
+
+        assertEquals(2, failures.size)
+    }
+
+    private fun createViewModel(
+        repository: ForecastRepository,
+        favoriteWritesSucceed: Boolean = true,
+    ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
             override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
             override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
             override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
             override suspend fun saveAndSelectPlace(place: SavedPlace) { selectedPlace.value = place }
-            override suspend fun saveFavorite(placeId: String, name: String) = true
-            override suspend fun saveFavoritePlace(place: SavedPlace) = true
-            override suspend fun deleteFavorite(placeId: String) = true
+            override suspend fun saveFavorite(placeId: String, name: String) = favoriteWritesSucceed
+            override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
+            override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
             override suspend fun selectPlace(place: SavedPlace) { selectedPlace.value = place }
         },
         forecastModeRepository = InMemoryForecastModeRepository(),

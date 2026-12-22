@@ -183,11 +183,16 @@ class MapViewModel @Inject constructor(
 
     fun addManualFavorite(place: SavedPlace) {
         val favoritePlace = place.copy(isFavorite = true)
+        val previousPlace = selectedPlaceDraft.value
+        val previousLaunchSite = selectedLaunchSiteDraft.value
         selectedLaunchSiteDraft.value = null
         selectedPlaceDraft.value = favoritePlace
         viewModelScope.launch {
             if (!placeRepository.saveFavoritePlace(favoritePlace)) {
-                selectedPlaceDraft.compareAndSet(favoritePlace, place)
+                // Undo the optimistic selection unless the user has moved on since.
+                if (selectedPlaceDraft.compareAndSet(favoritePlace, previousPlace)) {
+                    selectedLaunchSiteDraft.value = previousLaunchSite
+                }
                 mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
             }
         }
