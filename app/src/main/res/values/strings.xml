@@ -206,7 +206,7 @@
 
     <!-- Database error dialog -->
     <string name="db_error_title">Database Error</string>
-    <string name="db_error_message">The local database has encountered a schema error and cannot be used. You can clear the database to fix this issue (saved places will be lost) or close the app.</string>
+    <string name="db_error_message">The local database still fails after an automatic reset. Clear it and restart the app, or close the app. Saved places stay: they come back from the backup.</string>
     <string name="db_error_clear">Clear Database</string>
     <string name="db_error_close_app">Close App</string>
     <string name="favorite_update_failed">Could not update saved places. Try again.</string>

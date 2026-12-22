@@ -6,6 +6,7 @@ import androidx.room.Room
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.local.ALL_MIGRATIONS
 import com.cloudbasepredictor.data.local.AppDatabase
+import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.ForecastCacheDao
 import com.cloudbasepredictor.data.local.RoomFavoritePlaceStore
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
@@ -27,6 +28,10 @@ import dev.zacsweers.metro.SingleIn
 @Retention(AnnotationRetention.BINARY)
 annotation class FavoritePlacesBackupPreferences
 
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DatabaseHealthPreferences
+
 @BindingContainer
 object DatabaseModule {
 
@@ -34,7 +39,9 @@ object DatabaseModule {
     @SingleIn(AppScope::class)
     fun provideAppDatabase(
         context: Context,
+        databaseErrorManager: DatabaseErrorManager,
     ): AppDatabase {
+        databaseErrorManager.applyPendingReset()
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
@@ -87,6 +94,14 @@ object DatabaseModule {
         context: Context,
     ): SharedPreferences =
         context.getSharedPreferences(FavoritePlacesBackupContract.PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    @DatabaseHealthPreferences
+    fun provideDatabaseHealthPreferences(
+        context: Context,
+    ): SharedPreferences =
+        context.getSharedPreferences(DatabaseErrorManager.PREFS_NAME, Context.MODE_PRIVATE)
 
     @Provides
     @SingleIn(AppScope::class)

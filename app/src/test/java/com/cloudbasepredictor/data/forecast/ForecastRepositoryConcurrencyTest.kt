@@ -17,6 +17,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.WeatherCode
 import com.cloudbasepredictor.model.WeatherCondition
+import com.cloudbasepredictor.testing.FakeSharedPreferences
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -33,6 +34,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ForecastRepositoryConcurrencyTest {
+    @Test
+    fun databaseFailureServesFromNetworkAndSkipsTheCacheForTheSession() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.readFailure = IllegalStateException("database is locked")
+
+        fixture.load(forceRefresh = false)
+        fixture.load(forceRefresh = true)
+
+        assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertEquals(1, fixture.store.reads)
+        assertEquals(0, fixture.store.writes)
+        assertFalse(fixture.errors.isCacheAvailable)
+        assertFalse(fixture.errors.showError.value)
+    }
+
     @Test
     fun clearDuringNetworkLoadPreventsMemoryAndDatabaseRepopulation() = runBlocking {
         withTimeout(5_000) {
@@ -335,7 +351,7 @@ class ForecastRepositoryConcurrencyTest {
         val store = GatedStore()
         val sources = InMemoryDataSourceRepository()
         private val context = ContextWrapper(null)
-        val errors = DatabaseErrorManager(context)
+        val errors = DatabaseErrorManager(context, FakeSharedPreferences())
         val api = FakeApi(networkGate, model)
         val repository = InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
@@ -374,14 +390,20 @@ class ForecastRepositoryConcurrencyTest {
         private val delegate = InMemoryForecastCacheStore()
         var readGate: Gate? = null
         var writeGate: Gate? = null
+        var readFailure: Exception? = null
+        var reads = 0
+        var writes = 0
 
         override suspend fun read(placeId: String, requestedModelApiName: String): ForecastCacheRecord? {
+            reads += 1
+            readFailure?.let { throw it }
             val record = delegate.read(placeId, requestedModelApiName)
             readGate?.await()
             return record
         }
 
         override suspend fun upsert(record: ForecastCacheRecord) {
+            writes += 1
             writeGate?.await()
             delegate.upsert(record)
         }

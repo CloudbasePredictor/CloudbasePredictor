@@ -2,6 +2,10 @@ package com.cloudbasepredictor.data.local
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseLockedException
+import android.database.sqlite.SQLiteException
+import android.database.sqlite.SQLiteFullException
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +26,7 @@ import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +40,10 @@ class DatabaseResilienceTest {
     private val databaseFile = context.getDatabasePath(TEST_DB_NAME)
     private val isolatedContext = object : ContextWrapper(context) {
         override fun getDatabasePath(name: String): File = databaseFile
+
+        override fun deleteDatabase(name: String): Boolean = context.deleteDatabase(TEST_DB_NAME)
     }
+    private val healthPrefs = context.getSharedPreferences(TEST_HEALTH_PREFS, Context.MODE_PRIVATE)
     private val backupStore = FavoritePlacesBackupStore(
         prefs = context.getSharedPreferences(TEST_BACKUP_PREFS, Context.MODE_PRIVATE),
         json = Json,
@@ -51,6 +59,7 @@ class DatabaseResilienceTest {
     fun tearDown() {
         context.deleteDatabase(TEST_DB_NAME)
         context.deleteSharedPreferences(TEST_BACKUP_PREFS)
+        context.deleteSharedPreferences(TEST_HEALTH_PREFS)
     }
 
     @Test
@@ -90,8 +99,45 @@ class DatabaseResilienceTest {
         assertFavoritesRestoredIntoDatabase()
     }
 
+    @Test
+    fun failureInPreviousSession_resetsDatabaseOnNextStartAndRestoresFavorites() {
+        databaseFile.parentFile?.mkdirs()
+        // A readable file, so only the reset, not SQLite's corruption handling, can remove it.
+        SQLiteDatabase.openOrCreateDatabase(databaseFile, null).use { it.execSQL("CREATE TABLE marker (id INTEGER)") }
+        DatabaseErrorManager(isolatedContext, healthPrefs)
+            .reportError(SQLiteException("no such table: forecast_cache"))
+
+        // provideAppDatabase runs the pending reset before Room opens the file.
+        assertFavoritesRestoredIntoDatabase()
+        SQLiteDatabase.openDatabase(databaseFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT name FROM sqlite_master WHERE name = 'marker'", null).use { cursor ->
+                assertEquals(0, cursor.count)
+            }
+        }
+    }
+
+    @Test
+    fun fullOrLockedDatabase_disablesCacheForTheSessionOnly() {
+        listOf(SQLiteFullException("database or disk is full"), SQLiteDatabaseLockedException("database is locked"))
+            .forEach { error ->
+                val session = DatabaseErrorManager(isolatedContext, healthPrefs)
+                session.reportError(IllegalStateException("wrapped", error))
+                assertFalse(session.isCacheAvailable)
+                assertFalse(session.showError.value)
+            }
+        databaseFile.parentFile?.mkdirs()
+        databaseFile.writeText("kept")
+
+        DatabaseErrorManager(isolatedContext, healthPrefs).applyPendingReset()
+
+        assertTrue("A full or locked database is not reset", databaseFile.exists())
+    }
+
     private fun assertFavoritesRestoredIntoDatabase() {
-        val database = DatabaseModule.provideAppDatabase(isolatedContext)
+        val database = DatabaseModule.provideAppDatabase(
+            isolatedContext,
+            DatabaseErrorManager(isolatedContext, healthPrefs),
+        )
         try {
             val repository = DefaultPlaceRepository(
                 savedPlaceDao = database.savedPlaceDao(),
@@ -125,6 +171,7 @@ class DatabaseResilienceTest {
     private companion object {
         const val TEST_DB_NAME = "database_resilience_test.db"
         const val TEST_BACKUP_PREFS = "database_resilience_test_backup"
+        const val TEST_HEALTH_PREFS = "database_resilience_test_health"
         const val ENCRYPTED_FIXTURE = "sqlcipher-4.14.1.db"
         const val TIMEOUT_MILLIS = 10_000L
         val FAVORITE: SavedPlace = SavedPlace.fromCoordinates(latitude = 47.684, longitude = 11.526)

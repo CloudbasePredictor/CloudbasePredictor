@@ -172,6 +172,7 @@ class InMemoryForecastRepository @Inject constructor(
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = withContext(ioDispatcher) {
+        if (!databaseErrorManager.isCacheAvailable) return@withContext
         try {
             val deleted = forecastCacheStore.deleteOlderThan(cutoffMillis)
             if (deleted > 0) {
@@ -265,6 +266,7 @@ class InMemoryForecastRepository @Inject constructor(
         model: ForecastModel,
         minForecastDays: Int,
     ): ForecastSnapshot? {
+        if (!databaseErrorManager.isCacheAvailable) return null
         return try {
             val entity = forecastCacheStore.read(placeId, model.apiName)
                 ?: return null
@@ -317,6 +319,7 @@ class InMemoryForecastRepository @Inject constructor(
         hourlyData: HourlyForecastData,
         fetchedAtMillis: Long,
     ) {
+        if (!databaseErrorManager.isCacheAvailable) return
         try {
             val hourlyJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData)
             val entity = ForecastCacheRecord(
@@ -329,6 +332,7 @@ class InMemoryForecastRepository @Inject constructor(
                 nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
             )
             forecastCacheStore.upsert(entity)
+            databaseErrorManager.reportSuccess()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -338,9 +342,7 @@ class InMemoryForecastRepository @Inject constructor(
     }
 
     private fun handleDbError(e: Exception) {
-        if (isReportableDatabaseError(e)) {
-            databaseErrorManager.reportError(e)
-        }
+        databaseErrorManager.reportError(e)
     }
 }
 
@@ -355,12 +357,6 @@ private fun cacheKey(placeId: String, model: ForecastModel): String {
 internal fun estimateModelRunTimeInternal(fetchedAtMillis: Long, model: ForecastModel): Long {
     val interval = model.updateIntervalMillis
     return (fetchedAtMillis / interval) * interval
-}
-
-internal fun isReportableDatabaseError(error: Throwable): Boolean {
-    if (error is CancellationException) return false
-    return error is android.database.sqlite.SQLiteException ||
-        error is IllegalStateException
 }
 
 private fun generateFakeDays(count: Int): List<DailyForecast> {
