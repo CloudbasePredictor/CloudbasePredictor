@@ -1200,6 +1200,13 @@ async function exerciseForecastModes(client) {
         `${formatRatio(visual.nonDominantPixelRatio)} non-dominant, ` +
         `${formatRatio(visual.edgePixelRatio)} edges`,
     );
+    if (mode.routeValue === "cloud") {
+      check(
+        "Cloud chart starts with the sunshine row and its sun symbol",
+        visual.topLeftSunPixels > 0,
+        `${visual.topLeftSunPixels} sun-colored pixels in the first row label`,
+      );
+    }
     for (const comparison of comparisons) {
       check(
         `${mode.controlName} chart pixels differ from ${comparison.comparedWith}`,
@@ -1446,14 +1453,14 @@ async function captureRendererVisualMetrics(client, backendDOMNodeId) {
     captureBeyondViewport: false,
     clip: { x: left, y: top, width, height, scale: 1 },
   });
-  const pixels = await analyzeScreenshotPixels(client, screenshot.data);
+  const pixels = await analyzeScreenshotPixels(client, screenshot.data, width);
   return {
     bounds: { x: left, y: top, width, height },
     ...pixels,
   };
 }
 
-async function analyzeScreenshotPixels(client, base64Png) {
+async function analyzeScreenshotPixels(client, base64Png, cssWidth) {
   return evaluate(
     client,
     `(async () => {
@@ -1498,6 +1505,18 @@ async function analyzeScreenshotPixels(client, base64Png) {
           }
         }
       }
+      // Label column (60 px wide) of a first row that starts at the top of the chart.
+      const pixelsPerCssPixel = image.width / ${cssWidth};
+      let topLeftSunPixels = 0;
+      for (let y = 0; y < 32 * pixelsPerCssPixel; y++) {
+        for (let x = 0; x < 58 * pixelsPerCssPixel; x++) {
+          const offset = (y * image.width + x) * 4;
+          const isSunColored = imageData[offset] > 200 &&
+            imageData[offset + 1] > 100 && imageData[offset + 1] < 200 &&
+            imageData[offset + 2] < 100;
+          if (isSunColored) topLeftSunPixels++;
+        }
+      }
       const dominantPixels = Math.max(...histogram.values());
       const fingerprintSize = 24;
       const fingerprintCanvas = new OffscreenCanvas(fingerprintSize, fingerprintSize);
@@ -1527,6 +1546,7 @@ async function analyzeScreenshotPixels(client, base64Png) {
         luminanceRange: luminanceMax - luminanceMin,
         edgePixelRatio: edgeComparisons === 0 ? 0 : edgePixels / edgeComparisons,
         fingerprint,
+        topLeftSunPixels,
       };
     })()`,
   );

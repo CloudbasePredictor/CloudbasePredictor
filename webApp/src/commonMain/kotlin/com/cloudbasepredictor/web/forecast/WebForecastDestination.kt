@@ -485,6 +485,7 @@ private fun ForecastChart(
             ForecastMode.CLOUD -> CloudForecastView(
                 uiState = uiState,
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
+                topOverlayClearance = 0.dp,
                 modifier = Modifier.fillMaxSize(),
             )
         }

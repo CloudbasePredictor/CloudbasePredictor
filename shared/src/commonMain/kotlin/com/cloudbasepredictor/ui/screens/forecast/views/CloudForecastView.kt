@@ -56,7 +56,10 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_SUNSHIN
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AXIS_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.sin
 import androidx.compose.ui.tooling.preview.Preview
 
 /** The first row starts [topOverlayClearance] below the top, clear of controls drawn over the chart. */
@@ -249,10 +252,13 @@ private fun CloudSunshineCanvas(
             }
         }
 
+        val sunRadius = SUN_SYMBOL_RADIUS.toPx()
+        val sunLeft = 8.dp.toPx()
+        drawSunSymbol(center = Offset(sunLeft + sunRadius, size.height / 2f), radius = sunRadius)
         drawCanvasText(
             textMeasurer = textMeasurer,
-            text = "☀ h",
-            x = 8.dp.toPx(),
+            text = "h",
+            x = sunLeft + sunRadius * 3f,
             baselineY = size.height / 2f + with(density) { 10.sp.toPx() } * 0.35f,
             style = labelStyle,
         )
@@ -683,6 +689,21 @@ private fun cloudGridBackground(): Color = lerp(
     fraction = 0.035f,
 )
 
+/** Drawn instead of a "☀" character, which the web font does not have. */
+private fun DrawScope.drawSunSymbol(center: Offset, radius: Float) {
+    drawCircle(color = SUN_SYMBOL_COLOR, radius = radius * 0.5f, center = center)
+    repeat(SUN_SYMBOL_RAY_COUNT) { index ->
+        val angle = 2.0 * PI * index / SUN_SYMBOL_RAY_COUNT
+        val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+        drawLine(
+            color = SUN_SYMBOL_COLOR,
+            start = center + direction * (radius * 0.7f),
+            end = center + direction * radius,
+            strokeWidth = radius * 0.2f,
+        )
+    }
+}
+
 private fun DrawScope.drawVerticalGrid(
     chart: CloudForecastChartUiModel,
     plotLeft: Float,
@@ -752,6 +773,9 @@ private val CLOUD_TOP_OVERLAY_CLEARANCE = 64.dp
 private const val CLOUD_ROW_GAP_COUNT = 4
 private val SUNSHINE_ROW_MIN_HEIGHT = 32.dp
 private val SUNSHINE_VALUE_FONT_SIZE = 9.sp
+private val SUN_SYMBOL_RADIUS = 5.sp
+private val SUN_SYMBOL_COLOR = Color(0xFFFF8F00)
+private const val SUN_SYMBOL_RAY_COUNT = 8
 private val RADIATION_ROW_HEIGHT = 48.dp
 private val CLOUD_LAYERS_HEIGHT = 144.dp
 private val RAIN_ROW_HEIGHT = 48.dp
