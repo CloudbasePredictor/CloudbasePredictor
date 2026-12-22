@@ -26,7 +26,7 @@ function consistentFacts(overrides = {}) {
   return {
     versionName: "1.9.1",
     versionCode: 18,
-    fallbackVersionName: "1.9.1",
+    appVersionName: "1.9.1",
     changelogPath: "fastlane/metadata/android/en-US/changelogs/180.txt",
     changelog: "Fixed wind interpolation.\n",
     metadata: {
@@ -84,7 +84,7 @@ test("an older F-Droid entry that builds from a missing tag is reported once", (
 });
 
 test("a version name bumped without a version code is caught through the F-Droid entries", () => {
-  const problems = findVersionProblems(consistentFacts({ versionName: "1.10.0", fallbackVersionName: "1.10.0" }));
+  const problems = findVersionProblems(consistentFacts({ versionName: "1.10.0", appVersionName: "1.10.0" }));
 
   assert.ok(problems.some((problem) => /CurrentVersion is 1\.9\.1, expected 1\.10\.0/u.test(problem)), problems.join("\n"));
   assert.ok(problems.some((problem) => /build 182 has versionName 1\.9\.1/u.test(problem)));
@@ -107,13 +107,15 @@ test("a version code bumped without F-Droid entries or a changelog is caught", (
   }
 });
 
-test("a stale fallback version name in the build file is reported", () => {
-  const problems = findVersionProblems(consistentFacts({ fallbackVersionName: "1.9.0" }));
+test("a stale or computed version name in the build file is reported", () => {
+  const problems = findVersionProblems(consistentFacts({ appVersionName: "1.9.0" }));
 
   assert.deepEqual(problems, [
-    'app/build.gradle.kts falls back to versionName "1.9.0", but gradle.properties says "1.9.1"',
+    'app/build.gradle.kts has versionName "1.9.0", but gradle.properties says "1.9.1"',
   ]);
-  assert.deepEqual(findVersionProblems(consistentFacts({ fallbackVersionName: null })), []);
+  assert.deepEqual(findVersionProblems(consistentFacts({ appVersionName: null })), [
+    'app/build.gradle.kts must set versionName = "1.9.1" as a plain string for F-Droid',
+  ]);
 });
 
 test("changelog problems: empty and longer than the store limit", () => {

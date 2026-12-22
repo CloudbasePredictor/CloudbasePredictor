@@ -10,11 +10,13 @@ The project uses semantic versioning: `MAJOR.MINOR.PATCH`.
 - **MINOR** — new features, backward-compatible
 - **PATCH** — bug fixes only
 
-Version is defined in two places:
+Version is defined in three places:
 
 - `cloudbaseVersionName` in `gradle.properties` — the human-readable version
-  string. This is the single source of truth: `:app` reads it for `versionName`
-  and `:webApp` bakes it into the web About screen.
+  string, which `:webApp` bakes into the web About screen.
+- `versionName` in `app/build.gradle.kts` — the same version as a plain string.
+  F-Droid reads this line as text to find new releases and skips a release where
+  it is an expression.
 - `versionCode` in `app/build.gradle.kts` — a monotonically increasing integer
   (required by Google Play).
 
@@ -25,10 +27,11 @@ cloudbaseVersionName=1.9.1
 
 ```kotlin
 // app/build.gradle.kts
+versionName = "1.9.1"
 versionCode = 18  // Monotonically increasing integer (required by Google Play)
 ```
 
-**Both** must be updated for every release. `versionCode` must always increase.
+**All three** must be updated for every release. `versionCode` must always increase.
 
 `node scripts/release/verify-version.mjs` checks that the version name, the
 version code, the store changelog and the F-Droid metadata describe the same
@@ -127,9 +130,10 @@ Set the new version string in `gradle.properties`:
 cloudbaseVersionName=<newVersion>   # new version, for example "1.4.0"
 ```
 
-Increment the base version code in `app/build.gradle.kts`:
+Set the same version and increment the base version code in `app/build.gradle.kts`:
 
 ```kotlin
+versionName = "<newVersion>"
 versionCode = <nextBaseCode>        // increment
 ```
 

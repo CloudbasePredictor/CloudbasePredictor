@@ -68,7 +68,7 @@ kotlin {
 
 // Generate WebBuildConfig with the app version so the web About screen shows the
 // build version instead of a duplicated hardcoded constant. Single source of
-// truth is the `cloudbaseVersionName` Gradle property (also used by :app).
+// truth is the `cloudbaseVersionName` Gradle property.
 val generateWebBuildConfig by tasks.registering {
     val version = providers.gradleProperty("cloudbaseVersionName").getOrElse("dev")
     val outputDir = layout.buildDirectory.dir("generated/webBuildConfig/commonMain")
