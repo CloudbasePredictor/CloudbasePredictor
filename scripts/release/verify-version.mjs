@@ -2,8 +2,8 @@
 
 // Checks that every place a release version is written by hand agrees with the others.
 //
-// A release touches five things: `cloudbaseVersionName` in gradle.properties, `versionCode` (and a
-// fallback version name) in app/build.gradle.kts, the F-Droid build entries, the store changelog,
+// A release touches five things: `cloudbaseVersionName` in gradle.properties, `versionCode` and
+// `versionName` in app/build.gradle.kts, the F-Droid build entries, the store changelog,
 // and the git tag. Nothing tied them together: version 1.9.1 was committed with F-Droid entries that
 // build from the tag `v1.9.1`, the tag was never pushed, and the metadata pointed at a commit that
 // did not exist for months.
@@ -85,8 +85,7 @@ export async function readReleaseFacts(root = repositoryRoot) {
   const versionName = gradleProperties.match(/^cloudbaseVersionName=(.*)$/mu)?.[1]?.trim() ?? null;
   const versionCodeText = appBuildFile.match(/^\s*versionCode\s*=\s*(\d+)\s*$/mu)?.[1];
   const versionCode = versionCodeText === undefined ? null : Number(versionCodeText);
-  const fallbackVersionName =
-    appBuildFile.match(/gradleProperty\("cloudbaseVersionName"\)\s*\.getOrElse\("([^"]*)"\)/u)?.[1] ?? null;
+  const appVersionName = appBuildFile.match(/^\s*versionName\s*=\s*"([^"$]*)"\s*$/mu)?.[1] ?? null;
 
   const changelogPath =
     versionCode === null ? null : `fastlane/metadata/android/en-US/changelogs/${versionCode * 10}.txt`;
@@ -95,7 +94,7 @@ export async function readReleaseFacts(root = repositoryRoot) {
   return {
     versionName,
     versionCode,
-    fallbackVersionName,
+    appVersionName,
     changelogPath,
     changelog,
     metadata: metadataText === null ? null : parseFdroidMetadata(metadataText),
@@ -112,7 +111,7 @@ export async function readReleaseFacts(root = repositoryRoot) {
  */
 export function findVersionProblems(facts, { tag = null, existingTags = null } = {}) {
   const problems = [];
-  const { versionName, versionCode, fallbackVersionName, changelogPath, changelog, metadata } = facts;
+  const { versionName, versionCode, appVersionName, changelogPath, changelog, metadata } = facts;
 
   if (versionName === null) {
     problems.push("gradle.properties does not define cloudbaseVersionName");
@@ -131,10 +130,11 @@ export function findVersionProblems(facts, { tag = null, existingTags = null } =
   if (tag !== null && tag !== expectedTag) {
     problems.push(`The tag is ${tag}, but cloudbaseVersionName is ${versionName} (expected tag ${expectedTag})`);
   }
-  if (fallbackVersionName !== null && fallbackVersionName !== versionName) {
-    problems.push(
-      `app/build.gradle.kts falls back to versionName "${fallbackVersionName}", but gradle.properties says "${versionName}"`,
-    );
+  // F-Droid's update check reads this line as text and silently skips a release where it is an expression.
+  if (appVersionName === null) {
+    problems.push(`app/build.gradle.kts must set versionName = "${versionName}" as a plain string for F-Droid`);
+  } else if (appVersionName !== versionName) {
+    problems.push(`app/build.gradle.kts has versionName "${appVersionName}", but gradle.properties says "${versionName}"`);
   }
 
   if (changelog === null) {
