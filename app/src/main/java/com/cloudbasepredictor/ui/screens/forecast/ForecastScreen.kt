@@ -70,6 +70,11 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.collectLatest
 
+private val HELP_BUTTON_START = 40.dp
+
+// The help button is 48 dp wide; the model button wraps its label instead of covering it.
+private val HELP_BUTTON_END = HELP_BUTTON_START + 48.dp + 4.dp
+
 internal val ChartRequestedModelKey = SemanticsPropertyKey<ForecastModel>("ChartRequestedModel")
 
 @Composable
@@ -244,7 +249,7 @@ fun ForecastScreen(
                     onModelSelected = onModelSelected,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = 8.dp, end = 8.dp),
+                        .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
                 )
             }
 
@@ -413,7 +418,7 @@ private fun ForecastReadyContent(
             uiState = uiState,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 40.dp, top = 8.dp),
+                .padding(start = HELP_BUTTON_START, top = 8.dp),
         )
 
     }

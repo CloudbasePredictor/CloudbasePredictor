@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -123,9 +125,7 @@ fun AboutScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
+                Column {
                     Text(
                         text = stringResource(R.string.about_foss_label),
                         style = MaterialTheme.typography.bodyMedium,
@@ -334,7 +334,6 @@ private fun ProviderBlock(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         ProviderTitleLink(
             link = primaryLink,
@@ -375,7 +374,7 @@ private fun ProviderTitleLink(
             fontWeight = FontWeight.SemiBold,
             textDecoration = TextDecoration.Underline,
         ),
-        modifier = modifier.clickable { onOpenUrl(link.url) },
+        modifier = modifier.linkTouchTarget { onOpenUrl(link.url) },
     )
 }
 
@@ -403,9 +402,15 @@ private fun LinkText(
             color = linkColor,
             textDecoration = TextDecoration.Underline,
         ),
-        modifier = modifier.clickable { onOpenUrl(url) },
+        modifier = modifier.linkTouchTarget { onOpenUrl(url) },
     )
 }
+
+/** Links stand in lists, so each one takes a full-height touch target instead of sharing it. */
+private fun Modifier.linkTouchTarget(onClick: () -> Unit): Modifier =
+    clickable(onClick = onClick)
+        .heightIn(min = 48.dp)
+        .wrapContentHeight()
 
 private data class DataSourceLink(
     val title: String,

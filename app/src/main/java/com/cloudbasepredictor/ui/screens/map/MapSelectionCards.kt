@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -115,79 +118,87 @@ internal fun LaunchSiteCard(
                 title = cardDisplay.title,
                 onDismiss = onDismiss,
             )
-            cardDisplay.originalName?.let { originalName ->
+            // The details scroll on a short screen or at a large font scale; the buttons stay visible.
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                cardDisplay.originalName?.let { originalName ->
+                    Text(
+                        text = stringResource(R.string.map_launch_site_original_name_format, originalName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
-                    text = stringResource(R.string.map_launch_site_original_name_format, originalName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.map_launch_site_source),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-            }
-            Text(
-                text = stringResource(R.string.map_launch_site_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
 
-            launchSite.altitudeMeters?.let { altitudeMeters ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_altitude_format, altitudeMeters),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                launchSite.altitudeMeters?.let { altitudeMeters ->
+                    Text(
+                        text = stringResource(R.string.map_launch_site_altitude_format, altitudeMeters),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-            launchSite.windSummary()?.let { windSummary ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_wind_format, windSummary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                launchSite.windSummary()?.let { windSummary ->
+                    Text(
+                        text = stringResource(R.string.map_launch_site_wind_format, windSummary),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-            launchSite.activities.takeIf { it.isNotEmpty() }?.let { activities ->
+                launchSite.activities.takeIf { it.isNotEmpty() }?.let { activities ->
+                    Text(
+                        text = stringResource(
+                            R.string.map_launch_site_activity_format,
+                            activities.joinToString(", "),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                launchSite.landingName?.let { landingName ->
+                    Text(
+                        text = stringResource(R.string.map_launch_site_landing_format, landingName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                launchSite.cardDescription()?.let { description ->
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                    )
+                }
+
                 Text(
-                    text = stringResource(
-                        R.string.map_launch_site_activity_format,
-                        activities.joinToString(", "),
+                    text = String.format(
+                        Locale.US,
+                        stringResource(R.string.coordinates_lat_lon_format),
+                        launchSite.latitude,
+                        launchSite.longitude,
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.landingName?.let { landingName ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_landing_format, landingName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.cardDescription()?.let { description ->
-                Text(
-                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                )
+
+                Text(
+                    text = stringResource(R.string.map_launch_site_data_attribution),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
-            Text(
-                text = String.format(
-                    Locale.US,
-                    stringResource(R.string.coordinates_lat_lon_format),
-                    launchSite.latitude,
-                    launchSite.longitude,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Text(
-                text = stringResource(R.string.map_launch_site_data_attribution),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
 
             SelectionCardActions(
                 onDismiss = onDismiss,
@@ -328,10 +339,9 @@ private fun SelectionCardActions(
     onOpenForecast: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         OutlinedButton(
             onClick = onDismiss,
