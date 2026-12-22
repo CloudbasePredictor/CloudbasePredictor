@@ -94,7 +94,8 @@ class ForecastCacheRowSizeTest {
         val asset = context.assets.open(SimulatedForecastDataSource.ASSET_PATH)
             .bufferedReader().use { it.readText() }
         val response = json.parseToJsonElement(asset).jsonObject
-        val firstDay = LocalDate.parse(response.getValue("daily").jsonObject.getValue("time").jsonArray[0].jsonPrimitive.content)
+        val assetDaily = response.getValue("daily").jsonObject
+        val firstDay = LocalDate.parse(assetDaily.getValue("time").jsonArray[0].jsonPrimitive.content)
         val days = List(DEFAULT_FORECAST_DAYS) { firstDay.plusDays(it.toLong()).toString() }
 
         val assetHourly = response.getValue("hourly").jsonObject
@@ -102,25 +103,28 @@ class ForecastCacheRowSizeTest {
         val hourly = (0 until descriptor.elementsCount).associate { index ->
             val name = descriptor.getElementName(index)
             val values = when {
-                name == "time" -> days.flatMap { day -> List(HOURS_PER_DAY) { hour -> "${day}T%02d:00".format(hour) } }
+                name == "time" -> days
+                    .flatMap { day -> List(HOURS_PER_DAY) { hour -> "${day}T%02d:00".format(hour) } }
                     .map(::JsonPrimitive)
-                assetHourly[name] != null -> List(DEFAULT_FORECAST_DAYS) { assetHourly.getValue(name).jsonArray }.flatten()
+                assetHourly[name] != null ->
+                    List(DEFAULT_FORECAST_DAYS) { assetHourly.getValue(name).jsonArray }.flatten()
                 else -> {
-                    val isInt = descriptor.getElementDescriptor(index).getElementDescriptor(0).kind == PrimitiveKind.INT
+                    val itemKind = descriptor.getElementDescriptor(index).getElementDescriptor(0).kind
+                    val isInt = itemKind == PrimitiveKind.INT
                     List(DEFAULT_FORECAST_DAYS * HOURS_PER_DAY) { i -> syntheticValue(name, i, isInt) }
                 }
             }
             name to JsonArray(values)
         }
 
-        val assetDaily = response.getValue("daily").jsonObject
         val daily = assetDaily.mapValues { (name, value) ->
             val first = value.jsonArray[0]
             JsonArray(
                 days.map { day ->
                     when {
                         name == "time" -> JsonPrimitive(day)
-                        first is JsonPrimitive && first.isString -> JsonPrimitive(day + first.content.substringAfter(firstDay.toString()))
+                        first is JsonPrimitive && first.isString ->
+                            JsonPrimitive(day + first.content.substringAfter(firstDay.toString()))
                         else -> first
                     }
                 },
