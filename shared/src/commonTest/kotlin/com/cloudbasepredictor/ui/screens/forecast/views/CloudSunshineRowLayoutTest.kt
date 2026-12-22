@@ -1,0 +1,42 @@
+package com.cloudbasepredictor.ui.screens.forecast.views
+
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class CloudSunshineRowLayoutTest {
+    @Test
+    fun valuesStayAboveTheLargestDotAndInsideTheRow() {
+        for (screenWidth in listOf(320, 360, 412, 600, 840, 1180)) {
+            for (fontScale in listOf(1f, 1.3f)) {
+                val layout = rowLayout(screenWidth, fontScale)
+                val case = "$screenWidth dp, font $fontScale: $layout"
+
+                assertTrue(layout.valueBaselineY >= VALUE_FONT_SIZE * fontScale, "Value is cut at $case")
+                assertTrue(
+                    layout.dotCenterY - layout.maxDotRadius >= layout.valueBaselineY + 1f,
+                    "Dot touches the value at $case",
+                )
+                assertTrue(layout.dotCenterY + layout.maxDotRadius <= layout.height, "Dot is cut at $case")
+            }
+        }
+    }
+
+    @Test
+    fun phoneRowKeepsItsHeight() {
+        assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1f).height)
+        assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1.3f).height)
+    }
+
+    private fun rowLayout(screenWidth: Int, fontScale: Float) = with(Density(density = 1f, fontScale = fontScale)) {
+        cloudSunshineRowLayout(columnWidth = (screenWidth - AXIS_WIDTH).dp.toPx() / HOURS)
+    }
+
+    private companion object {
+        const val AXIS_WIDTH = 60
+        const val HOURS = 17
+        const val VALUE_FONT_SIZE = 9f
+    }
+}
