@@ -134,14 +134,13 @@ class DatabaseResilienceTest {
     }
 
     private fun assertFavoritesRestoredIntoDatabase() {
-        val database = DatabaseModule.provideAppDatabase(
-            isolatedContext,
-            DatabaseErrorManager(isolatedContext, healthPrefs),
-        )
+        val errors = DatabaseErrorManager(isolatedContext, healthPrefs)
+        val database = DatabaseModule.provideAppDatabase(isolatedContext, errors)
         try {
             val repository = DefaultPlaceRepository(
                 savedPlaceDao = database.savedPlaceDao(),
                 favoritePlacesBackupStore = backupStore,
+                databaseErrorManager = errors,
                 ioDispatcher = Dispatchers.IO,
                 applicationScope = DispatcherModule.provideApplicationScope(Dispatchers.IO),
             )
