@@ -10,8 +10,8 @@ navigationCompose = "2.10.2"
 composeBom = "2026.12.00"
 room = "2.8.5"
 okhttp = "5.5.1"
-ksp = "2.3.14"
-kotlin = "2.4.21"
+ksp = "2.3.15"
+kotlin = "2.5.0"
 # detekt 2.0.0-alpha is the first line supporting Kotlin 2.3.x (coordinates moved
 # to the dev.detekt group); alpha.5 is built against AGP 9.2.1 (matching this
 # project). The stable 1.x line does not support Kotlin 2.3 yet.
@@ -20,10 +20,10 @@ material = "1.14.0"
 appcompat = "1.8.0"
 serializationJson = "1.13.0"
 timber = "5.0.1"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 coroutines = "1.11.0"
 ktor = "3.6.2"
-metro = "1.6.0"
+metro = "1.6.1"
 kotlinxBrowser = "0.6.1"
 maplibreGl = "5.24.0"
 # Brings MapLibre Android 12.0.1, which the SwiftShader shader patch in buildSrc matches (docs/ci.md).

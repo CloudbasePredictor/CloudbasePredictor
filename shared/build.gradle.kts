@@ -26,7 +26,9 @@ kotlin {
 
     android {
         namespace = "com.cloudbasepredictor.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
         minSdk = 25
         androidResources.enable = true
         compilerOptions {
