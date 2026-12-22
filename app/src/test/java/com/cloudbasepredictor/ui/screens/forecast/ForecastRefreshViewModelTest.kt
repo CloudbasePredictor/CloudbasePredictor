@@ -121,9 +121,9 @@ class ForecastRefreshViewModelTest {
             override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
             override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
             override suspend fun saveAndSelectPlace(place: SavedPlace) { selectedPlace.value = place }
-            override suspend fun saveFavorite(placeId: String, name: String) = Unit
-            override suspend fun saveFavoritePlace(place: SavedPlace) = Unit
-            override suspend fun deleteFavorite(placeId: String) = Unit
+            override suspend fun saveFavorite(placeId: String, name: String) = true
+            override suspend fun saveFavoritePlace(place: SavedPlace) = true
+            override suspend fun deleteFavorite(placeId: String) = true
             override suspend fun selectPlace(place: SavedPlace) { selectedPlace.value = place }
         },
         forecastModeRepository = InMemoryForecastModeRepository(),

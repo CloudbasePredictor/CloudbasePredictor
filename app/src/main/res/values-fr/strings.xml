@@ -209,4 +209,5 @@
     <string name="db_error_message">La base de données locale a rencontré une erreur de schéma et ne peut pas être utilisée. Vous pouvez effacer la base de données pour résoudre ce problème (les lieux enregistrés seront perdus) ou fermer l\'application.</string>
     <string name="db_error_clear">Effacer la base de données</string>
     <string name="db_error_close_app">Fermer l\'application</string>
+    <string name="favorite_update_failed">Impossible de mettre à jour les lieux enregistrés. Réessayez.</string>
 </resources>

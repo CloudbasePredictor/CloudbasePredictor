@@ -209,4 +209,5 @@
     <string name="db_error_message">Die lokale Datenbank hat einen Schemafehler festgestellt und kann nicht verwendet werden. Du kannst die Datenbank löschen, um dieses Problem zu beheben (gespeicherte Orte gehen verloren), oder die App schließen.</string>
     <string name="db_error_clear">Datenbank löschen</string>
     <string name="db_error_close_app">App schließen</string>
+    <string name="favorite_update_failed">Gespeicherte Orte konnten nicht aktualisiert werden. Versuche es erneut.</string>
 </resources>

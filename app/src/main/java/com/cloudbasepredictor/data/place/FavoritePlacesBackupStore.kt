@@ -30,39 +30,16 @@ class FavoritePlacesBackupStore @Inject constructor(
     @param:FavoritePlacesBackupPreferences private val prefs: SharedPreferences,
     private val json: Json,
 ) {
-    fun readFavoritePlaces(): List<SavedPlace> {
-        return readPayload()
-            ?.places
-            ?.mapNotNull { place ->
-                runCatching {
-                    SavedPlace.fromCoordinates(
-                        latitude = place.latitude,
-                        longitude = place.longitude,
-                    ).copy(
-                        name = place.name,
-                        isFavorite = true,
-                    )
-                }.getOrNull()
-            }
-            ?.distinctBy(SavedPlace::id)
-            .orEmpty()
-    }
+    fun readFavoritePlaces(): List<SavedPlace> = readPayload()?.toFavoritePlaces().orEmpty()
 
     fun saveFavoritePlaces(places: List<SavedPlace>) {
-        savePayload(
-            currentPayload().copy(
-                places = places
-                    .filter(SavedPlace::isFavorite)
-                    .distinctBy(SavedPlace::id)
-                    .map { place ->
-                        FavoritePlaceBackupEntry(
-                            name = place.name,
-                            latitude = place.latitude,
-                            longitude = place.longitude,
-                        )
-                    },
-            ),
-        )
+        savePayload(currentPayload().withPlaces(places))
+    }
+
+    /** Replaces the stored favorites with [transform] applied to them. */
+    fun updateFavoritePlaces(transform: (List<SavedPlace>) -> List<SavedPlace>) {
+        val payload = currentPayload()
+        savePayload(payload.withPlaces(transform(payload.toFavoritePlaces())))
     }
 
     fun readUnitPreset(): UnitPreset? {
@@ -126,6 +103,35 @@ class FavoritePlacesBackupStore @Inject constructor(
             .putString(KEY_PAYLOAD, json.encodeToString(payload.copy(schemaVersion = BACKUP_SCHEMA_VERSION)))
             .apply()
     }
+
+    private fun FavoritePlacesBackupPayload.toFavoritePlaces(): List<SavedPlace> {
+        return places
+            .mapNotNull { place ->
+                runCatching {
+                    SavedPlace.fromCoordinates(
+                        latitude = place.latitude,
+                        longitude = place.longitude,
+                    ).copy(
+                        name = place.name,
+                        isFavorite = true,
+                    )
+                }.getOrNull()
+            }
+            .distinctBy(SavedPlace::id)
+    }
+
+    private fun FavoritePlacesBackupPayload.withPlaces(places: List<SavedPlace>) = copy(
+        places = places
+            .filter(SavedPlace::isFavorite)
+            .distinctBy(SavedPlace::id)
+            .map { place ->
+                FavoritePlaceBackupEntry(
+                    name = place.name,
+                    latitude = place.latitude,
+                    longitude = place.longitude,
+                )
+            },
+    )
 
     private companion object {
         const val KEY_PAYLOAD = "payload"

@@ -9,6 +9,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -32,11 +33,14 @@ interface PlaceRepository {
 
     suspend fun saveAndSelectPlace(place: SavedPlace)
 
-    suspend fun saveFavorite(placeId: String, name: String)
+    /** Returns false when the change could not be stored; the favorites are then unchanged. */
+    suspend fun saveFavorite(placeId: String, name: String): Boolean
 
-    suspend fun saveFavoritePlace(place: SavedPlace)
+    /** Returns false when the change could not be stored; the favorites are then unchanged. */
+    suspend fun saveFavoritePlace(place: SavedPlace): Boolean
 
-    suspend fun deleteFavorite(placeId: String)
+    /** Returns false when the change could not be stored; the favorites are then unchanged. */
+    suspend fun deleteFavorite(placeId: String): Boolean
 
     suspend fun selectPlace(place: SavedPlace)
 }
@@ -85,38 +89,50 @@ class DefaultPlaceRepository @Inject constructor(
         }
     }
 
-    override suspend fun saveFavorite(placeId: String, name: String) = withContext(ioDispatcher) {
-        restoreJob.join()
-        val existing = savedPlaceDao.findById(placeId) ?: return@withContext
-        val updated = existing.copy(name = name, isFavorite = true)
-        savedPlaceDao.upsert(updated)
-        syncFavoritePlacesToBackup()
-        if (mutableSelectedPlace.value?.id == placeId) {
-            mutableSelectedPlace.value = updated.toDomainModel()
+    override suspend fun saveFavorite(placeId: String, name: String): Boolean =
+        updateFavorite("save favorite") {
+            val existing = savedPlaceDao.findById(placeId) ?: return@updateFavorite null
+            existing.copy(name = name, isFavorite = true).also { savedPlaceDao.upsert(it) }
         }
-    }
 
-    override suspend fun saveFavoritePlace(place: SavedPlace) = withContext(ioDispatcher) {
-        restoreJob.join()
-        val updated = place.toFavoriteEntity()
-        savedPlaceDao.upsert(updated)
-        syncFavoritePlacesToBackup()
-        if (mutableSelectedPlace.value?.id == place.id) {
-            mutableSelectedPlace.value = updated.toDomainModel()
+    override suspend fun saveFavoritePlace(place: SavedPlace): Boolean =
+        updateFavorite("save favorite place") {
+            place.toFavoriteEntity().also { savedPlaceDao.upsert(it) }
         }
-    }
 
-    override suspend fun deleteFavorite(placeId: String) = withContext(ioDispatcher) {
+    override suspend fun deleteFavorite(placeId: String): Boolean =
+        updateFavorite("delete favorite") {
+            val existing = savedPlaceDao.findById(placeId) ?: return@updateFavorite null
+            val lat = String.format(Locale.US, "%.4f", existing.latitude)
+            val lon = String.format(Locale.US, "%.4f", existing.longitude)
+            existing.copy(name = "$lat, $lon", isFavorite = false).also { savedPlaceDao.upsert(it) }
+        }
+
+    /**
+     * Runs one favorites change against the database and mirrors it into the backup.
+     * [write] returns the stored row, or null when there was nothing to change. A database
+     * failure is logged and reported as false; the backup is touched only after the row
+     * was stored, so it never holds a change the database rejected.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun updateFavorite(
+        action: String,
+        write: suspend () -> SavedPlaceEntity?,
+    ): Boolean = withContext(ioDispatcher) {
         restoreJob.join()
-        val existing = savedPlaceDao.findById(placeId) ?: return@withContext
-        val lat = String.format(Locale.US, "%.4f", existing.latitude)
-        val lon = String.format(Locale.US, "%.4f", existing.longitude)
-        val updated = existing.copy(name = "$lat, $lon", isFavorite = false)
-        savedPlaceDao.upsert(updated)
-        syncFavoritePlacesToBackup()
-        if (mutableSelectedPlace.value?.id == placeId) {
+        val updated = try {
+            write() ?: return@withContext true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to %s", action)
+            return@withContext false
+        }
+        syncFavoritePlacesToBackup(updated.toDomainModel())
+        if (mutableSelectedPlace.value?.id == updated.id) {
             mutableSelectedPlace.value = updated.toDomainModel()
         }
+        true
     }
 
     override suspend fun selectPlace(place: SavedPlace) {
@@ -135,8 +151,24 @@ class DefaultPlaceRepository @Inject constructor(
         }
     }
 
-    private suspend fun syncFavoritePlacesToBackup() {
-        val favorites = savedPlaceDao.getFavoritePlaces().map(SavedPlaceEntity::toDomainModel)
+    /**
+     * Mirrors all database favorites into the backup. If they cannot be read back, the
+     * [changed] place alone is applied to the backup, so it still matches the stored row.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun syncFavoritePlacesToBackup(changed: SavedPlace) {
+        val favorites = try {
+            savedPlaceDao.getFavoritePlaces().map(SavedPlaceEntity::toDomainModel)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "Favorites unreadable after a change; updating the backup with that change only")
+            favoritePlacesBackupStore.updateFavoritePlaces { places ->
+                val others = places.filterNot { it.id == changed.id }
+                if (changed.isFavorite) others + changed else others
+            }
+            return
+        }
         favoritePlacesBackupStore.saveFavoritePlaces(favorites)
     }
 }

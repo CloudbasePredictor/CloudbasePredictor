@@ -245,16 +245,17 @@ private class FakePlaceRepository(initialPlace: SavedPlace = SavedPlace.fromCoor
         mutableSelectedPlace.value = place
     }
 
-    override suspend fun saveFavorite(placeId: String, name: String) = Unit
+    override suspend fun saveFavorite(placeId: String, name: String) = true
 
-    override suspend fun saveFavoritePlace(place: SavedPlace) {
+    override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
         mutableFavoritePlaces.value = listOf(place)
         if (mutableSelectedPlace.value?.id == place.id) {
             mutableSelectedPlace.value = place
         }
+        return true
     }
 
-    override suspend fun deleteFavorite(placeId: String) = Unit
+    override suspend fun deleteFavorite(placeId: String) = true
 
     override suspend fun selectPlace(place: SavedPlace) {
         mutableSelectedPlace.value = place

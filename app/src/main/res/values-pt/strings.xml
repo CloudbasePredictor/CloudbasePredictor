@@ -209,4 +209,5 @@
     <string name="db_error_message">A base de dados local encontrou um erro de esquema e não pode ser utilizada. Pode limpar a base de dados para resolver este problema (os locais guardados serão perdidos) ou fechar a aplicação.</string>
     <string name="db_error_clear">Limpar a base de dados</string>
     <string name="db_error_close_app">Fechar a aplicação</string>
+    <string name="favorite_update_failed">Não foi possível atualizar os locais guardados. Tente novamente.</string>
 </resources>

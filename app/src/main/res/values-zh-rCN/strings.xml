@@ -209,4 +209,5 @@
     <string name="db_error_message">本地数据库出现架构错误，无法使用。你可以清除数据库以解决此问题（已保存的地点将丢失），或关闭应用。</string>
     <string name="db_error_clear">清除数据库</string>
     <string name="db_error_close_app">关闭应用</string>
+    <string name="favorite_update_failed">无法更新已保存的地点。请重试。</string>
 </resources>
