@@ -65,12 +65,12 @@ android {
 
         when {
             // An explicit `class` filter (-Pandroid.testInstrumentationRunnerArguments.class=...)
-            // selects the tests by itself, so a single E2E or screenshot test can be run.
+            // selects the tests by itself, so a single live backend or screenshot test can be run.
             providers.gradleProperty("android.testInstrumentationRunnerArguments.class").isPresent -> Unit
 
-            requestedTasks.any { it.endsWith("connectedE2eTest") } ->
+            requestedTasks.any { it.endsWith("connectedLiveBackendTest") } ->
                 testInstrumentationRunnerArguments["class"] =
-                    "com.cloudbasepredictor.e2e.ForecastModelE2eTest"
+                    "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest"
 
             requestedTasks.any { it.endsWith("connectedScreenshotTest") } ->
                 testInstrumentationRunnerArguments["class"] =
@@ -82,7 +82,7 @@ android {
 
             else ->
                 testInstrumentationRunnerArguments["notClass"] = listOf(
-                    "com.cloudbasepredictor.e2e.ForecastModelE2eTest",
+                    "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest",
                     "com.cloudbasepredictor.screenshot.ScreenshotCaptureTest",
                     "com.cloudbasepredictor.screenshot.DesignSystemScreenshotCaptureTest",
                 ).joinToString(",")
@@ -317,13 +317,13 @@ dependencies {
 }
 
 tasks.register("connectedInstrumentationTest") {
-    description = "Run instrumentation tests (excluding E2E and screenshot)"
+    description = "Run instrumentation tests (excluding live backend and screenshot)"
     group = "verification"
     dependsOn("connectedDebugAndroidTest")
 }
 
-tasks.register("connectedE2eTest") {
-    description = "Run E2E tests (requires emulator/device and network)"
+tasks.register("connectedLiveBackendTest") {
+    description = "Run live backend tests against the real Open-Meteo API (requires emulator/device and network)"
     group = "verification"
     dependsOn("connectedDebugAndroidTest")
 }

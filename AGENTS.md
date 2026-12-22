@@ -30,20 +30,20 @@ Recommended regular order:
 
 CI checks for a branch (details in `docs/ci.md`):
 - Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, web tests and gates. Emulator suites do not run there.
-- Extended checks run nightly on `master` and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `webkit`, `fdroid`, `codeql-kotlin`; `e2e` only when named.
+- Extended checks run nightly on `master` and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `webkit`, `fdroid`, `codeql-kotlin`; `live-backend` only when named.
 - While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies or build: `fdroid`, `instrumented-16kb`:
   `gh workflow run periodic.yml --ref <branch> -f checks="instrumented screenshots"`
 - Target classes or methods: `-f checks=<lane> -f tests="<Class>[#method],..."`, naming only the lanes that hold those classes.
-- Everything except E2E: `gh workflow run periodic.yml --ref <branch>`.
+- Everything except live backend tests: `gh workflow run periodic.yml --ref <branch>`.
 - Dispatch only while `gh run list --status queued` is empty (shared runner pool). Results: `gh run list --workflow periodic.yml --branch <branch>`, `gh run view <id> --log-failed`, `gh run download <id>`; link the run in the PR.
 
 Manual / non-regular groups:
 
-E2E tests (require running emulator/device AND real network to Open-Meteo backend):
-- `./gradlew :app:connectedE2eTest`
-- Do not run as part of regular verification. Use when explicitly requested or when real backend coverage is required. Open-Meteo provides its API for free; keep E2E runs to targeted manual checks.
-- CI never runs E2E on its own (not on pull requests, the periodic schedule or `ci-probe/**` pushes). To run it on GitHub:
-  `gh workflow run periodic.yml --ref <branch> -f checks=e2e`
+Live backend tests (real Open-Meteo API; require running emulator/device AND real network):
+- `./gradlew :app:connectedLiveBackendTest`
+- Do not run as part of regular verification. Use when explicitly requested or when real backend coverage is required. Open-Meteo provides its API for free; keep live backend test runs to targeted manual checks.
+- CI never runs live backend tests on its own (not on pull requests, the periodic schedule or `ci-probe/**` pushes). To run it on GitHub:
+  `gh workflow run periodic.yml --ref <branch> -f checks=live-backend`
 
 Screenshot capture (require running emulator/device, uses simulated data):
 - Capture all screens:

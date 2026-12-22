@@ -31,7 +31,7 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 |---|---|
 | `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator |
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
-| `e2e` | manual only: `:app:connectedE2eTest` against the real Open-Meteo backend |
+| `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact |
 | `webkit` | the whole `web-verify.yml`, with the mobile WebKit input gate on macOS |
@@ -47,8 +47,8 @@ gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
   -f tests="com.cloudbasepredictor.ui.screens.map.MapScreenTest"
 gh workflow run periodic.yml --ref <branch> -f checks="screenshots" \
   -f tests="com.cloudbasepredictor.screenshot.ScreenshotCaptureTest#captureStuveForecast"
-gh workflow run periodic.yml --ref <branch>            # every check except e2e
-gh workflow run periodic.yml --ref <branch> -f checks="e2e"   # real backend, manual only
+gh workflow run periodic.yml --ref <branch>            # every check except live-backend
+gh workflow run periodic.yml --ref <branch> -f checks="live-backend"   # real Open-Meteo API, manual only
 ```
 
 The main user journey on Android, from Settings through adding a favorite to every forecast view
@@ -57,17 +57,17 @@ real app with the bundled simulated forecast, so it needs no network. Run it alo
 `-f checks="instrumented" -f tests="com.cloudbasepredictor.MainUserJourneyInstrumentedTest"`. The
 web journeys run in the browser release gate of every pull request (see `docs/web-release-gates.md`).
 
-E2E calls the real Open-Meteo API, which Open-Meteo provides for free, and its slow or incomplete
-answers can fail the tests without any code change. Run it only for a targeted manual check: it
-never runs on the schedule, in the default selection or on a `ci-probe` push, only when `e2e` is
-named in `checks`.
+Live backend tests (real Open-Meteo API) load a service that Open-Meteo provides for free, and its
+slow or incomplete answers can fail them without any code change. Run them only for a targeted manual
+check: they never run on the schedule, in the default selection or on a `ci-probe` push, only when
+`live-backend` is named in `checks`.
 
 The run is listed as `Periodic checks: <checks> (<tests>)`. Find and follow it with
 `gh run list --workflow periodic.yml --branch <branch>` and `gh run watch <id> --interval 120`;
 `gh run view <id> --log-failed` shows the failing steps and `gh run download <id>` fetches the
 screenshots and test reports. The workflow must exist on the default
 branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
-runs every check except `e2e` (`git push origin HEAD:ci-probe/<name>`).
+runs every check except `live-backend` (`git push origin HEAD:ci-probe/<name>`).
 
 ## Release (`.github/workflows/release.yml`)
 

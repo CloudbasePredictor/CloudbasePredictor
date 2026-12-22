@@ -146,7 +146,7 @@ pull-request rationale. Optimize or lazy-load regressions before raising a
 budget. The browser measurement is a deterministic CI comparison on localhost;
 it is not a claim about real-user network latency.
 
-The gate does not replace separate real-backend E2E tests, golden-image visual
+The gate does not replace separate live backend tests (real Open-Meteo API), golden-image visual
 regression review, geolocation permission tests, or live map-tile/provider
 monitoring. It proves that the production MapLibre module is deferred and can
 mount a real map canvas, but intentionally does not compare map pixels or

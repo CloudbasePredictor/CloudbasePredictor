@@ -88,9 +88,9 @@ BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 | Web browser | `./gradlew :webApp:wasmJsBrowserTest` | every pull request |
 | Instrumentation (emulator, simulated data) | `./gradlew :app:connectedInstrumentationTest` | daily (periodic) |
 | Screenshot capture (emulator, simulated data) | `./gradlew :app:connectedScreenshotTest` | daily (periodic), or manually |
-| E2E (emulator, real Open-Meteo API) | `./gradlew :app:connectedE2eTest` | only on request: `gh workflow run periodic.yml -f checks=e2e` |
+| Live backend (emulator, real Open-Meteo API) | `./gradlew :app:connectedLiveBackendTest` | only on request: `gh workflow run periodic.yml -f checks=live-backend` |
 
-Run E2E only for a targeted manual check, never in regular or scheduled runs:
+Run live backend tests only for a targeted manual check, never in regular or scheduled runs:
 Open-Meteo provides its API for free, and the tests should not add load to it.
 
 Production bundle, Chromium parity, and mobile WebKit input checks are
