@@ -1,0 +1,5 @@
+New in 1.10.0:
+
+- Local storage is simpler and more reliable; saved places carry over.
+- About links to the Telegram chat for feedback and discussion.
+- The free-software line on About reads as a full sentence in every language.

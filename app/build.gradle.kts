@@ -58,8 +58,8 @@ android {
         applicationId = "com.cloudbasepredictor"
         minSdk = 25
         targetSdk = 36
-        versionCode = 19
-        versionName = providers.gradleProperty("cloudbaseVersionName").getOrElse("1.9.2")
+        versionCode = 20
+        versionName = providers.gradleProperty("cloudbaseVersionName").getOrElse("1.10.0")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
