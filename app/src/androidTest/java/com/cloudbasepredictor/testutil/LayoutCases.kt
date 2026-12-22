@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -83,7 +85,7 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
         for (variant in variants) {
             runOnIdle { current = case to variant }
             waitForIdle()
-            LayoutCheck(this).apply { check(variant) }
+            LayoutCheck(this, case).apply { check(variant) }
                 .problems.mapTo(problems) { "$case, $variant: $it" }
         }
     }
@@ -93,7 +95,7 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
 }
 
 /** Measures the content of one [LayoutCase] in dp and collects what is wrong with it. */
-internal class LayoutCheck(private val rule: ComposeContentTestRule) {
+internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: LayoutCase) {
     val problems = mutableListOf<String>()
 
     private val screenNode = rule.onNodeWithTag(LAYOUT_SCREEN_TAG).fetchSemanticsNode()
@@ -104,8 +106,8 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
         if (!condition) problems += problem()
     }
 
-    fun node(matcher: SemanticsMatcher): SemanticsNode =
-        rule.onNode(matcher).fetchSemanticsNode()
+    fun node(matcher: SemanticsMatcher, useUnmergedTree: Boolean = false): SemanticsNode =
+        rule.onNode(matcher, useUnmergedTree).fetchSemanticsNode()
 
     fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
         rule.onAllNodes(matcher).fetchSemanticsNodes()
@@ -113,9 +115,14 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
     /**
      * Every control lies inside the screen and has at least 48 x 48 dp to itself. Compose extends
      * the touch area of a smaller control to 48 dp, so the extended areas must not overlap either.
-     * In a [scrolling] screen the controls may be below or above the visible part.
+     * In a [scrolling] screen the controls may be below or above the visible part. [minWidth] is
+     * lower only where the screen has no room for 48 dp.
      */
-    fun checkControls(controls: List<SemanticsNode>, scrolling: Boolean = false) {
+    fun checkControls(
+        controls: List<SemanticsNode>,
+        scrolling: Boolean = false,
+        minWidth: Float = MIN_TOUCH_TARGET_DP,
+    ) {
         controls.forEach { control ->
             val bounds = control.boundsDp()
             val inside = bounds.left >= -TOLERANCE_DP && bounds.right <= screen.right + TOLERANCE_DP &&
@@ -127,10 +134,10 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
                 "${control.label()} is only ${bounds.width} x ${bounds.height} dp"
             }
 
-            val target = control.touchTargetDp()
+            val target = control.touchTargetDp(minWidth)
             val width = minOf(target.right, screen.right) - maxOf(target.left, 0f)
             val height = if (scrolling) target.height else minOf(target.bottom, screen.bottom) - maxOf(target.top, 0f)
-            require(width >= MIN_TOUCH_TARGET_DP - TOLERANCE_DP && height >= MIN_TOUCH_TARGET_DP - TOLERANCE_DP) {
+            require(width >= minWidth - TOLERANCE_DP && height >= MIN_TOUCH_TARGET_DP - TOLERANCE_DP) {
                 "${control.label()} has a touch target of $width x $height dp"
             }
         }
@@ -138,7 +145,7 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
             controls.drop(index + 1)
                 .filterNot { second -> first.isAncestorOf(second) || second.isAncestorOf(first) }
                 .forEach { second ->
-                    val shared = first.touchTargetDp().intersect(second.touchTargetDp())
+                    val shared = first.touchTargetDp(minWidth).intersect(second.touchTargetDp(minWidth))
                     require(shared.width <= TOLERANCE_DP || shared.height <= TOLERANCE_DP) {
                         "${first.label()} and ${second.label()} share ${shared.width} x ${shared.height} dp"
                     }
@@ -146,14 +153,14 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
         }
     }
 
-    private fun SemanticsNode.boundsDp() = Rect(
+    fun SemanticsNode.boundsDp() = Rect(
         (positionInRoot - screenNode.positionInRoot) / density,
         size.toSize() / density,
     )
 
-    private fun SemanticsNode.touchTargetDp(): Rect {
+    private fun SemanticsNode.touchTargetDp(minWidth: Float): Rect {
         val bounds = boundsDp()
-        val extraWidth = (MIN_TOUCH_TARGET_DP - bounds.width).coerceAtLeast(0f) / 2
+        val extraWidth = (minWidth - bounds.width).coerceAtLeast(0f) / 2
         val extraHeight = (MIN_TOUCH_TARGET_DP - bounds.height).coerceAtLeast(0f) / 2
         return Rect(
             left = bounds.left - extraWidth,
@@ -171,6 +178,12 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule) {
 
     private fun SemanticsNode.isAncestorOf(other: SemanticsNode): Boolean =
         generateSequence(other.parent) { it.parent }.any { it.id == id }
+}
+
+internal fun SemanticsNode.textLayout(): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+    checkNotNull(config[SemanticsActions.GetTextLayoutResult].action).invoke(results)
+    return results.single()
 }
 
 private const val LAYOUT_SCREEN_TAG = "layout_screen"
