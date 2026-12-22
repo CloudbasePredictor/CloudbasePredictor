@@ -39,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,11 +59,13 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import kotlin.math.max
 import androidx.compose.ui.tooling.preview.Preview
 
+/** The first row starts [topOverlayClearance] below the top, clear of controls drawn over the chart. */
 @Composable
 fun CloudForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
+    topOverlayClearance: Dp = CLOUD_TOP_OVERLAY_CLEARANCE,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -70,8 +73,15 @@ fun CloudForecastView(
             .testTag(CLOUD_VIEW)
             .semantics { contentDescription = CLOUD_RENDERER_DESCRIPTION },
     ) {
-        val minimumRowsHeight = CLOUD_TOP_OVERLAY_CLEARANCE +
-            SUNSHINE_ROW_HEIGHT +
+        val density = LocalDensity.current
+        val sunshineLayout = with(density) {
+            cloudSunshineRowLayout(
+                columnWidth = (maxWidth - LEFT_AXIS_WIDTH).toPx() / max(1, uiState.cloudChart.hours.size),
+            )
+        }
+        val sunshineRowHeight = with(density) { sunshineLayout.height.toDp() }
+        val minimumRowsHeight = topOverlayClearance +
+            sunshineRowHeight +
             RADIATION_ROW_HEIGHT +
             CLOUD_LAYERS_HEIGHT +
             RAIN_ROW_HEIGHT
@@ -97,14 +107,15 @@ fun CloudForecastView(
                     .fillMaxWidth()
                     .height(scrollContentHeight),
             ) {
-                Spacer(modifier = Modifier.height(CLOUD_TOP_OVERLAY_CLEARANCE))
+                Spacer(modifier = Modifier.height(topOverlayClearance))
 
                 // Sunshine duration row (short)
                 CloudSunshineCanvas(
                     chart = uiState.cloudChart,
+                    rowLayout = sunshineLayout,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(SUNSHINE_ROW_HEIGHT)
+                        .height(sunshineRowHeight)
                         .testTag(CLOUD_SUNSHINE_ROW),
                 )
 
@@ -158,9 +169,33 @@ fun CloudForecastView(
 
 // ── Sunshine row ──────────────────────────────────────────────────
 
+/** Vertical positions in the sunshine row, in pixels: the hour value above, its dot below. */
+internal data class CloudSunshineRowLayout(
+    val valueBaselineY: Float,
+    val dotCenterY: Float,
+    val maxDotRadius: Float,
+    val height: Float,
+)
+
+/** The row is taller than [SUNSHINE_ROW_MIN_HEIGHT] only when a value and the largest dot need it. */
+internal fun Density.cloudSunshineRowLayout(columnWidth: Float): CloudSunshineRowLayout {
+    val gap = 2.dp.toPx()
+    val minHeight = SUNSHINE_ROW_MIN_HEIGHT.toPx()
+    val valueBaselineY = SUNSHINE_VALUE_FONT_SIZE.toPx() + gap
+    val maxDotRadius = columnWidth.coerceIn(0f, minHeight) * 0.35f
+    val height = max(minHeight, valueBaselineY + gap + maxDotRadius * 2f + gap)
+    return CloudSunshineRowLayout(
+        valueBaselineY = valueBaselineY,
+        dotCenterY = (valueBaselineY + height) / 2f,
+        maxDotRadius = maxDotRadius,
+        height = height,
+    )
+}
+
 @Composable
 private fun CloudSunshineCanvas(
     chart: CloudForecastChartUiModel,
+    rowLayout: CloudSunshineRowLayout,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -179,7 +214,7 @@ private fun CloudSunshineCanvas(
     val valueStyle = remember {
         TextStyle(
             color = Color(0xFFFF8F00),
-            fontSize = 9.sp,
+            fontSize = SUNSHINE_VALUE_FONT_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -205,12 +240,11 @@ private fun CloudSunshineCanvas(
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
             val fraction = (sun.durationS / 3600f).coerceIn(0f, 1f)
             if (fraction > 0.01f) {
-                val maxRadius = (minOf(columnWidth, size.height) * 0.35f)
-                val radius = maxRadius * (0.4f + 0.6f * fraction)
+                val radius = rowLayout.maxDotRadius * (0.4f + 0.6f * fraction)
                 drawCircle(
                     color = sunColor.copy(alpha = 0.3f + 0.5f * fraction),
                     radius = radius,
-                    center = Offset(cx, size.height / 2f),
+                    center = Offset(cx, rowLayout.dotCenterY),
                 )
             }
         }
@@ -236,7 +270,7 @@ private fun CloudSunshineCanvas(
                     textMeasurer = textMeasurer,
                     text = formatFixedDecimal(hours, fractionDigits = 1),
                     x = cx,
-                    baselineY = size.height / 2f + with(density) { 9.sp.toPx() } * 0.35f,
+                    baselineY = rowLayout.valueBaselineY,
                     style = valueStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -716,7 +750,8 @@ private val CLOUD_COLOR = Color(0xFF78909C)
 private val LEFT_AXIS_WIDTH = 60.dp
 private val CLOUD_TOP_OVERLAY_CLEARANCE = 64.dp
 private const val CLOUD_ROW_GAP_COUNT = 4
-private val SUNSHINE_ROW_HEIGHT = 32.dp
+private val SUNSHINE_ROW_MIN_HEIGHT = 32.dp
+private val SUNSHINE_VALUE_FONT_SIZE = 9.sp
 private val RADIATION_ROW_HEIGHT = 48.dp
 private val CLOUD_LAYERS_HEIGHT = 144.dp
 private val RAIN_ROW_HEIGHT = 48.dp

@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -45,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
@@ -168,6 +171,7 @@ fun ForecastScreen(
     val density = LocalDensity.current
     var mapPanelHeightPx by remember { mutableFloatStateOf(0f) }
     val mapPanelHeightDp = with(density) { mapPanelHeightPx.toDp() }
+    var modelSelectorBottomPx by remember { mutableIntStateOf(0) }
 
     Surface(
         modifier = modifier
@@ -224,6 +228,7 @@ fun ForecastScreen(
                     is ForecastReadyUiState -> {
                         ForecastReadyContent(
                             uiState = uiState,
+                            modelSelectorBottom = with(density) { modelSelectorBottomPx.toDp() },
                             onForecastViewportTopChanged = onForecastViewportTopChanged,
                             onStuveHourChanged = onStuveHourChanged,
                             modifier = Modifier
@@ -249,6 +254,7 @@ fun ForecastScreen(
                     onModelSelected = onModelSelected,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
+                        .onSizeChanged { modelSelectorBottomPx = it.height }
                         .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
                 )
             }
@@ -348,6 +354,7 @@ private fun ForecastErrorContent(
 @Composable
 private fun ForecastReadyContent(
     uiState: ForecastReadyUiState,
+    modelSelectorBottom: Dp,
     onForecastViewportTopChanged: (Float) -> Unit,
     onStuveHourChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -408,6 +415,7 @@ private fun ForecastReadyContent(
                     CloudForecastView(
                         uiState = uiState,
                         onVisibleTopAltitudeChange = onForecastViewportTopChanged,
+                        topOverlayClearance = modelSelectorBottom,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

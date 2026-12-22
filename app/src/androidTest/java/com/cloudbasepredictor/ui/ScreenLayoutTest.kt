@@ -158,6 +158,34 @@ class ScreenLayoutTest {
     }
 
     @Test
+    fun cloudForecast_startsBelowModelCredit() {
+        val uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD)
+        composeRule.checkLayouts(
+            cases = CLOUD_CASES,
+            variants = listOf(ForecastModel.ECMWF_IFS, ForecastModel.BEST_MATCH),
+            content = { model ->
+                ForecastScreen(
+                    uiState = uiState.copy(selectedModel = model, resolvedModel = ForecastModel.ICON_SEAMLESS),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            },
+        ) {
+            val creditBottom = node(hasText(context.getString(R.string.model_selector_attribution))).boundsDp().bottom
+            val firstRowTop = node(hasTestTag(ForecastTestTags.CLOUD_SUNSHINE_ROW)).boundsDp().top
+            require(firstRowTop >= creditBottom - 1) {
+                "credit ends at $creditBottom, first row starts at $firstRowTop"
+            }
+
+            if (case.size == DpSize(360.dp, 740.dp) && case.fontScale == 1f) {
+                val scroll = node(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                    .config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+                require(scroll == 0f) { "the rows need $scroll px of scrolling" }
+            }
+        }
+    }
+
+    @Test
     fun mapScreen_keepsControlsApart() {
         val longNamePlace = PreviewData.savedPlace.copy(name = LONG_NAME)
         composeRule.checkLayouts(
@@ -250,6 +278,11 @@ class ScreenLayoutTest {
 
     private companion object {
         val LANGUAGES = arrayOf("en", "de", "ru")
+
+        // Every form factor, landscape included, at normal and slightly enlarged fonts.
+        val CLOUD_CASES = layoutCases().filter { it.fontScale <= 1.3f }.flatMap { case ->
+            listOf(case, case.copy(size = DpSize(case.size.height, case.size.width)))
+        }
 
         const val HEADER_TAG = "header"
 
