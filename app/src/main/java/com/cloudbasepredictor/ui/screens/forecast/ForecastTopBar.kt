@@ -1,17 +1,20 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Map
@@ -24,20 +27,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -55,62 +55,114 @@ internal fun ForecastTopBar(
     onRefresh: () -> Unit,
     onOpenMap: () -> Unit,
 ) {
-    val density = LocalDensity.current
-    val minimumTitleWidth = with(density) { MINIMUM_TITLE_WIDTH_PX.toDp() }
+    val name = placeName ?: stringResource(R.string.title_forecast)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .heightIn(min = 64.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onFavoriteClick),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = stringResource(R.string.cd_favorites),
-                    modifier = Modifier.size(18.dp),
-                )
+        BoxWithConstraints(modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+            val nameFitsInRow = maxWidth - SINGLE_ROW_CONTROLS_WIDTH >= MIN_NAME_WIDTH_IN_ROW
 
-                AutoScalingTitle(
-                    text = placeName ?: stringResource(R.string.title_forecast),
+            Column {
+                if (!nameFitsInRow) {
+                    ForecastPlaceName(
+                        name = name,
+                        style = MaterialTheme.typography.titleMedium.copy(lineHeight = NAME_STRIP_LINE_HEIGHT),
+                        onClick = onFavoriteClick,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .widthIn(min = minimumTitleWidth),
-                )
-            }
+                        .fillMaxWidth()
+                        .padding(horizontal = HORIZONTAL_PADDING)
+                        .padding(top = if (nameFitsInRow) 8.dp else 0.dp, bottom = if (nameFitsInRow) 8.dp else 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ForecastFavoriteButton(isFavorite = isFavorite, onClick = onFavoriteClick)
 
-            ForecastModePicker(
-                selectedMode = selectedMode,
-                onModeSelected = onModeSelected,
-            )
+                    if (nameFitsInRow) {
+                        ForecastPlaceName(
+                            name = name,
+                            style = MaterialTheme.typography.titleLarge,
+                            onClick = onFavoriteClick,
+                            contentPadding = PaddingValues(start = 4.dp, end = 12.dp),
+                            modifier = Modifier.weight(1f).height(CONTROL_SIZE),
+                        )
+                    }
 
-            ForecastRefreshButton(
-                enabled = isRefreshEnabled,
-                isRefreshing = isRefreshing,
-                onClick = onRefresh,
-            )
+                    ForecastModePicker(
+                        selectedMode = selectedMode,
+                        onModeSelected = onModeSelected,
+                        modifier = if (nameFitsInRow) Modifier.width(MODE_PICKER_WIDTH) else Modifier.weight(1f),
+                    )
 
-            IconButton(onClick = onOpenMap) {
-                Icon(
-                    imageVector = Icons.Outlined.Map,
-                    contentDescription = stringResource(R.string.cd_open_map),
-                )
+                    ForecastRefreshButton(
+                        enabled = isRefreshEnabled,
+                        isRefreshing = isRefreshing,
+                        onClick = onRefresh,
+                    )
+
+                    IconButton(onClick = onOpenMap) {
+                        Icon(
+                            imageVector = Icons.Outlined.Map,
+                            contentDescription = stringResource(R.string.cd_open_map),
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun ForecastFavoriteButton(
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+            contentDescription = stringResource(R.string.cd_favorites),
+        )
+    }
+}
+
+/** The name on one line: a long one shrinks to [MIN_NAME_FONT_SIZE] and then ends in an ellipsis. */
+@Composable
+@Suppress("FunctionNaming")
+private fun ForecastPlaceName(
+    name: String,
+    style: TextStyle,
+    onClick: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clickable(
+                onClickLabel = stringResource(R.string.cd_favorites),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(contentPadding),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = name,
+            style = style,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = MIN_NAME_FONT_SIZE,
+                maxFontSize = style.fontSize,
+                stepSize = NAME_FONT_SIZE_STEP,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -143,56 +195,22 @@ private fun ForecastRefreshButton(
     }
 }
 
+private val CONTROL_SIZE = 48.dp
+private val MODE_PICKER_WIDTH = CONTROL_SIZE * 4
+private val HORIZONTAL_PADDING = 4.dp
+
+// Star, four modes, refresh and map next to the name.
+private val SINGLE_ROW_CONTROLS_WIDTH = CONTROL_SIZE * 3 + MODE_PICKER_WIDTH + HORIZONTAL_PADDING * 2
+private val MIN_NAME_WIDTH_IN_ROW = 160.dp
+
+private val NAME_STRIP_LINE_HEIGHT = 22.sp
+private val MIN_NAME_FONT_SIZE = 12.sp
+private val NAME_FONT_SIZE_STEP = 0.5.sp
+
+@Preview(showBackground = true, widthDp = 320)
+@Preview(showBackground = true, widthDp = 600)
 @Composable
-private fun AutoScalingTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    val baseStyle = MaterialTheme.typography.titleLarge
-    val textMeasurer = rememberTextMeasurer()
-
-    BoxWithConstraints(modifier = modifier) {
-        val density = LocalDensity.current
-        val availableWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
-        val measuredWidthPx = remember(text, baseStyle, availableWidthPx) {
-            textMeasurer.measure(
-                text = AnnotatedString(text),
-                style = baseStyle,
-                maxLines = 1,
-                softWrap = false,
-            ).size.width.toFloat().coerceAtLeast(1f)
-        }
-        val scale = (availableWidthPx / measuredWidthPx).coerceAtMost(1f)
-
-        Text(
-            text = text,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            style = baseStyle.scaled(scale),
-        )
-    }
-}
-
-private fun TextStyle.scaled(scale: Float): TextStyle {
-    return copy(
-        fontSize = fontSize.scaled(scale),
-        lineHeight = lineHeight.scaled(scale),
-    )
-}
-
-private fun TextUnit.scaled(scale: Float): TextUnit {
-    return if (this == TextUnit.Unspecified) {
-        this
-    } else {
-        this * scale
-    }
-}
-
-private const val MINIMUM_TITLE_WIDTH_PX = 300f
-
-@Preview(showBackground = true)
-@Composable
+@Suppress("FunctionNaming")
 private fun ForecastTopBarPreview() {
     CloudbasePredictorTheme {
         ForecastTopBar(

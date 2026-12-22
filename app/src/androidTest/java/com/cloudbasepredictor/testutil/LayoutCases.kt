@@ -1,0 +1,194 @@
+package com.cloudbasepredictor.testutil
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+
+/** A screen size, font scale and language that a layout must work at. */
+internal data class LayoutCase(
+    val size: DpSize,
+    val fontScale: Float,
+    val language: String = "en",
+) {
+    override fun toString() =
+        "${size.width.value.toInt()}x${size.height.value.toInt()}dp font=$fontScale $language"
+}
+
+private val LayoutSizes = listOf(
+    DpSize(320.dp, 568.dp),
+    DpSize(360.dp, 740.dp),
+    DpSize(412.dp, 915.dp),
+    DpSize(600.dp, 960.dp),
+    DpSize(840.dp, 1180.dp),
+)
+private val FontScales = listOf(1f, 1.3f, 2f)
+
+internal fun layoutCases(vararg languages: String = arrayOf("en")): List<LayoutCase> =
+    languages.flatMap { language ->
+        LayoutSizes.flatMap { size -> FontScales.map { LayoutCase(size, it, language) } }
+    }
+
+/**
+ * Renders [content] for every combination of [cases] and [variants] in one composition and runs
+ * [check] on each. All failures are reported together, so one run shows every broken size.
+ */
+internal fun <T> ComposeContentTestRule.checkLayouts(
+    cases: List<LayoutCase>,
+    variants: List<T>,
+    content: @Composable (T) -> Unit,
+    check: LayoutCheck.(T) -> Unit,
+) {
+    var current by mutableStateOf(cases.first() to variants.first())
+    setContent {
+        val (case, variant) = current
+        key(case, variant) {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(case.size) then
+                    DeviceConfigurationOverride.FontScale(case.fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(case.language)),
+            ) {
+                CloudbasePredictorTheme {
+                    Box(Modifier.fillMaxSize().testTag(LAYOUT_SCREEN_TAG)) { content(variant) }
+                }
+            }
+        }
+    }
+
+    val problems = mutableListOf<String>()
+    for (case in cases) {
+        for (variant in variants) {
+            runOnIdle { current = case to variant }
+            waitForIdle()
+            LayoutCheck(this, case).apply { check(variant) }
+                .problems.mapTo(problems) { "$case, $variant: $it" }
+        }
+    }
+    if (problems.isNotEmpty()) {
+        throw AssertionError("${problems.size} layout problems:\n${problems.joinToString("\n")}")
+    }
+}
+
+/** Measures the content of one [LayoutCase] in dp and collects what is wrong with it. */
+internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: LayoutCase) {
+    val problems = mutableListOf<String>()
+
+    private val screenNode = rule.onNodeWithTag(LAYOUT_SCREEN_TAG).fetchSemanticsNode()
+    private val density = screenNode.layoutInfo.density.density
+    private val screen = Rect(Offset.Zero, screenNode.size.toSize() / density)
+
+    fun require(condition: Boolean, problem: () -> String) {
+        if (!condition) problems += problem()
+    }
+
+    fun node(matcher: SemanticsMatcher, useUnmergedTree: Boolean = false): SemanticsNode =
+        rule.onNode(matcher, useUnmergedTree).fetchSemanticsNode()
+
+    fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
+        rule.onAllNodes(matcher).fetchSemanticsNodes()
+
+    /**
+     * Every control lies inside the screen and has at least [minTarget] to itself. Compose extends
+     * the touch area of a smaller control to 48 dp, so the extended areas must not overlap either.
+     * In a [scrolling] screen the controls may be below or above the visible part.
+     */
+    fun checkControls(
+        controls: List<SemanticsNode>,
+        scrolling: Boolean = false,
+        minTarget: DpSize = TOUCH_TARGET,
+    ) {
+        controls.forEach { control ->
+            val bounds = control.boundsDp()
+            val inside = bounds.left >= -TOLERANCE_DP && bounds.right <= screen.right + TOLERANCE_DP &&
+                (scrolling || bounds.top >= -TOLERANCE_DP && bounds.bottom <= screen.bottom + TOLERANCE_DP)
+            require(inside) { "${control.label()} is outside the screen: $bounds" }
+
+            // A control squeezed out by its neighbours keeps a touch area but is not visible.
+            require(bounds.width >= MIN_VISIBLE_SIZE_DP && bounds.height >= MIN_VISIBLE_SIZE_DP) {
+                "${control.label()} is only ${bounds.width} x ${bounds.height} dp"
+            }
+
+            val target = control.touchTargetDp(minTarget)
+            val width = minOf(target.right, screen.right) - maxOf(target.left, 0f)
+            val height = if (scrolling) target.height else minOf(target.bottom, screen.bottom) - maxOf(target.top, 0f)
+            require(width >= minTarget.width.value - TOLERANCE_DP && height >= minTarget.height.value - TOLERANCE_DP) {
+                "${control.label()} has a touch target of $width x $height dp"
+            }
+        }
+        controls.forEachIndexed { index, first ->
+            controls.drop(index + 1)
+                .filterNot { second -> first.isAncestorOf(second) || second.isAncestorOf(first) }
+                .forEach { second ->
+                    val shared = first.touchTargetDp(minTarget).intersect(second.touchTargetDp(minTarget))
+                    require(shared.width <= TOLERANCE_DP || shared.height <= TOLERANCE_DP) {
+                        "${first.label()} and ${second.label()} share ${shared.width} x ${shared.height} dp"
+                    }
+                }
+        }
+    }
+
+    fun SemanticsNode.boundsDp() = Rect(
+        (positionInRoot - screenNode.positionInRoot) / density,
+        size.toSize() / density,
+    )
+
+    private fun SemanticsNode.touchTargetDp(minTarget: DpSize): Rect {
+        val bounds = boundsDp()
+        val extraWidth = (minTarget.width.value - bounds.width).coerceAtLeast(0f) / 2
+        val extraHeight = (minTarget.height.value - bounds.height).coerceAtLeast(0f) / 2
+        return Rect(
+            left = bounds.left - extraWidth,
+            top = bounds.top - extraHeight,
+            right = bounds.right + extraWidth,
+            bottom = bounds.bottom + extraHeight,
+        )
+    }
+
+    private fun SemanticsNode.label(): String =
+        config.getOrNull(SemanticsProperties.TestTag)
+            ?: config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+            ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
+            ?: "node $id"
+
+    private fun SemanticsNode.isAncestorOf(other: SemanticsNode): Boolean =
+        generateSequence(other.parent) { it.parent }.any { it.id == id }
+}
+
+internal fun SemanticsNode.textLayout(): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+    checkNotNull(config[SemanticsActions.GetTextLayoutResult].action).invoke(results)
+    return results.single()
+}
+
+internal val TOUCH_TARGET = DpSize(48.dp, 48.dp)
+
+private const val LAYOUT_SCREEN_TAG = "layout_screen"
+private const val MIN_VISIBLE_SIZE_DP = 16f
+
+// Rounding to whole pixels moves an edge by up to one pixel on each side.
+private const val TOLERANCE_DP = 1f

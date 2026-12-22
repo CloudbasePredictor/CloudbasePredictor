@@ -1,0 +1,279 @@
+package com.cloudbasepredictor.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.testutil.LayoutCheck
+import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.TOUCH_TARGET
+import com.cloudbasepredictor.testutil.checkLayouts
+import com.cloudbasepredictor.testutil.layoutCases
+import com.cloudbasepredictor.testutil.textLayout
+import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.screens.about.AboutScreen
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTopBar
+import com.cloudbasepredictor.ui.screens.map.MapScreen
+import com.cloudbasepredictor.ui.screens.map.MapUiState
+import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
+import org.junit.Rule
+import org.junit.Test
+
+/** Main controls on the narrowest and widest screens and at large font scales. */
+class ScreenLayoutTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val textMeasurer = TextMeasurer(
+        defaultFontFamilyResolver = createFontFamilyResolver(context),
+        defaultDensity = Density(context),
+        defaultLayoutDirection = LayoutDirection.Ltr,
+    )
+
+    @Test
+    fun forecastHeader_keepsNameReadableAndStaysLow() {
+        composeRule.checkLayouts(
+            cases = layoutCases(),
+            variants = listOf(SHORT_NAME, COORDINATE_NAME, LONG_NAME),
+            content = { name ->
+                Box(Modifier.testTag(HEADER_TAG).consumeWindowInsets(WindowInsets.statusBars)) {
+                    ForecastTopBar(
+                        placeName = name,
+                        isFavorite = false,
+                        selectedMode = ForecastMode.THERMIC,
+                        onModeSelected = {},
+                        onFavoriteClick = {},
+                        isRefreshEnabled = true,
+                        isRefreshing = false,
+                        onRefresh = {},
+                        onOpenMap = {},
+                    )
+                }
+            },
+        ) { name ->
+            val buttons = listOf(R.string.cd_favorites, R.string.action_refresh, R.string.cd_open_map)
+                .map { node(hasContentDescription(context.getString(it))) }
+            val modeTabs = listOf(
+                ForecastTestTags.STUVE_MODE_TAB,
+                ForecastTestTags.WIND_MODE_TAB,
+                ForecastTestTags.THERMIC_MODE_TAB,
+                ForecastTestTags.CLOUD_MODE_TAB,
+            ).map { node(hasTestTag(it)) }
+            checkControls(buttons)
+            checkControls(
+                buttons + modeTabs,
+                minTarget = if (case.size.width < 360.dp) NARROW_MODE_TAB else TOUCH_TARGET,
+            )
+
+            checkName(name)
+
+            val height = node(hasTestTag(HEADER_TAG)).boundsDp().height
+            val maxHeight = if (case.size.width < 600.dp) {
+                NAME_STRIP_HEIGHT_DP * case.fontScale + CONTROLS_HEIGHT_DP
+            } else {
+                SINGLE_ROW_HEIGHT_DP
+            }
+            require(height <= maxHeight + 1) { "header is $height dp high, more than $maxHeight dp" }
+        }
+    }
+
+    private fun LayoutCheck.checkName(name: String) {
+        val nameNode = node(hasText(name), useUnmergedTree = true)
+        val layout = nameNode.textLayout()
+        require(layout.lineCount == 1) { "name takes ${layout.lineCount} lines" }
+
+        // Auto-sized text reports the requested font size, so its drawn width shows the real one.
+        val minFontSize = if (name == SHORT_NAME) NAME_FONT_SIZE else MIN_NAME_FONT_SIZE
+        val drawn = layout.getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
+        val smallest = textMeasurer.measure(
+            text = name,
+            style = layout.layoutInput.style.copy(fontSize = minFontSize),
+            density = layout.layoutInput.density,
+        ).getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
+        require(drawn >= smallest - 1) { "name is drawn smaller than $minFontSize: $drawn < $smallest px" }
+
+        val header = node(hasTestTag(HEADER_TAG)).boundsDp()
+        require(header.inflate(1f).contains(nameNode.boundsDp().topLeft)) { "name starts outside the header" }
+        require(header.inflate(1f).contains(nameNode.boundsDp().bottomRight)) { "name ends outside the header" }
+
+        // API 34 reports an ellipsized line wider than it is drawn, so its width is not compared.
+        val fits = layout.getLineRight(0) <= layout.size.width + 1
+        require(if (name == LONG_NAME) fits || layout.isLineEllipsized(0) else fits && !layout.isLineEllipsized(0)) {
+            "name is cut"
+        }
+    }
+
+    @Test
+    fun forecastScreen_keepsControlsApart() {
+        val uiState = SimulatedTestData.forecastUiState(context).copy(
+            selectedModel = ForecastModel.BEST_MATCH,
+            resolvedModel = ForecastModel.ICON_SEAMLESS,
+        )
+        composeRule.checkLayouts(
+            cases = layoutCases(),
+            variants = ForecastMode.entries,
+            content = { mode ->
+                ForecastScreen(
+                    uiState = uiState.copy(selectedForecastMode = mode),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            },
+        ) {
+            checkControls(
+                listOf(
+                    ForecastTestTags.HELP_BUTTON,
+                    ForecastTestTags.MODEL_SELECTOR_BUTTON,
+                    "${ForecastTestTags.DAY_CHIP_PREFIX}0",
+                ).map { node(hasTestTag(it)) },
+            )
+        }
+    }
+
+    @Test
+    fun mapScreen_keepsControlsApart() {
+        val longNamePlace = PreviewData.savedPlace.copy(name = LONG_NAME)
+        composeRule.checkLayouts(
+            cases = layoutCases(*LANGUAGES),
+            variants = listOf(
+                MapUiState(selectedPlace = longNamePlace),
+                MapUiState(selectedLaunchSite = PreviewData.paraglidingLaunchSite),
+            ),
+            content = { uiState ->
+                // The map itself draws nothing in inspection mode; only the controls matter here.
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    MapScreen(
+                        uiState = uiState,
+                        onMapTapped = { _, _ -> },
+                        onFavoriteTapped = {},
+                        onLaunchSiteTapped = {},
+                        onOpenForecast = {},
+                        onFavoriteClick = {},
+                        onSaveCameraPosition = { _, _, _ -> },
+                    )
+                }
+            },
+        ) {
+            checkControls(
+                listOf(
+                    MapTestTags.FAVORITES_BUTTON,
+                    MapTestTags.SETTINGS_BUTTON,
+                    MapTestTags.CURRENT_LOCATION_BUTTON,
+                    MapTestTags.LAYER_BUTTON,
+                ).map { node(hasTestTag(it)) },
+            )
+            // A tall card may cover the map buttons until it is dismissed, so it is checked apart.
+            checkControls(
+                listOf(
+                    MapTestTags.SELECTION_CARD_DISMISS_ICON,
+                    MapTestTags.SELECTION_CARD_CLOSE_BUTTON,
+                    MapTestTags.SELECTION_CARD_OPEN_BUTTON,
+                ).map { node(hasTestTag(it)) },
+            )
+        }
+    }
+
+    @Test
+    fun settingsScreen_keepsControlsApart() {
+        composeRule.checkLayouts(
+            cases = layoutCases(*LANGUAGES),
+            variants = listOf(Unit),
+            content = {
+                SettingsScreen(
+                    dataSource = PreviewData.settingsRealDataSource,
+                    onDataSourceChanged = {},
+                    theme = PreviewData.settingsAutoTheme,
+                    onThemeChanged = {},
+                    language = AppLanguage.SYSTEM,
+                    onLanguageChanged = {},
+                    unitPreset = PreviewData.settingsImperialUnits,
+                    onUnitPresetChanged = {},
+                    showLaunchSites = true,
+                    onShowLaunchSitesChanged = {},
+                    startWithFavorites = false,
+                    onStartWithFavoritesChanged = {},
+                    onBack = {},
+                    onOpenAbout = {},
+                )
+            },
+        ) {
+            val controls = nodes(hasClickAction())
+            require(controls.size == SETTINGS_CONTROL_COUNT) { "${controls.size} controls" }
+            checkControls(controls, scrolling = true)
+        }
+    }
+
+    @Test
+    fun aboutScreen_keepsTextApart() {
+        composeRule.checkLayouts(
+            cases = layoutCases(*LANGUAGES),
+            variants = listOf(Unit),
+            content = { AboutScreen(onBack = {}) },
+        ) {
+            val controls = nodes(hasClickAction())
+            require(controls.size == ABOUT_CONTROL_COUNT) { "${controls.size} controls" }
+            // Links in running text need no 48 dp target (WCAG 2.5.8), so only the drawn text counts.
+            checkControls(
+                nodes(hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)),
+                scrolling = true,
+                minTarget = DpSize.Zero,
+            )
+        }
+    }
+
+    private companion object {
+        val LANGUAGES = arrayOf("en", "de", "ru")
+
+        const val HEADER_TAG = "header"
+
+        const val SHORT_NAME = "Partinges"
+        const val COORDINATE_NAME = "-47.6523, -111.5210"
+        const val LONG_NAME = "Донаудинген-Айзенбах Südstartplatz am Schwarzwaldhochstraßenrand"
+
+        // 16 sp less one auto-size step: 0.5 sp, or 1 sp with non-linear font scaling at 2.0.
+        val NAME_FONT_SIZE = 15.sp
+        val MIN_NAME_FONT_SIZE = 12.sp
+        const val NAME_SAMPLE_LENGTH = 8
+
+        // The chart needs the height: only the name strip may grow, and only with the font.
+        const val NAME_STRIP_HEIGHT_DP = 22f
+        const val CONTROLS_HEIGHT_DP = 50f
+        const val SINGLE_ROW_HEIGHT_DP = 64f
+
+        // Four tabs share what the 48 dp buttons leave of a 320 dp screen.
+        val NARROW_MODE_TAB = DpSize(42.dp, 48.dp)
+
+        // Back, four menus, two switches, About.
+        const val SETTINGS_CONTROL_COUNT = 8
+
+        // Back, three app links and ten source links.
+        const val ABOUT_CONTROL_COUNT = 14
+    }
+}
