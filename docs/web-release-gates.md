@@ -45,6 +45,7 @@ The browser gate verifies:
   accessibility state and route state, plus each expected renderer's accessible
   drawing region, nonblank screenshot pixels, and a visual fingerprint distinct
   from the other three renderers;
+- the Cloud chart starting at the top with the sunshine row and its sun symbol;
 - the DOM-hosted MapLibre adapter, its visibly sized real canvas,
   accessibility-tree layer and geolocation controls, and its lazy chunk after
   startup (by stable name when available, otherwise by a MapLibre content
