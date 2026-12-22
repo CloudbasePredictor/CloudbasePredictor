@@ -1,0 +1,5 @@
+New in 1.10.1:
+
+- The place name on the forecast screen is easy to read on every phone.
+- Forecast and map controls stay visible and apart on narrow screens.
+- The app keeps working when local storage fails; saved places come back from the backup.
