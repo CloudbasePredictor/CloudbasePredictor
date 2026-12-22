@@ -84,6 +84,12 @@ the mirror lacks; local builds keep the original order. `gradle.properties` make
 transient repository error (HTTP 408, 429, 5xx, timeouts) up to four attempts in all, after 5, 10 and
 20 s, in every build, the signed release build included. Builds and tests themselves are never retried.
 
+`buildSrc` applies the `kotlin-dsl` plugin, which is published only to the Gradle Plugin Portal.
+`buildSrc/settings.gradle.kts` resolves its groups (`org.gradle.kotlin`, `org.gradle.kotlin.kotlin-dsl`)
+from the Plugin Portal alone, so Maven Central and the mirror are never asked for them: an error there
+(such as HTTP 429) on a lookup that can only return 404 would otherwise fail the plugin's resolution,
+and Gradle rechecks such misses once its 24-hour cache of them expires, even with a restored Gradle cache.
+
 ## Local commands
 
 ```bash
