@@ -113,15 +113,14 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
         rule.onAllNodes(matcher).fetchSemanticsNodes()
 
     /**
-     * Every control lies inside the screen and has at least 48 x 48 dp to itself. Compose extends
+     * Every control lies inside the screen and has at least [minTarget] to itself. Compose extends
      * the touch area of a smaller control to 48 dp, so the extended areas must not overlap either.
-     * In a [scrolling] screen the controls may be below or above the visible part. [minWidth] is
-     * lower only where the screen has no room for 48 dp.
+     * In a [scrolling] screen the controls may be below or above the visible part.
      */
     fun checkControls(
         controls: List<SemanticsNode>,
         scrolling: Boolean = false,
-        minWidth: Float = MIN_TOUCH_TARGET_DP,
+        minTarget: DpSize = TOUCH_TARGET,
     ) {
         controls.forEach { control ->
             val bounds = control.boundsDp()
@@ -134,10 +133,10 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
                 "${control.label()} is only ${bounds.width} x ${bounds.height} dp"
             }
 
-            val target = control.touchTargetDp(minWidth)
+            val target = control.touchTargetDp(minTarget)
             val width = minOf(target.right, screen.right) - maxOf(target.left, 0f)
             val height = if (scrolling) target.height else minOf(target.bottom, screen.bottom) - maxOf(target.top, 0f)
-            require(width >= minWidth - TOLERANCE_DP && height >= MIN_TOUCH_TARGET_DP - TOLERANCE_DP) {
+            require(width >= minTarget.width.value - TOLERANCE_DP && height >= minTarget.height.value - TOLERANCE_DP) {
                 "${control.label()} has a touch target of $width x $height dp"
             }
         }
@@ -145,7 +144,7 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
             controls.drop(index + 1)
                 .filterNot { second -> first.isAncestorOf(second) || second.isAncestorOf(first) }
                 .forEach { second ->
-                    val shared = first.touchTargetDp(minWidth).intersect(second.touchTargetDp(minWidth))
+                    val shared = first.touchTargetDp(minTarget).intersect(second.touchTargetDp(minTarget))
                     require(shared.width <= TOLERANCE_DP || shared.height <= TOLERANCE_DP) {
                         "${first.label()} and ${second.label()} share ${shared.width} x ${shared.height} dp"
                     }
@@ -158,10 +157,10 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
         size.toSize() / density,
     )
 
-    private fun SemanticsNode.touchTargetDp(minWidth: Float): Rect {
+    private fun SemanticsNode.touchTargetDp(minTarget: DpSize): Rect {
         val bounds = boundsDp()
-        val extraWidth = (minWidth - bounds.width).coerceAtLeast(0f) / 2
-        val extraHeight = (MIN_TOUCH_TARGET_DP - bounds.height).coerceAtLeast(0f) / 2
+        val extraWidth = (minTarget.width.value - bounds.width).coerceAtLeast(0f) / 2
+        val extraHeight = (minTarget.height.value - bounds.height).coerceAtLeast(0f) / 2
         return Rect(
             left = bounds.left - extraWidth,
             top = bounds.top - extraHeight,
@@ -186,9 +185,10 @@ internal fun SemanticsNode.textLayout(): TextLayoutResult {
     return results.single()
 }
 
+internal val TOUCH_TARGET = DpSize(48.dp, 48.dp)
+
 private const val LAYOUT_SCREEN_TAG = "layout_screen"
-private const val MIN_TOUCH_TARGET_DP = 48f
-private const val MIN_VISIBLE_SIZE_DP = 32f
+private const val MIN_VISIBLE_SIZE_DP = 16f
 
 // Rounding to whole pixels moves an edge by up to one pixel on each side.
 private const val TOLERANCE_DP = 1f

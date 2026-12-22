@@ -8,12 +8,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.language.AppLanguage
@@ -21,6 +29,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testutil.LayoutCheck
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.TOUCH_TARGET
 import com.cloudbasepredictor.testutil.checkLayouts
 import com.cloudbasepredictor.testutil.layoutCases
 import com.cloudbasepredictor.testutil.textLayout
@@ -42,6 +51,11 @@ class ScreenLayoutTest {
     val composeRule = createComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val textMeasurer = TextMeasurer(
+        defaultFontFamilyResolver = createFontFamilyResolver(context),
+        defaultDensity = Density(context),
+        defaultLayoutDirection = LayoutDirection.Ltr,
+    )
 
     @Test
     fun forecastHeader_keepsNameReadableAndStaysLow() {
@@ -75,7 +89,7 @@ class ScreenLayoutTest {
             checkControls(buttons)
             checkControls(
                 buttons + modeTabs,
-                minWidth = if (case.size.width < 360.dp) NARROW_MODE_TAB_WIDTH_DP else TOUCH_TARGET_DP,
+                minTarget = if (case.size.width < 360.dp) NARROW_MODE_TAB else TOUCH_TARGET,
             )
 
             checkName(name)
@@ -91,13 +105,29 @@ class ScreenLayoutTest {
     }
 
     private fun LayoutCheck.checkName(name: String) {
-        val layout = node(hasText(name), useUnmergedTree = true).textLayout()
-        val fontSize = layout.layoutInput.style.fontSize.value
-        val minFontSize = if (name == SHORT_NAME) NAME_FONT_SIZE_SP else MIN_NAME_FONT_SIZE_SP
-        require(fontSize >= minFontSize) { "name is drawn at $fontSize sp" }
+        val nameNode = node(hasText(name), useUnmergedTree = true)
+        val layout = nameNode.textLayout()
         require(layout.lineCount == 1) { "name takes ${layout.lineCount} lines" }
-        require(layout.getLineRight(0) <= layout.size.width + 1) { "name runs out of its place" }
-        require(name == LONG_NAME || !layout.isLineEllipsized(0)) { "name is cut" }
+
+        // Auto-sized text reports the requested font size, so its drawn width shows the real one.
+        val minFontSize = if (name == SHORT_NAME) NAME_FONT_SIZE else MIN_NAME_FONT_SIZE
+        val drawn = layout.getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
+        val smallest = textMeasurer.measure(
+            text = name,
+            style = layout.layoutInput.style.copy(fontSize = minFontSize),
+            density = layout.layoutInput.density,
+        ).getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
+        require(drawn >= smallest - 1) { "name is drawn smaller than $minFontSize: $drawn < $smallest px" }
+
+        val header = node(hasTestTag(HEADER_TAG)).boundsDp()
+        require(header.inflate(1f).contains(nameNode.boundsDp().topLeft)) { "name starts outside the header" }
+        require(header.inflate(1f).contains(nameNode.boundsDp().bottomRight)) { "name ends outside the header" }
+
+        // API 34 reports an ellipsized line wider than it is drawn, so its width is not compared.
+        val fits = layout.getLineRight(0) <= layout.size.width + 1
+        require(if (name == LONG_NAME) fits || layout.isLineEllipsized(0) else fits && !layout.isLineEllipsized(0)) {
+            "name is cut"
+        }
     }
 
     @Test
@@ -194,25 +224,28 @@ class ScreenLayoutTest {
                 )
             },
         ) {
-            checkScrollingControls(expectedCount = SETTINGS_CONTROL_COUNT)
+            val controls = nodes(hasClickAction())
+            require(controls.size == SETTINGS_CONTROL_COUNT) { "${controls.size} controls" }
+            checkControls(controls, scrolling = true)
         }
     }
 
     @Test
-    fun aboutScreen_keepsControlsApart() {
+    fun aboutScreen_keepsTextApart() {
         composeRule.checkLayouts(
             cases = layoutCases(*LANGUAGES),
             variants = listOf(Unit),
             content = { AboutScreen(onBack = {}) },
         ) {
-            checkScrollingControls(expectedCount = ABOUT_CONTROL_COUNT)
+            val controls = nodes(hasClickAction())
+            require(controls.size == ABOUT_CONTROL_COUNT) { "${controls.size} controls" }
+            // Links in running text need no 48 dp target (WCAG 2.5.8), so only the drawn text counts.
+            checkControls(
+                nodes(hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)),
+                scrolling = true,
+                minTarget = DpSize.Zero,
+            )
         }
-    }
-
-    private fun LayoutCheck.checkScrollingControls(expectedCount: Int) {
-        val controls = nodes(hasClickAction())
-        require(controls.size == expectedCount) { "${controls.size} controls instead of $expectedCount" }
-        checkControls(controls, scrolling = true)
     }
 
     private companion object {
@@ -224,16 +257,18 @@ class ScreenLayoutTest {
         const val COORDINATE_NAME = "-47.6523, -111.5210"
         const val LONG_NAME = "Донаудинген-Айзенбах Südstartplatz am Schwarzwaldhochstraßenrand"
 
-        const val NAME_FONT_SIZE_SP = 16f
-        const val MIN_NAME_FONT_SIZE_SP = 12f
+        // 16 sp less one auto-size step: 0.5 sp, or 1 sp with non-linear font scaling at 2.0.
+        val NAME_FONT_SIZE = 15.sp
+        val MIN_NAME_FONT_SIZE = 12.sp
+        const val NAME_SAMPLE_LENGTH = 8
 
         // The chart needs the height: only the name strip may grow, and only with the font.
         const val NAME_STRIP_HEIGHT_DP = 22f
         const val CONTROLS_HEIGHT_DP = 50f
         const val SINGLE_ROW_HEIGHT_DP = 64f
 
-        const val TOUCH_TARGET_DP = 48f
-        const val NARROW_MODE_TAB_WIDTH_DP = 42f
+        // Four tabs share what the 48 dp buttons leave of a 320 dp screen.
+        val NARROW_MODE_TAB = DpSize(42.dp, 48.dp)
 
         // Back, four menus, two switches, About.
         const val SETTINGS_CONTROL_COUNT = 8
