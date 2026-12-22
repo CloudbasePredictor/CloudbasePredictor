@@ -27,6 +27,7 @@ class ForecastLoadController<T : Any>(
     private var failures = 0
 
     /** A busy controller ignores duplicate requests; cancellation always reaches its caller. */
+    @Suppress("TooGenericExceptionCaught")
     suspend fun load(forceRefresh: Boolean = false): Boolean {
         if (!requestMutex.tryLock()) return false
         var nextRefresh: Long? = null
@@ -44,7 +45,9 @@ class ForecastLoadController<T : Any>(
             true
         } catch (exception: CancellationException) {
             throw exception
-        } catch (_: Exception) {
+        } catch (failure: Throwable) {
+            // Any other failure, including a browser fetch Error, is a load error the user can retry.
+            if (failure.isFatalRuntimeError()) throw failure
             failures++
             mutableState.update { it.copy(isLoading = false, failed = true) }
             if (mutableState.value.value != null) {

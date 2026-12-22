@@ -123,6 +123,25 @@ class ForecastLoadControllerTest {
     }
 
     @Test
+    fun fetchFailingWithAnErrorEndsInARetryableLoadError() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean ->
+                calls++
+                if (calls == 1) throw BrowserFetchError()
+                7
+            },
+            refreshAtMillis = { _: Int, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+        )
+        assertFalse(controller.load())
+        assertTrue(controller.state.value.failed)
+        assertFalse(controller.state.value.isLoading)
+        assertTrue(controller.load(forceRefresh = true))
+        assertEquals(7, controller.state.value.value)
+    }
+
+    @Test
     fun failedManualRefreshRetriesBeforeTheNextModelRun() = runTest {
         var calls = 0
         val controller = ForecastLoadController(
@@ -208,3 +227,6 @@ class ForecastLoadControllerTest {
         assertEquals(1, attempts)
     }
 }
+
+// Browser engines report a failed fetch as a Kotlin Error, not an Exception.
+private class BrowserFetchError : Error("Fail to fetch")
