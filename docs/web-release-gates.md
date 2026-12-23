@@ -200,6 +200,10 @@ tree, and `element.click()` still activates it. Checks of anything that shares
 the screen with a map therefore use screenshot pixels and `clickControlWithMouse`,
 which presses whatever is on top at the control's place.
 
+At midnight at the forecast location the app moves on to the next day and loads the forecast
+again. When a run would meet it, `check-browser-release.mjs` first waits for it, up to
+6 minutes.
+
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate
 fails.

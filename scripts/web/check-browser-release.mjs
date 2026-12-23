@@ -55,6 +55,8 @@ const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
 const ANDROID_APP_BUTTON = "Get the Android app";
+// Longer than a run of this gate, also on a slow machine.
+const LONGEST_RUN_MILLIS = 6 * 60_000;
 const DAY_CHIP = /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u;
 const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
@@ -166,6 +168,7 @@ try {
     throw new Error(`Production index does not exist: ${relative(repositoryRoot, distDirectory)}`);
   }
 
+  await waitOutMidnight();
   const staticServer = await startStaticServer();
   server = staticServer.server;
   const origin = `http://127.0.0.1:${staticServer.port}`;
@@ -581,7 +584,8 @@ try {
   await clickAccessibleControl(browser, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Copy link", config.browser.interactionTimeoutMillis);
   // The address of today follows the calendar; a link that is sent names the day.
-  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${apiMocks.today}`);
+  const confirmedDay = firstShownDay(confirmedForecastAccessibility, apiMocks.today);
+  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${confirmedDay}`);
   await waitForExpression(
     browser,
     `globalThis.__cloudbaseCopiedText === ${JSON.stringify(expectedShareUrl)}`,
@@ -1117,6 +1121,17 @@ function resolveFromRepository(path) {
   return isAbsolute(path) ? resolve(path) : resolve(repositoryRoot, path);
 }
 
+// At midnight at the forecast location the app drops the finished day and loads the forecast again. Checks
+// that count requests or choose a day by its place would fail, so a run that would meet midnight starts after it.
+async function waitOutMidnight() {
+  const forecastBody = forecastFixtureForToday(forecastFixturePath);
+  const dateAt = (millis) => JSON.parse(forecastBody(new Date(millis))).daily.time[0];
+  const endDate = dateAt(Date.now() + LONGEST_RUN_MILLIS);
+  if (dateAt(Date.now()) === endDate) return;
+  console.log("Waiting for midnight at the forecast location");
+  while (dateAt(Date.now()) !== endDate) await delay(1_000);
+}
+
 function installDeterministicApiMocks(client) {
   if (!existsSync(forecastFixturePath)) {
     throw new Error(`Forecast fixture does not exist: ${relative(repositoryRoot, forecastFixturePath)}`);
@@ -1139,7 +1154,8 @@ function installDeterministicApiMocks(client) {
     warmDay: undefined,
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
-    today: JSON.parse(forecastBody()).daily.time[0],
+    // Today at the forecast location. The gate may run over midnight, so never keep this value.
+    get today() { return JSON.parse(forecastBody()).daily.time[0]; },
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -2389,7 +2405,8 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
     await delay(1_000);
     return accessibilitySnapshot(client);
   };
-  const isWhole = ({ x, width }, screenWidth) => width >= 30 && x >= 0 && x + width <= screenWidth;
+  // The bounds are cut at the edges, so a chip that is cut ends exactly there.
+  const isWhole = ({ x, width }, screenWidth) => width > 0 && x > 0 && x + width < screenWidth;
   apiMocks.model = "gfs_seamless";
   apiMocks.forecastDays = 14;
   apiMocks.warmDay = 3;
@@ -2404,7 +2421,11 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   check("the chart tells a screen reader the shown day", chartName?.startsWith(`${lateDate} in `), chartName);
 
   const size = { width: 1024, height: 768 };
-  const days = findDays(await openDay(0, size));
+  const todayBefore = apiMocks.today;
+  const dayNodes = await openDay(0, size);
+  const days = findDays(dayNodes);
+  const firstDay = firstShownDay(dayNodes, apiMocks.today);
+  check("the days start today", firstDay >= todayBefore, `${days[0]?.name} on ${apiMocks.today}`);
   const first = await nodeBounds(client, days[0].backendDOMNodeId, "border");
 
   // The chart itself must be that of the chosen day, not only its name: day 3 is warmer than day 4.
@@ -2444,7 +2465,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   }
   check("1024x768 wheel over the days reaches the last one", isWhole(last, paneEnd), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
-  await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
+  await waitForExpression(client, `location.hash.includes("date=${dateAfter(firstDay, 13)}")`, timeout, "last day selected with the mouse");
   const [, lastDate] = findDays(await accessibilitySnapshot(client)).at(-1).name.match(/(\d+ \w+)$/u);
   await checkEventually(
     "the chart names the last day after a click on it",
@@ -2933,8 +2954,6 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
   const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
-  const dayName = (days) => new Date(`${dateAfter(mocks.today, days)}T00:00Z`)
-    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
   mocks.repeatsDay = true;
   const links = {};
   let otherTab;
@@ -2942,20 +2961,33 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     // A page of this origin, to prepare its storage from.
     await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
-    for (const { day, shown, address, message } of [
-      { day: `date=${dateAfter(mocks.today, 2)}`, shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
-      { day: "day=2", shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
-      { day: `date=${dateAfter(mocks.today, -3)}`, shown: 0, address: "day=0", message: `${dayName(-3)} is over.` },
+    // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
+    for (const { link, shown, message } of [
+      { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
+      { link: () => "day=2", shown: (_, first) => dateAfter(first, 2) },
       {
-        day: `date=${dateAfter(mocks.today, 20)}`, shown: 6, address: `date=${dateAfter(mocks.today, 6)}`,
-        message: `The forecast does not reach ${dayName(20)} yet.`,
+        link: (today) => `date=${dateAfter(today, -3)}`, shown: (_, first) => first,
+        message: (today) => `${dayLabel(dateAfter(today, -3))} is over.`,
+      },
+      {
+        link: (today) => `date=${dateAfter(today, 20)}`, shown: (_, first) => dateAfter(first, 6),
+        message: (today) => `The forecast does not reach ${dayLabel(dateAfter(today, 20))} yet.`,
       },
     ]) {
+      const today = mocks.today;
+      const day = link(today);
       await openWithFavorites(client, url.replace("day=0", day), { width: 390, height: 844 });
-      const start = shown === 0 ? "Today in " : `${dayName(shown)} in `;
+      let address;
       const nodes = await waitForAccessibility(
         client,
-        (nodes) => findChart(nodes, rendererName)?.name.startsWith(start) && (!message || hasText(nodes, message)),
+        (nodes) => {
+          const first = firstShownDay(nodes, mocks.today);
+          if (first === undefined || first < today) return false;
+          const date = shown(today, first);
+          address = date === first ? "day=0" : `date=${date}`;
+          return findChart(nodes, rendererName)?.name.startsWith(date === first ? "Today in " : `${dayLabel(date)} in `) &&
+            (!message || hasText(nodes, message(today)));
+        },
         ready,
         `link with ${day}`,
       );
@@ -3049,6 +3081,21 @@ async function saveShownPlace(client, timeoutMillis) {
 
 function dateAfter(date, days) {
   return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** [date] as the app writes it, such as "23 Dec". */
+function dayLabel(date) {
+  return new Date(`${date}T00:00Z`)
+    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
+}
+
+/**
+ * The date of the first day on the page. A page from before midnight still starts on the day before
+ * [today]; for any other day the result is undefined.
+ */
+function firstShownDay(nodes, today) {
+  const first = nodes.find(({ role, name }) => role === "button" && DAY_CHIP.test(name))?.name;
+  return [today, dateAfter(today, -1)].find((date) => first?.endsWith(dayLabel(date)) && first.startsWith("Today"));
 }
 
 /** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
