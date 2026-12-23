@@ -1923,7 +1923,8 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
 }
 
-// A favorite must open as itself: from the flag it shares with a launch site.
+// A favorite must open as itself: from the flag it shares with a launch site, and from its own pin
+// although another favorite within reach comes first in the list.
 async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const directory = join(distDirectory, "data", "launch-sites");
@@ -1937,6 +1938,7 @@ async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
   const results = [];
   for (const { label, places } of [
     { label: "flag shared with a launch site", places: [favorite("My hill", 20)] },
+    { label: "pin near an earlier favorite", places: [favorite("Farther hill", 1_150), favorite("My hill", 1_000)] },
   ]) {
     const target = places.at(-1);
     apiMocks.location = target;
