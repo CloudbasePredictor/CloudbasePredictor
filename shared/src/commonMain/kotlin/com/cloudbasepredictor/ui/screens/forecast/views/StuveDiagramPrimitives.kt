@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -212,6 +214,44 @@ internal fun DrawScope.drawWindBarb(
             cap = StrokeCap.Round,
         )
     }
+}
+
+/**
+ * Speeds beside their wind barbs, centered on the barb's height. Where the levels are too close for
+ * the text, the upper one of two colliding numbers is left out; its barb still shows the speed.
+ */
+internal fun DrawScope.drawWindSpeedLabels(
+    textMeasurer: TextMeasurer,
+    labels: List<Pair<Float, String>>,
+    left: Float,
+    maxWidth: Float,
+    style: TextStyle,
+) {
+    val layouts = labels.map { it.first }.zip(
+        measureWithinWidth(textMeasurer, labels.map { it.second }, style, maxWidth),
+    )
+    var previousTop = Float.POSITIVE_INFINITY
+    layouts.sortedByDescending { (y, _) -> y }.forEach { (y, layout) ->
+        val top = y - layout.size.height / 2f
+        if (top + layout.size.height > previousTop) return@forEach
+        drawText(textLayoutResult = layout, topLeft = Offset(left, top))
+        previousTop = top
+    }
+}
+
+/** Measures [texts] in one common size: that of [style], or smaller if the widest would not fit [maxWidth]. */
+internal fun measureWithinWidth(
+    textMeasurer: TextMeasurer,
+    texts: List<String>,
+    style: TextStyle,
+    maxWidth: Float,
+): List<TextLayoutResult> {
+    val layouts = texts.map { textMeasurer.measureCanvasText(it, style) }
+    val widest = layouts.maxOfOrNull { it.size.width } ?: 0
+    if (widest <= maxWidth) return layouts
+    // Text widths are rounded up to whole pixels, so aim one pixel lower.
+    val fitting = style.copy(fontSize = style.fontSize * ((maxWidth - 1f) / widest))
+    return texts.map { textMeasurer.measureCanvasText(it, fitting) }
 }
 
 internal data class WindBarbSpeedParts(

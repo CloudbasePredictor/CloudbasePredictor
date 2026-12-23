@@ -43,7 +43,7 @@ data class WebForecastPresentationInput(
 )
 
 fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
-    val place = input.location.toSavedPlace(input.favoritePlaces)
+    val place = input.location.resolveWebForecastPlace(input.favoritePlaces)
     val days = input.result.hourlyData.dailyForecasts
     val dayChips = buildLocalizedWebForecastDayChips(days, input.forecastStrings)
     val safeDayIndex = input.dayIndex.coerceIn(0, dayChips.lastIndex.coerceAtLeast(0))
@@ -183,12 +183,6 @@ private fun String.render(vararg replacements: Pair<String, String>): String =
     replacements.fold(this) { result, (key, value) -> result.replace("{$key}", value) }
 
 private fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-
-private fun PlaceLocation.toSavedPlace(favorites: List<SavedPlace>): SavedPlace {
-    val coordinatePlace = SavedPlace.fromCoordinates(latitude, longitude)
-    return favorites.firstOrNull { it.id == coordinatePlace.id }
-        ?: coordinatePlace.copy(name = name ?: coordinatePlace.name)
-}
 
 private fun estimateModelRunMillis(fetchedAtMillis: Long, model: ForecastModel): Long {
     return (fetchedAtMillis / model.updateIntervalMillis) * model.updateIntervalMillis

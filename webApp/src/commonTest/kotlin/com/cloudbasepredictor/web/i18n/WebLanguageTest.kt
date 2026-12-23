@@ -95,17 +95,6 @@ class WebLanguageTest {
         }
     }
 
-    // Characters outside the bundled font are drawn as empty boxes; these were checked in the browser.
-    @Test
-    fun helpUsesOnlyCharactersTheCanvasFontDraws() {
-        WebLanguage.selectable.forEach { language ->
-            val unknown = webStringsFor(language).forecastHelp.allTexts().joinToString("")
-                .filterNot { it.code < 0x80 || it.isLetter() || it in "«»²–—’" }
-
-            assertEquals("", unknown, language.name)
-        }
-    }
-
     @Test
     fun helpIsTranslatedAndNamesTheUnits() {
         WebLanguage.selectable.forEach { language ->

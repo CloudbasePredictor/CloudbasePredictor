@@ -69,7 +69,28 @@ The browser gate verifies:
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
-  at once and scrolls its actions into reach;
+  at once and scrolls to the last one;
+- the landscape layout of phones, from 640x320 to 932x430: the chart gets the
+  height, every control is whole and on screen, the rail gives way to the bars at
+  480 px of height, an open dialog, the open map and the loaded forecast survive
+  turning the phone, the open map leaves a readable chart, and Settings, About and
+  the map with its manual form work beside the rail;
+- the forecast of a phone in portrait, 360x740 and 320x568: one star and no title
+  row, so the chart gets its height, and the favorites in reach without a place,
+  while the forecast loads and after it failed;
+- at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
+  apart from each other, in pixels, and a point 150 m from a favorite keeping its
+  name and star, with a save updating that favorite, while a place with a name of
+  its own is saved beside it and its editor leads to the other favorites;
+- the map tab at 320x568: Retry after a failed map, also beside a short notice and
+  after further tile errors, the error leaving once tiles load again or the
+  position is found, both credits clear of each other, named favorite pins, the close
+  button of the selection card, no location request before it is allowed, and a
+  dot following the position once it is;
+- a favorite on the map opening as itself, from the flag it shares with a launch
+  site and from its pin beside another favorite;
+- the map tab without GPU compositing, in a second Chromium: the navigation bar
+  starts right below the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;

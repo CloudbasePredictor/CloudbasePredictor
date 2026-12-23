@@ -24,6 +24,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.model.WeatherCode
 import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.text.AppStringResources
@@ -659,15 +660,6 @@ private data class ObservedForecast(
 )
 
 private const val INCOMPLETE_FORECAST_DATA_ERROR = "Forecast data is incomplete."
-
-internal fun PlaceLocation.resolveForecastPlace(favoritePlaces: List<SavedPlace>): SavedPlace {
-    val routePlace = toSavedPlace()
-    return favoritePlaces.firstOrNull { favorite ->
-        favorite.id == routePlace.id
-    } ?: favoritePlaces.find { favorite ->
-        favorite.isNearby(latitude, longitude)
-    } ?: routePlace
-}
 
 /**
  * Builds the localized forecast summary from Android string resources. Pure: it depends only on

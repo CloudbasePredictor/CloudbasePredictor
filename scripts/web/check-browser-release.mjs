@@ -27,6 +27,15 @@ const MOCK_LOCATION = Object.freeze({
   latitude: 47.6631,
   longitude: 11.5217,
 });
+const MOCK_FAVORITE = { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true };
+// 150 m north of the mock location: near enough to belong to a favorite saved there.
+const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
+const FORECAST_URL_PATTERN = "https://api.open-meteo.com/*";
+const MAP_STYLE_HOST = "tiles.openfreemap.org";
+// One transparent pixel.
+const MAP_TILE =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const NAVIGATION_NAMES = ["Map", "Forecast", "Settings", "About"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
@@ -178,7 +187,7 @@ try {
     browser.send("Network.enable"),
     browser.send("Fetch.enable", {
       patterns: [
-        { urlPattern: "https://api.open-meteo.com/*", requestStage: "Request" },
+        { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
       ],
     }),
   ]);
@@ -566,9 +575,10 @@ try {
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
-  // Favorites are now reached from the top-app-bar star (a dialog), not a navigation tab, so the
-  // web navigation matches the Android app's four destinations (Map, Forecast, Settings, About).
+  // The list of favorites opens from the star in the title row, which a phone shows on the map tab,
+  // so the web navigation matches the Android app's four destinations (Map, Forecast, Settings, About).
   const favoriteOpenControlName = `Open forecast for ${MOCK_LOCATION.name}`;
+  await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Favorite locations", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
     browser,
@@ -848,6 +858,11 @@ try {
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
+  const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
+  const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
+  const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
+  const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
 
   check(
     "deterministic API interception has no failures",
@@ -894,6 +909,11 @@ try {
       mapPanel,
       mapDialogs,
       shortScreenDialogs,
+      narrowScreen,
+      portrait,
+      landscape,
+      mapTab,
+      softwareCompositing,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1014,6 +1034,12 @@ function installDeterministicApiMocks(client) {
     failures: [],
     offline: false,
     offlineRequests: 0,
+    location: MOCK_LOCATION,
+    // While this promise is pending the forecast gets no answer.
+    forecastGate: undefined,
+    // "ok", "style-down" or "tiles-down".
+    mapProvider: "ok",
+    failedTiles: 0,
   };
 
   client.on("Fetch.requestPaused", (params) => {
@@ -1043,12 +1069,30 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   let body;
   if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
+    if (!isPreflight) await state.forecastGate;
     if (state.offline) {
       if (!isPreflight) state.offlineRequests++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
     body = isPreflight ? "{}" : forecastBody;
+  } else if (url.hostname === MAP_STYLE_HOST) {
+    const isTile = url.pathname.startsWith("/styles/tile/");
+    if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
+      if (isTile) state.failedTiles++;
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
+    body = isTile ? MAP_TILE : JSON.stringify({
+      version: 8,
+      sources: {
+        tiles: { type: "raster", tiles: [`https://${MAP_STYLE_HOST}/styles/tile/{z}/{x}/{y}.png`], tileSize: 256 },
+      },
+      layers: [
+        { id: "background", type: "background", paint: { "background-color": "#dfeccd" } },
+        { id: "tiles", type: "raster", source: "tiles" },
+      ],
+    });
   } else {
     await client.send("Fetch.continueRequest", { requestId: params.requestId });
     return;
@@ -1063,10 +1107,10 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       { name: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
       { name: "Access-Control-Allow-Origin", value: "*" },
       { name: "Cache-Control", value: "no-store" },
-      { name: "Content-Type", value: "application/json; charset=utf-8" },
+      { name: "Content-Type", value: body === MAP_TILE ? "image/png" : "application/json; charset=utf-8" },
       { name: "Timing-Allow-Origin", value: "*" },
     ],
-    body: Buffer.from(body, "utf8").toString("base64"),
+    body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
 }
 
@@ -1090,10 +1134,10 @@ function validateForecastMockRequest(url, method, state) {
   };
   state.forecastRequests++;
   state.forecastRequestParams.push(request);
-  if (Math.abs(Number(request.latitude) - MOCK_LOCATION.latitude) >= 0.000001) {
+  if (Math.abs(Number(request.latitude) - state.location.latitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast latitude: ${request.latitude}`);
   }
-  if (Math.abs(Number(request.longitude) - MOCK_LOCATION.longitude) >= 0.000001) {
+  if (Math.abs(Number(request.longitude) - state.location.longitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast longitude: ${request.longitude}`);
   }
   if (request.model !== "icon_seamless") {
@@ -1537,7 +1581,7 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
   for (const { opener, dialog, buttons } of [
     { opener: "Edit favorite", dialog: "favorite editor", buttons: ["Cancel", "Delete", "Save"] },
     { opener: "Forecast model: ICON Seamless", dialog: "model list", buttons: ["Close"] },
-    { opener: "Favorite locations", dialog: "favorites list", buttons: ["Close"] },
+    { opener: "Favorites", dialog: "favorites list", buttons: ["Close"] },
   ]) {
     const isOpen = (nodes) => findAccessibleControl(nodes, buttons[0]) !== undefined;
     await clickControlWithMouse(client, opener, timeout);
@@ -1561,28 +1605,595 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
     await waitForAccessibility(client, (snapshot) => !isOpen(snapshot), timeout, `${label} ${dialog} closes`);
   }
 
-  // The first favorite must show at once, and its actions must scroll into reach.
-  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
-  await clickControlWithMouse(client, "Favorite locations", timeout);
-  await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites before scrolling`);
+  // The first favorite must show at once, and the last must scroll into reach.
+  await clickControlWithMouse(client, "Favorites", timeout);
+  const openFavorite = (name) => `Open forecast for ${name}`;
+  const first = await waitForAccessibleControl(client, openFavorite(MOCK_LOCATION.name), timeout, `${label} favorites`);
   await delay(500);
-  // Between the title and Close, where the list starts.
-  const firstRow = { x: 160, y: 146, width: 160, height: 44 };
-  const textPixels = await countDarkPixels(client, firstRow);
-  check(`${label} favorites list shows the first favorite`, textPixels > 50, `${textPixels} dark pixels`);
+  const firstBounds = await nodeBounds(client, first.backendDOMNodeId);
+  const isReachable = ({ y, height }) => height >= 36 && y >= 0 && y + height <= size.height;
+  check(`${label} favorites list shows the first favorite`, isReachable(firstBounds), JSON.stringify(firstBounds));
   await client.send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
-    x: size.width / 2,
-    y: 130,
+    x: firstBounds.x - 40,
+    y: firstBounds.y,
     deltaX: 0,
-    deltaY: 90,
+    deltaY: 5_000,
   });
   await delay(500);
-  const row = await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites after scrolling`);
-  const rowBounds = await nodeBounds(client, row.backendDOMNodeId);
-  check(`${label} favorites list scrolls its rows into reach`, rowBounds.height >= 36, JSON.stringify(rowBounds));
-  results.push({ dialog: "favorites row", bounds: [rowBounds] });
+  const last = findAccessibleControl(await accessibilitySnapshot(client), openFavorite(places.at(-1).name));
+  const lastBounds = last === undefined ? null : await nodeBounds(client, last.backendDOMNodeId);
+  check(
+    `${label} favorites list scrolls its rows into reach`,
+    lastBounds !== null && isReachable(lastBounds),
+    JSON.stringify(lastBounds),
+  );
+  results.push({ dialog: "favorites row", bounds: [firstBounds, lastBounds] });
   return results;
+}
+
+// The labels in the charts are pixels only, so look at their ink. The page opens 150 m from the
+// favorite, as after a small move of the map.
+async function exerciseNarrowScreen(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  apiMocks.location = NEARBY_LOCATION;
+  await openWithFavorites(client, forecastUrl(appUrl, NEARBY_LOCATION, "wind"), { width: 360, height: 740 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast near a favorite");
+  const boundsOf = async (mode) => {
+    const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === mode);
+    const nodes = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleNode(snapshot, rendererName) !== undefined,
+      timeout,
+      `${mode} on a narrow screen`,
+    );
+    await delay(500);
+    return nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
+  };
+
+  const wind = await boundsOf("wind");
+  // The altitude axis column, 60 px wide, where the orange and the cyan label stand.
+  const axis = await readPixels(client, { x: wind.x, y: wind.y, width: 59, height: wind.height });
+  const ccl = inkRows(axis, ([red, , blue]) => red - blue > 110);
+  const freezingLevel = inkRows(axis, ([red, , blue]) => blue - red > 110);
+  check(
+    "CCL and 0 °C labels do not overlap",
+    ccl !== null && freezingLevel !== null && (ccl.bottom < freezingLevel.top || freezingLevel.bottom < ccl.top),
+    JSON.stringify({ ccl, freezingLevel }),
+  );
+
+  const stuveControl = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve").controlName;
+  await clickAccessibleControl(client, stuveControl, timeout);
+  const stuve = await boundsOf("stuve");
+  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds.
+  const column = await readPixels(client, {
+    x: stuve.x + stuve.width - 58,
+    y: stuve.y,
+    width: 58,
+    height: stuve.height,
+  });
+  const inkPerColumn = Array.from({ length: column.width }, (_, x) =>
+    column.pixels.filter((pixel, index) => index % column.width === x && Math.max(...pixel) < 160).length);
+  const barbInk = sum(inkPerColumn.slice(0, 27));
+  const gapInk = sum(inkPerColumn.slice(27, 30));
+  const speedInk = sum(inkPerColumn.slice(30));
+  check(
+    "Stüve wind speeds stand clear of the barbs",
+    barbInk > 50 && speedInk > 20 && gapInk === 0,
+    `dark pixels: barbs ${barbInk}, gap ${gapInk}, speeds ${speedInk}`,
+  );
+
+  const nodes = await accessibilitySnapshot(client);
+  const keepsStar = findAccessibleControl(nodes, "Edit favorite") !== undefined;
+  check("a point 150 m from a favorite keeps its star", keepsStar);
+  await clickControlWithMouse(client, keepsStar ? "Edit favorite" : "Save favorite", timeout);
+  const dialog = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+    timeout,
+    "favorite editor near a favorite",
+  );
+  const prefilled = findAccessibleTextInput(dialog, "Favorite name").value;
+  check("a point 150 m from a favorite keeps its name", prefilled === MOCK_LOCATION.name, prefilled);
+  await exerciseTextInput(
+    client,
+    findAccessibleTextInput(dialog, "Favorite name").backendDOMNodeId,
+    RENAMED_FAVORITE,
+  );
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(RENAMED_FAVORITE)})`,
+    timeout,
+    "favorite saved near a favorite",
+  );
+  const places = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places`,
+  );
+  check(
+    "saving near a favorite updates it instead of adding a second one",
+    places.length === 1 && places[0].latitude === MOCK_LOCATION.latitude,
+    JSON.stringify(places),
+  );
+
+  // The same point with a name of its own, as from a launch site or a shared link.
+  const named = `${forecastUrl(appUrl, NEARBY_LOCATION, "thermic")}&name=Garland%20launch`;
+  await openWithFavorites(client, named, { width: 360, height: 740 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "named place near a favorite");
+  const isSeparate = findAccessibleControl(await accessibilitySnapshot(client), "Save favorite") !== undefined;
+  await clickControlWithMouse(client, isSeparate ? "Save favorite" : "Edit favorite", timeout);
+  await waitForAccessibleControl(client, "Cancel", timeout, "editor of the named place");
+  const hasOthers = findAccessibleControl(await accessibilitySnapshot(client), `Jump to ${MOCK_LOCATION.name}`);
+  check("the editor of an unsaved place leads to the other favorites", isSeparate && hasOthers !== undefined);
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes("Garland launch")`,
+    timeout,
+    "named place saved",
+  ).catch(() => {});
+  const namedPlaces = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map(({ name }) => name).sort()`,
+  );
+  check(
+    "a named place near a favorite is saved beside it without renaming it",
+    namedPlaces.join("|") === `${MOCK_LOCATION.name}|Garland launch`,
+    namedPlaces.join(", "),
+  );
+  apiMocks.location = MOCK_LOCATION;
+  return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places, namedPlaces };
+}
+
+async function exerciseMapTab(client, origin, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  // From here on the map style is a mock too: the map can fail and recover on demand.
+  await client.send("Fetch.enable", {
+    patterns: [
+      { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
+      { urlPattern: `https://${MAP_STYLE_HOST}/styles/*`, requestStage: "Request" },
+    ],
+  });
+  await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      globalThis.__cloudbaseLocationRequests = 0;
+      for (const name of ["watchPosition", "getCurrentPosition"]) {
+        const original = Geolocation.prototype[name];
+        Geolocation.prototype[name] = function (...args) {
+          globalThis.__cloudbaseLocationRequests++;
+          return original.apply(this, args);
+        };
+      }
+    })();`,
+  });
+  const mapUrl = `${appUrl}#/map?${new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name })}`;
+  const openMap = async () => {
+    await openWithFavorites(client, mapUrl, { width: 320, height: 568 });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root .maplibregl-marker") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      "pins on the map tab",
+    );
+  };
+  const elementCenter = (selector) => evaluate(client, `(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (element === null) return null;
+    const bounds = element.getBoundingClientRect();
+    const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    // Only what a tap at this point would really hit counts.
+    const hit = document.elementFromPoint(center.x, center.y);
+    return { ...center, isHit: hit !== null && element.contains(hit) };
+  })()`);
+  const statusExpression = `(document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText ?? "")`;
+
+  apiMocks.mapProvider = "style-down";
+  await openMap();
+  await waitForExpression(client, `${statusExpression}.includes("reported an error")`, timeout, "map error");
+  const retry = await elementCenter(".cloudbase-map-retry");
+  check("a map that failed to load offers Retry", retry?.isHit === true, JSON.stringify(retry));
+  // A short notice must not take the error and its Retry away.
+  await evaluate(client, `(() => {
+    document.querySelector(".cloudbase-map-add-point").click();
+    document.querySelector("[data-testid=manual-favorite-name]").value = "Added while broken";
+    document.querySelector("[data-testid=manual-favorite-coordinates]").value = "47.7, 11.6";
+    document.querySelector(".cloudbase-map-manual-save").click();
+  })()`);
+  await waitForExpression(client, `${statusExpression}.includes("Added while broken")`, timeout, "added notice");
+  // The second favorite opens the list of favorites, as at a start on the map.
+  await waitForAccessibleControl(client, "Open forecast for Added while broken", timeout, "favorites after adding");
+  await clickPoint(client, { x: 8, y: 330 });
+  await delay(500);
+  const messageWithNotice = await evaluate(client, statusExpression);
+  const retryWithNotice = await elementCenter(".cloudbase-map-retry");
+  check(
+    "a notice leaves the map error and Retry in place",
+    messageWithNotice.includes("reported an error") && retryWithNotice?.isHit === true,
+    JSON.stringify({ messageWithNotice, retryWithNotice }),
+  );
+  apiMocks.mapProvider = "ok";
+  if (retry !== null) {
+    await evaluate(client, `document.querySelector(".cloudbase-map-retry")?.click()`);
+    await waitForExpression(client, `!${statusExpression}.includes("map")`, timeout, "map after Retry").catch(() => {});
+  }
+  const afterRetry = await evaluate(client, `({
+    message: ${statusExpression},
+    maps: document.querySelectorAll(".cloudbase-map-canvas canvas").length,
+    labels: [...document.querySelectorAll(".cloudbase-favorite-marker .cloudbase-map-point-label")]
+      .filter((label) => label.getBoundingClientRect().width > 0)
+      .map((label) => label.textContent)
+  })`);
+  check("Retry loads the map", !afterRetry.message.includes("map") && afterRetry.maps === 1, JSON.stringify(afterRetry));
+  check("map tab names the favorite pins", afterRetry.labels.includes(MOCK_LOCATION.name), afterRetry.labels.join(", "));
+
+  const credits = await evaluate(client, `[".cloudbase-map-launch-attribution", ".cloudbase-map-attribution"].map((name) => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-root " + name).getBoundingClientRect();
+    return { x, y, width, height };
+  })`);
+  check(
+    "launch-site and map credits stand clear of each other at 320 px",
+    credits.every(({ x, width }) => width > 0 && x >= 0 && x + width <= 320) &&
+      (credits[0].y + credits[0].height <= credits[1].y || credits[1].y + credits[1].height <= credits[0].y ||
+        credits[0].x + credits[0].width <= credits[1].x),
+    JSON.stringify(credits),
+  );
+
+  const locationState = `({
+    requests: globalThis.__cloudbaseLocationRequests,
+    dots: document.querySelectorAll(".cloudbase-device-location").length
+  })`;
+  const beforePermission = await evaluate(client, locationState);
+  check(
+    "map does not ask for the location by itself",
+    beforePermission.requests === 0 && beforePermission.dots === 0,
+    JSON.stringify(beforePermission),
+  );
+  const close = await elementCenter(".cloudbase-map-selection-close");
+  check("selection card has a close button", close?.isHit === true, JSON.stringify(close));
+  if (close !== null) await clickPoint(client, close);
+  await delay(300);
+  const isCardShown = `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`;
+  check("close button hides the selection card", !await evaluate(client, isCardShown));
+
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
+  // Without coordinates the browser reports that the position is unavailable.
+  await client.send("Emulation.setGeolocationOverride", {});
+  await openMap();
+  await clickPoint(client, await elementCenter(".cloudbase-map-geolocate"));
+  await waitForExpression(client, `${statusExpression}.includes("location")`, timeout, "location message");
+  await waitForExpression(client, `!${statusExpression}.includes("Finding")`, timeout, "location error");
+  await client.send("Emulation.setGeolocationOverride", position);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-device-location") !== null`,
+    timeout,
+    "position after a failure",
+  ).catch(() => {});
+  const messageAfterFix = await evaluate(client, statusExpression);
+  check("a position that arrives late clears the location error", messageAfterFix === "", messageAfterFix);
+
+  await openMap();
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-device-location") !== null`,
+    timeout,
+    "own position on the map",
+  );
+  const before = await elementCenter(".cloudbase-device-location");
+  await client.send("Emulation.setGeolocationOverride", { ...position, latitude: position.latitude + 0.002 });
+  await waitForExpression(
+    client,
+    `(() => {
+      const bounds = document.querySelector(".cloudbase-device-location")?.getBoundingClientRect();
+      return bounds !== undefined && bounds.y + bounds.height / 2 < ${before.y - 3};
+    })()`,
+    timeout,
+    "own position moving north",
+  );
+  check("map follows the allowed position with a dot", true);
+  await client.send("Emulation.clearGeolocationOverride");
+  await client.send("Browser.resetPermissions");
+
+  apiMocks.mapProvider = "tiles-down";
+  await openMap();
+  await waitForExpression(client, `document.querySelector(".cloudbase-map-retry") !== null`, timeout, "tile errors");
+  await evaluate(client, `document.querySelector(".cloudbase-map-retry").dataset.first = "yes"`);
+  // Beside the message and the selection card.
+  const dragMap = () => dragMouse(client, { x: 40, y: 150 }, { x: 40, y: 290 });
+  const failedBefore = apiMocks.failedTiles;
+  await dragMap();
+  await dragMap();
+  await delay(500);
+  const isSameRetry = await evaluate(client, `document.querySelector(".cloudbase-map-retry")?.dataset.first === "yes"`);
+  check(
+    "further tile errors keep the same Retry button",
+    isSameRetry && apiMocks.failedTiles > failedBefore,
+    `${apiMocks.failedTiles - failedBefore} more failed tiles`,
+  );
+  apiMocks.mapProvider = "ok";
+  await dragMap();
+  await dragMap();
+  await waitForExpression(client, `${statusExpression} === ""`, timeout, "map recovery").catch(() => {});
+  const messageAfterRecovery = await evaluate(client, statusExpression);
+  check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
+
+  const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
+  return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+// A favorite must open as itself: from the flag it shares with a launch site, and from its own pin
+// although another favorite within reach comes first in the list.
+async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const directory = join(distDirectory, "data", "launch-sites");
+  const [tile] = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8")).tiles;
+  const [site] = JSON.parse(readFileSync(join(directory, tile.path), "utf8")).features;
+  const [longitude, siteLatitude] = site.geometry.coordinates;
+  const favorite = (name, metersNorth) => {
+    const latitude = Number((siteLatitude + metersNorth / 111_195).toFixed(6));
+    return { id: `place:${name}`, name, latitude, longitude, isFavorite: true };
+  };
+  const results = [];
+  for (const { label, places } of [
+    { label: "flag shared with a launch site", places: [favorite("My hill", 20)] },
+    { label: "pin near an earlier favorite", places: [favorite("Farther hill", 1_150), favorite("My hill", 1_000)] },
+  ]) {
+    const target = places.at(-1);
+    apiMocks.location = target;
+    const query = new URLSearchParams({ lat: target.latitude, lon: target.longitude });
+    await openWithFavorites(client, `${appUrl}#/map?${query}`, { width: 320, height: 568 }, places);
+    const isShared = label.startsWith("flag");
+    const pin = `[...document.querySelectorAll(".cloudbase-favorite-marker")].find((element) =>
+      element.title === "My hill" && element.classList.contains("cloudbase-launch-marker") === ${isShared})`;
+    await waitForExpression(client, `(${pin}) !== undefined`, config.browser.mapMountTimeoutMillis, label);
+    await evaluate(client, `(${pin}).click()`);
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-selection-detail")?.style.display === ${JSON.stringify(isShared ? "block" : "none")}`,
+      timeout,
+      `${label}: selection`,
+    );
+    await delay(300);
+    await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label}: forecast`);
+    const name = await evaluate(client, `new URLSearchParams(location.hash.split("?")[1]).get("name")`);
+    const hasStar = findAccessibleControl(await accessibilitySnapshot(client), "Edit favorite") !== undefined;
+    check(`${label} opens the favorite`, name === "My hill" && hasStar, JSON.stringify({ name, hasStar }));
+    results.push({ label, name, hasStar });
+  }
+  apiMocks.location = MOCK_LOCATION;
+  return results;
+}
+
+// Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
+async function exerciseSoftwareCompositing(appUrl) {
+  const software = await launchChrome(["--use-gl=swiftshader"]);
+  let client;
+  try {
+    client = await CdpClient.connect(await createPage(software.debuggerUrl, "about:blank"));
+    await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
+    const size = { width: 360, height: 740 };
+    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+    await client.send("Page.navigate", { url: `${appUrl}#/map` });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root .maplibregl-canvas") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      "map without a GPU",
+    );
+    await delay(1_000);
+    // The strip shows only while the whole page is captured, as on a real screen.
+    const { pixels } = await readPixels(client, undefined);
+    const mapBottom = await evaluate(client, `document.querySelector(".cloudbase-map-root").getBoundingClientRect().bottom`);
+    const colorAt = (y) => pixels[Math.round(y) * size.width + 3].join(",");
+    const colors = { belowMap: colorAt(mapBottom + 6), inNavigationBar: colorAt(mapBottom + 40) };
+    check("no strip between the map and the navigation bar", colors.belowMap === colors.inNavigationBar, JSON.stringify(colors));
+    return colors;
+  } finally {
+    client?.close();
+    await stopChrome(software.process);
+    rmSync(software.profileDirectory, { recursive: true, force: true });
+  }
+}
+
+// On a phone the forecast has one star, beside the place, and gives the height of the title row to the
+// chart. Where there is no place row the favorites must still be in reach.
+async function exercisePhonePortrait(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const charts = {};
+  for (const [size, minimumHeight] of [[{ width: 360, height: 740 }, 330], [{ width: 320, height: 568 }, 150]]) {
+    const label = `${size.width}x${size.height}`;
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+    const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
+    await delay(500);
+    const stars = ["Favorite locations", "Edit favorite"].filter((name) => findAccessibleControl(nodes, name) !== undefined);
+    check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
+    const chart = await nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
+    check(`${label} chart gets the height of the title row`, chart.height >= minimumHeight, JSON.stringify(chart));
+    charts[label] = chart;
+  }
+
+  const checkFavorites = async (label) => {
+    const isInReach = await waitForAccessibleControl(client, "Favorite locations", timeout, label).then(() => true, () => false);
+    if (isInReach) {
+      await clickControlWithMouse(client, "Favorite locations", timeout);
+      await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, `${label}: favorites`);
+    }
+    check(`favorites are in reach ${label}`, isInReach);
+  };
+  const size = { width: 320, height: 568 };
+  await openWithFavorites(client, `${appUrl}#/forecast`, size);
+  await waitForAccessibleControl(client, "Open map", timeout, "forecast without a place");
+  await checkFavorites("without a place");
+
+  // A place that is not in the cache, first without an answer, then with a failed one.
+  apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
+  let answer;
+  apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
+  await openWithFavorites(client, forecastUrl(appUrl, apiMocks.location, "thermic"), size);
+  await checkFavorites("while the forecast loads");
+  await clickControlWithMouse(client, "Close", timeout);
+  apiMocks.offline = true;
+  answer();
+  apiMocks.forecastGate = undefined;
+  await waitForAccessibleControl(client, "Retry", config.browser.forecastReadyTimeoutMillis, "failed forecast");
+  await checkFavorites("after a failed forecast");
+  apiMocks.offline = false;
+  apiMocks.location = MOCK_LOCATION;
+  return charts;
+}
+
+async function exercisePhoneLandscape(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const resize = async (width, height) => {
+    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+    await delay(700);
+  };
+  const boundsOf = async (name, find = findAccessibleControl) => {
+    const node = find(await accessibilitySnapshot(client), name);
+    return node === undefined ? null : nodeBounds(client, node.backendDOMNodeId);
+  };
+  const results = [];
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 640, height: 320 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast in phone landscape");
+  for (const [width, height] of [[640, 320], [667, 375], [740, 360], [844, 390], [932, 430]]) {
+    await resize(width, height);
+    const label = `${width}x${height}`;
+    const chart = await boundsOf(rendererName, findAccessibleNode);
+    check(`${label} chart gets the height`, chart !== null && chart.height >= height - 40, JSON.stringify(chart));
+    const names = [...NAVIGATION_NAMES, "Favorites", "Copy link", "Edit favorite", "Forecast model: ICON Seamless"];
+    const cut = [];
+    for (const name of names) {
+      const bounds = await boundsOf(name);
+      const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
+        bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
+      if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
+    }
+    check(`${label} controls are whole and on screen`, cut.length === 0, cut.join("; "));
+    results.push({ label, chart, cut });
+  }
+
+  await resize(740, 480);
+  const portraitNavigation = await boundsOf("Map");
+  await resize(740, 479);
+  const railNavigation = await boundsOf("Map");
+  check(
+    "the rail appears below 480 px of height only",
+    portraitNavigation?.y > 380 && railNavigation?.y < 200,
+    JSON.stringify({ portraitNavigation, railNavigation }),
+  );
+
+  // Turning the phone must keep an open dialog, the open map, and the loaded forecast.
+  await resize(360, 740);
+  const requestsBefore = apiMocks.forecastRequests;
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  await waitForAccessibility(client, (nodes) => findAccessibleControl(nodes, "Cancel") !== undefined, timeout, "editor");
+  await resize(740, 360);
+  const cancel = await boundsOf("Cancel");
+  check("an open dialog survives turning the phone", cancel !== null && cancel.y + cancel.height <= 360, JSON.stringify(cancel));
+  if (cancel !== null) await clickControlWithMouse(client, "Cancel", timeout);
+  await dragMouse(client, { x: 410, y: 348 }, { x: 410, y: 150 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "map panel in phone landscape",
+  );
+  await delay(500);
+  const chartOverMap = await boundsOf(rendererName, findAccessibleNode);
+  const map = await evaluate(client, `(() => {
+    const { y, height } = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
+    return { y, height };
+  })()`);
+  check(
+    "740x360 open map leaves a readable chart",
+    chartOverMap !== null && chartOverMap.height >= 180 && chartOverMap.y + chartOverMap.height <= map.y && map.height >= 72,
+    JSON.stringify({ chartOverMap, map }),
+  );
+  await evaluate(client, `document.querySelector(".cloudbase-forecast-map").dataset.first = "yes"`);
+  await resize(360, 740);
+  const isSameMap = await evaluate(client, `document.querySelector(".cloudbase-forecast-map")?.dataset.first === "yes"`);
+  check("an open map panel survives turning the phone", isSameMap);
+  check(
+    "turning the phone does not load the forecast again",
+    apiMocks.forecastRequests === requestsBefore,
+    `${requestsBefore} -> ${apiMocks.forecastRequests} requests`,
+  );
+
+  await resize(640, 320);
+  for (const [name, control] of [["Settings", "Language option: Deutsch"], ["About", "Source code on GitHub"]]) {
+    await clickControlWithMouse(client, name, timeout);
+    await waitForAccessibleControl(client, control, timeout, `${name} beside the rail`);
+  }
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-root")?.getBoundingClientRect().x === 80`,
+    config.browser.mapMountTimeoutMillis,
+    "map beside the rail",
+  );
+  check("Settings, About and Map open beside the rail", true);
+  // Long translations of the credits lift the card, so it must stay beside the map buttons.
+  const beside = await evaluate(client, `({
+    card: document.querySelector(".cloudbase-map-selection-card").getBoundingClientRect().right,
+    button: document.querySelector(".cloudbase-map-add-point").getBoundingClientRect().left
+  })`);
+  check("640x320 selection card leaves the map buttons free", beside.card > 80 && beside.card <= beside.button, JSON.stringify(beside));
+  await clickPoint(client, await evaluate(client, `(() => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-add-point").getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  })()`));
+  const form = await evaluate(client, `(() => {
+    const form = document.querySelector(".cloudbase-map-manual-form");
+    form.scrollTop = form.scrollHeight;
+    const { x, y, width, height } = form.querySelector(".cloudbase-map-manual-save").getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    return { y, bottom: y + height, isHit: hit?.className === "cloudbase-map-manual-save" };
+  })()`);
+  check("640x320 manual location form can be saved", form.isHit && form.bottom <= 320, JSON.stringify(form));
+  return { results, chartOverMap, map };
+}
+
+function forecastUrl(appUrl, location, view) {
+  const route = new URLSearchParams({
+    lat: location.latitude,
+    lon: location.longitude,
+    model: "icon_seamless",
+    view,
+    day: 0,
+    hour: 12,
+  });
+  return `${appUrl}#/forecast?${route}`;
+}
+
+/** Opens [url] in a fresh page with the mock location as the only favorite. */
+async function openWithFavorites(client, url, size, places = [MOCK_FAVORITE]) {
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(
+    client,
+    `location.href === "about:blank"`,
+    config.browser.interactionTimeoutMillis,
+    "leave app",
+  );
+  await client.send("Page.navigate", { url });
+}
+
+/** First and last row of [image] with a pixel that [isInk] accepts. */
+function inkRows({ width, pixels }, isInk) {
+  const rows = pixels.flatMap((pixel, index) => (isInk(pixel) ? [Math.floor(index / width)] : []));
+  return rows.length === 0 ? null : { top: rows[0], bottom: rows[rows.length - 1] };
 }
 
 async function nodeBounds(client, backendDOMNodeId) {
@@ -1630,17 +2241,24 @@ async function dragMouse(client, from, to) {
   await client.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
 }
 
+// Without a clip: the whole viewport.
 async function capturePixels(client, clip) {
   const screenshot = await client.send("Page.captureScreenshot", {
     format: "png",
     fromSurface: true,
     captureBeyondViewport: false,
-    clip: { ...clip, scale: 1 },
+    ...(clip === undefined ? {} : { clip: { ...clip, scale: 1 } }),
   });
   return screenshot.data;
 }
 
 async function countDarkPixels(client, clip) {
+  const { pixels } = await readPixels(client, clip);
+  return pixels.filter((pixel) => Math.max(...pixel) < 110).length;
+}
+
+/** The screen inside [clip] as [red, green, blue] per pixel, row by row. */
+async function readPixels(client, clip) {
   const png = await capturePixels(client, clip);
   return evaluate(client, `(async () => {
     const bytes = Uint8Array.from(atob(${JSON.stringify(png)}), (character) => character.charCodeAt(0));
@@ -1648,11 +2266,11 @@ async function countDarkPixels(client, clip) {
     const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
     context.drawImage(image, 0, 0);
     const { data } = context.getImageData(0, 0, image.width, image.height);
-    let dark = 0;
+    const pixels = [];
     for (let index = 0; index < data.length; index += 4) {
-      if (Math.max(data[index], data[index + 1], data[index + 2]) < 110) dark++;
+      pixels.push([data[index], data[index + 1], data[index + 2]]);
     }
-    return dark;
+    return { width: image.width, pixels };
   })()`);
 }
 
@@ -2101,7 +2719,7 @@ async function startStaticServer() {
   return { server: staticServer, port: staticServer.address().port };
 }
 
-async function launchChrome() {
+async function launchChrome(extraArguments = []) {
   const executable = findChrome();
   const profile = mkdtempSync(join(tmpdir(), "cloudbase-web-gate-"));
   const args = [
@@ -2115,6 +2733,7 @@ async function launchChrome() {
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
     "--use-angle=swiftshader",
+    ...extraArguments,
     "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "about:blank",

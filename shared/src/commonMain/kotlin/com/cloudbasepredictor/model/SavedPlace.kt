@@ -16,11 +16,13 @@ data class SavedPlace(
      * Returns true if the given coordinates are within ~200 m of this place.
      * Uses a fast equi-rectangular approximation suitable for short distances.
      */
-    fun isNearby(lat: Double, lon: Double, thresholdMeters: Double = 200.0): Boolean {
+    fun isNearby(lat: Double, lon: Double, thresholdMeters: Double = 200.0): Boolean =
+        distanceMetersTo(lat, lon) <= thresholdMeters
+
+    internal fun distanceMetersTo(lat: Double, lon: Double): Double {
         val dLat = (latitude - lat).toRadians()
         val dLon = (longitude - lon).toRadians() * cos(((latitude + lat) / 2.0).toRadians())
-        val distMeters = sqrt(dLat * dLat + dLon * dLon) * EARTH_RADIUS_M
-        return distMeters <= thresholdMeters
+        return sqrt(dLat * dLat + dLon * dLon) * EARTH_RADIUS_M
     }
 
     companion object {
@@ -45,6 +47,10 @@ data class SavedPlace(
         private const val COORDINATE_DECIMAL_PLACES = 4
     }
 }
+
+/** The place closest to the given coordinates among those within ~200 m of them. */
+fun List<SavedPlace>.nearestWithinReach(latitude: Double, longitude: Double): SavedPlace? =
+    filter { it.isNearby(latitude, longitude) }.minByOrNull { it.distanceMetersTo(latitude, longitude) }
 
 private fun Double.toRadians(): Double = this * PI / HALF_ROTATION_DEGREES
 
