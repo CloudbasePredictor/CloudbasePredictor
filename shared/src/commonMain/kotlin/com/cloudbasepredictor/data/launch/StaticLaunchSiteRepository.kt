@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.launch
 
+import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeature
 import com.cloudbasepredictor.data.remote.toDomainModel
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -61,14 +62,15 @@ class StaticLaunchSiteRepository(
         cachedManifest?.let { return it }
         return manifestMutex.withLock {
             cachedManifest ?: runCatching { source.loadManifest() }
+                .onFailure { if (it.isFatalRuntimeError()) throw it }
                 .getOrNull()
                 ?.also { cachedManifest = it }
         }
     }
 
-    // A pending load completes with null when its owner was cancelled (the map moved on); waiters
-    // then retry, so one cancelled viewport never leaves another viewport without that tile. The
-    // exits are the cache hit, a waiter's shared result and the owner's own load.
+    // A pending load completes with null when its owner was cancelled (the map moved on) or hit a
+    // fatal error; waiters then retry, so one cancelled viewport never leaves another viewport
+    // without that tile. The exits are the cache hit, a waiter's shared result and the owner's own load.
     @Suppress("ReturnCount")
     private suspend fun loadTileSites(tile: LaunchSiteSnapshotTile): List<ParaglidingLaunchSite> {
         while (true) {
@@ -93,7 +95,7 @@ class StaticLaunchSiteRepository(
     ): List<ParaglidingLaunchSite> {
         val result = runCatching { fetchTileSites(tile) }
         val failure = result.exceptionOrNull()
-        if (failure is CancellationException) {
+        if (failure is CancellationException || failure?.isFatalRuntimeError() == true) {
             withContext(NonCancellable) { tileMutex.withLock { pendingTiles.remove(tile.path) } }
             deferred.complete(null)
             throw failure

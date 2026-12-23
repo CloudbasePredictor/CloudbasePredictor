@@ -160,6 +160,7 @@ class DefaultPlaceRepository @Inject constructor(
 
     /** The query failed; the flow ends with the favorites from the backup instead of failing the screen. */
     private suspend fun FlowCollector<List<SavedPlace>>.emitBackupFavorites(error: Throwable) {
+        if (error is Error) throw error
         Timber.e(error, "Saved places unavailable; showing favorites from the backup")
         databaseErrorManager.reportError(error)
         emit(favoritePlacesBackupStore.readFavoritePlaces())

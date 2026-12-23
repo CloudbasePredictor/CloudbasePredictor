@@ -12,6 +12,7 @@ import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 
@@ -86,7 +88,47 @@ class MapViewModelFavoriteFailureTest {
         assertEquals(PLACE, viewModel.uiState.value.selectedPlace)
     }
 
-    private fun createViewModel(saveSucceeds: Boolean, favorites: List<SavedPlace> = emptyList()) = MapViewModel(
+    @Test
+    fun failedLaunchSiteLoad_isRetriedForTheSameBounds() = runTest {
+        var requests = 0
+        val viewModel = createViewModel(
+            saveSucceeds = true,
+            loadLaunchSites = { if (++requests == 1) throw IOException("offline") else listOf(LAUNCH_SITE) },
+        )
+        backgroundScope.launch { viewModel.uiState.collect {} }
+
+        repeat(2) {
+            viewModel.loadBrauneckLaunchSites()
+            runCurrent()
+        }
+
+        assertEquals(2, requests)
+        assertEquals(listOf(LAUNCH_SITE), viewModel.uiState.value.launchSites)
+    }
+
+    @Test
+    fun outOfMemoryErrorDuringALaunchSiteLoad_isNotHidden() {
+        // runTest rethrows what the view model scope leaves uncaught.
+        assertThrows(OutOfMemoryError::class.java) {
+            runTest {
+                val viewModel = createViewModel(
+                    saveSucceeds = true,
+                    loadLaunchSites = { throw OutOfMemoryError("test") },
+                )
+                viewModel.loadBrauneckLaunchSites()
+                runCurrent()
+            }
+        }
+    }
+
+    private fun MapViewModel.loadBrauneckLaunchSites() =
+        loadLaunchSitesForVisibleBounds(north = 47.7, south = 47.6, west = 11.4, east = 11.6, zoom = 12.0)
+
+    private fun createViewModel(
+        saveSucceeds: Boolean,
+        favorites: List<SavedPlace> = emptyList(),
+        loadLaunchSites: () -> List<ParaglidingLaunchSite> = { emptyList() },
+    ) = MapViewModel(
         placeRepository = object : PlaceRepository {
             override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
             override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
@@ -106,7 +148,7 @@ class MapViewModelFavoriteFailureTest {
             override fun setStartWithFavorites(startWithFavorites: Boolean) = Unit
         },
         launchSiteRepository = object : LaunchSiteRepository {
-            override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = emptyList<ParaglidingLaunchSite>()
+            override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites()
         },
         launchSiteDisplayRepository = object : LaunchSiteDisplayRepository {
             override val showLaunchSites = MutableStateFlow(true)
