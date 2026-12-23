@@ -10,7 +10,7 @@ script; nothing is edited by hand.
 | `full_description.txt` | Full description | 4000 characters | written by hand |
 | `images/icon.png` | App icon | 512×512, 32-bit PNG | `scripts/store/render-graphics.mjs` |
 | `images/featureGraphic.png` | Feature graphic | 1024×500, PNG without alpha | `scripts/store/render-graphics.mjs` |
-| `images/phoneScreenshots/*.png` | Phone screenshots | 2–8, 9:16, 24-bit PNG | `scripts/store/capture-screenshots.mjs` |
+| `images/phoneScreenshots/*.png` | Phone screenshots | 2–8, 9:16, 24-bit PNG | `scripts/store/render-graphics.mjs` |
 
 The texts are adapted from `fastlane/metadata/android/en-US/` and the README.
 The data attributions follow the About screen
@@ -18,8 +18,9 @@ The data attributions follow the About screen
 
 ## Phone screenshots
 
-1080×1920 (9:16), opaque 24-bit PNG, captured from a release build on an
-emulator with a clean status bar (System UI demo mode, clock 10:30).
+1080×1920 (9:16), opaque 24-bit PNG: a caption and the app in a phone frame. The
+app is captured from a release build on an emulator with a clean status bar
+(System UI demo mode, clock 10:30).
 
 | File | Shows |
 |---|---|
@@ -31,6 +32,15 @@ emulator with a clean status bar (System UI demo mode, clock 10:30).
 | `06-cloud-forecast.png` | Cloud, sunshine, radiation and rain view |
 | `07-favourites.png` | Favourites list |
 | `08-stuve-sounding-dark.png` | Sounding view in the dark theme |
+
+The same captures make two more sets:
+
+- `fastlane/metadata/android/en-US/images/phoneScreenshots/` for F-Droid: thermic,
+  wind, sounding and cloud views in the light and the dark theme, without a frame.
+- `docs/screenshots/` for the README: the same views in a phone frame, a sounding
+  with a point selected, and the web version in a browser window. The web pictures
+  come from `build/store/raw/web-light.png` and `web-dark.png` (1200×750 browser
+  captures made by hand) and are skipped when those are missing.
 
 How the script works:
 
@@ -50,11 +60,13 @@ How the script works:
 - Favourites are added through the app's "Add manually" dialog with the
   bundled launch-site coordinates; Brauneck is saved with the forecast-screen
   star.
+- The dark views start from a second clean installation, so both themes show the
+  same altitude range.
 - Raw captures go to `build/store/raw/`; the script converts them to opaque
   24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
   device to `build/store/fonts/` for the feature graphic.
 
-The screenshots were captured from master at commit `13501fd`.
+The screenshots were captured from master at commit `f21d2e6`.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
@@ -99,7 +111,7 @@ connected, set `ANDROID_SERIAL`.
    ```
 
    The APK for an x86_64 emulator is
-   `app/build/outputs/apk/release/CloudbasePredictor_v1.9.1_x86_64.apk`
+   `app/build/outputs/apk/release/CloudbasePredictor_v1.10.2_x86_64.apk`
    (the version in the name follows `versionName`).
 
 2. Capture the screenshots (about 15–20 minutes on a software-rendered
@@ -108,12 +120,12 @@ connected, set `ANDROID_SERIAL`.
    ```bash
    npm ci
    node scripts/store/capture-screenshots.mjs \
-     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.9.1_x86_64.apk
+     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.10.2_x86_64.apk
    ```
 
    The script uninstalls the app first, so its data on the device is lost.
 
-3. Render the icon and the feature graphic:
+3. Render the framed screenshots, the icon and the feature graphic:
 
    ```bash
    node scripts/store/render-graphics.mjs

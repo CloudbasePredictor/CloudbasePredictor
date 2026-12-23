@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
-// Captures the Google Play phone screenshots from a release build running on a
-// connected 1080x1920 emulator or device.
+// Captures the phone screenshots for Google Play, F-Droid and the README from a
+// release build running on a connected 1080x1920 emulator or device.
 //
 // The script installs the given APK on a clean state, drives the app through
-// adb (uiautomator dumps and input events), and writes opaque 24-bit PNGs to
-// docs/store/images/phoneScreenshots/. Raw captures and the device's Roboto
-// font (used by render-graphics.mjs) go to build/store/.
+// adb (uiautomator dumps and input events), and writes opaque 24-bit PNGs to the
+// fastlane metadata (F-Droid). Raw captures and the device's Roboto font go to
+// build/store/, where render-graphics.mjs takes them for Google Play and the README.
 //
 // Forecast views use the app's "Simulated" data source: a bundled Open-Meteo
 // ICON Seamless snapshot for Brauneck (18 April 2026). The device clock is set
@@ -26,7 +26,18 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const workDirectory = join(repositoryRoot, "build/store");
 const rawDirectory = join(workDirectory, "raw");
 const fontDirectory = join(workDirectory, "fonts");
-const outputDirectory = join(repositoryRoot, "docs/store/images/phoneScreenshots");
+const fdroidDirectory = join(repositoryRoot, "fastlane/metadata/android/en-US/images/phoneScreenshots");
+
+const FDROID_SCREENSHOTS = {
+  "thermic-light": "01-thermic-light",
+  "wind-light": "02-wind-light",
+  "stuve-light": "03-stuve-light",
+  "cloud-light": "04-cloud-light",
+  "thermic-dark": "05-thermic-dark",
+  "wind-dark": "06-wind-dark",
+  "stuve-dark": "07-stuve-dark",
+  "cloud-dark": "08-cloud-dark",
+};
 
 const PACKAGE = "com.cloudbasepredictor";
 const ACTIVITY = `${PACKAGE}/.MainActivity`;
@@ -242,6 +253,14 @@ function demoMode(enabled) {
   broadcast("-e command notifications -e visible false");
 }
 
+// A network that connects after demo mode started adds a second Wi-Fi icon.
+function refreshDemoMode() {
+  demoMode(false);
+  sleep(1000);
+  demoMode(true);
+  sleep(1000);
+}
+
 const savedClock = { autoTime: null, timeZone: null };
 
 function setDeviceTime(isoUtc, timeZone) {
@@ -266,23 +285,23 @@ function restoreDeviceTime() {
   savedClock.autoTime = null;
 }
 
-const captured = [];
-
 function capture(name) {
   sleep(500);
   const png = adb(["exec-out", "screencap", "-p"], { encoding: "buffer" });
   const rawPath = join(rawDirectory, `${name}.png`);
   writeFileSync(rawPath, png);
-  captured.push({ name, rawPath });
   console.log(`captured ${name}`);
 }
 
-function convertToStorePng({ name, rawPath }) {
-  const outputPath = join(outputDirectory, `${name}.png`);
-  // Play requires opaque 24-bit PNGs: drop the alpha channel screencap adds.
-  execFileSync("magick", [rawPath, "-background", "white", "-alpha", "remove", "-alpha", "off", "-strip", `PNG24:${outputPath}`]);
-  const size = execFileSync("magick", ["identify", "-format", "%wx%h %[channels]", outputPath], { encoding: "utf8" });
-  console.log(`wrote ${outputPath} (${size})`);
+function writeScreenshots(directory, screenshots) {
+  mkdirSync(directory, { recursive: true });
+  for (const [name, fileName] of Object.entries(screenshots)) {
+    const outputPath = join(directory, `${fileName}.png`);
+    // Opaque 24-bit PNGs: drop the alpha channel screencap adds.
+    execFileSync("magick", [join(rawDirectory, `${name}.png`), "-background", "white", "-alpha", "remove", "-alpha", "off", "-strip", `PNG24:${outputPath}`]);
+    const size = execFileSync("magick", ["identify", "-format", "%wx%h %[channels]", outputPath], { encoding: "utf8" });
+    console.log(`wrote ${outputPath} (${size})`);
+  }
 }
 
 function assertDevice() {
@@ -323,8 +342,8 @@ function openFavouritesDialog() {
   findNode("Add manually");
 }
 
-function addManualFavourites() {
-  for (const favourite of MANUAL_FAVOURITES) {
+function addManualFavourites(favourites) {
+  for (const favourite of favourites) {
     openFavouritesDialog();
     tapLabel("Add manually");
     tapLabel("Name");
@@ -344,30 +363,39 @@ function addManualFavourites() {
 function captureLaunchSiteCard() {
   centerMapOn(BRAUNECK);
   zoomMap(-1);
+  refreshDemoMode();
   sleep(MAP_SETTLE_MS);
   // The launch-site flag sits on the screen centre; tap just above its anchor.
   tapPoint({ x: CENTER.x + 4, y: CENTER.y - 18 });
   findNode("ParaglidingEarth launch");
   findNode(BRAUNECK.name);
   sleep(1500);
-  capture("02-launch-site-card");
+  capture("launch-site-card");
 }
 
-function captureForecastViews() {
+// The sounding raises the altitude range all views share, so it comes after thermic and wind.
+function captureForecastViews(theme) {
+  findNode("Thermic", { timeoutMs: 30000 });
+  tapLabel("Thermic");
+  refreshDemoMode();
+  findNode("Thermic forecast chart renderer", { timeoutMs: 30000 });
+  for (const [label, name] of [["Thermic", "thermic"], ["Wind", "wind"], ["Stuve", "stuve"], ["Cloud", "cloud"]]) {
+    tapLabel(label);
+    sleep(VIEW_SETTLE_MS);
+    capture(`${name}-${theme}`);
+    if (name === "stuve") {
+      // A point on the chart shows the values and the parcel path at that height.
+      tapPoint({ x: 560, y: 1000 });
+      sleep(1500);
+      capture(`stuve-point-${theme}`);
+    }
+  }
+}
+
+function captureLightForecasts() {
   setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
   tapLabel("Open");
-  findNode("Thermic forecast chart renderer", { timeoutMs: 30000 });
-  sleep(VIEW_SETTLE_MS);
-  capture("03-thermic-forecast");
-  tapLabel("Stuve");
-  sleep(VIEW_SETTLE_MS);
-  capture("04-stuve-sounding");
-  tapLabel("Wind");
-  sleep(VIEW_SETTLE_MS);
-  capture("05-wind-forecast");
-  tapLabel("Cloud");
-  sleep(VIEW_SETTLE_MS);
-  capture("06-cloud-forecast");
+  captureForecastViews("light");
 
   // Save Brauneck as a favourite from the forecast screen star.
   tapLabel("Favorites");
@@ -382,29 +410,31 @@ function captureMapOverview() {
   centerMapOn(MAP_OVERVIEW_CENTER);
   zoomMap(-2);
   sleep(MAP_SETTLE_MS);
-  capture("01-map-launch-sites");
+  capture("map-launch-sites");
 }
 
 function captureFavourites() {
   tapLabel("Favorites");
   findNode(BRAUNECK.name);
   sleep(1500);
-  capture("07-favourites");
+  capture("favourites");
   tapLabel("Cancel");
 }
 
-function captureDarkSounding() {
+// Starts from a clean installation, so both themes show the same altitude range.
+function captureDarkForecasts(apk) {
+  installCleanApp(apk);
+  launchApp();
+  useSimulatedForecasts();
   tapLabel("Settings");
   tapLabel("Auto (system)");
   tapLabel("Dark");
   tapLabel("Back");
+  addManualFavourites([BRAUNECK]);
   setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
   tapLabel("Favorites");
   tapLabel(BRAUNECK.name);
-  findNode("Stuve", { timeoutMs: 30000 });
-  tapLabel("Stuve");
-  sleep(VIEW_SETTLE_MS);
-  capture("08-stuve-sounding-dark");
+  captureForecastViews("dark");
   restoreDeviceTime();
 }
 
@@ -416,7 +446,6 @@ function pullDeviceFont() {
 function main() {
   const options = parseArguments(process.argv.slice(2));
   mkdirSync(rawDirectory, { recursive: true });
-  mkdirSync(outputDirectory, { recursive: true });
 
   assertDevice();
   pullDeviceFont();
@@ -427,21 +456,19 @@ function main() {
   try {
     launchApp();
     useSimulatedForecasts();
-    addManualFavourites();
+    addManualFavourites(MANUAL_FAVOURITES);
     captureLaunchSiteCard();
-    captureForecastViews();
+    captureLightForecasts();
     captureMapOverview();
     captureFavourites();
-    captureDarkSounding();
+    captureDarkForecasts(options.apk);
   } finally {
     restoreDeviceTime();
     demoMode(false);
     tearDownMockLocation();
   }
 
-  for (const entry of captured.sort((a, b) => a.name.localeCompare(b.name))) {
-    convertToStorePng(entry);
-  }
+  writeScreenshots(fdroidDirectory, FDROID_SCREENSHOTS);
 }
 
 main();

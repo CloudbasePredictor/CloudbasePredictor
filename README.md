@@ -33,17 +33,24 @@ Google Play releases go to a closed test first. To join it:
 ## Preview
 
 <p align="center">
-  <img src="docs/screenshots/v0.0.1-light-thermic-forecast.png" width="180" alt="Light theme thermic forecast" />
-  <img src="docs/screenshots/v0.0.1-light-wind-forecast-selected.png" width="180" alt="Light theme wind forecast" />
-  <img src="docs/screenshots/v0.0.1-light-stuve-forecast-selected.png" width="180" alt="Light theme Stüve diagram" />
-  <img src="docs/screenshots/v0.0.1-light-cloud-forecast.png" width="180" alt="Light theme cloud forecast" />
+  <img src="docs/screenshots/thermic-light.png" width="180" alt="Light theme thermic forecast" />
+  <img src="docs/screenshots/wind-light.png" width="180" alt="Light theme wind forecast" />
+  <img src="docs/screenshots/stuve-light.png" width="180" alt="Light theme Stüve diagram" />
+  <img src="docs/screenshots/cloud-light.png" width="180" alt="Light theme cloud forecast" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/v0.0.1-dark-thermic-forecast-selected.png" width="180" alt="Dark theme thermic forecast" />
-  <img src="docs/screenshots/v0.0.1-dark-wind-forecast-selected.png" width="180" alt="Dark theme wind forecast" />
-  <img src="docs/screenshots/v0.0.1-dark-stuve-forecast-selected.png" width="180" alt="Dark theme Stüve diagram" />
-  <img src="docs/screenshots/v0.0.1-dark-cloud-forecast-map-expanded.png" width="180" alt="Dark theme cloud forecast with expanded map" />
+  <img src="docs/screenshots/thermic-dark.png" width="180" alt="Dark theme thermic forecast" />
+  <img src="docs/screenshots/wind-dark.png" width="180" alt="Dark theme wind forecast" />
+  <img src="docs/screenshots/stuve-point-dark.png" width="180" alt="Dark theme Stüve diagram with the values at a selected height" />
+  <img src="docs/screenshots/cloud-dark.png" width="180" alt="Dark theme cloud forecast" />
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/web-dark.png" />
+    <img src="docs/screenshots/web-light.png" width="600" alt="Web version with the map beside the forecast" />
+  </picture>
 </p>
 
 ## Features
