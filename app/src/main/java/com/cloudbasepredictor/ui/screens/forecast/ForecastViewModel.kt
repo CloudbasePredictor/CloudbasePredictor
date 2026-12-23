@@ -19,6 +19,7 @@ import com.cloudbasepredictor.data.forecast.RetryWait
 import com.cloudbasepredictor.data.forecast.exposedForecastDayCount
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.forecastClock
+import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
@@ -599,6 +600,8 @@ internal data class ForecastUiInputs(
 ) {
     val selectedDayIndex: Int
         get() = firstDate?.let { selectedDayIndex(chartContext.selectedDate, it) } ?: 0
+    val selectedDate: String?
+        get() = firstDate?.let { isoDateAfter(it, selectedDayIndex) }
 }
 
 internal data class MapAndUnitPreferences(
@@ -719,6 +722,7 @@ private fun reduceStateWithoutForecast(
             selectedPlace = place,
             selectedForecastMode = inputs.chartContext.selectedForecastMode,
             selectedDayIndex = dayIndex,
+            selectedDate = inputs.selectedDate,
             selectedModel = selectedModel,
             resolvedModel = inputs.snapshot?.resolvedModel,
             favoritePlaces = favoritePlaces,
@@ -732,6 +736,7 @@ private fun reduceStateWithoutForecast(
             selectedPlace = place,
             selectedForecastMode = inputs.chartContext.selectedForecastMode,
             selectedDayIndex = dayIndex,
+            selectedDate = inputs.selectedDate,
             selectedModel = selectedModel,
             resolvedModel = inputs.snapshot?.resolvedModel,
             favoritePlaces = favoritePlaces,

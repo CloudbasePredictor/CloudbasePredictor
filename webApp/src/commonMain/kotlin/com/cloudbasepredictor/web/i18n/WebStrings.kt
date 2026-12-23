@@ -58,6 +58,10 @@ class WebStrings(
     val showForecast: String,
     val couldNotRefresh: String,
     val couldNotRefreshOffline: String,
+    /** The day of a link is in the past; `%s` is that day. */
+    val dayIsOver: String,
+    /** The day of a link is after the last forecast day; `%s` is that day. */
+    val dayIsTooFar: String,
     val forecastAge: WebForecastAgeStrings,
     // Settings
     val settingsTitle: String,
@@ -211,6 +215,8 @@ val englishWebStrings = WebStrings(
     showForecast = "Show forecast",
     couldNotRefresh = "Could not refresh. Try again later.",
     couldNotRefreshOffline = "Could not refresh: no connection.",
+    dayIsOver = "%s is over. Showing today.",
+    dayIsTooFar = "The forecast does not reach %s yet. Showing its last day.",
     forecastAge = WebForecastAgeStrings(
         minutes = "{value} min old",
         hours = "{value} h old",
@@ -349,6 +355,8 @@ val germanWebStrings = WebStrings(
     showForecast = "Vorhersage anzeigen",
     couldNotRefresh = "Aktualisierung fehlgeschlagen. Versuche es später erneut.",
     couldNotRefreshOffline = "Aktualisierung fehlgeschlagen: keine Verbindung.",
+    dayIsOver = "Der %s ist vorbei. Du siehst heute.",
+    dayIsTooFar = "Die Vorhersage reicht noch nicht bis %s. Du siehst ihren letzten Tag.",
     forecastAge = WebForecastAgeStrings(
         minutes = "vor {value} Min.",
         hours = "vor {value} Std.",
@@ -487,6 +495,8 @@ val spanishWebStrings = WebStrings(
     showForecast = "Ver pronóstico",
     couldNotRefresh = "No se pudo actualizar. Inténtalo más tarde.",
     couldNotRefreshOffline = "No se pudo actualizar: sin conexión.",
+    dayIsOver = "El %s ya pasó. Se muestra hoy.",
+    dayIsTooFar = "El pronóstico aún no llega al %s. Se muestra el último día.",
     forecastAge = WebForecastAgeStrings(
         minutes = "hace {value} min",
         hours = "hace {value} h",
@@ -627,6 +637,8 @@ val frenchWebStrings = WebStrings(
     showForecast = "Voir les prévisions",
     couldNotRefresh = "Actualisation impossible. Réessayez plus tard.",
     couldNotRefreshOffline = "Actualisation impossible : pas de connexion.",
+    dayIsOver = "Le %s est passé. Voici aujourd'hui.",
+    dayIsTooFar = "Les prévisions ne vont pas encore jusqu'au %s. Voici leur dernier jour.",
     forecastAge = WebForecastAgeStrings(
         minutes = "il y a {value} min",
         hours = "il y a {value} h",
@@ -766,6 +778,8 @@ val portugueseWebStrings = WebStrings(
     showForecast = "Ver previsão",
     couldNotRefresh = "Não foi possível atualizar. Tente mais tarde.",
     couldNotRefreshOffline = "Não foi possível atualizar: sem ligação.",
+    dayIsOver = "O dia %s já passou. A mostrar hoje.",
+    dayIsTooFar = "A previsão ainda não chega a %s. A mostrar o último dia.",
     forecastAge = WebForecastAgeStrings(
         minutes = "há {value} min",
         hours = "há {value} h",
@@ -904,6 +918,8 @@ val russianWebStrings = WebStrings(
     showForecast = "Показать прогноз",
     couldNotRefresh = "Не удалось обновить. Повторите попытку позже.",
     couldNotRefreshOffline = "Не удалось обновить: нет связи.",
+    dayIsOver = "%s уже прошло. Показан сегодняшний день.",
+    dayIsTooFar = "Прогноз ещё не доходит до %s. Показан его последний день.",
     forecastAge = WebForecastAgeStrings(
         minutes = "{value} мин назад",
         hours = "{value} ч назад",
@@ -1042,6 +1058,8 @@ val georgianWebStrings = WebStrings(
     showForecast = "პროგნოზის ჩვენება",
     couldNotRefresh = "განახლება ვერ მოხერხდა. სცადეთ მოგვიანებით.",
     couldNotRefreshOffline = "განახლება ვერ მოხერხდა: კავშირი არ არის.",
+    dayIsOver = "%s უკვე გავიდა. ნაჩვენებია დღევანდელი დღე.",
+    dayIsTooFar = "პროგნოზი %s-მდე ჯერ არ აღწევს. ნაჩვენებია მისი ბოლო დღე.",
     forecastAge = WebForecastAgeStrings(
         minutes = "{value} წთ-ის წინ",
         hours = "{value} სთ-ის წინ",
@@ -1181,6 +1199,8 @@ val thaiWebStrings = WebStrings(
     showForecast = "แสดงการพยากรณ์",
     couldNotRefresh = "รีเฟรชไม่สำเร็จ ลองอีกครั้งภายหลัง",
     couldNotRefreshOffline = "รีเฟรชไม่สำเร็จ: ไม่มีการเชื่อมต่อ",
+    dayIsOver = "%s ผ่านไปแล้ว กำลังแสดงวันนี้",
+    dayIsTooFar = "พยากรณ์ยังไม่ถึง %s กำลังแสดงวันสุดท้าย",
     forecastAge = WebForecastAgeStrings(
         minutes = "{value} นาทีที่แล้ว",
         hours = "{value} ชม. ที่แล้ว",
@@ -1319,6 +1339,8 @@ val chineseWebStrings = WebStrings(
     showForecast = "显示预报",
     couldNotRefresh = "无法刷新，请稍后重试。",
     couldNotRefreshOffline = "无法刷新：没有网络连接。",
+    dayIsOver = "%s 已过。现显示今天。",
+    dayIsTooFar = "预报尚未覆盖 %s。现显示最后一天。",
     forecastAge = WebForecastAgeStrings(
         minutes = "{value} 分钟前",
         hours = "{value} 小时前",

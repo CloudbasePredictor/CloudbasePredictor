@@ -178,8 +178,42 @@ class WebRouteStateCodecTest {
         val twoDaysAhead = opened.copy(selectedDate = "2026-07-12", dayIndex = 2)
         val dayLater = twoDaysAhead.withSelectedDate("2026-07-11")
         assertEquals("2026-07-12" to 1, dayLater.selectedDate to dayLater.dayIndex)
-        assertTrue("day=1" in WebRouteStateCodec.encodeFragment(dayLater))
+        assertTrue("date=2026-07-12" in WebRouteStateCodec.encodeFragment(dayLater))
+        assertTrue("day=0" in WebRouteStateCodec.encodeFragment(sunday), "today is not dated")
         assertFalse(isRouteNavigation(twoDaysAhead, dayLater))
+    }
+
+    @Test
+    fun linkWithADateOpensThatDay() {
+        val link = WebRouteStateCodec.decode("$PLACE&date=2026-07-12")
+        val opened = link.withSelectedDate(FRIDAY, lastDate = "2026-07-16")
+
+        assertEquals("2026-07-12" to 2, opened.selectedDate to opened.dayIndex)
+        listOf("2026-02-30", "tomorrow", "10000-01-01").forEach { date ->
+            assertNull(WebRouteStateCodec.decode("$PLACE&date=$date").selectedDate, date)
+        }
+    }
+
+    @Test
+    fun dayThatTheForecastDoesNotHaveIsNamed() {
+        val lastDate = "2026-07-16"
+        val asked = listOf("date=2026-07-09", "date=2026-07-10", "date=2026-07-16", "date=2026-07-17", "day=6", "day=7")
+            .associateWith { day ->
+                val route = WebRouteStateCodec.decode("$PLACE&$day")
+                route.unavailableDay(FRIDAY, lastDate) to route.withSelectedDate(FRIDAY, lastDate = lastDate).dayIndex
+            }
+
+        assertEquals(
+            mapOf(
+                "date=2026-07-09" to (UnavailableDay.Over("2026-07-09") to 0),
+                "date=2026-07-10" to (null to 0),
+                "date=2026-07-16" to (null to 6),
+                "date=2026-07-17" to (UnavailableDay.TooFar("2026-07-17") to 6),
+                "day=6" to (null to 6),
+                "day=7" to (UnavailableDay.TooFar("2026-07-17") to 6),
+            ),
+            asked,
+        )
     }
 
     @Test
@@ -211,7 +245,7 @@ class WebRouteStateCodecTest {
             location = PlaceLocation(latitude = -33.8688, longitude = 151.2093, name = "Гора & Süd #1"),
             model = ForecastModel.ECMWF_IFS,
             mode = ForecastMode.STUVE,
-            dayIndex = 3,
+            date = "2026-07-12",
             hour = 15,
         )
 
@@ -219,8 +253,16 @@ class WebRouteStateCodecTest {
 
         assertTrue(url.startsWith("https://cloudbasepredictor.github.io${WebRouteStateCodec.PROJECT_BASE_PATH}#/"), url)
         assertEquals(
-            WebRouteState(WebDestination.Forecast, link.location, link.model, link.mode, link.dayIndex, link.hour),
+            WebRouteState(
+                WebDestination.Forecast, link.location, link.model, link.mode,
+                hour = link.hour, selectedDate = link.date,
+            ),
             WebRouteStateCodec.decode(url),
         )
+    }
+
+    private companion object {
+        const val PLACE = "#/forecast?lat=47.0&lon=11.0"
+        const val FRIDAY = "2026-07-10"
     }
 }

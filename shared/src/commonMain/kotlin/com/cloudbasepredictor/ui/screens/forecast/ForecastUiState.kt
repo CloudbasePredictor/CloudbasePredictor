@@ -34,6 +34,9 @@ sealed interface ForecastUiState {
     /** Zero-based index of the selected forecast day (0 = first day that is not over). */
     val selectedDayIndex: Int
 
+    /** The calendar date (yyyy-MM-dd) of the selected day, or null while it is not known. */
+    val selectedDate: String?
+
     /** Weather model requested by the user. */
     val selectedModel: ForecastModel
 
@@ -57,6 +60,7 @@ data class ForecastLoadingUiState(
     override val selectedPlace: SavedPlace? = null,
     override val selectedForecastMode: ForecastMode = ForecastMode.THERMIC,
     override val selectedDayIndex: Int = 0,
+    override val selectedDate: String? = null,
     override val selectedModel: ForecastModel = ForecastModel.ICON_SEAMLESS,
     override val resolvedModel: ForecastModel? = null,
     override val favoritePlaces: List<SavedPlace> = emptyList(),
@@ -75,13 +79,16 @@ data class ForecastNoPlaceUiState(
     override val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     override val unitPreset: UnitPreset = UnitPreset.METRIC_KMH,
     override val displayUnits: DisplayUnits = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
-) : ForecastUiState
+) : ForecastUiState {
+    override val selectedDate: String? get() = null
+}
 
 data class ForecastErrorUiState(
     val error: ForecastLoadError,
     override val selectedPlace: SavedPlace? = null,
     override val selectedForecastMode: ForecastMode = ForecastMode.THERMIC,
     override val selectedDayIndex: Int = 0,
+    override val selectedDate: String? = null,
     override val selectedModel: ForecastModel = ForecastModel.ICON_SEAMLESS,
     override val resolvedModel: ForecastModel? = null,
     override val favoritePlaces: List<SavedPlace> = emptyList(),
@@ -131,6 +138,8 @@ data class ForecastReadyUiState(
     /** Age of the forecast now, or null while the shell does not show one. */
     val age: ForecastAge? = null,
 ) : ForecastUiState {
+    override val selectedDate: String? get() = dayChips.getOrNull(selectedDayIndex)?.date
+
     /** True when the user must not take the forecast for the latest one. */
     val isOutdated: Boolean get() = isStale || refreshError != null
 }

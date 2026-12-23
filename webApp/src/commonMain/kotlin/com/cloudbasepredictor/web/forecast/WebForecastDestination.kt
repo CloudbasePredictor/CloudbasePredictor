@@ -3,6 +3,7 @@
 package com.cloudbasepredictor.web.forecast
 
 import kotlinx.coroutines.flow.map
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastScaffold
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
+import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -46,6 +48,7 @@ import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.LocalNavigationRail
 import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
@@ -59,6 +62,7 @@ import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.withoutPastDays
+import com.cloudbasepredictor.data.remote.HourlyForecastData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
@@ -78,7 +82,7 @@ fun WebForecastDestination(
     onForecastModelSelected: (ForecastModel) -> Unit,
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
-    onShareRequested: () -> Unit,
+    onShareRequested: (date: String?) -> Unit,
     onFavoriteLocationsClick: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
@@ -115,19 +119,27 @@ fun WebForecastDestination(
         rememberReadyState(
             routeState = routeState,
             result = result,
+            isLoading = loadState.isLoading,
             refreshError = loadState.error,
             repository = repository,
             visibleTopAltitudeKm = visibleTopAltitudeKm,
             preferences = preferences,
             favoritePlaces = favoritePlaces,
             onRouteChanged = onRouteChanged,
+            onDayUnavailable = { day ->
+                scope.launch { snackbarHostState.showLatest(strings.unavailableDayMessage(day), SnackbarDuration.Long) }
+            },
         )
     }
-    val uiState = readyState?.copy(isRefreshing = loadState.isLoading)
-        ?: messageState(routeState, loadState, location.resolveWebForecastPlace(favoritePlaces), favoritePlaces)
     // The days stay on the screen while another forecast loads, and can be selected then.
     var lastDays by remember { mutableStateOf<List<ForecastDayChipUiModel>>(emptyList()) }
     if (readyState != null) lastDays = readyState.dayChips
+    val uiState = readyState?.copy(isRefreshing = loadState.isLoading) ?: messageState(
+        routeState = lastDays.firstOrNull()?.let { routeState.withSelectedDate(it.date) } ?: routeState,
+        loadState = loadState,
+        place = location.resolveWebForecastPlace(favoritePlaces),
+        favoritePlaces = favoritePlaces,
+    )
     val dayRowScrollState = rememberScrollState()
 
     ForecastScaffold(
@@ -150,7 +162,7 @@ fun WebForecastDestination(
                     routeState.copy(location = PlaceLocation(place.latitude, place.longitude, place.name)),
                 )
             },
-            onShareLink = onShareRequested,
+            onShareLink = { onShareRequested(uiState.selectedDate) },
             onRefresh = {
                 scope.launch {
                     val error = controller.refresh()
@@ -246,29 +258,27 @@ private fun rememberForecastController(
 private fun rememberReadyState(
     routeState: WebRouteState,
     result: WebForecastResult,
+    isLoading: Boolean,
     refreshError: ForecastLoadError?,
     repository: WebForecastRepository,
     visibleTopAltitudeKm: Float,
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onRouteChanged: (WebRouteState) -> Unit,
+    onDayUnavailable: (UnavailableDay) -> Unit,
 ): ForecastReadyUiState? {
     val forecastStrings = LocalWebStrings.current.forecast
-    val currentRoute by rememberUpdatedState(routeState)
     val location = requireNotNull(routeState.location)
-    val openedAtMillis = remember(location.copy(name = null), routeState.dayIndex, routeState.selectedDate) {
-        repository.now()
-    }
     val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
-    val datedRoute = remember(result, nowMillis, routeState) {
-        routeState.withSelectedDate(
-            firstDateWhenOpened = result.hourlyData.firstShownDateAt(openedAtMillis),
-            firstDate = result.hourlyData.firstShownDateAt(nowMillis),
-        )
-    }
-    LaunchedEffect(datedRoute) {
-        if (datedRoute != currentRoute) onRouteChanged(datedRoute)
-    }
+    val datedRoute = rememberDatedRoute(
+        routeState = routeState,
+        hourlyData = result.hourlyData,
+        isLoading = isLoading,
+        nowMillis = nowMillis,
+        readClock = repository::now,
+        onRouteChanged = onRouteChanged,
+        onDayUnavailable = onDayUnavailable,
+    )
     val readyState = remember(
         result,
         nowMillis,
@@ -310,6 +320,40 @@ private fun rememberReadyState(
     return readyState?.copy(age = age)
 }
 
+/** [routeState] with its day tied to a date that the forecast has; tells when that is another day than asked for. */
+@Composable
+private fun rememberDatedRoute(
+    routeState: WebRouteState,
+    hourlyData: HourlyForecastData,
+    isLoading: Boolean,
+    nowMillis: Long,
+    readClock: () -> Long,
+    onRouteChanged: (WebRouteState) -> Unit,
+    onDayUnavailable: (UnavailableDay) -> Unit,
+): WebRouteState {
+    val currentRoute by rememberUpdatedState(routeState)
+    val openedAtMillis = remember(
+        routeState.location?.copy(name = null), routeState.dayIndex, routeState.selectedDate,
+    ) { readClock() }
+    val firstDateWhenOpened = hourlyData.firstShownDateAt(openedAtMillis)
+    // While a forecast is loading, the shown one can be an older one that ends earlier.
+    val lastDate = hourlyData.dailyForecasts.lastOrNull()?.date.takeUnless { isLoading }
+    val datedRoute = remember(hourlyData, nowMillis, routeState, lastDate) {
+        routeState.withSelectedDate(
+            firstDateWhenOpened = firstDateWhenOpened,
+            firstDate = hourlyData.firstShownDateAt(nowMillis),
+            lastDate = lastDate,
+        )
+    }
+    LaunchedEffect(datedRoute) {
+        if (datedRoute != currentRoute) {
+            currentRoute.unavailableDay(firstDateWhenOpened, lastDate)?.let(onDayUnavailable)
+            onRouteChanged(datedRoute)
+        }
+    }
+    return datedRoute
+}
+
 /** The screen without a forecast that can be shown: it loads, or says why there is none. */
 private fun messageState(
     routeState: WebRouteState,
@@ -325,6 +369,7 @@ private fun messageState(
             selectedPlace = place,
             selectedForecastMode = routeState.mode,
             selectedDayIndex = routeState.dayIndex,
+            selectedDate = routeState.selectedDate,
             selectedModel = routeState.model,
             favoritePlaces = favoritePlaces,
         )
@@ -333,6 +378,7 @@ private fun messageState(
             selectedPlace = place,
             selectedForecastMode = routeState.mode,
             selectedDayIndex = routeState.dayIndex,
+            selectedDate = routeState.selectedDate,
             selectedModel = routeState.model,
             favoritePlaces = favoritePlaces,
         )
@@ -353,13 +399,21 @@ private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long
         )
     }
 
-private suspend fun SnackbarHostState.showLatest(message: String) {
+private suspend fun SnackbarHostState.showLatest(
+    message: String,
+    duration: SnackbarDuration = SnackbarDuration.Short,
+) {
     currentSnackbarData?.dismiss()
-    showSnackbar(message)
+    showSnackbar(message, duration = duration)
 }
 
 private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
     if (error == ForecastLoadError.Offline) couldNotRefreshOffline else couldNotRefresh
+
+private fun WebStrings.unavailableDayMessage(day: UnavailableDay): String = when (day) {
+    is UnavailableDay.Over -> dayIsOver
+    is UnavailableDay.TooFar -> dayIsTooFar
+}.replace("%s", localizedDate(day.date, forecast))
 
 private const val MAX_WEB_FORECAST_DAYS = 14
 private const val AGE_UPDATE_MILLIS = 60_000L

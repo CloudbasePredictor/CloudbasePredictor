@@ -137,7 +137,7 @@ fun CloudbaseWebApp(
                             val place = location.resolveWebForecastPlace(favoritePlaces)
                             scope.launch { environment.favoritePlaceStore.delete(place.id) }
                         },
-                        onShareRequested = { copyWebShareUrl(routeState) },
+                        onShareRequested = { date -> copyWebShareUrl(routeState.copy(selectedDate = date)) },
                         onFavoriteLocationsClick = { showFavorites = true },
                         onAddFavorite = saveFavorite,
                     )
@@ -270,7 +270,7 @@ private fun DestinationContent(
     onBack: (parent: WebRouteState) -> Unit,
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
-    onShareRequested: () -> Unit,
+    onShareRequested: (date: String?) -> Unit,
     onFavoriteLocationsClick: () -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
 ) {

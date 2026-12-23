@@ -143,6 +143,7 @@ class ForecastReducerTest {
 
         assertTrue(loading is ForecastLoadingUiState)
         assertEquals(3, loading.selectedDayIndex)
+        assertEquals(listOf("2026-07-14", "2026-07-14"), listOf(loading.selectedDate, failed.selectedDate))
         assertEquals(ForecastLoadError.Offline, (failed as ForecastErrorUiState).error)
     }
 

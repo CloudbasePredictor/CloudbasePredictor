@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.selectedDayIndex
 import com.cloudbasepredictor.model.ForecastLink
@@ -24,23 +25,50 @@ data class WebRouteState(
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
     val hour: Int = ForecastLink.DEFAULT_HOUR,
-    /** The calendar date behind [dayIndex], or null for the first one; not in the link, see [withSelectedDate]. */
+    /**
+     * The calendar date behind [dayIndex], see [withSelectedDate], or null for the first day. The address
+     * then names no date, so that a bookmark or a tab opened again tomorrow shows the new today.
+     */
     val selectedDate: String? = null,
 )
 
 /**
  * Ties the day to a calendar date, so that a selected Saturday stays Saturday after midnight.
- * `day=N` of a link counts from [firstDateWhenOpened], the first day shown then; a day that is over
- * becomes [firstDate], the first day shown now.
+ * `day=N` of an old link counts from [firstDateWhenOpened], the first day shown then; a day that is over
+ * becomes [firstDate], the first day shown now, and a day after [lastDate] becomes that one.
  */
 fun WebRouteState.withSelectedDate(
     firstDateWhenOpened: String,
     firstDate: String = firstDateWhenOpened,
+    lastDate: String? = null,
 ): WebRouteState {
-    val date = selectedDate ?: isoDateAfter(firstDateWhenOpened, dayIndex)
+    val linkedDate = linkedDate(firstDateWhenOpened)
+    val date = if (lastDate != null && linkedDate != null) minOf(linkedDate, lastDate) else linkedDate
     val index = selectedDayIndex(date, firstDate)
     return copy(dayIndex = index, selectedDate = date.takeIf { index > 0 })
 }
+
+/** Why another day is shown than the one asked for with [date]. */
+sealed interface UnavailableDay {
+    val date: String
+
+    data class Over(override val date: String) : UnavailableDay
+
+    data class TooFar(override val date: String) : UnavailableDay
+}
+
+/** The day this address asks for when the forecast from [firstDateWhenOpened] to [lastDate] has no such day. */
+fun WebRouteState.unavailableDay(firstDateWhenOpened: String, lastDate: String?): UnavailableDay? {
+    val date = linkedDate(firstDateWhenOpened) ?: return null
+    return when {
+        date < firstDateWhenOpened -> UnavailableDay.Over(date)
+        lastDate != null && date > lastDate -> UnavailableDay.TooFar(date)
+        else -> null
+    }
+}
+
+private fun WebRouteState.linkedDate(firstDateWhenOpened: String): String? =
+    selectedDate ?: isoDateAfter(firstDateWhenOpened, dayIndex)
 
 /**
  * A transition is a *navigation* (deserves a real browser-history entry) when it changes the
@@ -88,6 +116,8 @@ object WebRouteStateCodec {
             ?.let { value -> ForecastMode.entries.firstOrNull { it.name == value } }
             ?: ForecastMode.THERMIC
 
+        val date = parameters["date"]?.takeIf { it.length == ISO_DATE_LENGTH && epochDayOfIsoDate(it) != null }
+
         return WebRouteState(
             destination = destination,
             location = location,
@@ -96,13 +126,14 @@ object WebRouteStateCodec {
             dayIndex = parameters["day"]?.toIntOrNull()?.takeIf { it in ForecastLink.DAY_INDICES } ?: 0,
             hour = parameters["hour"]?.toIntOrNull()?.takeIf { it in ForecastLink.HOURS }
                 ?: ForecastLink.DEFAULT_HOUR,
+            selectedDate = date,
         )
     }
 
     fun encodeFragment(state: WebRouteState): String {
         val path = "#/${state.destination.slug}"
         val location = state.location ?: return path
-        val link = ForecastLink(location, state.model, state.mode, state.dayIndex, state.hour)
+        val link = ForecastLink(location, state.model, state.mode, state.dayIndex, state.hour, state.selectedDate)
         return "$path?${link.toQuery()}"
     }
 
@@ -179,6 +210,7 @@ object WebRouteStateCodec {
     private const val LEGACY_FAVORITES_SLUG = "favorites"
     private const val HEX_RADIX = 16
     private const val PERCENT_ESCAPE_LENGTH = 3
+    private const val ISO_DATE_LENGTH = 10
     private const val MIN_LATITUDE = -90.0
     private const val MAX_LATITUDE = 90.0
     private const val MIN_LONGITUDE = -180.0
