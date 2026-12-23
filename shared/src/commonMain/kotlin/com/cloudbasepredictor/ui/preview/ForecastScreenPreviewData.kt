@@ -47,6 +47,7 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override fun modelButtonName(label: String): String? = null
     override fun modelOptionName(modelName: String, selected: Boolean): String? = null
     override fun otherFavoriteName(name: String): String? = null
+    override fun chartDescription(summary: String): String? = null
     override fun captionName(caption: String, isOutdated: Boolean): String? = null
 }
 

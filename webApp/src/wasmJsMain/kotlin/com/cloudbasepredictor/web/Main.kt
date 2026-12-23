@@ -29,12 +29,19 @@ fun main() {
             )
         }
 
+        // The page that its Back button is leaving, until the browser has gone back.
+        var leftRoute by remember { mutableStateOf<WebRouteState?>(null) }
+
         DisposableEffect(Unit) {
             val listener: (Event) -> Unit = {
-                routeState = WebRouteStateCodec.decode(
+                val opened = WebRouteStateCodec.decode(
                     fragment = window.location.hash,
                     defaultModel = environment.preferences.state.value.forecastModel,
                 )
+                val left = leftRoute
+                leftRoute = null
+                routeState = if (left == null) opened else opened.reenteredFrom(left)
+                if (routeState != opened) replaceRoute(routeState)
             }
             window.addEventListener("hashchange", listener)
             onDispose {
@@ -49,21 +56,39 @@ fun main() {
             onNavigate = { newState ->
                 val previous = routeState
                 routeState = newState
-                val fragment = WebRouteStateCodec.encodeFragment(newState)
                 // Real navigations (destination/location changes) push a history entry; transient
                 // view-state changes (model/mode/day/hour) replace it so Back leaves the screen in
                 // one step instead of stepping through every chip tap. Both use the History API
                 // rather than assigning `location.hash`, which would also fire `hashchange` and
                 // double-apply the route we just set here.
                 if (isRouteNavigation(previous, newState)) {
-                    window.history.pushState(null, "", fragment)
+                    val fragment = WebRouteStateCodec.encodeFragment(newState)
+                    window.history.pushState(OPENED_BY_APP.toJsString(), "", fragment)
                 } else {
-                    window.history.replaceState(null, "", fragment)
+                    replaceRoute(newState)
+                }
+            },
+            onBack = { parent ->
+                if (window.history.state == null) {
+                    // Opened by a link: the entry before this one can be another site.
+                    routeState = parent
+                    replaceRoute(parent)
+                } else if (leftRoute == null) {
+                    leftRoute = routeState
+                    window.history.back()
                 }
             },
         )
     }
 }
+
+/** Keeps the mark of an entry that the app itself has added. */
+private fun replaceRoute(route: WebRouteState) {
+    window.history.replaceState(window.history.state, "", WebRouteStateCodec.encodeFragment(route))
+}
+
+/** Marks a history entry with a page of this app before it. */
+private const val OPENED_BY_APP = "app"
 
 internal fun findWebAppRoot(): Element = requireNotNull(document.getElementById(WEB_APP_ROOT_ID)) {
     "Missing #$WEB_APP_ROOT_ID application root"

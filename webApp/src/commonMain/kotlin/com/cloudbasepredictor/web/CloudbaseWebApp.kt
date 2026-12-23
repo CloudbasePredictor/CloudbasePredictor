@@ -58,12 +58,14 @@ import com.cloudbasepredictor.web.presentation.usesNavigationRail
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 
+/** [onBack] leaves a page that has a Back button; it gets the page to show when there is none to go back to. */
 @Suppress("LongMethod")
 @Composable
 fun CloudbaseWebApp(
     environment: WebAppEnvironment,
     routeState: WebRouteState,
     onNavigate: (WebRouteState) -> Unit,
+    onBack: (parent: WebRouteState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val preferences by environment.preferences.state.collectAsState()
@@ -114,6 +116,7 @@ fun CloudbaseWebApp(
                         preferences = preferences,
                         favoritePlaces = favoritePlaces,
                         onNavigate = onNavigate,
+                        onBack = onBack,
                         onSaveFavorite = { location, name ->
                             scope.launch {
                                 // Near a favorite this renames it instead of adding a second one beside it.
@@ -253,6 +256,7 @@ private fun DestinationContent(
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onNavigate: (WebRouteState) -> Unit,
+    onBack: (parent: WebRouteState) -> Unit,
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
@@ -261,6 +265,7 @@ private fun DestinationContent(
 ) {
     val hasRail = LocalNavigationRail.current
     val open = { destination: WebDestination -> onNavigate(routeState.copy(destination = destination)) }
+    val backTo = { destination: WebDestination -> onBack(routeState.copy(destination = destination)) }
     when (routeState.destination) {
         WebDestination.Forecast -> WebForecastDestination(
             routeState = routeState,
@@ -310,9 +315,9 @@ private fun DestinationContent(
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
             onLanguageSelected = environment.preferences::selectLanguage,
             onOpenAbout = { open(WebDestination.About) },
-            onBack = { open(WebDestination.Map) }.takeUnless { hasRail },
+            onBack = { backTo(WebDestination.Map) }.takeUnless { hasRail },
         )
-        WebDestination.About -> WebAboutDestination(onBack = { open(WebDestination.Settings) })
+        WebDestination.About -> WebAboutDestination(onBack = { backTo(WebDestination.Settings) })
     }
 }
 

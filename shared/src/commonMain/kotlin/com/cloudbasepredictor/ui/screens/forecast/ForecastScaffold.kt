@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -46,7 +48,8 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  *
  * [controlsBesideChart] puts the header and the days left of the chart, for a screen with too little
  * height for them. [mapPanel] fills the chart area and reports in pixels how much of its bottom it
- * covers. [altitudeChartModifier] goes to the charts with an altitude axis.
+ * covers. [altitudeChartModifier] goes to the charts with an altitude axis, [dayRowModifier] to the row
+ * of days, which [dayRowScrollState] scrolls.
  */
 @Composable
 fun ForecastScaffold(
@@ -58,8 +61,11 @@ fun ForecastScaffold(
     modifier: Modifier = Modifier,
     controlsBesideChart: Boolean = false,
     altitudeChartModifier: Modifier = Modifier,
+    dayRowScrollState: ScrollState = rememberScrollState(),
+    dayRowModifier: Modifier = Modifier,
 ) {
-    var openDialog by rememberSaveable { mutableStateOf<ForecastDialog?>(null) }
+    // A dialog belongs to the place it was opened for: going back in the browser changes the place below it.
+    var openDialog by rememberSaveable(uiState.selectedPlace?.id) { mutableStateOf<ForecastDialog?>(null) }
     val openPlaceDialog = { openDialog = ForecastDialog.PLACE }
 
     // Keep the day picker on screen across loading transitions (e.g. when moving
@@ -114,6 +120,8 @@ fun ForecastScaffold(
                         dayChips = lastDayChips,
                         selectedDayIndex = uiState.selectedDayIndex,
                         onDateSelected = actions.onDateSelected,
+                        scrollState = dayRowScrollState,
+                        modifier = dayRowModifier,
                     )
                 }
             }
@@ -160,6 +168,7 @@ private fun ForecastChartArea(
             is ForecastReadyUiState -> Box(modifier = contentModifier) {
                 ForecastChart(
                     uiState = uiState,
+                    description = strings.chartDescription(uiState.forecastText),
                     noThermalsMessage = strings.noThermals,
                     overlayBackHandler = platform.overlayBackHandler,
                     topOverlayClearance = with(density) { modelButtonBottomPx.toDp() },
@@ -208,6 +217,7 @@ private fun ForecastDialogs(
             PlaceDialog(
                 strings = strings,
                 platform = platform,
+                placeId = place?.id,
                 currentName = favoriteDialogInitialName(place),
                 isFavorite = place?.isFavorite == true,
                 otherFavorites = uiState.favoritePlaces.filterNot { it.id == place?.id },

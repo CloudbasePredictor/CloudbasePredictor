@@ -858,6 +858,7 @@ class DesignSystemScreenshotCaptureTest {
         PlaceDialog(
             strings = forecastScreenStrings(),
             platform = AndroidForecastScreenPlatform,
+            placeId = null,
             currentName = if (isFavorite) PreviewData.savedPlace.name else "",
             isFavorite = isFavorite,
             otherFavorites = if (isFavorite) {

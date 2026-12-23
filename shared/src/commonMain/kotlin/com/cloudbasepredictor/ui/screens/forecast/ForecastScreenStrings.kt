@@ -44,5 +44,7 @@ interface ForecastScreenStrings {
     fun modelButtonName(label: String): String?
     fun modelOptionName(modelName: String, selected: Boolean): String?
     fun otherFavoriteName(name: String): String?
+    /** Of the chart; [summary] is the text of the shown day. */
+    fun chartDescription(summary: String): String?
     fun captionName(caption: String, isOutdated: Boolean): String?
 }

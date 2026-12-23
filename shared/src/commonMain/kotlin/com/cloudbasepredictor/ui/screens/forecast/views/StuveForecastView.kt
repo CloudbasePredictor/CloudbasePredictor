@@ -27,6 +27,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_SELECTED_HOUR
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_TIME_SLIDER
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_VIEW
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun StuveForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = STUVE_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     onStuveHourChanged: (Int) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
@@ -103,6 +105,7 @@ fun StuveForecastView(
                     onVisibleTopAltitudeChange(topAltitudeKm)
                 },
                 overlayBackHandler = overlayBackHandler,
+                description = description,
                 modifier = Modifier.fillMaxSize(),
             )
         }

@@ -68,6 +68,7 @@ internal fun StuveDiagramCanvas(
     visibleTopAltitudeKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
@@ -253,7 +254,7 @@ internal fun StuveDiagramCanvas(
                 canvasHeight = size.height.toFloat()
             }
             .semantics {
-                contentDescription = STUVE_RENDERER_DESCRIPTION
+                contentDescription = description
                 stateDescription = when {
                     cursorState?.isPinned == true -> "pinned"
                     cursorState != null -> "tracking"
@@ -773,6 +774,7 @@ private fun StuveDiagramCanvasPreview() {
     val uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE)
     CloudbasePredictorTheme {
         StuveDiagramCanvas(
+            description = STUVE_RENDERER_DESCRIPTION,
             chart = uiState.stuveChart,
             visibleTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm,
             displayUnits = uiState.displayUnits,

@@ -53,6 +53,10 @@ fun isRouteNavigation(previous: WebRouteState, next: WebRouteState): Boolean =
     previous.destination != next.destination ||
         previous.location?.copy(name = null) != next.location?.copy(name = null)
 
+/** This earlier entry of the history with the model that was chosen on [left], the page after it. */
+fun WebRouteState.reenteredFrom(left: WebRouteState): WebRouteState =
+    if (model == left.model) this else copy(model = left.model, dayIndex = 0, selectedDate = null)
+
 object WebRouteStateCodec {
     const val PROJECT_BASE_PATH: String = "/CloudbasePredictor/"
 

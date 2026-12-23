@@ -89,6 +89,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun ThermicForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = THERMIC_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     noThermalsMessage: String = DEFAULT_NO_THERMALS_MESSAGE,
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
@@ -106,6 +107,7 @@ fun ThermicForecastView(
                 displayUnits = uiState.displayUnits,
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
                 overlayBackHandler = overlayBackHandler,
+                description = description,
                 modifier = Modifier.fillMaxSize(),
             )
             if (uiState.thermicChart.cells.isEmpty()) {
@@ -124,6 +126,7 @@ private fun ThermicForecastGrid(
     elevationKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
 ) {
@@ -220,7 +223,7 @@ private fun ThermicForecastGrid(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { chartSize = it }
-                .semantics { contentDescription = THERMIC_RENDERER_DESCRIPTION },
+                .semantics { contentDescription = description },
         ) {
             if (chart.timeSlots.isEmpty()) {
                 return@Canvas

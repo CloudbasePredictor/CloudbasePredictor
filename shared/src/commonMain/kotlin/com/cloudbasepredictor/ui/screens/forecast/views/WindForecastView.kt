@@ -81,6 +81,7 @@ import kotlin.math.sin
 fun WindForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = WIND_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
@@ -97,6 +98,7 @@ fun WindForecastView(
             displayUnits = uiState.displayUnits,
             onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
             overlayBackHandler = overlayBackHandler,
+            description = description,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -117,6 +119,7 @@ private fun WindChartCanvas(
     elevationKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
 ) {
@@ -205,7 +208,7 @@ private fun WindChartCanvas(
         modifier = modifier
             .testTag(WIND_CHART_CANVAS)
             .semantics {
-                contentDescription = WIND_RENDERER_DESCRIPTION
+                contentDescription = description
                 stateDescription = if (crosshairPos != null) "cursor" else "idle"
             }
             .pointerInput(Unit) {

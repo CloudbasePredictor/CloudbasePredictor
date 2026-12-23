@@ -78,6 +78,8 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
 
     override fun otherFavoriteName(name: String): String? = null
 
+    override fun chartDescription(summary: String): String? = null
+
     override fun captionName(caption: String, isOutdated: Boolean): String? =
         if (isOutdated) "${resources.getString(R.string.cd_forecast_outdated)}. $caption" else null
 }

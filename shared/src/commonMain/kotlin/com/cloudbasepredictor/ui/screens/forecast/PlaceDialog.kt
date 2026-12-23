@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,6 +42,7 @@ import com.cloudbasepredictor.util.toFixedDecimalString
 fun PlaceDialog(
     strings: ForecastScreenStrings,
     platform: ForecastScreenPlatform,
+    placeId: String?,
     currentName: String,
     isFavorite: Boolean,
     otherFavorites: List<SavedPlace>,
@@ -53,7 +52,7 @@ fun PlaceDialog(
     onFavoriteSelected: (SavedPlace) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf(currentName) }
+    var name by rememberSaveable(placeId) { mutableStateOf(currentName) }
     val save = {
         if (name.isNotBlank()) {
             onSave(name.trim())
@@ -127,12 +126,13 @@ private fun PlaceDialogContent(
         }
         if (otherFavorites.isNotEmpty()) {
             HorizontalDivider()
-            LazyColumn(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 260.dp),
+                    .heightIn(max = 260.dp)
+                    .verticalScroll(rememberScrollState()),
             ) {
-                items(otherFavorites, key = { it.id }) { place ->
+                otherFavorites.forEach { place ->
                     OtherFavoriteRow(
                         place = place,
                         screenReaderName = strings.otherFavoriteName(place.name),

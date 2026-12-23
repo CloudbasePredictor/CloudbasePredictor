@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -149,29 +150,40 @@ internal fun ForecastPlaceName(
 ) {
     val screenReaderName = strings.placeName(name)
     Box(
-        modifier = modifier
-            .clickable(
-                onClickLabel = strings.openPlaceDialog,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .semantics { screenReaderName?.let { contentDescription = it } }
-            .padding(contentPadding),
-        contentAlignment = Alignment.CenterStart,
+        modifier = modifier.semantics { if (HEADING_HIDES_BUTTON) heading() },
+        propagateMinConstraints = true,
     ) {
-        Text(
-            text = name,
-            style = style,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = MIN_NAME_FONT_SIZE,
-                maxFontSize = style.fontSize,
-                stepSize = NAME_FONT_SIZE_STEP,
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(
+            modifier = Modifier
+                .clickable(
+                    onClickLabel = strings.openPlaceDialog,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .semantics {
+                    if (!HEADING_HIDES_BUTTON) heading()
+                    screenReaderName?.let { contentDescription = it }
+                }
+                .padding(contentPadding),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = name,
+                style = style,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = MIN_NAME_FONT_SIZE,
+                    maxFontSize = style.fontSize,
+                    stepSize = NAME_FONT_SIZE_STEP,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
+
+/** In a browser an element has one role, so there the heading has to be an element around the button. */
+internal expect val HEADING_HIDES_BUTTON: Boolean
 
 @Composable
 internal fun ForecastRefreshButton(

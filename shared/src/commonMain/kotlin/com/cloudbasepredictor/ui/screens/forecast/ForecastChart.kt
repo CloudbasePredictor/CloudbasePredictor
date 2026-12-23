@@ -13,6 +13,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +37,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 @Composable
 internal fun ForecastChart(
     uiState: ForecastReadyUiState,
+    description: String?,
     noThermalsMessage: String,
     overlayBackHandler: ForecastOverlayBackHandler,
     topOverlayClearance: Dp,
@@ -45,11 +50,15 @@ internal fun ForecastChart(
         label = "forecast_mode_transition",
     ) { mode ->
         val altitudeModifier = altitudeChartModifier.fillMaxSize()
+        // The chart that fades out keeps its text: the new one describes the chart that replaces it.
+        var ownDescription by remember { mutableStateOf(description) }
+        if (mode == uiState.selectedForecastMode) ownDescription = description
         when (mode) {
             ForecastMode.THERMIC -> {
                 val chartRequestedModel = uiState.chartRequestedModel
                 ThermicForecastView(
                     uiState = uiState,
+                    description = ownDescription ?: ForecastTestTags.THERMIC_RENDERER_DESCRIPTION,
                     onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                     noThermalsMessage = noThermalsMessage,
                     overlayBackHandler = overlayBackHandler,
@@ -60,6 +69,7 @@ internal fun ForecastChart(
             }
             ForecastMode.STUVE -> StuveForecastView(
                 uiState = uiState,
+                description = ownDescription ?: ForecastTestTags.STUVE_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 onStuveHourChanged = actions.onStuveHourChanged,
                 overlayBackHandler = overlayBackHandler,
@@ -67,12 +77,14 @@ internal fun ForecastChart(
             )
             ForecastMode.WIND -> WindForecastView(
                 uiState = uiState,
+                description = ownDescription ?: ForecastTestTags.WIND_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 overlayBackHandler = overlayBackHandler,
                 modifier = altitudeModifier,
             )
             ForecastMode.CLOUD -> CloudForecastView(
                 uiState = uiState,
+                description = ownDescription ?: ForecastTestTags.CLOUD_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 topOverlayClearance = topOverlayClearance,
                 modifier = Modifier.fillMaxSize(),
@@ -101,6 +113,7 @@ private const val MODE_TRANSITION_MILLIS = 300
 private fun ForecastChartPreview() {
     CloudbasePredictorTheme {
         ForecastChart(
+            description = null,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
             noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             overlayBackHandler = ignoreForecastOverlayBack,

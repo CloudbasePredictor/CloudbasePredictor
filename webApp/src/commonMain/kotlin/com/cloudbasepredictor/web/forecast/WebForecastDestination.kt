@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.map
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -127,6 +128,7 @@ fun WebForecastDestination(
     // The days stay on the screen while another forecast loads, and can be selected then.
     var lastDays by remember { mutableStateOf<List<ForecastDayChipUiModel>>(emptyList()) }
     if (readyState != null) lastDays = readyState.dayChips
+    val dayRowScrollState = rememberScrollState()
 
     ForecastScaffold(
         uiState = uiState,
@@ -189,6 +191,8 @@ fun WebForecastDestination(
         },
         controlsBesideChart = isPhoneLandscape,
         altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
+        dayRowScrollState = dayRowScrollState,
+        dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
         modifier = modifier,
     )
 }

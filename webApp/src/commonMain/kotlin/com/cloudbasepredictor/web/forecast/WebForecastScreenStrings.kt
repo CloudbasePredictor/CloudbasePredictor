@@ -75,6 +75,8 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     override fun otherFavoriteName(name: String): String =
         strings.jumpToFavoriteContentDescription.replace("%s", name)
 
+    override fun chartDescription(summary: String): String = summary
+
     override fun captionName(caption: String, isOutdated: Boolean): String =
         if (isOutdated) "${strings.forecastAge.outdated}. $caption" else caption
 

@@ -67,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun CloudForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     topOverlayClearance: Dp = CLOUD_TOP_OVERLAY_CLEARANCE,
 ) {
@@ -74,7 +75,7 @@ fun CloudForecastView(
         modifier = modifier
             .fillMaxSize()
             .testTag(CLOUD_VIEW)
-            .semantics { contentDescription = CLOUD_RENDERER_DESCRIPTION },
+            .semantics { contentDescription = description },
     ) {
         val density = LocalDensity.current
         val sunshineLayout = with(density) {
