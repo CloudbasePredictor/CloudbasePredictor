@@ -229,7 +229,10 @@ genuine regression — with the stale value in the report — but it no longer f
 a slow machine.
 
 The focused WebKit input gate runs the same production distribution with
-Playwright's `iPhone 15` Mobile Safari device profile. It opens the map's
+Playwright's `iPhone 15` Mobile Safari device profile. It opens a forecast link with the
+recorded forecast and taps through the four views: each chart is absent before the tap,
+then alone on the page, not blank below the buttons that lie over it, and different from
+the chart before. There are no golden images. The gate then opens the map's
 manual-add form, touch-focuses its native name and coordinate fields, enters
 text through WebKit keyboard events, saves, and requires the typed location to
 be parsed and written to durable favorite storage. The storage notice that follows

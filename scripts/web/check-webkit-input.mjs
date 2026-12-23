@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
+import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -22,6 +23,8 @@ const forecastFixturePath = resolve(
 );
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;
+// The help and model buttons with their caption lie over the top of a chart and would pass for a drawing.
+const CHART_BUTTONS_HEIGHT = 80;
 const TEXT_INPUT_PROBE = "Brauneck";
 const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
@@ -64,6 +67,7 @@ let inputEvents = [];
 let typedValue = null;
 let typedCoordinates = null;
 let savedFavorites = null;
+let forecastViews = null;
 
 try {
   assertRequiredInputs();
@@ -108,6 +112,8 @@ try {
     deviceHasTouch,
     `hasTouch=${String(device.hasTouch)}`,
   );
+
+  forecastViews = await exerciseForecastViews(page);
 
   const mapControl = page.getByRole("button", { name: "Open map", exact: true });
   await mapControl.waitFor({
@@ -260,6 +266,7 @@ try {
       events: inputEvents,
       savedFavorites,
     },
+    forecastViews,
     api: apiState,
     runtimeErrors,
     consoleErrors,
@@ -276,6 +283,66 @@ try {
   } else {
     console.log(`WebKit mobile-input release gate passed (${browserVersion}, ${DEVICE_NAME}).`);
   }
+}
+
+// The forecast link opens on Thermic, so the charts of the other views are absent until their buttons
+// are tapped. A chart counts as shown when it alone is on the page, its picture is not blank and,
+// after a tap, not that of the view before.
+async function exerciseForecastViews(page) {
+  const modes = config.browser.forecastModes;
+  const linked = modes.find(({ routeValue }) => routeValue === "thermic");
+  const results = [];
+  let previous = null;
+  for (const mode of [linked, ...modes.filter((candidate) => candidate !== linked)]) {
+    if (mode !== linked) {
+      check(`${mode.controlName} chart is absent before its button is tapped`, await findChart(page, mode).count() === 0);
+      const control = await page.getByRole("button", { name: `${mode.controlName} not selected`, exact: true }).boundingBox();
+      await page.touchscreen.tap(control.x + control.width / 2, control.y + control.height / 2);
+    }
+    let shown = null;
+    await checkEventually(
+      `${mode.controlName} view draws its chart`,
+      async () => {
+        shown = await readChart(page, mode, previous);
+        return { passed: shown.isDrawn, detail: shown.detail };
+      },
+      config.browser.forecastReadyTimeoutMillis,
+    );
+    results.push({ view: mode.routeValue, detail: shown?.detail });
+    previous = shown?.fingerprint ?? previous;
+  }
+  return results;
+}
+
+async function readChart(page, mode, previousFingerprint) {
+  // The previous chart fades out, so both are there for a moment.
+  const names = [];
+  for (const candidate of config.browser.forecastModes) {
+    if (await findChart(page, candidate).count() > 0) names.push(candidate.controlName);
+  }
+  if (names.join() !== mode.controlName) return { isDrawn: false, detail: `charts on the page: ${names.join(", ") || "none"}` };
+  const visualConfig = config.browser.chartVisual;
+  const chart = await findChart(page, mode).boundingBox();
+  const clip = { ...chart, y: chart.y + CHART_BUTTONS_HEIGHT, height: chart.height - CHART_BUTTONS_HEIGHT };
+  const base64Png = (await page.screenshot({ clip })).toString("base64");
+  const metrics = await page.evaluate(measureChartPixels, { base64Png, cssWidth: clip.width });
+  const difference = previousFingerprint === null ? 1 : fingerprintDifferenceRatio(metrics.fingerprint, previousFingerprint);
+  const percent = (ratio) => `${(ratio * 100).toFixed(1)}%`;
+  return {
+    isDrawn: clip.width >= visualConfig.minimumWidthCssPixels &&
+      clip.height >= visualConfig.minimumHeightCssPixels &&
+      isChartDrawn(metrics, visualConfig) &&
+      difference >= visualConfig.minimumPairwiseFingerprintDifferenceRatio,
+    detail: `${clip.width}x${clip.height}, ${metrics.uniqueQuantizedColors} colors, ` +
+      `${percent(metrics.nonDominantPixelRatio)} non-dominant, ${percent(metrics.edgePixelRatio)} edges, ` +
+      `${percent(difference)} changed`,
+    fingerprint: metrics.fingerprint,
+  };
+}
+
+/** The chart of [mode]: its name ends with a text of its own, after the weather of the shown day. */
+function findChart(page, mode) {
+  return page.locator(`[aria-label$=${JSON.stringify(mode.rendererName)}]`);
 }
 
 function assertRequiredInputs() {
