@@ -79,6 +79,27 @@ class WebPaneNavigationTest {
     }
 
     @Test
+    fun startInAShortWindowDoesNotCloseTheForecastOfALargeOne() {
+        val start = WebRouteState(destination = WebDestination.Map)
+        route = startRoute(start, "", phone, panes)
+        assertEquals(WebDestination.Map, route.destination)
+        navigation(phone).rememberForecastPane()
+
+        assertEquals(WebDestination.Forecast, startRoute(start, "", desktop, panes).destination)
+
+        // The settings still lead back to the map that was there.
+        route = route.copy(destination = WebDestination.Settings)
+        navigation(phone).openMap()
+        assertEquals(WebDestination.Map, route.destination)
+
+        // With a place there is a forecast that the user can close.
+        route = WebRouteState(destination = WebDestination.Forecast, location = place)
+        navigation(phone).closeForecast()
+        navigation(phone).rememberForecastPane()
+        assertEquals(WebDestination.Map, startRoute(start, "", desktop, panes).destination)
+    }
+
+    @Test
     fun phoneInPortraitShowsWhatTheAddressNames() {
         assertEquals(VisiblePanes(forecast = true, map = false), navigation(portrait).visiblePanes)
         navigation(portrait).openMap()

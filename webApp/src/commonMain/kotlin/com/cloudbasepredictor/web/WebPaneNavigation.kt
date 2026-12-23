@@ -43,7 +43,7 @@ internal class WebPaneNavigation(
     }
 
     fun openMap() {
-        val isForecastShown = isForecastPage || !isPanePage && panes.isForecastOpen
+        val isForecastShown = isForecastPage || !isPanePage && panes.isForecastOpen && canShowForecast
         val staysOpen = panes.showMap(layout, isForecastShown)
         open(if (staysOpen) WebDestination.Forecast else WebDestination.Map)
     }
@@ -60,8 +60,12 @@ internal class WebPaneNavigation(
 
     /** The address decides; this keeps its answer for the settings, which have another address, and for a restart. */
     fun rememberForecastPane() {
-        if (isPanePage && layout.arrangement != null) panes.isForecastOpen = isForecastPage
+        if (isPanePage && layout.arrangement != null && canShowForecast) panes.isForecastOpen = isForecastPage
     }
+
+    /** Without a place a short window shows only the map, whatever the user wants to see. */
+    private val canShowForecast: Boolean
+        get() = layout.visiblePanes(isForecastOpen = true, isMapOpen = true, hasPlace = route.location != null).forecast
 
     private val isPanePage: Boolean get() = isForecastPage || route.destination == WebDestination.Map
 }
