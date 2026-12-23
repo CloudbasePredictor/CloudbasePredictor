@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,9 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.presentation.WebScreenTitle
 import com.cloudbasepredictor.web.i18n.WebLanguage
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
@@ -53,6 +56,8 @@ fun WebSettingsDestination(
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
     onLanguageSelected: (WebLanguage) -> Unit,
+    onOpenAbout: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
@@ -67,11 +72,7 @@ fun WebSettingsDestination(
             verticalArrangement = Arrangement.spacedBy(SectionSpacing),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(HeaderSpacing)) {
-                Text(
-                    text = strings.settingsTitle,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
+                WebScreenTitle(strings.settingsTitle, onBack)
                 Text(
                     text = strings.settingsSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -104,6 +105,8 @@ fun WebSettingsDestination(
                     )
                 }
             }
+
+            TextButton(onClick = onOpenAbout) { Text(strings.navAbout) }
         }
     }
 }
@@ -417,7 +420,7 @@ private fun SettingsCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
     ) {
         Column(
@@ -485,7 +488,7 @@ private val OptionVerticalPadding = 12.dp
 @Preview
 @Composable
 private fun WebSettingsDestinationPreview() {
-    MaterialTheme {
+    CloudbasePredictorTheme {
         WebSettingsDestination(
             state = WebDestinationPreviewData.preferences,
             onUnitPresetSelected = {},
@@ -495,6 +498,8 @@ private fun WebSettingsDestinationPreview() {
             onForecastModelSelected = {},
             onShowLaunchSitesChanged = {},
             onLanguageSelected = {},
+            onOpenAbout = {},
+            onBack = {},
         )
     }
 }

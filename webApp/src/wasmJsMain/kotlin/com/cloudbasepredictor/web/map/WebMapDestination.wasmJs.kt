@@ -30,6 +30,7 @@ import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
+import com.cloudbasepredictor.web.presentation.LocalNavigationRail
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +38,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
-import org.w3c.dom.HTMLAnchorElement
 import org.w3c.dom.HTMLButtonElement
 import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLElement
@@ -56,6 +56,8 @@ internal actual fun WebMapDestination(
     onLocationConfirmed: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
+    onFavoritesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier,
 ) {
     val strings = LocalWebStrings.current
@@ -88,6 +90,7 @@ internal actual fun WebMapDestination(
         markers = buildMarkers(favoritePlaces, launchSites, selectedLocation),
         selectedLaunchSite = selectedLaunchSite,
         showLaunchSites = showLaunchSites,
+        showsNavigation = !LocalNavigationRail.current,
     )
 
     WebMapSurface(
@@ -112,6 +115,8 @@ internal actual fun WebMapDestination(
         onLocationConfirmed = onLocationConfirmed,
         onCameraChanged = onCameraChanged,
         onAddFavorite = onAddFavorite,
+        onFavoritesClick = onFavoritesClick,
+        onSettingsClick = onSettingsClick,
         modifier = modifier,
     )
 }
@@ -202,6 +207,8 @@ private fun WebMapSurface(
     onLocationConfirmed: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
+    onFavoritesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -213,6 +220,8 @@ private fun WebMapSurface(
     val currentLocationConfirmed = rememberUpdatedState(onLocationConfirmed)
     val currentCameraChanged = rememberUpdatedState(onCameraChanged)
     val currentAddFavorite = rememberUpdatedState(onAddFavorite)
+    val currentFavoritesClick = rememberUpdatedState(onFavoritesClick)
+    val currentSettingsClick = rememberUpdatedState(onSettingsClick)
     val binding = remember {
         MapLibreBinding(
             scope = scope,
@@ -225,6 +234,8 @@ private fun WebMapSurface(
             onLocationConfirmed = { currentLocationConfirmed.value(it) },
             onCameraChanged = { currentCameraChanged.value(it) },
             onAddFavorite = { currentAddFavorite.value(it) },
+            onFavoritesClick = { currentFavoritesClick.value() },
+            onSettingsClick = { currentSettingsClick.value() },
         )
     }
 
@@ -262,6 +273,8 @@ private class MapLibreBinding(
     private val onLocationConfirmed: (PlaceLocation) -> Unit,
     private val onCameraChanged: (MapCameraPosition) -> Unit,
     private val onAddFavorite: (SavedPlace) -> Unit,
+    private val onFavoritesClick: () -> Unit,
+    private val onSettingsClick: () -> Unit,
 ) {
     private var disposed = false
     private var latestState: WebMapRenderState? = null
@@ -407,6 +420,13 @@ private class MapLibreBinding(
             toolbar.appendChild(button)
         }
         host.appendChild(toolbar)
+
+        host.appendChild(
+            domIconButton(STAR_ICON_PATH, strings.favoriteLocations, "cloudbase-map-favorites", onFavoritesClick),
+        )
+        host.appendChild(
+            domIconButton(SETTINGS_ICON_PATH, strings.navSettings, "cloudbase-map-settings", onSettingsClick),
+        )
 
         val geolocate = domButton("◎", "cloudbase-map-geolocate") {
             deviceLocation.request()
@@ -750,6 +770,7 @@ private class MapLibreBinding(
     }
 
     private fun renderState(state: WebMapRenderState) {
+        root?.classList?.toggle("cloudbase-map-with-navigation", state.showsNavigation)
         layerButtons.forEach { (layer, button) ->
             val selected = layer == state.layer
             button.className = "cloudbase-map-layer-button" + if (selected) " active" else ""
@@ -872,28 +893,6 @@ private class MapLibreBinding(
 private val WebMapMarkerKind.isFavorite: Boolean
     get() = this == WebMapMarkerKind.FAVORITE || this == WebMapMarkerKind.FAVORITE_LAUNCH_SITE
 
-private fun domButton(
-    label: String,
-    cssClass: String,
-    onClick: (Event) -> Unit,
-): HTMLButtonElement {
-    return (document.createElement("button") as HTMLButtonElement).apply {
-        type = "button"
-        className = cssClass
-        textContent = label
-        addEventListener("click", onClick)
-    }
-}
-
-private fun domLink(label: String, href: String): HTMLAnchorElement {
-    return (document.createElement("a") as HTMLAnchorElement).apply {
-        textContent = label
-        setAttribute("href", href)
-        setAttribute("target", "_blank")
-        setAttribute("rel", "noopener noreferrer")
-    }
-}
-
 // Launch sites (and favorites saved on them) render as flags; plain favorites and the selected
 // point keep MapLibre's default teardrop pin, distinguished only by color.
 private fun markerOptionsFor(kind: WebMapMarkerKind): kotlin.js.JsAny = when (kind) {
@@ -951,5 +950,7 @@ private fun WebMapDestinationPreview() {
         onLocationConfirmed = {},
         onCameraChanged = {},
         onAddFavorite = {},
+        onFavoritesClick = {},
+        onSettingsClick = {},
     )
 }

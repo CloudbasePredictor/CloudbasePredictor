@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
@@ -35,4 +36,17 @@ object WebPreviewData {
         ),
     )
     val preferences = WebPreferencesState()
+    internal val forecastScreenActions = ForecastScreenActions(
+        onDateSelected = {},
+        onModeSelected = {},
+        onVisibleTopAltitudeChanged = {},
+        onStuveHourChanged = {},
+        onSaveFavorite = {},
+        onDeleteFavorite = {},
+        onFavoriteSelected = {},
+        onShareLink = {},
+        onRefresh = {},
+        onModelSelected = {},
+        onOpenMap = null,
+    )
 }

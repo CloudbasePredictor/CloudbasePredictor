@@ -2,6 +2,7 @@ package com.cloudbasepredictor.web
 
 import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.selectedDayIndex
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -10,9 +11,8 @@ enum class WebDestination(
     val slug: String,
     val label: String,
 ) {
-    // Order mirrors the Android app's bottom navigation (Map, Forecast, Settings, About).
     Map(slug = "map", label = "Map"),
-    Forecast(slug = "forecast", label = "Forecast"),
+    Forecast(slug = ForecastLink.SLUG, label = "Forecast"),
     Settings(slug = "settings", label = "Settings"),
     About(slug = "about", label = "About"),
 }
@@ -23,7 +23,7 @@ data class WebRouteState(
     val model: ForecastModel = ForecastModel.ICON_SEAMLESS,
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
-    val hour: Int = DEFAULT_FORECAST_HOUR,
+    val hour: Int = ForecastLink.DEFAULT_HOUR,
     /** The calendar date behind [dayIndex], or null for the first one; not in the link, see [withSelectedDate]. */
     val selectedDate: String? = null,
 )
@@ -89,27 +89,17 @@ object WebRouteStateCodec {
             location = location,
             model = model,
             mode = mode,
-            dayIndex = parameters["day"]?.toIntOrNull()?.takeIf { it in 0..MAX_DAY_INDEX } ?: 0,
-            hour = parameters["hour"]?.toIntOrNull()?.takeIf { it in FIRST_FORECAST_HOUR..LAST_FORECAST_HOUR }
-                ?: DEFAULT_FORECAST_HOUR,
+            dayIndex = parameters["day"]?.toIntOrNull()?.takeIf { it in ForecastLink.DAY_INDICES } ?: 0,
+            hour = parameters["hour"]?.toIntOrNull()?.takeIf { it in ForecastLink.HOURS }
+                ?: ForecastLink.DEFAULT_HOUR,
         )
     }
 
     fun encodeFragment(state: WebRouteState): String {
         val path = "#/${state.destination.slug}"
         val location = state.location ?: return path
-        val parameters = buildList {
-            add("lat" to location.latitude.toString())
-            add("lon" to location.longitude.toString())
-            location.name?.takeIf(String::isNotBlank)?.let { add("name" to it) }
-            add("model" to state.model.apiName)
-            add("view" to state.mode.name.lowercase())
-            add("day" to state.dayIndex.coerceIn(0, MAX_DAY_INDEX).toString())
-            add("hour" to state.hour.coerceIn(FIRST_FORECAST_HOUR, LAST_FORECAST_HOUR).toString())
-        }
-        return path + parameters.joinToString(prefix = "?", separator = "&") { (key, value) ->
-            "${percentEncode(key)}=${percentEncode(value)}"
-        }
+        val link = ForecastLink(location, state.model, state.mode, state.dayIndex, state.hour)
+        return "$path?${link.toQuery()}"
     }
 
     fun encodePath(
@@ -120,19 +110,6 @@ object WebRouteStateCodec {
     private fun normalizeBasePath(basePath: String): String {
         val normalized = basePath.trim().trim('/')
         return if (normalized.isEmpty()) "/" else "/$normalized/"
-    }
-
-    private fun percentEncode(value: String): String = buildString {
-        value.encodeToByteArray().forEach { byte ->
-            val unsigned = byte.toInt() and BYTE_MASK
-            val char = unsigned.toChar()
-            if (char.isAsciiRouteSafe()) {
-                append(char)
-            } else {
-                append('%')
-                append(unsigned.toString(HEX_RADIX).uppercase().padStart(2, '0'))
-            }
-        }
     }
 
     private fun percentDecode(value: String): String {
@@ -162,11 +139,6 @@ object WebRouteStateCodec {
             }
         }
         return bytes.toByteArray().decodeToString()
-    }
-
-    private fun Char.isAsciiRouteSafe(): Boolean {
-        return this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9' ||
-            this == '-' || this == '_' || this == '.' || this == '~'
     }
 
     /**
@@ -201,16 +173,10 @@ object WebRouteStateCodec {
     private fun Double.isValidLongitude(): Boolean = isFinite() && this in MIN_LONGITUDE..MAX_LONGITUDE
 
     private const val LEGACY_FAVORITES_SLUG = "favorites"
-    private const val MAX_DAY_INDEX = 13
     private const val HEX_RADIX = 16
-    private const val BYTE_MASK = 0xFF
     private const val PERCENT_ESCAPE_LENGTH = 3
     private const val MIN_LATITUDE = -90.0
     private const val MAX_LATITUDE = 90.0
     private const val MIN_LONGITUDE = -180.0
     private const val MAX_LONGITUDE = 180.0
 }
-
-private const val DEFAULT_FORECAST_HOUR = 12
-private const val FIRST_FORECAST_HOUR = 6
-private const val LAST_FORECAST_HOUR = 22
