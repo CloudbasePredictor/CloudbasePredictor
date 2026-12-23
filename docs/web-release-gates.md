@@ -53,6 +53,23 @@ The browser gate verifies:
 - keyboard entry into the accessible manual-add form, saving the typed location
   as a favorite, selecting it by tapping its map marker, and `Show forecast`
   navigation;
+- the help of all four views, each with its own title, opened with a real mouse
+  click;
+- one mouse-wheel notch zooming the altitude range of Thermic by one step, and
+  leaving it alone on Cloud, which scrolls instead;
+- the favorite editor: prefilled with the current name, renaming without losing
+  or duplicating the favorite, the new name in the URL and after a reload,
+  deleting and saving again;
+- the map panel under the chart: the chart shrinks and ends above the open map,
+  the crosshair is visible in screenshot pixels, favorites are labeled, the
+  attribution is shown, and an ignored short move is explained;
+- the Favorites dialog that opens by itself over the start map, at 390x844 and
+  1280x800: it changes the pixels above the map, `Close` and `Open forecast`
+  take real mouse clicks, and a click outside does not reach the map;
+- a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
+  model list and the favorites list keep their buttons at full size on screen,
+  they take real mouse clicks, and the favorites list shows the first favorite
+  at once and scrolls its actions into reach;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;
@@ -94,6 +111,12 @@ accessibility buttons without a native checked property. Those controls include
 an explicit `selected` or `not selected` accessible state in their name, and the
 gate accepts that state only when Chrome does not expose `checked`, `selected`,
 or `pressed` directly.
+
+The browser shows HTML elements (the maps, native inputs) above the canvas on
+which Compose draws. A dialog hidden by a map is still in the accessibility
+tree, and `element.click()` still activates it. Checks of anything that shares
+the screen with a map therefore use screenshot pixels and `clickControlWithMouse`,
+which presses whatever is on top at the control's place.
 
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate

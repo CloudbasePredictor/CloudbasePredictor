@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -51,6 +52,8 @@ import com.cloudbasepredictor.web.about.WebAboutDestination
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.forecast.WebForecastMapPanel
+import com.cloudbasepredictor.web.forecast.WebForecastMapPanelSpace
+import com.cloudbasepredictor.web.forecast.maxForecastMapHeight
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.i18n.webStringsFor
@@ -82,6 +85,7 @@ fun CloudbaseWebApp(
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true
     }
+    val overlayState = remember { WebOverlayState() }
     var showFavorites by remember { mutableStateOf(false) }
     var autoOpenHandled by remember { mutableStateOf(false) }
 
@@ -99,7 +103,10 @@ fun CloudbaseWebApp(
 
     val strings = webStringsFor(preferences.language.resolve(environment.systemLanguageTag))
     MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) {
-        CompositionLocalProvider(LocalWebStrings provides strings) {
+        CompositionLocalProvider(
+            LocalWebStrings provides strings,
+            LocalWebOverlayState provides overlayState,
+        ) {
         Surface(modifier = modifier.fillMaxSize()) {
             ResponsiveWebScaffold(
                 selectedDestination = routeState.destination,
@@ -115,15 +122,17 @@ fun CloudbaseWebApp(
                         preferences = preferences,
                         favoritePlaces = favoritePlaces,
                         onNavigate = onNavigate,
-                        onFavoriteToggle = { location, isFavorite ->
+                        onSaveFavorite = { location, name ->
                             scope.launch {
-                                val place = location.toSavedPlace().copy(isFavorite = true)
-                                if (isFavorite) {
-                                    environment.favoritePlaceStore.delete(place.id)
-                                } else {
-                                    environment.favoritePlaceStore.upsert(place)
-                                }
+                                val place = location.toSavedPlace()
+                                val saved = environment.favoritePlaceStore.findById(place.id) ?: place
+                                environment.favoritePlaceStore.upsert(saved.copy(name = name, isFavorite = true))
                             }
+                            // The route carries the name into the address bar and the shared link.
+                            onNavigate(routeState.copy(location = location.copy(name = name)))
+                        },
+                        onDeleteFavorite = { location ->
+                            scope.launch { environment.favoritePlaceStore.delete(location.toSavedPlace().id) }
                         },
                         onShareRequested = { copyWebShareUrl(routeState) },
                         onAddFavorite = { place ->
@@ -148,6 +157,7 @@ fun CloudbaseWebApp(
                                 scope.launch { environment.favoritePlaceStore.delete(place.id) }
                             },
                             onDismiss = { showFavorites = false },
+                            modifier = Modifier.padding(contentPadding),
                         )
                     }
                 }
@@ -287,7 +297,8 @@ private fun DestinationContent(
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onNavigate: (WebRouteState) -> Unit,
-    onFavoriteToggle: (PlaceLocation, Boolean) -> Unit,
+    onSaveFavorite: (PlaceLocation, String) -> Unit,
+    onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     contentPadding: PaddingValues,
@@ -296,7 +307,11 @@ private fun DestinationContent(
         .fillMaxSize()
         .padding(contentPadding)
     when (routeState.destination) {
-        WebDestination.Forecast -> Box(modifier = contentModifier) {
+        WebDestination.Forecast -> BoxWithConstraints(modifier = contentModifier) {
+            val contentHeight = maxHeight
+            var mapHeight by remember { mutableStateOf(0.dp) }
+            // The dialogs of the forecast must cover the map panel, which is otherwise in front.
+            val hasOverlay = LocalWebOverlayState.current.top != null
             WebForecastDestination(
                 routeState = routeState,
                 repository = environment.forecastRepository,
@@ -304,20 +319,25 @@ private fun DestinationContent(
                 favoritePlaces = favoritePlaces,
                 onRouteChanged = onNavigate,
                 onForecastModelSelected = environment.preferences::selectForecastModel,
-                onFavoriteToggle = onFavoriteToggle,
+                onSaveFavorite = onSaveFavorite,
+                onDeleteFavorite = onDeleteFavorite,
                 onShareRequested = onShareRequested,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                mapPanel = WebForecastMapPanelSpace(mapHeight = mapHeight, contentHeight = contentHeight),
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = FORECAST_MAP_PANEL_PEEK),
+                    .zIndex(if (hasOverlay) 1f else 0f),
             )
             // Sibling of the forecast content so the draggable map panel survives the chart's
             // background reloads instead of being torn down and re-created on every location update.
             routeState.location?.let { location ->
                 WebForecastMapPanel(
                     currentLocation = location,
+                    favoritePlaces = favoritePlaces,
                     mapLayer = preferences.mapLayer,
+                    maxMapHeight = maxForecastMapHeight(contentHeight),
+                    onMapHeightChanged = { mapHeight = it },
                     onLocationChanged = { updated ->
                         onNavigate(routeState.copy(location = updated))
                     },
@@ -367,7 +387,6 @@ private fun SavedPlace.toLocation(): PlaceLocation {
 }
 
 private const val AUTO_OPEN_FAVORITE_THRESHOLD = 2
-private val FORECAST_MAP_PANEL_PEEK = 28.dp
 
 @Preview(name = "Web about shell content", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable

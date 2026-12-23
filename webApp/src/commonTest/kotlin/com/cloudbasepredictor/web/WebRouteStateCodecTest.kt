@@ -147,6 +147,19 @@ class WebRouteStateCodecTest {
     }
 
     @Test
+    fun renamedFavoriteUpdatesTheLinkWithoutNavigation() {
+        val base = WebRouteState(
+            destination = WebDestination.Forecast,
+            location = PlaceLocation(47.0, 11.0, "A"),
+        )
+        val renamed = base.copy(location = PlaceLocation(47.0, 11.0, "Start & Süd"))
+
+        assertFalse(isRouteNavigation(base, renamed))
+        val shared = WebRouteStateCodec.decode(WebRouteStateCodec.encodeFragment(renamed))
+        assertEquals("Start & Süd", shared.location?.name)
+    }
+
+    @Test
     fun invalidForecastQueryFallsBackToSafeDefaults() {
         assertEquals(
             WebRouteState(),

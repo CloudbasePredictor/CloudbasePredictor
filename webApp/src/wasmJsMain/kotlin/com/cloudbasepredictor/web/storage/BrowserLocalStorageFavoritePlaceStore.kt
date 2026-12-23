@@ -44,7 +44,13 @@ class BrowserLocalStorageFavoritePlaceStore(
 
     override suspend fun upsert(place: SavedPlace) {
         val favorite = place.copy(isFavorite = true)
-        val updated = listOf(favorite) + places.value.filterNot { it.id == favorite.id }
+        // A renamed favorite keeps its place in the list; a new one goes first.
+        val isSaved = places.value.any { it.id == favorite.id }
+        val updated = if (isSaved) {
+            places.value.map { if (it.id == favorite.id) favorite else it }
+        } else {
+            listOf(favorite) + places.value
+        }
         places.value = updated
         persistOrDisable(updated)
     }

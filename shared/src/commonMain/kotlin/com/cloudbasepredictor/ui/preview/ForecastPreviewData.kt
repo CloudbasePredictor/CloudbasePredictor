@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MagicNumber")
+@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
 
 package com.cloudbasepredictor.ui.preview
 
@@ -12,6 +12,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
+import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderCloudForecastChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderStuveChart
@@ -64,6 +65,49 @@ object ForecastPreviewData {
         modelGeneratedAtMillis = 1_752_199_200_000L,
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
+    )
+
+    val helpStrings = ForecastHelpStrings(
+        thermicTitle = "Thermic forecast help",
+        thermicSummary = "Color shows estimated air updraft in m/s, not glider net climb. The scale runs from pale blue through green to red.",
+        thermicModelBlocksInfo = "Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.",
+        thermicCursorInfo = "Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.",
+        thermicDashedLinesTitle = "Lines, bands and diagnostics:",
+        thermicDryTopLine = "Orange hatch - thermal-top uncertainty",
+        thermicCloudBaseLine = "Blue translucent area - possible cloud layer, not dry lift",
+        thermicMoistTopLine = "Purple - moist/cloud top",
+        thermicPressureLevelsLine = "Grey dashed - raw pressure levels",
+        stuveTitle = "Skew-T log-P diagram",
+        stuveSummary = "Vertical sounding for one forecast hour. Higher altitude is upward; pressure decreases upward.",
+        stuveLinesTitle = "Lines:",
+        stuveTemperatureLine = "Red - air temperature",
+        stuveDewpointLine = "Blue - dew point",
+        stuveParcelLine = "Grey dashed - default parcel path",
+        stuveActiveParcelLine = "Green - parcel path from your tap or heating change",
+        stuveCclLine = "Brown dashed - estimated cumulus base (CCL)",
+        stuveReferenceGrid = "Pale green, teal, and blue grid lines are dry adiabats, moist adiabats, and mixing-ratio lines. The right strip marks humid layers.",
+        stuveControlsTitle = "Controls:",
+        stuveControlHour = "Time slider - switch forecast hour.",
+        stuveControlCursor = "Tap or drag the chart - read temperature, dew point, parcel, wind, pressure, and altitude at a level.",
+        stuveControlHeatingZoom = "Drag the green bottom handle to change parcel start temperature. Pinch to zoom altitude.",
+        windTitle = "Wind forecast help",
+        windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum (km/h):",
+        windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
+        windMoistureTitle = "Moisture cues:",
+        windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",
+        cloudTitle = "Cloud forecast help",
+        cloudSummary = "Cloud coverage and solar energy at the ground.",
+        cloudLegendSun = "Sun h - direct sunshine reaching the ground.",
+        cloudLegendRadiation = "W/m² - solar energy at the ground; the main thermal trigger.",
+        cloudLegendLayers = "High / Mid / Low - sky coverage by layer, not cloud thickness.",
+        cloudLegendRain = "Rain - probability and amount.",
+        statusNoPlace = "No place is selected yet. Open a point from the map to load forecast context for this screen.",
+        modelLabel = "Weather model",
+        dataDownloadedLabel = "Data downloaded",
+        modelGeneratedLabel = "Model run",
+        thermicScaleStart = "weak air lift",
+        windScaleStart = "calm",
+        scaleMaximum = "scale maximum",
     )
 
     fun stateForMode(

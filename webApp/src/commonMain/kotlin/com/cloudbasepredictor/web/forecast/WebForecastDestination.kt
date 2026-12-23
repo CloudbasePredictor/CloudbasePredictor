@@ -57,10 +57,12 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.favoriteDialogInitialName
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.WindForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -80,26 +82,31 @@ fun WebForecastDestination(
     favoritePlaces: List<SavedPlace>,
     onRouteChanged: (WebRouteState) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
-    onFavoriteToggle: (PlaceLocation, Boolean) -> Unit,
+    onSaveFavorite: (PlaceLocation, String) -> Unit,
+    onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
+    mapPanel: WebForecastMapPanelSpace,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
     val location = routeState.location
+    val contentModifier = modifier.padding(bottom = mapPanel.height)
     if (location == null) {
         WebForecastNoLocation(
             onChooseLocation = {
                 onRouteChanged(routeState.copy(destination = WebDestination.Map))
             },
-            modifier = modifier,
+            modifier = contentModifier,
         )
         return
     }
 
     val currentRoute by rememberUpdatedState(routeState)
-    val controller = remember(location, routeState.model, repository) {
+    // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
+    val point = location.copy(name = null)
+    val controller = remember(point, routeState.model, repository) {
         ForecastLoadController(
             fetch = { forceRefresh ->
                 val result = repository.load(
@@ -130,11 +137,11 @@ fun WebForecastDestination(
         result == null && loadState.failed -> WebForecastError(
             message = strings.forecastLoadError,
             onRetry = { scope.launch { controller.load(forceRefresh = true) } },
-            modifier = modifier,
+            modifier = contentModifier,
         )
-        result == null -> WebForecastLoading(location, modifier)
+        result == null -> WebForecastLoading(location, contentModifier)
         else -> {
-            var visibleTopAltitudeKm by remember(location, routeState.model) {
+            var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
             }
             val readyState = remember(
@@ -170,7 +177,7 @@ fun WebForecastDestination(
                 WebForecastError(
                     message = strings.forecastLoadError,
                     onRetry = { scope.launch { controller.load(forceRefresh = true) } },
-                    modifier = modifier,
+                    modifier = contentModifier,
                 )
                 return
             }
@@ -185,13 +192,15 @@ fun WebForecastDestination(
                 isFavorite = isFavorite,
                 onRouteChanged = onRouteChanged,
                 onForecastModelSelected = onForecastModelSelected,
-                onFavoriteToggle = { onFavoriteToggle(location, isFavorite) },
+                onSaveFavorite = { name -> onSaveFavorite(location, name) },
+                onDeleteFavorite = { onDeleteFavorite(location) },
                 onShareRequested = onShareRequested,
                 onRefreshRequested = { scope.launch { controller.load(forceRefresh = true) } },
                 onVisibleTopAltitudeChanged = {
                     visibleTopAltitudeKm = it
                     onTopAltitudeChanged(it)
                 },
+                currentTopAltitudeKm = { visibleTopAltitudeKm },
                 onJumpToFavorite = { place ->
                     onRouteChanged(
                         routeState.copy(
@@ -200,6 +209,7 @@ fun WebForecastDestination(
                     )
                 },
                 otherFavorites = favoritePlaces.filterNot { it.id == currentId },
+                mapPanel = mapPanel,
                 modifier = modifier,
             )
         }
@@ -217,17 +227,21 @@ private fun WebForecastReadyContent(
     isFavorite: Boolean,
     onRouteChanged: (WebRouteState) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
-    onFavoriteToggle: () -> Unit,
+    onSaveFavorite: (String) -> Unit,
+    onDeleteFavorite: () -> Unit,
     onShareRequested: () -> Unit,
     onRefreshRequested: () -> Unit,
     onVisibleTopAltitudeChanged: (Float) -> Unit,
+    currentTopAltitudeKm: () -> Float,
     onJumpToFavorite: (SavedPlace) -> Unit,
     otherFavorites: List<SavedPlace>,
+    mapPanel: WebForecastMapPanelSpace,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
     var showModelSheet by remember(routeState.location) { mutableStateOf(false) }
     var showSaveDialog by remember(routeState.location) { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
     var visibleDayCount by remember(uiState.dayChips.size) {
         mutableIntStateOf(INITIAL_VISIBLE_DAY_CHIPS)
     }
@@ -245,6 +259,7 @@ private fun WebForecastReadyContent(
                 .align(Alignment.TopCenter)
                 .widthIn(max = ForecastContentMaxWidth)
                 .fillMaxSize()
+                .padding(bottom = mapPanel.height)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -260,7 +275,6 @@ private fun WebForecastReadyContent(
                 isRefreshing = isRefreshing,
                 onRefreshRequested = onRefreshRequested,
                 onShareRequested = onShareRequested,
-                onFavoriteToggle = onFavoriteToggle,
             )
 
             if (refreshFailed) {
@@ -270,15 +284,23 @@ private fun WebForecastReadyContent(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            WebForecastModePicker(
-                selectedMode = routeState.mode,
-                onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
-            )
-            WebForecastModelPill(
-                selectedModel = routeState.model,
-                resolvedModel = uiState.resolvedModel,
-                onClick = { showModelSheet = true },
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WebForecastModePicker(
+                    selectedMode = routeState.mode,
+                    onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+                )
+                WebForecastHelpButton(onClick = { showHelp = true })
+            }
+            if (!mapPanel.hidesModelPill) {
+                WebForecastModelPill(
+                    selectedModel = routeState.model,
+                    resolvedModel = uiState.resolvedModel,
+                    onClick = { showModelSheet = true },
+                )
+            }
             ScrollableChipRow {
                 uiState.dayChips.take(shownDayCount).forEachIndexed { index, day ->
                     val isSelected = index == uiState.selectedDayIndex
@@ -307,13 +329,19 @@ private fun WebForecastReadyContent(
                 mode = routeState.mode,
                 uiState = uiState,
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
+                currentTopAltitudeKm = currentTopAltitudeKm,
                 onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
             )
+            // The summary makes room for the chart while the map is open; the attribution always stays.
             Text(
-                text = "${uiState.forecastText} · ${strings.forecastDataAttribution}",
+                text = if (mapPanel.isMapOpen) {
+                    strings.forecastDataAttribution
+                } else {
+                    "${uiState.forecastText} · ${strings.forecastDataAttribution}"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -333,15 +361,18 @@ private fun WebForecastReadyContent(
 
         if (showSaveDialog) {
             WebSaveFavoriteDialog(
-                currentName = uiState.selectedPlace?.name
-                    ?: routeState.location?.name
-                    ?: strings.newLocation,
+                currentName = favoriteDialogInitialName(uiState.selectedPlace),
                 isFavorite = isFavorite,
                 otherFavorites = otherFavorites,
-                onToggleFavorite = onFavoriteToggle,
+                onSave = onSaveFavorite,
+                onDelete = onDeleteFavorite,
                 onJumpToFavorite = onJumpToFavorite,
                 onDismiss = { showSaveDialog = false },
             )
+        }
+
+        if (showHelp) {
+            WebForecastHelpDialog(uiState = uiState, onDismiss = { showHelp = false })
         }
     }
 }
@@ -355,7 +386,6 @@ private fun ForecastHeader(
     isRefreshing: Boolean,
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
-    onFavoriteToggle: () -> Unit,
 ) {
     val strings = LocalWebStrings.current
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -392,7 +422,7 @@ private fun ForecastHeader(
                 isFavorite = isFavorite,
                 onRefreshRequested = onRefreshRequested,
                 onShareRequested = onShareRequested,
-                onFavoriteToggle = onFavoriteToggle,
+                onEditFavorite = onEditFavorite,
             )
         }
     }
@@ -405,7 +435,7 @@ private fun ForecastHeaderActions(
     isFavorite: Boolean,
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
-    onFavoriteToggle: () -> Unit,
+    onEditFavorite: () -> Unit,
 ) {
     val strings = LocalWebStrings.current
     if (compact) {
@@ -428,10 +458,10 @@ private fun ForecastHeaderActions(
         IconButton(onClick = onShareRequested) {
             Icon(imageVector = Icons.Outlined.ContentCopy, contentDescription = strings.copyLink)
         }
-        IconButton(onClick = onFavoriteToggle) {
+        IconButton(onClick = onEditFavorite) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                contentDescription = if (isFavorite) strings.removeFavorite else strings.saveFavorite,
+                contentDescription = if (isFavorite) strings.editFavorite else strings.saveFavorite,
             )
         }
     } else {
@@ -447,8 +477,8 @@ private fun ForecastHeaderActions(
                 Text(strings.actionRefresh)
             }
             OutlinedButton(onClick = onShareRequested) { Text(strings.copyLink) }
-            OutlinedButton(onClick = onFavoriteToggle) {
-                Text(if (isFavorite) strings.removeFavorite else strings.saveFavorite)
+            OutlinedButton(onClick = onEditFavorite) {
+                Text(if (isFavorite) strings.editFavorite else strings.saveFavorite)
             }
         }
     }
@@ -459,11 +489,18 @@ private fun ForecastChart(
     mode: ForecastMode,
     uiState: ForecastReadyUiState,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    currentTopAltitudeKm: () -> Float,
     onHourChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
-    Box(modifier = modifier) {
+    // The cloud view has no altitude axis and scrolls with the wheel instead.
+    val wheelZoom = if (mode == ForecastMode.CLOUD) {
+        Modifier
+    } else {
+        Modifier.forecastWheelZoom(currentTopAltitudeKm, onVisibleTopAltitudeChange)
+    }
+    Box(modifier = modifier.then(wheelZoom)) {
         when (mode) {
             ForecastMode.THERMIC -> ThermicForecastView(
                 uiState = uiState,
@@ -597,12 +634,15 @@ private fun WebForecastReadyContentPreview() {
             isFavorite = true,
             onRouteChanged = {},
             onForecastModelSelected = {},
-            onFavoriteToggle = {},
+            onSaveFavorite = {},
+            onDeleteFavorite = {},
             onShareRequested = {},
             onRefreshRequested = {},
             onVisibleTopAltitudeChanged = {},
+            currentTopAltitudeKm = { DEFAULT_VISIBLE_TOP_ALTITUDE_KM },
             onJumpToFavorite = {},
             otherFavorites = emptyList(),
+            mapPanel = WebForecastMapPanelSpace(),
         )
     }
 }

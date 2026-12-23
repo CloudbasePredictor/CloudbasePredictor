@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 
 /**
  * UI strings for the web app, selected by the current [WebLanguage] and provided through
@@ -8,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * the browser release gate asserts several of them as control names (with English as its default).
  *
  * Fields whose name ends in `...ContentDescription`, `...Suffix`, `...Prefix`, `loadingForecastFor`,
- * `addedToFavorites`, `editFavoriteContentDescription` and the `launchDetail*` group carry a single
+ * `addedToFavorites`, `mapUpdateToo*`, `editFavoriteContentDescription` and the `launchDetail*` group carry a single
  * `%s` placeholder that call sites fill via [String.replace]; keep the placeholder in every
  * translation.
  */
@@ -31,7 +32,8 @@ class WebStrings(
     val openMap: String,
     val copyLink: String,
     val saveFavorite: String,
-    val removeFavorite: String,
+    val editFavorite: String,
+    val actionDelete: String,
     val showForecast: String,
     val moreDays: String,
     val couldNotRefresh: String,
@@ -101,11 +103,8 @@ class WebStrings(
     val removeFavoriteContentDescription: String,
     val openForecastContentDescription: String,
     // Save-favorite dialog
-    val removeFromFavorites: String,
-    val saveToFavorites: String,
     val jumpToAnotherFavorite: String,
     val jumpToFavoriteContentDescription: String,
-    val newLocation: String,
     // Forecast destination
     val forecastDataAttribution: String,
     val noThermalsMessage: String,
@@ -117,6 +116,10 @@ class WebStrings(
     // Forecast model pill
     val forecastModelPillLabel: String,
     val forecastModelResolvedSuffix: String,
+    // Forecast help and map panel
+    val openForecastHelp: String,
+    val mapUpdateTooSoon: String,
+    val mapUpdateTooClose: String,
     // Map DOM overlay
     val mapAriaLabel: String,
     val loadingMap: String,
@@ -146,6 +149,7 @@ class WebStrings(
     val manualErrorLatitudeRange: String,
     val manualErrorLongitudeRange: String,
     val forecast: WebForecastStrings,
+    val forecastHelp: ForecastHelpStrings,
 )
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -181,7 +185,8 @@ val englishWebStrings = WebStrings(
     openMap = "Open map",
     copyLink = "Copy link",
     saveFavorite = "Save favorite",
-    removeFavorite = "Remove favorite",
+    editFavorite = "Edit favorite",
+    actionDelete = "Delete",
     showForecast = "Show forecast",
     moreDays = "More days",
     couldNotRefresh = "Could not refresh — showing the saved forecast.",
@@ -245,11 +250,8 @@ val englishWebStrings = WebStrings(
         "to keep forecasts one tap away.",
     removeFavoriteContentDescription = "Remove %s from favorites",
     openForecastContentDescription = "Open forecast for %s",
-    removeFromFavorites = "Remove from favorites",
-    saveToFavorites = "Save to favorites",
     jumpToAnotherFavorite = "Jump to another favorite",
     jumpToFavoriteContentDescription = "Jump to %s",
-    newLocation = "New location",
     forecastDataAttribution = "Forecast data by Open-Meteo.com",
     noThermalsMessage = "No usable thermals are forecast for this period.",
     chooseLocationPrompt = "Choose a location to load a soaring forecast.",
@@ -259,6 +261,9 @@ val englishWebStrings = WebStrings(
     editFavoriteContentDescription = "Edit favorite: %s",
     forecastModelPillLabel = "Model: ",
     forecastModelResolvedSuffix = " (resolved: %s)",
+    openForecastHelp = "Open forecast help",
+    mapUpdateTooSoon = "Forecast not updated: wait %s seconds before moving the map again.",
+    mapUpdateTooClose = "Forecast not updated: move at least %s m from the current forecast point.",
     mapAriaLabel = "Forecast location map",
     loadingMap = "Loading map…",
     useMyLocation = "Use my location",
@@ -287,6 +292,7 @@ val englishWebStrings = WebStrings(
     manualErrorLatitudeRange = "Latitude must be between -90 and 90.",
     manualErrorLongitudeRange = "Longitude must be between -180 and 180.",
     forecast = englishWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val germanWebStrings = WebStrings(
@@ -305,7 +311,8 @@ val germanWebStrings = WebStrings(
     openMap = "Karte öffnen",
     copyLink = "Link kopieren",
     saveFavorite = "Favorit speichern",
-    removeFavorite = "Favorit entfernen",
+    editFavorite = "Favorit bearbeiten",
+    actionDelete = "Löschen",
     showForecast = "Vorhersage anzeigen",
     moreDays = "Mehr Tage",
     couldNotRefresh = "Aktualisierung fehlgeschlagen – gespeicherte Vorhersage wird angezeigt.",
@@ -369,11 +376,8 @@ val germanWebStrings = WebStrings(
         "damit Vorhersagen nur einen Tipp entfernt sind.",
     removeFavoriteContentDescription = "%s aus Favoriten entfernen",
     openForecastContentDescription = "Vorhersage für %s öffnen",
-    removeFromFavorites = "Aus Favoriten entfernen",
-    saveToFavorites = "Zu Favoriten hinzufügen",
     jumpToAnotherFavorite = "Zu anderem Favoriten springen",
     jumpToFavoriteContentDescription = "Zu %s springen",
-    newLocation = "Neuer Ort",
     forecastDataAttribution = "Vorhersagedaten von Open-Meteo.com",
     noThermalsMessage = "Für diesen Zeitraum wird keine nutzbare Thermik vorhergesagt.",
     chooseLocationPrompt = "Wähle einen Ort, um eine Soaring-Vorhersage zu laden.",
@@ -383,6 +387,9 @@ val germanWebStrings = WebStrings(
     editFavoriteContentDescription = "Favorit bearbeiten: %s",
     forecastModelPillLabel = "Modell: ",
     forecastModelResolvedSuffix = " (aufgelöst: %s)",
+    openForecastHelp = "Vorhersagehilfe öffnen",
+    mapUpdateTooSoon = "Vorhersage nicht aktualisiert: Warte %s Sekunden, bevor du die Karte erneut bewegst.",
+    mapUpdateTooClose = "Vorhersage nicht aktualisiert: Bewege dich mindestens %s m vom aktuellen Vorhersagepunkt weg.",
     mapAriaLabel = "Karte zur Vorhersage-Ortsauswahl",
     loadingMap = "Karte wird geladen…",
     useMyLocation = "Meinen Standort verwenden",
@@ -411,6 +418,7 @@ val germanWebStrings = WebStrings(
     manualErrorLatitudeRange = "Der Breitengrad muss zwischen -90 und 90 liegen.",
     manualErrorLongitudeRange = "Der Längengrad muss zwischen -180 und 180 liegen.",
     forecast = germanWebForecastStrings,
+    forecastHelp = germanForecastHelpStrings,
 )
 
 val spanishWebStrings = WebStrings(
@@ -429,7 +437,8 @@ val spanishWebStrings = WebStrings(
     openMap = "Abrir el mapa",
     copyLink = "Copiar enlace",
     saveFavorite = "Guardar favorito",
-    removeFavorite = "Quitar favorito",
+    editFavorite = "Editar favorito",
+    actionDelete = "Eliminar",
     showForecast = "Ver pronóstico",
     moreDays = "Más días",
     couldNotRefresh = "No se pudo actualizar: se muestra el pronóstico guardado.",
@@ -493,11 +502,8 @@ val spanishWebStrings = WebStrings(
         "para tener los pronósticos a un toque.",
     removeFavoriteContentDescription = "Quitar %s de favoritos",
     openForecastContentDescription = "Abrir pronóstico de %s",
-    removeFromFavorites = "Quitar de favoritos",
-    saveToFavorites = "Guardar en favoritos",
     jumpToAnotherFavorite = "Ir a otro favorito",
     jumpToFavoriteContentDescription = "Ir a %s",
-    newLocation = "Nueva ubicación",
     forecastDataAttribution = "Datos del pronóstico de Open-Meteo.com",
     noThermalsMessage = "No se prevén térmicas aprovechables para este período.",
     chooseLocationPrompt = "Elige una ubicación para cargar un pronóstico de vuelo.",
@@ -507,6 +513,9 @@ val spanishWebStrings = WebStrings(
     editFavoriteContentDescription = "Editar favorito: %s",
     forecastModelPillLabel = "Modelo: ",
     forecastModelResolvedSuffix = " (resuelto: %s)",
+    openForecastHelp = "Abrir la ayuda del pronóstico",
+    mapUpdateTooSoon = "Pronóstico no actualizado: espera %s segundos antes de volver a mover el mapa.",
+    mapUpdateTooClose = "Pronóstico no actualizado: aléjate al menos %s m del punto de pronóstico actual.",
     mapAriaLabel = "Mapa de selección de ubicación del pronóstico",
     loadingMap = "Cargando el mapa…",
     useMyLocation = "Usar mi ubicación",
@@ -535,6 +544,7 @@ val spanishWebStrings = WebStrings(
     manualErrorLatitudeRange = "La latitud debe estar entre -90 y 90.",
     manualErrorLongitudeRange = "La longitud debe estar entre -180 y 180.",
     forecast = spanishWebForecastStrings,
+    forecastHelp = spanishForecastHelpStrings,
 )
 
 val frenchWebStrings = WebStrings(
@@ -553,7 +563,8 @@ val frenchWebStrings = WebStrings(
     openMap = "Ouvrir la carte",
     copyLink = "Copier le lien",
     saveFavorite = "Ajouter aux favoris",
-    removeFavorite = "Retirer des favoris",
+    editFavorite = "Modifier le favori",
+    actionDelete = "Supprimer",
     showForecast = "Voir les prévisions",
     moreDays = "Plus de jours",
     couldNotRefresh = "Actualisation impossible — prévisions enregistrées affichées.",
@@ -618,11 +629,8 @@ val frenchWebStrings = WebStrings(
         "pour garder les prévisions à portée de main.",
     removeFavoriteContentDescription = "Retirer %s des favoris",
     openForecastContentDescription = "Ouvrir les prévisions pour %s",
-    removeFromFavorites = "Retirer des favoris",
-    saveToFavorites = "Ajouter aux favoris",
     jumpToAnotherFavorite = "Aller à un autre favori",
     jumpToFavoriteContentDescription = "Aller à %s",
-    newLocation = "Nouveau lieu",
     forecastDataAttribution = "Données de prévision par Open-Meteo.com",
     noThermalsMessage = "Aucune ascendance exploitable n'est prévue pour cette période.",
     chooseLocationPrompt = "Choisissez un lieu pour charger des prévisions de vol.",
@@ -632,6 +640,9 @@ val frenchWebStrings = WebStrings(
     editFavoriteContentDescription = "Modifier le favori : %s",
     forecastModelPillLabel = "Modèle : ",
     forecastModelResolvedSuffix = " (résolu : %s)",
+    openForecastHelp = "Ouvrir l'aide des prévisions",
+    mapUpdateTooSoon = "Prévisions non mises à jour : attendez %s secondes avant de déplacer à nouveau la carte.",
+    mapUpdateTooClose = "Prévisions non mises à jour : déplacez-vous d'au moins %s m du point de prévision actuel.",
     mapAriaLabel = "Carte de sélection du lieu de prévision",
     loadingMap = "Chargement de la carte…",
     useMyLocation = "Utiliser ma position",
@@ -660,6 +671,7 @@ val frenchWebStrings = WebStrings(
     manualErrorLatitudeRange = "La latitude doit être comprise entre -90 et 90.",
     manualErrorLongitudeRange = "La longitude doit être comprise entre -180 et 180.",
     forecast = frenchWebForecastStrings,
+    forecastHelp = frenchForecastHelpStrings,
 )
 
 val portugueseWebStrings = WebStrings(
@@ -678,7 +690,8 @@ val portugueseWebStrings = WebStrings(
     openMap = "Abrir o mapa",
     copyLink = "Copiar ligação",
     saveFavorite = "Guardar favorito",
-    removeFavorite = "Remover favorito",
+    editFavorite = "Editar favorito",
+    actionDelete = "Eliminar",
     showForecast = "Ver previsão",
     moreDays = "Mais dias",
     couldNotRefresh = "Não foi possível atualizar — a mostrar a previsão guardada.",
@@ -742,11 +755,8 @@ val portugueseWebStrings = WebStrings(
         "para ter as previsões a um toque de distância.",
     removeFavoriteContentDescription = "Remover %s dos favoritos",
     openForecastContentDescription = "Abrir a previsão de %s",
-    removeFromFavorites = "Remover dos favoritos",
-    saveToFavorites = "Guardar nos favoritos",
     jumpToAnotherFavorite = "Ir para outro favorito",
     jumpToFavoriteContentDescription = "Ir para %s",
-    newLocation = "Novo local",
     forecastDataAttribution = "Dados de previsão por Open-Meteo.com",
     noThermalsMessage = "Não se prevê térmica aproveitável para este período.",
     chooseLocationPrompt = "Escolha um local para carregar uma previsão de voo.",
@@ -756,6 +766,9 @@ val portugueseWebStrings = WebStrings(
     editFavoriteContentDescription = "Editar favorito: %s",
     forecastModelPillLabel = "Modelo: ",
     forecastModelResolvedSuffix = " (resolvido: %s)",
+    openForecastHelp = "Abrir a ajuda da previsão",
+    mapUpdateTooSoon = "Previsão não atualizada: aguarde %s segundos antes de mover novamente o mapa.",
+    mapUpdateTooClose = "Previsão não atualizada: afaste-se pelo menos %s m do ponto de previsão atual.",
     mapAriaLabel = "Mapa de seleção do local de previsão",
     loadingMap = "A carregar o mapa…",
     useMyLocation = "Usar a minha localização",
@@ -784,6 +797,7 @@ val portugueseWebStrings = WebStrings(
     manualErrorLatitudeRange = "A latitude deve estar entre -90 e 90.",
     manualErrorLongitudeRange = "A longitude deve estar entre -180 e 180.",
     forecast = portugueseWebForecastStrings,
+    forecastHelp = portugueseForecastHelpStrings,
 )
 
 val russianWebStrings = WebStrings(
@@ -802,7 +816,8 @@ val russianWebStrings = WebStrings(
     openMap = "Открыть карту",
     copyLink = "Копировать ссылку",
     saveFavorite = "В избранное",
-    removeFavorite = "Убрать из избранного",
+    editFavorite = "Изменить избранное",
+    actionDelete = "Удалить",
     showForecast = "Показать прогноз",
     moreDays = "Больше дней",
     couldNotRefresh = "Не удалось обновить — показан сохранённый прогноз.",
@@ -866,11 +881,8 @@ val russianWebStrings = WebStrings(
         "чтобы прогнозы были в одно касание.",
     removeFavoriteContentDescription = "Удалить %s из избранного",
     openForecastContentDescription = "Открыть прогноз для %s",
-    removeFromFavorites = "Убрать из избранного",
-    saveToFavorites = "Добавить в избранное",
     jumpToAnotherFavorite = "Перейти к другому избранному",
     jumpToFavoriteContentDescription = "Перейти к %s",
-    newLocation = "Новое место",
     forecastDataAttribution = "Данные прогноза от Open-Meteo.com",
     noThermalsMessage = "На этот период пригодные термики не прогнозируются.",
     chooseLocationPrompt = "Выберите место, чтобы загрузить прогноз для полётов.",
@@ -880,6 +892,9 @@ val russianWebStrings = WebStrings(
     editFavoriteContentDescription = "Изменить избранное: %s",
     forecastModelPillLabel = "Модель: ",
     forecastModelResolvedSuffix = " (выбрано: %s)",
+    openForecastHelp = "Открыть справку по прогнозу",
+    mapUpdateTooSoon = "Прогноз не обновлён: подождите %s с, прежде чем снова двигать карту.",
+    mapUpdateTooClose = "Прогноз не обновлён: переместитесь не менее чем на %s м от текущей точки прогноза.",
     mapAriaLabel = "Карта выбора места прогноза",
     loadingMap = "Загрузка карты…",
     useMyLocation = "Использовать моё местоположение",
@@ -908,6 +923,7 @@ val russianWebStrings = WebStrings(
     manualErrorLatitudeRange = "Широта должна быть от -90 до 90.",
     manualErrorLongitudeRange = "Долгота должна быть от -180 до 180.",
     forecast = russianWebForecastStrings,
+    forecastHelp = russianForecastHelpStrings,
 )
 
 val georgianWebStrings = WebStrings(
@@ -926,7 +942,8 @@ val georgianWebStrings = WebStrings(
     openMap = "რუკის გახსნა",
     copyLink = "ბმულის კოპირება",
     saveFavorite = "რჩეულში დამატება",
-    removeFavorite = "რჩეულიდან წაშლა",
+    editFavorite = "რჩეულის რედაქტირება",
+    actionDelete = "წაშლა",
     showForecast = "პროგნოზის ჩვენება",
     moreDays = "მეტი დღე",
     couldNotRefresh = "განახლება ვერ მოხერხდა — ნაჩვენებია შენახული პროგნოზი.",
@@ -991,11 +1008,8 @@ val georgianWebStrings = WebStrings(
         "რომ პროგნოზები ერთ შეხებაზე გქონდეს.",
     removeFavoriteContentDescription = "%s-ის რჩეულებიდან წაშლა",
     openForecastContentDescription = "%s-ის პროგნოზის გახსნა",
-    removeFromFavorites = "რჩეულებიდან წაშლა",
-    saveToFavorites = "რჩეულებში დამატება",
     jumpToAnotherFavorite = "სხვა რჩეულზე გადასვლა",
     jumpToFavoriteContentDescription = "%s-ზე გადასვლა",
-    newLocation = "ახალი ადგილი",
     forecastDataAttribution = "პროგნოზის მონაცემები Open-Meteo.com-ისგან",
     noThermalsMessage = "ამ პერიოდისთვის გამოსადეგი თერმიკი არ იწინასწარმეტყველება.",
     chooseLocationPrompt = "აირჩიე ადგილი, რომ ჩაიტვირთოს ფრენის პროგნოზი.",
@@ -1005,6 +1019,9 @@ val georgianWebStrings = WebStrings(
     editFavoriteContentDescription = "რჩეულის რედაქტირება: %s",
     forecastModelPillLabel = "მოდელი: ",
     forecastModelResolvedSuffix = " (გადაწყდა: %s)",
+    openForecastHelp = "პროგნოზის დახმარების გახსნა",
+    mapUpdateTooSoon = "პროგნოზი არ განახლდა: დაელოდეთ %s წამს, სანამ რუკას ხელახლა გადააადგილებთ.",
+    mapUpdateTooClose = "პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %s მ.",
     mapAriaLabel = "პროგნოზის ადგილის ასარჩევი რუკა",
     loadingMap = "იტვირთება რუკა…",
     useMyLocation = "ჩემი მდებარეობის გამოყენება",
@@ -1033,6 +1050,7 @@ val georgianWebStrings = WebStrings(
     manualErrorLatitudeRange = "განედი უნდა იყოს -90-სა და 90-ს შორის.",
     manualErrorLongitudeRange = "გრძედი უნდა იყოს -180-სა და 180-ს შორის.",
     forecast = georgianWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val thaiWebStrings = WebStrings(
@@ -1051,7 +1069,8 @@ val thaiWebStrings = WebStrings(
     openMap = "เปิดแผนที่",
     copyLink = "คัดลอกลิงก์",
     saveFavorite = "บันทึกรายการโปรด",
-    removeFavorite = "ลบรายการโปรด",
+    editFavorite = "แก้ไขรายการโปรด",
+    actionDelete = "ลบ",
     showForecast = "แสดงการพยากรณ์",
     moreDays = "วันเพิ่มเติม",
     couldNotRefresh = "ไม่สามารถรีเฟรชได้ — กำลังแสดงการพยากรณ์ที่บันทึกไว้",
@@ -1115,11 +1134,8 @@ val thaiWebStrings = WebStrings(
         "เพื่อให้เข้าถึงการพยากรณ์ได้ในแตะเดียว",
     removeFavoriteContentDescription = "ลบ %s ออกจากรายการโปรด",
     openForecastContentDescription = "เปิดการพยากรณ์สำหรับ %s",
-    removeFromFavorites = "ลบออกจากรายการโปรด",
-    saveToFavorites = "บันทึกลงรายการโปรด",
     jumpToAnotherFavorite = "ไปยังรายการโปรดอื่น",
     jumpToFavoriteContentDescription = "ไปยัง %s",
-    newLocation = "สถานที่ใหม่",
     forecastDataAttribution = "ข้อมูลพยากรณ์โดย Open-Meteo.com",
     noThermalsMessage = "ไม่มีการพยากรณ์กระแสอากาศร้อนที่ใช้งานได้สำหรับช่วงเวลานี้",
     chooseLocationPrompt = "เลือกสถานที่เพื่อโหลดการพยากรณ์สำหรับการบิน",
@@ -1129,6 +1145,9 @@ val thaiWebStrings = WebStrings(
     editFavoriteContentDescription = "แก้ไขรายการโปรด: %s",
     forecastModelPillLabel = "แบบจำลอง: ",
     forecastModelResolvedSuffix = " (แก้ไขเป็น: %s)",
+    openForecastHelp = "เปิดวิธีใช้การพยากรณ์",
+    mapUpdateTooSoon = "ไม่ได้อัปเดตการพยากรณ์: รอ %s วินาทีก่อนเลื่อนแผนที่อีกครั้ง",
+    mapUpdateTooClose = "ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %s ม.",
     mapAriaLabel = "แผนที่เลือกตำแหน่งพยากรณ์",
     loadingMap = "กำลังโหลดแผนที่…",
     useMyLocation = "ใช้ตำแหน่งของฉัน",
@@ -1157,6 +1176,7 @@ val thaiWebStrings = WebStrings(
     manualErrorLatitudeRange = "ละติจูดต้องอยู่ระหว่าง -90 ถึง 90",
     manualErrorLongitudeRange = "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180",
     forecast = thaiWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val chineseWebStrings = WebStrings(
@@ -1175,7 +1195,8 @@ val chineseWebStrings = WebStrings(
     openMap = "打开地图",
     copyLink = "复制链接",
     saveFavorite = "保存收藏",
-    removeFavorite = "移除收藏",
+    editFavorite = "编辑收藏",
+    actionDelete = "删除",
     showForecast = "显示预报",
     moreDays = "更多天数",
     couldNotRefresh = "无法刷新 — 正在显示已保存的预报。",
@@ -1238,11 +1259,8 @@ val chineseWebStrings = WebStrings(
     favoritesEmpty = "还没有收藏地点。在地图上选择一个地点并保存，即可一键查看预报。",
     removeFavoriteContentDescription = "将 %s 从收藏中移除",
     openForecastContentDescription = "打开 %s 的预报",
-    removeFromFavorites = "从收藏中移除",
-    saveToFavorites = "保存到收藏",
     jumpToAnotherFavorite = "跳转到其他收藏",
     jumpToFavoriteContentDescription = "跳转到 %s",
-    newLocation = "新地点",
     forecastDataAttribution = "预报数据由 Open-Meteo.com 提供",
     noThermalsMessage = "预计此时段没有可用的热气流。",
     chooseLocationPrompt = "选择一个地点以加载翱翔预报。",
@@ -1252,6 +1270,9 @@ val chineseWebStrings = WebStrings(
     editFavoriteContentDescription = "编辑收藏：%s",
     forecastModelPillLabel = "模型：",
     forecastModelResolvedSuffix = "（已解析：%s）",
+    openForecastHelp = "打开预报帮助",
+    mapUpdateTooSoon = "预报未更新：请等待 %s 秒后再移动地图。",
+    mapUpdateTooClose = "预报未更新：请从当前预报点移动至少 %s 米。",
     mapAriaLabel = "预报地点选择地图",
     loadingMap = "正在加载地图…",
     useMyLocation = "使用我的位置",
@@ -1280,4 +1301,5 @@ val chineseWebStrings = WebStrings(
     manualErrorLatitudeRange = "纬度必须在 -90 到 90 之间。",
     manualErrorLongitudeRange = "经度必须在 -180 到 180 之间。",
     forecast = chineseWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )

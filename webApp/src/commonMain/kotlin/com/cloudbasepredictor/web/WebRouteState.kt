@@ -29,10 +29,11 @@ data class WebRouteState(
  * destination or the location, and a *transient* view-state change otherwise. Model, mode
  * (Thermic/Wind/Cloud/Stüve), day-chip, and Stüve-hour changes within the same destination and
  * location are transient — they should replace the current entry so Back does not step through every
- * chip tap or scrub before leaving the screen.
+ * chip tap or scrub before leaving the screen. So is a new name for the same point (a renamed favorite).
  */
 fun isRouteNavigation(previous: WebRouteState, next: WebRouteState): Boolean =
-    previous.destination != next.destination || previous.location != next.location
+    previous.destination != next.destination ||
+        previous.location?.copy(name = null) != next.location?.copy(name = null)
 
 object WebRouteStateCodec {
     const val PROJECT_BASE_PATH: String = "/CloudbasePredictor/"

@@ -4,9 +4,17 @@ package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.model.PlaceLocation
 import kotlin.js.JsAny
 import kotlin.js.Promise
+import kotlinx.browser.document
 import org.w3c.dom.HTMLDivElement
+import org.w3c.dom.HTMLElement
+
+internal enum class WebForecastMapPoint(val cssClass: String) {
+    FAVORITE("favorite"),
+    SELECTED("selected"),
+}
 
 /**
  * Thin bridge that lets the forecast map panel reuse the map module's internal MapLibre interop
@@ -40,6 +48,24 @@ internal object WebForecastPanelInterop {
 
     fun flyTo(map: MapLibreMap, longitude: Double, latitude: Double) {
         map.flyTo(flyToOptions(longitude = longitude, latitude = latitude, zoom = map.getZoom()))
+    }
+
+    /** Adds a dot with an optional name below it; the map stays draggable through both. */
+    fun addPoint(module: JsAny, map: MapLibreMap, kind: WebForecastMapPoint, location: PlaceLocation): MapLibreMarker {
+        val dot = (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-panel-point ${kind.cssClass}"
+            location.name?.let { name ->
+                appendChild(
+                    (document.createElement("span") as HTMLElement).apply {
+                        className = "cloudbase-panel-point-label"
+                        textContent = name
+                    },
+                )
+            }
+        }
+        return createMapLibreMarker(module, elementMarkerOptions(dot))
+            .setLngLat(lngLat(location.longitude, location.latitude))
+            .addTo(map)
     }
 
     private fun styleFor(layer: MapLayerPreference): JsAny =

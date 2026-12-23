@@ -432,17 +432,6 @@ private fun ForecastReadyContent(
     }
 }
 
-internal fun favoriteDialogInitialName(place: SavedPlace?): String {
-    if (place == null) return ""
-    if (place.isFavorite) return place.name
-
-    val coordinateName = SavedPlace.fromCoordinates(
-        latitude = place.latitude,
-        longitude = place.longitude,
-    ).name
-    return place.name.takeUnless { it == coordinateName }.orEmpty()
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun ForecastScreenPreview() {

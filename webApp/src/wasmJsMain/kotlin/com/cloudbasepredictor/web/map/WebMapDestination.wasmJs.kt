@@ -222,8 +222,10 @@ private fun WebMapSurface(
         )
     }
 
+    val overlay = rememberWebMapOverlay()
+
     HtmlElementView(
-        modifier = modifier,
+        modifier = modifier.then(overlay.modifier),
         factory = {
             (document.createElement("div") as HTMLDivElement).apply {
                 className = "cloudbase-map-root"
@@ -233,7 +235,10 @@ private fun WebMapSurface(
                 style.height = "100%"
             }.also { host -> binding.attach(host, state) }
         },
-        update = { host -> binding.update(host, state) },
+        update = { host ->
+            binding.update(host, state)
+            overlay.applyTo(host)
+        },
         onRelease = { host -> binding.release(host) },
         onReset = null,
     )

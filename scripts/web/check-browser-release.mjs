@@ -30,6 +30,9 @@ const MOCK_LOCATION = Object.freeze({
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
+const RENAMED_FAVORITE = "Brauneck west launch";
+const TOP_ALTITUDE_EXPRESSION =
+  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
 const INTERACTIVE_ROLES = new Set([
   "button",
@@ -557,22 +560,9 @@ try {
   const copiedShareUrl = await evaluate(browser, "globalThis.__cloudbaseCopiedText");
   check("Copy link writes the complete shareable URL", copiedShareUrl === expectedShareUrl, copiedShareUrl);
 
-  // The location was saved from the map's manual-add form, so the forecast opens already favorited.
-  // Toggle it off and on again to exercise both directions of the forecast favorite control.
-  await clickAccessibleControl(browser, "Remove favorite", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    "Save favorite",
-    config.browser.interactionTimeoutMillis,
-    "favorite toggle after removal",
-  );
-  await clickAccessibleControl(browser, "Save favorite", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    "Remove favorite",
-    config.browser.interactionTimeoutMillis,
-    "favorite toggle",
-  );
+  const chartControls = await exerciseChartControls(browser);
+  const favoriteRename = await exerciseFavoriteEditor(browser);
+  const mapPanel = await exerciseForecastMapPanel(browser);
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
@@ -856,6 +846,9 @@ try {
   ));
   check("interface language survives reload", languageState.germanAfterReload);
 
+  const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
+  const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
+
   check(
     "deterministic API interception has no failures",
     apiMocks.failures.length === 0,
@@ -896,6 +889,11 @@ try {
         storageBeforeReload: favoriteStorageBeforeReload,
         storageAfterReload: favoriteStorageAfterReload,
       },
+      chartControls,
+      favoriteRename,
+      mapPanel,
+      mapDialogs,
+      shortScreenDialogs,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1021,7 +1019,10 @@ function installDeterministicApiMocks(client) {
   client.on("Fetch.requestPaused", (params) => {
     void fulfillDeterministicApiRequest(client, params, forecastBody, state)
       .catch(async (error) => {
-        state.failures.push(error instanceof Error ? error.message : String(error));
+        const message = error instanceof Error ? error.message : String(error);
+        // The page navigated away while the request was paused: nobody waits for the answer.
+        if (message.includes("Invalid InterceptionId")) return;
+        state.failures.push(message);
         try {
           await client.send("Fetch.failRequest", {
             requestId: params.requestId,
@@ -1223,6 +1224,438 @@ async function exerciseForecastModes(client) {
   return results;
 }
 
+// Help of every view, and mouse-wheel zoom of the altitude range. The help title is absent until the
+// button is pressed. The wheel is sent as a real input event at the chart.
+async function exerciseChartControls(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const helpTitles = [];
+  for (const mode of config.browser.forecastModes) {
+    await clickAccessibleControl(client, mode.controlName, timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.rendererName) !== undefined,
+      timeout,
+      `${mode.controlName} view before its help`,
+    );
+    const absentBefore = findAccessibleNode(await accessibilitySnapshot(client), mode.helpTitle) === undefined;
+    await clickControlWithMouse(client, "Open forecast help", timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.helpTitle) !== undefined,
+      timeout,
+      `${mode.controlName} help`,
+    );
+    check(`${mode.controlName} help opens with its own content`, absentBefore, mode.helpTitle);
+    helpTitles.push(mode.helpTitle);
+    await clickControlWithMouse(client, "Close", timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.helpTitle) === undefined,
+      timeout,
+      `${mode.controlName} help closes`,
+    );
+  }
+
+  // The last mode is Cloud: it has no altitude axis, so the wheel must not touch the stored range.
+  // One notch on Thermic afterwards must account for the whole change.
+  const [cloud] = config.browser.forecastModes.filter((mode) => mode.routeValue === "cloud");
+  const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await wheelOverRenderer(client, thermic, 1);
+  await waitForExpression(client, `${TOP_ALTITUDE_EXPRESSION} > 0`, timeout, "stored altitude range after wheel down");
+  await waitForBrowserPaint(client);
+  const before = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  await clickAccessibleControl(client, cloud.controlName, timeout);
+  await wheelOverRenderer(client, cloud, -1);
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await wheelOverRenderer(client, thermic, -1);
+  await waitForExpression(client, `${TOP_ALTITUDE_EXPRESSION} < ${before}`, timeout, "wheel up zooms the Thermic chart in");
+  await delay(300);
+  const after = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  check(
+    "wheel zooms the altitude range by one step on Thermic and not on Cloud",
+    Math.abs(before / after - 1.15) < 0.01,
+    `${before} -> ${after}`,
+  );
+  return { helpTitles, topAltitudeKm: { before, after } };
+}
+
+async function wheelOverRenderer(client, mode, notches) {
+  const nodes = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleNode(snapshot, mode.rendererName) !== undefined,
+    config.browser.interactionTimeoutMillis,
+    `${mode.controlName} view before the wheel`,
+  );
+  await waitForBrowserPaint(client);
+  const bounds = await nodeBounds(client, findAccessibleNode(nodes, mode.rendererName).backendDOMNodeId);
+  await client.send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height / 2,
+    deltaX: 0,
+    // Chromium divides an injected delta by the emulated pixel ratio; a real notch arrives as 100.
+    deltaY: notches * 100 * await evaluate(client, "devicePixelRatio"),
+  });
+  await waitForBrowserPaint(client);
+}
+
+// Renames the saved favorite, deletes it, and saves it again under its first name.
+async function exerciseFavoriteEditor(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const readNames = () => evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? '{"places":[]}').places
+      .map((place) => place.name)`,
+  );
+  const saveAs = async (openName, name) => {
+    await clickControlWithMouse(client, openName, timeout);
+    const nodes = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+      timeout,
+      `${openName} dialog`,
+    );
+    const input = findAccessibleTextInput(nodes, "Favorite name");
+    await exerciseTextInput(client, input.backendDOMNodeId, name);
+    await clickControlWithMouse(client, "Save", timeout);
+    await waitForExpression(
+      client,
+      `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(name)}) &&
+        new URLSearchParams(location.hash.split("?")[1] ?? "").get("name") === ${JSON.stringify(name)}`,
+      timeout,
+      `favorite saved as ${name}`,
+    );
+    return input.value;
+  };
+
+  const namesBefore = await readNames();
+  const prefilled = await saveAs("Edit favorite", RENAMED_FAVORITE);
+  const namesAfter = await readNames();
+  check("favorite editor is prefilled with the current name", prefilled === MOCK_LOCATION.name, prefilled);
+  check(
+    "renaming a favorite neither loses nor duplicates it",
+    namesBefore.length === 1 && namesBefore[0] === MOCK_LOCATION.name &&
+      namesAfter.length === 1 && namesAfter[0] === RENAMED_FAVORITE,
+    `${JSON.stringify(namesBefore)} -> ${JSON.stringify(namesAfter)}`,
+  );
+  await reloadCurrentPage(client);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "renamed favorite after reload");
+  check(
+    "forecast shows the new favorite name after reload",
+    await accessibilityContainsName(client, RENAMED_FAVORITE),
+  );
+
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  await clickControlWithMouse(client, "Delete", timeout);
+  await waitForAccessibleControl(client, "Save favorite", timeout, "favorite control after deletion");
+  await saveAs("Save favorite", MOCK_LOCATION.name);
+  await waitForAccessibleControl(client, "Edit favorite", timeout, "favorite control after saving");
+  return { prefilled, namesBefore, namesAfter };
+}
+
+// Opens the map under the chart with a real drag. The chart must shrink and end above the map, and
+// the crosshair must be visible in the browser's pixels: Compose drew it below the HTML map before.
+async function exerciseForecastMapPanel(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
+  const chartBounds = async () => nodeBounds(
+    client,
+    findAccessibleNode(await accessibilitySnapshot(client), thermic.rendererName).backendDOMNodeId,
+  );
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleNode(nodes, thermic.rendererName) !== undefined,
+    timeout,
+    "Thermic view before the map panel",
+  );
+  const closed = await chartBounds();
+  const mapTab = await nodeBounds(
+    client,
+    (await waitForAccessibleControl(client, "Map", timeout)).backendDOMNodeId,
+  );
+  const handle = { x: await evaluate(client, "innerWidth / 2"), y: mapTab.y - 14 };
+  await dragMouse(client, handle, { x: handle.x, y: handle.y - 300 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "map panel under the chart",
+  );
+  await delay(500);
+  const open = await chartBounds();
+  const map = await evaluate(client, `(() => {
+    const bounds = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
+    return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+  })()`);
+  check(
+    "chart shrinks and ends above the open map",
+    open.height < closed.height && open.height >= 100 && open.y + open.height <= map.y,
+    `chart ${closed.height} -> ${open.height} px, bottom ${open.y + open.height}, map top ${map.y}`,
+  );
+
+  // The selected point's red dot lies under the crosshair, so look at the arm outside the dot.
+  const center = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
+  const crosshair = await evaluate(client, `(() => {
+    const element = document.querySelector(".cloudbase-panel-crosshair");
+    return element === null ? null : element.getBoundingClientRect().width;
+  })()`);
+  const darkPixels = await countDarkPixels(client, { x: center.x - 12, y: center.y - 12, width: 24, height: 24 });
+  check(
+    "map panel shows its crosshair above the map",
+    crosshair !== null && darkPixels > 0,
+    `${darkPixels} dark pixels at the center`,
+  );
+  const panel = await evaluate(client, `({
+    favoriteLabels: [...document.querySelectorAll(".cloudbase-panel-point.favorite")].map((point) => point.textContent),
+    attribution: document.querySelector(".cloudbase-forecast-map .cloudbase-map-attribution")?.innerText ?? "",
+    message: document.querySelector(".cloudbase-forecast-map .cloudbase-map-status")?.innerText ?? ""
+  })`);
+  check(
+    "map panel labels favorites",
+    panel.favoriteLabels.includes(MOCK_LOCATION.name),
+    JSON.stringify(panel.favoriteLabels),
+  );
+  check("map panel shows the map attribution", panel.attribution.includes("OpenStreetMap"), panel.attribution);
+  check("map panel has no message before a move", panel.message === "", panel.message);
+  const from = { x: map.x + map.width / 4, y: center.y };
+  await dragMouse(client, from, { x: from.x + 5, y: from.y });
+  await waitForExpression(
+    client,
+    `(document.querySelector(".cloudbase-forecast-map .cloudbase-map-status")?.innerText ?? "")
+      .includes("move at least 200 m")`,
+    timeout,
+    "message about an ignored map move",
+  );
+  check("map panel explains an ignored move", true);
+  return { closed, open, map, darkPixels, ...panel };
+}
+
+// The favorites dialog opens by itself over the map. The map is HTML above the canvas, so the
+// accessibility tree and element.click() worked even while the map hid the dialog and took its taps.
+// Therefore compare pixels and send real mouse input.
+async function exerciseDialogsOverMap(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const places = [
+    { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
+    { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true },
+  ];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
+  const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
+  const results = [];
+  for (const size of [{ width: 390, height: 844, mobile: true }, { width: 1280, height: 800, mobile: false }]) {
+    const label = `${size.width}x${size.height}`;
+    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
+    await client.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+    await client.send("Page.navigate", { url: appUrl });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-canvas canvas") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      `${label} start map`,
+    );
+    const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
+    await delay(500);
+    const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
+    // Empty part of the card, left of its Close button.
+    const cardArea = { x: close.x - 60, y: close.y + 8, width: 24, height: 24 };
+    const withDialog = await capturePixels(client, cardArea);
+    await clickPoint(client, { x: close.x + close.width / 2, y: close.y + close.height / 2 });
+    await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Close takes the click`);
+    await delay(500);
+    const withoutDialog = await capturePixels(client, cardArea);
+    check(`${label} favorites dialog is drawn above the map`, withDialog !== withoutDialog);
+
+    await clickControlWithMouse(client, "Favorite locations", timeout);
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites from the star`);
+    await clickPoint(client, { x: close.x + close.width / 2, y: size.height - 100 });
+    await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} click outside closes`);
+    const selected = await evaluate(
+      client,
+      `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
+    );
+    check(`${label} click outside the dialog does not reach the map`, !selected);
+
+    await clickControlWithMouse(client, "Favorite locations", timeout);
+    await clickControlWithMouse(client, openForecast, timeout);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast from favorites`);
+    const hash = await evaluate(client, "location.hash");
+    check(`${label} favorite opens its forecast`, isCompleteForecastHash(hash, MOCK_LOCATION), hash);
+    results.push({ viewport: label, visible: withDialog !== withoutDialog, hash });
+  }
+  return results;
+}
+
+// A phone in landscape is too short for a whole dialog. The content must give way, not the buttons:
+// they have to keep their size inside the screen and take a real click.
+async function exerciseDialogsOnShortScreen(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 740, height: 360 };
+  const places = [
+    { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
+    ...Array.from({ length: 11 }, (_, index) => ({
+      id: `place:47.${7000 + index}:11.6000`,
+      name: `Launch ${index + 1}`,
+      latitude: 47.7 + index / 10_000,
+      longitude: 11.6,
+      isFavorite: true,
+    })),
+  ];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+  const route = new URLSearchParams({
+    lat: MOCK_LOCATION.latitude,
+    lon: MOCK_LOCATION.longitude,
+    name: MOCK_LOCATION.name,
+    model: "icon_seamless",
+    view: "thermic",
+    day: 0,
+    hour: 12,
+  });
+  await client.send("Page.navigate", { url: `${appUrl}#/forecast?${route}` });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast on a short screen");
+
+  const label = `${size.width}x${size.height}`;
+  const results = [];
+  for (const { opener, dialog, buttons } of [
+    { opener: "Edit favorite", dialog: "favorite editor", buttons: ["Cancel", "Delete", "Save"] },
+    { opener: "Forecast model: ICON Seamless", dialog: "model list", buttons: ["Close"] },
+    { opener: "Favorite locations", dialog: "favorites list", buttons: ["Close"] },
+  ]) {
+    const isOpen = (nodes) => findAccessibleControl(nodes, buttons[0]) !== undefined;
+    await clickControlWithMouse(client, opener, timeout);
+    await waitForAccessibility(client, isOpen, timeout, `${label} ${dialog}`);
+    await delay(500);
+    const nodes = await accessibilitySnapshot(client);
+    const bounds = [];
+    for (const name of buttons) {
+      bounds.push({ name, ...await nodeBounds(client, findAccessibleControl(nodes, name).backendDOMNodeId) });
+    }
+    const reachable = bounds.every(({ x, y, width, height }) =>
+      width >= 40 && height >= 36 && x >= 0 && y >= 0 && x + width <= size.width && y + height <= size.height);
+    check(`${label} ${dialog} keeps its buttons on screen`, reachable, JSON.stringify(bounds));
+    results.push({ dialog, bounds });
+    if (reachable) {
+      await clickControlWithMouse(client, buttons[0], timeout);
+    } else {
+      // The scrim beside the card.
+      await clickPoint(client, { x: 20, y: size.height / 2 });
+    }
+    await waitForAccessibility(client, (snapshot) => !isOpen(snapshot), timeout, `${label} ${dialog} closes`);
+  }
+
+  // The first favorite must show at once, and its actions must scroll into reach.
+  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
+  await clickControlWithMouse(client, "Favorite locations", timeout);
+  await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites before scrolling`);
+  await delay(500);
+  // Between the title and Close, where the list starts.
+  const firstRow = { x: 160, y: 146, width: 160, height: 44 };
+  const textPixels = await countDarkPixels(client, firstRow);
+  check(`${label} favorites list shows the first favorite`, textPixels > 50, `${textPixels} dark pixels`);
+  await client.send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: size.width / 2,
+    y: 130,
+    deltaX: 0,
+    deltaY: 90,
+  });
+  await delay(500);
+  const row = await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites after scrolling`);
+  const rowBounds = await nodeBounds(client, row.backendDOMNodeId);
+  check(`${label} favorites list scrolls its rows into reach`, rowBounds.height >= 36, JSON.stringify(rowBounds));
+  results.push({ dialog: "favorites row", bounds: [rowBounds] });
+  return results;
+}
+
+async function nodeBounds(client, backendDOMNodeId) {
+  const { model } = await client.send("DOM.getBoxModel", { backendNodeId: backendDOMNodeId });
+  const quad = model.content ?? model.border;
+  const xs = quad.filter((_, index) => index % 2 === 0);
+  const ys = quad.filter((_, index) => index % 2 === 1);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** Clicks what is on top at the control's place, unlike clickAccessibleControl, which calls click(). */
+async function clickControlWithMouse(client, name, timeoutMillis) {
+  await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
+  await waitForBrowserPaint(client);
+  const node = await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
+  const bounds = await nodeBounds(client, node.backendDOMNodeId);
+  await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
+}
+
+async function clickPoint(client, { x, y }) {
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await client.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  }
+}
+
+async function dragMouse(client, from, to) {
+  const steps = 6;
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...from });
+  await client.send("Input.dispatchMouseEvent", { type: "mousePressed", ...from, button: "left", clickCount: 1 });
+  for (let step = 1; step <= steps; step++) {
+    await client.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      x: from.x + ((to.x - from.x) * step) / steps,
+      y: from.y + ((to.y - from.y) * step) / steps,
+      button: "left",
+      buttons: 1,
+    });
+    await waitForBrowserPaint(client);
+  }
+  // Rest before the release so the map does not glide on.
+  await delay(300);
+  await client.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
+}
+
+async function capturePixels(client, clip) {
+  const screenshot = await client.send("Page.captureScreenshot", {
+    format: "png",
+    fromSurface: true,
+    captureBeyondViewport: false,
+    clip: { ...clip, scale: 1 },
+  });
+  return screenshot.data;
+}
+
+async function countDarkPixels(client, clip) {
+  const png = await capturePixels(client, clip);
+  return evaluate(client, `(async () => {
+    const bytes = Uint8Array.from(atob(${JSON.stringify(png)}), (character) => character.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let dark = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (Math.max(data[index], data[index + 1], data[index + 2]) < 110) dark++;
+    }
+    return dark;
+  })()`);
+}
+
 async function waitForForecastReady(client, timeoutMillis, label) {
   return waitForAccessibility(
     client,
@@ -1237,7 +1670,7 @@ function isForecastReadyAccessibility(nodes) {
     (mode) => findAccessibleControl(nodes, mode.controlName) !== undefined,
   );
   const hasShare = findAccessibleControl(nodes, "Copy link") !== undefined;
-  const hasFavorite = ["Save favorite", "Remove favorite"].some(
+  const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
   const hasLoadedForecastStatus = nodes.some(
@@ -1791,6 +2224,7 @@ async function exerciseTextInput(client, backendDOMNodeId, text) {
     key: "a",
     code: "KeyA",
     modifiers: 2,
+    commands: ["selectAll"],
   });
   await client.send("Input.dispatchKeyEvent", {
     type: "keyUp",
@@ -1798,7 +2232,7 @@ async function exerciseTextInput(client, backendDOMNodeId, text) {
     code: "KeyA",
     modifiers: 2,
   });
-  await client.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace" });
+  await client.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
   await client.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace" });
   await client.send("Input.insertText", { text });
   await delay(200);
