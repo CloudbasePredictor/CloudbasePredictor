@@ -9,11 +9,13 @@ internal const val NAVIGATION_RAIL_MIN_WIDTH_DP = 900f
 internal const val PHONE_LANDSCAPE_MAX_HEIGHT_DP = 480f
 internal const val PHONE_LANDSCAPE_MAX_WIDTH_DP = 1000f
 
+// The rail and the controls take 348 dp, so the chart keeps more than 200 dp.
+internal const val PHONE_LANDSCAPE_MIN_WIDTH_DP = 560f
+
 /** A phone on its side: too little height for bars above and below the content. */
 internal fun isPhoneLandscape(availableWidthDp: Float, availableHeightDp: Float): Boolean =
     availableHeightDp < PHONE_LANDSCAPE_MAX_HEIGHT_DP &&
-        availableWidthDp <= PHONE_LANDSCAPE_MAX_WIDTH_DP &&
-        availableWidthDp > availableHeightDp
+        availableWidthDp in PHONE_LANDSCAPE_MIN_WIDTH_DP..PHONE_LANDSCAPE_MAX_WIDTH_DP
 
 /**
  * On a phone the forecast has no title row: the star beside the place opens the favorites, and the

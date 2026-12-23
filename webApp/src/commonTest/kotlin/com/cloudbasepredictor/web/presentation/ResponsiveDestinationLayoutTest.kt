@@ -13,7 +13,8 @@ class ResponsiveDestinationLayoutTest {
 
     @Test
     fun phonesInLandscapeUseTheRail() {
-        val phones = listOf(640f to 320f, 667f to 375f, 740f to 360f, 844f to 390f, 932f to 430f, 740f to 479f)
+        val phones = listOf(568f to 320f, 640f to 320f) +
+            listOf(667f to 375f, 740f to 360f, 844f to 390f, 932f to 430f, 740f to 479f)
 
         phones.forEach { (width, height) ->
             assertEquals(true, isPhoneLandscape(width, height), "$width x $height")
@@ -28,6 +29,14 @@ class ResponsiveDestinationLayoutTest {
         others.forEach { (width, height) ->
             assertEquals(false, isPhoneLandscape(width, height), "$width x $height")
         }
+    }
+
+    @Test
+    fun lowWindowsTooNarrowForAChartBesideTheControlsStayInPortrait() {
+        listOf(412f to 400f, 500f to 440f, 559f to 320f).forEach { (width, height) ->
+            assertEquals(false, isPhoneLandscape(width, height), "$width x $height")
+        }
+        assertEquals(true, isPhoneLandscape(PHONE_LANDSCAPE_MIN_WIDTH_DP, availableHeightDp = 320f))
     }
 
     @Test
