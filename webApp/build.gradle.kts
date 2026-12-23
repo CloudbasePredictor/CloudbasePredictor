@@ -125,3 +125,41 @@ val generateWebBuildInfo by tasks.registering {
 kotlin.sourceSets.named("wasmJsMain") {
     resources.srcDir(generateWebBuildInfo)
 }
+
+// The canvas draws a character missing from its only font as an empty box. Collect every non-ASCII
+// character of the text in the shared and web sources, so a browser test can look each one up in the font.
+val generateCanvasTextCharacters by tasks.registering {
+    val sources = files("src/commonMain/kotlin", "$rootDir/shared/src/commonMain/kotlin").asFileTree.matching {
+        include("**/*.kt")
+    }
+    val outputDir = layout.buildDirectory.dir("generated/canvasTextCharacters/wasmJsTest")
+    inputs.files(sources).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(outputDir)
+    doLast {
+        val stringLiteral = Regex(""""((?:[^"\\]|\\.)*)"""")
+        val unicodeEscape = Regex("""\\u([0-9a-fA-F]{4})""")
+        val comment = Regex("""^\s*(?://|/?\*)""")
+        val filesByCharacter = sortedMapOf<Char, MutableSet<String>>()
+        sources.forEach { source ->
+            source.readLines().filterNot(comment::containsMatchIn).flatMap(stringLiteral::findAll).forEach { literal ->
+                unicodeEscape.replace(literal.groupValues[1]) { it.groupValues[1].toInt(16).toChar().toString() }
+                    .filter { it.code > 0x7F }
+                    .forEach { filesByCharacter.getOrPut(it) { sortedSetOf() } += source.name }
+            }
+        }
+        val entries = filesByCharacter.entries.joinToString("\n") { (character, names) ->
+            "    '\\u%04X' to \"%s\",".format(character.code, names.joinToString())
+        }
+        val target = outputDir.get().asFile.resolve("com/cloudbasepredictor/web/CanvasTextCharacters.kt")
+        target.parentFile.mkdirs()
+        target.writeText(
+            "package com.cloudbasepredictor.web\n\n" +
+                "// Generated from the text in the shared and web sources. Do not edit.\n" +
+                "internal val canvasTextCharacters: Map<Char, String> = mapOf(\n$entries\n)\n",
+        )
+    }
+}
+
+kotlin.sourceSets.named("wasmJsTest") {
+    kotlin.srcDir(generateCanvasTextCharacters)
+}

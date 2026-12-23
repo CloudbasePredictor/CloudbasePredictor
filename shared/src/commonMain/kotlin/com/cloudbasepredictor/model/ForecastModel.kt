@@ -33,7 +33,7 @@ enum class ForecastModel(
     ICON_SEAMLESS(
         apiName = "icon_seamless",
         displayName = "ICON Seamless",
-        description = "DWD blend (D2→EU→Global)",
+        description = "DWD blend (D2 › EU › Global)",
         availableForecastDays = 7,
         fallback = null,
         updateIntervalMillis = 3 * 3_600_000L, // 3 hours
@@ -53,7 +53,7 @@ enum class ForecastModel(
     GFS_SEAMLESS(
         apiName = "gfs_seamless",
         displayName = "GFS Seamless",
-        description = "NCEP blend (HRRR→GFS), 16 days",
+        description = "NCEP blend (HRRR › GFS), 16 days",
         availableForecastDays = 16,
         fallback = null,
         updateIntervalMillis = 6 * 3_600_000L, // 6 hours
