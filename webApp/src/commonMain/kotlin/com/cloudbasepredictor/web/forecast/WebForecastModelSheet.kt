@@ -85,6 +85,7 @@ internal fun WebForecastModelSheet(
         )
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .fillMaxWidth()
                 .heightIn(max = ListMaxHeight)
                 .verticalScroll(rememberScrollState()),

@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,38 +67,46 @@ internal fun WebSaveFavoriteDialog(
         // The native input is always above the canvas, so it must leave when another overlay opens
         // over this one.
         val showsInput = isTopmost
-        Text(
-            text = if (isFavorite) strings.editFavorite else strings.saveFavorite,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(LabelSpacing)) {
+        // Everything but the actions scrolls, so a short landscape screen keeps the actions in view.
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(SectionSpacing),
+        ) {
             Text(
-                text = strings.manualNamePlaceholder,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+                text = if (isFavorite) strings.editFavorite else strings.saveFavorite,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
             )
-            Box(modifier = Modifier.fillMaxWidth().height(FieldHeight)) {
-                if (showsInput) {
-                    WebTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = strings.manualNameLabel,
-                        onSubmit = save,
-                        onCancel = onDismiss,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(LabelSpacing)) {
+                Text(
+                    text = strings.manualNamePlaceholder,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Box(modifier = Modifier.fillMaxWidth().height(FieldHeight)) {
+                    if (showsInput) {
+                        WebTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = strings.manualNameLabel,
+                            onSubmit = save,
+                            onCancel = onDismiss,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
-        }
-        if (otherFavorites.isNotEmpty()) {
-            OtherFavorites(
-                otherFavorites = otherFavorites,
-                onSelected = { place ->
-                    onJumpToFavorite(place)
-                    onDismiss()
-                },
-            )
+            if (otherFavorites.isNotEmpty()) {
+                OtherFavorites(
+                    otherFavorites = otherFavorites,
+                    onSelected = { place ->
+                        onJumpToFavorite(place)
+                        onDismiss()
+                    },
+                )
+            }
         }
         // Three actions with long translations must fit one row on a 320 px wide screen.
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -125,7 +132,7 @@ internal fun WebSaveFavoriteDialog(
 }
 
 @Composable
-private fun ColumnScope.OtherFavorites(
+private fun OtherFavorites(
     otherFavorites: List<SavedPlace>,
     onSelected: (SavedPlace) -> Unit,
 ) {
@@ -136,7 +143,6 @@ private fun ColumnScope.OtherFavorites(
     )
     Column(
         modifier = Modifier
-            .weight(1f, fill = false)
             .fillMaxWidth()
             .heightIn(max = ListMaxHeight)
             .verticalScroll(rememberScrollState()),
@@ -177,6 +183,7 @@ private fun FavoriteJumpRow(
 
 private val ListMaxHeight = 260.dp
 private val FieldHeight = 48.dp
+private val SectionSpacing = 12.dp
 private val LabelSpacing = 4.dp
 private val RowSpacing = 12.dp
 private val ActionPadding = PaddingValues(horizontal = 8.dp)

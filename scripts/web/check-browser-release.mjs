@@ -847,6 +847,7 @@ try {
   check("interface language survives reload", languageState.germanAfterReload);
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
+  const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
 
   check(
     "deterministic API interception has no failures",
@@ -892,6 +893,7 @@ try {
       favoriteRename,
       mapPanel,
       mapDialogs,
+      shortScreenDialogs,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1017,7 +1019,10 @@ function installDeterministicApiMocks(client) {
   client.on("Fetch.requestPaused", (params) => {
     void fulfillDeterministicApiRequest(client, params, forecastBody, state)
       .catch(async (error) => {
-        state.failures.push(error instanceof Error ? error.message : String(error));
+        const message = error instanceof Error ? error.message : String(error);
+        // The page navigated away while the request was paused: nobody waits for the answer.
+        if (message.includes("Invalid InterceptionId")) return;
+        state.failures.push(message);
         try {
           await client.send("Fetch.failRequest", {
             requestId: params.requestId,
@@ -1487,6 +1492,96 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} favorite opens its forecast`, isCompleteForecastHash(hash, MOCK_LOCATION), hash);
     results.push({ viewport: label, visible: withDialog !== withoutDialog, hash });
   }
+  return results;
+}
+
+// A phone in landscape is too short for a whole dialog. The content must give way, not the buttons:
+// they have to keep their size inside the screen and take a real click.
+async function exerciseDialogsOnShortScreen(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 740, height: 360 };
+  const places = [
+    { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
+    ...Array.from({ length: 11 }, (_, index) => ({
+      id: `place:47.${7000 + index}:11.6000`,
+      name: `Launch ${index + 1}`,
+      latitude: 47.7 + index / 10_000,
+      longitude: 11.6,
+      isFavorite: true,
+    })),
+  ];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+  const route = new URLSearchParams({
+    lat: MOCK_LOCATION.latitude,
+    lon: MOCK_LOCATION.longitude,
+    name: MOCK_LOCATION.name,
+    model: "icon_seamless",
+    view: "thermic",
+    day: 0,
+    hour: 12,
+  });
+  await client.send("Page.navigate", { url: `${appUrl}#/forecast?${route}` });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast on a short screen");
+
+  const label = `${size.width}x${size.height}`;
+  const results = [];
+  for (const { opener, dialog, buttons } of [
+    { opener: "Edit favorite", dialog: "favorite editor", buttons: ["Cancel", "Delete", "Save"] },
+    { opener: "Forecast model: ICON Seamless", dialog: "model list", buttons: ["Close"] },
+    { opener: "Favorite locations", dialog: "favorites list", buttons: ["Close"] },
+  ]) {
+    const isOpen = (nodes) => findAccessibleControl(nodes, buttons[0]) !== undefined;
+    await clickControlWithMouse(client, opener, timeout);
+    await waitForAccessibility(client, isOpen, timeout, `${label} ${dialog}`);
+    await delay(500);
+    const nodes = await accessibilitySnapshot(client);
+    const bounds = [];
+    for (const name of buttons) {
+      bounds.push({ name, ...await nodeBounds(client, findAccessibleControl(nodes, name).backendDOMNodeId) });
+    }
+    const reachable = bounds.every(({ x, y, width, height }) =>
+      width >= 40 && height >= 36 && x >= 0 && y >= 0 && x + width <= size.width && y + height <= size.height);
+    check(`${label} ${dialog} keeps its buttons on screen`, reachable, JSON.stringify(bounds));
+    results.push({ dialog, bounds });
+    if (reachable) {
+      await clickControlWithMouse(client, buttons[0], timeout);
+    } else {
+      // The scrim beside the card.
+      await clickPoint(client, { x: 20, y: size.height / 2 });
+    }
+    await waitForAccessibility(client, (snapshot) => !isOpen(snapshot), timeout, `${label} ${dialog} closes`);
+  }
+
+  // The first favorite must show at once, and its actions must scroll into reach.
+  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
+  await clickControlWithMouse(client, "Favorite locations", timeout);
+  await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites before scrolling`);
+  await delay(500);
+  // Between the title and Close, where the list starts.
+  const firstRow = { x: 160, y: 146, width: 160, height: 44 };
+  const textPixels = await countDarkPixels(client, firstRow);
+  check(`${label} favorites list shows the first favorite`, textPixels > 50, `${textPixels} dark pixels`);
+  await client.send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: size.width / 2,
+    y: 130,
+    deltaX: 0,
+    deltaY: 90,
+  });
+  await delay(500);
+  const row = await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites after scrolling`);
+  const rowBounds = await nodeBounds(client, row.backendDOMNodeId);
+  check(`${label} favorites list scrolls its rows into reach`, rowBounds.height >= 36, JSON.stringify(rowBounds));
+  results.push({ dialog: "favorites row", bounds: [rowBounds] });
   return results;
 }
 

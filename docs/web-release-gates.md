@@ -66,6 +66,10 @@ The browser gate verifies:
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
   1280x800: it changes the pixels above the map, `Close` and `Open forecast`
   take real mouse clicks, and a click outside does not reach the map;
+- a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
+  model list and the favorites list keep their buttons at full size on screen,
+  they take real mouse clicks, and the favorites list shows the first favorite
+  at once and scrolls its actions into reach;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;

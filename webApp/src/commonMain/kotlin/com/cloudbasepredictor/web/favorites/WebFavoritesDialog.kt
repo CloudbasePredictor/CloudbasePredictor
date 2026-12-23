@@ -3,6 +3,7 @@
 package com.cloudbasepredictor.web.favorites
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,46 +46,56 @@ fun WebFavoritesDialog(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
-    WebOverlay(
-        onDismiss = onDismiss,
-        modifier = modifier,
-        style = WebOverlayStyle(margin = DialogMargin, padding = DialogPadding, spacing = SectionSpacing),
-    ) {
-        Text(
-            text = strings.favoriteLocations,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        if (savedPlaces.isEmpty()) {
-            Text(
-                text = strings.favoritesEmpty,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
+    BoxWithConstraints(modifier = modifier) {
+        // On a phone in landscape the usual spacing would leave no room for the first favorite.
+        val style = if (maxHeight < ShortScreenHeight) ShortScreenStyle else RegularStyle
+        WebOverlay(
+            onDismiss = onDismiss,
+            style = style,
+        ) {
+            // The title scrolls with the list: a short landscape screen has no room for both.
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .fillMaxWidth()
-                    .heightIn(max = ListMaxHeight)
                     .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(style.spacing),
             ) {
-                savedPlaces.forEachIndexed { index, place ->
-                    if (index > 0) HorizontalDivider()
-                    FavoriteDialogRow(
-                        place = place,
-                        onPlaceSelected = onPlaceSelected,
-                        onPlaceDeleted = onPlaceDeleted,
+                Text(
+                    text = strings.favoriteLocations,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                if (savedPlaces.isEmpty()) {
+                    Text(
+                        text = strings.favoritesEmpty,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = ListMaxHeight)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        savedPlaces.forEachIndexed { index, place ->
+                            if (index > 0) HorizontalDivider()
+                            FavoriteDialogRow(
+                                place = place,
+                                onPlaceSelected = onPlaceSelected,
+                                onPlaceDeleted = onPlaceDeleted,
+                            )
+                        }
+                    }
                 }
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ActionSpacing, Alignment.End),
-        ) {
-            TextButton(onClick = onDismiss) {
-                Text(strings.actionClose)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ActionSpacing, Alignment.End),
+            ) {
+                TextButton(onClick = onDismiss) {
+                    Text(strings.actionClose)
+                }
             }
         }
     }
@@ -143,10 +154,10 @@ internal fun favoriteCoordinatesLabel(place: SavedPlace): String {
 }
 
 private const val COORDINATE_DECIMAL_PLACES = 4
-private val DialogMargin = 24.dp
-private val DialogPadding = 24.dp
+private val ShortScreenHeight = 360.dp
+private val RegularStyle = WebOverlayStyle(margin = 24.dp, padding = 24.dp, spacing = 16.dp)
+private val ShortScreenStyle = WebOverlayStyle(margin = 12.dp, padding = 16.dp, spacing = 8.dp)
 private val ListMaxHeight = 360.dp
-private val SectionSpacing = 16.dp
 private val RowSpacing = 12.dp
 private val RowTextSpacing = 2.dp
 private val ActionSpacing = 8.dp
