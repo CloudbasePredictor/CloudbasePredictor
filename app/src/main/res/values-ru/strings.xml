@@ -90,6 +90,12 @@
     <string name="title_forecast">Прогноз</string>
     <string name="loading_forecast_for_place">Загрузка прогноза для %1$s…</string>
     <string name="loading_forecast">Загрузка прогноза…</string>
+    <string name="forecast_error_offline">Нет связи с сервисом прогнозов. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="forecast_error_timeout">Сервис прогнозов не ответил вовремя. Повторите попытку.</string>
+    <string name="forecast_error_rate_limited">Сейчас слишком много запросов. Подождите несколько минут и повторите попытку.</string>
+    <string name="forecast_error_server">В сервисе прогнозов сейчас неполадки. Повторите попытку позже.</string>
+    <string name="forecast_error_model_unavailable">У этой модели нет прогноза для этого места. Выберите другую метеомодель.</string>
+    <string name="forecast_error_invalid_data">Данные прогноза неполные. Повторите попытку или выберите другую метеомодель.</string>
     <string name="forecast_location_restore_failed">Не удалось восстановить местоположение прогноза. Возврат к карте.</string>
 
     <!-- Forecast information messages -->
@@ -202,7 +208,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Метеомодель</string>
     <string name="help_data_downloaded_label">Данные загружены</string>
-    <string name="help_model_generated_label">Прогон модели</string>
+    <string name="help_model_generated_label">Прогон модели (оценка)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Ошибка базы данных</string>

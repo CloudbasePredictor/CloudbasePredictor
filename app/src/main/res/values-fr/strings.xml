@@ -90,6 +90,12 @@
     <string name="title_forecast">Prévisions</string>
     <string name="loading_forecast_for_place">Chargement des prévisions pour %1$s…</string>
     <string name="loading_forecast">Chargement des prévisions…</string>
+    <string name="forecast_error_offline">Pas de connexion au service de prévisions. Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="forecast_error_timeout">Le service de prévisions n\'a pas répondu à temps. Réessayez.</string>
+    <string name="forecast_error_rate_limited">Trop de demandes en ce moment. Attendez quelques minutes et réessayez.</string>
+    <string name="forecast_error_server">Le service de prévisions rencontre un problème. Réessayez plus tard.</string>
+    <string name="forecast_error_model_unavailable">Ce modèle n\'a pas de prévisions pour ce lieu. Choisissez un autre modèle météo.</string>
+    <string name="forecast_error_invalid_data">Les données de prévision sont incomplètes. Réessayez ou choisissez un autre modèle météo.</string>
     <string name="forecast_location_restore_failed">Impossible de restaurer le lieu de prévision. Retour à la carte.</string>
 
     <!-- Forecast information messages -->
@@ -202,7 +208,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modèle météo</string>
     <string name="help_data_downloaded_label">Données téléchargées</string>
-    <string name="help_model_generated_label">Exécution du modèle</string>
+    <string name="help_model_generated_label">Exécution du modèle (estimée)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erreur de base de données</string>

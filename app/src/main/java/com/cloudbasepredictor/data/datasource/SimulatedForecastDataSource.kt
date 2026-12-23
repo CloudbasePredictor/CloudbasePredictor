@@ -1,6 +1,9 @@
 package com.cloudbasepredictor.data.datasource
 
 import android.content.Context
+import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
+import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
+import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
@@ -16,7 +19,8 @@ import kotlinx.serialization.json.Json
  * using the ICON-Seamless model. See `assets/simulated/README.md` for details.
  *
  * This data source ignores location/model parameters and always returns the same snapshot,
- * making it suitable for deterministic tests and screenshots.
+ * making it suitable for deterministic tests and screenshots. Only its dates move: the first day is
+ * always today at the forecast location, as in a real answer.
  */
 @SingleIn(AppScope::class)
 class SimulatedForecastDataSource @Inject constructor(
@@ -25,9 +29,12 @@ class SimulatedForecastDataSource @Inject constructor(
 ) {
     private var cached: HourlyForecastData? = null
 
-    fun loadForecastData(): HourlyForecastData {
-        cached?.let { return it }
+    fun loadForecastData(nowMillis: Long): HourlyForecastData {
+        val snapshot = cached ?: readSnapshot()
+        return snapshot.startingOn(snapshot.localDateAt(nowMillis))
+    }
 
+    private fun readSnapshot(): HourlyForecastData {
         val jsonString = context.assets.open(ASSET_PATH).bufferedReader().use { it.readText() }
         val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(jsonString)
         val data = response.toHourlyForecastData()
@@ -44,4 +51,14 @@ class SimulatedForecastDataSource @Inject constructor(
         const val PLACE_NAME = "Brauneck Süd"
         const val PLACE_ID = "simulated:brauneck"
     }
+}
+
+private fun HourlyForecastData.startingOn(firstDate: String): HourlyForecastData {
+    val recordedFirstDay = requireNotNull(epochDayOfIsoDate(dailyForecasts.first().date))
+    val shiftDays = requireNotNull(epochDayOfIsoDate(firstDate)) - recordedFirstDay
+    fun shifted(date: String) = isoDateOfEpochDay(requireNotNull(epochDayOfIsoDate(date)) + shiftDays)
+    return copy(
+        dailyForecasts = dailyForecasts.map { it.copy(date = shifted(it.date)) },
+        hourlyPoints = hourlyPoints.map { it.copy(date = shifted(it.date)) },
+    )
 }

@@ -7,6 +7,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -145,7 +146,7 @@ object PreviewData {
     val forecastErrorUiState = ForecastErrorUiState(
         selectedPlace = savedPlace,
         selectedDayIndex = 1,
-        errorMessage = "Unable to refresh forecast layers right now.",
+        error = ForecastLoadError.Offline,
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
     )

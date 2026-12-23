@@ -1,6 +1,8 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.lifecycle.ViewModelStore
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
@@ -11,6 +13,7 @@ import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
+import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
@@ -20,14 +23,15 @@ import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.text.AppStringResources
+import java.io.IOException
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -36,6 +40,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -60,7 +65,7 @@ class ForecastRefreshViewModelTest {
         val repository = RefreshRepository()
         val viewModel = createViewModel(repository)
         backgroundScope.launch { viewModel.uiState.collect {} }
-        val errors = mutableListOf<String>()
+        val errors = mutableListOf<ForecastLoadError>()
         backgroundScope.launch { viewModel.networkErrorEvent.collect { errors += it } }
         viewModel.setPlaceLocation(LOCATION)
         runCurrent()
@@ -72,13 +77,14 @@ class ForecastRefreshViewModelTest {
         runCurrent()
 
         assertEquals(listOf(true), repository.forceRefreshRequests)
-        assertEquals(listOf("Offline"), errors)
+        assertEquals(listOf<ForecastLoadError>(ForecastLoadError.Offline), errors)
         assertTrue(viewModel.uiState.value is ForecastReadyUiState)
         val retainedState = viewModel.uiState.value as ForecastReadyUiState
         assertEquals(originalChart, retainedState.stuveChart)
         assertFalse(retainedState.isRefreshing)
 
-        // The production deadline uses wall time; allow small differences between its two reads.
+        assertEquals(ForecastLoadError.Offline, retainedState.refreshError)
+
         advanceTimeBy(29_000)
         runCurrent()
         assertEquals(listOf(true), repository.forceRefreshRequests)
@@ -89,6 +95,7 @@ class ForecastRefreshViewModelTest {
         assertEquals(1, repository.successfulRefreshes)
         assertTrue(viewModel.uiState.value is ForecastReadyUiState)
         assertFalse((viewModel.uiState.value as ForecastReadyUiState).isRefreshing)
+        assertNull((viewModel.uiState.value as ForecastReadyUiState).refreshError)
         advanceTimeBy(120_000)
         runCurrent()
         assertEquals("Success should restore the future model deadline", 2, repository.forceRefreshRequests.size)
@@ -131,7 +138,66 @@ class ForecastRefreshViewModelTest {
         assertEquals(2, failures.size)
     }
 
-    private fun createViewModel(
+    @Test
+    fun forecastThatStaysStaleIsRefreshedAtMostOncePerBackoffInterval() = runTest {
+        val repository = StaleRepository(clock())
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+
+        // The device clock is a day ahead of the data: each answer is stale as soon as it arrives.
+        val requestsPerStep = listOf(0L, 29_000L, 2_000L, 58_000L, 3_000L).map { step ->
+            advanceTimeBy(step)
+            runCurrent()
+            repository.requests
+        }
+
+        assertEquals(listOf(1, 1, 2, 2, 3), requestsPerStep)
+    }
+
+    @Test
+    fun nothingIsRefreshedWhileTheScreenIsHidden() = runTest {
+        val repository = StaleRepository(clock())
+        val viewModel = createViewModel(repository)
+        val screen = backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        assertEquals(1, repository.requests)
+
+        screen.cancel()
+        advanceTimeBy(3_600_000)
+        runCurrent()
+        assertEquals(1, repository.requests)
+
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        assertEquals(2, repository.requests)
+    }
+
+    @Test
+    fun dayLabelsMoveOnAtMidnightOfTheForecastLocationWithoutARefresh() = runTest {
+        val repository = RefreshRepository()
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        fun firstChip() = (viewModel.uiState.value as ForecastReadyUiState).dayChips.first()
+        val today = "res:${R.string.forecast_summary_today}"
+        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-11"), firstChip())
+
+        advanceTimeBy(12 * 3_600_000L - 1)
+        runCurrent()
+        assertEquals("date:2026-07-11", firstChip().subtitle)
+        advanceTimeBy(1)
+        runCurrent()
+
+        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-12"), firstChip())
+        assertTrue((viewModel.uiState.value as ForecastReadyUiState).isStale)
+    }
+
+    private fun TestScope.clock() = AppClock { NOW + testScheduler.currentTime }
+
+    private fun TestScope.createViewModel(
         repository: ForecastRepository,
         favoriteWritesSucceed: Boolean = true,
     ): ForecastViewModel = ForecastViewModel(
@@ -170,11 +236,14 @@ class ForecastRefreshViewModelTest {
         stringResources = object : AppStringResources {
             override fun getString(resId: Int) = "res:$resId"
             override fun getString(resId: Int, vararg formatArgs: Any) = "res:$resId ${formatArgs.joinToString()}"
+            override fun formatWeekday(isoDate: String) = "weekday:$isoDate"
+            override fun formatDayMonth(isoDate: String) = "date:$isoDate"
         },
+        clock = clock(),
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {
-        private val snapshots = MutableStateFlow<ForecastSnapshot?>(freshSnapshot())
+        private val snapshots = MutableStateFlow<ForecastSnapshot?>(snapshot(LocalDate.of(2026, 7, 11), NOW))
         val forceRefreshRequests = mutableListOf<Boolean>()
         var successfulRefreshes = 0
             private set
@@ -191,7 +260,7 @@ class ForecastRefreshViewModelTest {
             forecastDays: Int,
         ) {
             forceRefreshRequests += forceRefresh
-            if (forceRefreshRequests.size == 1) error("Offline")
+            if (forceRefreshRequests.size == 1) throw IOException("Offline")
             successfulRefreshes++
             snapshots.value = requireNotNull(snapshots.value).let { snapshot ->
                 snapshot.copy(updatedAtUtcMillis = snapshot.updatedAtUtcMillis + 1)
@@ -202,14 +271,39 @@ class ForecastRefreshViewModelTest {
         override suspend fun clearAllCaches() { snapshots.value = null }
     }
 
+    /** Every load succeeds with a forecast that starts yesterday. */
+    private class StaleRepository(private val clock: AppClock) : ForecastRepository {
+        private val snapshots = MutableStateFlow<ForecastSnapshot?>(null)
+        var requests = 0
+            private set
+
+        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
+        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = false
+        override fun isFullyCached(placeId: String, model: ForecastModel) = false
+
+        override suspend fun loadForecast(
+            place: SavedPlace,
+            forceRefresh: Boolean,
+            model: ForecastModel,
+            forecastDays: Int,
+        ) {
+            requests++
+            snapshots.value = snapshot(LocalDate.of(2026, 7, 10), clock.nowMillis())
+        }
+
+        override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+        override suspend fun clearAllCaches() { snapshots.value = null }
+    }
+
     private companion object {
+        /** 2026-07-11 12:00 UTC. */
+        const val NOW = 1_783_771_200_000L
         val MODEL = ForecastModel.ICON_SEAMLESS
         val LOCATION = PlaceLocation(46.5582, 7.8354, "Interlaken")
 
-        fun freshSnapshot(): ForecastSnapshot {
-            val today = LocalDate.now(ZoneOffset.UTC)
+        fun snapshot(firstDate: LocalDate, now: Long): ForecastSnapshot {
             val days = (0L..5L).map { offset ->
-                DailyForecast(today.plusDays(offset).toString(), 22.0, 11.0, 1)
+                DailyForecast(firstDate.plusDays(offset).toString(), 22.0, 11.0, 1)
             }
             val data = HourlyForecastData(
                 latitude = LOCATION.latitude,
@@ -248,7 +342,6 @@ class ForecastRefreshViewModelTest {
                     )
                 },
             )
-            val now = System.currentTimeMillis()
             return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size, modelGeneratedAtMillis = now)
         }
     }

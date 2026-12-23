@@ -90,6 +90,12 @@
     <string name="title_forecast">การพยากรณ์</string>
     <string name="loading_forecast_for_place">กำลังโหลดการพยากรณ์สำหรับ %1$s…</string>
     <string name="loading_forecast">กำลังโหลดการพยากรณ์…</string>
+    <string name="forecast_error_offline">ไม่มีการเชื่อมต่อกับบริการพยากรณ์ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="forecast_error_timeout">บริการพยากรณ์ไม่ตอบสนองทันเวลา ลองอีกครั้ง</string>
+    <string name="forecast_error_rate_limited">ขณะนี้มีคำขอมากเกินไป รอสักครู่แล้วลองอีกครั้ง</string>
+    <string name="forecast_error_server">บริการพยากรณ์มีปัญหาในขณะนี้ ลองอีกครั้งในภายหลัง</string>
+    <string name="forecast_error_model_unavailable">แบบจำลองนี้ไม่มีพยากรณ์สำหรับสถานที่นี้ เลือกแบบจำลองสภาพอากาศอื่น</string>
+    <string name="forecast_error_invalid_data">ข้อมูลพยากรณ์ไม่ครบถ้วน ลองอีกครั้งหรือเลือกแบบจำลองสภาพอากาศอื่น</string>
     <string name="forecast_location_restore_failed">ไม่สามารถกู้คืนตำแหน่งการพยากรณ์ได้ กำลังกลับไปยังแผนที่</string>
 
     <!-- Forecast information messages -->
@@ -202,7 +208,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">แบบจำลองสภาพอากาศ</string>
     <string name="help_data_downloaded_label">ดาวน์โหลดข้อมูลแล้ว</string>
-    <string name="help_model_generated_label">รอบการประมวลผลแบบจำลอง</string>
+    <string name="help_model_generated_label">รอบการประมวลผลแบบจำลอง (โดยประมาณ)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>

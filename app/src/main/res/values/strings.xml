@@ -90,6 +90,12 @@
     <string name="title_forecast">Forecast</string>
     <string name="loading_forecast_for_place">Loading forecast for %1$s…</string>
     <string name="loading_forecast">Loading forecast…</string>
+    <string name="forecast_error_offline">No connection to the forecast service. Check your internet connection and try again.</string>
+    <string name="forecast_error_timeout">The forecast service did not answer in time. Try again.</string>
+    <string name="forecast_error_rate_limited">Too many forecast requests right now. Wait a few minutes and try again.</string>
+    <string name="forecast_error_server">The forecast service has a problem right now. Try again later.</string>
+    <string name="forecast_error_model_unavailable">This model has no forecast for this place. Choose another weather model.</string>
+    <string name="forecast_error_invalid_data">The forecast data is incomplete. Try again or choose another weather model.</string>
     <string name="forecast_location_restore_failed">Forecast location could not be restored. Returning to map.</string>
 
     <!-- Forecast information messages -->
@@ -202,7 +208,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Weather model</string>
     <string name="help_data_downloaded_label">Data downloaded</string>
-    <string name="help_model_generated_label">Model run</string>
+    <string name="help_model_generated_label">Model run (estimated)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Database Error</string>

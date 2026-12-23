@@ -22,6 +22,8 @@ import com.cloudbasepredictor.data.place.DefaultPlaceRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.theme.SharedPrefsThemeRepository
 import com.cloudbasepredictor.data.theme.ThemeRepository
+import com.cloudbasepredictor.data.time.AppClock
+import com.cloudbasepredictor.data.time.SystemAppClock
 import com.cloudbasepredictor.data.units.SharedPrefsUnitSettingsRepository
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.ui.text.AndroidStringResources
@@ -68,6 +70,9 @@ abstract class RepositoryModule {
     @Binds
     abstract val SharedPrefsLaunchSiteDisplayRepository.bindLaunchSiteDisplayRepository:
         LaunchSiteDisplayRepository
+
+    @Binds
+    abstract val SystemAppClock.bindAppClock: AppClock
 
     @Binds
     abstract val AndroidStringResources.bindAppStringResources: AppStringResources

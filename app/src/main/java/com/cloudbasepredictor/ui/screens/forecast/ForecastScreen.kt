@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -105,9 +108,14 @@ fun ForecastRoute(
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.networkErrorEvent.collectLatest { errorMsg ->
-            Toast.makeText(context, errorMsg, Toast.LENGTH_SHORT).show()
+        viewModel.networkErrorEvent.collectLatest { error ->
+            Toast.makeText(context, forecastLoadErrorMessage(error), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    val textLocales = LocalConfiguration.current.locales.toLanguageTags()
+    LaunchedEffect(viewModel, textLocales) {
+        viewModel.setTextLocales(textLocales)
     }
 
     LaunchedEffect(viewModel) {
@@ -218,7 +226,7 @@ fun ForecastScreen(
                     }
                     is ForecastErrorUiState -> {
                         ForecastErrorContent(
-                            errorMessage = uiState.errorMessage,
+                            errorMessage = stringResource(forecastLoadErrorMessage(uiState.error)),
                             onRetry = onRetryLoad,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -289,6 +297,16 @@ fun ForecastScreen(
             )
         }
     }
+}
+
+@StringRes
+internal fun forecastLoadErrorMessage(error: ForecastLoadError): Int = when (error) {
+    ForecastLoadError.Offline -> R.string.forecast_error_offline
+    ForecastLoadError.Timeout -> R.string.forecast_error_timeout
+    is ForecastLoadError.RateLimited -> R.string.forecast_error_rate_limited
+    is ForecastLoadError.ServerError -> R.string.forecast_error_server
+    ForecastLoadError.ModelUnavailable -> R.string.forecast_error_model_unavailable
+    ForecastLoadError.InvalidData -> R.string.forecast_error_invalid_data
 }
 
 @Composable

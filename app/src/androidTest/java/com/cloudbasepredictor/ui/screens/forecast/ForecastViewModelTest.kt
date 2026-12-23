@@ -1,17 +1,38 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
+import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
+import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
+import com.cloudbasepredictor.data.local.AppDatabase
+import com.cloudbasepredictor.data.local.DatabaseErrorManager
+import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.remote.OpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoForecastResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -21,7 +42,10 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.text.AppStringResources
+import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -35,11 +59,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class ForecastViewModelTest {
@@ -144,11 +171,138 @@ class ForecastViewModelTest {
                     mapLayerRepository = FakeMapLayerRepository(),
                     unitSettingsRepository = FakeUnitSettingsRepository(),
                     stringResources = FakeAppStringResources(),
+                    clock = System::currentTimeMillis,
                 ) as T
             }
         }
 
         return ViewModelProvider.create(viewModelStore, factory)[ForecastViewModel::class]
+    }
+}
+
+/** The forecast screen after an app restart without a network, on the real cache database. */
+class OfflineForecastInstrumentedTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+    private val healthPrefs = context.getSharedPreferences("offline_test_health", Context.MODE_PRIVATE)
+
+    @After
+    fun tearDown() {
+        database.close()
+        context.deleteSharedPreferences("offline_test_health")
+    }
+
+    @Test
+    fun restartWithoutNetworkShowsTheSavedForecastAsStale() {
+        val place = SimulatedTestData.brauneckPlace
+        runBlocking {
+            repository(nowMillis = DOWNLOADED_AT) { savedAnswer() }
+                .loadForecast(place, model = ForecastModel.ICON_SEAMLESS, forecastDays = 1)
+        }
+
+        val viewModel = viewModel(nowMillis = DOWNLOADED_AT + FIVE_HOURS) { throw IOException("No network") }
+        show(viewModel, place)
+
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            (viewModel.uiState.value as? ForecastReadyUiState)?.refreshError != null
+        }
+        composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertIsDisplayed()
+        val state = viewModel.uiState.value as ForecastReadyUiState
+        assertTrue(state.isStale)
+        assertEquals(ForecastLoadError.Offline, state.refreshError)
+        assertEquals(DOWNLOADED_AT, state.forecastUpdatedAtMillis)
+    }
+
+    @Test
+    fun noNetworkAndNoSavedForecastExplainsTheErrorAndRetryLoads() {
+        var online = false
+        val viewModel = viewModel(nowMillis = DOWNLOADED_AT) {
+            if (online) savedAnswer() else throw IOException("No network")
+        }
+        show(viewModel, SimulatedTestData.brauneckPlace)
+
+        val message = context.getString(R.string.forecast_error_offline)
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty()
+        }
+        online = true
+        composeRule.onNodeWithText(context.getString(R.string.action_retry)).performClick()
+
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) { viewModel.uiState.value is ForecastReadyUiState }
+        composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertIsDisplayed()
+    }
+
+    private fun show(viewModel: ForecastViewModel, place: SavedPlace) {
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastRoute(
+                    placeLocation = PlaceLocation.fromSavedPlace(place),
+                    onOpenMap = {},
+                    onPlaceLocationChanged = {},
+                    viewModel = viewModel,
+                )
+            }
+        }
+    }
+
+    private fun viewModel(nowMillis: Long, answer: () -> OpenMeteoHourlyForecastResponse) = ForecastViewModel(
+        forecastRepository = repository(nowMillis, answer),
+        placeRepository = FakePlaceRepository(SimulatedTestData.brauneckPlace),
+        forecastModeRepository = FakeForecastModeRepository(),
+        forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
+        forecastViewportRepository = FakeForecastViewportRepository(),
+        mapLayerRepository = FakeMapLayerRepository(),
+        unitSettingsRepository = FakeUnitSettingsRepository(),
+        stringResources = FakeAppStringResources(),
+        clock = { nowMillis },
+    )
+
+    /** A new repository has an empty memory cache, like a restarted app. */
+    private fun repository(nowMillis: Long, answer: () -> OpenMeteoHourlyForecastResponse) =
+        InMemoryForecastRepository(
+            openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
+                object : OpenMeteoApi {
+                    override suspend fun getForecast(
+                        latitude: Double,
+                        longitude: Double,
+                        daily: String,
+                        forecastDays: Int,
+                        timezone: String,
+                    ): OpenMeteoForecastResponse = error("Unused")
+
+                    override suspend fun getHourlyForecast(
+                        latitude: Double,
+                        longitude: Double,
+                        hourly: String,
+                        daily: String,
+                        forecastDays: Int,
+                        timezone: String,
+                        models: String?,
+                    ): OpenMeteoHourlyForecastResponse = answer()
+                },
+            ),
+            dataSourceRepository = InMemoryDataSourceRepository(),
+            simulatedForecastDataSource = SimulatedForecastDataSource(context, json),
+            forecastCacheStore = RoomForecastCacheStore(database.forecastCacheDao()),
+            databaseErrorManager = DatabaseErrorManager(context, healthPrefs),
+            json = json,
+            clock = { nowMillis },
+            ioDispatcher = Dispatchers.IO,
+        )
+
+    private fun savedAnswer(): OpenMeteoHourlyForecastResponse =
+        context.assets.open(SimulatedForecastDataSource.ASSET_PATH).bufferedReader()
+            .use { json.decodeFromString(it.readText()) }
+
+    private companion object {
+        /** 2026-04-18 08:30 UTC, the morning of the recorded forecast. */
+        const val DOWNLOADED_AT = 1_776_501_000_000L
+        const val FIVE_HOURS = 5 * 3_600_000L
+        const val LOAD_TIMEOUT_MILLIS = 15_000L
+        val json = Json { ignoreUnknownKeys = true }
     }
 }
 
@@ -307,6 +461,10 @@ private class FakeAppStringResources : AppStringResources {
 
     override fun getString(resId: Int, vararg formatArgs: Any): String =
         "res:$resId${formatArgs.joinToString(prefix = "(", postfix = ")")}"
+
+    override fun formatWeekday(isoDate: String): String = "weekday:$isoDate"
+
+    override fun formatDayMonth(isoDate: String): String = "date:$isoDate"
 }
 
 private class FakeUnitSettingsRepository : UnitSettingsRepository {

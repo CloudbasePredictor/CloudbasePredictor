@@ -90,6 +90,12 @@
     <string name="title_forecast">Vorhersage</string>
     <string name="loading_forecast_for_place">Vorhersage für %1$s wird geladen…</string>
     <string name="loading_forecast">Vorhersage wird geladen…</string>
+    <string name="forecast_error_offline">Keine Verbindung zum Vorhersagedienst. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="forecast_error_timeout">Der Vorhersagedienst hat nicht rechtzeitig geantwortet. Versuche es erneut.</string>
+    <string name="forecast_error_rate_limited">Zurzeit gibt es zu viele Anfragen. Warte einige Minuten und versuche es erneut.</string>
+    <string name="forecast_error_server">Der Vorhersagedienst hat gerade ein Problem. Versuche es später erneut.</string>
+    <string name="forecast_error_model_unavailable">Dieses Modell hat keine Vorhersage für diesen Ort. Wähle ein anderes Wettermodell.</string>
+    <string name="forecast_error_invalid_data">Die Vorhersagedaten sind unvollständig. Versuche es erneut oder wähle ein anderes Wettermodell.</string>
     <string name="forecast_location_restore_failed">Der Vorhersagestandort konnte nicht wiederhergestellt werden. Zurück zur Karte.</string>
 
     <!-- Forecast information messages -->
@@ -202,7 +208,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Wettermodell</string>
     <string name="help_data_downloaded_label">Daten heruntergeladen</string>
-    <string name="help_model_generated_label">Modelllauf</string>
+    <string name="help_model_generated_label">Modelllauf (geschätzt)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Datenbankfehler</string>
