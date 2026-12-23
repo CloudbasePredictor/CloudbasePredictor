@@ -56,6 +56,8 @@ const NOT_STORED_NOTICE = "Changes not saved";
 const ANDROID_APP_BUTTON = "Get the Android app";
 const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
+// The modifier bit of the DevTools protocol.
+const SHIFT_KEY = 8;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
 const INTERACTIVE_ROLES = new Set([
   "button",
@@ -179,11 +181,10 @@ try {
     );
   });
   browser.on("Runtime.consoleAPICalled", (params) => {
-    consoleMessages.push(
-      (params.args ?? [])
-        .map((argument) => argument.value ?? argument.description ?? argument.type)
-        .join(" "),
-    );
+    const text = (params.args ?? [])
+      .map((argument) => argument.value ?? argument.description ?? argument.type)
+      .join(" ");
+    consoleMessages.push(`${params.type}: ${text}`);
   });
   browser.on("Network.loadingFailed", (params) => {
     networkFailures.push(`${params.errorText}: ${params.blockedReason ?? params.type ?? "request"}`);
@@ -925,6 +926,8 @@ try {
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
+  await exerciseStuveHour(browser, baseUrl);
+  await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
@@ -946,6 +949,8 @@ try {
     runtimeExceptions.length === 0,
     runtimeExceptions.join("; "),
   );
+  const consoleErrors = consoleMessages.filter((message) => /^(?:error|assert):/u.test(message));
+  check("complete parity journey logs no errors to the console", consoleErrors.length === 0, consoleErrors.join("; "));
 
   const report = {
     schemaVersion: 1,
@@ -1123,6 +1128,8 @@ function installDeterministicApiMocks(client) {
     forecastDays: 7,
     // True to repeat the recorded day also for 7 days.
     repeatsDay: false,
+    // With several days: the index of one that is much warmer than the others.
+    warmDay: undefined,
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
     today: JSON.parse(forecastBody()).daily.time[0],
@@ -1171,7 +1178,9 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : forecastBody();
-    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) body = repeatForecastDay(body, state.forecastDays);
+    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
+      body = repeatForecastDay(body, state.forecastDays, state.warmDay);
+    }
     const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
     if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
   } else if (url.hostname === MAP_STYLE_HOST) {
@@ -2322,6 +2331,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   const isWhole = ({ x, width }, screenWidth) => width >= 30 && x >= 0 && x + width <= screenWidth;
   apiMocks.model = "gfs_seamless";
   apiMocks.forecastDays = 14;
+  apiMocks.warmDay = 3;
 
   const lateNodes = await openDay(9, { width: 360, height: 740 });
   const lateDays = findDays(lateNodes);
@@ -2333,7 +2343,29 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   check("the chart tells a screen reader the shown day", chartName?.startsWith(`${lateDate} in `), chartName);
 
   const size = { width: 1024, height: 768 };
-  const first = await nodeBounds(client, findDays(await openDay(0, size))[0].backendDOMNodeId, "border");
+  const days = findDays(await openDay(0, size));
+  const first = await nodeBounds(client, days[0].backendDOMNodeId, "border");
+
+  // The chart itself must be that of the chosen day, not only its name: day 3 is warmer than day 4.
+  const readChart = () => captureChart(client, rendererName);
+  const chooseDay = async (index) => {
+    const { x, y, width, height } = await nodeBounds(client, days[index].backendDOMNodeId, "border");
+    await clickPoint(client, { x: x + width / 2, y: y + height / 2 });
+    const [, date] = days[index].name.match(/(\d+ \w+)$/u);
+    await checkEventually(
+      `the chart names day ${index} after a click on it`,
+      async () => findChart(await accessibilitySnapshot(client), rendererName)?.name,
+      (name) => name?.startsWith(`${date} in `),
+    );
+    await waitForBrowserPaint(client);
+  };
+  await chooseDay(4);
+  const ordinaryDay = await readChart();
+  await chooseDay(3);
+  await checkEventually("a click on a warmer day draws another chart", readChart, (chart) => chart !== ordinaryDay);
+  await chooseDay(4);
+  await checkEventually("a click on the ordinary day draws its chart again", readChart, (chart) => chart === ordinaryDay);
+
   // With mobile emulation Chromium does not always pass the wheel on to the page.
   await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await delay(800);
@@ -2353,12 +2385,15 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
   await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
   const [, lastDate] = findDays(await accessibilitySnapshot(client)).at(-1).name.match(/(\d+ \w+)$/u);
-  const showsLastDay = (nodes) => findChart(nodes, rendererName)?.name.startsWith(`${lastDate} in `) === true;
-  check("the chart shows the day chosen with the mouse",
-    showsLastDay(await waitForAccessibility(client, showsLastDay, timeout, `chart of ${lastDate}`)), lastDate);
+  await checkEventually(
+    "the chart names the last day after a click on it",
+    async () => findChart(await accessibilitySnapshot(client), rendererName)?.name,
+    (name) => name?.startsWith(`${lastDate} in `),
+  );
 
   apiMocks.model = "icon_seamless";
   apiMocks.forecastDays = 7;
+  apiMocks.warmDay = undefined;
   return { late, last, chartName, lastDate };
 }
 
@@ -2379,9 +2414,7 @@ async function exerciseModelChoice(client, appUrl, apiMocks) {
   check("the first model shows its own forecast", chartBefore !== undefined && !showsChosen(before), chartBefore);
 
   await clickControlWithMouse(client, "Forecast model: ICON Seamless", timeout);
-  await waitForAccessibleControl(client, "Forecast model option: ECMWF IFS not selected", timeout, "model sheet");
-  // The sheet slides in.
-  await delay(500);
+  await waitForStillControl(client, "Forecast model option: ECMWF IFS not selected", timeout);
   const requestsBefore = apiMocks.forecastRequestParams.length;
   apiMocks.model = "ecmwf_ifs025";
   apiMocks.forecastDays = 10;
@@ -2393,10 +2426,101 @@ async function exerciseModelChoice(client, appUrl, apiMocks) {
   check("choosing a model shows its forecast", showsChosen(after), chartAfter);
   await waitForExpression(client, `location.hash.includes("model=ecmwf_ifs025")`, timeout, "address of the chosen model");
 
+  await reloadCurrentPage(client);
+  await checkEventually(
+    "the chosen model survives a reload",
+    async () => ({ shown: showsChosen(await accessibilitySnapshot(client)), hash: await evaluate(client, "location.hash") }),
+    ({ shown, hash }) => shown && hash.includes("model=ecmwf_ifs025"),
+  );
+
   apiMocks.model = "icon_seamless";
   apiMocks.forecastDays = 7;
   apiMocks.dailyHighs = {};
   return { requested, chartBefore, chartAfter };
+}
+
+// The slider of Stüve and a link with an hour must both draw the diagram of that hour. The slider
+// itself is missing in the accessibility tree; the text below it tells the hour.
+async function exerciseStuveHour(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve");
+  const size = { width: 360, height: 740 };
+  const open = async (hour) => {
+    const link = forecastUrl(appUrl, MOCK_LOCATION, "stuve").replace("hour=12", `hour=${hour}`);
+    await openWithFavorites(client, link, size);
+    return waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `Stüve at ${hour}`);
+  };
+  const readHour = async () => (await accessibilitySnapshot(client)).find(({ name }) => /^\d\d:00$/u.test(name))?.name;
+  const readChart = () => captureChart(client, rendererName);
+
+  await open(12);
+  await checkEventually("Stüve opens at the hour of its link", readHour, (hour) => hour === "12:00");
+  await waitForBrowserPaint(client);
+  const noon = await readChart();
+  // The slider is near the end of the page: step back to it until an arrow key moves the hour.
+  const moves = async (hour, timeoutMillis) => {
+    await pressKey(client, "ArrowRight", 39);
+    return waitForExpression(client, `location.hash.includes("hour=${hour}")`, timeoutMillis, `hour ${hour}`)
+      .then(() => true, () => false);
+  };
+  let isMoving = false;
+  for (let step = 0; step < 10 && !isMoving; step++) {
+    await pressKey(client, "Tab", 9, SHIFT_KEY);
+    isMoving = await moves(13, 500);
+  }
+  for (const hour of isMoving ? [14, 15] : []) {
+    // The next key counts from the hour on the screen.
+    await waitForAccessibility(client, (nodes) => findAccessibleNode(nodes, `${hour - 1}:00`), timeout, `${hour - 1}:00`);
+    await waitForBrowserPaint(client);
+    await moves(hour, timeout);
+  }
+  await checkEventually("an arrow key moves the hour of Stüve", readHour, (hour) => hour === "15:00");
+  await checkEventually("the Stüve diagram follows the slider", readChart, (chart) => chart !== noon);
+  await waitForBrowserPaint(client);
+  const afternoon = await readChart();
+
+  await open(15);
+  await checkEventually("a link with an hour opens Stüve at that hour", readHour, (hour) => hour === "15:00");
+  await checkEventually(
+    "a link with an hour draws the diagram of that hour", readChart, (chart) => chart === afternoon && chart !== noon,
+  );
+}
+
+// Units and theme chosen in the settings must reach the forecast. Its axis is drawn, not text, so the
+// pixels of the axis tell the unit.
+async function exerciseSettingsOnForecast(client, appUrl) {
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const timeout = config.browser.interactionTimeoutMillis;
+  const ready = () => waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the settings");
+  const choose = async (option) => {
+    await evaluate(client, `location.hash = "#/settings"`);
+    await clickAccessibleControl(client, option, timeout);
+    await waitForAccessibleControl(client, `${option} selected`, timeout);
+    await evaluate(client, "history.back()");
+    await ready();
+  };
+  const readAxis = () => captureChart(client, rendererName, 40);
+  const readBrightness = async () => {
+    const { x, y, height } = await chartBounds(client, rendererName);
+    const { pixels } = await readPixels(client, { x, y: y + height - 4, width: 4, height: 4 });
+    return Math.max(...pixels.flat());
+  };
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 360, height: 740 });
+  await ready();
+  await waitForBrowserPaint(client);
+  const metric = await readAxis();
+  await choose("Display units option: Imperial");
+  await checkEventually("imperial units change the altitude axis", readAxis, (axis) => axis !== metric);
+  await choose("Display units option: Metric · km/h");
+  await checkEventually("metric units bring the first axis back", readAxis, (axis) => axis === metric);
+
+  await checkEventually("the forecast is light at first", readBrightness, (brightness) => brightness > 200);
+  await choose("Theme option: Dark");
+  await checkEventually("the dark theme darkens the forecast", readBrightness, (brightness) => brightness < 100);
+  await reloadCurrentPage(client);
+  await ready();
+  await checkEventually("the forecast is dark after a reload", readBrightness, (brightness) => brightness < 100);
 }
 
 // The links of About open their pages in a new tab; the chat depends on the language.
@@ -2416,6 +2540,9 @@ async function exerciseAboutLinks(client, appUrl) {
   await openWithFavorites(client, `${appUrl}#/about`, size);
   await expectLink("Source code on GitHub", "https://github.com/CloudbasePredictor/CloudbasePredictor");
   await expectLink("Privacy policy", "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/");
+  const privacy = await fetch(`${appUrl}privacy/`);
+  check("the linked privacy policy is part of the site",
+    privacy.ok && (await privacy.text()).includes("<h1>Privacy policy</h1>"), String(privacy.status));
   await expectLink("Feedback and discussion", "https://t.me/cloudbasepredictor_en");
 
   await openWithFavorites(client, `${appUrl}#/settings`, size);
@@ -3064,9 +3191,9 @@ function mapBounds(client) {
   })()`);
 }
 
-async function pressKey(client, key, windowsVirtualKeyCode) {
+async function pressKey(client, key, windowsVirtualKeyCode, modifiers = 0) {
   for (const type of ["rawKeyDown", "keyUp"]) {
-    await client.send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode });
+    await client.send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode, modifiers });
   }
 }
 
@@ -3274,6 +3401,20 @@ async function nodeBounds(client, backendDOMNodeId, box = "content") {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
+/** Waits until the control, for example in a sheet that slides in, has stopped moving. */
+async function waitForStillControl(client, name, timeoutMillis) {
+  const deadline = performance.now() + timeoutMillis;
+  let previous;
+  while (performance.now() < deadline) {
+    const { backendDOMNodeId } = await waitForAccessibleControl(client, name, timeoutMillis);
+    const place = JSON.stringify(await nodeBounds(client, backendDOMNodeId));
+    if (place === previous) return;
+    previous = place;
+    await delay(100);
+  }
+  throw new Error(`${name} did not stop moving within ${timeoutMillis} ms`);
+}
+
 /** Clicks what is on top at the control's place, unlike clickAccessibleControl, which calls click(). */
 async function clickControlWithMouse(client, name, timeoutMillis) {
   await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
@@ -3318,6 +3459,16 @@ async function capturePixels(client, clip) {
     ...(clip === undefined ? {} : { clip: { ...clip, scale: 1 } }),
   });
   return screenshot.data;
+}
+
+async function chartBounds(client, rendererName) {
+  return nodeBounds(client, findChart(await accessibilitySnapshot(client), rendererName).backendDOMNodeId);
+}
+
+/** The pixels of the shown chart, or of its left [width] pixels. */
+async function captureChart(client, rendererName, width) {
+  const bounds = await chartBounds(client, rendererName);
+  return capturePixels(client, { ...bounds, width: width ?? bounds.width });
 }
 
 async function countDarkPixels(client, clip) {
@@ -3753,7 +3904,8 @@ async function startStaticServer() {
         response.writeHead(404).end("Not found");
         return;
       }
-      const relativePath = decodeURIComponent(url.pathname.slice(basePath.length)) || "index.html";
+      // Like GitHub Pages, a folder answers with its index.html.
+      const relativePath = decodeURIComponent(url.pathname.slice(basePath.length)).replace(/(^|\/)$/u, "$1index.html");
       const file = resolve(distDirectory, relativePath);
       if (!isInside(distDirectory, file) || !existsSync(file) || !statSync(file).isFile()) {
         response.writeHead(404).end("Not found");
@@ -3949,6 +4101,19 @@ function transferMatchesMapLibre(transfer, pathPattern, contentMarkers) {
 function check(label, passed, detail = "") {
   console.log(`${passed ? "PASS" : "FAIL"}  ${label}${detail ? ` (${detail})` : ""}`);
   if (!passed) failures.push(`${label}${detail ? `: ${detail}` : ""}`);
+}
+
+/** Polls the asserted value itself, so that a slow machine does not fail the check; see "Assert transitions". */
+async function checkEventually(label, read, accept, timeoutMillis = config.browser.interactionTimeoutMillis) {
+  const deadline = performance.now() + timeoutMillis;
+  let value = await read();
+  while (!accept(value) && performance.now() < deadline) {
+    await delay(100);
+    value = await read();
+  }
+  // A screenshot is too long to print.
+  const detail = typeof value === "string" ? value : JSON.stringify(value) ?? "";
+  check(label, Boolean(accept(value)), detail.length > 500 ? "" : detail);
 }
 
 function contentType(file) {
