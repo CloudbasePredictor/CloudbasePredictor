@@ -3,6 +3,7 @@
 package com.cloudbasepredictor.web.forecast
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,32 +18,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.ui.screens.forecast.ForecastCloseButton
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
-import com.cloudbasepredictor.web.presentation.LocalNavigationRail
+import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 
 /** The web app can be opened on the forecast without a place; Android always has one. */
 @Composable
 internal fun WebForecastNoLocation(
-    onChooseLocation: () -> Unit,
+    onOpenMap: (() -> Unit)?,
+    /** Closes the forecast beside the map; null where it is the only pane. */
+    onClose: (() -> Unit)?,
     onFavoriteLocationsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(strings.chooseLocationPrompt, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onChooseLocation) { Text(strings.openMap) }
-        // Without the rail nothing else on the screen leads to the favorites.
-        if (!LocalNavigationRail.current) {
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onFavoriteLocationsClick) { Text(strings.favoriteLocations) }
+    Box(modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(strings.chooseLocationPrompt, textAlign = TextAlign.Center)
+            // The map beside it already waits for the choice.
+            if (onOpenMap != null) {
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onOpenMap) { Text(strings.openMap) }
+            }
+            // Without the rail nothing else on the screen leads to the favorites.
+            if (!LocalWindowLayout.current.hasNavigationRail) {
+                Spacer(Modifier.height(12.dp))
+                TextButton(onClick = onFavoriteLocationsClick) { Text(strings.favoriteLocations) }
+            }
+        }
+        if (onClose != null) {
+            ForecastCloseButton(strings.closeForecast, onClose, Modifier.align(Alignment.TopEnd).padding(4.dp))
         }
     }
 }
@@ -51,6 +63,6 @@ internal fun WebForecastNoLocation(
 @Composable
 private fun WebForecastNoLocationPreview() {
     CloudbasePredictorTheme {
-        WebForecastNoLocation(onChooseLocation = {}, onFavoriteLocationsClick = {})
+        WebForecastNoLocation(onOpenMap = null, onClose = {}, onFavoriteLocationsClick = {})
     }
 }

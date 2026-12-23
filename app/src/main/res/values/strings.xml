@@ -21,6 +21,10 @@
     <string name="cd_current_location">Current location</string>
     <string name="cd_reset_north">Reset north</string>
     <string name="cd_open_map">Open map</string>
+    <string name="cd_close_forecast">Close forecast</string>
+    <string name="cd_close_map">Close map</string>
+    <string name="cd_resize_panes">Resize map and forecast</string>
+    <string name="cd_choose_day">Choose day</string>
     <string name="cd_open_forecast_help">Open forecast help</string>
     <string name="cd_favorite_marker">Favorite %1$s</string>
     <string name="cd_launch_site_marker">Launch site %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">Forecast</string>
+    <string name="forecast_choose_location">Choose a location to load a soaring forecast.</string>
     <string name="loading_forecast_for_place">Loading forecast for %1$s…</string>
     <string name="loading_forecast">Loading forecast…</string>
     <string name="forecast_refresh_failed">Could not refresh. Try again later.</string>

@@ -58,9 +58,7 @@ class MapScreenTest {
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = true,
                 )
             }
         }
@@ -78,9 +76,7 @@ class MapScreenTest {
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }
@@ -89,21 +85,27 @@ class MapScreenTest {
     }
 
     @Test
-    fun mapScreen_autoOpensFavoritesDialogWhenAtLeastTwoFavoritesExist() {
+    fun favoritesDialogs_openAtStart_butNotAfterTheUserWentOn() {
+        val favorites = mutableStateOf(emptyList<SavedPlace>())
+        val isStartOver = mutableStateOf(true)
         composeRule.setContent {
             CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(favoritePlaces = favoritePlaces),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onFavoriteClick = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = true,
+                val dialogs = remember(isStartOver.value) {
+                    FavoritesDialogsState().apply { if (isStartOver.value) endStart() }
+                }
+                FavoritesDialogs(
+                    state = dialogs,
+                    favorites = favorites.value,
+                    opensAtStart = true,
+                    onPlaceClick = {},
+                    onManualFavoriteSave = {},
                 )
             }
         }
+        favorites.value = favoritePlaces
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertDoesNotExist()
+
+        isStartOver.value = false
 
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertIsDisplayed()
     }
@@ -121,9 +123,7 @@ class MapScreenTest {
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
                     onDismissSelection = { dismissed = true },
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }
@@ -150,9 +150,7 @@ class MapScreenTest {
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
                     onDismissSelection = { dismissed = true },
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }
@@ -587,9 +585,7 @@ private fun MapScreenTestPreview() {
             onFavoriteTapped = {},
             onLaunchSiteTapped = {},
             onOpenForecast = {},
-            onFavoriteClick = {},
             onSaveCameraPosition = { _, _, _ -> },
-            autoOpenFavoritesOnStartup = false,
         )
     }
 }

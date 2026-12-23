@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -46,10 +47,10 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * The forecast screen of both apps: the header, the chart with help and model over it, the map
  * panel pulled up from below, and the days.
  *
- * [controlsBesideChart] puts the header and the days left of the chart, for a screen with too little
- * height for them. [mapPanel] fills the chart area and reports in pixels how much of its bottom it
- * covers. [altitudeChartModifier] goes to the charts with an altitude axis, [dayRowModifier] to the row
- * of days, which [dayRowScrollState] scrolls.
+ * [controls] says where the header and the days stand. [mapPanel] is left out where the map has its own
+ * pane; otherwise it fills the chart area and reports in pixels how much of its bottom it covers.
+ * [altitudeChartModifier] goes to the charts with an altitude axis, [dayRowModifier] to the row
+ * of days, which [dayRowScrollState] scrolls. [messages] stand at the bottom of the chart for a moment.
  */
 @Composable
 fun ForecastScaffold(
@@ -57,12 +58,13 @@ fun ForecastScaffold(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
-    mapPanel: @Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit,
+    mapPanel: (@Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
-    controlsBesideChart: Boolean = false,
+    controls: ForecastControls = ForecastControls.AROUND_CHART,
     altitudeChartModifier: Modifier = Modifier,
     dayRowScrollState: ScrollState = rememberScrollState(),
     dayRowModifier: Modifier = Modifier,
+    messages: @Composable () -> Unit = {},
 ) {
     // A dialog belongs to the place it was opened for: going back in the browser changes the place below it.
     var openDialog by rememberSaveable(uiState.selectedPlace?.id) { mutableStateOf<ForecastDialog?>(null) }
@@ -87,24 +89,18 @@ fun ForecastScaffold(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
         ) {
-            if (controlsBesideChart) {
+            if (controls == ForecastControls.BESIDE_CHART) {
                 ForecastSideControls(uiState, lastDayChips, strings, actions, openPlaceDialog)
             }
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                if (!controlsBesideChart) {
-                    ForecastTopBar(
-                        strings = strings,
-                        placeName = uiState.selectedPlace?.name,
-                        isFavorite = uiState.selectedPlace?.isFavorite == true,
-                        selectedMode = uiState.selectedForecastMode,
-                        onModeSelected = actions.onModeSelected,
-                        onFavoriteClick = openPlaceDialog,
-                        isRefreshEnabled = uiState.canRefresh,
-                        isRefreshing = uiState.isRefreshing,
-                        onRefresh = actions.onRefresh,
-                        onOpenMap = actions.onOpenMap,
-                    )
-                }
+                ForecastHeader(
+                    controls = controls,
+                    uiState = uiState,
+                    dayChips = lastDayChips,
+                    strings = strings,
+                    actions = actions,
+                    onOpenDialog = { openDialog = it },
+                )
                 ForecastChartArea(
                     uiState = uiState,
                     strings = strings,
@@ -112,10 +108,17 @@ fun ForecastScaffold(
                     platform = platform,
                     onOpenDialog = { openDialog = it },
                     mapPanel = mapPanel,
+                    messages = messages,
                     altitudeChartModifier = altitudeChartModifier,
+                    // Beside the controls the chart reaches the top of the window.
+                    topInsets = if (controls == ForecastControls.BESIDE_CHART) {
+                        WindowInsets.statusBars
+                    } else {
+                        WindowInsets(0)
+                    },
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
-                if (!controlsBesideChart && lastDayChips.isNotEmpty()) {
+                if (controls == ForecastControls.AROUND_CHART && lastDayChips.isNotEmpty()) {
                     ForecastDatePicker(
                         dayChips = lastDayChips,
                         selectedDayIndex = uiState.selectedDayIndex,
@@ -127,11 +130,58 @@ fun ForecastScaffold(
             }
         }
 
-        ForecastDialogs(openDialog, uiState, strings, actions, platform, onDismiss = { openDialog = null })
+        ForecastDialogs(openDialog, uiState, lastDayChips, strings, actions, platform, onOpen = { openDialog = it })
     }
 }
 
-internal enum class ForecastDialog { PLACE, MODEL, HELP }
+/** Where the place, the views and the days stand. The chart gets the height, so a low screen has them elsewhere. */
+enum class ForecastControls {
+    /** The header above the chart and the days below it. */
+    AROUND_CHART,
+
+    /** Everything in a column before the chart, for a screen with too little height. */
+    BESIDE_CHART,
+
+    /** One low row above the chart, for a screen that is too low for the bars and too narrow for the column. */
+    ONE_ROW,
+}
+
+internal enum class ForecastDialog { PLACE, MODEL, HELP, DAYS }
+
+/** What stands above the chart. */
+@Composable
+private fun ForecastHeader(
+    controls: ForecastControls,
+    uiState: ForecastUiState,
+    dayChips: List<ForecastDayChipUiModel>,
+    strings: ForecastScreenStrings,
+    actions: ForecastScreenActions,
+    onOpenDialog: (ForecastDialog) -> Unit,
+) {
+    when (controls) {
+        ForecastControls.AROUND_CHART -> ForecastTopBar(
+            strings = strings,
+            placeName = uiState.selectedPlace?.name,
+            isFavorite = uiState.selectedPlace?.isFavorite == true,
+            selectedMode = uiState.selectedForecastMode,
+            onModeSelected = actions.onModeSelected,
+            onFavoriteClick = { onOpenDialog(ForecastDialog.PLACE) },
+            isRefreshEnabled = uiState.canRefresh,
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = actions.onRefresh,
+            onOpenMap = actions.onOpenMap,
+            onClose = actions.onClose,
+        )
+        ForecastControls.ONE_ROW -> ForecastCompactBar(
+            uiState = uiState,
+            dayChips = dayChips,
+            strings = strings,
+            actions = actions,
+            onOpenDays = { onOpenDialog(ForecastDialog.DAYS) },
+        )
+        ForecastControls.BESIDE_CHART -> Unit
+    }
+}
 
 @Composable
 private fun ForecastChartArea(
@@ -140,8 +190,11 @@ private fun ForecastChartArea(
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
     onOpenDialog: (ForecastDialog) -> Unit,
-    mapPanel: @Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit,
+    mapPanel: (@Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit)?,
+    messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
+    /** What the system draws over the top of the chart. */
+    topInsets: WindowInsets,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -154,17 +207,8 @@ private fun ForecastChartArea(
             .height((maxHeight - with(density) { mapPanelHeightPx.toDp() }).coerceAtLeast(0.dp))
 
         when (uiState) {
-            is ForecastLoadingUiState,
-            is ForecastNoPlaceUiState -> ForecastLoadingContent(
-                text = strings.loading(uiState.selectedPlace?.name),
-                modifier = contentModifier,
-            )
-            is ForecastErrorUiState -> ForecastErrorContent(
-                message = strings.loadError(uiState.error),
-                retryLabel = strings.retry,
-                onRetry = actions.onRefresh,
-                modifier = contentModifier,
-            )
+            is ForecastLoadingUiState, is ForecastNoPlaceUiState, is ForecastErrorUiState ->
+                ForecastMessage(uiState, strings, onRetry = actions.onRefresh, modifier = contentModifier)
             is ForecastReadyUiState -> Box(modifier = contentModifier) {
                 ForecastChart(
                     uiState = uiState,
@@ -180,12 +224,22 @@ private fun ForecastChartArea(
                     onClick = { onOpenDialog(ForecastDialog.HELP) },
                     modifier = Modifier
                         .align(Alignment.TopStart)
+                        .windowInsetsPadding(topInsets)
                         .padding(start = HELP_BUTTON_START, top = 8.dp),
                 )
             }
         }
 
-        mapPanel { mapPanelHeightPx = it }
+        if (mapPanel == null) {
+            mapPanelHeightPx = 0f
+        } else {
+            mapPanel { mapPanelHeightPx = it }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = with(density) { mapPanelHeightPx.toDp() }),
+        ) { messages() }
 
         ForecastModelButton(
             strings = strings,
@@ -197,8 +251,29 @@ private fun ForecastChartArea(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .onSizeChanged { modelButtonBottomPx = it.height }
+                .windowInsetsPadding(topInsets)
                 .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
         )
+    }
+}
+
+/** What stands in place of the chart while there is none. */
+@Composable
+private fun ForecastMessage(
+    uiState: ForecastUiState,
+    strings: ForecastScreenStrings,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (uiState is ForecastErrorUiState) {
+        ForecastErrorContent(
+            message = strings.loadError(uiState.error),
+            retryLabel = strings.retry,
+            onRetry = onRetry,
+            modifier = modifier,
+        )
+    } else {
+        ForecastLoadingContent(text = strings.loading(uiState.selectedPlace?.name), modifier = modifier)
     }
 }
 
@@ -206,11 +281,13 @@ private fun ForecastChartArea(
 private fun ForecastDialogs(
     openDialog: ForecastDialog?,
     uiState: ForecastUiState,
+    dayChips: List<ForecastDayChipUiModel>,
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
-    onDismiss: () -> Unit,
+    onOpen: (ForecastDialog?) -> Unit,
 ) {
+    val onDismiss = { onOpen(null) }
     when (openDialog) {
         ForecastDialog.PLACE -> {
             val place = uiState.selectedPlace
@@ -241,6 +318,18 @@ private fun ForecastDialogs(
         }
         ForecastDialog.HELP -> if (uiState is ForecastReadyUiState) {
             ForecastHelpDialog(uiState, strings, platform, onDismiss)
+        }
+        ForecastDialog.DAYS -> platform.Sheet(onDismiss = onDismiss) {
+            ForecastDayList(
+                uiState = uiState,
+                dayChips = dayChips,
+                strings = strings,
+                onOpenPlaceDialog = { onOpen(ForecastDialog.PLACE) },
+                onDateSelected = { date ->
+                    actions.onDateSelected(date)
+                    onDismiss()
+                },
+            )
         }
         null -> Unit
     }
@@ -281,7 +370,22 @@ private fun ForecastScaffoldLandscapePreview() {
             actions = previewForecastScreenActions,
             platform = PreviewForecastScreenPlatform,
             mapPanel = {},
-            controlsBesideChart = true,
+            controls = ForecastControls.BESIDE_CHART,
+        )
+    }
+}
+
+@Preview(name = "Forecast beside the map on a phone", showBackground = true, widthDp = 400, heightDp = 360)
+@Composable
+private fun ForecastScaffoldOneRowPreview() {
+    CloudbasePredictorTheme {
+        ForecastScaffold(
+            uiState = ForecastPreviewData.readyState,
+            strings = PreviewForecastScreenStrings,
+            actions = previewForecastScreenActions,
+            platform = PreviewForecastScreenPlatform,
+            mapPanel = null,
+            controls = ForecastControls.ONE_ROW,
         )
     }
 }

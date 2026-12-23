@@ -6,58 +6,105 @@ package com.cloudbasepredictor.web
 import kotlinx.browser.window
 
 /**
- * Writes the route into the address bar. Safari throws after 100 history calls in 10 seconds, which
- * moving the hour slider back and forth can reach, and an uncaught error there stops the whole app.
+ * Writes the route into the address bar and the history of the browser. Safari throws after 100 history
+ * calls in 10 seconds, which moving the hour slider or the map can reach, and an uncaught error there
+ * stops the whole app. What it refuses is kept here and written once it allows it again.
  */
 internal class BrowserRouteHistory {
-    private var pendingReplace: Int? = null
+    /** What the browser has refused to write, by the address that the entry still has. */
+    private val refusedEntries = mutableMapOf<String, Entry>()
+    private var retry: Int? = null
+    private var ownHashChanges = 0
 
-    /** The routes that the browser has refused so far, by the address that their entry still has. */
-    private val refusedRoutes = mutableMapOf<String, WebRouteState>()
+    /** False for a page opened by a link: the entry before it can be another site. */
+    val hasPageBefore: Boolean get() = currentMark() != null
 
-    /** Adds an entry for a new page of the app. */
-    fun push(route: WebRouteState) {
-        cancelPendingReplace()
-        val fragment = WebRouteStateCodec.encodeFragment(route)
-        try {
-            window.history.pushState(OPENED_BY_APP.toJsString(), "", fragment)
-        } catch (_: Throwable) {
-            window.location.hash = fragment
+    /**
+     * Real navigations (destination/location changes) add a history entry; transient view-state changes
+     * (model/mode/day/hour) replace it so Back leaves the screen in one step instead of stepping through
+     * every chip tap. All moves of the map in a row share one entry. Both use the History API rather than
+     * assigning `location.hash`, which would also fire `hashchange` and apply the route twice.
+     */
+    fun write(previous: WebRouteState, next: WebRouteState, isMapMove: Boolean) {
+        if (addsHistoryEntry(previous, next, isMapMove, currentMark() == OPENED_BY_MAP_MOVE)) {
+            push(Entry(next, if (isMapMove) OPENED_BY_MAP_MOVE else OPENED_BY_APP))
+        } else {
+            replace(next)
         }
     }
 
     /** Updates the current entry and keeps the mark of one that the app itself has added. */
     fun replace(route: WebRouteState) {
-        cancelPendingReplace()
+        cancelRetry()
+        val address = window.location.hash
+        val entry = Entry(route, currentMark())
+        refusedEntries.remove(address)
         val fragment = WebRouteStateCodec.encodeFragment(route)
-        val currentFragment = window.location.hash
-        refusedRoutes.remove(currentFragment)
-        if (fragment == currentFragment) return
+        if (fragment == address && entry.mark == storedMark()) return
         try {
-            window.history.replaceState(window.history.state, "", fragment)
+            window.history.replaceState(entry.mark?.toJsString(), "", fragment)
         } catch (_: Throwable) {
-            refusedRoutes[currentFragment] = route
-            pendingReplace = window.setTimeout({ replace(route); null }, RETRY_MILLIS)
+            keepForRetry(entry)
         }
     }
 
     /**
-     * Call when the browser has moved to another entry: a late update must not overwrite that one.
-     * Returns the last route of this entry when the browser had refused to write it into the address.
+     * Call for each `hashchange`. Returns false for one that [write] has caused itself; the route is known
+     * then, and what is refused must stay.
      */
-    fun onEntryOpened(): WebRouteState? {
-        cancelPendingReplace()
-        return refusedRoutes.remove(window.location.hash)
+    fun isOpenedByUser(): Boolean {
+        if (ownHashChanges > 0) {
+            ownHashChanges--
+            return false
+        }
+        // A late update must not overwrite the entry that is open now.
+        cancelRetry()
+        return true
     }
 
-    private fun cancelPendingReplace() {
-        pendingReplace?.let(window::clearTimeout)
-        pendingReplace = null
+    /** The last route of the current entry when the browser had refused to write it into the address. */
+    fun refusedRoute(): WebRouteState? = refusedEntries[window.location.hash]?.route
+
+    private fun push(entry: Entry) {
+        cancelRetry()
+        val fragment = WebRouteStateCodec.encodeFragment(entry.route)
+        try {
+            window.history.pushState(entry.mark?.toJsString(), "", fragment)
+            refusedEntries.remove(window.location.hash)
+        } catch (_: Throwable) {
+            // This adds an entry as well, but without the mark.
+            val address = window.location.hash
+            window.location.hash = fragment
+            if (window.location.hash != address) ownHashChanges++
+            keepForRetry(entry)
+        }
     }
+
+    private fun keepForRetry(entry: Entry) {
+        refusedEntries[window.location.hash] = entry
+        retry = window.setTimeout({ replace(entry.route); null }, RETRY_MILLIS)
+    }
+
+    private fun cancelRetry() {
+        retry?.let(window::clearTimeout)
+        retry = null
+    }
+
+    private fun currentMark(): String? {
+        val refused = refusedEntries[window.location.hash]
+        return if (refused != null) refused.mark else storedMark()
+    }
+
+    private fun storedMark(): String? = window.history.state?.unsafeCast<JsString>()?.toString()
+
+    private class Entry(val route: WebRouteState, val mark: String?)
 
     private companion object {
         /** Marks a history entry with a page of this app before it. */
         const val OPENED_BY_APP = "app"
+
+        /** The same for a place that the user reached by moving the map. */
+        const val OPENED_BY_MAP_MOVE = "map-move"
         const val RETRY_MILLIS = 1_000
     }
 }

@@ -38,6 +38,9 @@ const EXTERNAL_REQUESTS = [{ urlPattern: "https://*", requestStage: "Request" }]
 // One transparent pixel.
 const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const PANE_BORDER_WIDTH = 24;
+const PANE_BORDER_NAME = "Resize map and forecast";
+const PANE_CONTROL_NAMES = ["Close forecast", "Refresh", "Open forecast help", "Forecast model: ICON Seamless"];
 const NAVIGATION_NAMES = ["Favorites", "Map", "Forecast", "Settings"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
@@ -922,6 +925,7 @@ try {
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
+  const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
@@ -980,6 +984,7 @@ try {
       portrait,
       dayRow,
       history,
+      panes,
       landscape,
       fullMap,
       softwareCompositing,
@@ -1107,6 +1112,7 @@ function installDeterministicApiMocks(client) {
     failures: [],
     offline: false,
     offlineRequests: 0,
+    // null while the forecast may be for any place, as after a tap on a launch site of the live dataset.
     location: MOCK_LOCATION,
     model: "icon_seamless",
     // The number of days asked for, and answered when there is more than the recorded one.
@@ -1219,10 +1225,10 @@ function validateForecastMockRequest(url, method, state) {
   };
   state.forecastRequests++;
   state.forecastRequestParams.push(request);
-  if (Math.abs(Number(request.latitude) - state.location.latitude) >= 0.000001) {
+  if (state.location !== null && Math.abs(Number(request.latitude) - state.location.latitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast latitude: ${request.latitude}`);
   }
-  if (Math.abs(Number(request.longitude) - state.location.longitude) >= 0.000001) {
+  if (state.location !== null && Math.abs(Number(request.longitude) - state.location.longitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast longitude: ${request.longitude}`);
   }
   if (request.model !== state.model) {
@@ -1889,6 +1895,10 @@ async function exerciseStorageNotice(client, appUrl) {
     const namesApp = nodes.some(({ name }) => name.includes("Android"));
     check(`${label} storage notice offers the Android app only off Apple devices`,
       offersApp === !isApple && namesApp === !isApple, JSON.stringify({ offersApp, namesApp }));
+    const pane = size.width === 1280 ? await mapBounds(client) : undefined;
+    // The scrim behind the notice darkens the map beside the forecast.
+    const overMapArea = pane && { x: pane.x + pane.width / 2, y: pane.height - 120, width: 24, height: 24 };
+    const overMap = pane && await capturePixels(client, overMapArea);
     const bounds = [];
     for (const name of offersApp ? [ANDROID_APP_BUTTON, "OK"] : ["OK"]) {
       bounds.push({ name, ...await nodeBounds(client, findAccessibleControl(nodes, name).backendDOMNodeId) });
@@ -1911,6 +1921,10 @@ async function exerciseStorageNotice(client, appUrl) {
     } else {
       await clickControlWithMouse(client, "OK", timeout);
       await closed(label);
+    }
+    if (pane !== undefined) {
+      await delay(500);
+      check(`${label} storage notice is drawn above the map pane`, overMap !== await capturePixels(client, overMapArea));
     }
     results.push({ label, offersApp, bounds });
   }
@@ -2318,17 +2332,19 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   // With mobile emulation Chromium does not always pass the wheel on to the page.
   await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await delay(800);
-  const overDays = { x: size.width / 2, y: first.y + first.height / 2 };
+  // The days end where the forecast ends: at the border before the map.
+  const paneEnd = (await mapBounds(client)).x - PANE_BORDER_WIDTH;
+  const overDays = { x: paneEnd / 2, y: first.y + first.height / 2 };
   await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...overDays });
   let last;
   let notches = 0;
-  for (; notches < 20 && !(last && isWhole(last, size.width)); notches++) {
+  for (; notches < 20 && !(last && isWhole(last, paneEnd)); notches++) {
     await client.send("Input.dispatchMouseEvent", { type: "mouseWheel", ...overDays, deltaX: 0, deltaY: 100 });
     await delay(300);
     const lastDay = findDays(await accessibilitySnapshot(client)).at(-1);
     last = await nodeBounds(client, lastDay.backendDOMNodeId, "border");
   }
-  check("1024x768 wheel over the days reaches the last one", isWhole(last, size.width), JSON.stringify({ ...last, notches }));
+  check("1024x768 wheel over the days reaches the last one", isWhole(last, paneEnd), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
   await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
 
@@ -2642,6 +2658,346 @@ async function cutControls(client, names, { width, height }) {
   return cut;
 }
 
+/** The forecast and the map side by side or above each other, in one page that is never loaded again. */
+async function exercisePanes(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const resize = async (width, height) => {
+    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await delay(700);
+  };
+  const chartBounds = async () => {
+    const chart = findChart(await accessibilitySnapshot(client), rendererName);
+    return chart && nodeBounds(client, chart.backendDOMNodeId);
+  };
+  const isSameMap = () => evaluate(client, `document.querySelector(".cloudbase-map-root")?.dataset.first === "yes"`);
+  const waitForPage = (slug) =>
+    waitForExpression(client, `location.hash.startsWith("#/${slug}")`, timeout, `${slug} page`);
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 1280, height: 800 });
+  await resize(1280, 800);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map");
+  await waitForMap(client, "map beside the forecast");
+  await delay(1_000);
+  await evaluate(client, `document.querySelector(".cloudbase-map-root").dataset.first = "yes"`);
+  const requests = apiMocks.forecastRequests;
+  const start = await mapBounds(client);
+  const startHash = await evaluate(client, "location.hash");
+  const chart = await chartBounds();
+  check(
+    "1280x800 shows the forecast with the map on its right",
+    chart?.height >= 640 && chart.x >= 80 && chart.x + chart.width <= start.x && start.width >= 280 && start.height === 800,
+    JSON.stringify({ chart, start }),
+  );
+  const cut = await cutControls(client, PANE_CONTROL_NAMES, { width: start.x, height: 800 });
+  check("1280x800 controls of the forecast are whole beside the map", cut.length === 0, cut.join("; "));
+
+  // The pointer runs far into the map, which must not move with it.
+  const border = { x: start.x - PANE_BORDER_WIDTH / 2, y: 500 };
+  await dragMouse(client, border, { x: border.x + 120, y: 420 });
+  await delay(1_500);
+  const dragged = await mapBounds(client);
+  check("the border follows the mouse", Math.abs(dragged.x - start.x - 120) <= 2, JSON.stringify({ start, dragged }));
+  check(
+    "dragging the border moves neither the map nor the forecast",
+    await isSameMap() && await evaluate(client, "location.hash") === startHash && apiMocks.forecastRequests === requests,
+    `${apiMocks.forecastRequests - requests} requests`,
+  );
+  const handle = findAccessibleNode(await accessibilitySnapshot(client), PANE_BORDER_NAME);
+  const touch = handle && await nodeBounds(client, handle.backendDOMNodeId, "border");
+  check("the border has a name and is wide enough for a finger", touch?.width >= 48, JSON.stringify(touch));
+  let stepped = dragged;
+  let tabs = 0;
+  for (; tabs < 40 && stepped.x === dragged.x; tabs++) {
+    await pressKey(client, "Tab", 9);
+    await pressKey(client, "ArrowLeft", 37);
+    await delay(200);
+    stepped = await mapBounds(client);
+  }
+  check("an arrow key moves the border", stepped.x < dragged.x - 20, JSON.stringify({ dragged, stepped, tabs }));
+
+  await resize(800, 1280);
+  const below = await mapBounds(client);
+  const above = await chartBounds();
+  check(
+    "800x1280 shows the forecast with the map below it",
+    above?.height >= 500 && above.y + above.height <= below.y && below.x === 80 && below.height >= 200,
+    JSON.stringify({ above, below }),
+  );
+  await resize(1280, 800);
+  const again = await mapBounds(client);
+  check("each arrangement keeps its own border", Math.abs(again.x - stepped.x) <= 1, JSON.stringify({ stepped, again }));
+  check(
+    "resizing the window keeps the map and the loaded forecast",
+    await isSameMap() && apiMocks.forecastRequests === requests,
+    `${apiMocks.forecastRequests - requests} requests`,
+  );
+
+  await clickPoint(client, await evaluate(client, `(() => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-close").getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  })()`));
+  await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleControl(nodes, "Close forecast") === undefined,
+    timeout,
+    "no close button on the only pane",
+  );
+  await delay(500);
+  const alone = await chartBounds();
+  check("closing the map gives its room to the chart", !await hasMap(client) && alone.width >= 1_100, JSON.stringify(alone));
+  check("the only pane cannot be closed", true);
+  await reloadCurrentPage(client);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after a reload");
+  await delay(1_000);
+  check("a closed map stays closed after a reload", !await hasMap(client));
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForMap(client, "map from the rail");
+  const reopened = await mapBounds(client);
+  check("the border is remembered after a reload", Math.abs(reopened.x - stepped.x) <= 1, JSON.stringify(reopened));
+
+  await clickControlWithMouse(client, "Close forecast", timeout);
+  await waitForPage("map");
+  await delay(700);
+  const mapAlone = await mapBounds(client);
+  const closeDisplay = await evaluate(client, `getComputedStyle(document.querySelector(".cloudbase-map-close")).display`);
+  check(
+    "closing the forecast leaves the map, which cannot be closed",
+    mapAlone.x === 80 && mapAlone.width === 1_200 && closeDisplay === "none",
+    JSON.stringify({ mapAlone, closeDisplay }),
+  );
+  await evaluate(client, "history.back()");
+  await waitForPage("forecast");
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after going back");
+  check("the browser goes back to the closed forecast", await hasMap(client));
+  await clickControlWithMouse(client, "Close forecast", timeout);
+  await waitForPage("map");
+  await clickControlWithMouse(client, "Forecast", timeout);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast from the rail");
+  check("the rail brings the forecast back", await hasMap(client));
+
+  // The border goes away while the mouse still holds it: with the window, and with the browser's Back.
+  const isMapPassive = () => evaluate(client, `document.querySelector(".cloudbase-map-passive") !== null`);
+  const holdBorder = async () => {
+    await delay(700);
+    const { x } = await mapBounds(client);
+    const from = { x: x - PANE_BORDER_WIDTH / 2, y: 500 };
+    await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...from });
+    await client.send("Input.dispatchMouseEvent", { type: "mousePressed", ...from, button: "left", clickCount: 1 });
+    for (const step of [20, 40, 60]) {
+      await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: from.x - step, y: 500, button: "left", buttons: 1 });
+      await waitForBrowserPaint(client);
+    }
+    await delay(300);
+    return { before: x, held: (await mapBounds(client)).x, isPassive: await isMapPassive() };
+  };
+  const release = () =>
+    client.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 100, y: 500, button: "left", clickCount: 1 });
+  const cutByResize = await holdBorder();
+  await resize(360, 740);
+  await release();
+  await evaluate(client, `location.hash = "#/map"`);
+  await waitForMap(client, "map after a drag that the window cut short");
+  await delay(700);
+  check(
+    "a border that the window takes away during its drag leaves a map that takes input",
+    cutByResize.isPassive && cutByResize.held < cutByResize.before - 40 && !await isMapPassive(),
+    JSON.stringify(cutByResize),
+  );
+  await resize(1280, 800);
+  await clickControlWithMouse(client, "Settings", timeout);
+  await waitForPage("settings");
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForPage("map");
+  await waitForMap(client, "map after the settings");
+  await delay(700);
+  check("a map opened by its address is still alone after the settings", (await mapBounds(client)).width === 1_200);
+  await evaluate(client, `location.hash = ${JSON.stringify(startHash)}`);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the settings");
+  const cutByBack = await holdBorder();
+  await evaluate(client, "history.back()");
+  await waitForPage("map");
+  // The address changes before the panes do.
+  const mapWidth = `document.querySelector('[data-testid="web-map-host"]')?.getBoundingClientRect().width`;
+  await waitForExpression(client, `${mapWidth} === 1200`, timeout, "map alone during a drag");
+  await release();
+  await delay(700);
+  await waitForMap(client, "map after going back during a drag");
+  check("going back during a drag leaves a map that takes input", cutByBack.isPassive && !await isMapPassive());
+  await evaluate(client, "history.forward()");
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after an unfinished drag");
+  await delay(500);
+  const unfinished = await mapBounds(client);
+  check(
+    "a drag that was cut short does not move the border",
+    Math.abs(unfinished.x - cutByBack.before) <= 1,
+    JSON.stringify({ cutByResize, cutByBack, unfinished }),
+  );
+
+  // The forecast follows the map; however often the user moves it, one step back is the place before.
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 1280, height: 800 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the map moves");
+  await waitForMap(client, "map before it moves");
+  await delay(1_000);
+  apiMocks.location = null;
+  const historyState = async () => {
+    const { currentIndex, entries } = await client.send("Page.getNavigationHistory");
+    return { index: currentIndex, url: entries[currentIndex].url };
+  };
+  const moveMap = async (distance) => {
+    const { x, y, width, height } = await mapBounds(client);
+    const from = { x: x + width / 2, y: y + height / 2 + 100 };
+    const hash = await evaluate(client, "location.hash");
+    // Moves that follow each other too fast are refused.
+    await delay(1_700);
+    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
+    await waitForExpression(client, `location.hash !== ${JSON.stringify(hash)}`, timeout, "forecast that follows the map");
+    return historyState();
+  };
+  // The browser keeps 50 entries, which the checks before this one have used up.
+  await client.send("Page.resetNavigationHistory");
+  const beforeMoves = await historyState();
+  const moves = [await moveMap(80), await moveMap(-60), await moveMap(70)];
+  check(
+    "all moves of the map share one history entry",
+    moves.every(({ index }) => index === beforeMoves.index + 1) && new Set(moves.map(({ url }) => url)).size === 3,
+    JSON.stringify({ beforeMoves, moves }),
+  );
+  await delay(500);
+  const root = await mapBounds(client);
+  await clickPoint(client, { x: root.x + root.width / 4, y: root.y + root.height * 0.7 });
+  await waitForExpression(client, `location.href !== ${JSON.stringify(moves[2].url)}`, timeout, "tapped place");
+  const tapped = await historyState();
+  check("a tap on the map adds a history entry", tapped.index === beforeMoves.index + 2, JSON.stringify(tapped));
+  await delay(1_500);
+  for (const [label, url] of [["to the moved map", moves[2].url], ["to the place before all moves", beforeMoves.url]]) {
+    await evaluate(client, "history.back()");
+    await delay(2_000);
+    const back = await historyState();
+    check(`the browser goes back ${label}`, back.url === url, JSON.stringify({ back, url }));
+  }
+
+  // The same while the browser refuses history calls, as Safari does after 100 of them in 10 seconds.
+  await evaluate(client, `for (const name of ["pushState", "replaceState"]) {
+    history[name] = () => { throw new DOMException("more than 100 times per 10 seconds", "SecurityError"); };
+  }`);
+  const refused = [await moveMap(80)];
+  for (const distance of [-60, 70]) {
+    const requestsBefore = apiMocks.forecastRequests;
+    const { x, y, width, height } = await mapBounds(client);
+    const from = { x: x + width / 2, y: y + height / 2 + 100 };
+    await delay(1_700);
+    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
+    for (let waited = 0; apiMocks.forecastRequests === requestsBefore && waited < timeout; waited += 100) await delay(100);
+    check("the forecast follows the map at the history limit", apiMocks.forecastRequests > requestsBefore);
+    refused.push(await historyState());
+  }
+  await evaluate(client, "delete history.pushState; delete history.replaceState");
+  await waitForExpression(client, `location.href !== ${JSON.stringify(refused[2].url)}`, timeout, "address after the limit");
+  refused.push(await historyState());
+  check(
+    "map moves at the history limit share one entry too, and its address catches up",
+    refused.every(({ index }) => index === beforeMoves.index + 1) &&
+      await evaluate(client, "history.state") === "map-move",
+    JSON.stringify(refused),
+  );
+  const next = await moveMap(-50);
+  check("a move after the limit stays in that entry", next.index === beforeMoves.index + 1, JSON.stringify(next));
+  await evaluate(client, "history.back()");
+  await delay(2_000);
+  const backAfterLimit = await historyState();
+  check("the browser goes back to the place before the refused moves", backAfterLimit.url === beforeMoves.url, JSON.stringify(backAfterLimit));
+  apiMocks.location = MOCK_LOCATION;
+
+  await openWithFavorites(client, appUrl, { width: 1280, height: 800 });
+  await waitForMap(client, "map beside a forecast without a place");
+  await waitForPage("forecast");
+  await clickControlWithMouse(client, "Close forecast", timeout);
+  await waitForPage("map");
+  await delay(700);
+  check("a forecast without a place can be closed for the map", (await mapBounds(client)).width === 1_200);
+  await clickControlWithMouse(client, "Forecast", timeout);
+  await waitForPage("forecast");
+  const switchers = [];
+  for (const width of [1_154, 1_157]) {
+    await resize(width, 800);
+    switchers.push(await exerciseMapLayers(client));
+  }
+  check(
+    "the layers are buttons as soon as all of them fit beside the close button",
+    switchers[0].width === 420 && switchers[0].isList && switchers[1].width === 421 && !switchers[1].isList,
+    JSON.stringify(switchers),
+  );
+  return { chart, start, dragged, stepped, above, below, alone, mapAlone };
+}
+
+/** Every layer of a narrow map can be chosen, and none of its controls covers another one. */
+async function exerciseMapLayers(client) {
+  const state = await evaluate(client, `(async () => {
+    const root = document.querySelector(".cloudbase-map-root").getBoundingClientRect();
+    const controls = [...document.querySelectorAll(
+      ".cloudbase-map-root :is(button, select), .cloudbase-map-layer-toolbar, .cloudbase-map-credits"
+    )].map((element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return { name: element.className, element, left, top, right, bottom };
+    }).filter(({ left, right }) => right > left);
+    const outside = controls.filter(({ left, top, right, bottom }) =>
+      left < root.left || right > root.right || top < root.top || bottom > root.bottom);
+    const covered = controls.flatMap((a, index) => controls.slice(index + 1)
+      .filter((b) => !a.element.contains(b.element) && !b.element.contains(a.element) &&
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+      .map((b) => a.name + " / " + b.name));
+    const list = document.querySelector(".cloudbase-map-layer-select");
+    const isList = getComputedStyle(list).display !== "none";
+    const toolbar = document.querySelector(".cloudbase-map-layer-toolbar");
+    const isWhole = isList || toolbar.scrollWidth <= toolbar.clientWidth;
+    const layers = [];
+    for (let index = isWhole ? list.options.length - 1 : -1; index >= 0; index--) {
+      if (isList) {
+        list.selectedIndex = index;
+        list.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        toolbar.children[index].click();
+      }
+      await new Promise((done) => setTimeout(done, 300));
+      layers.push(document.querySelector(".cloudbase-map-layer-button.active").textContent);
+    }
+    return { isList, width: root.width, outside: outside.map(({ name }) => name), covered, layers };
+  })()`);
+  check(
+    `a map ${state.width} px wide keeps its controls apart and offers every layer`,
+    state.outside.length === 0 && state.covered.length === 0 && state.layers.join() === "Satellite (Esri),Satellite (GIBS),Topo,Streets",
+    JSON.stringify(state),
+  );
+  return state;
+}
+
+function hasMap(client) {
+  return evaluate(client, `document.querySelector(".cloudbase-map-root") !== null`);
+}
+
+function waitForMap(client, label) {
+  return waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-canvas canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    label,
+  );
+}
+
+function mapBounds(client) {
+  return evaluate(client, `(() => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-root").getBoundingClientRect();
+    return { x, y, width, height };
+  })()`);
+}
+
+async function pressKey(client, key, windowsVirtualKeyCode) {
+  for (const type of ["rawKeyDown", "keyUp"]) {
+    await client.send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode });
+  }
+}
+
 async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
@@ -2697,35 +3053,37 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const cancel = await boundsOf("Cancel");
   check("an open dialog survives turning the phone", cancel !== null && cancel.y + cancel.height <= 360, JSON.stringify(cancel));
   if (cancel !== null) await clickControlWithMouse(client, "Cancel", timeout);
-  await dragMouse(client, { x: 410, y: 348 }, { x: 410, y: 150 });
-  await waitForExpression(
-    client,
-    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
-    config.browser.mapMountTimeoutMillis,
-    "map panel in phone landscape",
-  );
+  check("a phone in landscape starts with the forecast alone", !await hasMap(client));
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForMap(client, "map beside the forecast in phone landscape");
   await delay(500);
-  const chartOverMap = await boundsOf(rendererName, findChart);
-  const map = await evaluate(client, `(() => {
-    const { y, height } = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
-    return { y, height };
-  })()`);
+  const chartBesideMap = await boundsOf(rendererName, findChart);
+  const map = await mapBounds(client);
   check(
     "740x360 open map leaves a readable chart",
-    chartOverMap !== null && chartOverMap.height >= 180 && chartOverMap.y + chartOverMap.height <= map.y && map.height >= 72,
-    JSON.stringify({ chartOverMap, map }),
+    chartBesideMap?.height >= 270 && chartBesideMap.width >= 300 &&
+      chartBesideMap.x + chartBesideMap.width <= map.x && map.width >= 200 && map.height === 360,
+    JSON.stringify({ chartBesideMap, map }),
   );
   const caption = (await accessibilitySnapshot(client)).find((node) => FORECAST_CAPTION.test(node.name.trim()));
   const captionBounds = caption && await nodeBounds(client, caption.backendDOMNodeId);
   check(
     "740x360 open map leaves the age of the forecast in sight",
-    captionBounds?.height >= 12 && captionBounds.y + captionBounds.height <= map.y,
+    captionBounds?.height >= 12 && captionBounds.x + captionBounds.width <= map.x,
     JSON.stringify({ captionBounds, map }),
   );
-  await evaluate(client, `document.querySelector(".cloudbase-forecast-map").dataset.first = "yes"`);
+  const cutBesideMap = await cutControls(client, PANE_CONTROL_NAMES, { width: map.x, height: 360 });
+  check("740x360 controls are whole beside the open map", cutBesideMap.length === 0, cutBesideMap.join("; "));
+  const mapControls = await exerciseMapLayers(client);
+  const narrowest = { x: map.x - PANE_BORDER_WIDTH / 2, y: 200 };
+  await dragMouse(client, narrowest, { x: 735, y: 200 });
+  await delay(700);
+  const narrowControls = await exerciseMapLayers(client);
+  check("the narrowest map is 200 px wide", narrowControls.width === 200, JSON.stringify(narrowControls));
   await resize(360, 740);
-  const isSameMap = await evaluate(client, `document.querySelector(".cloudbase-forecast-map")?.dataset.first === "yes"`);
-  check("an open map panel survives turning the phone", isSameMap);
+  check("a phone in portrait shows the forecast alone", !await hasMap(client));
+  await resize(740, 360);
+  check("the map is back beside the forecast after turning the phone twice", await hasMap(client));
   check(
     "turning the phone does not load the forecast again",
     apiMocks.forecastRequests === requestsBefore,
@@ -2739,6 +3097,32 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   await clickAccessibleControl(client, "About", timeout);
   await waitForAccessibleControl(client, "Source code on GitHub", timeout, "About beside the rail");
   await clickControlWithMouse(client, "Map", timeout);
+  await waitForMap(client, "map beside the forecast after the settings");
+  // The card of a launch site in the narrowest map: beside or below the buttons, never over them.
+  await waitForExpression(client, `document.querySelector(".cloudbase-launch-marker") !== null`, timeout, "launch site");
+  apiMocks.location = null;
+  await evaluate(client, `document.querySelector(".cloudbase-launch-marker").click()`);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
+    timeout,
+    "card of a launch site beside the forecast",
+  );
+  const beside = await evaluate(client, `(() => {
+    const boundsOf = (name) => document.querySelector(".cloudbase-map-" + name).getBoundingClientRect();
+    const card = boundsOf("selection-card");
+    const covered = ["close", "geolocate", "add-point"].filter((name) => {
+      const button = boundsOf(name);
+      return card.left < button.right && card.right > button.left && card.top < button.bottom && card.bottom > button.top;
+    });
+    return { left: card.left, right: card.right, height: card.height, map: boundsOf("root").left, covered };
+  })()`);
+  check(
+    "640x320 selection card leaves the map buttons free",
+    beside.covered.length === 0 && beside.left >= beside.map && beside.height >= 60,
+    JSON.stringify(beside),
+  );
+  await clickControlWithMouse(client, "Close forecast", timeout);
   await waitForExpression(
     client,
     `document.querySelector(".cloudbase-map-root")?.getBoundingClientRect().x === 80`,
@@ -2746,12 +3130,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     "map beside the rail",
   );
   check("Settings, About and Map open beside the rail", true);
-  // Long translations of the credits lift the card, so it must stay beside the map buttons.
-  const beside = await evaluate(client, `({
-    card: document.querySelector(".cloudbase-map-selection-card").getBoundingClientRect().right,
-    button: document.querySelector(".cloudbase-map-add-point").getBoundingClientRect().left
-  })`);
-  check("640x320 selection card leaves the map buttons free", beside.card > 80 && beside.card <= beside.button, JSON.stringify(beside));
+  apiMocks.location = MOCK_LOCATION;
   await clickPoint(client, await evaluate(client, `(() => {
     const { x, y, width, height } = document.querySelector(".cloudbase-map-add-point").getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
@@ -2764,7 +3143,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     return { y, bottom: y + height, isHit: hit?.className === "cloudbase-map-manual-save" };
   })()`);
   check("640x320 manual location form can be saved", form.isHit && form.bottom <= 320, JSON.stringify(form));
-  return { results, chartOverMap, map };
+  return { results, chartBesideMap, map };
 }
 
 function forecastUrl(appUrl, location, view) {

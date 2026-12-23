@@ -1,5 +1,3 @@
-@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
-
 package com.cloudbasepredictor.web
 
 import androidx.compose.runtime.DisposableEffect
@@ -11,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.cloudbasepredictor.ui.panes.windowLayout
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
@@ -24,12 +23,15 @@ fun main() {
     val history = BrowserRouteHistory()
     ComposeViewport(findWebAppRoot()) {
         var routeState by remember {
-            mutableStateOf(
-                WebRouteStateCodec.decode(
-                    fragment = window.location.hash,
-                    defaultModel = environment.preferences.state.value.forecastModel,
-                ),
+            val opened = environment.addressedRoute()
+            val started = startRoute(
+                route = opened,
+                fragment = window.location.hash,
+                layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
+                panes = environment.panePreferences,
             )
+            if (started != opened) history.replace(started)
+            mutableStateOf(started)
         }
 
         // The page that its Back button is leaving, until the browser has gone back.
@@ -37,16 +39,14 @@ fun main() {
 
         DisposableEffect(Unit) {
             val listener: (Event) -> Unit = {
-                val refused = history.onEntryOpened()
-                val decoded = WebRouteStateCodec.decode(
-                    fragment = window.location.hash,
-                    defaultModel = environment.preferences.state.value.forecastModel,
-                )
-                val opened = refused ?: decoded
-                val left = leftRoute
-                leftRoute = null
-                routeState = if (left == null) opened else opened.reenteredFrom(left)
-                if (routeState != decoded) history.replace(routeState)
+                if (history.isOpenedByUser()) {
+                    val refused = history.refusedRoute()
+                    val opened = refused ?: environment.addressedRoute()
+                    val left = leftRoute
+                    leftRoute = null
+                    routeState = if (left == null) opened else opened.reenteredFrom(left)
+                    if (refused != null || routeState != opened) history.replace(routeState)
+                }
             }
             window.addEventListener("hashchange", listener)
             onDispose {
@@ -61,25 +61,18 @@ fun main() {
             removeStartupScreen()
         }
 
+        val navigate = { newState: WebRouteState, isMapMove: Boolean ->
+            history.write(routeState, newState, isMapMove)
+            routeState = newState
+        }
+
         CloudbaseWebApp(
             environment = environment,
             routeState = routeState,
-            onNavigate = { newState ->
-                val previous = routeState
-                routeState = newState
-                // Real navigations (destination/location changes) push a history entry; transient
-                // view-state changes (model/mode/day/hour) replace it so Back leaves the screen in
-                // one step instead of stepping through every chip tap. Both use the History API
-                // rather than assigning `location.hash`, which would also fire `hashchange` and
-                // double-apply the route we just set here.
-                if (isRouteNavigation(previous, newState)) {
-                    history.push(newState)
-                } else {
-                    history.replace(newState)
-                }
-            },
+            onNavigate = { navigate(it, false) },
+            onMapMove = { navigate(it, true) },
             onBack = { parent ->
-                if (window.history.state == null) {
+                if (!history.hasPageBefore) {
                     // Opened by a link: the entry before this one can be another site.
                     routeState = parent
                     history.replace(parent)
@@ -91,6 +84,9 @@ fun main() {
         )
     }
 }
+
+private fun WebAppEnvironment.addressedRoute(): WebRouteState =
+    WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.state.value.forecastModel)
 
 /** Ends the loading screen of index.html, which from then on leaves the page alone. */
 private fun removeStartupScreen() {

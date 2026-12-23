@@ -21,6 +21,10 @@
     <string name="cd_current_location">მიმდინარე მდებარეობა</string>
     <string name="cd_reset_north">ჩრდილოეთის გადატვირთვა</string>
     <string name="cd_open_map">რუკის გახსნა</string>
+    <string name="cd_close_forecast">პროგნოზის დახურვა</string>
+    <string name="cd_close_map">რუკის დახურვა</string>
+    <string name="cd_resize_panes">რუკისა და პროგნოზის ზომის შეცვლა</string>
+    <string name="cd_choose_day">დღის არჩევა</string>
     <string name="cd_open_forecast_help">პროგნოზის დახმარების გახსნა</string>
     <string name="cd_favorite_marker">რჩეული %1$s</string>
     <string name="cd_launch_site_marker">ასაფრენი ადგილი %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">პროგნოზი</string>
+    <string name="forecast_choose_location">აირჩიე ადგილი, რომ ჩაიტვირთოს ფრენის პროგნოზი.</string>
     <string name="loading_forecast_for_place">იტვირთება პროგნოზი %1$s-ისთვის…</string>
     <string name="loading_forecast">იტვირთება პროგნოზი…</string>
     <string name="forecast_refresh_failed">განახლება ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>

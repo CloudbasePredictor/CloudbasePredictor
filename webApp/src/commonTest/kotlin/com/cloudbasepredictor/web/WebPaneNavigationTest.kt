@@ -1,0 +1,133 @@
+package com.cloudbasepredictor.web
+
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
+import com.cloudbasepredictor.ui.panes.PanePreferences
+import com.cloudbasepredictor.ui.panes.VisiblePanes
+import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.panes.windowLayout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class WebPaneNavigationTest {
+    private val panes = PanePreferences(InMemoryKeyValueStorage())
+    private val place = PlaceLocation(latitude = 47.0, longitude = 11.0, name = "Brauneck")
+    private var route = WebRouteState(destination = WebDestination.Forecast, location = place)
+
+    private val desktop = windowLayout(1280f, 800f)
+    private val phone = windowLayout(740f, 360f)
+    private val portrait = windowLayout(360f, 740f)
+
+    private fun navigation(layout: WindowLayout = desktop) =
+        WebPaneNavigation(layout, panes, route, onNavigate = { route = it }, onMapMove = { route = it })
+
+    @Test
+    fun closedPanesComeBackFromTheRail() {
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+        assertEquals(setOf(MainNavigationItem.MAP, MainNavigationItem.FORECAST), navigation().selectedItems)
+
+        navigation().closeMap()
+        assertEquals(VisiblePanes(forecast = true, map = false), navigation().visiblePanes)
+        navigation().openMap()
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+
+        navigation().closeForecast()
+        assertEquals(WebDestination.Map, route.destination)
+        assertEquals(VisiblePanes(forecast = false, map = true), navigation().visiblePanes)
+        navigation().openForecast()
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+    }
+
+    @Test
+    fun placeTappedOnTheMapAloneOpensTheForecastBesideIt() {
+        route = route.copy(destination = WebDestination.Map)
+        panes.setMapOpen(phone, false)
+        val tapped = PlaceLocation(latitude = 46.0, longitude = 10.0)
+
+        navigation(phone).openForecast(tapped)
+
+        assertEquals(tapped, route.location)
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation(phone).visiblePanes)
+    }
+
+    @Test
+    fun settingsLeadBackToThePanesThatWereOpen() {
+        route = route.copy(destination = WebDestination.Settings)
+        navigation().openMap()
+        assertEquals(WebDestination.Forecast, route.destination)
+
+        panes.isForecastOpen = false
+        route = route.copy(destination = WebDestination.Settings)
+        navigation().openMap()
+        assertEquals(WebDestination.Map, route.destination)
+    }
+
+    /** The app remembers on every page what the address opened; here a link or the browser's Back leads to it. */
+    @Test
+    fun mapOpenedByItsAddressIsStillAloneAfterTheSettings() {
+        panes.isForecastOpen = true
+        route = route.copy(destination = WebDestination.Map)
+        navigation().rememberForecastPane()
+        route = route.copy(destination = WebDestination.Settings)
+        navigation().rememberForecastPane()
+
+        navigation().openMap()
+
+        assertEquals(WebDestination.Map, route.destination)
+        assertEquals(VisiblePanes(forecast = false, map = true), navigation().visiblePanes)
+    }
+
+    @Test
+    fun startInAShortWindowDoesNotCloseTheForecastOfALargeOne() {
+        val start = WebRouteState(destination = WebDestination.Map)
+        route = startRoute(start, "", phone, panes)
+        assertEquals(WebDestination.Map, route.destination)
+        navigation(phone).rememberForecastPane()
+
+        assertEquals(WebDestination.Forecast, startRoute(start, "", desktop, panes).destination)
+
+        // The settings still lead back to the map that was there.
+        route = route.copy(destination = WebDestination.Settings)
+        navigation(phone).openMap()
+        assertEquals(WebDestination.Map, route.destination)
+
+        // With a place there is a forecast that the user can close.
+        route = WebRouteState(destination = WebDestination.Forecast, location = place)
+        navigation(phone).closeForecast()
+        navigation(phone).rememberForecastPane()
+        assertEquals(WebDestination.Map, startRoute(start, "", desktop, panes).destination)
+    }
+
+    @Test
+    fun phoneInPortraitShowsWhatTheAddressNames() {
+        assertEquals(VisiblePanes(forecast = true, map = false), navigation(portrait).visiblePanes)
+        navigation(portrait).openMap()
+        assertEquals(WebDestination.Map, route.destination)
+        assertEquals(VisiblePanes(forecast = false, map = true), navigation(portrait).visiblePanes)
+        navigation(portrait).openForecast()
+        assertEquals(true, panes.isForecastOpen)
+        assertEquals(VisiblePanes(forecast = true, map = false), navigation(portrait).visiblePanes)
+    }
+
+    @Test
+    fun phoneInLandscapeStartsWithTheMapUntilThereIsAPlace() {
+        assertEquals(VisiblePanes(forecast = true, map = false), navigation(phone).visiblePanes)
+        route = route.copy(location = null)
+        assertEquals(VisiblePanes(forecast = false, map = true), navigation(phone).visiblePanes)
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation(desktop).visiblePanes)
+    }
+
+    @Test
+    fun bareAddressOpensBothPanesWhereTheyFit() {
+        val map = WebRouteState(destination = WebDestination.Map)
+        val both = map.copy(destination = WebDestination.Forecast)
+
+        listOf("", "#", "#/").forEach { assertEquals(both, startRoute(map, it, desktop, panes), it) }
+        assertEquals(map, startRoute(map, "#/map", desktop, panes))
+        assertEquals(map, startRoute(map, "", phone, panes))
+        assertEquals(map, startRoute(map, "", portrait, panes))
+        panes.isForecastOpen = false
+        assertEquals(map, startRoute(map, "", desktop, panes))
+    }
+}

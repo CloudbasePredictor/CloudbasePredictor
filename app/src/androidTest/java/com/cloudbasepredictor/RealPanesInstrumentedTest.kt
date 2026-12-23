@@ -1,0 +1,211 @@
+package com.cloudbasepredictor
+
+import android.content.pm.ActivityInfo
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
+import com.cloudbasepredictor.ui.panes.windowLayout
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The real map and the real forecast beside each other, with the bundled simulated forecast. */
+@RunWith(AndroidJUnit4::class)
+class RealPanesInstrumentedTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    private val graph get() = (composeRule.activity.application as CloudbasePredictorApplication).appGraph
+    private var startsWithFavorites = true
+
+    @Before
+    fun setUp() {
+        deleteFavorites()
+        composeRule.runOnUiThread {
+            startsWithFavorites = graph.mapStartupRepository.startWithFavorites.value
+            graph.mapStartupRepository.setStartWithFavorites(true)
+            graph.dataSourceRepository.setPreference(DataSourcePreference.SIMULATED)
+        }
+        turn(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        composeRule.runOnUiThread {
+            graph.panePreferences.isForecastOpen = true
+            graph.panePreferences.setMapOpen(currentLayout(), true)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        deleteFavorites()
+        composeRule.runOnUiThread {
+            graph.panePreferences.isForecastOpen = true
+            graph.panePreferences.setMapOpen(currentLayout(), !currentLayout().isShort)
+            graph.mapStartupRepository.setStartWithFavorites(startsWithFavorites)
+            graph.dataSourceRepository.setPreference(DataSourcePreference.REAL)
+        }
+    }
+
+    @Test
+    fun movedMap_movesTheForecast_andATapBringsAClosedOneBack() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+
+        repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
+        composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(ForecastTestTags.CLOSE_BUTTON).performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertDoesNotExist()
+        openForecastFromMap()
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertIsDisplayed()
+    }
+
+    @Test
+    fun turningTheDevice_keepsTheFormOfAFavorite() {
+        clickRail(MainNavigationItem.FAVORITES)
+        composeRule.onNodeWithTag(MapTestTags.ADD_MANUAL_FAVORITE_BUTTON).performClick()
+        composeRule.onNodeWithText(string(R.string.label_name)).performTextInput(FIRST.name)
+
+        turn(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+        composeRule.onNodeWithText(FIRST.name).assertExists()
+        turn(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        composeRule.onNodeWithText(FIRST.name).assertExists()
+
+        composeRule.onNodeWithText(string(R.string.action_cancel)).performClick()
+    }
+
+    @Test
+    fun favorites_openOnlyAtTheStart() {
+        // Not from the list: opening it by hand is the end of the start as well.
+        openForecastFromMap()
+
+        saveFavorite(FIRST)
+        // The second favorite makes the list long enough to open by itself.
+        saveFavorite(SECOND)
+        assertFavoritesStayClosed()
+
+        clickRail(MainNavigationItem.SETTINGS)
+        val switch = composeRule.onAllNodes(isToggleable()).onLast()
+        switch.performScrollTo().performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { !graph.mapStartupRepository.startWithFavorites.value }
+        switch.performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { graph.mapStartupRepository.startWithFavorites.value }
+        assertFavoritesStayClosed()
+        clickRail(MainNavigationItem.MAP)
+        assertFavoritesStayClosed()
+    }
+
+    private fun assertFavoritesStayClosed() {
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertDoesNotExist()
+    }
+
+    private fun openForecastFromMap() = repeatUntil({ exists(ForecastTestTags.THERMIC_VIEW) }) {
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).performTouchInput { click(center) }
+    }
+
+    private fun openFavorite(place: SavedPlace) {
+        clickRail(MainNavigationItem.FAVORITES)
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodes(hasText(place.name)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(place.name).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { exists(ForecastTestTags.THERMIC_VIEW) && isForecastOf(place) }
+    }
+
+    /** The name is in the header, or in the button of the one low row on a phone. */
+    private fun isForecastOf(place: SavedPlace): Boolean {
+        val isInRow = composeRule.onAllNodes(hasTestTag(ForecastTestTags.DAY_BUTTON)).fetchSemanticsNodes().any {
+            it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { text -> place.name in text }
+        }
+        return isInRow || composeRule.onAllNodes(hasText(place.name) or hasContentDescription(place.name))
+            .fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun exists(tag: String) = composeRule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun clickRail(item: MainNavigationItem) {
+        composeRule.onNodeWithTag(item.testTag).performClick()
+        composeRule.waitForIdle()
+    }
+
+    /** The map takes no input before its style is there, and says nothing about it. */
+    private fun repeatUntil(isDone: () -> Boolean, action: () -> Unit) {
+        val end = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!isDone() && System.currentTimeMillis() < end) {
+            action()
+            val next = System.currentTimeMillis() + RETRY_MILLIS
+            composeRule.waitUntil(TIMEOUT_MILLIS) { isDone() || System.currentTimeMillis() > next }
+        }
+        composeRule.waitUntil(RETRY_MILLIS) { isDone() }
+    }
+
+    private fun swipeMap() {
+        val node = composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).fetchSemanticsNode()
+        val start = node.positionOnScreen
+        val x = (start.x + node.size.width / 2).toInt()
+        val y = (start.y + node.size.height / 2).toInt()
+        ShellInput.swipe(composeRule.activity, x, y, x, y + node.size.height / 4)
+    }
+
+    private fun turn(orientation: Int) {
+        val isLandscape = orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        composeRule.runOnUiThread { composeRule.activity.requestedOrientation = orientation }
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            val size = composeRule.activity.resources.configuration
+            size.screenWidthDp > size.screenHeightDp == isLandscape
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun currentLayout() = composeRule.activity.resources.configuration.run {
+        windowLayout(screenWidthDp.toFloat(), screenHeightDp.toFloat())
+    }
+
+    private fun saveFavorite(place: SavedPlace) {
+        runBlocking {
+            check(graph.placeRepository.saveFavoritePlace(place))
+            graph.placeRepository.observeFavoritePlaces().first { places -> places.any { it.id == place.id } }
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun deleteFavorites() = runBlocking {
+        listOf(FIRST, SECOND).forEach { graph.placeRepository.deleteFavorite(it.id) }
+    }
+
+    private fun string(@StringRes id: Int): String = composeRule.activity.getString(id)
+
+    private companion object {
+        // Open Atlantic: no launch site nearby that could be merged with the favorite.
+        val FIRST = SavedPlace.fromCoordinates(latitude = 45.0, longitude = -30.0)
+            .copy(name = "Panes Test One", isFavorite = true)
+        val SECOND = SavedPlace.fromCoordinates(latitude = 40.0, longitude = -35.0)
+            .copy(name = "Panes Test Two", isFavorite = true)
+        const val TIMEOUT_MILLIS = 30_000L
+        const val RETRY_MILLIS = 4_000L
+    }
+}

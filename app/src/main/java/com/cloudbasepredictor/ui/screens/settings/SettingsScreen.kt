@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -51,7 +53,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun SettingsRoute(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onOpenAbout: () -> Unit,
     viewModel: SettingsViewModel = metroViewModel(),
 ) {
@@ -94,7 +96,7 @@ fun SettingsScreen(
     onShowLaunchSitesChanged: (Boolean) -> Unit,
     startWithFavorites: Boolean,
     onStartWithFavoritesChanged: (Boolean) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -117,15 +119,23 @@ fun SettingsScreen(
                         .padding(horizontal = 4.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back),
-                        )
+                    // Beside the navigation rail there is no page to go back to.
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_back),
+                            )
+                        }
                     }
                     Text(
                         text = stringResource(R.string.title_settings),
                         style = MaterialTheme.typography.titleLarge,
+                        modifier = if (onBack == null) {
+                            Modifier.heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 12.dp)
+                        } else {
+                            Modifier
+                        },
                     )
                 }
             }

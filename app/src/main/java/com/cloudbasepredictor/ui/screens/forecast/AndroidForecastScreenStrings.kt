@@ -28,6 +28,8 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
     override val cancel = resources.getString(R.string.action_cancel)
     override val delete = resources.getString(R.string.action_delete)
     override val close = resources.getString(R.string.action_close)
+    override val closeForecast = resources.getString(R.string.cd_close_forecast)
+    override val chooseDay = resources.getString(R.string.cd_choose_day)
     override val placeNameLabel = resources.getString(R.string.label_name)
     override val shareLink = resources.getString(R.string.action_share_link)
     override val weatherModel = resources.getString(R.string.title_weather_model)

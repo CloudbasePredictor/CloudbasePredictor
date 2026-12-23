@@ -395,7 +395,7 @@ private class ForecastMapPanelBinding(
 }
 
 /** Tells the user why the forecast did not follow the map; the limits are the same as on Android. */
-private fun forecastMapUpdateMessage(decision: ForecastMapLocationUpdateDecision, strings: WebStrings): String? =
+internal fun forecastMapUpdateMessage(decision: ForecastMapLocationUpdateDecision, strings: WebStrings): String? =
     when (decision) {
         ForecastMapLocationUpdateDecision.UPDATE -> null
         ForecastMapLocationUpdateDecision.TOO_SOON -> strings.mapUpdateTooSoon.replace(
@@ -413,7 +413,7 @@ private fun divElement(cssClass: String): HTMLDivElement =
 
 private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
 
-private fun panelNowMillis(): Long = panelNowMillisAsDouble().toLong()
+internal fun panelNowMillis(): Long = panelNowMillisAsDouble().toLong()
 
 private fun panelNowMillisAsDouble(): Double = js("Date.now()")
 

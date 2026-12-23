@@ -55,4 +55,6 @@ class ForecastScreenActions(
     val onModelSelected: (ForecastModel) -> Unit,
     /** Null where the map is always one tap away in the app navigation. */
     val onOpenMap: (() -> Unit)?,
+    /** Closes the forecast beside the map; null where it is the only pane. */
+    val onClose: (() -> Unit)? = null,
 )

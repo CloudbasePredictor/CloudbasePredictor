@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
@@ -5,11 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -21,33 +18,35 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.VisiblePanes
+import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.collectLatest
 
+/**
+ * The forecast of [placeLocation]. Its owner keeps the place, also for the map beside the forecast:
+ * [onMapLocationChanged] asks to change it in place, so that only the forecast data reloads. Going
+ * through navigation would recreate the screen and collapse the map panel on every move.
+ */
+@Suppress("LongParameterList")
 @Composable
 fun ForecastRoute(
     placeLocation: PlaceLocation,
     onOpenMap: () -> Unit,
     onPlaceLocationChanged: (PlaceLocation) -> Unit,
+    onMapLocationChanged: (PlaceLocation) -> Unit = {},
+    layout: WindowLayout = PhoneInPortrait,
+    onClose: (() -> Unit)? = null,
     viewModel: ForecastViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // The active forecast location is owned here, seeded from the navigation argument.
-    // Moving the in-forecast map panel updates this in place so only the forecast data
-    // reloads. Routing those moves back through navigation would replace the back stack
-    // entry and recreate the whole screen, collapsing the map panel and resetting the
-    // camera on every update. rememberSaveable keeps the moved location across
-    // configuration changes and process death.
-    var forecastLocation by rememberSaveable(stateSaver = PlaceLocationSaver) {
-        mutableStateOf(placeLocation)
-    }
-
-    LaunchedEffect(viewModel, forecastLocation) {
-        viewModel.setPlaceLocation(forecastLocation)
+    LaunchedEffect(viewModel, placeLocation) {
+        viewModel.setPlaceLocation(placeLocation)
     }
 
     LaunchedEffect(viewModel) {
@@ -83,24 +82,14 @@ fun ForecastRoute(
         onModelSelected = viewModel::selectModel,
         onOpenMap = onOpenMap,
         onMapLocationChanged = { latitude, longitude ->
-            forecastLocation = PlaceLocation(
-                latitude = latitude,
-                longitude = longitude,
-            )
+            onMapLocationChanged(PlaceLocation(latitude = latitude, longitude = longitude))
         },
+        layout = layout,
+        onClose = onClose,
     )
 }
 
-private val PlaceLocationSaver: Saver<PlaceLocation, Any> = listSaver(
-    save = { listOf(it.latitude, it.longitude, it.name) },
-    restore = {
-        PlaceLocation(
-            latitude = it[0] as Double,
-            longitude = it[1] as Double,
-            name = it[2] as String?,
-        )
-    },
-)
+private val PhoneInPortrait = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null)
 
 @Composable
 fun ForecastScreen(
@@ -118,6 +107,8 @@ fun ForecastScreen(
     onOpenMap: () -> Unit,
     onMapLocationChanged: (Double, Double) -> Unit = { _, _ -> },
     initiallyExpandedMap: Boolean = false,
+    layout: WindowLayout = PhoneInPortrait,
+    onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     ForecastScaffold(
@@ -134,20 +125,27 @@ fun ForecastScreen(
             onShareLink = onShareLink,
             onRefresh = onRetryLoad,
             onModelSelected = onModelSelected,
-            onOpenMap = onOpenMap,
+            onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
+            onClose = onClose,
         ),
         platform = AndroidForecastScreenPlatform,
-        mapPanel = { onHeightChanged ->
-            ForecastMapPanel(
-                currentPlace = uiState.selectedPlace,
-                favoritePlaces = uiState.favoritePlaces,
-                mapLayer = uiState.mapLayer,
-                onLocationChanged = onMapLocationChanged,
-                initiallyExpanded = initiallyExpandedMap,
-                onPanelHeightChanged = onHeightChanged,
-                modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
-            )
+        // Beside the rail the map is a pane of its own.
+        mapPanel = if (layout.hasNavigationRail) {
+            null
+        } else {
+            { onHeightChanged ->
+                ForecastMapPanel(
+                    currentPlace = uiState.selectedPlace,
+                    favoritePlaces = uiState.favoritePlaces,
+                    mapLayer = uiState.mapLayer,
+                    onLocationChanged = onMapLocationChanged,
+                    initiallyExpanded = initiallyExpandedMap,
+                    onPanelHeightChanged = onHeightChanged,
+                    modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
+                )
+            }
         },
+        controls = layout.forecastControls(VisiblePanes(forecast = true, map = onClose != null)),
         modifier = modifier,
     )
 }

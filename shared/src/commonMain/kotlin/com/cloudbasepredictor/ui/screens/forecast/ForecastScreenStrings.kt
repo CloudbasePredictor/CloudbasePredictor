@@ -16,6 +16,10 @@ interface ForecastScreenStrings {
     val cancel: String
     val delete: String
     val close: String
+    /** Of the button that leaves only the map on the screen. */
+    val closeForecast: String
+    /** What a tap on the shown day does. */
+    val chooseDay: String
     val placeNameLabel: String
     val shareLink: String
     val weatherModel: String
