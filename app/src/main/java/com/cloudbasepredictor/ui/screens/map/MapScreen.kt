@@ -121,6 +121,7 @@ fun MapRoute(
         favoritesDialogs = favoritesDialogs,
         hasNavigationRail = hasNavigationRail,
         pane = pane,
+        lastCamera = viewModel.lastCamera,
     )
 }
 
@@ -144,6 +145,8 @@ fun MapScreen(
     favoritesDialogs: FavoritesDialogsState = rememberFavoritesDialogsState(),
     hasNavigationRail: Boolean = false,
     pane: MapPane? = null,
+    /** Where a map that comes back to the screen was. */
+    lastCamera: MapCameraData? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -178,6 +181,15 @@ fun MapScreen(
             zoom = initialCamera?.zoom ?: 5.5,
         )
     )
+    // The page and the pane keep their own states, and the older one must not win.
+    LaunchedEffect(Unit) {
+        if (lastCamera != null) {
+            cameraState.position = cameraState.position.copy(
+                target = Position(longitude = lastCamera.longitude, latitude = lastCamera.latitude),
+                zoom = lastCamera.zoom,
+            )
+        }
+    }
     val locationProvider = if (hasLocationPermission) {
         rememberDefaultLocationProvider(
             updateInterval = 5.seconds,

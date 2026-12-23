@@ -77,6 +77,10 @@ class MapViewModel @Inject constructor(
     // on first composition, so re-reading it on every uiState emission is wasteful.
     private val initialCameraPosition: MapCameraData? by lazy { loadCameraPosition() }
 
+    /** Where the map was when it last left the screen; null until then. */
+    var lastCamera: MapCameraData? = null
+        private set
+
     val events = mutableEvents.asSharedFlow()
 
     private val mapPreferences = combine(
@@ -198,6 +202,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun saveCameraPosition(latitude: Double, longitude: Double, zoom: Double) {
+        lastCamera = MapCameraData(latitude = latitude, longitude = longitude, zoom = zoom)
         mapCameraStore.write(
             MapCameraPosition(
                 latitude = latitude,
