@@ -86,7 +86,7 @@ class ForecastAppFlowInstrumentedTest {
                                 onClose = state.onClose,
                             )
                         },
-                        favoritesDialogs = { _, _ -> },
+                        favoritesDialogs = {},
                     )
                 },
             )

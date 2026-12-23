@@ -77,7 +77,7 @@ private val LOCATION_PERMISSIONS = arrayOf(
 fun MapRoute(
     onOpenForecast: (PlaceLocation) -> Unit,
     onOpenSettings: () -> Unit,
-    favoritesDialogs: FavoritesDialogsState = rememberFavoritesDialogsState(),
+    onFavoritesClick: () -> Unit,
     hasNavigationRail: Boolean = false,
     pane: MapPane? = null,
     viewModel: MapViewModel = metroViewModel(),
@@ -91,8 +91,6 @@ fun MapRoute(
             if (event is MapEvent.OpenForecast) openForecast(event.placeLocation)
         }
     }
-    // Beside the rail its dialogs report the failure, also while the map is closed.
-    if (!hasNavigationRail) ReportFavoriteFailures(viewModel)
 
     MapScreen(
         uiState = uiState,
@@ -111,14 +109,11 @@ fun MapRoute(
         },
         onOpenForecast = viewModel::openSelectedForecast,
         onDismissSelection = viewModel::clearSelection,
-        onFavoriteClick = viewModel::openForecastForPlace,
-        onManualFavoriteSave = viewModel::addManualFavorite,
         onSaveCameraPosition = viewModel::saveCameraPosition,
+        onFavoritesClick = onFavoritesClick,
         onOpenSettings = onOpenSettings,
         onMapLayerSelected = viewModel::selectMapLayer,
         onVisibleBoundsChanged = viewModel::loadLaunchSitesForVisibleBounds,
-        autoOpenFavoritesOnStartup = uiState.startWithFavorites,
-        favoritesDialogs = favoritesDialogs,
         hasNavigationRail = hasNavigationRail,
         pane = pane,
         lastCamera = viewModel.lastCamera,
@@ -134,15 +129,11 @@ fun MapScreen(
     onLaunchSiteTapped: (ParaglidingLaunchSite) -> Unit,
     onOpenForecast: () -> Unit,
     onDismissSelection: () -> Unit = {},
-    onFavoriteClick: (SavedPlace) -> Unit,
     onSaveCameraPosition: (Double, Double, Double) -> Unit,
-    onManualFavoriteSave: (SavedPlace) -> Unit = {},
+    onFavoritesClick: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMapLayerSelected: (MapLayerPreference) -> Unit = {},
     onVisibleBoundsChanged: (north: Double, south: Double, west: Double, east: Double, zoom: Double) -> Unit = { _, _, _, _, _ -> },
-    autoOpenFavoritesOnStartup: Boolean = true,
-    /** Beside the navigation rail the rail shows the dialogs, on every page. */
-    favoritesDialogs: FavoritesDialogsState = rememberFavoritesDialogsState(),
     hasNavigationRail: Boolean = false,
     pane: MapPane? = null,
     /** Where a map that comes back to the screen was. */
@@ -366,7 +357,7 @@ fun MapScreen(
         MapChrome(
             mapLayer = uiState.mapLayer,
             bearing = cameraState.position.bearing,
-            onFavoritesClick = favoritesDialogs::open,
+            onFavoritesClick = onFavoritesClick,
             onSettingsClick = onOpenSettings,
             onCurrentLocationClick = {
                 val permissionGranted = context.hasAnyLocationPermission()
@@ -437,16 +428,6 @@ fun MapScreen(
                 .padding(start = 8.dp, end = 8.dp),
         )
     }
-
-    if (!hasNavigationRail) {
-        FavoritesDialogs(
-            state = favoritesDialogs,
-            favorites = uiState.favoritePlaces,
-            opensAtStart = autoOpenFavoritesOnStartup,
-            onPlaceClick = onFavoriteClick,
-            onManualFavoriteSave = onManualFavoriteSave,
-        )
-    }
 }
 
 private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
@@ -481,9 +462,7 @@ private fun MapScreenPreview() {
             onFavoriteTapped = {},
             onLaunchSiteTapped = {},
             onOpenForecast = {},
-            onFavoriteClick = {},
             onSaveCameraPosition = { _, _, _ -> },
-            autoOpenFavoritesOnStartup = false,
         )
     }
 }

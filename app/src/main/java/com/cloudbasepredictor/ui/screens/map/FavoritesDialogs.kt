@@ -20,11 +20,13 @@ import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
-/** The dialogs of the navigation rail, which opens them over every page. */
+/** Over every page and in every window, so that turning the device keeps an open dialog with its input. */
 @Composable
 internal fun FavoritesDialogsRoute(
     state: FavoritesDialogsState,
     onOpenForecast: (PlaceLocation) -> Unit,
+    /** Beside the rail a place that is added shows its forecast; the map alone only marks it. */
+    opensAddedFavorite: Boolean,
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,16 +36,15 @@ internal fun FavoritesDialogsRoute(
         favorites = uiState.favoritePlaces,
         opensAtStart = uiState.startWithFavorites,
         onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
-        // Here a place that is chosen shows its forecast, as after a tap on the map.
         onManualFavoriteSave = { place ->
             viewModel.addManualFavorite(place)
-            onOpenForecast(PlaceLocation.fromSavedPlace(place))
+            if (opensAddedFavorite) onOpenForecast(PlaceLocation.fromSavedPlace(place))
         },
     )
 }
 
 @Composable
-internal fun ReportFavoriteFailures(viewModel: MapViewModel) {
+private fun ReportFavoriteFailures(viewModel: MapViewModel) {
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -63,10 +64,9 @@ internal fun FavoritesDialogs(
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
 ) {
-    LaunchedEffect(opensAtStart, favorites.size) {
-        if (opensAtStart && !state.hasOpenedAtStart && favorites.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG) {
+    LaunchedEffect(opensAtStart, favorites.size, state.isStartOver) {
+        if (opensAtStart && !state.isStartOver && favorites.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG) {
             state.open()
-            state.hasOpenedAtStart = true
         }
     }
 

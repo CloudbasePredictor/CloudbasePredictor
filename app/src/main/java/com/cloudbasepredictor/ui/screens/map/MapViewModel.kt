@@ -178,12 +178,6 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun openForecastForPlace(place: SavedPlace) {
-        viewModelScope.launch {
-            mutableEvents.emit(MapEvent.OpenForecast(PlaceLocation.fromSavedPlace(place)))
-        }
-    }
-
     fun addManualFavorite(place: SavedPlace) {
         val favoritePlace = place.copy(isFavorite = true)
         val previousPlace = selectedPlaceDraft.value

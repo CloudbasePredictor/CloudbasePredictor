@@ -40,11 +40,13 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.panes.PaneTestTags
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -75,6 +77,24 @@ class MainPanesTest {
 
         assertBeside()
         assertEquals("The map must not be built again", 1, createdMaps)
+    }
+
+    @Test
+    fun forecastWithoutPlace_closesForTheMap_andComesBack() {
+        show()
+        val hint = composeRule.activity.getString(R.string.forecast_choose_location)
+        composeRule.onNodeWithText(hint).assertIsDisplayed()
+        val beside = bounds(MAP)
+
+        composeRule.onNodeWithTag(ForecastTestTags.CLOSE_BUTTON).performClick()
+
+        composeRule.onNodeWithText(hint).assertDoesNotExist()
+        composeRule.onNodeWithTag(CLOSE_MAP).assertDoesNotExist()
+        assertTrue("$beside -> ${bounds(MAP)}", bounds(MAP).width > beside.width * 2)
+        clickRail(MainNavigationItem.FORECAST)
+        composeRule.onNodeWithText(hint).assertIsDisplayed()
+        openForecast()
+        assertBeside()
     }
 
     @Test
@@ -208,7 +228,7 @@ class MainPanesTest {
                     panePreferences = preferences,
                     mapDestination = { TestMap(it) },
                     forecastDestination = { TestForecast(it) },
-                    favoritesDialogs = { _, _ -> },
+                    favoritesDialogs = {},
                 )
             }
         }

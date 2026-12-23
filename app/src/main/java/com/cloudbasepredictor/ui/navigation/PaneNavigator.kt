@@ -50,6 +50,9 @@ internal class PaneNavigator(
     val isForecastOnTop: Boolean = topRoute == TopLevelDestination.Forecast.route
     val isPanePageOnTop: Boolean = isForecastOnTop || topRoute == TopLevelDestination.Map.route
 
+    /** On the map, without a place yet: where the app starts. */
+    val isAtStart: Boolean = topRoute == null || topRoute == TopLevelDestination.Map.route
+
     /** For [hasPanes]. */
     val visiblePanes: VisiblePanes
         get() = layout.visiblePanes(

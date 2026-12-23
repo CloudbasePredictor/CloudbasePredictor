@@ -51,7 +51,7 @@ private const val NAV_ANIM_DURATION = 300
 class MapDestinationState internal constructor(
     val onOpenForecast: (PlaceLocation) -> Unit,
     val onOpenSettings: () -> Unit,
-    val favoritesDialogs: FavoritesDialogsState,
+    val onFavoritesClick: () -> Unit,
     val hasNavigationRail: Boolean,
     /** Null where the map has the page to itself. */
     val pane: MapPane?,
@@ -70,6 +70,13 @@ class ForecastDestinationState internal constructor(
     val onClose: (() -> Unit)?,
 )
 
+/** The favorites over the pages. */
+class FavoritesDialogsDestinationState internal constructor(
+    val dialogs: FavoritesDialogsState,
+    val onOpenForecast: (PlaceLocation) -> Unit,
+    val opensAddedFavorite: Boolean,
+)
+
 @Composable
 fun CloudbaseNavGraph(
     navController: NavHostController,
@@ -79,7 +86,7 @@ fun CloudbaseNavGraph(
         MapRoute(
             onOpenForecast = state.onOpenForecast,
             onOpenSettings = state.onOpenSettings,
-            favoritesDialogs = state.favoritesDialogs,
+            onFavoritesClick = state.onFavoritesClick,
             hasNavigationRail = state.hasNavigationRail,
             pane = state.pane,
         )
@@ -94,19 +101,21 @@ fun CloudbaseNavGraph(
             onClose = state.onClose,
         )
     },
-    favoritesDialogs: @Composable (FavoritesDialogsState, onOpenForecast: (PlaceLocation) -> Unit) -> Unit =
-        { state, onOpenForecast -> FavoritesDialogsRoute(state, onOpenForecast) },
+    favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
+        FavoritesDialogsRoute(state.dialogs, state.onOpenForecast, state.opensAddedFavorite)
+    },
 ) {
     val navigator = rememberPaneNavigator(navController, panePreferences)
     val layout = navigator.layout
     val dialogs = rememberFavoritesDialogsState()
+    LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
     // The pages move between the back stack and the panes, so that turning the device keeps them.
     val pages = rememberPages(mapDestination, forecastDestination)
     val mapState = @Composable { pane: MapPane? ->
         MapDestinationState(
             onOpenForecast = navigator::openForecast,
             onOpenSettings = navigator::openSettings,
-            favoritesDialogs = dialogs,
+            onFavoritesClick = dialogs::open,
             hasNavigationRail = layout.hasNavigationRail,
             pane = pane,
         )
@@ -116,11 +125,11 @@ fun CloudbaseNavGraph(
         PageNavHost(navController, navigator, pages, mapState)
         PanesOverPages(navigator, pages, mapState)
     }
-    if (layout.hasNavigationRail) {
-        navigator.mapEntry?.let { entry ->
-            CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
-                favoritesDialogs(dialogs, navigator::openForecast)
-            }
+    navigator.mapEntry?.let { entry ->
+        CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
+            favoritesDialogs(
+                FavoritesDialogsDestinationState(dialogs, navigator::openForecast, layout.hasNavigationRail),
+            )
         }
     }
 }
@@ -268,7 +277,7 @@ private fun CloudbaseNavGraphPreview() {
                     Text(text = "Forecast destination preview")
                 }
             },
-            favoritesDialogs = { _, _ -> },
+            favoritesDialogs = {},
         )
     }
 }
