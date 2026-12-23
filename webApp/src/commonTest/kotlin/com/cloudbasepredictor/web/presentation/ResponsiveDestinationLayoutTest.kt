@@ -31,6 +31,12 @@ class ResponsiveDestinationLayoutTest {
     }
 
     @Test
+    fun onlyPhoneWidthsHideTheTitleRowOfTheForecast() {
+        listOf(320f, 360f, 430f, 599f).forEach { assertEquals(true, hidesForecastTitleRow(it), "$it") }
+        listOf(600f, 768f, 1280f).forEach { assertEquals(false, hidesForecastTitleRow(it), "$it") }
+    }
+
+    @Test
     fun columnSelectionChangesAtTheResponsiveBreakpoint() {
         assertEquals(1, destinationColumnCount(TWO_COLUMN_MIN_WIDTH_DP - 1f))
         assertEquals(2, destinationColumnCount(TWO_COLUMN_MIN_WIDTH_DP))

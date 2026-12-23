@@ -2,7 +2,6 @@
 
 package com.cloudbasepredictor.web.forecast
 
-import androidx.compose.material3.Button
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.runtime.Composable
@@ -65,6 +64,7 @@ import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
+import com.cloudbasepredictor.web.presentation.FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP
 import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
@@ -84,6 +84,7 @@ fun WebForecastDestination(
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
+    onFavoriteLocationsClick: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
     mapPanel: WebForecastMapPanelSpace,
@@ -97,6 +98,7 @@ fun WebForecastDestination(
             onChooseLocation = {
                 onRouteChanged(routeState.copy(destination = WebDestination.Map))
             },
+            onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = contentModifier,
         )
         return
@@ -136,9 +138,10 @@ fun WebForecastDestination(
         result == null && loadState.failed -> WebForecastError(
             message = strings.forecastLoadError,
             onRetry = { scope.launch { controller.load(forceRefresh = true) } },
+            onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = contentModifier,
         )
-        result == null -> WebForecastLoading(location, contentModifier)
+        result == null -> WebForecastLoading(location, onFavoriteLocationsClick, contentModifier)
         else -> {
             var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
@@ -176,6 +179,7 @@ fun WebForecastDestination(
                 WebForecastError(
                     message = strings.forecastLoadError,
                     onRetry = { scope.launch { controller.load(forceRefresh = true) } },
+                    onFavoriteLocationsClick = onFavoriteLocationsClick,
                     modifier = contentModifier,
                 )
                 return
@@ -467,7 +471,7 @@ private fun ForecastHeaderActions(
             }
         }
         IconButton(onClick = onShareRequested) {
-            Icon(imageVector = Icons.Outlined.ContentCopy, contentDescription = strings.copyLink)
+            Icon(imageVector = Icons.Outlined.Share, contentDescription = strings.copyLink)
         }
         IconButton(onClick = onEditFavorite) {
             Icon(
@@ -542,62 +546,8 @@ private fun ForecastChart(
 
 private const val INITIAL_VISIBLE_DAY_CHIPS = 5
 private const val DAY_CHIP_INCREMENT = 2
-private val COMPACT_FORECAST_ACTIONS_MAX_WIDTH = 600.dp
-
-@Composable
-private fun WebForecastNoLocation(
-    onChooseLocation: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        Text(strings.chooseLocationPrompt)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onChooseLocation) { Text(strings.openMap) }
-    }
-}
-
-@Composable
-private fun WebForecastLoading(
-    location: PlaceLocation,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        CircularProgressIndicator()
-        Spacer(Modifier.height(12.dp))
-        Text(strings.loadingForecastFor.replace("%s", location.name ?: strings.selectedLocationFallback))
-    }
-}
-
-@Composable
-private fun WebForecastError(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        Text(message, color = MaterialTheme.colorScheme.error)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onRetry) { Text(strings.actionRetry) }
-    }
-}
-
-@Composable
-private fun CenteredMessage(
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        content = { content() },
-    )
-}
+// The header is narrower than the window by the padding of the portrait layout.
+private val COMPACT_FORECAST_ACTIONS_MAX_WIDTH = (FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP - 24f).dp
 
 internal val ForecastMode.webLabel: String
     get() = when (this) {

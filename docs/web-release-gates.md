@@ -75,6 +75,9 @@ The browser gate verifies:
   480 px of height, an open dialog, the open map and the loaded forecast survive
   turning the phone, the open map leaves a readable chart, and Settings, About and
   the map with its manual form work beside the rail;
+- the forecast of a phone in portrait, 360x740 and 320x568: one star and no title
+  row, so the chart gets its height, and the favorites in reach without a place,
+  while the forecast loads and after it failed;
 - at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
   apart from each other, in pixels, and a point 150 m from a favorite keeping its
   name and star, with a save updating that favorite, while a place with a name of

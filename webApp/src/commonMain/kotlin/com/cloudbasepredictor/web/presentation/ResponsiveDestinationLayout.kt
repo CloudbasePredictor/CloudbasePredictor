@@ -15,8 +15,20 @@ internal fun isPhoneLandscape(availableWidthDp: Float, availableHeightDp: Float)
         availableWidthDp <= PHONE_LANDSCAPE_MAX_WIDTH_DP &&
         availableWidthDp > availableHeightDp
 
+/**
+ * On a phone the forecast has no title row: the star beside the place opens the favorites, and the
+ * chart gets the height. From this width on, that star is a button with text.
+ */
+internal fun hidesForecastTitleRow(availableWidthDp: Float): Boolean =
+    availableWidthDp < FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP
+
+internal const val FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP = 600f
+
 /** Whether the app runs in the layout for [isPhoneLandscape]. */
 internal val LocalPhoneLandscape = compositionLocalOf { false }
+
+/** Whether the forecast is shown without the title row and its star, see [hidesForecastTitleRow]. */
+internal val LocalForecastWithoutTitleRow = compositionLocalOf { false }
 
 internal fun usesNavigationRail(availableWidthDp: Float, isPhoneLandscape: Boolean): Boolean {
     return isPhoneLandscape || availableWidthDp >= NAVIGATION_RAIL_MIN_WIDTH_DP

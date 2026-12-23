@@ -574,9 +574,10 @@ try {
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
-  // Favorites are now reached from the top-app-bar star (a dialog), not a navigation tab, so the
-  // web navigation matches the Android app's four destinations (Map, Forecast, Settings, About).
+  // The list of favorites opens from the star in the title row, which a phone shows on the map tab,
+  // so the web navigation matches the Android app's four destinations (Map, Forecast, Settings, About).
   const favoriteOpenControlName = `Open forecast for ${MOCK_LOCATION.name}`;
+  await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Favorite locations", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
     browser,
@@ -857,6 +858,7 @@ try {
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
+  const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
@@ -907,6 +909,7 @@ try {
       mapDialogs,
       shortScreenDialogs,
       narrowScreen,
+      portrait,
       landscape,
       mapTab,
       softwareCompositing,
@@ -1031,7 +1034,11 @@ function installDeterministicApiMocks(client) {
     offline: false,
     offlineRequests: 0,
     location: MOCK_LOCATION,
-    isMapProviderDown: false,
+    // While this promise is pending the forecast gets no answer.
+    forecastGate: undefined,
+    // "ok", "style-down" or "tiles-down".
+    mapProvider: "ok",
+    failedTiles: 0,
   };
 
   client.on("Fetch.requestPaused", (params) => {
@@ -1913,6 +1920,85 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   return { retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
 }
 
+// Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
+async function exerciseSoftwareCompositing(appUrl) {
+  const software = await launchChrome(["--use-gl=swiftshader"]);
+  let client;
+  try {
+    client = await CdpClient.connect(await createPage(software.debuggerUrl, "about:blank"));
+    await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
+    const size = { width: 360, height: 740 };
+    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+    await client.send("Page.navigate", { url: `${appUrl}#/map` });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root .maplibregl-canvas") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      "map without a GPU",
+    );
+    await delay(1_000);
+    // The strip shows only while the whole page is captured, as on a real screen.
+    const { pixels } = await readPixels(client, undefined);
+    const mapBottom = await evaluate(client, `document.querySelector(".cloudbase-map-root").getBoundingClientRect().bottom`);
+    const colorAt = (y) => pixels[Math.round(y) * size.width + 3].join(",");
+    const colors = { belowMap: colorAt(mapBottom + 6), inNavigationBar: colorAt(mapBottom + 40) };
+    check("no strip between the map and the navigation bar", colors.belowMap === colors.inNavigationBar, JSON.stringify(colors));
+    return colors;
+  } finally {
+    client?.close();
+    await stopChrome(software.process);
+    rmSync(software.profileDirectory, { recursive: true, force: true });
+  }
+}
+
+// On a phone the forecast has one star, beside the place, and gives the height of the title row to the
+// chart. Where there is no place row the favorites must still be in reach.
+async function exercisePhonePortrait(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const charts = {};
+  for (const [size, minimumHeight] of [[{ width: 360, height: 740 }, 330], [{ width: 320, height: 568 }, 150]]) {
+    const label = `${size.width}x${size.height}`;
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+    const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
+    await delay(500);
+    const stars = ["Favorite locations", "Edit favorite"].filter((name) => findAccessibleControl(nodes, name) !== undefined);
+    check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
+    const chart = await nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
+    check(`${label} chart gets the height of the title row`, chart.height >= minimumHeight, JSON.stringify(chart));
+    charts[label] = chart;
+  }
+
+  const checkFavorites = async (label) => {
+    const isInReach = await waitForAccessibleControl(client, "Favorite locations", timeout, label).then(() => true, () => false);
+    if (isInReach) {
+      await clickControlWithMouse(client, "Favorite locations", timeout);
+      await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, `${label}: favorites`);
+    }
+    check(`favorites are in reach ${label}`, isInReach);
+  };
+  const size = { width: 320, height: 568 };
+  await openWithFavorites(client, `${appUrl}#/forecast`, size);
+  await waitForAccessibleControl(client, "Open map", timeout, "forecast without a place");
+  await checkFavorites("without a place");
+
+  // A place that is not in the cache, first without an answer, then with a failed one.
+  apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
+  let answer;
+  apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
+  await openWithFavorites(client, forecastUrl(appUrl, apiMocks.location, "thermic"), size);
+  await checkFavorites("while the forecast loads");
+  await clickControlWithMouse(client, "Close", timeout);
+  apiMocks.offline = true;
+  answer();
+  apiMocks.forecastGate = undefined;
+  await waitForAccessibleControl(client, "Retry", config.browser.forecastReadyTimeoutMillis, "failed forecast");
+  await checkFavorites("after a failed forecast");
+  apiMocks.offline = false;
+  apiMocks.location = MOCK_LOCATION;
+  return charts;
+}
+
 async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
@@ -2017,37 +2103,6 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   })()`);
   check("640x320 manual location form can be saved", form.isHit && form.bottom <= 320, JSON.stringify(form));
   return { results, chartOverMap, map };
-}
-
-// Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
-async function exerciseSoftwareCompositing(appUrl) {
-  const software = await launchChrome(["--use-gl=swiftshader"]);
-  let client;
-  try {
-    client = await CdpClient.connect(await createPage(software.debuggerUrl, "about:blank"));
-    await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
-    const size = { width: 360, height: 740 };
-    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
-    await client.send("Page.navigate", { url: `${appUrl}#/map` });
-    await waitForExpression(
-      client,
-      `document.querySelector(".cloudbase-map-root .maplibregl-canvas") !== null`,
-      config.browser.mapMountTimeoutMillis,
-      "map without a GPU",
-    );
-    await delay(1_000);
-    // The strip shows only while the whole page is captured, as on a real screen.
-    const { pixels } = await readPixels(client, undefined);
-    const mapBottom = await evaluate(client, `document.querySelector(".cloudbase-map-root").getBoundingClientRect().bottom`);
-    const colorAt = (y) => pixels[Math.round(y) * size.width + 3].join(",");
-    const colors = { belowMap: colorAt(mapBottom + 6), inNavigationBar: colorAt(mapBottom + 40) };
-    check("no strip between the map and the navigation bar", colors.belowMap === colors.inNavigationBar, JSON.stringify(colors));
-    return colors;
-  } finally {
-    client?.close();
-    await stopChrome(software.process);
-    rmSync(software.profileDirectory, { recursive: true, force: true });
-  }
 }
 
 function forecastUrl(appUrl, location, view) {

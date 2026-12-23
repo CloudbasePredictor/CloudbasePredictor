@@ -66,7 +66,9 @@ import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
 import com.cloudbasepredictor.web.settings.WebSettingsDestination
+import com.cloudbasepredictor.web.presentation.LocalForecastWithoutTitleRow
 import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
+import com.cloudbasepredictor.web.presentation.hidesForecastTitleRow
 import com.cloudbasepredictor.web.presentation.isPhoneLandscape
 import com.cloudbasepredictor.web.presentation.usesNavigationRail
 import kotlinx.coroutines.launch
@@ -143,6 +145,7 @@ fun CloudbaseWebApp(
                             scope.launch { environment.favoritePlaceStore.delete(place.id) }
                         },
                         onShareRequested = { copyWebShareUrl(routeState) },
+                        onFavoriteLocationsClick = { showFavorites = true },
                         onAddFavorite = { place ->
                             scope.launch { environment.favoritePlaceStore.upsert(place) }
                         },
@@ -186,8 +189,13 @@ private fun ResponsiveWebScaffold(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isPhoneLandscape = isPhoneLandscape(maxWidth.value, maxHeight.value)
         val usesRail = usesNavigationRail(maxWidth.value, isPhoneLandscape)
+        val hidesTitleRow = usesRail ||
+            selectedDestination == WebDestination.Forecast && hidesForecastTitleRow(maxWidth.value)
         // One scaffold for both layouts: turning the phone must not close a dialog or reload the forecast.
-        CompositionLocalProvider(LocalPhoneLandscape provides isPhoneLandscape) {
+        CompositionLocalProvider(
+            LocalPhoneLandscape provides isPhoneLandscape,
+            LocalForecastWithoutTitleRow provides (hidesTitleRow && !usesRail),
+        ) {
             Row(modifier = Modifier.fillMaxSize()) {
                 if (usesRail) {
                     WebNavigationRail(
@@ -198,7 +206,7 @@ private fun ResponsiveWebScaffold(
                 }
                 Scaffold(
                     modifier = Modifier.weight(1f),
-                    topBar = { if (!usesRail) WebTopAppBar(onFavoriteLocationsClick) },
+                    topBar = { if (!hidesTitleRow) WebTopAppBar(onFavoriteLocationsClick) },
                     bottomBar = {
                         if (!usesRail) {
                             WebNavigationBar(
@@ -330,6 +338,7 @@ private fun DestinationContent(
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
+    onFavoriteLocationsClick: () -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -353,6 +362,7 @@ private fun DestinationContent(
                 onSaveFavorite = onSaveFavorite,
                 onDeleteFavorite = onDeleteFavorite,
                 onShareRequested = onShareRequested,
+                onFavoriteLocationsClick = onFavoriteLocationsClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
                 mapPanel = WebForecastMapPanelSpace(
