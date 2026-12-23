@@ -1,3 +1,4 @@
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 @file:Suppress("MagicNumber")
 
 package com.cloudbasepredictor.web.storage
@@ -8,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.w3c.dom.Storage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -136,7 +138,34 @@ class BrowserLocalStorageTest {
             window.localStorage.removeItem(legacyKey)
         }
     }
+
+    @Test
+    fun favoriteThatTheBrowserDoesNotStoreIsNotDurable() = runTest {
+        val place = SavedPlace.fromCoordinates(46.0, 10.0).copy(name = "Start")
+        val working = BrowserLocalStorageFavoritePlaceStore(storage = fakeStorage(isFull = false))
+        working.upsert(place)
+        assertTrue(working.isDurable)
+
+        val full = BrowserLocalStorageFavoritePlaceStore(storage = fakeStorage(isFull = true))
+        assertTrue(full.isDurable)
+        full.upsert(place)
+        assertFalse(full.isDurable)
+        assertEquals(listOf("Start"), full.readAll().map(SavedPlace::name))
+    }
 }
+
+@Suppress("UnusedParameter")
+private fun fakeStorage(isFull: Boolean): Storage = js(
+    """({
+        items: new Map(),
+        getItem(key) { return this.items.get(key) ?? null; },
+        setItem(key, value) {
+            if (isFull) throw new DOMException("Full", "QuotaExceededError");
+            this.items.set(key, value);
+        },
+        removeItem(key) { this.items.delete(key); },
+    })""",
+)
 
 private var browserKeyCounter = 0
 

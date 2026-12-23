@@ -2,8 +2,8 @@
 
 package com.cloudbasepredictor.web.storage
 
-import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.Json
@@ -30,9 +30,12 @@ class BrowserLocalStorageFavoritePlaceStore(
     private val storageKey: String = DEFAULT_FAVORITES_STORAGE_KEY,
     private val legacyFavoritesKey: String = LEGACY_FAVORITES_STORAGE_KEY,
     private val storage: Storage? = browserLocalStorageOrNull(),
-) : FavoritePlaceStore {
+) : WebFavoritePlaceStore {
     private var durableAvailable = storage != null
     private val places = MutableStateFlow(loadInitialPlaces())
+
+    override val isDurable: Boolean
+        get() = durableAvailable
 
     override fun observeAll(): Flow<List<SavedPlace>> = places
 

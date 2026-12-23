@@ -2,7 +2,8 @@ package com.cloudbasepredictor.web
 
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
-import com.cloudbasepredictor.data.place.FavoritePlaceStore
+import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
+import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
 import com.cloudbasepredictor.web.forecast.WebChartViewportStore
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.preferences.WebPreferences
@@ -11,7 +12,8 @@ import com.cloudbasepredictor.web.preferences.WebPreferences
 class WebAppEnvironment(
     val forecastRepository: WebForecastRepository,
     val preferences: WebPreferences,
-    val favoritePlaceStore: FavoritePlaceStore,
+    val favoritePlaceStore: WebFavoritePlaceStore,
+    val favoritesStorageNotice: FavoritesStorageNotice,
     val mapCameraStore: MapCameraStore,
     val launchSiteRepository: LaunchSiteRepository,
     val chartViewportStore: WebChartViewportStore,

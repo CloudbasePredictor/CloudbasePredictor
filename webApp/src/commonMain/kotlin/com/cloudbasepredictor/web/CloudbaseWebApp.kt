@@ -42,6 +42,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.about.WebAboutDestination
+import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
@@ -72,7 +73,15 @@ fun CloudbaseWebApp(
     val favoritePlaces by environment.favoritePlaceStore
         .observeAll()
         .collectAsState(initial = emptyList())
+    val storageNotice = environment.favoritesStorageNotice
+    val isStorageNoticeOpen by storageNotice.isOpen.collectAsState()
     val scope = rememberCoroutineScope()
+    val saveFavorite: (SavedPlace) -> Unit = { place ->
+        scope.launch {
+            environment.favoritePlaceStore.upsert(place)
+            storageNotice.onFavoriteSaved(isDurable = environment.favoritePlaceStore.isDurable)
+        }
+    }
     val systemDark = isSystemInDarkTheme()
     val darkTheme = when (preferences.themePreference) {
         ThemePreference.AUTO -> systemDark
@@ -118,11 +127,9 @@ fun CloudbaseWebApp(
                         onNavigate = onNavigate,
                         onBack = onBack,
                         onSaveFavorite = { location, name ->
-                            scope.launch {
-                                // Near a favorite this renames it instead of adding a second one beside it.
-                                val place = location.resolveWebForecastPlace(favoritePlaces)
-                                environment.favoritePlaceStore.upsert(place.copy(name = name, isFavorite = true))
-                            }
+                            // Near a favorite this renames it instead of adding a second one beside it.
+                            val place = location.resolveWebForecastPlace(favoritePlaces)
+                            saveFavorite(place.copy(name = name, isFavorite = true))
                             // The route carries the name into the address bar and the shared link.
                             onNavigate(routeState.copy(location = location.copy(name = name)))
                         },
@@ -132,12 +139,16 @@ fun CloudbaseWebApp(
                         },
                         onShareRequested = { copyWebShareUrl(routeState) },
                         onFavoriteLocationsClick = { showFavorites = true },
-                        onAddFavorite = { place ->
-                            scope.launch { environment.favoritePlaceStore.upsert(place) }
-                        },
+                        onAddFavorite = saveFavorite,
                     )
 
-                    if (showFavorites) {
+                    // The list of favorites can open by itself after a save; it waits for the notice.
+                    if (isStorageNoticeOpen) {
+                        FavoritesStorageNoticeDialog(
+                            offersAndroidApp = storageNotice.offersAndroidApp,
+                            onDismiss = storageNotice::dismiss,
+                        )
+                    } else if (showFavorites) {
                         WebFavoritesDialog(
                             savedPlaces = favoritePlaces,
                             onPlaceSelected = { place ->
