@@ -560,37 +560,19 @@ private fun WindChartCanvas(
             )
         }
 
-        // CCL label (left side, 30dp from left edge)
-        chart.cclKm.firstOrNull()?.let { firstCcl ->
-            val y = altitudeToY(
-                firstCcl.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
-            )
-            if (y in plotTop..plotBottom) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = "CCL",
-                    x = 30.dp.toPx(),
-                    baselineY = y - 4.dp.toPx(),
-                    style = cclLabelStyle,
-                )
-            }
-        }
-
-        // 0°C level label with snowflake (left side, 30dp from left edge)
-        chart.freezingLevelKm.firstOrNull()?.let { firstFl ->
-            val y = altitudeToY(
-                firstFl.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
-            )
-            if (y in plotTop..plotBottom) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = "❄ 0°C",
-                    x = 30.dp.toPx(),
-                    baselineY = y - 4.dp.toPx(),
-                    style = freezingLabelStyle,
-                )
-            }
-        }
+        drawLevelMarkerLabels(
+            textMeasurer = textMeasurer,
+            cclY = chart.cclKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            freezingLevelY = chart.freezingLevelKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            cclStyle = cclLabelStyle,
+            freezingStyle = freezingLabelStyle,
+            plotTop = plotTop,
+            plotBottom = plotBottom,
+        )
 
         // Compact right-edge markers point to representative heights where the profile contains
         // direct model data. Every value between these markers uses interpolation.
@@ -708,6 +690,78 @@ private fun WindChartCanvas(
                     style = tooltipStyle,
                 )
             }
+        }
+    }
+}
+
+/** Names the CCL and 0 °C lines in the altitude axis column; the labels never cover each other. */
+private fun DrawScope.drawLevelMarkerLabels(
+    textMeasurer: TextMeasurer,
+    cclY: Float?,
+    freezingLevelY: Float?,
+    cclStyle: TextStyle,
+    freezingStyle: TextStyle,
+    plotTop: Float,
+    plotBottom: Float,
+) {
+    val left = 30.dp.toPx()
+    val cclLayout = textMeasurer.measureCanvasText("CCL", cclStyle)
+    val freezingLayout = textMeasurer.measureCanvasText("0°C", freezingStyle)
+    // Both labels share one font size, so one height fits both.
+    val labelHeight = max(cclLayout.size.height, freezingLayout.size.height).toFloat()
+    val tops = levelLabelTops(
+        lineYs = listOfNotNull(cclY, freezingLevelY),
+        labelHeight = labelHeight,
+        gap = 1.dp.toPx(),
+        minTop = plotTop,
+        maxBottom = plotBottom,
+    )
+    if (cclY != null) {
+        drawText(textLayoutResult = cclLayout, topLeft = Offset(left, tops.first()))
+    }
+    if (freezingLevelY != null) {
+        val radius = SNOWFLAKE_RADIUS.toPx()
+        val top = tops.last()
+        drawSnowflake(
+            center = Offset(left + radius, top + labelHeight / 2f),
+            radius = radius,
+            color = freezingStyle.color,
+        )
+        drawText(textLayoutResult = freezingLayout, topLeft = Offset(left + radius * 2.5f, top))
+    }
+}
+
+/**
+ * Tops of one or two labels that name horizontal lines at [lineYs]. A label sits just above its line.
+ * When two labels would cover each other, the one of the lower line moves below that line.
+ */
+internal fun levelLabelTops(
+    lineYs: List<Float>,
+    labelHeight: Float,
+    gap: Float,
+    minTop: Float,
+    maxBottom: Float,
+): List<Float> {
+    require(lineYs.size <= 2)
+    val maxTop = (maxBottom - labelHeight).coerceAtLeast(minTop)
+    val tops = lineYs.map { y -> (y - gap - labelHeight).coerceIn(minTop, maxTop) }
+    if (tops.size < 2 || abs(tops[0] - tops[1]) >= labelHeight) return tops
+
+    val upperIndex = if (lineYs[0] <= lineYs[1]) 0 else 1
+    val lowerTop = max(lineYs[1 - upperIndex] + gap, tops[upperIndex] + labelHeight).coerceAtMost(maxTop)
+    val upperTop = min(tops[upperIndex], lowerTop - labelHeight)
+    return if (upperIndex == 0) listOf(upperTop, lowerTop) else listOf(lowerTop, upperTop)
+}
+
+/** Drawn instead of a "❄" character, which the web font does not have. */
+private fun DrawScope.drawSnowflake(center: Offset, radius: Float, color: Color) {
+    val strokeWidth = radius * 0.24f
+    repeat(SNOWFLAKE_ARM_COUNT) { index ->
+        val angle = 2f * PI.toFloat() * index / SNOWFLAKE_ARM_COUNT + PI.toFloat() / 2f
+        val fork = center + Offset(cos(angle), sin(angle)) * (radius * 0.55f)
+        drawLine(color, center, center + Offset(cos(angle), sin(angle)) * radius, strokeWidth)
+        listOf(angle - PI.toFloat() / 4f, angle + PI.toFloat() / 4f).forEach { branch ->
+            drawLine(color, fork, fork + Offset(cos(branch), sin(branch)) * (radius * 0.4f), strokeWidth)
         }
     }
 }
@@ -869,6 +923,8 @@ private fun yToAltitude(
 
 private const val WIND_MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f
 private val WIND_AXIS_WIDTH = 60.dp
+private val SNOWFLAKE_RADIUS = 4.5.sp
+private const val SNOWFLAKE_ARM_COUNT = 6
 private val WIND_BOTTOM_AXIS_HEIGHT = 48.dp
 private val WIND_TIME_AXIS_HEIGHT = 16.dp
 
