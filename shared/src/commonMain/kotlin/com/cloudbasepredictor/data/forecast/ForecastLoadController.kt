@@ -26,6 +26,9 @@ class ForecastLoadController<T : Any>(
         val error: ForecastLoadError? = null,
     ) {
         val failed: Boolean get() = error != null
+
+        /** A shown forecast stays marked as not refreshed until a refresh succeeds. */
+        internal fun loading() = copy(isLoading = true, error = if (value == null) null else error)
     }
 
     private val mutableState = MutableStateFlow(State<T>())
@@ -34,13 +37,25 @@ class ForecastLoadController<T : Any>(
     private val scheduledRefresh = MutableStateFlow<Schedule?>(null)
     private var scheduleGeneration = 0L
     private var failures = 0
+    private var serverWaitUntilMillis = 0L
+
+    /**
+     * A refresh the user asked for. Returns why it failed, or null. A wait that the service asked
+     * for is respected: until it ends, the last failure is returned without a request.
+     */
+    suspend fun refresh(): ForecastLoadError? {
+        if (nowMillis() < serverWaitUntilMillis || !load(forceRefresh = true)) {
+            return mutableState.value.takeUnless { it.isLoading }?.error
+        }
+        return null
+    }
 
     /** A busy controller ignores duplicate requests; cancellation always reaches its caller. */
     @Suppress("TooGenericExceptionCaught")
     suspend fun load(forceRefresh: Boolean = false): Boolean {
         if (!requestMutex.tryLock()) return false
         var nextRefresh: Long? = null
-        mutableState.update { it.copy(isLoading = true, error = null) }
+        mutableState.update { it.loading() }
         return try {
             val value = fetchWithSavedFallback(::showSaved) { fetch(forceRefresh) }
             currentCoroutineContext().ensureActive()
@@ -58,6 +73,7 @@ class ForecastLoadController<T : Any>(
             if (failure.isFatalRuntimeError()) throw failure
             failures++
             val error = failure.toForecastLoadError()
+            noteServerWait(error)
             mutableState.update { it.copy(isLoading = false, error = error) }
             if (mutableState.value.value != null) {
                 nextRefresh = nowMillis() + ForecastRefreshScheduler.retryDelayMillis(failures, error)
@@ -77,6 +93,10 @@ class ForecastLoadController<T : Any>(
                 }
             }
         }
+    }
+
+    private fun noteServerWait(error: ForecastLoadError) {
+        serverWaitUntilMillis = error.retryAfterMillis?.let { nowMillis() + it } ?: 0
     }
 
     private suspend fun showSaved() {

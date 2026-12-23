@@ -93,9 +93,12 @@ class ForecastViewModel @Inject constructor(
     private val loadError = MutableStateFlow<ForecastLoadError?>(null)
     private var forecastLoadJob: Job? = null
     private var forecastLoadGeneration = 0
+    private var loadingForecastDays = 0
     private val placeLocation = MutableStateFlow<PlaceLocation?>(null)
 
     private val _networkErrorEvent = MutableSharedFlow<ForecastLoadError>(extraBufferCapacity = 1)
+
+    /** Emits why a refresh that the user asked for failed. */
     val networkErrorEvent: SharedFlow<ForecastLoadError> = _networkErrorEvent
 
     private val _favoriteUpdateFailedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -330,21 +333,17 @@ class ForecastViewModel @Inject constructor(
         )
     }
 
+    /** Downloads more days unless the selected one is there, on its way, or must wait for the next retry. */
     private fun loadForecastForSelectedDay(place: SavedPlace) {
         val model = forecastModelRepository.selectedModel.value
         val requiredForecastDays = requiredForecastDays(place, model)
-        if (forecastRepository.isCached(
-                placeId = place.id,
-                model = model,
-                minimumForecastDays = requiredForecastDays,
-            )
+        val isShown = latestForecast.takeIf { it.target.place?.id == place.id && it.target.model == model }
+            ?.snapshot?.hourlyData?.dailyForecasts.orEmpty().any { it.date == selectedDate.value }
+        val isOnItsWay = isLoading.value && loadingForecastDays >= requiredForecastDays
+        val mustWait = clock.nowMillis() < refreshBackoff.value.untilMillis
+        if (!isShown && !isOnItsWay && !mustWait &&
+            !forecastRepository.isCached(place.id, model, requiredForecastDays)
         ) {
-            cancelForecastLoad()
-            // An earlier failure concerned a day outside this current forecast.
-            loadError.value = null
-            refreshBackoff.value = RefreshBackoff()
-        } else {
-            loadError.value = null
             startForecastLoad(
                 place = place,
                 model = model,
@@ -400,16 +399,25 @@ class ForecastViewModel @Inject constructor(
         forecastModelRepository.selectModel(model)
     }
 
+    /**
+     * A refresh the user asked for. It may come before the next automatic one, but not before the
+     * time the service named; until then only the reason is repeated.
+     */
     fun retryLoad() {
         val place = forecastPlace.value ?: return
+        val error = loadError.value
+        if (error != null && clock.nowMillis() < refreshBackoff.value.serverWaitUntilMillis) {
+            _networkErrorEvent.tryEmit(error)
+            return
+        }
         val model = forecastModelRepository.selectedModel.value
         val requiredForecastDays = requiredForecastDays(place, model)
-        loadError.value = null
         startForecastLoad(
             place = place,
             model = model,
             forecastDays = requiredForecastDays,
             forceRefresh = true,
+            isRequestedByUser = true,
         )
     }
 
@@ -418,10 +426,12 @@ class ForecastViewModel @Inject constructor(
         model: ForecastModel,
         forecastDays: Int,
         forceRefresh: Boolean = false,
+        isRequestedByUser: Boolean = false,
     ): Job {
         val generation = ++forecastLoadGeneration
         forecastLoadJob?.cancel()
         isLoading.value = true
+        loadingForecastDays = forecastDays
         val job = viewModelScope.launch {
             Timber.i(
                 "Loading forecast: model=%s days=%d forceRefresh=%b",
@@ -435,6 +445,7 @@ class ForecastViewModel @Inject constructor(
                     model = model,
                     forecastDays = forecastDays,
                     forceRefresh = forceRefresh,
+                    isRequestedByUser = isRequestedByUser,
                 )
                 Timber.i(
                     "Forecast load finished: model=%s days=%d",
@@ -465,7 +476,8 @@ class ForecastViewModel @Inject constructor(
         place: SavedPlace,
         model: ForecastModel,
         forecastDays: Int,
-        forceRefresh: Boolean = false,
+        forceRefresh: Boolean,
+        isRequestedByUser: Boolean,
     ) {
         runCatching {
             forecastRepository.loadForecast(
@@ -477,6 +489,7 @@ class ForecastViewModel @Inject constructor(
         }.onSuccess {
             // A download that is already stale backs off like a failure instead of reloading in a loop.
             val isCurrent = forecastRepository.isCached(place.id, model, minimumForecastDays = 1)
+            loadError.value = null
             refreshBackoff.value = if (isCurrent) RefreshBackoff() else nextBackoff(error = null)
         }.onFailure { throwable ->
             if (throwable is CancellationException) {
@@ -492,15 +505,17 @@ class ForecastViewModel @Inject constructor(
             )
             loadError.value = error
             refreshBackoff.value = nextBackoff(error)
-            _networkErrorEvent.tryEmit(error)
+            if (isRequestedByUser) _networkErrorEvent.tryEmit(error)
         }
     }
 
     private fun nextBackoff(error: ForecastLoadError?): RefreshBackoff {
         val failures = refreshBackoff.value.failures + 1
+        val now = clock.nowMillis()
         return RefreshBackoff(
             failures = failures,
-            untilMillis = clock.nowMillis() + ForecastRefreshScheduler.retryDelayMillis(failures, error),
+            untilMillis = now + ForecastRefreshScheduler.retryDelayMillis(failures, error),
+            serverWaitUntilMillis = error?.retryAfterMillis?.let { now + it } ?: 0,
         )
     }
 
@@ -524,7 +539,6 @@ class ForecastViewModel @Inject constructor(
             ) {
                 return@refreshWhenDue true
             }
-            loadError.value = null
             val loadJob = startForecastLoad(
                 place = place,
                 model = target.model,
@@ -721,10 +735,14 @@ private data class DatedForecast(
     val nowMillis: Long,
 )
 
-/** No automatic refresh starts before [untilMillis] after [failures] in a row. */
+/**
+ * No automatic refresh starts before [untilMillis] after [failures] in a row, and none at all
+ * before [serverWaitUntilMillis], the time the service asked for.
+ */
 private data class RefreshBackoff(
     val failures: Int = 0,
     val untilMillis: Long = 0,
+    val serverWaitUntilMillis: Long = 0,
 )
 
 internal fun PlaceLocation.resolveForecastPlace(favoritePlaces: List<SavedPlace>): SavedPlace {

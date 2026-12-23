@@ -159,7 +159,7 @@ fun WebForecastDestination(
     when {
         result == null && loadState.failed -> WebForecastError(
             message = strings.forecastErrors.messageFor(loadState.error),
-            onRetry = { scope.launch { controller.load(forceRefresh = true) } },
+            onRetry = { scope.launch { controller.refresh() } },
             modifier = contentModifier,
         )
         result == null -> WebForecastLoading(location, contentModifier)
@@ -213,7 +213,7 @@ fun WebForecastDestination(
             if (readyState == null) {
                 WebForecastError(
                     message = strings.forecastErrors.messageFor(loadState.error),
-                    onRetry = { scope.launch { controller.load(forceRefresh = true) } },
+                    onRetry = { scope.launch { controller.refresh() } },
                     modifier = contentModifier,
                 )
                 return
@@ -232,7 +232,7 @@ fun WebForecastDestination(
                 onSaveFavorite = { name -> onSaveFavorite(location, name) },
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onShareRequested = onShareRequested,
-                onRefreshRequested = { scope.launch { controller.load(forceRefresh = true) } },
+                onRefreshRequested = { scope.launch { controller.refresh() } },
                 onVisibleTopAltitudeChanged = {
                     visibleTopAltitudeKm = it
                     onTopAltitudeChanged(it)
