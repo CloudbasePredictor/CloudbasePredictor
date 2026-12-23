@@ -33,7 +33,13 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val remoteDataSource = OpenMeteoRemoteDataSource(KtorOpenMeteoApi(httpClient))
     val cacheStore = BrowserIndexedDbForecastCacheStore()
     val keyValueStorage = BrowserLocalStorageKeyValueStorage()
-    val favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore()
+    val favoritesStorageNotice = FavoritesStorageNotice(
+        storage = keyValueStorage,
+        offersAndroidApp = !isAppleDevice(window.navigator.userAgent),
+    )
+    val favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(
+        onUnreadable = favoritesStorageNotice::onFavoritesUnreadable,
+    )
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
     return WebAppEnvironment(
@@ -52,10 +58,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         ),
         preferences = WebPreferences(keyValueStorage),
         favoritePlaceStore = favoritePlaceStore,
-        favoritesStorageNotice = FavoritesStorageNotice(
-            storage = keyValueStorage,
-            offersAndroidApp = !isAppleDevice(window.navigator.userAgent),
-        ),
+        favoritesStorageNotice = favoritesStorageNotice,
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = WebChartViewportStore(keyValueStorage),
         launchSiteRepository = StaticLaunchSiteRepository(

@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** What there is to tell about where the favorites are stored. */
-enum class StorageNotice { SAVED_IN_BROWSER, NOT_SAVED }
+enum class StorageNotice { SAVED_IN_BROWSER, NOT_SAVED, UNREADABLE }
 
 /**
  * Decides when to tell where the favorites are stored: once per browser, and once per page when the
- * browser does not store them.
+ * browser does not store them. Favorites that cannot be read are told when the store finds them.
  */
 class FavoritesStorageNotice(
     private val storage: KeyValueStorage,
@@ -34,6 +34,11 @@ class FavoritesStorageNotice(
     /** Call after each removal of a favorite. */
     fun onFavoriteDeleted(isDurable: Boolean) {
         if (!isDurable) onFavoriteNotStored()
+    }
+
+    /** Call when stored favorites are missing from the list because they cannot be read. */
+    fun onFavoritesUnreadable() {
+        mutableOpenNotice.value = StorageNotice.UNREADABLE
     }
 
     private fun onFavoriteNotStored() {

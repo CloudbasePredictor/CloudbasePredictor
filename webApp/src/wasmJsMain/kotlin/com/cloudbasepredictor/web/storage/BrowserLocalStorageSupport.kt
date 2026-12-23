@@ -37,13 +37,19 @@ internal fun Storage.removeItemSafely(key: String) {
     }
 }
 
-/** Keeps the last document that could not be read completely; a full storage does not matter here. */
-internal fun Storage.backUpUnreadable(key: String, raw: String) {
+/**
+ * Keeps the last document that could not be read completely and returns false when it was kept before.
+ * A full storage does not matter here: losing the copy is better than losing the ability to save.
+ */
+internal fun Storage.backUpUnreadable(key: String, raw: String): Boolean {
+    val copyKey = "$key.unreadable"
     try {
-        setItemSafely("$key.unreadable", raw)
+        if (getItemSafely(copyKey) == raw) return false
+        setItemSafely(copyKey, raw)
     } catch (_: BrowserStorageException) {
-        // Losing the copy is better than losing the ability to save.
+        // Without a copy the document counts as new each time.
     }
+    return true
 }
 
 internal class BrowserStorageException(

@@ -48,46 +48,18 @@ class BrowserLocalStorageKeyValueStorage(
 
     private fun migrateLegacySettingsIfNeeded(storage: Storage?) {
         if (storage == null) return
-
-        when (durable.inspect()) {
-            LocalPayloadStatus.Current -> {
-                removeLegacyAfterVerifiedKmpState(storage)
-                return
-            }
-            LocalPayloadStatus.Unreadable -> return
-            LocalPayloadStatus.Missing -> Unit
-        }
-
-        val legacyRaw = try {
-            storage.getItemSafely(legacySettingsKey)
-        } catch (_: BrowserStorageException) {
-            return
-        } ?: return
-        val legacy = decodeLegacySettings(legacyRaw) ?: return
-
-        legacy.unitPreset?.let { delegate.putString(UNIT_PRESET_KEY, it) }
-        legacy.themePreference?.let { delegate.putString(THEME_PREFERENCE_KEY, it) }
-        if (legacy.unitPreset == null && legacy.themePreference == null) return
-
-        val verified = durable.inspect() == LocalPayloadStatus.Current &&
-            legacy.unitPreset?.let { durable.getString(UNIT_PRESET_KEY) == it } != false &&
-            legacy.themePreference?.let { durable.getString(THEME_PREFERENCE_KEY) == it } != false
-        if (verified) {
-            try {
-                storage.removeItemSafely(legacySettingsKey)
-            } catch (_: BrowserStorageException) {
-                // A later session can safely retry deletion without rewriting KMP state.
-            }
-        }
-    }
-
-    private fun removeLegacyAfterVerifiedKmpState(storage: Storage) {
         try {
-            if (storage.getItemSafely(legacySettingsKey) != null) {
+            val legacy = storage.getItemSafely(legacySettingsKey)?.let(::decodeLegacySettings) ?: return
+            val values = listOf(UNIT_PRESET_KEY to legacy.unitPreset, THEME_PREFERENCE_KEY to legacy.themePreference)
+                .mapNotNull { (key, value) -> value?.let { key to it } }
+            values.forEach { (key, value) -> if (!delegate.contains(key)) delegate.putString(key, value) }
+            if (values.isNotEmpty() && values.all { (key, _) -> durable.contains(key) }) {
                 storage.removeItemSafely(legacySettingsKey)
             }
         } catch (_: BrowserStorageException) {
-            // Existing KMP state stays authoritative; cleanup can be retried later.
+            // A later session can safely retry.
+        } catch (_: StorageUnavailableException) {
+            // The values last for this session; the older document stays for the next one.
         }
     }
 }
@@ -153,21 +125,6 @@ private class DurableLocalStorageKeyValueStorage(
         )
     }
 
-    fun inspect(): LocalPayloadStatus {
-        val availableStorage = storage ?: return LocalPayloadStatus.Unreadable
-        val raw = try {
-            availableStorage.getItemSafely(storageKey)
-        } catch (_: BrowserStorageException) {
-            return LocalPayloadStatus.Unreadable
-        } ?: return LocalPayloadStatus.Missing
-        return try {
-            decodeUserState(raw)
-            LocalPayloadStatus.Current
-        } catch (_: StorageUnavailableException) {
-            LocalPayloadStatus.Unreadable
-        }
-    }
-
     private fun readState(): UserState {
         val availableStorage = storage
             ?: throw StorageUnavailableException("Browser localStorage is unavailable")
@@ -201,12 +158,6 @@ private data class UserState(
     val booleans: Map<String, Boolean> = emptyMap(),
     val floats: Map<String, Float> = emptyMap(),
 )
-
-private enum class LocalPayloadStatus {
-    Missing,
-    Current,
-    Unreadable,
-}
 
 private data class LegacySettings(
     val unitPreset: String?,

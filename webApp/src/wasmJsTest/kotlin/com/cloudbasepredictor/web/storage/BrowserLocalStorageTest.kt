@@ -183,6 +183,30 @@ class BrowserLocalStorageTest {
     }
 
     @Test
+    fun missingFavoritesAreToldOnceForEachDamagedDocument() = runTest {
+        val storage = fakeStorage(isFull = false)
+        var toldCount = 0
+        fun open() = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage) { toldCount++ }
+        storage.setItem("favorites", "not-json")
+        val store = open()
+        assertEquals(1, toldCount)
+        open()
+        assertEquals(1, toldCount, "after a reload")
+
+        storage.setItem("favorites", """{"schemaVersion":1,"places":[7]}""")
+        store.onStorageChanged("favorites")
+        store.upsert(second)
+        assertEquals(2, toldCount, "another damaged document")
+
+        val good = storage.getItem("favorites")!!
+        storage.setItem("favorites", good.replace("\"schemaVersion\":1,", ""))
+        assertEquals(listOf("Second"), open().readAll().map(SavedPlace::name))
+        storage.setItem("favorites", """{"schemaVersion":2,"places":[7]}""")
+        open()
+        assertEquals(2, toldCount, "nothing is missing or it is a newer version")
+    }
+
+    @Test
     fun favoritesOfANewerVersionAreShownButNotOverwritten() = runTest {
         val original = """{"schemaVersion":2,"places":[{"id":"a","name":"Newer","latitude":46.0,"longitude":10.0}]}"""
         val storage = fakeStorage(isFull = false)
@@ -214,12 +238,12 @@ class BrowserLocalStorageTest {
         tab.upsert(second.copy(name = "Renamed"))
         assertEquals(listOf("Renamed"), tab.readAll().map(SavedPlace::name))
     }
-
-    private val second = SavedPlace.fromCoordinates(47.0, 11.0).copy(name = "Second")
 }
 
+internal val second = SavedPlace.fromCoordinates(47.0, 11.0).copy(name = "Second")
+
 @Suppress("UnusedParameter")
-private fun fakeStorage(isFull: Boolean): Storage = js(
+internal fun fakeStorage(isFull: Boolean): Storage = js(
     """({
         items: new Map(),
         getItem(key) { return this.items.get(key) ?? null; },

@@ -41,6 +41,16 @@ class FavoritesStorageNoticeTest {
     }
 
     @Test
+    fun unreadableFavoritesAreTold() {
+        val notice = openedPage()
+        notice.onFavoritesUnreadable()
+        assertEquals(StorageNotice.UNREADABLE, notice.openNotice.value)
+        notice.dismiss()
+        notice.onFavoriteSaved(isDurable = true)
+        assertEquals(StorageNotice.SAVED_IN_BROWSER, notice.openNotice.value)
+    }
+
+    @Test
     fun appleDevicesAreRecognized() {
         val devices = mapOf(
             "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148" to true,

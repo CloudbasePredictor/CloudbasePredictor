@@ -8,6 +8,8 @@ data class WebFavoritesStorageStrings(
     val getAndroidApp: String,
     val notSavedTitle: String,
     val notSaved: String,
+    val unreadableTitle: String,
+    val unreadable: String,
     val ok: String = "OK",
 )
 
@@ -18,6 +20,8 @@ internal val englishFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Get the Android app",
     notSavedTitle = "Changes not saved",
     notSaved = "Your browser could not store your favorites. Changes last until you close this page.",
+    unreadableTitle = "Favorites missing",
+    unreadable = "This browser could not read all of your stored favorites.",
 )
 
 internal val germanFavoritesStorageStrings = WebFavoritesStorageStrings(
@@ -27,6 +31,8 @@ internal val germanFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Android-App holen",
     notSavedTitle = "Änderungen nicht gespeichert",
     notSaved = "Dein Browser konnte deine Favoriten nicht speichern. Änderungen bleiben, bis du diese Seite schließt.",
+    unreadableTitle = "Favoriten fehlen",
+    unreadable = "Dieser Browser konnte nicht alle gespeicherten Favoriten lesen.",
 )
 
 internal val spanishFavoritesStorageStrings = WebFavoritesStorageStrings(
@@ -37,6 +43,8 @@ internal val spanishFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Obtener la app de Android",
     notSavedTitle = "Cambios no guardados",
     notSaved = "Tu navegador no pudo guardar los favoritos. Los cambios duran hasta que cierres esta página.",
+    unreadableTitle = "Faltan favoritos",
+    unreadable = "Este navegador no pudo leer todos los favoritos guardados.",
     ok = "Aceptar",
 )
 
@@ -50,6 +58,8 @@ internal val frenchFavoritesStorageStrings = WebFavoritesStorageStrings(
     notSavedTitle = "Modifications non enregistrées",
     notSaved = "Votre navigateur n'a pas pu enregistrer vos favoris. " +
         "Les modifications restent jusqu'à la fermeture de cette page.",
+    unreadableTitle = "Favoris manquants",
+    unreadable = "Ce navigateur n'a pas pu lire tous les favoris enregistrés.",
 )
 
 internal val portugueseFavoritesStorageStrings = WebFavoritesStorageStrings(
@@ -59,6 +69,8 @@ internal val portugueseFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Obter a app Android",
     notSavedTitle = "Alterações não guardadas",
     notSaved = "O seu navegador não conseguiu guardar os favoritos. As alterações duram até fechar esta página.",
+    unreadableTitle = "Faltam favoritos",
+    unreadable = "Este navegador não conseguiu ler todos os favoritos guardados.",
 )
 
 internal val russianFavoritesStorageStrings = WebFavoritesStorageStrings(
@@ -68,6 +80,8 @@ internal val russianFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Скачать приложение для Android",
     notSavedTitle = "Изменения не сохранены",
     notSaved = "Браузер не смог сохранить избранное. Изменения действуют, пока вы не закроете эту страницу.",
+    unreadableTitle = "Избранное неполное",
+    unreadable = "Браузер прочитал не всё сохранённое избранное.",
     ok = "ОК",
 )
 
@@ -78,6 +92,8 @@ internal val georgianFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "Android აპის გადმოწერა",
     notSavedTitle = "ცვლილებები არ შეინახა",
     notSaved = "ბრაუზერმა რჩეულების შენახვა ვერ შეძლო. ცვლილებები დარჩება, სანამ ამ გვერდს დახურავ.",
+    unreadableTitle = "რჩეულები აკლია",
+    unreadable = "ბრაუზერმა ყველა შენახული რჩეულის წაკითხვა ვერ შეძლო.",
     ok = "კარგი",
 )
 
@@ -88,6 +104,8 @@ internal val thaiFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "รับแอป Android",
     notSavedTitle = "ไม่ได้บันทึกการเปลี่ยนแปลง",
     notSaved = "เบราว์เซอร์บันทึกรายการโปรดไม่ได้ การเปลี่ยนแปลงจะอยู่จนกว่าคุณจะปิดหน้านี้",
+    unreadableTitle = "รายการโปรดไม่ครบ",
+    unreadable = "เบราว์เซอร์อ่านรายการโปรดที่บันทึกไว้ได้ไม่ครบ",
     ok = "ตกลง",
 )
 
@@ -98,5 +116,7 @@ internal val chineseFavoritesStorageStrings = WebFavoritesStorageStrings(
     getAndroidApp = "获取 Android 应用",
     notSavedTitle = "更改未保存",
     notSaved = "浏览器无法保存你的收藏。更改仅保留到你关闭此页面为止。",
+    unreadableTitle = "收藏不完整",
+    unreadable = "浏览器无法读取全部已保存的收藏。",
     ok = "确定",
 )

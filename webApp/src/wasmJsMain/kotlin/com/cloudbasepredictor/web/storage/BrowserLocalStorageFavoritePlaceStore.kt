@@ -32,6 +32,8 @@ class BrowserLocalStorageFavoritePlaceStore(
     private val storageKey: String = DEFAULT_FAVORITES_STORAGE_KEY,
     private val legacyFavoritesKey: String = LEGACY_FAVORITES_STORAGE_KEY,
     private val storage: Storage? = browserLocalStorageOrNull(),
+    /** Called once for each stored document with favorites that cannot be read. */
+    private val onUnreadable: () -> Unit = {},
 ) : WebFavoritePlaceStore {
     private var durableAvailable = storage != null
     private val places = MutableStateFlow(loadInitialPlaces())
@@ -76,7 +78,7 @@ class BrowserLocalStorageFavoritePlaceStore(
     private fun readStoredPlaces(): List<SavedPlace> {
         if (!durableAvailable) return places.value
         return try {
-            storage?.getItemSafely(storageKey)?.let(::readFavorites).orEmpty()
+            storage?.getItemSafely(storageKey)?.let(::readFavorites)?.places.orEmpty()
         } catch (_: BrowserStorageException) {
             durableAvailable = false
             places.value
@@ -85,38 +87,38 @@ class BrowserLocalStorageFavoritePlaceStore(
 
     private fun loadInitialPlaces(): List<SavedPlace> {
         val availableStorage = storage ?: return emptyList()
-        val legacyRaw = try {
-            availableStorage.getItemSafely(storageKey)?.let { raw ->
-                val saved = readFavorites(raw)
-                if (durableAvailable) availableStorage.removeVerifiedLegacyKey(legacyFavoritesKey)
-                return saved
+        var saved = emptyList<SavedPlace>()
+        try {
+            val current = availableStorage.getItemSafely(storageKey)?.let(::readFavorites)
+            saved = current?.places.orEmpty()
+            val legacy = availableStorage.getItemSafely(legacyFavoritesKey)?.let(::decodeLegacyFavoritesOrNull)
+            if (!durableAvailable || legacy == null) return saved
+            // A complete document has taken over the older one before; a damaged one may still need it.
+            if (current?.isComplete != true) {
+                saved = (saved + legacy).distinctBy(SavedPlace::id)
+                durableAvailable = writeAndVerify(saved)
             }
-            availableStorage.getItemSafely(legacyFavoritesKey)
+            if (durableAvailable) availableStorage.removeItemSafely(legacyFavoritesKey)
         } catch (_: BrowserStorageException) {
             durableAvailable = false
-            return emptyList()
-        } ?: return emptyList()
-        val migrated = decodeLegacyFavoritesOrNull(legacyRaw) ?: return emptyList()
-        if (!writeAndVerify(migrated)) {
-            durableAvailable = false
-            return migrated
         }
-        availableStorage.removeVerifiedLegacyKey(legacyFavoritesKey)
-        return migrated
+        return saved
     }
 
     /**
      * Skips what cannot be read, and keeps a copy of the document then, because the next change
      * overwrites it. A document of a newer version is shown but never written.
      */
-    private fun readFavorites(raw: String): List<SavedPlace> {
+    private fun readFavorites(raw: String): DecodedFavorites {
         val decoded = decodeFavorites(raw)
         if (decoded.isNewerVersion) {
             durableAvailable = false
         } else if (!decoded.isComplete) {
-            storage?.backUpUnreadable(storageKey, raw)
+            // The document stays until the next change; the copy tells that it is known already.
+            val isNew = storage?.backUpUnreadable(storageKey, raw) == true
+            if (isNew && decoded.lacksPlaces) onUnreadable()
         }
-        return decoded.places
+        return decoded
     }
 
     private fun writeAndVerify(updated: List<SavedPlace>): Boolean {
@@ -127,14 +129,6 @@ class BrowserLocalStorageFavoritePlaceStore(
         } catch (_: BrowserStorageException) {
             false
         }
-    }
-}
-
-private fun Storage.removeVerifiedLegacyKey(key: String) {
-    try {
-        if (getItemSafely(key) != null) removeItemSafely(key)
-    } catch (_: BrowserStorageException) {
-        // Existing KMP state remains authoritative; cleanup can be retried later.
     }
 }
 
@@ -164,6 +158,7 @@ private class DecodedFavorites(
     val places: List<SavedPlace> = emptyList(),
     val isComplete: Boolean = false,
     val isNewerVersion: Boolean = false,
+    val lacksPlaces: Boolean = true,
 )
 
 private fun decodeFavorites(raw: String): DecodedFavorites {
@@ -176,6 +171,7 @@ private fun decodeFavorites(raw: String): DecodedFavorites {
             places = places.distinctBy(SavedPlace::id),
             isComplete = version == FAVORITES_SCHEMA_VERSION && places.size == rawPlaces?.size,
             isNewerVersion = version != null && version > FAVORITES_SCHEMA_VERSION,
+            lacksPlaces = places.size != rawPlaces?.size,
         )
     } catch (_: IllegalArgumentException) {
         DecodedFavorites()
