@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { forecastFixtureForToday, repeatForecastDay } from "./forecast-fixture.mjs";
+import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -924,6 +924,8 @@ try {
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
+  const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
+  const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
@@ -983,6 +985,8 @@ try {
       storageNotice,
       portrait,
       dayRow,
+      modelChoice,
+      aboutLinks,
       history,
       panes,
       landscape,
@@ -1119,6 +1123,8 @@ function installDeterministicApiMocks(client) {
     forecastDays: 7,
     // True to repeat the recorded day also for 7 days.
     repeatsDay: false,
+    // The daily high in the answers for a model, to tell its forecast from the recorded one.
+    dailyHighs: {},
     today: JSON.parse(forecastBody()).daily.time[0],
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
@@ -1166,6 +1172,8 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : forecastBody();
     if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) body = repeatForecastDay(body, state.forecastDays);
+    const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
+    if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -1859,10 +1867,7 @@ async function exerciseStorageNotice(client, appUrl) {
   const saveAgain = async (size) => {
     await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before saving again");
-    await evaluate(client, `(() => {
-      globalThis.__cloudbaseOpened = [];
-      globalThis.open = (...args) => { globalThis.__cloudbaseOpened.push(args.slice(0, 2).map(String)); return null; };
-    })()`);
+    await recordOpenedLinks(client);
   };
   const save = async () => {
     await clickControlWithMouse(client, "Edit favorite", timeout);
@@ -2347,10 +2352,77 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   check("1024x768 wheel over the days reaches the last one", isWhole(last, paneEnd), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
   await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
+  const [, lastDate] = findDays(await accessibilitySnapshot(client)).at(-1).name.match(/(\d+ \w+)$/u);
+  const showsLastDay = (nodes) => findChart(nodes, rendererName)?.name.startsWith(`${lastDate} in `) === true;
+  check("the chart shows the day chosen with the mouse",
+    showsLastDay(await waitForAccessibility(client, showsLastDay, timeout, `chart of ${lastDate}`)), lastDate);
 
   apiMocks.model = "icon_seamless";
   apiMocks.forecastDays = 7;
-  return { late, last, chartName };
+  return { late, last, chartName, lastDate };
+}
+
+// Choosing a model in the sheet must request the forecast of that model and show it. The answer for
+// the chosen model has a daily high of its own, which the chart tells a screen reader. No other check
+// may load that model, or its saved forecast is shown without a request.
+async function exerciseModelChoice(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const showsChosen = (nodes) =>
+    findAccessibleControl(nodes, "Forecast model: ECMWF IFS") !== undefined &&
+    findChart(nodes, rendererName)?.name.includes("High 44.4°C") === true;
+  apiMocks.dailyHighs = { ecmwf_ifs025: 44.4 };
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 360, height: 740 });
+  const before = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the choice");
+  const chartBefore = findChart(before, rendererName)?.name;
+  check("the first model shows its own forecast", chartBefore !== undefined && !showsChosen(before), chartBefore);
+
+  await clickControlWithMouse(client, "Forecast model: ICON Seamless", timeout);
+  await waitForAccessibleControl(client, "Forecast model option: ECMWF IFS not selected", timeout, "model sheet");
+  // The sheet slides in.
+  await delay(500);
+  const requestsBefore = apiMocks.forecastRequestParams.length;
+  apiMocks.model = "ecmwf_ifs025";
+  apiMocks.forecastDays = 10;
+  await clickControlWithMouse(client, "Forecast model option: ECMWF IFS not selected", timeout);
+  const after = await waitForAccessibility(client, showsChosen, timeout, "forecast of the chosen model");
+  const requested = apiMocks.forecastRequestParams.slice(requestsBefore).map(({ model }) => model);
+  check("choosing a model requests its forecast", requested.join() === "ecmwf_ifs025", requested.join());
+  const chartAfter = findChart(after, rendererName).name;
+  check("choosing a model shows its forecast", showsChosen(after), chartAfter);
+  await waitForExpression(client, `location.hash.includes("model=ecmwf_ifs025")`, timeout, "address of the chosen model");
+
+  apiMocks.model = "icon_seamless";
+  apiMocks.forecastDays = 7;
+  apiMocks.dailyHighs = {};
+  return { requested, chartBefore, chartAfter };
+}
+
+// The links of About open their pages in a new tab; the chat depends on the language.
+async function exerciseAboutLinks(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 360, height: 740 };
+  const results = [];
+  const expectLink = async (name, url) => {
+    await recordOpenedLinks(client);
+    await clickControlWithMouse(client, name, timeout);
+    await waitForExpression(client, "globalThis.__cloudbaseOpened.length > 0", timeout, `${name} link`);
+    const opened = JSON.stringify(await evaluate(client, "globalThis.__cloudbaseOpened"));
+    check(`${name} opens its page in a new tab`, opened === JSON.stringify([[url, "_blank"]]), opened);
+    results.push({ name, opened });
+  };
+
+  await openWithFavorites(client, `${appUrl}#/about`, size);
+  await expectLink("Source code on GitHub", "https://github.com/CloudbasePredictor/CloudbasePredictor");
+  await expectLink("Privacy policy", "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/");
+  await expectLink("Feedback and discussion", "https://t.me/cloudbasepredictor_en");
+
+  await openWithFavorites(client, `${appUrl}#/settings`, size);
+  await clickAccessibleControl(client, "Language option: Русский", timeout);
+  await clickAccessibleControl(client, "О программе", timeout);
+  await expectLink("Отзывы и обсуждение", "https://t.me/cloudbasepredictor_ru");
+  return results;
 }
 
 // Back of the browser and the Back buttons of the pages must agree.
@@ -3156,6 +3228,14 @@ function forecastUrl(appUrl, location, view) {
     hour: 12,
   });
   return `${appUrl}#/forecast?${route}`;
+}
+
+/** From now on the page keeps the links it opens in `__cloudbaseOpened` and does not follow them. */
+async function recordOpenedLinks(client) {
+  await evaluate(client, `(() => {
+    globalThis.__cloudbaseOpened = [];
+    globalThis.open = (...args) => { globalThis.__cloudbaseOpened.push(args.slice(0, 2).map(String)); return null; };
+  })()`);
 }
 
 /** Opens [url] in a fresh page with the mock location as the only favorite. */

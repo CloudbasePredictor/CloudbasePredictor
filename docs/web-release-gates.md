@@ -95,7 +95,12 @@ The browser gate verifies:
   without a place, while the forecast loads and after it failed;
 - a forecast of 14 days: every day in the accessibility tree, the chip of a late
   day in sight when a link opens it at 360x740, the name of the chart telling that
-  day, and at 1024x768 an ordinary mouse wheel over the days reaching the last one;
+  day, at 1024x768 an ordinary mouse wheel over the days reaching the last one, and a
+  click on that day showing it in the chart and in the address;
+- choosing another model on the forecast: one request for that model, its forecast in the
+  chart, and its name on the button and in the address;
+- the source code, privacy policy and feedback links of About opening their pages in a
+  new tab, with the Russian chat for the Russian interface;
 - the place name as a heading around a button;
 - going back in the browser: it closes the editor of the other place, and skips
   Settings and About once their own Back button has left them, while that button on

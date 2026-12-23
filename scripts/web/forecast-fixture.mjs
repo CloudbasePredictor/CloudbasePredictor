@@ -33,3 +33,10 @@ export function repeatForecastDay(body, days) {
   }
   return JSON.stringify(forecast);
 }
+
+/** The answer of [body] with [celsius] as the high of every day. */
+export function withDailyHigh(body, celsius) {
+  const forecast = JSON.parse(body);
+  forecast.daily.temperature_2m_max = forecast.daily.time.map(() => celsius);
+  return JSON.stringify(forecast);
+}
