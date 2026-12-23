@@ -1,0 +1,89 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
+package com.cloudbasepredictor.ui.screens.map
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+
+/** The dialogs of the navigation rail, which opens them over every page. */
+@Composable
+internal fun FavoritesDialogsRoute(
+    state: FavoritesDialogsState,
+    onOpenForecast: (PlaceLocation) -> Unit,
+    viewModel: MapViewModel = metroViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    FavoritesDialogs(
+        state = state,
+        favorites = uiState.favoritePlaces,
+        opensAtStart = uiState.startWithFavorites,
+        onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
+        onManualFavoriteSave = viewModel::addManualFavorite,
+    )
+}
+
+/** The list of the favorites and the form that adds one by its coordinates. */
+@Composable
+internal fun FavoritesDialogs(
+    state: FavoritesDialogsState,
+    favorites: List<SavedPlace>,
+    opensAtStart: Boolean,
+    onPlaceClick: (SavedPlace) -> Unit,
+    onManualFavoriteSave: (SavedPlace) -> Unit,
+) {
+    LaunchedEffect(opensAtStart, favorites.size) {
+        if (opensAtStart && !state.hasOpenedAtStart && favorites.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG) {
+            state.open()
+            state.hasOpenedAtStart = true
+        }
+    }
+
+    if (state.isListOpen) {
+        FavoritesListDialog(
+            favorites = favorites,
+            onPlaceClick = onPlaceClick,
+            onAddManualClick = {
+                state.isListOpen = false
+                state.isManualOpen = true
+            },
+            onDismiss = { state.isListOpen = false },
+            modifier = Modifier.testTag(MapTestTags.FAVORITES_DIALOG),
+        )
+    }
+
+    if (state.isManualOpen) {
+        ManualFavoriteDialog(
+            onSave = onManualFavoriteSave,
+            onDismiss = { state.isManualOpen = false },
+            modifier = Modifier.testTag(MapTestTags.MANUAL_FAVORITE_DIALOG),
+        )
+    }
+}
+
+private const val MIN_FAVORITES_FOR_STARTUP_DIALOG = 2
+
+@Preview(showBackground = true)
+@Composable
+private fun FavoritesDialogsPreview() {
+    CloudbasePredictorTheme {
+        FavoritesDialogs(
+            state = FavoritesDialogsState(isListOpen = true),
+            favorites = PreviewData.favoritePlaces,
+            opensAtStart = false,
+            onPlaceClick = {},
+            onManualFavoriteSave = {},
+        )
+    }
+}

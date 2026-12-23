@@ -20,6 +20,7 @@ import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupContract
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
+import com.cloudbasepredictor.ui.panes.PanePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -90,6 +91,10 @@ object DatabaseModule {
     fun provideKeyValueStorage(
         sharedPreferences: SharedPreferences,
     ): KeyValueStorage = SharedPreferencesKeyValueStorage(sharedPreferences)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePanePreferences(storage: KeyValueStorage): PanePreferences = PanePreferences(storage)
 
     @Provides
     @SingleIn(AppScope::class)

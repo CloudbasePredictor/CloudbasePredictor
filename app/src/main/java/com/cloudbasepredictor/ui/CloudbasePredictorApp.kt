@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,18 +27,22 @@ import androidx.navigation.compose.rememberNavController
 import androidx.core.view.WindowCompat
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.theme.ThemeRepository
 import com.cloudbasepredictor.ui.navigation.CloudbaseNavGraph
+import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 @Composable
 fun CloudbasePredictorApp(
     databaseErrorManager: DatabaseErrorManager? = null,
     themeRepository: ThemeRepository? = null,
+    panePreferences: PanePreferences = remember { PanePreferences(InMemoryKeyValueStorage()) },
     navGraph: @Composable (Modifier, NavHostController) -> Unit = { modifier, navController ->
         CloudbaseNavGraph(
             navController = navController,
+            panePreferences = panePreferences,
             modifier = modifier,
         )
     },

@@ -8,6 +8,7 @@ import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.theme.ThemeRepository
+import com.cloudbasepredictor.ui.panes.PanePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.DependencyGraph
@@ -35,6 +36,7 @@ interface AppGraph : ViewModelGraph {
     val forecastModelRepository: ForecastModelRepository
     val legacyDatabaseCleanup: LegacyDatabaseCleanup
     val openMeteoRemoteDataSource: OpenMeteoRemoteDataSource
+    val panePreferences: PanePreferences
     val themeRepository: ThemeRepository
 
     @DependencyGraph.Factory

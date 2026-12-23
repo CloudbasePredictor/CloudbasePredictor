@@ -46,7 +46,8 @@ internal fun MapSelectionCards(
     selectedPlace: SavedPlace?,
     selectedLaunchSite: ParaglidingLaunchSite?,
     selectedFavoriteLaunchSite: FavoriteLaunchSiteMarker?,
-    onOpenForecast: () -> Unit,
+    /** Null where the forecast is already beside the map. */
+    onOpenForecast: (() -> Unit)?,
     onDismissSelection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -96,7 +97,7 @@ internal fun MapSelectionCards(
 internal fun LaunchSiteCard(
     launchSite: ParaglidingLaunchSite,
     favoritePlace: SavedPlace? = null,
-    onOpenForecast: () -> Unit,
+    onOpenForecast: (() -> Unit)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -264,7 +265,7 @@ internal fun MapUnavailableCard(
 @Composable
 internal fun SelectedPointCard(
     selectedPlace: SavedPlace,
-    onOpenForecast: () -> Unit,
+    onOpenForecast: (() -> Unit)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -336,7 +337,7 @@ private fun SelectionCardHeader(
 @Composable
 private fun SelectionCardActions(
     onDismiss: () -> Unit,
-    onOpenForecast: () -> Unit,
+    onOpenForecast: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(
@@ -349,11 +350,13 @@ private fun SelectionCardActions(
         ) {
             Text(text = stringResource(R.string.action_close))
         }
-        Button(
-            onClick = onOpenForecast,
-            modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_OPEN_BUTTON),
-        ) {
-            Text(text = stringResource(R.string.action_open))
+        if (onOpenForecast != null) {
+            Button(
+                onClick = onOpenForecast,
+                modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_OPEN_BUTTON),
+            ) {
+                Text(text = stringResource(R.string.action_open))
+            }
         }
     }
 }

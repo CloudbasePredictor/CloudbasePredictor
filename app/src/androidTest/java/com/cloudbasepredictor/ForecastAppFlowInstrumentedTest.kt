@@ -64,16 +64,16 @@ class ForecastAppFlowInstrumentedTest {
                     CloudbaseNavGraph(
                         navController = navController,
                         modifier = modifier,
-                        mapDestination = { onOpenForecast, _ ->
+                        mapDestination = { state ->
                             TestMapDestination(
                                 selectedPlace = selectedPlace,
                                 onSelectLocation = {
                                     selectedPlace = SimulatedTestData.brauneckPlace
                                 },
-                                onOpenForecast = onOpenForecast,
+                                onOpenForecast = state.onOpenForecast,
                             )
                         },
-                        forecastDestination = { _, onOpenMap, _ ->
+                        forecastDestination = { state ->
                             val context = composeRule.activity
                             ForecastScreen(
                                 uiState = SimulatedTestData.forecastUiState(context, mode = selectedMode).copy(
@@ -81,9 +81,12 @@ class ForecastAppFlowInstrumentedTest {
                                 ),
                                 onDateSelected = {},
                                 onForecastModeSelected = { selectedMode = it },
-                                onOpenMap = onOpenMap,
+                                onOpenMap = state.onOpenMap,
+                                layout = state.layout,
+                                onClose = state.onClose,
                             )
                         },
+                        favoritesDialogs = { _, _ -> },
                     )
                 },
             )
