@@ -36,7 +36,6 @@ data class ForecastRenderInput(
     val unitPreset: UnitPreset = UnitPreset.METRIC_KMH,
     val displayUnits: DisplayUnits = unitPreset.resolveDisplayUnits(),
     val fetchedAtMillis: Long,
-    val modelGeneratedAtMillis: Long? = null,
     val favoritePlaces: List<SavedPlace> = emptyList(),
     val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     /** Date (yyyy-MM-dd) at the forecast location now; only this day is called "Today". */
@@ -93,7 +92,6 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
         selectedModel = input.requestedModel,
         resolvedModel = input.resolvedModel,
         forecastUpdatedAtMillis = input.fetchedAtMillis,
-        modelGeneratedAtMillis = input.modelGeneratedAtMillis,
         elevationKm = (input.hourlyData.elevation ?: 0.0).toFloat() / METERS_PER_KILOMETER,
         favoritePlaces = input.favoritePlaces,
         mapLayer = input.mapLayer,

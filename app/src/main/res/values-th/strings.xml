@@ -267,7 +267,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">แบบจำลองสภาพอากาศ</string>
     <string name="help_data_downloaded_label">ดาวน์โหลดข้อมูลแล้ว</string>
-    <string name="help_model_generated_label">รอบการประมวลผลแบบจำลอง (โดยประมาณ)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>

@@ -64,7 +64,6 @@ object ForecastPreviewData {
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_752_220_800_000L,
         age = ForecastAge(1, ForecastAgeUnit.HOURS),
-        modelGeneratedAtMillis = 1_752_199_200_000L,
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
     )
@@ -108,7 +107,6 @@ object ForecastPreviewData {
         statusNoPlace = "No place is selected yet. Open a point from the map to load forecast context for this screen.",
         modelLabel = "Weather model",
         dataDownloadedLabel = "Data downloaded",
-        modelGeneratedLabel = "Model run",
         thermicScaleStart = "weak air lift",
         windScaleStart = "calm",
         scaleMaximum = "scale maximum",

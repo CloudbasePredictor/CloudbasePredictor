@@ -23,14 +23,11 @@ fun isForecastTooOld(fetchedAtMillis: Long, nowMillis: Long): Boolean =
 const val SAVED_FORECAST_GRACE_MILLIS = 3_000L
 
 /**
- * Estimates the model run by rounding the download time down to the model's update interval.
- * Open-Meteo does not report the run with the forecast, so the UI must call this an estimate.
+ * The end of the model's update interval that holds the download. Open-Meteo does not report the
+ * model run with the forecast, so this only guesses when a newer one is worth asking for.
  */
-fun estimateModelRunMillis(fetchedAtMillis: Long, model: ForecastModel): Long =
-    fetchedAtMillis.floorDiv(model.updateIntervalMillis) * model.updateIntervalMillis
-
 fun nextExpectedModelUpdateMillis(fetchedAtMillis: Long, model: ForecastModel): Long =
-    estimateModelRunMillis(fetchedAtMillis, model) + model.updateIntervalMillis
+    (fetchedAtMillis.floorDiv(model.updateIntervalMillis) + 1) * model.updateIntervalMillis
 
 /**
  * When a downloaded forecast needs a refresh: at the next expected model update, or earlier when

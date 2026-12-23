@@ -42,7 +42,6 @@ class ForecastHelpStrings(
     val statusNoPlace: String,
     val modelLabel: String,
     val dataDownloadedLabel: String,
-    val modelGeneratedLabel: String,
     val thermicScaleStart: String,
     val windScaleStart: String,
     val scaleMaximum: String,

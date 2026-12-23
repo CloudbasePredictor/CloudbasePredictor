@@ -225,7 +225,6 @@ class InMemoryForecastRepository @Inject constructor(
                     hourlyData = hourlyData,
                     resolvedModel = ForecastModel.ICON_SEAMLESS,
                     forecastDays = hourlyData.dailyForecasts.size,
-                    modelGeneratedAtMillis = now,
                 )
             }
             DataSourcePreference.REAL -> {
@@ -246,7 +245,6 @@ class InMemoryForecastRepository @Inject constructor(
                     hourlyData = hourlyData,
                     resolvedModel = resolvedModel,
                     forecastDays = loadedForecastDays,
-                    modelGeneratedAtMillis = estimateModelRunMillis(now, resolvedModel),
                 )
             }
         }
@@ -327,7 +325,6 @@ private fun SavedForecast.toSnapshot() = ForecastSnapshot(
     hourlyData = hourlyData,
     resolvedModel = resolvedModel,
     forecastDays = forecastDays,
-    modelGeneratedAtMillis = estimateModelRunMillis(fetchedAtMillis, resolvedModel),
 )
 
 private fun generateFakeDays(count: Int): List<DailyForecast> {

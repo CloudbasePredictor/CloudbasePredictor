@@ -14,12 +14,15 @@ import kotlinx.serialization.json.Json
 
 class ForecastCachePolicyTest {
     @Test
-    fun modelRunIsEstimatedFromTheUpdateInterval() {
+    fun nextModelUpdateIsExpectedAtTheEndOfTheUpdateInterval() {
         val fetched = utc("2026-06-04", 14, 30)
 
-        assertEquals(utc("2026-06-04", 12), estimateModelRunMillis(fetched, ForecastModel.ECMWF_IFS))
+        assertEquals(utc("2026-06-04", 18), nextExpectedModelUpdateMillis(fetched, ForecastModel.ECMWF_IFS))
         assertEquals(utc("2026-06-04", 15), nextExpectedModelUpdateMillis(fetched, ForecastModel.ICON_D2))
-        assertEquals(utc("2026-06-04", 12), estimateModelRunMillis(utc("2026-06-04", 12), ForecastModel.ICON_D2))
+        assertEquals(
+            utc("2026-06-04", 15),
+            nextExpectedModelUpdateMillis(utc("2026-06-04", 12), ForecastModel.ICON_D2),
+        )
     }
 
     @Test

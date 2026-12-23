@@ -143,12 +143,6 @@ private fun ForecastHelpModelInfo(
                 value = formatDateTime(downloadedAtMillis),
             )
         }
-        uiState.modelGeneratedAtMillis?.let { modelRunAtMillis ->
-            ForecastHelpInfoRow(
-                label = strings.modelGeneratedLabel,
-                value = formatDateTime(modelRunAtMillis),
-            )
-        }
     }
 }
 

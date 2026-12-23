@@ -269,7 +269,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modèle météo</string>
     <string name="help_data_downloaded_label">Données téléchargées</string>
-    <string name="help_model_generated_label">Exécution du modèle (estimée)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erreur de base de données</string>

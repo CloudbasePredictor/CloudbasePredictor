@@ -270,7 +270,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Метеомодель</string>
     <string name="help_data_downloaded_label">Данные загружены</string>
-    <string name="help_model_generated_label">Прогон модели (оценка)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Ошибка базы данных</string>

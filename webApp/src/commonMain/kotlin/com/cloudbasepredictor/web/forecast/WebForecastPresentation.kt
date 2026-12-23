@@ -4,7 +4,6 @@ package com.cloudbasepredictor.web.forecast
 
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
-import com.cloudbasepredictor.data.forecast.estimateModelRunMillis
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.withoutPastDays
@@ -74,10 +73,6 @@ fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastRea
             ),
             unitPreset = input.unitPreset,
             fetchedAtMillis = input.result.fetchedAtMillis,
-            modelGeneratedAtMillis = estimateModelRunMillis(
-                input.result.fetchedAtMillis,
-                input.result.resolvedModel,
-            ),
             favoritePlaces = input.favoritePlaces,
             mapLayer = input.mapLayer,
             dayChips = dayChips,
