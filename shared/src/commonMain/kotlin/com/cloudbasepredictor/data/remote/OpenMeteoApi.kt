@@ -1,12 +1,8 @@
 package com.cloudbasepredictor.data.remote
 
 import io.ktor.client.HttpClient
-import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import io.ktor.client.statement.HttpResponse
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 interface OpenMeteoApi {
     suspend fun getForecast(
@@ -27,7 +23,7 @@ interface OpenMeteoApi {
         latitude: Double,
         longitude: Double,
         hourly: String = HOURLY_VARIABLES,
-        daily: String = "temperature_2m_max,temperature_2m_min,weather_code",
+        daily: String = DAILY_VARIABLES,
         forecastDays: Int = 7,
         timezone: String = "auto",
         models: String? = null,
@@ -47,7 +43,7 @@ class KtorOpenMeteoApi(
         forecastDays: Int,
         timezone: String,
     ): OpenMeteoForecastResponse {
-        return executeJsonRequest {
+        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
             httpClient.get(forecastEndpoint) {
                 parameter("latitude", latitude)
                 parameter("longitude", longitude)
@@ -67,7 +63,7 @@ class KtorOpenMeteoApi(
         timezone: String,
         models: String?,
     ): OpenMeteoHourlyForecastResponse {
-        val request: suspend () -> HttpResponse = {
+        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
             httpClient.get(forecastEndpoint) {
                 parameter("latitude", latitude)
                 parameter("longitude", longitude)
@@ -80,17 +76,23 @@ class KtorOpenMeteoApi(
                 }
             }
         }
-        return try {
-            executeJsonRequest(request)
-        } catch (_: SocketTimeoutException) {
-            // OkHttp does not retry a socket timeout after it has sent the request.
-            currentCoroutineContext().ensureActive()
-            executeJsonRequest(request)
-        }
     }
 }
 
 const val OPEN_METEO_BASE_URL = "https://api.open-meteo.com"
+
+internal const val DAILY_VARIABLES = "temperature_2m_max,temperature_2m_min,weather_code"
+
+/**
+ * The variables the charts cannot do without, requested once when Open-Meteo rejects a name from
+ * the full list. The missing levels are interpolated like any other gap in a model.
+ */
+internal val CORE_HOURLY_VARIABLES: List<String> = listOf(
+    "temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m", "surface_pressure",
+    "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation", "shortwave_radiation",
+) + listOf(
+    "temperature", "dew_point", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height",
+).flatMap { variable -> listOf(1000, 925, 850, 700, 600, 500, 400, 300).map { "${variable}_${it}hPa" } }
 
 /**
  * Surface + pressure-level variables requested for chart construction.
@@ -99,7 +101,7 @@ const val OPEN_METEO_BASE_URL = "https://api.open-meteo.com"
  * 550, 500, 450, 400, 350, 300, 250 hPa.
  * Extra levels improve Skew-T continuity and allow a Windy-like full sounding range.
  */
-private const val HOURLY_VARIABLES =
+internal const val HOURLY_VARIABLES =
     "temperature_2m,dew_point_2m," +
     "cloud_cover_low,cloud_cover_mid,cloud_cover_high," +
     "precipitation,precipitation_probability," +

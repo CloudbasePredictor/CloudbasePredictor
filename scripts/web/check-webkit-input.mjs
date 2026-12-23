@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
+import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -277,8 +278,7 @@ function assertRequiredInputs() {
 }
 
 async function installDeterministicRoutes(browserContext) {
-  const forecastBody = readFileSync(forecastFixturePath, "utf8");
-  JSON.parse(forecastBody);
+  const forecastBody = forecastFixtureForToday(forecastFixturePath);
 
   await browserContext.route("https://api.open-meteo.com/**", async (route) => {
     const request = route.request();
@@ -297,7 +297,7 @@ async function installDeterministicRoutes(browserContext) {
         model: url.searchParams.get("models"),
       });
     }
-    await fulfillJson(route, method === "OPTIONS" ? "{}" : forecastBody);
+    await fulfillJson(route, method === "OPTIONS" ? "{}" : forecastBody());
   });
 
   await browserContext.route("https://tiles.openfreemap.org/styles/liberty**", async (route) => {

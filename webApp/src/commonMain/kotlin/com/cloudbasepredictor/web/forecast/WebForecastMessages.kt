@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.PlaceLocation
@@ -62,7 +63,7 @@ internal fun WebForecastError(
 ) {
     val strings = LocalWebStrings.current
     CenteredMessage(onFavoriteLocationsClick, modifier) {
-        Text(message, color = MaterialTheme.colorScheme.error)
+        Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
         Button(onClick = onRetry) { Text(strings.actionRetry) }
     }

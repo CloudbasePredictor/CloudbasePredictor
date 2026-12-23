@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.data.remote.RemoteApiException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastLoadControllerTest {
@@ -40,6 +42,161 @@ class ForecastLoadControllerTest {
         runCurrent()
         assertEquals(3, controller.state.value.value)
         assertFalse(controller.state.value.failed)
+    }
+
+    @Test
+    fun failedDownloadShowsTheSavedForecastWithTheReasonUntilARefreshSucceeds() = runTest {
+        var online = false
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> if (online) "fresh" else throw IncompleteForecastDataException() },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+            readSaved = { "saved" },
+        )
+        assertFalse(controller.load())
+        assertEquals("saved", controller.state.value.value)
+        assertEquals(ForecastLoadError.InvalidData, controller.state.value.error)
+        assertFalse(controller.state.value.isLoading)
+
+        online = true
+        assertTrue(controller.load(forceRefresh = true))
+        assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+    }
+
+    @Test
+    fun userRefreshWaitsForTheTimeTheServiceNamed() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean ->
+                if (++calls == 1) throw RemoteApiException(503, "Busy", retryAfterMillis = 3_600_000)
+                "fresh"
+            },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+            readSaved = { "saved" },
+        )
+        val busy = ForecastLoadError.ServerError(503, 3_600_000)
+        controller.load()
+        backgroundScope.launch { controller.runAutoRefresh() }
+
+        repeat(4) { assertEquals(busy, controller.refresh()) }
+        advanceTimeBy(3_599_000)
+        runCurrent()
+        assertEquals(busy, controller.refresh())
+        assertEquals(1, calls)
+        assertEquals(busy, controller.state.value.error)
+
+        advanceTimeBy(1_001)
+        runCurrent()
+        assertEquals(2, calls)
+        assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+        assertNull(controller.refresh())
+    }
+
+    @Test
+    fun clockSetBackDoesNotExtendTheWaitTheServiceNamed() = runTest {
+        var calls = 0
+        var movedMillis = 0L
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean ->
+                if (++calls == 1) throw RemoteApiException(429, "Too many requests", retryAfterMillis = 3_600_000)
+                "fresh"
+            },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime + movedMillis },
+            readSaved = { "saved" },
+            timeSource = testTimeSource,
+        )
+        controller.load()
+        movedMillis = -6 * 3_600_000L
+        advanceTimeBy(3_599_999)
+        assertEquals(ForecastLoadError.RateLimited(3_600_000), controller.refresh())
+        assertEquals(1, calls)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertNull(controller.refresh())
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun correctedClockMakesAForecastDueBeforeItsFirstDeadline() = runTest {
+        var calls = 0
+        var movedMillis = 3_600_000L
+        val nowMillis = { testScheduler.currentTime + movedMillis }
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> calls++; nowMillis() },
+            refreshAtMillis = { fetchedAt: Long, now: Long ->
+                forecastRefreshAtMillis(fetchedAt, expiresAtMillis = fetchedAt + 10_800_000, nowMillis = now)
+            },
+            nowMillis = nowMillis,
+        )
+        controller.load()
+        backgroundScope.launch { controller.runAutoRefresh() }
+        advanceTimeBy(120_001)
+        assertEquals(1, calls)
+
+        movedMillis = 0
+        advanceTimeBy(120_001)
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun forecastStaysMarkedAsNotRefreshedWhileTheNextAttemptRuns() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean ->
+                if (++calls == 1) throw IncompleteForecastDataException()
+                awaitCancellation()
+            },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+            readSaved = { "saved" },
+        )
+        controller.load()
+        backgroundScope.launch { controller.refresh() }
+        runCurrent()
+
+        val expected = ForecastLoadController.State("saved", isLoading = true, error = ForecastLoadError.InvalidData)
+        assertEquals(expected, controller.state.value)
+    }
+
+    @Test
+    fun slowDownloadShowsTheSavedForecastMeanwhile() = runTest {
+        val release = CompletableDeferred<String>()
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> release.await() },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+            readSaved = { "saved" },
+        )
+        val load = launch { controller.load() }
+        advanceTimeBy(SAVED_FORECAST_GRACE_MILLIS)
+        assertNull(controller.state.value.value)
+        runCurrent()
+        assertEquals(ForecastLoadController.State(value = "saved", isLoading = true), controller.state.value)
+
+        release.complete("fresh")
+        load.join()
+        assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+    }
+
+    @Test
+    fun forecastThatStaysStaleAfterEachRefreshBacksOff() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> ++calls },
+            refreshAtMillis = { _: Int, _: Long -> 0 },
+            nowMillis = { testScheduler.currentTime },
+        )
+        controller.load()
+        backgroundScope.launch { controller.runAutoRefresh() }
+        val callsPerStep = listOf(29_000L, 2_000L, 58_000L, 3_000L).map { step ->
+            advanceTimeBy(step)
+            runCurrent()
+            calls
+        }
+        assertEquals(listOf(1, 2, 2, 3), callsPerStep)
     }
 
     @Test

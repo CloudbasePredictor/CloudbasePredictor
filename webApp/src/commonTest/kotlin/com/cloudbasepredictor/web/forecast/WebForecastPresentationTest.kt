@@ -1,5 +1,9 @@
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
+import com.cloudbasepredictor.web.WebRouteState
+import com.cloudbasepredictor.web.withSelectedDate
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.remote.HourlyForecastData
@@ -49,7 +53,7 @@ class WebForecastPresentationTest {
             result = WebForecastResult(
                 hourlyData = sampleHourlyData(),
                 resolvedModel = ForecastModel.ICON_EU,
-                fetchedAtMillis = 1_752_225_600_000L,
+                fetchedAtMillis = NOW_MILLIS,
                 fromCache = false,
             ),
             mode = ForecastMode.THERMIC,
@@ -60,6 +64,7 @@ class WebForecastPresentationTest {
             mapLayer = MapLayerPreference.OPENFREEMAP,
             favoritePlaces = favorites,
             forecastStrings = englishWebForecastStrings,
+            nowMillis = NOW_MILLIS,
         ),
     )
 
@@ -72,7 +77,7 @@ class WebForecastPresentationTest {
                 result = WebForecastResult(
                     hourlyData = sampleHourlyData(),
                     resolvedModel = ForecastModel.ICON_EU,
-                    fetchedAtMillis = 1_752_225_600_000L,
+                    fetchedAtMillis = NOW_MILLIS,
                     fromCache = false,
                 ),
                 mode = ForecastMode.STUVE,
@@ -83,6 +88,7 @@ class WebForecastPresentationTest {
                 mapLayer = MapLayerPreference.OPENFREEMAP,
                 favoritePlaces = emptyList(),
                 forecastStrings = englishWebForecastStrings,
+                nowMillis = NOW_MILLIS,
             ),
         )
 
@@ -106,7 +112,7 @@ class WebForecastPresentationTest {
                 result = WebForecastResult(
                     hourlyData = sampleHourlyData(),
                     resolvedModel = ForecastModel.ICON_EU,
-                    fetchedAtMillis = 1_752_225_600_000L,
+                    fetchedAtMillis = NOW_MILLIS,
                     fromCache = false,
                 ),
                 mode = ForecastMode.THERMIC,
@@ -117,6 +123,7 @@ class WebForecastPresentationTest {
                 mapLayer = MapLayerPreference.OPENFREEMAP,
                 favoritePlaces = emptyList(),
                 forecastStrings = russianWebForecastStrings,
+                nowMillis = NOW_MILLIS,
             ),
         )
 
@@ -173,10 +180,87 @@ class WebForecastPresentationTest {
         assertTrue(state.forecastText.contains("Today"))
     }
 
+    @Test
+    fun yesterdayIsDroppedAndOnlyTheCurrentDateIsCalledToday() {
+        val data = sampleHourlyData()
+        val threeDays = listOf("2026-07-10", "2026-07-11", "2026-07-12").let { dates ->
+            data.copy(
+                dailyForecasts = dates.map { data.dailyForecasts.single().copy(date = it) },
+                hourlyPoints = dates.flatMap { date -> data.hourlyPoints.map { it.copy(date = date) } },
+            )
+        }
+
+        val state = buildWebForecastReadyState(presentationInput(threeDays))
+
+        assertEquals(listOf("Today", "Sun"), state.dayChips.map { it.title })
+        assertEquals(listOf("11 Jul", "12 Jul"), state.dayChips.map { it.subtitle })
+    }
+
+    @Test
+    fun savedForecastPastItsUpdateTimeIsMarkedStaleWithTheReason() {
+        val input = presentationInput(sampleHourlyData())
+        val expired = input.copy(
+            result = input.result.copy(fromCache = true, expiresAtMillis = NOW_MILLIS),
+            refreshError = ForecastLoadError.Offline,
+        )
+
+        val state = buildWebForecastReadyState(expired)
+
+        assertTrue(state.isStale)
+        assertEquals(ForecastLoadError.Offline, state.refreshError)
+        assertFalse(buildWebForecastReadyState(input).isStale)
+    }
+
+    @Test
+    fun forecastHeldInMemoryIsShownForThreeDaysAtMost() {
+        val data = sampleHourlyData()
+        val nextWeek = data.copy(
+            dailyForecasts = data.dailyForecasts.map { it.copy(date = "2026-07-18") },
+            hourlyPoints = data.hourlyPoints.map { it.copy(date = "2026-07-18") },
+        )
+        val input = presentationInput(nextWeek)
+        val limit = NOW_MILLIS + 72 * 3_600_000L
+
+        assertEquals("18 Jul", buildWebForecastReadyState(input.copy(nowMillis = limit)).dayChips.single().subtitle)
+        assertFailsWith<IncompleteForecastDataException> {
+            buildWebForecastReadyState(input.copy(nowMillis = limit + 1))
+        }
+    }
+
+    @Test
+    fun tappedDayIsSelectedWhileTheDeviceClockIsBehindTheForecast() {
+        val data = sampleHourlyData()
+        val days = listOf("2026-07-12", "2026-07-13", "2026-07-14")
+        val nextDays = data.copy(
+            dailyForecasts = days.map { data.dailyForecasts.single().copy(date = it) },
+            hourlyPoints = days.flatMap { date -> data.hourlyPoints.map { it.copy(date = date) } },
+        )
+        val chips = buildWebForecastReadyState(presentationInput(nextDays)).dayChips
+        assertEquals(days, chips.map { it.date })
+
+        val firstDate = nextDays.firstShownDateAt(NOW_MILLIS)
+        val shown = chips.indices.map { index ->
+            val tapped = WebRouteState(dayIndex = index, selectedDate = chips[index].date.takeIf { index > 0 })
+            chips[tapped.withSelectedDate(firstDate).dayIndex].date
+        }
+        assertEquals(days, shown)
+    }
+
+    @Test
+    fun forecastFromAClockThatWasAheadIsStale() {
+        val input = presentationInput(sampleHourlyData())
+        fun isStale(aheadMillis: Long) = buildWebForecastReadyState(
+            input.copy(result = input.result.copy(fetchedAtMillis = NOW_MILLIS + aheadMillis)),
+        ).isStale
+
+        assertFalse(isStale(aheadMillis = 5 * 60_000L))
+        assertTrue(isStale(aheadMillis = 3_600_000L))
+    }
+
     private fun presentationInput(data: HourlyForecastData) = WebForecastPresentationInput(
         location = PlaceLocation(47.67, 11.56, "Brauneck"),
         requestedModel = ForecastModel.ICON_D2,
-        result = WebForecastResult(data, ForecastModel.ICON_EU, 1_752_225_600_000L, false),
+        result = WebForecastResult(data, ForecastModel.ICON_EU, NOW_MILLIS, false),
         mode = ForecastMode.THERMIC,
         dayIndex = 0,
         hour = 12,
@@ -185,6 +269,7 @@ class WebForecastPresentationTest {
         mapLayer = MapLayerPreference.OPENFREEMAP,
         favoritePlaces = emptyList(),
         forecastStrings = englishWebForecastStrings,
+        nowMillis = NOW_MILLIS,
     )
 
     private fun sampleHourlyData(): HourlyForecastData {
@@ -232,5 +317,10 @@ class WebForecastPresentationTest {
                 DailyForecast("2026-07-11", 24.0, 12.0, 1),
             ),
         )
+    }
+
+    private companion object {
+        /** 2026-07-11 12:00 UTC, the day of the sample data. */
+        const val NOW_MILLIS = 1_783_771_200_000L
     }
 }

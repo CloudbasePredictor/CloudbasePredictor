@@ -8,6 +8,7 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.validatedSelection
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -38,6 +39,10 @@ data class ForecastRenderInput(
     val modelGeneratedAtMillis: Long? = null,
     val favoritePlaces: List<SavedPlace> = emptyList(),
     val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
+    /** Date (yyyy-MM-dd) at the forecast location now; only this day is called "Today". */
+    val today: String? = null,
+    val isStale: Boolean = false,
+    val refreshError: ForecastLoadError? = null,
     /** Optional shell-provided labels; defaults to labels derived from hourly daily data. */
     val dayChips: List<ForecastDayChipUiModel>? = null,
     /** Optional localized shell summary; defaults to a deterministic English summary. */
@@ -55,7 +60,7 @@ fun buildForecastReadyUiState(input: ForecastRenderInput): ForecastReadyUiState 
  * yet. Selecting such a day returns null; hourly data from another date is never substituted.
  */
 fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUiState? {
-    val resolvedDayChips = input.dayChips ?: buildForecastDayChips(input.hourlyData.dailyForecasts)
+    val resolvedDayChips = input.dayChips ?: buildForecastDayChips(input.hourlyData.dailyForecasts, input.today)
     if (resolvedDayChips.isEmpty()) return null
     val safeDayIndex = input.selectedDayIndex.coerceIn(0, resolvedDayChips.lastIndex)
     val selection = input.hourlyData.validatedSelection(safeDayIndex, input.stuveHour) ?: return null
@@ -83,6 +88,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
             place = input.place,
             days = input.hourlyData.dailyForecasts,
             selectedDayIndex = safeDayIndex,
+            today = input.today,
         ),
         selectedModel = input.requestedModel,
         resolvedModel = input.resolvedModel,
@@ -93,15 +99,18 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
         mapLayer = input.mapLayer,
         unitPreset = input.unitPreset,
         displayUnits = input.displayUnits,
+        isStale = input.isStale,
+        refreshError = input.refreshError,
     )
 }
 
 /** Builds deterministic English day labels without a JVM date or locale dependency. */
-fun buildForecastDayChips(days: List<DailyForecast>): List<ForecastDayChipUiModel> =
-    days.mapIndexed { index, day ->
+fun buildForecastDayChips(days: List<DailyForecast>, today: String?): List<ForecastDayChipUiModel> =
+    days.map { day ->
         ForecastDayChipUiModel(
-            title = if (index == 0) "Today" else formatIsoWeekday(day.date) ?: day.date,
+            title = if (day.date == today) "Today" else formatIsoWeekday(day.date) ?: day.date,
             subtitle = formatIsoDayMonth(day.date) ?: day.date,
+            date = day.date,
         )
     }
 
@@ -110,6 +119,7 @@ fun buildForecastSummary(
     place: SavedPlace,
     days: List<DailyForecast>,
     selectedDayIndex: Int,
+    today: String?,
 ): String {
     val selectedDay = days.getOrNull(selectedDayIndex)
         ?: return when (mode) {
@@ -119,7 +129,7 @@ fun buildForecastSummary(
             ForecastMode.CLOUD -> "Cloud forecast content for ${place.name} will appear here."
         }
     val weather = WeatherCode.present(selectedDay.weatherCode)
-    val dayTitle = if (selectedDayIndex == 0) "Today" else selectedDay.date
+    val dayTitle = if (selectedDay.date == today) "Today" else selectedDay.date
 
     return when (mode) {
         ForecastMode.THERMIC -> buildString {

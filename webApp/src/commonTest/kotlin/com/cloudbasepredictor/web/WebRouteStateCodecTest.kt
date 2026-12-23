@@ -6,6 +6,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WebRouteStateCodecTest {
@@ -157,6 +158,27 @@ class WebRouteStateCodecTest {
         assertFalse(isRouteNavigation(base, renamed))
         val shared = WebRouteStateCodec.decode(WebRouteStateCodec.encodeFragment(renamed))
         assertEquals("Start & Süd", shared.location?.name)
+    }
+
+    @Test
+    fun dayOfAnOpenedLinkStaysOnItsDateAfterMidnight() {
+        val link = "#/forecast?lat=47.0&lon=11.0&model=icon_d2&view=thermic&day=1&hour=12"
+        val friday = "2026-07-10"
+        val opened = WebRouteStateCodec.decode(link).withSelectedDate(friday)
+
+        assertEquals("2026-07-11" to 1, opened.selectedDate to opened.dayIndex)
+
+        val saturday = opened.withSelectedDate(friday, firstDate = "2026-07-11")
+        assertEquals(0, saturday.dayIndex, "Saturday is still selected, now as today")
+        val sunday = opened.withSelectedDate(friday, firstDate = "2026-07-12")
+        assertEquals(0, sunday.dayIndex, "Saturday is over")
+        assertNull(sunday.selectedDate)
+
+        val twoDaysAhead = opened.copy(selectedDate = "2026-07-12", dayIndex = 2)
+        val dayLater = twoDaysAhead.withSelectedDate("2026-07-11")
+        assertEquals("2026-07-12" to 1, dayLater.selectedDate to dayLater.dayIndex)
+        assertTrue("day=1" in WebRouteStateCodec.encodeFragment(dayLater))
+        assertFalse(isRouteNavigation(twoDaysAhead, dayLater))
     }
 
     @Test

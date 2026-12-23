@@ -18,9 +18,9 @@ class ForecastCacheMaintenance @Inject constructor(
     fun scheduleStartupCleanup() {
         appScope.launch {
             delay(FORECAST_CACHE_CLEANUP_DELAY_MILLIS)
-            val oneDayAgo = System.currentTimeMillis() - FORECAST_CACHE_RETENTION_MILLIS
+            val cutoffMillis = System.currentTimeMillis() - FORECAST_CACHE_RETENTION_MILLIS
             try {
-                forecastRepository.cleanupOldForecasts(oneDayAgo)
+                forecastRepository.cleanupOldForecasts(cutoffMillis)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -31,6 +31,5 @@ class ForecastCacheMaintenance @Inject constructor(
 
     private companion object {
         const val FORECAST_CACHE_CLEANUP_DELAY_MILLIS = 10_000L
-        const val FORECAST_CACHE_RETENTION_MILLIS = 24L * 60L * 60L * 1000L
     }
 }

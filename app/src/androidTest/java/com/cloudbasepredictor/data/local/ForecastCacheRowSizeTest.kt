@@ -28,11 +28,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The largest forecast the app caches, 14 days with every requested variable, fits one cursor row. */
+/** The largest forecast the app caches, 14 days with every requested variable, fits one row and many fit the disk. */
 @RunWith(AndroidJUnit4::class)
 class ForecastCacheRowSizeTest {
 
@@ -59,21 +61,10 @@ class ForecastCacheRowSizeTest {
         assertEquals(DEFAULT_FORECAST_DAYS * HOURS_PER_DAY, hourlyData.hourlyPoints.size)
         assertTrue("The fixture must be a realistic worst case", hourlyJson.length > MIN_EXPECTED_CHARS)
 
-        val database = DatabaseModule.provideAppDatabase(
-            isolatedContext,
-            DatabaseErrorManager(isolatedContext, context.getSharedPreferences(TEST_HEALTH_PREFS, 0)),
-        )
+        val database = openDatabase()
         try {
             val store = RoomForecastCacheStore(database.forecastCacheDao())
-            val record = ForecastCacheRecord(
-                placeId = "brauneck",
-                requestedModelApiName = "best_match",
-                resolvedModelApiName = "icon_seamless",
-                forecastDays = DEFAULT_FORECAST_DAYS,
-                hourlyDataJson = hourlyJson,
-                fetchedAtMillis = 1_776_000_000_000,
-                nextExpectedUpdateMillis = 1_776_010_800_000,
-            )
+            val record = record("brauneck", "best_match", hourlyJson, fetchedAtMillis = 1_776_000_000_000)
             store.upsert(record)
 
             val read = store.read("brauneck", "best_match")
@@ -84,6 +75,83 @@ class ForecastCacheRowSizeTest {
             database.close()
         }
     }
+
+    @Test
+    fun manyForecasts_stayBelowTheSizeLimitAndKeepTheLatestOfEachFavorite() = runBlocking {
+        val hourlyJson = json.encodeToString(HourlyForecastData.serializer(), largestForecast())
+        val database = openDatabase()
+        try {
+            database.savedPlaceDao().upsert(SavedPlaceEntity("favorite", "Brauneck", 47.66, 11.52, isFavorite = true))
+            database.savedPlaceDao().upsert(SavedPlaceEntity("former", "Wallberg", 47.68, 11.8, isFavorite = false))
+            val store = RoomForecastCacheStore(database.forecastCacheDao())
+            store.upsert(record("favorite", "icon_d2", hourlyJson, fetchedAtMillis = 1))
+            store.upsert(record("favorite", "icon_eu", hourlyJson, fetchedAtMillis = 2))
+            store.upsert(record("former", "icon_eu", hourlyJson, fetchedAtMillis = 3))
+            var slowestMillis = 0L
+            repeat(MAX_CACHED_FORECASTS + 5) { index ->
+                val start = System.nanoTime()
+                store.upsert(record("move$index", "icon_eu", hourlyJson, fetchedAtMillis = 10L + index))
+                slowestMillis = maxOf(slowestMillis, (System.nanoTime() - start) / 1_000_000)
+            }
+
+            assertNull(store.read("favorite", "icon_d2"))
+            assertNotNull(store.read("favorite", "icon_eu"))
+            assertNull(store.read("former", "icon_eu"))
+            assertNull(store.read("move4", "icon_eu"))
+            assertNotNull(store.read("move5", "icon_eu"))
+            assertEquals(MAX_CACHED_FORECASTS + 1, database.forecastCacheDao().count())
+            Log.i(TAG, "Full cache: ${databaseFile.length()} bytes, slowest write $slowestMillis ms")
+            assertTrue("${databaseFile.length()} bytes", databaseFile.length() < MAX_DATABASE_BYTES)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun rowsFromAClockThatWasAhead_giveWayToTheRowJustWritten() = runBlocking {
+        val database = openDatabase()
+        try {
+            database.savedPlaceDao().upsert(SavedPlaceEntity("favorite", "Brauneck", 47.66, 11.52, isFavorite = true))
+            val store = RoomForecastCacheStore(database.forecastCacheDao())
+            val now = 1_776_000_000_000
+            val nextYear = now + 365 * 86_400_000L
+            repeat(MAX_CACHED_FORECASTS) { index ->
+                store.upsert(record("ahead$index", "icon_eu", "{}", fetchedAtMillis = nextYear + index))
+            }
+            store.upsert(record("favorite", "icon_d2", "{}", fetchedAtMillis = nextYear))
+            store.upsert(record("favorite", "icon_eu", "{}", fetchedAtMillis = now))
+
+            store.upsert(record("move0", "icon_eu", "{}", fetchedAtMillis = now + 1))
+            assertNotNull(store.read("move0", "icon_eu"))
+            repeat(MAX_CACHED_FORECASTS) { index ->
+                store.upsert(record("later$index", "icon_eu", "{}", fetchedAtMillis = now + 2 + index))
+            }
+
+            assertNull(store.read("move0", "icon_eu"))
+            assertNotNull(store.read("later0", "icon_eu"))
+            assertNotNull(store.read("favorite", "icon_eu"))
+            assertNull(store.read("favorite", "icon_d2"))
+            assertEquals(MAX_CACHED_FORECASTS + 1, database.forecastCacheDao().count())
+        } finally {
+            database.close()
+        }
+    }
+
+    private fun openDatabase() = DatabaseModule.provideAppDatabase(
+        isolatedContext,
+        DatabaseErrorManager(isolatedContext, context.getSharedPreferences(TEST_HEALTH_PREFS, 0)),
+    )
+
+    private fun record(placeId: String, modelApiName: String, hourlyJson: String, fetchedAtMillis: Long) =
+        ForecastCacheRecord(
+            placeId = placeId,
+            requestedModelApiName = modelApiName,
+            resolvedModelApiName = "icon_seamless",
+            forecastDays = DEFAULT_FORECAST_DAYS,
+            hourlyDataJson = hourlyJson,
+            fetchedAtMillis = fetchedAtMillis,
+            nextExpectedUpdateMillis = fetchedAtMillis + 10_800_000,
+        )
 
     /**
      * Stretches the one-day simulated response to the full horizon. Variables the asset
@@ -148,5 +216,6 @@ class ForecastCacheRowSizeTest {
         const val TEST_HEALTH_PREFS = "forecast_cache_row_size_test_health"
         const val HOURS_PER_DAY = 24
         const val MIN_EXPECTED_CHARS = 1_000_000
+        const val MAX_DATABASE_BYTES = 50_000_000L
     }
 }

@@ -7,6 +7,9 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -112,6 +115,7 @@ object PreviewData {
             ForecastDayChipUiModel(
                 title = if (index == 0) "Today" else formatDate(dateOffsetByDays(index), "EEE"),
                 subtitle = formatDate(dateOffsetByDays(index), "d MMM"),
+                date = formatDate(dateOffsetByDays(index), "yyyy-MM-dd"),
             )
         }
     }
@@ -128,8 +132,15 @@ object PreviewData {
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_715_777_600_000L,
+        age = ForecastAge(1, ForecastAgeUnit.HOURS),
         elevationKm = 0.58f, // Interlaken ~580m ASL
         favoritePlaces = favoritePlaces,
+    )
+
+    val forecastOutdatedUiState = forecastReadyUiState.copy(
+        isStale = true,
+        refreshError = ForecastLoadError.Offline,
+        age = ForecastAge(12, ForecastAgeUnit.HOURS),
     )
 
     val forecastLoadingUiState = ForecastLoadingUiState(
@@ -145,7 +156,7 @@ object PreviewData {
     val forecastErrorUiState = ForecastErrorUiState(
         selectedPlace = savedPlace,
         selectedDayIndex = 1,
-        errorMessage = "Unable to refresh forecast layers right now.",
+        error = ForecastLoadError.Offline,
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
     )

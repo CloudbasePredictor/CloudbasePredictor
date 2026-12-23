@@ -487,7 +487,6 @@
     <ID>ReturnCount:ForecastChartBuilders.kt:internal fun buildWindChartFromData: WindForecastChartUiModel</ID>
     <ID>ReturnCount:ForecastChartBuilders.kt:private fun HourlyPoint.analyzeCclForForecast: List&lt;CclHourlyResult&gt;</ID>
     <ID>ReturnCount:ForecastMapPanel.kt:internal fun forecastMapLocationUpdateDecision: ForecastMapLocationUpdateDecision</ID>
-    <ID>ReturnCount:ForecastRepository.kt:InMemoryForecastRepository$private suspend fun loadFromDbCache: ForecastSnapshot?</ID>
     <ID>ReturnCount:ForecastViewModel.kt:ForecastViewModel$private suspend fun scheduleRefreshForSnapshot</ID>
     <ID>ReturnCount:ForecastViewModel.kt:private fun HourlyForecastData.hasRequiredForecastInputs: Boolean</ID>
     <ID>ReturnCount:ForecastViewModel.kt:private fun buildForecastText: String</ID>

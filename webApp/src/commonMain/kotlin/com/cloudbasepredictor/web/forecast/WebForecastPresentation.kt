@@ -2,6 +2,12 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.estimateModelRunMillis
+import com.cloudbasepredictor.data.forecast.isForecastTooOld
+import com.cloudbasepredictor.data.forecast.localDateAt
+import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastMode
@@ -40,17 +46,23 @@ data class WebForecastPresentationInput(
     val mapLayer: MapLayerPreference,
     val favoritePlaces: List<SavedPlace>,
     val forecastStrings: WebForecastStrings,
+    val nowMillis: Long,
+    val refreshError: ForecastLoadError? = null,
 )
 
+/** Throws [IncompleteForecastDataException] when the forecast has a gap or is too old to be shown. */
 fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
+    if (isForecastTooOld(input.result.fetchedAtMillis, input.nowMillis)) throw IncompleteForecastDataException()
     val place = input.location.resolveWebForecastPlace(input.favoritePlaces)
-    val days = input.result.hourlyData.dailyForecasts
-    val dayChips = buildLocalizedWebForecastDayChips(days, input.forecastStrings)
+    val hourlyData = input.result.hourlyData.withoutPastDays(input.nowMillis)
+    val today = hourlyData.localDateAt(input.nowMillis)
+    val days = hourlyData.dailyForecasts
+    val dayChips = buildLocalizedWebForecastDayChips(days, today, input.forecastStrings)
     val safeDayIndex = input.dayIndex.coerceIn(0, dayChips.lastIndex.coerceAtLeast(0))
 
     return buildForecastReadyUiState(
         ForecastRenderInput(
-            hourlyData = input.result.hourlyData,
+            hourlyData = hourlyData,
             place = place,
             requestedModel = input.requestedModel,
             resolvedModel = input.result.resolvedModel,
@@ -75,18 +87,22 @@ fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastRea
                 place = place,
                 days = days,
                 selectedDayIndex = safeDayIndex,
+                today = today,
             ),
+            isStale = input.nowMillis >= input.result.refreshAtMillis(input.nowMillis),
+            refreshError = input.refreshError,
         ),
     )
 }
 
 internal fun buildLocalizedWebForecastDayChips(
     days: List<com.cloudbasepredictor.model.DailyForecast>,
+    today: String,
     strings: WebForecastStrings,
-): List<ForecastDayChipUiModel> = days.mapIndexed { index, day ->
+): List<ForecastDayChipUiModel> = days.map { day ->
     val parsedDate = parseIsoDate(day.date)
     ForecastDayChipUiModel(
-        title = if (index == 0) {
+        title = if (day.date == today) {
             strings[FORECAST_TODAY]
         } else {
             parsedDate?.let { (_, month, date) ->
@@ -96,6 +112,7 @@ internal fun buildLocalizedWebForecastDayChips(
         subtitle = parsedDate?.let { (_, month, date) ->
             localizedDayMonth(date, month, strings)
         } ?: day.date,
+        date = day.date,
     )
 }
 
@@ -105,6 +122,7 @@ internal fun buildLocalizedWebForecastSummary(
     place: SavedPlace,
     days: List<com.cloudbasepredictor.model.DailyForecast>,
     selectedDayIndex: Int,
+    today: String,
 ): String {
     val selectedDay = days.getOrNull(selectedDayIndex)
         ?: return when (mode) {
@@ -114,7 +132,7 @@ internal fun buildLocalizedWebForecastSummary(
             ForecastMode.CLOUD -> strings[FORECAST_PENDING_CLOUD].render("place" to place.name)
         }
     val parsedDate = parseIsoDate(selectedDay.date)
-    val dayTitle = if (selectedDayIndex == 0) {
+    val dayTitle = if (selectedDay.date == today) {
         strings[FORECAST_TODAY]
     } else {
         parsedDate?.let { (_, month, day) -> localizedDayMonth(day, month, strings) }
@@ -183,9 +201,5 @@ private fun String.render(vararg replacements: Pair<String, String>): String =
     replacements.fold(this) { result, (key, value) -> result.replace("{$key}", value) }
 
 private fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-
-private fun estimateModelRunMillis(fetchedAtMillis: Long, model: ForecastModel): Long {
-    return (fetchedAtMillis / model.updateIntervalMillis) * model.updateIntervalMillis
-}
 
 private val DAYS_IN_MONTH = intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)

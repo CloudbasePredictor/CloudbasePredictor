@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -37,7 +38,12 @@ const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const NAVIGATION_NAMES = ["Map", "Forecast", "Settings", "About"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
-const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
+const FORECAST_LOAD_ERROR =
+  "No connection to the forecast service. Check your internet connection and try again.";
+const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
+// The caption below the chart; an outdated forecast is spoken as such.
+const FORECAST_CAPTION = /Forecast data by Open-Meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+const OUTDATED_CAPTION = /^Outdated forecast\. .*Forecast data by Open-Meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const TOP_ALTITUDE_EXPRESSION =
@@ -825,6 +831,48 @@ try {
   offlineState.recovered = !recoveredNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR);
   check("Retry loads the forecast once the network is back", offlineState.recovered);
 
+  // A forecast saved three hours ago is due for a refresh. Without a network the page must still
+  // show it with its age, marked as outdated, and say so when the user refreshes in vain.
+  const leaveApp = async () => {
+    await browser.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(browser, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
+  };
+  await leaveApp();
+  await browser.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  const earlierClock = await browser.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
+  });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast to save");
+  await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
+  await leaveApp();
+  apiMocks.offline = true;
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  const savedNodes = await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && nodes.some((node) => OUTDATED_CAPTION.test(node.name.trim())),
+    config.browser.forecastReadyTimeoutMillis,
+    "saved forecast without a network",
+  );
+  offlineState.showsSavedForecast = savedNodes.some((node) => /saved forecast$/iu.test(node.name.trim())) &&
+    !savedNodes.some((node) => node.name.includes(REFRESH_FAILED_OFFLINE));
+  check("without a network the saved forecast is shown as saved and outdated", offlineState.showsSavedForecast);
+  await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => nodes.some((node) => node.name.includes(REFRESH_FAILED_OFFLINE)),
+    config.browser.forecastReadyTimeoutMillis,
+    "message after a refresh without a network",
+  );
+  apiMocks.offline = false;
+  await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && !nodes.some((node) => OUTDATED_CAPTION.test(node.name.trim())),
+    config.browser.forecastReadyTimeoutMillis,
+    "refresh after the network is back",
+  );
+
   // --- Interface language ---
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
   // starts in English, so the German names are absent until the choice is made.
@@ -1026,8 +1074,7 @@ function installDeterministicApiMocks(client) {
   if (!existsSync(forecastFixturePath)) {
     throw new Error(`Forecast fixture does not exist: ${relative(repositoryRoot, forecastFixturePath)}`);
   }
-  const forecastBody = readFileSync(forecastFixturePath, "utf8");
-  JSON.parse(forecastBody);
+  const forecastBody = forecastFixtureForToday(forecastFixturePath);
   const state = {
     forecastRequests: 0,
     forecastRequestParams: [],
@@ -1075,7 +1122,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody;
+    body = isPreflight ? "{}" : forecastBody();
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -2114,6 +2161,13 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     chartOverMap !== null && chartOverMap.height >= 180 && chartOverMap.y + chartOverMap.height <= map.y && map.height >= 72,
     JSON.stringify({ chartOverMap, map }),
   );
+  const caption = (await accessibilitySnapshot(client)).find((node) => FORECAST_CAPTION.test(node.name.trim()));
+  const captionBounds = caption && await nodeBounds(client, caption.backendDOMNodeId);
+  check(
+    "740x360 open map leaves the age of the forecast in sight",
+    captionBounds?.height >= 12 && captionBounds.y + captionBounds.height <= map.y,
+    JSON.stringify({ captionBounds, map }),
+  );
   await evaluate(client, `document.querySelector(".cloudbase-forecast-map").dataset.first = "yes"`);
   await resize(360, 740);
   const isSameMap = await evaluate(client, `document.querySelector(".cloudbase-forecast-map")?.dataset.first === "yes"`);
@@ -2291,13 +2345,8 @@ function isForecastReadyAccessibility(nodes) {
   const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
-  const hasLoadedForecastStatus = nodes.some(
-    (node) => /(?:live|saved) forecast/iu.test(node.name),
-  );
-  const hasAttribution = nodes.some(
-    (node) => node.name.includes("Forecast data by Open-Meteo.com"),
-  );
-  return hasModeControls && hasShare && hasFavorite && hasLoadedForecastStatus && hasAttribution;
+  const hasCaption = nodes.some((node) => FORECAST_CAPTION.test(node.name.trim()));
+  return hasModeControls && hasShare && hasFavorite && hasCaption;
 }
 
 async function selectAndVerifyPreferences(client) {

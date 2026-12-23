@@ -18,7 +18,7 @@ data class OpenMeteoDailyResponse(
     @SerialName("temperature_2m_min")
     val temperatureMinCelsius: List<Double?>,
     @SerialName("weather_code")
-    val weatherCodes: List<Int?>,
+    val weatherCodes: List<Int?> = emptyList(),
 )
 
 fun OpenMeteoForecastResponse.toDomainModels(): List<DailyForecast> {
@@ -29,7 +29,7 @@ fun OpenMeteoForecastResponse.toDomainModels(): List<DailyForecast> {
     require(itemsCount == daily.temperatureMinCelsius.size) {
         "Open-Meteo response contains mismatched min temperature data."
     }
-    require(itemsCount == daily.weatherCodes.size) {
+    require(daily.weatherCodes.isEmpty() || itemsCount == daily.weatherCodes.size) {
         "Open-Meteo response contains mismatched weather code data."
     }
 
@@ -40,7 +40,7 @@ fun OpenMeteoForecastResponse.toDomainModels(): List<DailyForecast> {
             date = daily.time[index],
             maxTemperatureCelsius = maxTemp,
             minTemperatureCelsius = minTemp,
-            weatherCode = daily.weatherCodes[index] ?: WeatherCode.UNKNOWN,
+            weatherCode = daily.weatherCodes.getOrNull(index) ?: WeatherCode.UNKNOWN,
         )
     }
 }

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -24,9 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.testutil.LayoutCase
 import com.cloudbasepredictor.testutil.LayoutCheck
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.testutil.TOUCH_TARGET
@@ -158,6 +163,35 @@ class ScreenLayoutTest {
     }
 
     @Test
+    fun forecastCaption_fitsBesideTheHelpButtonAndKeepsTheModelButtonInPlace() {
+        val ages = listOf(
+            null,
+            ForecastAge(59, ForecastAgeUnit.MINUTES),
+            ForecastAge(47, ForecastAgeUnit.HOURS),
+            ForecastAge(3, ForecastAgeUnit.DAYS),
+        )
+        val base = SimulatedTestData.forecastUiState(context).copy(selectedModel = ForecastModel.ICON_D2)
+        val states = ages.map { base.copy(age = it) } + ages.map { base.copy(age = it, isStale = true) }
+        val buttons = mutableMapOf<LayoutCase, Rect>()
+        composeRule.checkLayouts(
+            cases = layoutCases(*LANGUAGES),
+            variants = states,
+            content = { state -> ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}) },
+        ) { state ->
+            val button = node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)).boundsDp()
+            val expected = buttons.getOrPut(case) { button }
+            require(button == expected) { "model button moved from $expected to $button" }
+
+            val caption = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION))
+            val help = node(hasTestTag(ForecastTestTags.HELP_BUTTON)).boundsDp()
+            require(caption.boundsDp().left >= help.right) { "caption covers the help button" }
+            require(caption.boundsDp().right <= case.size.width.value) { "caption leaves the screen" }
+            val spoken = caption.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+            require((spoken != null) == state.isOutdated) { "screen reader text is $spoken" }
+        }
+    }
+
+    @Test
     fun cloudForecast_startsBelowModelCredit() {
         val uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD)
         composeRule.checkLayouts(
@@ -171,7 +205,7 @@ class ScreenLayoutTest {
                 )
             },
         ) {
-            val creditBottom = node(hasText(context.getString(R.string.model_selector_attribution))).boundsDp().bottom
+            val creditBottom = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION)).boundsDp().bottom
             val firstRowTop = node(hasTestTag(ForecastTestTags.CLOUD_SUNSHINE_ROW)).boundsDp().top
             require(firstRowTop >= creditBottom - 1) {
                 "credit ends at $creditBottom, first row starts at $firstRowTop"

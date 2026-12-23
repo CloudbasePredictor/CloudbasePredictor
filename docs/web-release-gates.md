@@ -73,8 +73,9 @@ The browser gate verifies:
 - the landscape layout of phones, from 640x320 to 932x430: the chart gets the
   height, every control is whole and on screen, the rail gives way to the bars at
   480 px of height, an open dialog, the open map and the loaded forecast survive
-  turning the phone, the open map leaves a readable chart, and Settings, About and
-  the map with its manual form work beside the rail;
+  turning the phone, the open map leaves a readable chart and the age of the
+  forecast in sight, and Settings, About and the map with its manual form work
+  beside the rail;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star and no title
   row, so the chart gets its height, and the favorites in reach without a place,
   while the forecast loads and after it failed;
@@ -103,6 +104,9 @@ The browser gate verifies:
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;
+- a forecast saved three hours earlier, opened with the network down: it is
+  shown with its age and as outdated, a refresh in vain says so, and a refresh
+  succeeds once the network is back;
 - choosing Deutsch translating the navigation at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
@@ -110,7 +114,7 @@ The browser gate verifies:
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the
-repository's simulated Brauneck snapshot. This keeps the test focused on
+repository's simulated Brauneck snapshot with its dates moved to today. This keeps the test focused on
 production Kotlin/Wasm networking, presentation, navigation, and persistence
 code while remaining deterministic. The production application does not contain
 or use these mocks.

@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.ui.preview
 
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -44,10 +46,10 @@ object ForecastPreviewData {
     )
 
     val dayChips = listOf(
-        ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul"),
-        ForecastDayChipUiModel(title = "Sun", subtitle = "12 Jul"),
-        ForecastDayChipUiModel(title = "Mon", subtitle = "13 Jul"),
-        ForecastDayChipUiModel(title = "Tue", subtitle = "14 Jul"),
+        ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul", date = "2026-07-11"),
+        ForecastDayChipUiModel(title = "Sun", subtitle = "12 Jul", date = "2026-07-12"),
+        ForecastDayChipUiModel(title = "Mon", subtitle = "13 Jul", date = "2026-07-13"),
+        ForecastDayChipUiModel(title = "Tue", subtitle = "14 Jul", date = "2026-07-14"),
     )
 
     val readyState = ForecastReadyUiState(
@@ -62,10 +64,13 @@ object ForecastPreviewData {
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_752_220_800_000L,
+        age = ForecastAge(1, ForecastAgeUnit.HOURS),
         modelGeneratedAtMillis = 1_752_199_200_000L,
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
     )
+
+    val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",

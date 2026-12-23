@@ -33,11 +33,12 @@ internal class ForecastScreenParts(
     val selectors: @Composable () -> Unit,
     val dayChips: @Composable () -> Unit,
     val chart: @Composable (Modifier) -> Unit,
+    val footer: @Composable () -> Unit,
 )
 
 /** Everything in one column, for portrait and desktop. */
 @Composable
-internal fun PortraitForecastLayout(parts: ForecastScreenParts, footer: String, modifier: Modifier = Modifier) {
+internal fun PortraitForecastLayout(parts: ForecastScreenParts, modifier: Modifier = Modifier) {
     Column(
         // Cap and center the content on wide desktop screens so the header actions no longer
         // drift to the far edge and the chart stops stretching edge-to-edge. Mirrors the
@@ -64,13 +65,13 @@ internal fun PortraitForecastLayout(parts: ForecastScreenParts, footer: String, 
                 .fillMaxWidth()
                 .weight(1f),
         )
-        ForecastFooter(footer)
+        parts.footer()
     }
 }
 
 /** For a phone on its side: the controls stand left of the chart, which gets the full height. */
 @Composable
-internal fun LandscapeForecastLayout(parts: ForecastScreenParts, footer: String, modifier: Modifier = Modifier) {
+internal fun LandscapeForecastLayout(parts: ForecastScreenParts, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxSize()
@@ -80,14 +81,21 @@ internal fun LandscapeForecastLayout(parts: ForecastScreenParts, footer: String,
         Column(
             modifier = Modifier
                 .width(LandscapeControlsWidth)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState()),
+                .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            parts.header()
-            parts.selectors()
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { parts.dayChips() }
-            ForecastFooter(footer)
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                parts.header()
+                parts.selectors()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { parts.dayChips() }
+            }
+            // The age of the forecast stays in sight while the controls above scroll.
+            parts.footer()
         }
         parts.chart(
             Modifier
@@ -95,15 +103,6 @@ internal fun LandscapeForecastLayout(parts: ForecastScreenParts, footer: String,
                 .fillMaxHeight(),
         )
     }
-}
-
-@Composable
-private fun ForecastFooter(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 // Shared with the Settings/About destinations (DestinationMaxWidth / ContentMaxWidth) so every web
@@ -125,8 +124,8 @@ private fun LandscapeForecastLayoutPreview() {
                 chart = { chartModifier ->
                     Box(chartModifier.background(MaterialTheme.colorScheme.surfaceContainer))
                 },
+                footer = { Text("Forecast data by Open-Meteo.com") },
             ),
-            footer = "Forecast data by Open-Meteo.com",
         )
     }
 }

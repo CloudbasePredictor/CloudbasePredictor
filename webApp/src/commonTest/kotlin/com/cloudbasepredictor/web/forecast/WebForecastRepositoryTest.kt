@@ -13,6 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 
@@ -175,6 +177,51 @@ class WebForecastRepositoryTest {
         assertEquals(valid, cached.hourlyData)
     }
 
+    @Test
+    fun expiredForecastIsKeptForOfflineUseUntilItsLastDayEnds() = kotlinx.coroutines.test.runTest {
+        var now = NOW_MILLIS
+        var offline = false
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, model, forecastDays ->
+                if (offline) error("offline") else model to sampleHourlyData(forecastDays)
+            },
+            cacheStore = InMemoryForecastCacheStore(),
+            json = Json,
+            nowMillis = { now },
+        )
+        val model = ForecastModel.ICON_SEAMLESS
+        repository.load(TEST_LOCATION, model, forecastDays = 2)
+
+        offline = true
+        now += 30 * HOUR_MILLIS
+        assertFailsWith<IllegalStateException> { repository.load(TEST_LOCATION, model, forecastDays = 2) }
+        val saved = assertNotNull(repository.savedForecast(TEST_LOCATION, model))
+        assertTrue(saved.fromCache)
+        assertEquals(NOW_MILLIS, saved.fetchedAtMillis)
+        assertTrue(saved.expiresAtMillis < now)
+
+        now = NOW_MILLIS + 36 * HOUR_MILLIS
+        assertNull(repository.savedForecast(TEST_LOCATION, model))
+    }
+
+    @Test
+    fun forecastExpiresAtMidnightOfTheLocation() = kotlinx.coroutines.test.runTest {
+        // 21:30 UTC is 23:30 in Berlin, before the next model update at 00:00 UTC.
+        val lateEvening = NOW_MILLIS + 9 * HOUR_MILLIS + HOUR_MILLIS / 2
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, model, forecastDays ->
+                model to sampleHourlyData(forecastDays).copy(timezone = "Europe/Berlin", utcOffsetSeconds = 7_200)
+            },
+            cacheStore = InMemoryForecastCacheStore(),
+            json = Json,
+            nowMillis = { lateEvening },
+        )
+
+        val result = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 2)
+
+        assertEquals(NOW_MILLIS + 10 * HOUR_MILLIS, result.expiresAtMillis)
+    }
+
     private fun sampleHourlyData(dayCount: Int): HourlyForecastData {
         return HourlyForecastData(
             latitude = TEST_LOCATION.latitude,
@@ -216,7 +263,9 @@ class WebForecastRepositoryTest {
     }
 
     private companion object {
-        const val NOW_MILLIS = 1_752_225_600_000L
+        /** 2026-07-11 12:00 UTC, the first day of the sample data. */
+        const val NOW_MILLIS = 1_783_771_200_000L
+        const val HOUR_MILLIS = 3_600_000L
         val TEST_LOCATION = PlaceLocation(47.67, 11.56, "Brauneck")
     }
 }

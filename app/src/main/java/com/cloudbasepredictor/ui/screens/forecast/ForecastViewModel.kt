@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.MAX_FORECAST_DAYS
@@ -9,12 +10,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
 import com.cloudbasepredictor.data.forecast.ForecastRepository
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
+import com.cloudbasepredictor.data.forecast.expiresAtMillis
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
+import com.cloudbasepredictor.data.forecast.refreshAtMillis
+import com.cloudbasepredictor.data.forecast.RetryWait
 import com.cloudbasepredictor.data.forecast.exposedForecastDayCount
-import com.cloudbasepredictor.data.forecast.nextForecastCacheRefreshMillis
+import com.cloudbasepredictor.data.forecast.forecastAge
+import com.cloudbasepredictor.data.forecast.forecastClock
+import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
+import com.cloudbasepredictor.data.forecast.localDateAt
+import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.requestedForecastDaysForDayIndex
+import com.cloudbasepredictor.data.forecast.selectedDayIndex
+import com.cloudbasepredictor.data.forecast.toForecastLoadError
+import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -33,9 +49,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,9 +60,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -67,8 +85,10 @@ class ForecastViewModel @Inject constructor(
     private val mapLayerRepository: MapLayerRepository,
     private val unitSettingsRepository: UnitSettingsRepository,
     private val stringResources: AppStringResources,
+    private val clock: AppClock,
 ) : ViewModel() {
-    private val selectedDayIndex = MutableStateFlow(0)
+    /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
+    private val selectedDate = MutableStateFlow<String?>(null)
     private val chartViewport = MutableStateFlow(
         ForecastChartViewport(
             visibleTopAltitudeKm = forecastViewportRepository.visibleTopAltitudeKm.value,
@@ -76,20 +96,27 @@ class ForecastViewModel @Inject constructor(
     )
     private val stuveHour = MutableStateFlow(12)
     private val isLoading = MutableStateFlow(false)
-    private val errorMessage = MutableStateFlow<String?>(null)
+    private val loadError = MutableStateFlow<ForecastLoadError?>(null)
     private var forecastLoadJob: Job? = null
     private var forecastLoadGeneration = 0
+    private var loadingForecastDays = 0
     private val placeLocation = MutableStateFlow<PlaceLocation?>(null)
 
-    private val _networkErrorEvent = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val networkErrorEvent: SharedFlow<String> = _networkErrorEvent
+    private val _networkErrorEvent = MutableSharedFlow<ForecastLoadError>(extraBufferCapacity = 1)
+
+    /** Emits why a refresh that the user asked for failed. */
+    val networkErrorEvent: SharedFlow<ForecastLoadError> = _networkErrorEvent
 
     private val _favoriteUpdateFailedEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits when saving or removing a favorite could not be stored. */
     val favoriteUpdateFailedEvent: SharedFlow<Unit> = _favoriteUpdateFailedEvent
 
-    private val refreshFailures = MutableStateFlow(0)
+    private val refreshBackoff = MutableStateFlow(RefreshBackoff())
+
+    /** True while the forecast screen is on display; nothing is refreshed without it. */
+    private val isObserved = MutableStateFlow(false)
+    private val textLocales = MutableStateFlow("")
 
     private val forecastPlace: StateFlow<SavedPlace?> = placeLocation
         .map { location -> location?.toSavedPlace() }
@@ -136,23 +163,48 @@ class ForecastViewModel @Inject constructor(
             forecastRepository.observeForecast(place.id, target.model)
                 .map { snapshot -> ObservedForecast(target, snapshot) }
         }
+    }.runningReduce { previous, current ->
+        if (current.dated == null) current.copy(dated = previous.dated) else current
     }
 
-    private val selectedModeWithDayIndex = combine(
-        forecastModeRepository.selectedMode,
-        selectedDayIndex,
-    ) { mode, dayIndex ->
-        mode to dayIndex
+    /** What [observedForecast] emitted last. */
+    private var latestForecast = ObservedForecast(ForecastLoadTarget(null, ForecastModel.BEST_MATCH), snapshot = null)
+
+    /**
+     * The observed forecast with the time, emitted again when the date or the freshness changes.
+     * A forecast that got too old in memory is left out; its refresh goes on.
+     */
+    private val datedForecast = observedForecast.flatMapLatest { forecast ->
+        val snapshot = forecast.snapshot
+        val hourlyData = snapshot?.hourlyData
+        if (hourlyData == null) {
+            flowOf(DatedForecast(forecast, clock.nowMillis()))
+        } else {
+            val expiresAtMillis = snapshot.expiresAtMillis(forecast.target.model)
+            val tooOldAtMillis = snapshot.updatedAtUtcMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
+            forecastClock(clock::nowMillis) { now ->
+                listOf(expiresAtMillis, tooOldAtMillis, hourlyData.nextLocalMidnightMillis(now))
+                    .filter { it > now }.min()
+            }
+                .distinctUntilChangedBy { now ->
+                    val isStale = now >= snapshot.refreshAtMillis(forecast.target.model, now)
+                    Triple(hourlyData.localDateAt(now), isStale, now >= tooOldAtMillis)
+                }
+                .map { now ->
+                    DatedForecast(if (now >= tooOldAtMillis) forecast.copy(snapshot = null) else forecast, now)
+                }
+        }
     }
 
     private val chartContext = combine(
-        selectedModeWithDayIndex,
+        forecastModeRepository.selectedMode,
+        selectedDate,
         chartViewport,
         stuveHour,
-    ) { selectedModeAndDayIndex, currentChartViewport, currentStuveHour ->
+    ) { mode, date, currentChartViewport, currentStuveHour ->
         ForecastChartContext(
-            selectedForecastMode = selectedModeAndDayIndex.first,
-            selectedDayIndex = selectedModeAndDayIndex.second,
+            selectedForecastMode = mode,
+            selectedDate = date,
             chartViewport = currentChartViewport,
             stuveHour = currentStuveHour,
         )
@@ -172,43 +224,58 @@ class ForecastViewModel @Inject constructor(
 
     private val uiInputs = combine(
         selectedPlace,
-        observedForecast,
+        datedForecast,
         chartContext,
         isLoading,
-        errorMessage,
-    ) { place, forecast, currentChartContext, loading, currentError ->
+        loadError,
+    ) { place, dated, currentChartContext, loading, currentError ->
         ForecastUiInputs(
             place = place,
-            snapshot = forecast.snapshot,
+            snapshot = dated.forecast.snapshot,
             chartContext = currentChartContext,
             isLoading = loading,
-            errorMessage = currentError,
-            chartRequestedModel = forecast.target.model,
+            error = currentError,
+            nowMillis = dated.nowMillis,
+            firstDate = dated.forecast.dated?.hourlyData?.firstShownDateAt(dated.nowMillis),
+            chartRequestedModel = dated.forecast.target.model,
         )
     }
+        .onStart { isObserved.value = true }
+        .onCompletion { isObserved.value = false }
 
-    val uiState: StateFlow<ForecastUiState> = combine(
+    private val reducedUiState = combine(
         uiInputs,
         forecastModelRepository.selectedModel,
         favoritePlaces,
         mapAndUnitPreferences,
-    ) { inputs, currentModel, favorites, preferences ->
+        textLocales,
+    ) { inputs, currentModel, favorites, preferences, _ ->
         reduceForecastUiState(
             inputs = inputs,
             selectedModel = currentModel,
             favoritePlaces = favorites,
             preferences = preferences,
-            incompleteDataError = INCOMPLETE_FORECAST_DATA_ERROR,
-            buildSummary = { mode, place, snapshot, dayIndex ->
+            buildDayChip = { date, isToday -> buildDayChip(stringResources, date, isToday) },
+            buildSummary = { mode, place, days, dayIndex, today ->
                 buildForecastText(
                     resources = stringResources,
                     mode = mode,
                     place = place,
-                    snapshot = snapshot,
+                    days = days,
                     selectedDayIndex = dayIndex,
+                    today = today,
                 )
             },
         )
+    }
+
+    /** The age moves on every minute without preparing the charts again. */
+    val uiState: StateFlow<ForecastUiState> = combine(
+        reducedUiState,
+        forecastClock(clock::nowMillis) { now -> now + AGE_UPDATE_MILLIS },
+    ) { state, _ ->
+        val fetchedAtMillis = (state as? ForecastReadyUiState)?.forecastUpdatedAtMillis
+        if (fetchedAtMillis == null) state else state.copy(age = forecastAge(fetchedAtMillis, clock.nowMillis()))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -221,18 +288,15 @@ class ForecastViewModel @Inject constructor(
                 .collect { target ->
                     val place = target.place
                     val model = target.model
-                    errorMessage.value = null
-                    refreshFailures.value = 0
+                    loadError.value = null
+                    refreshBackoff.value = RefreshBackoff()
 
                     if (place == null) {
                         cancelForecastLoad()
                         return@collect
                     }
 
-                    val requiredForecastDays = requestedForecastDaysForDayIndex(
-                        dayIndex = selectedDayIndex.value,
-                        maxForecastDays = model.visibleForecastDays(),
-                    )
+                    val requiredForecastDays = requiredForecastDays(place, model)
                     if (forecastRepository.isCached(
                             placeId = place.id,
                             model = model,
@@ -252,9 +316,9 @@ class ForecastViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            combine(observedForecast, refreshFailures) { target, failures -> target to failures }
-                .collectLatest { (refreshTarget, failures) ->
-                    scheduleRefreshForSnapshot(refreshTarget, failures)
+            combine(observedForecast.onEach { latestForecast = it }, refreshBackoff, isObserved, ::Triple)
+                .collectLatest { (refreshTarget, backoff, observed) ->
+                    if (observed) scheduleRefreshForSnapshot(refreshTarget, backoff)
                 }
         }
     }
@@ -263,32 +327,46 @@ class ForecastViewModel @Inject constructor(
         placeLocation.value = location
     }
 
-    fun selectDay(index: Int) {
+    /** Rebuilds the localized texts of the state after the app language changed. */
+    fun setTextLocales(languageTags: String) {
+        textLocales.value = languageTags
+    }
+
+    /** Selects the calendar day [date] (yyyy-MM-dd) of a day chip. */
+    fun selectDay(date: String) {
         // Ignore re-taps on the already-selected day so we don't cancel and restart an
         // in-flight load (the day picker stays interactive during loading).
-        if (index != selectedDayIndex.value) {
-            selectedDayIndex.value = index
-            forecastPlace.value?.let { place ->
-                loadForecastForSelectedDay(place = place, dayIndex = index)
-            }
+        if (date != selectedDate.value) {
+            selectedDate.value = date
+            forecastPlace.value?.let(::loadForecastForSelectedDay)
         }
     }
 
-    private fun loadForecastForSelectedDay(place: SavedPlace, dayIndex: Int) {
-        val model = forecastModelRepository.selectedModel.value
-        val requiredForecastDays = requestedForecastDaysForDayIndex(
-            dayIndex = dayIndex,
-            maxForecastDays = (uiState.value.resolvedModel ?: model).visibleForecastDays(),
+    /** How many days a download needs from the first shown day to reach the selected one. */
+    private fun requiredForecastDays(place: SavedPlace, model: ForecastModel): Int {
+        val latest = latestForecast
+        val dayIndex = latest.dated?.hourlyData?.firstShownDateAt(clock.nowMillis())
+            ?.let { firstDate -> selectedDayIndex(selectedDate.value, firstDate) } ?: 0
+        // The date is known from the last place shown; another place can still be on the day before.
+        val margin = if (dayIndex > 0 && latest.dated?.placeId != place.id) 1 else 0
+        val resolvedModel = latest.snapshot?.resolvedModel
+            ?.takeIf { latest.target.place?.id == place.id && latest.target.model == model }
+        return requestedForecastDaysForDayIndex(
+            dayIndex = dayIndex + margin,
+            maxForecastDays = (resolvedModel ?: model).visibleForecastDays(),
         )
-        if (forecastRepository.isCached(
-                placeId = place.id,
-                model = model,
-                minimumForecastDays = requiredForecastDays,
-            )
-        ) {
-            cancelForecastLoad()
-        } else {
-            errorMessage.value = null
+    }
+
+    /** Downloads more days unless the selected one is there, on its way, or must wait for the next retry. */
+    private fun loadForecastForSelectedDay(place: SavedPlace) {
+        val model = forecastModelRepository.selectedModel.value
+        val requiredForecastDays = requiredForecastDays(place, model)
+        val isShown = latestForecast.takeIf { it.target.place?.id == place.id && it.target.model == model }
+            ?.snapshot?.hourlyData?.dailyForecasts.orEmpty().any { it.date == selectedDate.value }
+        val isOnItsWay = isLoading.value && loadingForecastDays >= requiredForecastDays
+        val mustWait = refreshBackoff.value.wait.isRunning()
+        val isMissing = !isShown && !isOnItsWay && !forecastRepository.isCached(place.id, model, requiredForecastDays)
+        if (isMissing && !mustWait) {
             startForecastLoad(
                 place = place,
                 model = model,
@@ -344,19 +422,25 @@ class ForecastViewModel @Inject constructor(
         forecastModelRepository.selectModel(model)
     }
 
+    /**
+     * A refresh the user asked for. It may come before the next automatic one, but not before the
+     * time the service named; until then only the reason is repeated.
+     */
     fun retryLoad() {
         val place = forecastPlace.value ?: return
+        val error = loadError.value
+        if (error != null && refreshBackoff.value.serverWait.isRunning()) {
+            _networkErrorEvent.tryEmit(error)
+            return
+        }
         val model = forecastModelRepository.selectedModel.value
-        val requiredForecastDays = requestedForecastDaysForDayIndex(
-            dayIndex = selectedDayIndex.value,
-            maxForecastDays = (uiState.value.resolvedModel ?: model).visibleForecastDays(),
-        )
-        errorMessage.value = null
+        val requiredForecastDays = requiredForecastDays(place, model)
         startForecastLoad(
             place = place,
             model = model,
             forecastDays = requiredForecastDays,
             forceRefresh = true,
+            isRequestedByUser = true,
         )
     }
 
@@ -365,10 +449,12 @@ class ForecastViewModel @Inject constructor(
         model: ForecastModel,
         forecastDays: Int,
         forceRefresh: Boolean = false,
+        isRequestedByUser: Boolean = false,
     ): Job {
         val generation = ++forecastLoadGeneration
         forecastLoadJob?.cancel()
         isLoading.value = true
+        loadingForecastDays = forecastDays
         val job = viewModelScope.launch {
             Timber.i(
                 "Loading forecast: model=%s days=%d forceRefresh=%b",
@@ -382,6 +468,7 @@ class ForecastViewModel @Inject constructor(
                     model = model,
                     forecastDays = forecastDays,
                     forceRefresh = forceRefresh,
+                    isRequestedByUser = isRequestedByUser,
                 )
                 Timber.i(
                     "Forecast load finished: model=%s days=%d",
@@ -412,7 +499,8 @@ class ForecastViewModel @Inject constructor(
         place: SavedPlace,
         model: ForecastModel,
         forecastDays: Int,
-        forceRefresh: Boolean = false,
+        forceRefresh: Boolean,
+        isRequestedByUser: Boolean,
     ) {
         runCatching {
             forecastRepository.loadForecast(
@@ -422,12 +510,15 @@ class ForecastViewModel @Inject constructor(
                 forecastDays = forecastDays,
             )
         }.onSuccess {
-            refreshFailures.value = 0
+            // A download that is already stale backs off like a failure instead of reloading in a loop.
+            val isCurrent = forecastRepository.isCached(place.id, model, minimumForecastDays = 1)
+            loadError.value = null
+            refreshBackoff.value = if (isCurrent) RefreshBackoff() else nextBackoff(error = null)
         }.onFailure { throwable ->
             if (throwable is CancellationException) {
                 throw throwable
             }
-            val msg = throwable.message ?: "Unable to load forecast right now."
+            val error = throwable.toForecastLoadError()
             Timber.e(
                 throwable,
                 "Forecast load failed: model=%s days=%d forceRefresh=%b",
@@ -435,32 +526,36 @@ class ForecastViewModel @Inject constructor(
                 forecastDays,
                 forceRefresh,
             )
-            errorMessage.value = msg
-            refreshFailures.update { it + 1 }
-            _networkErrorEvent.tryEmit(msg)
+            loadError.value = error
+            refreshBackoff.value = nextBackoff(error)
+            if (isRequestedByUser) _networkErrorEvent.tryEmit(error)
         }
+    }
+
+    private fun nextBackoff(error: ForecastLoadError?): RefreshBackoff {
+        val failures = refreshBackoff.value.failures + 1
+        fun wait(millis: Long) = RetryWait(millis, clock::nowMillis, clock.timeSource)
+        return RefreshBackoff(
+            failures = failures,
+            wait = wait(ForecastRefreshScheduler.retryDelayMillis(failures, error)),
+            serverWait = error?.retryAfterMillis?.let(::wait),
+        )
     }
 
     private suspend fun scheduleRefreshForSnapshot(
         refreshTarget: ObservedForecast,
-        failures: Int,
+        backoff: RefreshBackoff,
     ) {
         val target = refreshTarget.target
         val place = target.place ?: return
         val snapshot = refreshTarget.snapshot ?: return
-        val refreshAtMillis = if (failures > 0) {
-            System.currentTimeMillis() + ForecastRefreshScheduler.retryDelayMillis(failures)
-        } else nextForecastCacheRefreshMillis(
-            snapshot = snapshot,
-            requestedModel = target.model,
-            nowMillis = System.currentTimeMillis(),
-        )
-        ForecastRefreshScheduler(System::currentTimeMillis).refreshWhenDue(refreshAtMillis) {
+        val failures = backoff.failures
+        val refreshAtMillis = { now: Long ->
+            backoff.wait?.let { now + it.remainingMillis } ?: snapshot.refreshAtMillis(target.model, now)
+        }
+        ForecastRefreshScheduler(clock::nowMillis).refreshWhenDue(refreshAtMillis) {
             if (isLoading.value) return@refreshWhenDue false
-            val requiredForecastDays = requestedForecastDaysForDayIndex(
-                dayIndex = selectedDayIndex.value,
-                maxForecastDays = (uiState.value.resolvedModel ?: target.model).visibleForecastDays(),
-            )
+            val requiredForecastDays = requiredForecastDays(place, target.model)
             if (failures == 0 && forecastRepository.isCached(
                     placeId = place.id,
                     model = target.model,
@@ -469,7 +564,6 @@ class ForecastViewModel @Inject constructor(
             ) {
                 return@refreshWhenDue true
             }
-            errorMessage.value = null
             val loadJob = startForecastLoad(
                 place = place,
                 model = target.model,
@@ -477,14 +571,17 @@ class ForecastViewModel @Inject constructor(
                 forceRefresh = failures > 0,
             )
             loadJob.join()
-            !loadJob.isCancelled && errorMessage.value == null
+            !loadJob.isCancelled && loadError.value == null
         }
     }
 }
 
+private const val AGE_UPDATE_MILLIS = 60_000L
+
 internal data class ForecastChartContext(
     val selectedForecastMode: ForecastMode,
-    val selectedDayIndex: Int,
+    /** The selected calendar date (yyyy-MM-dd), or null for today. */
+    val selectedDate: String?,
     val chartViewport: ForecastChartViewport,
     val stuveHour: Int = 12,
 )
@@ -494,9 +591,15 @@ internal data class ForecastUiInputs(
     val snapshot: ForecastSnapshot?,
     val chartContext: ForecastChartContext,
     val isLoading: Boolean,
-    val errorMessage: String?,
+    val error: ForecastLoadError?,
+    val nowMillis: Long,
+    /** The first day shown, or that of the last forecast known while another one is loading. */
+    val firstDate: String? = snapshot?.hourlyData?.firstShownDateAt(nowMillis),
     val chartRequestedModel: ForecastModel? = null,
-)
+) {
+    val selectedDayIndex: Int
+        get() = firstDate?.let { selectedDayIndex(chartContext.selectedDate, it) } ?: 0
+}
 
 internal data class MapAndUnitPreferences(
     val mapLayer: MapLayerPreference,
@@ -510,143 +613,133 @@ internal data class MapAndUnitPreferences(
  * day-index coercion and the ready happy path) is unit-testable without constructing the view
  * model or touching Android/coroutine machinery. Mirrors the map module's `shouldRequestLaunchSites`.
  *
- * [buildSummary] resolves the localized forecast summary; callers pass a resource-backed
- * implementation in production and a plain lambda in tests.
+ * Days that are over at the forecast location are dropped here, so index 0 is the first day that
+ * can still be flown. [buildDayChip] and [buildSummary] resolve the localized texts; callers pass
+ * resource-backed implementations in production and plain lambdas in tests.
  */
-@Suppress("ReturnCount", "LongMethod", "CyclomaticComplexMethod", "LongParameterList")
+@Suppress("LongParameterList")
 internal fun reduceForecastUiState(
     inputs: ForecastUiInputs,
     selectedModel: ForecastModel,
     favoritePlaces: List<SavedPlace>,
     preferences: MapAndUnitPreferences,
-    incompleteDataError: String,
+    buildDayChip: (date: String, isToday: Boolean) -> ForecastDayChipUiModel,
     buildSummary: (
         mode: ForecastMode,
         place: SavedPlace,
-        snapshot: ForecastSnapshot,
+        days: List<DailyForecast>,
         dayIndex: Int,
+        today: String,
     ) -> String,
 ): ForecastUiState {
+    val chartContext = inputs.chartContext
     val place = inputs.place
+        ?: return ForecastNoPlaceUiState(
+            selectedForecastMode = chartContext.selectedForecastMode,
+            selectedDayIndex = inputs.selectedDayIndex,
+            selectedModel = selectedModel,
+            favoritePlaces = favoritePlaces,
+            mapLayer = preferences.mapLayer,
+            unitPreset = preferences.unitPreset,
+            displayUnits = preferences.displayUnits,
+        )
+
+    return reduceReadyState(inputs, place, selectedModel, favoritePlaces, preferences, buildDayChip, buildSummary)
+        ?: reduceStateWithoutForecast(inputs, place, selectedModel, favoritePlaces, preferences)
+}
+
+/** The state with charts, or null when there is nothing to draw for the selected day. */
+@Suppress("LongParameterList")
+private fun reduceReadyState(
+    inputs: ForecastUiInputs,
+    place: SavedPlace,
+    selectedModel: ForecastModel,
+    favoritePlaces: List<SavedPlace>,
+    preferences: MapAndUnitPreferences,
+    buildDayChip: (date: String, isToday: Boolean) -> ForecastDayChipUiModel,
+    buildSummary: (ForecastMode, SavedPlace, List<DailyForecast>, Int, String) -> String,
+): ForecastReadyUiState? {
+    val chartContext = inputs.chartContext
     val snapshot = inputs.snapshot
-    val currentChartContext = inputs.chartContext
-    val loading = inputs.isLoading
-    val currentError = inputs.errorMessage
-
-    if (place == null) {
-        return ForecastNoPlaceUiState(
-            selectedForecastMode = currentChartContext.selectedForecastMode,
-            selectedDayIndex = currentChartContext.selectedDayIndex.coerceAtLeast(0),
-            selectedModel = selectedModel,
-            favoritePlaces = favoritePlaces,
-            mapLayer = preferences.mapLayer,
-            unitPreset = preferences.unitPreset,
-            displayUnits = preferences.displayUnits,
-        )
-    }
-
-    // Only fall back to the full-screen error when there is nothing to display.
-    // A failed background refresh (or extra-day load) while a usable forecast is
-    // already cached must not wipe the chart; the user is notified via the
-    // transient networkErrorEvent toast instead.
-    if (currentError != null && snapshot?.hourlyData == null) {
-        return ForecastErrorUiState(
-            errorMessage = currentError,
-            selectedPlace = place,
-            selectedForecastMode = currentChartContext.selectedForecastMode,
-            selectedDayIndex = currentChartContext.selectedDayIndex.coerceAtLeast(0),
-            selectedModel = selectedModel,
-            resolvedModel = snapshot?.resolvedModel,
-            favoritePlaces = favoritePlaces,
-            mapLayer = preferences.mapLayer,
-            unitPreset = preferences.unitPreset,
-            displayUnits = preferences.displayUnits,
-        )
-    }
-
-    if (snapshot == null) {
-        return ForecastLoadingUiState(
-            selectedPlace = place,
-            selectedForecastMode = currentChartContext.selectedForecastMode,
-            selectedDayIndex = currentChartContext.selectedDayIndex.coerceAtLeast(0),
-            selectedModel = selectedModel,
-            resolvedModel = snapshot?.resolvedModel,
-            favoritePlaces = favoritePlaces,
-            mapLayer = preferences.mapLayer,
-            unitPreset = preferences.unitPreset,
-            displayUnits = preferences.displayUnits,
-        )
-    }
-
-    val hourlyData = snapshot.hourlyData
-    if (hourlyData == null) {
-        return ForecastErrorUiState(
-            errorMessage = incompleteDataError,
-            selectedPlace = place,
-            selectedForecastMode = currentChartContext.selectedForecastMode,
-            selectedDayIndex = currentChartContext.selectedDayIndex.coerceAtLeast(0),
-            selectedModel = selectedModel,
-            resolvedModel = snapshot.resolvedModel,
-            favoritePlaces = favoritePlaces,
-            mapLayer = preferences.mapLayer,
-            unitPreset = preferences.unitPreset,
-            displayUnits = preferences.displayUnits,
-        )
-    }
-
-    val loadedForecastDays = snapshot.days.size
-    val availableForecastDays = (snapshot.resolvedModel ?: selectedModel).visibleForecastDays()
-    val displayedForecastDays = exposedForecastDayCount(
-        loadedForecastDays = loadedForecastDays,
-        selectedDayIndex = currentChartContext.selectedDayIndex,
-        maxForecastDays = availableForecastDays,
-    )
+    val hourlyData = snapshot?.hourlyData?.withoutPastDays(inputs.nowMillis)
+        ?.takeIf { it.dailyForecasts.isNotEmpty() }
+        ?: return null
+    val days = hourlyData.dailyForecasts
+    val today = hourlyData.localDateAt(inputs.nowMillis)
     val dayChips = buildDisplayedDayChips(
-        loadedDays = snapshot.days,
-        displayedDayCount = displayedForecastDays,
+        loadedDays = days,
+        today = today,
+        displayedDayCount = exposedForecastDayCount(
+            loadedForecastDays = days.size,
+            selectedDayIndex = inputs.selectedDayIndex,
+            maxForecastDays = (snapshot.resolvedModel ?: selectedModel).visibleForecastDays(),
+        ),
+        buildDayChip = buildDayChip,
     )
-    val safeDayIndex = currentChartContext.selectedDayIndex.coerceIn(0, dayChips.lastIndex)
-
-    val readyState = buildForecastReadyUiStateOrNull(
+    val dayIndex = inputs.selectedDayIndex.coerceIn(dayChips.indices)
+    return buildForecastReadyUiStateOrNull(
         ForecastRenderInput(
             hourlyData = hourlyData,
             place = place,
             requestedModel = selectedModel,
             resolvedModel = snapshot.resolvedModel,
-            selectedForecastMode = currentChartContext.selectedForecastMode,
-            selectedDayIndex = safeDayIndex,
-            stuveHour = currentChartContext.stuveHour,
-            chartViewport = currentChartContext.chartViewport,
+            selectedForecastMode = chartContext.selectedForecastMode,
+            selectedDayIndex = dayIndex,
+            stuveHour = chartContext.stuveHour,
+            chartViewport = chartContext.chartViewport,
             unitPreset = preferences.unitPreset,
             displayUnits = preferences.displayUnits,
             fetchedAtMillis = snapshot.updatedAtUtcMillis,
             modelGeneratedAtMillis = snapshot.modelGeneratedAtMillis,
             favoritePlaces = favoritePlaces,
             mapLayer = preferences.mapLayer,
+            isStale = inputs.nowMillis >=
+                snapshot.refreshAtMillis(inputs.chartRequestedModel ?: selectedModel, inputs.nowMillis),
+            refreshError = inputs.error,
             dayChips = dayChips,
-            forecastText = buildSummary(
-                currentChartContext.selectedForecastMode,
-                place,
-                snapshot,
-                safeDayIndex,
-            ),
+            forecastText = buildSummary(chartContext.selectedForecastMode, place, days, dayIndex, today),
         ),
-    )
-    return readyState?.copy(
-        isRefreshing = loading,
+    )?.copy(
+        isRefreshing = inputs.isLoading,
         chartRequestedModel = inputs.chartRequestedModel,
-    ) ?: ForecastErrorUiState(
-        errorMessage = incompleteDataError,
-        selectedPlace = place,
-        selectedForecastMode = currentChartContext.selectedForecastMode,
-        selectedDayIndex = safeDayIndex,
-        selectedModel = selectedModel,
-        resolvedModel = snapshot.resolvedModel,
-        favoritePlaces = favoritePlaces,
-        mapLayer = preferences.mapLayer,
-        unitPreset = preferences.unitPreset,
-        displayUnits = preferences.displayUnits,
     )
+}
+
+/** The selected day is on its way, or loading it failed, or its data has a gap. */
+private fun reduceStateWithoutForecast(
+    inputs: ForecastUiInputs,
+    place: SavedPlace,
+    selectedModel: ForecastModel,
+    favoritePlaces: List<SavedPlace>,
+    preferences: MapAndUnitPreferences,
+): ForecastUiState {
+    val dayIndex = inputs.selectedDayIndex
+    return if (inputs.isLoading || (inputs.snapshot == null && inputs.error == null)) {
+        ForecastLoadingUiState(
+            selectedPlace = place,
+            selectedForecastMode = inputs.chartContext.selectedForecastMode,
+            selectedDayIndex = dayIndex,
+            selectedModel = selectedModel,
+            resolvedModel = inputs.snapshot?.resolvedModel,
+            favoritePlaces = favoritePlaces,
+            mapLayer = preferences.mapLayer,
+            unitPreset = preferences.unitPreset,
+            displayUnits = preferences.displayUnits,
+        )
+    } else {
+        ForecastErrorUiState(
+            error = inputs.error ?: ForecastLoadError.InvalidData,
+            selectedPlace = place,
+            selectedForecastMode = inputs.chartContext.selectedForecastMode,
+            selectedDayIndex = dayIndex,
+            selectedModel = selectedModel,
+            resolvedModel = inputs.snapshot?.resolvedModel,
+            favoritePlaces = favoritePlaces,
+            mapLayer = preferences.mapLayer,
+            unitPreset = preferences.unitPreset,
+            displayUnits = preferences.displayUnits,
+        )
+    }
 }
 
 private data class ForecastLoadTarget(
@@ -657,9 +750,30 @@ private data class ForecastLoadTarget(
 private data class ObservedForecast(
     val target: ForecastLoadTarget,
     val snapshot: ForecastSnapshot?,
+    /** The last forecast that told the time zone; it dates the days while the next one loads. */
+    val dated: DatingForecast? = target.place?.id?.let { placeId ->
+        snapshot?.hourlyData?.let { DatingForecast(placeId, it) }
+    },
 )
 
-private const val INCOMPLETE_FORECAST_DATA_ERROR = "Forecast data is incomplete."
+private data class DatingForecast(val placeId: String, val hourlyData: HourlyForecastData)
+
+private data class DatedForecast(
+    val forecast: ObservedForecast,
+    val nowMillis: Long,
+)
+
+/**
+ * No automatic refresh starts before the end of [wait] after [failures] in a row, and none at all
+ * before the end of [serverWait], the time the service asked for.
+ */
+private data class RefreshBackoff(
+    val failures: Int = 0,
+    val wait: RetryWait? = null,
+    val serverWait: RetryWait? = null,
+)
+
+private fun RetryWait?.isRunning(): Boolean = this != null && remainingMillis > 0
 
 /**
  * Builds the localized forecast summary from Android string resources. Pure: it depends only on
@@ -673,10 +787,11 @@ internal fun buildForecastText(
     resources: AppStringResources,
     mode: ForecastMode,
     place: SavedPlace,
-    snapshot: ForecastSnapshot,
+    days: List<DailyForecast>,
     selectedDayIndex: Int,
+    today: String,
 ): String {
-    val selectedDay = snapshot.days.getOrNull(selectedDayIndex)
+    val selectedDay = days.getOrNull(selectedDayIndex)
         ?: return when (mode) {
             ForecastMode.THERMIC ->
                 resources.getString(R.string.forecast_summary_pending_thermic, place.name)
@@ -689,7 +804,7 @@ internal fun buildForecastText(
         }
 
     val weatherLabel = localizedWeatherLabel(resources, selectedDay.weatherCode)
-    val dayTitle = if (selectedDayIndex == 0) {
+    val dayTitle = if (selectedDay.date == today) {
         resources.getString(R.string.forecast_summary_today)
     } else {
         selectedDay.date
@@ -741,34 +856,31 @@ private fun localizedWeatherLabel(resources: AppStringResources, weatherCode: In
     return resources.getString(resourceId)
 }
 
-private fun buildDayChips(days: List<DailyForecast>): List<ForecastDayChipUiModel> =
-    buildForecastDayChips(days.take(MAX_FORECAST_DAYS))
+internal fun buildDayChip(
+    resources: AppStringResources,
+    date: String,
+    isToday: Boolean,
+) = ForecastDayChipUiModel(
+    title = if (isToday) resources.getString(R.string.forecast_summary_today) else resources.formatWeekday(date),
+    subtitle = resources.formatDayMonth(date),
+    date = date,
+)
 
+/** The loaded days, then the following dates that a tap would load. */
 private fun buildDisplayedDayChips(
     loadedDays: List<DailyForecast>,
+    today: String,
     displayedDayCount: Int,
+    buildDayChip: (date: String, isToday: Boolean) -> ForecastDayChipUiModel,
 ): List<ForecastDayChipUiModel> {
-    val loadedDayChips = buildDayChips(loadedDays).take(displayedDayCount)
-    if (loadedDayChips.size >= displayedDayCount) {
-        return loadedDayChips
+    val loadedDates = loadedDays.map { it.date }.take(displayedDayCount)
+    val lastEpochDay = epochDayOfIsoDate(loadedDates.last())
+    val followingDates = if (lastEpochDay == null) {
+        emptyList()
+    } else {
+        (1..displayedDayCount - loadedDates.size).map { offset -> isoDateOfEpochDay(lastEpochDay + offset) }
     }
-
-    return buildList(displayedDayCount) {
-        addAll(loadedDayChips)
-        for (index in loadedDayChips.size until displayedDayCount) {
-            add(placeholderDayChip(index))
-        }
-    }
-}
-
-private fun placeholderDayChip(index: Int): ForecastDayChipUiModel {
-    val calendar = Calendar.getInstance().apply {
-        add(Calendar.DAY_OF_YEAR, index)
-    }
-    return ForecastDayChipUiModel(
-        title = if (index == 0) "Today" else SimpleDateFormat("EEE", Locale.US).format(calendar.time),
-        subtitle = SimpleDateFormat("d MMM", Locale.US).format(calendar.time),
-    )
+    return (loadedDates + followingDates).map { date -> buildDayChip(date, date == today) }
 }
 
 private fun formatTemperature(resources: AppStringResources, valueCelsius: Double): String {

@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -105,9 +106,14 @@ fun ForecastRoute(
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.networkErrorEvent.collectLatest { errorMsg ->
-            Toast.makeText(context, errorMsg, Toast.LENGTH_SHORT).show()
+        viewModel.networkErrorEvent.collectLatest { error ->
+            Toast.makeText(context, forecastRefreshErrorMessage(error), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    val textLocales = LocalConfiguration.current.locales.toLanguageTags()
+    LaunchedEffect(viewModel, textLocales) {
+        viewModel.setTextLocales(textLocales)
     }
 
     LaunchedEffect(viewModel) {
@@ -153,7 +159,7 @@ private val PlaceLocationSaver: Saver<PlaceLocation, Any> = listSaver(
 @Composable
 fun ForecastScreen(
     uiState: ForecastUiState,
-    onDateSelected: (Int) -> Unit,
+    onDateSelected: (String) -> Unit,
     onForecastModeSelected: (ForecastMode) -> Unit = {},
     onForecastViewportTopChanged: (Float) -> Unit = {},
     onStuveHourChanged: (Int) -> Unit = {},
@@ -218,7 +224,7 @@ fun ForecastScreen(
                     }
                     is ForecastErrorUiState -> {
                         ForecastErrorContent(
-                            errorMessage = uiState.errorMessage,
+                            errorMessage = stringResource(forecastLoadErrorMessage(uiState.error)),
                             onRetry = onRetryLoad,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -252,6 +258,8 @@ fun ForecastScreen(
                     selectedModel = uiState.selectedModel,
                     resolvedModel = uiState.resolvedModel,
                     onModelSelected = onModelSelected,
+                    age = (uiState as? ForecastReadyUiState)?.age,
+                    isOutdated = (uiState as? ForecastReadyUiState)?.isOutdated == true,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .onSizeChanged { modelSelectorBottomPx = it.height }
@@ -490,6 +498,19 @@ private fun ForecastScreenCloudPreview() {
     CloudbasePredictorTheme {
         ForecastScreen(
             uiState = PreviewData.forecastUiStateForMode(ForecastMode.CLOUD),
+            onDateSelected = {},
+            onOpenMap = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Suppress("FunctionNaming")
+@Composable
+private fun ForecastScreenOutdatedPreview() {
+    CloudbasePredictorTheme {
+        ForecastScreen(
+            uiState = PreviewData.forecastOutdatedUiState,
             onDateSelected = {},
             onOpenMap = {},
         )

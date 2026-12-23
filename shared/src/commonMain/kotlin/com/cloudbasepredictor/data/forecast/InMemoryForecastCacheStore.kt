@@ -3,7 +3,7 @@ package com.cloudbasepredictor.data.forecast
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Session-only forecast cache used by browser fallback paths and deterministic tests. */
+/** Session-only cache of the latest [MAX_RECORDS] forecasts, used by browser fallback paths and deterministic tests. */
 class InMemoryForecastCacheStore : ForecastCacheStore {
     private val mutex = Mutex()
     private val records = mutableMapOf<ForecastCacheKey, ForecastCacheRecord>()
@@ -17,7 +17,10 @@ class InMemoryForecastCacheStore : ForecastCacheStore {
 
     override suspend fun upsert(record: ForecastCacheRecord) {
         mutex.withLock {
-            records[ForecastCacheKey(record.placeId, record.requestedModelApiName)] = record
+            val key = ForecastCacheKey(record.placeId, record.requestedModelApiName)
+            records.remove(key)
+            records[key] = record
+            if (records.size > MAX_RECORDS) records.remove(records.keys.first())
         }
     }
 
@@ -40,3 +43,5 @@ private data class ForecastCacheKey(
     val placeId: String,
     val requestedModelApiName: String,
 )
+
+private const val MAX_RECORDS = 12

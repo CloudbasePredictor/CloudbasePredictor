@@ -90,6 +90,14 @@
     <string name="title_forecast">პროგნოზი</string>
     <string name="loading_forecast_for_place">იტვირთება პროგნოზი %1$s-ისთვის…</string>
     <string name="loading_forecast">იტვირთება პროგნოზი…</string>
+    <string name="forecast_refresh_failed">განახლება ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
+    <string name="forecast_refresh_failed_offline">განახლება ვერ მოხერხდა: კავშირი არ არის.</string>
+    <string name="forecast_error_offline">პროგნოზის სერვისთან კავშირი არ არის. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.</string>
+    <string name="forecast_error_timeout">პროგნოზის სერვისმა დროულად არ უპასუხა. სცადეთ ხელახლა.</string>
+    <string name="forecast_error_rate_limited">ახლა ძალიან ბევრი მოთხოვნაა. დაელოდეთ რამდენიმე წუთი და სცადეთ ხელახლა.</string>
+    <string name="forecast_error_server">პროგნოზის სერვისს ახლა პრობლემა აქვს. სცადეთ მოგვიანებით.</string>
+    <string name="forecast_error_model_unavailable">ამ მოდელს ამ ადგილისთვის პროგნოზი არ აქვს. აირჩიეთ ამინდის სხვა მოდელი.</string>
+    <string name="forecast_error_invalid_data">პროგნოზის მონაცემები არასრულია. სცადეთ ხელახლა ან აირჩიეთ ამინდის სხვა მოდელი.</string>
     <string name="forecast_location_restore_failed">პროგნოზის მდებარეობის აღდგენა ვერ მოხერხდა. ბრუნდება რუკაზე.</string>
 
     <!-- Forecast information messages -->
@@ -124,6 +132,13 @@
     <string name="title_weather_model">ამინდის მოდელი</string>
     <string name="model_selector_fell_back">დაბრუნდა %1$s-ზე</string>
     <string name="model_selector_attribution">open-meteo.com-ის მიერ</string>
+    <string name="forecast_age_minutes">%1$d წთ-ის წინ</string>
+    <string name="forecast_age_hours">%1$d სთ-ის წინ</string>
+    <plurals name="forecast_age_days">
+        <item quantity="one">%1$d დღის წინ</item>
+        <item quantity="other">%1$d დღის წინ</item>
+    </plurals>
+    <string name="cd_forecast_outdated">მოძველებული პროგნოზი</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">რუკის პროვაიდერი ამჟამად მიუწვდომელია.</string>
@@ -202,7 +217,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">ამინდის მოდელი</string>
     <string name="help_data_downloaded_label">მონაცემები ჩამოტვირთულია</string>
-    <string name="help_model_generated_label">მოდელის გაშვება</string>
+    <string name="help_model_generated_label">მოდელის გაშვება (სავარაუდო)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">მონაცემთა ბაზის შეცდომა</string>

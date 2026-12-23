@@ -90,6 +90,14 @@
     <string name="title_forecast">การพยากรณ์</string>
     <string name="loading_forecast_for_place">กำลังโหลดการพยากรณ์สำหรับ %1$s…</string>
     <string name="loading_forecast">กำลังโหลดการพยากรณ์…</string>
+    <string name="forecast_refresh_failed">รีเฟรชไม่สำเร็จ ลองอีกครั้งภายหลัง</string>
+    <string name="forecast_refresh_failed_offline">รีเฟรชไม่สำเร็จ: ไม่มีการเชื่อมต่อ</string>
+    <string name="forecast_error_offline">ไม่มีการเชื่อมต่อกับบริการพยากรณ์ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="forecast_error_timeout">บริการพยากรณ์ไม่ตอบสนองทันเวลา ลองอีกครั้ง</string>
+    <string name="forecast_error_rate_limited">ขณะนี้มีคำขอมากเกินไป รอสักครู่แล้วลองอีกครั้ง</string>
+    <string name="forecast_error_server">บริการพยากรณ์มีปัญหาในขณะนี้ ลองอีกครั้งในภายหลัง</string>
+    <string name="forecast_error_model_unavailable">แบบจำลองนี้ไม่มีพยากรณ์สำหรับสถานที่นี้ เลือกแบบจำลองสภาพอากาศอื่น</string>
+    <string name="forecast_error_invalid_data">ข้อมูลพยากรณ์ไม่ครบถ้วน ลองอีกครั้งหรือเลือกแบบจำลองสภาพอากาศอื่น</string>
     <string name="forecast_location_restore_failed">ไม่สามารถกู้คืนตำแหน่งการพยากรณ์ได้ กำลังกลับไปยังแผนที่</string>
 
     <!-- Forecast information messages -->
@@ -124,6 +132,12 @@
     <string name="title_weather_model">แบบจำลองสภาพอากาศ</string>
     <string name="model_selector_fell_back">เปลี่ยนไปใช้ %1$s</string>
     <string name="model_selector_attribution">โดย open-meteo.com</string>
+    <string name="forecast_age_minutes">%1$d นาทีที่แล้ว</string>
+    <string name="forecast_age_hours">%1$d ชม. ที่แล้ว</string>
+    <plurals name="forecast_age_days">
+        <item quantity="other">%1$d วันที่แล้ว</item>
+    </plurals>
+    <string name="cd_forecast_outdated">พยากรณ์ล้าสมัย</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">ผู้ให้บริการแผนที่ไม่พร้อมใช้งานในขณะนี้</string>
@@ -202,7 +216,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">แบบจำลองสภาพอากาศ</string>
     <string name="help_data_downloaded_label">ดาวน์โหลดข้อมูลแล้ว</string>
-    <string name="help_model_generated_label">รอบการประมวลผลแบบจำลอง</string>
+    <string name="help_model_generated_label">รอบการประมวลผลแบบจำลอง (โดยประมาณ)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>

@@ -2,6 +2,13 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import kotlinx.coroutines.flow.map
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +53,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -63,13 +73,27 @@ import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.i18n.WebForecastErrorStrings
+import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP
 import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
+import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
+import com.cloudbasepredictor.data.forecast.forecastAge
+import com.cloudbasepredictor.data.forecast.isForecastTooOld
+import com.cloudbasepredictor.data.forecast.localDateAt
+import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
+import com.cloudbasepredictor.data.forecast.withoutPastDays
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -105,6 +129,9 @@ fun WebForecastDestination(
     }
 
     val currentRoute by rememberUpdatedState(routeState)
+    val openedAtMillis = remember(location.copy(name = null), routeState.dayIndex, routeState.selectedDate) {
+        repository.now()
+    }
     // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
     val point = location.copy(name = null)
     val controller = remember(point, routeState.model, repository) {
@@ -116,28 +143,36 @@ fun WebForecastDestination(
                     forecastDays = routeState.model.availableForecastDays.coerceIn(1, MAX_WEB_FORECAST_DAYS),
                     forceRefresh = forceRefresh,
                 )
-                val selectedDay = currentRoute.dayIndex.coerceIn(
-                    0, result.hourlyData.dailyForecasts.lastIndex.coerceAtLeast(0),
+                val now = repository.now()
+                val shownData = result.hourlyData.withoutPastDays(now)
+                val selectedDay = currentRoute.withSelectedDate(shownData.firstShownDateAt(now)).dayIndex.coerceIn(
+                    0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
                 )
-                if (!result.hourlyData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
+                if (!shownData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
                     throw IncompleteForecastDataException()
                 }
                 result
             },
-            refreshAtMillis = ::autoRefreshAtMillis,
+            refreshAtMillis = WebForecastResult::refreshAtMillis,
             nowMillis = repository::now,
+            readSaved = { repository.savedForecast(location, routeState.model) },
         )
     }
     val loadState by controller.state.collectAsState()
     val scope = key(controller) { rememberCoroutineScope() }
     LaunchedEffect(controller) { controller.load() }
-    LaunchedEffect(controller) { controller.runAutoRefresh() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(controller, lifecycle) {
+        // A hidden tab makes no requests; it catches up when it is shown again.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
+    }
     val result = loadState.value
+    val snackbarHostState = remember(controller) { SnackbarHostState() }
 
     when {
         result == null && loadState.failed -> WebForecastError(
-            message = strings.forecastLoadError,
-            onRetry = { scope.launch { controller.load(forceRefresh = true) } },
+            message = strings.forecastErrors.messageFor(loadState.error),
+            onRetry = { scope.launch { controller.refresh() } },
             onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = contentModifier,
         )
@@ -146,9 +181,21 @@ fun WebForecastDestination(
             var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
             }
+            val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
+            val datedRoute = remember(result, nowMillis, routeState) {
+                routeState.withSelectedDate(
+                    firstDateWhenOpened = result.hourlyData.firstShownDateAt(openedAtMillis),
+                    firstDate = result.hourlyData.firstShownDateAt(nowMillis),
+                )
+            }
+            LaunchedEffect(datedRoute) {
+                if (datedRoute != currentRoute) onRouteChanged(datedRoute)
+            }
             val readyState = remember(
                 result,
-                routeState,
+                nowMillis,
+                loadState.error,
+                datedRoute,
                 visibleTopAltitudeKm,
                 preferences.unitPreset,
                 preferences.mapLayer,
@@ -161,14 +208,16 @@ fun WebForecastDestination(
                             location = location,
                             requestedModel = routeState.model,
                             result = result,
-                            mode = routeState.mode,
-                            dayIndex = routeState.dayIndex,
-                            hour = routeState.hour,
+                            mode = datedRoute.mode,
+                            dayIndex = datedRoute.dayIndex,
+                            hour = datedRoute.hour,
                             visibleTopAltitudeKm = visibleTopAltitudeKm,
                             unitPreset = preferences.unitPreset,
                             mapLayer = preferences.mapLayer,
                             favoritePlaces = favoritePlaces,
                             forecastStrings = strings.forecast,
+                            nowMillis = nowMillis,
+                            refreshError = loadState.error,
                         ),
                     )
                 } catch (_: IncompleteForecastDataException) {
@@ -176,21 +225,30 @@ fun WebForecastDestination(
                 }
             }
             if (readyState == null) {
-                WebForecastError(
-                    message = strings.forecastLoadError,
-                    onRetry = { scope.launch { controller.load(forceRefresh = true) } },
-                    onFavoriteLocationsClick = onFavoriteLocationsClick,
-                    modifier = contentModifier,
-                )
+                if (loadState.isLoading) {
+                    WebForecastLoading(location, onFavoriteLocationsClick, contentModifier)
+                } else {
+                    WebForecastError(
+                        message = strings.forecastErrors.messageFor(loadState.error),
+                        onRetry = { scope.launch { controller.refresh() } },
+                        onFavoriteLocationsClick = onFavoriteLocationsClick,
+                        modifier = contentModifier,
+                    )
+                }
                 return
             }
+            // The age moves on every minute without preparing the charts again.
+            val age by remember(result) {
+                forecastClock(repository::now) { now -> now + AGE_UPDATE_MILLIS }
+                    .map { now -> forecastAge(result.fetchedAtMillis, now) }
+            }.collectAsState(forecastAge(result.fetchedAtMillis, repository.now()))
             val currentId = location.resolveWebForecastPlace(favoritePlaces).id
             val isFavorite = favoritePlaces.any { it.id == currentId }
             WebForecastReadyContent(
-                routeState = routeState,
-                uiState = readyState,
+                routeState = datedRoute,
+                uiState = readyState.copy(age = age),
                 fromCache = result.fromCache,
-                refreshFailed = loadState.failed,
+                snackbarHostState = snackbarHostState,
                 isRefreshing = loadState.isLoading,
                 isFavorite = isFavorite,
                 onRouteChanged = onRouteChanged,
@@ -198,7 +256,11 @@ fun WebForecastDestination(
                 onSaveFavorite = { name -> onSaveFavorite(location, name) },
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onShareRequested = onShareRequested,
-                onRefreshRequested = { scope.launch { controller.load(forceRefresh = true) } },
+                onRefreshRequested = {
+                    scope.launch {
+                        controller.refresh()?.let { snackbarHostState.showLatest(strings.refreshMessageFor(it)) }
+                    }
+                },
                 onVisibleTopAltitudeChanged = {
                     visibleTopAltitudeKm = it
                     onTopAltitudeChanged(it)
@@ -225,7 +287,7 @@ private fun WebForecastReadyContent(
     routeState: WebRouteState,
     uiState: ForecastReadyUiState,
     fromCache: Boolean,
-    refreshFailed: Boolean,
+    snackbarHostState: SnackbarHostState,
     isRefreshing: Boolean,
     isFavorite: Boolean,
     onRouteChanged: (WebRouteState) -> Unit,
@@ -242,6 +304,7 @@ private fun WebForecastReadyContent(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
+    val isPhoneLandscape = LocalPhoneLandscape.current
     var showModelSheet by remember(routeState.location) { mutableStateOf(false) }
     var showSaveDialog by remember(routeState.location) { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
@@ -259,8 +322,7 @@ private fun WebForecastReadyContent(
                     title = uiState.selectedPlace?.name ?: strings.navForecast,
                     subtitle = buildString {
                         append(uiState.resolvedModel?.displayName ?: uiState.selectedModel.displayName)
-                        append(" · ")
-                        append(if (fromCache) strings.savedForecastSuffix else strings.liveForecastSuffix)
+                        if (fromCache || uiState.isOutdated) append(" · ${strings.savedForecastSuffix}")
                     },
                     isFavorite = isFavorite,
                     onEditFavorite = { showSaveDialog = true },
@@ -268,13 +330,6 @@ private fun WebForecastReadyContent(
                     onRefreshRequested = onRefreshRequested,
                     onShareRequested = onShareRequested,
                 )
-                if (refreshFailed) {
-                    Text(
-                        text = strings.couldNotRefresh,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
             },
             selectors = {
                 Row(
@@ -300,7 +355,10 @@ private fun WebForecastReadyContent(
                     days = uiState.dayChips,
                     shownCount = shownDayCount,
                     selectedIndex = uiState.selectedDayIndex,
-                    onDaySelected = { index -> onRouteChanged(routeState.copy(dayIndex = index)) },
+                    onDaySelected = { index ->
+                        val date = uiState.dayChips[index].date.takeIf { index > 0 }
+                        onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date))
+                    },
                     onMoreDays = {
                         visibleDayCount = (shownDayCount + DAY_CHIP_INCREMENT)
                             .coerceAtMost(uiState.dayChips.size)
@@ -317,27 +375,35 @@ private fun WebForecastReadyContent(
                     modifier = chartModifier,
                 )
             },
+            footer = {
+                // The summary makes room for the chart in landscape and while the map is open; the attribution stays.
+                WebForecastFooter(uiState = uiState, showSummary = !isPhoneLandscape && !mapPanel.isMapOpen)
+            },
         )
-        val attribution = strings.forecastDataAttribution
-        if (LocalPhoneLandscape.current) {
-            LandscapeForecastLayout(parts, attribution, Modifier.padding(bottom = mapPanel.height))
+        if (isPhoneLandscape) {
+            LandscapeForecastLayout(parts, Modifier.padding(bottom = mapPanel.height))
         } else {
             PortraitForecastLayout(
                 parts = parts,
-                // The summary makes room for the chart while the map is open; the attribution always stays.
-                footer = if (mapPanel.isMapOpen) attribution else "${uiState.forecastText} · $attribution",
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(bottom = mapPanel.height),
             )
         }
 
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = mapPanel.height),
+        )
+
         if (showModelSheet) {
             WebForecastModelSheet(
                 selectedModel = routeState.model,
                 onModelSelected = { model ->
                     onForecastModelSelected(model)
-                    onRouteChanged(routeState.copy(model = model, dayIndex = 0))
+                    onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
                     visibleDayCount = INITIAL_VISIBLE_DAY_CHIPS
                 },
                 onDismiss = { showModelSheet = false },
@@ -360,6 +426,48 @@ private fun WebForecastReadyContent(
             WebForecastHelpDialog(uiState = uiState, onDismiss = { showHelp = false })
         }
     }
+}
+
+/** The summary, cut to two lines in favor of the chart, and below it the data source with the age of the forecast. */
+@Composable
+private fun WebForecastFooter(uiState: ForecastReadyUiState, showSummary: Boolean) {
+    Column {
+        if (showSummary) {
+            Text(
+                text = uiState.forecastText,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WebForecastCaption(uiState)
+    }
+}
+
+/** An outdated age is red and is spoken as such. */
+@Composable
+private fun WebForecastCaption(uiState: ForecastReadyUiState) {
+    val strings = LocalWebStrings.current
+    val outdatedStyle = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+    val text = buildAnnotatedString {
+        append(strings.forecastDataAttribution)
+        uiState.age?.let { age ->
+            append(" · ")
+            // The age stays on one line.
+            val ageText = strings.forecastAge.text(age).replace(' ', '\u00A0')
+            withStyle(if (uiState.isOutdated) outdatedStyle else SpanStyle()) { append(ageText) }
+        }
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // Always set: the browser keeps the last description when a later one is left out.
+        modifier = Modifier.semantics {
+            contentDescription = if (uiState.isOutdated) "${strings.forecastAge.outdated}. $text" else text.text
+        },
+    )
 }
 
 @Composable
@@ -557,15 +665,41 @@ internal val ForecastMode.webLabel: String
         ForecastMode.CLOUD -> "Cloud"
     }
 
-// Keep the platform's existing UTC-midnight policy; the shared controller owns retries.
-private fun autoRefreshAtMillis(result: WebForecastResult, nowMillis: Long): Long {
-    val nextMidnight = ((nowMillis / DAY_MILLIS) + 1) * DAY_MILLIS
-    return minOf(result.nextExpectedUpdateMillis, nextMidnight)
+/** The time, emitted again when the date at the location or the freshness of [result] changes. */
+private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
+    forecastClock(::now) { now ->
+        val tooOldAtMillis = result.fetchedAtMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
+        listOf(result.expiresAtMillis, tooOldAtMillis, result.hourlyData.nextLocalMidnightMillis(now))
+            .filter { it > now }.min()
+    }.distinctUntilChangedBy { now ->
+        Triple(
+            result.hourlyData.localDateAt(now),
+            now >= result.refreshAtMillis(now),
+            isForecastTooOld(result.fetchedAtMillis, now),
+        )
+    }
+
+private suspend fun SnackbarHostState.showLatest(message: String) {
+    currentSnackbarData?.dismiss()
+    showSnackbar(message)
+}
+
+private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
+    if (error == ForecastLoadError.Offline) couldNotRefreshOffline else couldNotRefresh
+
+/** A forecast that cannot be drawn without a load error has gaps in its data. */
+private fun WebForecastErrorStrings.messageFor(error: ForecastLoadError?): String = when (error) {
+    ForecastLoadError.Offline -> offline
+    ForecastLoadError.Timeout -> timeout
+    is ForecastLoadError.RateLimited -> rateLimited
+    is ForecastLoadError.ServerError -> server
+    ForecastLoadError.ModelUnavailable -> modelUnavailable
+    ForecastLoadError.InvalidData, null -> invalidData
 }
 
 private const val MAX_WEB_FORECAST_DAYS = 14
+private const val AGE_UPDATE_MILLIS = 60_000L
 private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
-private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
 
 @Preview(name = "Web forecast", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable
@@ -575,7 +709,7 @@ private fun WebForecastReadyContentPreview() {
             routeState = WebPreviewData.forecastRoute,
             uiState = ForecastPreviewData.readyState,
             fromCache = false,
-            refreshFailed = false,
+            snackbarHostState = SnackbarHostState(),
             isRefreshing = false,
             isFavorite = true,
             onRouteChanged = {},
@@ -590,5 +724,16 @@ private fun WebForecastReadyContentPreview() {
             otherFavorites = emptyList(),
             mapPanel = WebForecastMapPanelSpace(),
         )
+    }
+}
+
+@Preview(name = "Web forecast footer", showBackground = true, widthDp = 360)
+@Composable
+private fun WebForecastFooterPreview() {
+    ForecastPreviewTheme {
+        Column {
+            WebForecastFooter(uiState = ForecastPreviewData.readyState, showSummary = true)
+            WebForecastFooter(uiState = ForecastPreviewData.outdatedState, showSummary = false)
+        }
     }
 }

@@ -1,7 +1,11 @@
 package com.cloudbasepredictor.data.remote
 
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
+import com.cloudbasepredictor.data.forecast.toForecastLoadError
 import com.cloudbasepredictor.model.ForecastModel
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.request.HttpRequestData
@@ -9,13 +13,19 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class KtorRemoteApiTest {
     @Test
     fun openMeteoApi_buildsDailyForecastRequestAndDecodesResponse() = runTest {
@@ -124,7 +134,7 @@ class KtorRemoteApiTest {
     }
 
     @Test
-    fun hourlyForecast_retriesTheSameRequestOnceAfterSocketTimeout() = runTest {
+    fun hourlyForecast_retriesTheSameRequestAtMostTwiceAfterSocketTimeout() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         var failAllAttempts = false
         val engine = MockEngine { request ->
@@ -156,11 +166,173 @@ class KtorRemoteApiTest {
             assertFailsWith<SocketTimeoutException> {
                 api.getHourlyForecast(latitude = 46.5, longitude = 7.8)
             }
-            assertEquals(2, requests.size)
+            assertEquals(3, requests.size)
         } finally {
             client.close()
         }
     }
+
+    @Test
+    fun rateLimitWithoutAShortWaitIsNotRepeated() = runTest {
+        var requests = 0
+        val api = api { _ ->
+            requests++
+            respondJson(ERROR_RESPONSE, HttpStatusCode.TooManyRequests, HttpHeaders.RetryAfter to "120")
+        }
+
+        val error = assertFailsWith<RemoteApiException> { api.getHourlyForecast(46.5, 7.8) }
+
+        assertEquals(ForecastLoadError.RateLimited(retryAfterMillis = 120_000), error.toForecastLoadError())
+        assertEquals(1, requests)
+        assertEquals(0, currentTime)
+    }
+
+    @Test
+    fun longWaitNamedByAnOverloadedServerIsReportedWithoutRepeatingTheRequest() = runTest {
+        // The wait is cut to a day, also when it is given as a date.
+        val waits = mapOf(
+            "3600" to 3_600_000L,
+            "9999999" to 86_400_000L,
+            "Fri, 31 Dec 2100 23:59:59 GMT" to 86_400_000L,
+        )
+        for ((header, expectedWaitMillis) in waits) {
+            var requests = 0
+            val api = api { _ ->
+                requests++
+                respondJson(ERROR_RESPONSE, HttpStatusCode.ServiceUnavailable, HttpHeaders.RetryAfter to header)
+            }
+
+            val error = assertFailsWith<RemoteApiException> { api.getHourlyForecast(46.5, 7.8) }.toForecastLoadError()
+
+            assertEquals(ForecastLoadError.ServerError(503, expectedWaitMillis), error)
+            assertEquals(expectedWaitMillis, ForecastRefreshScheduler.retryDelayMillis(failures = 1, error = error))
+            assertEquals(1, requests)
+        }
+    }
+
+    @Test
+    fun rateLimitIsRepeatedAfterTheShortWaitTheServiceNames() = runTest {
+        var requests = 0
+        val api = api { _ ->
+            requests++
+            if (requests == 1) {
+                respondJson(ERROR_RESPONSE, HttpStatusCode.TooManyRequests, HttpHeaders.RetryAfter to "3")
+            } else {
+                respondJson(HOURLY_FORECAST_RESPONSE)
+            }
+        }
+
+        api.getHourlyForecast(46.5, 7.8)
+
+        assertEquals(2, requests)
+        assertTrue(currentTime >= 3_000, "waited only $currentTime ms")
+    }
+
+    @Test
+    fun serverErrorIsRepeatedAtMostTwice() = runTest {
+        var requests = 0
+        val api = api { _ -> requests++; respondJson("busy", HttpStatusCode.BadGateway) }
+
+        val error = assertFailsWith<RemoteApiException> { api.getHourlyForecast(46.5, 7.8) }
+
+        assertEquals(ForecastLoadError.ServerError(502), error.toForecastLoadError())
+        assertEquals(3, requests)
+    }
+
+    @Test
+    fun malformedBodyIsInvalidDataAndIsNotRepeated() = runTest {
+        for (contentType in listOf(ContentType.Application.Json, ContentType.Text.Html)) {
+            var requests = 0
+            val api = api { _ ->
+                requests++
+                respond("<html>Sign in</html>", headers = headersOf(HttpHeaders.ContentType, contentType.toString()))
+            }
+
+            val error = assertFailsWith<InvalidRemoteDataException> { api.getHourlyForecast(46.5, 7.8) }
+
+            assertEquals(ForecastLoadError.InvalidData, error.toForecastLoadError())
+            assertEquals(1, requests)
+        }
+    }
+
+    @Suppress("TooGenericExceptionThrown") // What the browser engine throws for a failed fetch.
+    @Test
+    fun lostConnectionIsOfflineEvenWhenTheEngineThrowsAPlainError() = runTest {
+        val api = api { _ -> throw Error("Fail to fetch") }
+
+        val error = assertFailsWith<RemoteConnectionException> { api.getHourlyForecast(46.5, 7.8) }
+
+        assertEquals(ForecastLoadError.Offline, error.toForecastLoadError())
+    }
+
+    @Test
+    fun silentServerEndsInATimeout() = runTest {
+        val client = createCloudbaseHttpClient(MockEngine { awaitCancellation() }, testJson, requestTimeoutMillis = 50)
+        val api = KtorOpenMeteoApi(client, TEST_OPEN_METEO_BASE_URL)
+
+        val error = assertFails { api.getHourlyForecast(46.5, 7.8) }
+
+        assertEquals(ForecastLoadError.Timeout, error.toForecastLoadError())
+        client.close()
+    }
+
+    @Test
+    fun rejectedVariableIsRepeatedOnceWithTheReducedListForTheSameModel() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val rejectedNames = mutableListOf("cape")
+        val api = api { request ->
+            requests += request
+            val requested = request.url.parameters["hourly"].orEmpty().split(',')
+            val rejected = rejectedNames.firstOrNull { it in requested }
+            if (rejected == null) {
+                respondJson(HOURLY_FORECAST_RESPONSE)
+            } else {
+                respondJson(
+                    """{"error":true,"reason":"Cannot initialize Variable from invalid String value $rejected."}""",
+                    HttpStatusCode.BadRequest,
+                )
+            }
+        }
+        val dataSource = OpenMeteoRemoteDataSource(api)
+
+        val (model, _) = dataSource.getHourlyForecastWithFallback(46.5, 7.8, ForecastModel.ICON_D2)
+
+        assertEquals(ForecastModel.ICON_D2, model)
+        assertEquals(2, requests.size)
+        assertTrue(requests[1].url.parameters["hourly"].orEmpty().contains("temperature_850hPa"))
+
+        requests.clear()
+        rejectedNames += "temperature_850hPa"
+        rejectedNames += "wind_speed_850hPa"
+        val error = assertFailsWith<InvalidRemoteDataException> {
+            dataSource.getHourlyForecastWithFallback(46.5, 7.8, ForecastModel.ICON_D2)
+        }
+        assertEquals(2, requests.size)
+        assertEquals(ForecastLoadError.InvalidData, error.toForecastLoadError())
+        assertTrue(error.cause?.message.orEmpty().contains("temperature_850hPa"))
+    }
+
+    @Test
+    fun placeWithoutDataInAnyModelIsModelUnavailable() = runTest {
+        val api = api { _ ->
+            respondJson(
+                """{"error":true,"reason":"No data is available for this location"}""",
+                HttpStatusCode.BadRequest,
+            )
+        }
+
+        val error = assertFailsWith<RemoteApiException> {
+            OpenMeteoRemoteDataSource(api).getHourlyForecastWithFallback(46.5, 7.8, ForecastModel.ICON_D2)
+        }
+
+        assertEquals("No data is available for this location", error.reason)
+        assertEquals(ForecastLoadError.ModelUnavailable, error.toForecastLoadError())
+    }
+
+    private fun api(handler: MockRequestHandler) = KtorOpenMeteoApi(
+        createCloudbaseHttpClient(MockEngine(handler), testJson),
+        TEST_OPEN_METEO_BASE_URL,
+    )
 
     private companion object {
         val testJson = Json {
@@ -181,8 +353,13 @@ class KtorRemoteApiTest {
 private fun io.ktor.client.engine.mock.MockRequestHandleScope.respondJson(
     content: String,
     status: HttpStatusCode = HttpStatusCode.OK,
+    vararg extraHeaders: Pair<String, String>,
 ) = respond(
     content = content,
     status = status,
-    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+    headers = headersOf(
+        *(extraHeaders.toList() + (HttpHeaders.ContentType to ContentType.Application.Json.toString()))
+            .map { (name, value) -> name to listOf(value) }
+            .toTypedArray(),
+    ),
 )

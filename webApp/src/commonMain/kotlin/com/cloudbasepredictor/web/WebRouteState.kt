@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.forecast.isoDateAfter
+import com.cloudbasepredictor.data.forecast.selectedDayIndex
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -22,7 +24,23 @@ data class WebRouteState(
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
     val hour: Int = DEFAULT_FORECAST_HOUR,
+    /** The calendar date behind [dayIndex], or null for the first one; not in the link, see [withSelectedDate]. */
+    val selectedDate: String? = null,
 )
+
+/**
+ * Ties the day to a calendar date, so that a selected Saturday stays Saturday after midnight.
+ * `day=N` of a link counts from [firstDateWhenOpened], the first day shown then; a day that is over
+ * becomes [firstDate], the first day shown now.
+ */
+fun WebRouteState.withSelectedDate(
+    firstDateWhenOpened: String,
+    firstDate: String = firstDateWhenOpened,
+): WebRouteState {
+    val date = selectedDate ?: isoDateAfter(firstDateWhenOpened, dayIndex)
+    val index = selectedDayIndex(date, firstDate)
+    return copy(dayIndex = index, selectedDate = date.takeIf { index > 0 })
+}
 
 /**
  * A transition is a *navigation* (deserves a real browser-history entry) when it changes the

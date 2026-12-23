@@ -14,13 +14,16 @@ import com.cloudbasepredictor.data.remote.OpenMeteoHourlyResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.WeatherCode
 import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.testing.FakeSharedPreferences
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -348,6 +351,79 @@ class ForecastRepositoryConcurrencyTest {
         assertEquals(twoDays.toHourlyForecastData(), Json.decodeFromString<HourlyForecastData>(repaired.hourlyDataJson))
     }
 
+    @Test
+    fun failedDownloadShowsTheExpiredSavedForecastAndReportsTheReason() = runBlocking {
+        for (forceRefresh in listOf(false, true)) {
+            val fixture = Fixture()
+            fixture.store.upsert(record())
+            fixture.nowMillis = NOW + 11 * HOUR
+            fixture.api.failure = IOException("Unable to resolve host")
+
+            val error = runCatching { fixture.load(forceRefresh = forceRefresh) }.exceptionOrNull()
+
+            assertEquals(ForecastLoadError.Offline, error?.toForecastLoadError())
+            val shown = requireNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+            assertEquals(NOW, shown.updatedAtUtcMillis)
+            assertTrue("must be marked stale", fixture.nowMillis >= shown.expiresAtMillis(MODEL))
+            assertFalse(fixture.repository.isCached(PLACE.id, MODEL))
+
+            fixture.api.failure = null
+            fixture.load(forceRefresh = forceRefresh)
+            assertEquals(
+                fixture.nowMillis,
+                fixture.repository.observeForecast(PLACE.id, MODEL).first()?.updatedAtUtcMillis,
+            )
+        }
+    }
+
+    @Test
+    fun failedDownloadShowsNothingWhenAllSavedDaysAreOver() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.upsert(record())
+        fixture.nowMillis = NOW + 12 * HOUR
+        fixture.api.failure = IOException("Unable to resolve host")
+
+        runCatching { fixture.load(forceRefresh = false) }
+
+        assertNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+    }
+
+    @Test
+    fun forecastFromAClockThatWasAheadIsLoadedAgain() = runBlocking {
+        val fixture = Fixture()
+        fixture.load()
+
+        fixture.nowMillis = NOW - 5 * 60_000L
+        assertTrue("five minutes are tolerated", fixture.repository.isCached(PLACE.id, MODEL))
+        fixture.nowMillis = NOW - HOUR
+        assertFalse(fixture.repository.isCached(PLACE.id, MODEL))
+
+        fixture.load(forceRefresh = false)
+        val shown = fixture.repository.observeForecast(PLACE.id, MODEL).first()
+        assertEquals(NOW - HOUR, shown?.updatedAtUtcMillis)
+    }
+
+    @Test
+    fun memoryKeepsTheLatestForecastsAndEveryObservedOne() = runBlocking {
+        val fixture = Fixture()
+        fixture.load()
+        val shown = MutableStateFlow<ForecastSnapshot?>(null)
+        val observer = launch(Dispatchers.Unconfined) {
+            fixture.repository.observeForecast(PLACE.id, MODEL).collect { shown.value = it }
+        }
+        val others = List(MAX_FORECASTS_IN_MEMORY + 3) { PLACE.copy(id = "place-$it") }
+
+        others.forEach { fixture.load(place = it) }
+
+        assertNotNull(shown.value)
+        val cached = others.filter { fixture.repository.isCached(it.id, MODEL) }
+        assertEquals(others.takeLast(MAX_FORECASTS_IN_MEMORY - 1), cached)
+        observer.cancelAndJoin()
+
+        fixture.load(place = PLACE.copy(id = "one more"))
+        assertFalse("nobody observes it any more", fixture.repository.isCached(PLACE.id, MODEL))
+    }
+
     private suspend fun assertRejectedRefresh(
         incompleteResponse: OpenMeteoHourlyForecastResponse,
         forecastDays: Int = 1,
@@ -375,6 +451,7 @@ class ForecastRepositoryConcurrencyTest {
         private val context = ContextWrapper(null)
         val errors = DatabaseErrorManager(context, FakeSharedPreferences())
         val api = FakeApi(networkGate, model)
+        var nowMillis = NOW
         val repository = InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
             dataSourceRepository = sources,
@@ -382,6 +459,7 @@ class ForecastRepositoryConcurrencyTest {
             forecastCacheStore = store,
             databaseErrorManager = errors,
             json = Json,
+            clock = { nowMillis },
             ioDispatcher = Dispatchers.Unconfined,
         )
 
@@ -438,6 +516,7 @@ class ForecastRepositoryConcurrencyTest {
     private class FakeApi(private val gate: Gate?, private val model: ForecastModel) : OpenMeteoApi {
         var nextResponse = response()
         var expectedForecastDays = 1
+        var failure: Exception? = null
 
         override suspend fun getForecast(
             latitude: Double,
@@ -459,12 +538,16 @@ class ForecastRepositoryConcurrencyTest {
             assertEquals(expectedForecastDays, forecastDays)
             assertEquals(model.apiName, models)
             gate?.await()
+            failure?.let { throw it }
             return nextResponse.copy(latitude = latitude, longitude = longitude)
         }
     }
 
     companion object {
         private val MODEL = ForecastModel.ICON_SEAMLESS
+        /** Noon UTC of the first day in the responses below. */
+        private const val NOW = 4_070_952_000_000L
+        private const val HOUR = 3_600_000L
         private val PLACE = SavedPlace("brauneck", "Brauneck", 47.663, 11.523)
 
         private fun response() = OpenMeteoHourlyForecastResponse(
@@ -521,7 +604,7 @@ class ForecastRepositoryConcurrencyTest {
             resolvedModelApiName = MODEL.apiName,
             forecastDays = 1,
             hourlyDataJson = Json.encodeToString(HourlyForecastData.serializer(), response().toHourlyForecastData()),
-            fetchedAtMillis = 4_070_952_000_000,
+            fetchedAtMillis = NOW,
             nextExpectedUpdateMillis = Long.MAX_VALUE,
         )
     }
