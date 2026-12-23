@@ -19,7 +19,11 @@ interface ForecastCacheDao {
     @Query("SELECT COUNT(*) FROM forecast_cache")
     suspend fun count(): Int
 
-    /** Keeps the latest forecast of each favorite and the [maxRows] newest of the others. */
+    /**
+     * Keeps the latest forecast of each favorite and the [maxRows] newest of the others, always with
+     * the row just written. A download time after [latestMillis] comes from a wrong device clock and
+     * ranks below all others.
+     */
     @Query(
         """
         DELETE FROM forecast_cache WHERE rowid IN (
@@ -27,14 +31,24 @@ interface ForecastCacheDao {
             WHERE placeId NOT IN (SELECT id FROM saved_places WHERE isFavorite = 1)
                 OR EXISTS (
                     SELECT 1 FROM forecast_cache AS newer
-                    WHERE newer.placeId = entry.placeId AND newer.fetchedAtMillis > entry.fetchedAtMillis
+                    WHERE newer.placeId = entry.placeId
+                        AND CASE WHEN newer.fetchedAtMillis > :latestMillis THEN -newer.fetchedAtMillis
+                            ELSE newer.fetchedAtMillis END
+                        > CASE WHEN entry.fetchedAtMillis > :latestMillis THEN -entry.fetchedAtMillis
+                            ELSE entry.fetchedAtMillis END
                 )
-            ORDER BY fetchedAtMillis DESC
+            ORDER BY placeId = :writtenPlaceId AND modelApiName = :writtenModelApiName DESC,
+                CASE WHEN fetchedAtMillis > :latestMillis THEN -fetchedAtMillis ELSE fetchedAtMillis END DESC
             LIMIT -1 OFFSET :maxRows
         )
         """,
     )
-    suspend fun deleteBeyond(maxRows: Int): Int
+    suspend fun deleteBeyond(
+        maxRows: Int,
+        writtenPlaceId: String,
+        writtenModelApiName: String,
+        latestMillis: Long,
+    ): Int
 
     @Query("DELETE FROM forecast_cache")
     suspend fun deleteAll()

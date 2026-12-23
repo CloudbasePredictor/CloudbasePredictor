@@ -107,6 +107,36 @@ class ForecastCacheRowSizeTest {
         }
     }
 
+    @Test
+    fun rowsFromAClockThatWasAhead_giveWayToTheRowJustWritten() = runBlocking {
+        val database = openDatabase()
+        try {
+            database.savedPlaceDao().upsert(SavedPlaceEntity("favorite", "Brauneck", 47.66, 11.52, isFavorite = true))
+            val store = RoomForecastCacheStore(database.forecastCacheDao())
+            val now = 1_776_000_000_000
+            val nextYear = now + 365 * 86_400_000L
+            repeat(MAX_CACHED_FORECASTS) { index ->
+                store.upsert(record("ahead$index", "icon_eu", "{}", fetchedAtMillis = nextYear + index))
+            }
+            store.upsert(record("favorite", "icon_d2", "{}", fetchedAtMillis = nextYear))
+            store.upsert(record("favorite", "icon_eu", "{}", fetchedAtMillis = now))
+
+            store.upsert(record("move0", "icon_eu", "{}", fetchedAtMillis = now + 1))
+            assertNotNull(store.read("move0", "icon_eu"))
+            repeat(MAX_CACHED_FORECASTS) { index ->
+                store.upsert(record("later$index", "icon_eu", "{}", fetchedAtMillis = now + 2 + index))
+            }
+
+            assertNull(store.read("move0", "icon_eu"))
+            assertNotNull(store.read("later0", "icon_eu"))
+            assertNotNull(store.read("favorite", "icon_eu"))
+            assertNull(store.read("favorite", "icon_d2"))
+            assertEquals(MAX_CACHED_FORECASTS + 1, database.forecastCacheDao().count())
+        } finally {
+            database.close()
+        }
+    }
+
     private fun openDatabase() = DatabaseModule.provideAppDatabase(
         isolatedContext,
         DatabaseErrorManager(isolatedContext, context.getSharedPreferences(TEST_HEALTH_PREFS, 0)),

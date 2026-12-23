@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.SavedForecast
 import com.cloudbasepredictor.data.forecast.forecastExpiresAtMillis
+import com.cloudbasepredictor.data.forecast.forecastRefreshAtMillis
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastWindow
 import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
 import com.cloudbasepredictor.data.forecast.toSavedForecast
@@ -29,9 +30,12 @@ data class WebForecastResult(
     val resolvedModel: ForecastModel,
     val fetchedAtMillis: Long,
     val fromCache: Boolean,
-    /** When a refresh is due: the next expected model update or midnight at the forecast location. */
+    /** The next expected model update or midnight at the forecast location. */
     val expiresAtMillis: Long = Long.MAX_VALUE,
-)
+) {
+    /** When a refresh is due, seen at [nowMillis]; see [forecastRefreshAtMillis]. */
+    fun refreshAtMillis(nowMillis: Long): Long = forecastRefreshAtMillis(fetchedAtMillis, expiresAtMillis, nowMillis)
+}
 
 /**
  * Browser forecast loader with durable-cache-first semantics.

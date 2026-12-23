@@ -86,6 +86,7 @@ import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
@@ -144,7 +145,7 @@ fun WebForecastDestination(
                 )
                 val now = repository.now()
                 val shownData = result.hourlyData.withoutPastDays(now)
-                val selectedDay = currentRoute.withSelectedDate(shownData.localDateAt(now)).dayIndex.coerceIn(
+                val selectedDay = currentRoute.withSelectedDate(shownData.firstShownDateAt(now)).dayIndex.coerceIn(
                     0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
                 )
                 if (!shownData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
@@ -152,7 +153,7 @@ fun WebForecastDestination(
                 }
                 result
             },
-            refreshAtMillis = { result, _ -> result.expiresAtMillis },
+            refreshAtMillis = WebForecastResult::refreshAtMillis,
             nowMillis = repository::now,
             readSaved = { repository.savedForecast(location, routeState.model) },
         )
@@ -183,8 +184,8 @@ fun WebForecastDestination(
             val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
             val datedRoute = remember(result, nowMillis, routeState) {
                 routeState.withSelectedDate(
-                    todayWhenOpened = result.hourlyData.localDateAt(openedAtMillis),
-                    today = result.hourlyData.localDateAt(nowMillis),
+                    firstDateWhenOpened = result.hourlyData.firstShownDateAt(openedAtMillis),
+                    firstDate = result.hourlyData.firstShownDateAt(nowMillis),
                 )
             }
             LaunchedEffect(datedRoute) {
@@ -673,7 +674,7 @@ private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long
     }.distinctUntilChangedBy { now ->
         Triple(
             result.hourlyData.localDateAt(now),
-            now >= result.expiresAtMillis,
+            now >= result.refreshAtMillis(now),
             isForecastTooOld(result.fetchedAtMillis, now),
         )
     }

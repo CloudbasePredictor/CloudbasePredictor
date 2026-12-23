@@ -13,6 +13,9 @@ import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.expiresAtMillis
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
+import com.cloudbasepredictor.data.forecast.refreshAtMillis
+import com.cloudbasepredictor.data.forecast.RetryWait
 import com.cloudbasepredictor.data.forecast.exposedForecastDayCount
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.forecastClock
@@ -184,7 +187,8 @@ class ForecastViewModel @Inject constructor(
                     .filter { it > now }.min()
             }
                 .distinctUntilChangedBy { now ->
-                    Triple(hourlyData.localDateAt(now), now >= expiresAtMillis, now >= tooOldAtMillis)
+                    val isStale = now >= snapshot.refreshAtMillis(forecast.target.model, now)
+                    Triple(hourlyData.localDateAt(now), isStale, now >= tooOldAtMillis)
                 }
                 .map { now ->
                     DatedForecast(if (now >= tooOldAtMillis) forecast.copy(snapshot = null) else forecast, now)
@@ -232,7 +236,7 @@ class ForecastViewModel @Inject constructor(
             isLoading = loading,
             error = currentError,
             nowMillis = dated.nowMillis,
-            today = dated.forecast.dated?.hourlyData?.localDateAt(dated.nowMillis),
+            firstDate = dated.forecast.dated?.hourlyData?.firstShownDateAt(dated.nowMillis),
             chartRequestedModel = dated.forecast.target.model,
         )
     }
@@ -338,11 +342,11 @@ class ForecastViewModel @Inject constructor(
         }
     }
 
-    /** How many days a download needs from today at the forecast location to reach the selected day. */
+    /** How many days a download needs from the first shown day to reach the selected one. */
     private fun requiredForecastDays(place: SavedPlace, model: ForecastModel): Int {
         val latest = latestForecast
-        val dayIndex = latest.dated?.hourlyData?.localDateAt(clock.nowMillis())
-            ?.let { today -> selectedDayIndex(selectedDate.value, today) } ?: 0
+        val dayIndex = latest.dated?.hourlyData?.firstShownDateAt(clock.nowMillis())
+            ?.let { firstDate -> selectedDayIndex(selectedDate.value, firstDate) } ?: 0
         // The date is known from the last place shown; another place can still be on the day before.
         val margin = if (dayIndex > 0 && latest.dated?.placeId != place.id) 1 else 0
         val resolvedModel = latest.snapshot?.resolvedModel
@@ -360,7 +364,7 @@ class ForecastViewModel @Inject constructor(
         val isShown = latestForecast.takeIf { it.target.place?.id == place.id && it.target.model == model }
             ?.snapshot?.hourlyData?.dailyForecasts.orEmpty().any { it.date == selectedDate.value }
         val isOnItsWay = isLoading.value && loadingForecastDays >= requiredForecastDays
-        val mustWait = clock.nowMillis() < refreshBackoff.value.untilMillis
+        val mustWait = refreshBackoff.value.wait.isRunning()
         val isMissing = !isShown && !isOnItsWay && !forecastRepository.isCached(place.id, model, requiredForecastDays)
         if (isMissing && !mustWait) {
             startForecastLoad(
@@ -425,7 +429,7 @@ class ForecastViewModel @Inject constructor(
     fun retryLoad() {
         val place = forecastPlace.value ?: return
         val error = loadError.value
-        if (error != null && clock.nowMillis() < refreshBackoff.value.serverWaitUntilMillis) {
+        if (error != null && refreshBackoff.value.serverWait.isRunning()) {
             _networkErrorEvent.tryEmit(error)
             return
         }
@@ -530,11 +534,11 @@ class ForecastViewModel @Inject constructor(
 
     private fun nextBackoff(error: ForecastLoadError?): RefreshBackoff {
         val failures = refreshBackoff.value.failures + 1
-        val now = clock.nowMillis()
+        fun wait(millis: Long) = RetryWait(millis, clock::nowMillis, clock.timeSource)
         return RefreshBackoff(
             failures = failures,
-            untilMillis = now + ForecastRefreshScheduler.retryDelayMillis(failures, error),
-            serverWaitUntilMillis = error?.retryAfterMillis?.let { now + it } ?: 0,
+            wait = wait(ForecastRefreshScheduler.retryDelayMillis(failures, error)),
+            serverWait = error?.retryAfterMillis?.let(::wait),
         )
     }
 
@@ -546,7 +550,9 @@ class ForecastViewModel @Inject constructor(
         val place = target.place ?: return
         val snapshot = refreshTarget.snapshot ?: return
         val failures = backoff.failures
-        val refreshAtMillis = if (failures > 0) backoff.untilMillis else snapshot.expiresAtMillis(target.model)
+        val refreshAtMillis = { now: Long ->
+            backoff.wait?.let { now + it.remainingMillis } ?: snapshot.refreshAtMillis(target.model, now)
+        }
         ForecastRefreshScheduler(clock::nowMillis).refreshWhenDue(refreshAtMillis) {
             if (isLoading.value) return@refreshWhenDue false
             val requiredForecastDays = requiredForecastDays(place, target.model)
@@ -587,12 +593,12 @@ internal data class ForecastUiInputs(
     val isLoading: Boolean,
     val error: ForecastLoadError?,
     val nowMillis: Long,
-    /** Today at the forecast location, or at the last one known while a forecast is loading. */
-    val today: String? = snapshot?.hourlyData?.localDateAt(nowMillis),
+    /** The first day shown, or that of the last forecast known while another one is loading. */
+    val firstDate: String? = snapshot?.hourlyData?.firstShownDateAt(nowMillis),
     val chartRequestedModel: ForecastModel? = null,
 ) {
     val selectedDayIndex: Int
-        get() = today?.let { selectedDayIndex(chartContext.selectedDate, it) } ?: 0
+        get() = firstDate?.let { selectedDayIndex(chartContext.selectedDate, it) } ?: 0
 }
 
 internal data class MapAndUnitPreferences(
@@ -687,7 +693,8 @@ private fun reduceReadyState(
             modelGeneratedAtMillis = snapshot.modelGeneratedAtMillis,
             favoritePlaces = favoritePlaces,
             mapLayer = preferences.mapLayer,
-            isStale = inputs.nowMillis >= snapshot.expiresAtMillis(inputs.chartRequestedModel ?: selectedModel),
+            isStale = inputs.nowMillis >=
+                snapshot.refreshAtMillis(inputs.chartRequestedModel ?: selectedModel, inputs.nowMillis),
             refreshError = inputs.error,
             dayChips = dayChips,
             forecastText = buildSummary(chartContext.selectedForecastMode, place, days, dayIndex, today),
@@ -757,14 +764,16 @@ private data class DatedForecast(
 )
 
 /**
- * No automatic refresh starts before [untilMillis] after [failures] in a row, and none at all
- * before [serverWaitUntilMillis], the time the service asked for.
+ * No automatic refresh starts before the end of [wait] after [failures] in a row, and none at all
+ * before the end of [serverWait], the time the service asked for.
  */
 private data class RefreshBackoff(
     val failures: Int = 0,
-    val untilMillis: Long = 0,
-    val serverWaitUntilMillis: Long = 0,
+    val wait: RetryWait? = null,
+    val serverWait: RetryWait? = null,
 )
+
+private fun RetryWait?.isRunning(): Boolean = this != null && remainingMillis > 0
 
 /**
  * Builds the localized forecast summary from Android string resources. Pure: it depends only on

@@ -168,9 +168,9 @@ class WebRouteStateCodecTest {
 
         assertEquals("2026-07-11" to 1, opened.selectedDate to opened.dayIndex)
 
-        val saturday = opened.withSelectedDate(friday, today = "2026-07-11")
+        val saturday = opened.withSelectedDate(friday, firstDate = "2026-07-11")
         assertEquals(0, saturday.dayIndex, "Saturday is still selected, now as today")
-        val sunday = opened.withSelectedDate(friday, today = "2026-07-12")
+        val sunday = opened.withSelectedDate(friday, firstDate = "2026-07-12")
         assertEquals(0, sunday.dayIndex, "Saturday is over")
         assertNull(sunday.selectedDate)
 

@@ -12,6 +12,9 @@ import kotlinx.serialization.json.Json
 /** Saved forecasts stay this long as a fallback for a failed download. */
 const val FORECAST_CACHE_RETENTION_MILLIS = 72L * 60L * 60L * 1000L
 
+/** A download time that is later than now by more than this comes from a wrong device clock. */
+const val CLOCK_TOLERANCE_MILLIS = 5L * 60L * 1000L
+
 /** True when a forecast, saved or still in memory, is too old to be shown. */
 fun isForecastTooOld(fetchedAtMillis: Long, nowMillis: Long): Boolean =
     nowMillis - fetchedAtMillis > FORECAST_CACHE_RETENTION_MILLIS
@@ -42,6 +45,13 @@ fun forecastExpiresAtMillis(
     hourlyData?.endOfFirstDayMillis() ?: Long.MAX_VALUE,
 )
 
+/**
+ * When a forecast needs a refresh, seen at [nowMillis]: when it expires, or at once when it was
+ * downloaded while the device clock was ahead, because then its age is unknown.
+ */
+fun forecastRefreshAtMillis(fetchedAtMillis: Long, expiresAtMillis: Long, nowMillis: Long): Long =
+    if (fetchedAtMillis > nowMillis + CLOCK_TOLERANCE_MILLIS) nowMillis else expiresAtMillis
+
 /** A durable cache record decoded for display. */
 data class SavedForecast(
     val hourlyData: HourlyForecastData,
@@ -52,9 +62,7 @@ data class SavedForecast(
 ) {
     /** True when this record can be shown instead of downloading a new forecast. */
     fun isCurrent(minimumForecastDays: Int, nowMillis: Long): Boolean =
-        nowMillis < expiresAtMillis &&
-            // Saved while the device clock was ahead: its age is unknown.
-            fetchedAtMillis <= nowMillis + CLOCK_TOLERANCE_MILLIS &&
+        nowMillis < forecastRefreshAtMillis(fetchedAtMillis, expiresAtMillis, nowMillis) &&
             forecastDays >= minimumForecastDays &&
             hourlyData.dailyForecasts.size >= minimumForecastDays &&
             hourlyData.hasRequiredForecastWindow(minimumForecastDays)
@@ -110,5 +118,3 @@ suspend fun <T> fetchWithSavedFallback(showSaved: suspend () -> Unit, fetch: sus
         slowFetch.cancel()
     }
 }
-
-private const val CLOCK_TOLERANCE_MILLIS = 5L * 60L * 1000L

@@ -6,8 +6,12 @@ import kotlinx.coroutines.ensureActive
 
 /** Shared refresh timing. The caller owns the request and reports whether it succeeded. */
 class ForecastRefreshScheduler(private val nowMillis: () -> Long) {
-    suspend fun refreshWhenDue(refreshAtMillis: Long, refresh: suspend () -> Boolean) {
-        delayUntil(refreshAtMillis, nowMillis)
+    suspend fun refreshWhenDue(refreshAtMillis: Long, refresh: suspend () -> Boolean) =
+        refreshWhenDue({ refreshAtMillis }, refresh)
+
+    /** [refreshAtMillis] gets the current time and is asked again while waiting. */
+    suspend fun refreshWhenDue(refreshAtMillis: (Long) -> Long, refresh: suspend () -> Boolean) {
+        delayUntil(nowMillis, refreshAtMillis)
         var failures = 0
         while (true) {
             currentCoroutineContext().ensureActive()

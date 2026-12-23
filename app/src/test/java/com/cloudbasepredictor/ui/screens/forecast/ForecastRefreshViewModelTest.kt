@@ -9,7 +9,7 @@ import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
-import com.cloudbasepredictor.data.forecast.expiresAtMillis
+import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.testTimeSource
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -338,11 +339,94 @@ class ForecastRefreshViewModelTest {
         assertTrue("A failed refresh marks the forecast", state().isOutdated)
     }
 
-    private fun TestScope.clock() = AppClock { NOW + testScheduler.currentTime }
+    @Test
+    fun tappedDayIsSelectedWhileTheDeviceClockIsBehindTheForecast() = runTest {
+        // Just after midnight at the location, with a device clock that is a few minutes slow.
+        val clock = MovedClock(this, movedMillis = 12 * HOUR - 120_000)
+        val repository = ScriptedRepository(clock) {
+            snapshots.value = snapshot(LocalDate.of(2026, 7, 12), clock.nowMillis())
+        }
+        val viewModel = createViewModel(repository, clock = clock)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        fun state() = viewModel.uiState.value as ForecastReadyUiState
+
+        val tapped = listOf(2, 1, 0).map { index ->
+            viewModel.selectDay(state().dayChips[index].date)
+            runCurrent()
+            state().dayChips[state().selectedDayIndex].date
+        }
+
+        assertEquals(listOf("2026-07-14", "2026-07-13", "2026-07-12"), tapped)
+    }
+
+    @Test
+    fun forecastFromAClockThatWasAheadIsOutdatedAndRefreshed() = runTest {
+        val clock = MovedClock(this, movedMillis = HOUR)
+        var online = true
+        val repository = ScriptedRepository(clock) {
+            if (!online) throw IOException("Offline")
+            snapshots.value = snapshot(LocalDate.of(2026, 7, 11), clock.nowMillis())
+        }
+        val viewModel = createViewModel(repository, clock = clock)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        fun state() = viewModel.uiState.value as ForecastReadyUiState
+
+        clock.movedMillis = HOUR - 5 * 60_000L
+        advanceTimeBy(60_001)
+        assertEquals("Five minutes are tolerated", 1, repository.requests)
+        assertFalse(state().isOutdated)
+
+        online = false
+        clock.movedMillis = 0
+        advanceTimeBy(60_001)
+        assertEquals(2, repository.requests)
+        assertTrue(state().isStale)
+
+        online = true
+        advanceTimeBy(30_000)
+        runCurrent()
+        assertEquals(3, repository.requests)
+        assertFalse(state().isOutdated)
+    }
+
+    @Test
+    fun clockSetBackDoesNotExtendTheWaitTheServiceNamed() = runTest {
+        val clock = MovedClock(this)
+        val repository = ScriptedRepository(clock) {
+            snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW - 10 * HOUR)
+            throw RemoteApiException(503, "Busy", retryAfterMillis = HOUR)
+        }
+        val viewModel = createViewModel(repository, clock = clock)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+
+        clock.movedMillis = -6 * HOUR
+        advanceTimeBy(HOUR - 1)
+        viewModel.retryLoad()
+        runCurrent()
+        assertEquals(1, repository.requests)
+
+        advanceTimeBy(2)
+        assertEquals(2, repository.requests)
+    }
+
+    private fun TestScope.clock(): AppClock = MovedClock(this)
+
+    /** A wall clock that can be set while the time since the start goes on evenly. */
+    private class MovedClock(private val scope: TestScope, var movedMillis: Long = 0) : AppClock {
+        override fun nowMillis() = NOW + scope.testScheduler.currentTime + movedMillis
+        override val timeSource get() = scope.testTimeSource
+    }
 
     private fun TestScope.createViewModel(
         repository: ForecastRepository,
         favoriteWritesSucceed: Boolean = true,
+        clock: AppClock = clock(),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -382,7 +466,7 @@ class ForecastRefreshViewModelTest {
             override fun formatWeekday(isoDate: String) = "weekday:$isoDate"
             override fun formatDayMonth(isoDate: String) = "date:$isoDate"
         },
-        clock = clock(),
+        clock = clock,
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {
@@ -449,7 +533,7 @@ class ForecastRefreshViewModelTest {
 
         override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
-            snapshots.value?.let { clock.nowMillis() < it.expiresAtMillis(model) } ?: false
+            snapshots.value?.let { clock.nowMillis() < it.refreshAtMillis(model, clock.nowMillis()) } ?: false
         override fun isFullyCached(placeId: String, model: ForecastModel) = false
 
         override suspend fun loadForecast(

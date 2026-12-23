@@ -24,17 +24,21 @@ data class WebRouteState(
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
     val hour: Int = DEFAULT_FORECAST_HOUR,
-    /** The calendar date behind [dayIndex], or null for today; not in the link, see [withSelectedDate]. */
+    /** The calendar date behind [dayIndex], or null for the first one; not in the link, see [withSelectedDate]. */
     val selectedDate: String? = null,
 )
 
 /**
  * Ties the day to a calendar date, so that a selected Saturday stays Saturday after midnight.
- * `day=N` of a link counts from [todayWhenOpened]; a day that is over becomes [today].
+ * `day=N` of a link counts from [firstDateWhenOpened], the first day shown then; a day that is over
+ * becomes [firstDate], the first day shown now.
  */
-fun WebRouteState.withSelectedDate(todayWhenOpened: String, today: String = todayWhenOpened): WebRouteState {
-    val date = selectedDate ?: isoDateAfter(todayWhenOpened, dayIndex)
-    val index = selectedDayIndex(date, today)
+fun WebRouteState.withSelectedDate(
+    firstDateWhenOpened: String,
+    firstDate: String = firstDateWhenOpened,
+): WebRouteState {
+    val date = selectedDate ?: isoDateAfter(firstDateWhenOpened, dayIndex)
+    val index = selectedDayIndex(date, firstDate)
     return copy(dayIndex = index, selectedDate = date.takeIf { index > 0 })
 }
 

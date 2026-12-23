@@ -307,15 +307,19 @@ private fun cacheKey(placeId: String, model: ForecastModel): String {
     return "$placeId:${model.apiName}"
 }
 
-/** When this forecast needs a refresh, see [forecastExpiresAtMillis]. */
+/** When this forecast expires, see [forecastExpiresAtMillis]. */
 internal fun ForecastSnapshot.expiresAtMillis(requestedModel: ForecastModel): Long =
     forecastExpiresAtMillis(hourlyData, updatedAtUtcMillis, resolvedModel ?: requestedModel)
+
+/** When this forecast needs a refresh, seen at [nowMillis]; see [forecastRefreshAtMillis]. */
+internal fun ForecastSnapshot.refreshAtMillis(requestedModel: ForecastModel, nowMillis: Long): Long =
+    forecastRefreshAtMillis(updatedAtUtcMillis, expiresAtMillis(requestedModel), nowMillis)
 
 private fun ForecastSnapshot.isCurrent(
     requestedModel: ForecastModel,
     minimumForecastDays: Int,
     nowMillis: Long,
-): Boolean = forecastDays >= minimumForecastDays && nowMillis < expiresAtMillis(requestedModel)
+): Boolean = forecastDays >= minimumForecastDays && nowMillis < refreshAtMillis(requestedModel, nowMillis)
 
 private fun SavedForecast.toSnapshot() = ForecastSnapshot(
     days = hourlyData.dailyForecasts,

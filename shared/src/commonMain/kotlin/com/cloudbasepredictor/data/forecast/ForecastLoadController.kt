@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -19,6 +20,7 @@ class ForecastLoadController<T : Any>(
     private val refreshAtMillis: (T, Long) -> Long,
     private val nowMillis: () -> Long,
     private val readSaved: suspend () -> T? = { null },
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     data class State<T>(
         val value: T? = null,
@@ -37,14 +39,14 @@ class ForecastLoadController<T : Any>(
     private val scheduledRefresh = MutableStateFlow<Schedule?>(null)
     private var scheduleGeneration = 0L
     private var failures = 0
-    private var serverWaitUntilMillis = 0L
+    private var serverWait: RetryWait? = null
 
     /**
      * A refresh the user asked for. Returns why it failed, or null. A wait that the service asked
      * for is respected: until it ends, the last failure is returned without a request.
      */
     suspend fun refresh(): ForecastLoadError? {
-        if (nowMillis() < serverWaitUntilMillis || !load(forceRefresh = true)) {
+        if (isServerWaiting() || !load(forceRefresh = true)) {
             return mutableState.value.takeUnless { it.isLoading }?.error
         }
         return null
@@ -54,16 +56,12 @@ class ForecastLoadController<T : Any>(
     @Suppress("TooGenericExceptionCaught")
     suspend fun load(forceRefresh: Boolean = false): Boolean {
         if (!requestMutex.tryLock()) return false
-        var nextRefresh: Long? = null
+        var nextRefresh: ((Long) -> Long)? = null
         mutableState.update { it.loading() }
         return try {
             val value = fetchWithSavedFallback(::showSaved) { fetch(forceRefresh) }
             currentCoroutineContext().ensureActive()
-            val now = nowMillis()
-            // A response that is already stale backs off like a failure instead of reloading in a loop.
-            val deadline = refreshAtMillis(value, now)
-            failures = if (deadline > now) 0 else failures + 1
-            nextRefresh = if (failures == 0) deadline else now + ForecastRefreshScheduler.retryDelayMillis(failures)
+            nextRefresh = refreshAfterSuccess(value)
             mutableState.value = State(value = value)
             true
         } catch (exception: CancellationException) {
@@ -73,16 +71,16 @@ class ForecastLoadController<T : Any>(
             if (failure.isFatalRuntimeError()) throw failure
             failures++
             val error = failure.toForecastLoadError()
-            noteServerWait(error)
+            serverWait = error.retryAfterMillis?.let { RetryWait(it, nowMillis, timeSource) }
             mutableState.update { it.copy(isLoading = false, error = error) }
             if (mutableState.value.value != null) {
-                nextRefresh = nowMillis() + ForecastRefreshScheduler.retryDelayMillis(failures, error)
+                nextRefresh = refreshAfter(ForecastRefreshScheduler.retryDelayMillis(failures, error))
             }
             false
         } finally {
             mutableState.update { it.copy(isLoading = false) }
             if (nextRefresh == null && mutableState.value.value != null) {
-                nextRefresh = nowMillis() + ForecastRefreshScheduler.retryDelayMillis(1)
+                nextRefresh = refreshAfter(ForecastRefreshScheduler.retryDelayMillis(1))
             }
             val schedule = nextRefresh?.let { Schedule(++scheduleGeneration, it) }
             requestMutex.unlock()
@@ -95,8 +93,24 @@ class ForecastLoadController<T : Any>(
         }
     }
 
-    private fun noteServerWait(error: ForecastLoadError) {
-        serverWaitUntilMillis = error.retryAfterMillis?.let { nowMillis() + it } ?: 0
+    private fun refreshAfterSuccess(value: T): (Long) -> Long {
+        val now = nowMillis()
+        // A response that is already stale backs off like a failure instead of reloading in a loop.
+        val deadline = refreshAtMillis(value, now)
+        failures = if (deadline > now) 0 else failures + 1
+        return if (failures == 0) {
+            // Asked again while waiting: a corrected clock can make the forecast due earlier.
+            { minOf(deadline, refreshAtMillis(value, it)) }
+        } else {
+            refreshAfter(ForecastRefreshScheduler.retryDelayMillis(failures))
+        }
+    }
+
+    private fun isServerWaiting() = (serverWait?.remainingMillis ?: 0) > 0
+
+    private fun refreshAfter(delayMillis: Long): (Long) -> Long {
+        val wait = RetryWait(delayMillis, nowMillis, timeSource)
+        return { now -> now + wait.remainingMillis }
     }
 
     private suspend fun showSaved() {
@@ -108,10 +122,10 @@ class ForecastLoadController<T : Any>(
     /** Run in the platform lifecycle scope; leaving the target cancels delays and active requests. */
     suspend fun runAutoRefresh() {
         scheduledRefresh.filterNotNull().collectLatest { schedule ->
-            delayUntil(schedule.deadlineMillis, nowMillis)
+            delayUntil(nowMillis, schedule.deadlineMillis)
             load(forceRefresh = true)
         }
     }
 
-    private data class Schedule(val generation: Long, val deadlineMillis: Long)
+    private data class Schedule(val generation: Long, val deadlineMillis: (Long) -> Long)
 }

@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.forecast.firstShownDateAt
+import com.cloudbasepredictor.web.WebRouteState
+import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -222,6 +225,36 @@ class WebForecastPresentationTest {
         assertFailsWith<IncompleteForecastDataException> {
             buildWebForecastReadyState(input.copy(nowMillis = limit + 1))
         }
+    }
+
+    @Test
+    fun tappedDayIsSelectedWhileTheDeviceClockIsBehindTheForecast() {
+        val data = sampleHourlyData()
+        val days = listOf("2026-07-12", "2026-07-13", "2026-07-14")
+        val nextDays = data.copy(
+            dailyForecasts = days.map { data.dailyForecasts.single().copy(date = it) },
+            hourlyPoints = days.flatMap { date -> data.hourlyPoints.map { it.copy(date = date) } },
+        )
+        val chips = buildWebForecastReadyState(presentationInput(nextDays)).dayChips
+        assertEquals(days, chips.map { it.date })
+
+        val firstDate = nextDays.firstShownDateAt(NOW_MILLIS)
+        val shown = chips.indices.map { index ->
+            val tapped = WebRouteState(dayIndex = index, selectedDate = chips[index].date.takeIf { index > 0 })
+            chips[tapped.withSelectedDate(firstDate).dayIndex].date
+        }
+        assertEquals(days, shown)
+    }
+
+    @Test
+    fun forecastFromAClockThatWasAheadIsStale() {
+        val input = presentationInput(sampleHourlyData())
+        fun isStale(aheadMillis: Long) = buildWebForecastReadyState(
+            input.copy(result = input.result.copy(fetchedAtMillis = NOW_MILLIS + aheadMillis)),
+        ).isStale
+
+        assertFalse(isStale(aheadMillis = 5 * 60_000L))
+        assertTrue(isStale(aheadMillis = 3_600_000L))
     }
 
     private fun presentationInput(data: HourlyForecastData) = WebForecastPresentationInput(

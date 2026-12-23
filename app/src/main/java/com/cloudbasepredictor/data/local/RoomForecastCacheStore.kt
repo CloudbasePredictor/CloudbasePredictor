@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.local
 
+import com.cloudbasepredictor.data.forecast.CLOCK_TOLERANCE_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 
@@ -15,7 +16,14 @@ class RoomForecastCacheStore(
 
     override suspend fun upsert(record: ForecastCacheRecord) {
         dao.upsertForecast(record.toRoomEntity())
-        if (dao.count() > MAX_CACHED_FORECASTS) dao.deleteBeyond(MAX_CACHED_FORECASTS)
+        if (dao.count() > MAX_CACHED_FORECASTS) {
+            dao.deleteBeyond(
+                maxRows = MAX_CACHED_FORECASTS,
+                writtenPlaceId = record.placeId,
+                writtenModelApiName = record.requestedModelApiName,
+                latestMillis = record.fetchedAtMillis + CLOCK_TOLERANCE_MILLIS,
+            )
+        }
     }
 
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {

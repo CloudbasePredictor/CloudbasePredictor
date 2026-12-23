@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastLoadControllerTest {
@@ -90,6 +91,54 @@ class ForecastLoadControllerTest {
         assertEquals(2, calls)
         assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
         assertNull(controller.refresh())
+    }
+
+    @Test
+    fun clockSetBackDoesNotExtendTheWaitTheServiceNamed() = runTest {
+        var calls = 0
+        var movedMillis = 0L
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean ->
+                if (++calls == 1) throw RemoteApiException(429, "Too many requests", retryAfterMillis = 3_600_000)
+                "fresh"
+            },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime + movedMillis },
+            readSaved = { "saved" },
+            timeSource = testTimeSource,
+        )
+        controller.load()
+        movedMillis = -6 * 3_600_000L
+        advanceTimeBy(3_599_999)
+        assertEquals(ForecastLoadError.RateLimited(3_600_000), controller.refresh())
+        assertEquals(1, calls)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertNull(controller.refresh())
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun correctedClockMakesAForecastDueBeforeItsFirstDeadline() = runTest {
+        var calls = 0
+        var movedMillis = 3_600_000L
+        val nowMillis = { testScheduler.currentTime + movedMillis }
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> calls++; nowMillis() },
+            refreshAtMillis = { fetchedAt: Long, now: Long ->
+                forecastRefreshAtMillis(fetchedAt, expiresAtMillis = fetchedAt + 10_800_000, nowMillis = now)
+            },
+            nowMillis = nowMillis,
+        )
+        controller.load()
+        backgroundScope.launch { controller.runAutoRefresh() }
+        advanceTimeBy(120_001)
+        assertEquals(1, calls)
+
+        movedMillis = 0
+        advanceTimeBy(120_001)
+        assertEquals(2, calls)
     }
 
     @Test

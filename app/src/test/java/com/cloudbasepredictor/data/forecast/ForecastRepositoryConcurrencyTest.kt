@@ -389,6 +389,21 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
+    fun forecastFromAClockThatWasAheadIsLoadedAgain() = runBlocking {
+        val fixture = Fixture()
+        fixture.load()
+
+        fixture.nowMillis = NOW - 5 * 60_000L
+        assertTrue("five minutes are tolerated", fixture.repository.isCached(PLACE.id, MODEL))
+        fixture.nowMillis = NOW - HOUR
+        assertFalse(fixture.repository.isCached(PLACE.id, MODEL))
+
+        fixture.load(forceRefresh = false)
+        val shown = fixture.repository.observeForecast(PLACE.id, MODEL).first()
+        assertEquals(NOW - HOUR, shown?.updatedAtUtcMillis)
+    }
+
+    @Test
     fun memoryKeepsTheLatestForecastsAndEveryObservedOne() = runBlocking {
         val fixture = Fixture()
         fixture.load()
