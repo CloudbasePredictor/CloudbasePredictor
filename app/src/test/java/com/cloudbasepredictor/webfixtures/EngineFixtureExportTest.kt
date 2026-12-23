@@ -12,6 +12,7 @@ import com.cloudbasepredictor.domain.forecast.ThermalForecastInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastResult
 import com.cloudbasepredictor.domain.forecast.analyzeParcel
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
+import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -194,7 +195,7 @@ class EngineFixtureExportTest {
                 if (profile.size < 2) return@dayLoop
 
                 val heatingInput = SurfaceHeatingInput(
-                    hourOfDay = hp.hour,
+                    solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
                     shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
                     previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
                         ?.shortwaveRadiationWm2

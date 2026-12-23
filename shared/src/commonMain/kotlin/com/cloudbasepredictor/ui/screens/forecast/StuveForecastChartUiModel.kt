@@ -172,7 +172,8 @@ fun buildPlaceholderStuveChart(
     }
 
     val heatingInput = SurfaceHeatingInput(
-        hourOfDay = hour,
+        // The sample day has its solar noon at 13:00, like solarFactor above.
+        solarHour = hour - 1f,
         shortwaveRadiationWm2 = 800f * solarFactor,
         cloudCoverLowPercent = 25f,
         cloudCoverMidPercent = 10f,

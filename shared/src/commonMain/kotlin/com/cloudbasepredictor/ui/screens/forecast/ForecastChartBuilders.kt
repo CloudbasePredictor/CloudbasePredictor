@@ -16,6 +16,7 @@ import com.cloudbasepredictor.domain.forecast.analyzeCclHourly
 import com.cloudbasepredictor.domain.forecast.estimateSurfaceHeating
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
 import com.cloudbasepredictor.domain.forecast.primaryCclResult
+import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import com.cloudbasepredictor.util.toFixedDecimalString
 
 /**
@@ -135,7 +136,7 @@ fun buildStuveChartFromData(
     }
 
     val heatingInput = SurfaceHeatingInput(
-        hourOfDay = hourPoint.hour,
+        solarHour = solarHourOfDay(hourPoint.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
         shortwaveRadiationWm2 = hourPoint.shortwaveRadiationWm2?.toFloat(),
         previousShortwaveRadiationWm2 = dayPoints
             .firstOrNull { it.hour == hourPoint.hour - 1 }
@@ -255,7 +256,7 @@ fun buildThermicChartFromData(
             .forEach { pressureLevelAltitudesKm += it.heightKm }
 
         val heatingInput = SurfaceHeatingInput(
-            hourOfDay = hp.hour,
+            solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
             shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
             previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
                 ?.shortwaveRadiationWm2

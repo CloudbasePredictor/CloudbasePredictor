@@ -77,6 +77,15 @@ buoyancy is constant: `B = -9.81*0.01/1.01 m/s²`. Its exact integrated magnitud
 so the parcel stays unsaturated over the supplied column. The stable environment is a
 prescribed perturbation, not an independently hydrostatically rebalanced sounding.
 
+## Surface heating and solar time
+
+`estimateSurfaceHeating` scales the heating with a triangle: 1 at solar noon, 0 eight hours away, and no
+heating more than seven hours from solar noon. The hour is mean local solar time,
+`clock hour - UTC offset + longitude / 15`, so the same sun gives the same heating whatever the clocks say.
+
+The equation of time (at most 16 minutes) is left out. It changes the factor by at most 0.034; on the
+recorded Brauneck day the full 16 minutes move the tops of the drawn thermals by at most 25 m.
+
 ## Independent reproduction
 
 The additional values and profile inputs were calculated with Python standard-library
