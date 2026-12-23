@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -109,6 +110,12 @@ fun ForecastScaffold(
                     mapPanel = mapPanel,
                     messages = messages,
                     altitudeChartModifier = altitudeChartModifier,
+                    // Beside the controls the chart reaches the top of the window.
+                    topInsets = if (controls == ForecastControls.BESIDE_CHART) {
+                        WindowInsets.statusBars
+                    } else {
+                        WindowInsets(0)
+                    },
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
                 if (controls == ForecastControls.AROUND_CHART && lastDayChips.isNotEmpty()) {
@@ -186,6 +193,8 @@ private fun ForecastChartArea(
     mapPanel: (@Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit)?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
+    /** What the system draws over the top of the chart. */
+    topInsets: WindowInsets,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -215,6 +224,7 @@ private fun ForecastChartArea(
                     onClick = { onOpenDialog(ForecastDialog.HELP) },
                     modifier = Modifier
                         .align(Alignment.TopStart)
+                        .windowInsetsPadding(topInsets)
                         .padding(start = HELP_BUTTON_START, top = 8.dp),
                 )
             }
@@ -241,6 +251,7 @@ private fun ForecastChartArea(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .onSizeChanged { modelButtonBottomPx = it.height }
+                .windowInsetsPadding(topInsets)
                 .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
         )
     }

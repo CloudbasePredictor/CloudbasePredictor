@@ -2,14 +2,17 @@
 
 package com.cloudbasepredictor.ui.screens.map
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -25,13 +28,30 @@ internal fun FavoritesDialogsRoute(
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ReportFavoriteFailures(viewModel)
     FavoritesDialogs(
         state = state,
         favorites = uiState.favoritePlaces,
         opensAtStart = uiState.startWithFavorites,
         onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
-        onManualFavoriteSave = viewModel::addManualFavorite,
+        // Here a place that is chosen shows its forecast, as after a tap on the map.
+        onManualFavoriteSave = { place ->
+            viewModel.addManualFavorite(place)
+            onOpenForecast(PlaceLocation.fromSavedPlace(place))
+        },
     )
+}
+
+@Composable
+internal fun ReportFavoriteFailures(viewModel: MapViewModel) {
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            if (event == MapEvent.FavoriteUpdateFailed) {
+                Toast.makeText(context, R.string.favorite_update_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 }
 
 /** The list of the favorites and the form that adds one by its coordinates. */

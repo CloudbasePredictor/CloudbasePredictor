@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -82,20 +83,16 @@ fun MapRoute(
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
+    // The panes beside the map change what opening a forecast means, while this keeps collecting.
+    val openForecast by rememberUpdatedState(onOpenForecast)
     LaunchedEffect(viewModel) {
-        viewModel.events.collectLatest { event ->
-            when (event) {
-                is MapEvent.OpenForecast -> onOpenForecast(event.placeLocation)
-                MapEvent.FavoriteUpdateFailed -> Toast.makeText(
-                    context,
-                    R.string.favorite_update_failed,
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
+        viewModel.events.collect { event ->
+            if (event is MapEvent.OpenForecast) openForecast(event.placeLocation)
         }
     }
+    // Beside the rail its dialogs report the failure, also while the map is closed.
+    if (!hasNavigationRail) ReportFavoriteFailures(viewModel)
 
     MapScreen(
         uiState = uiState,
