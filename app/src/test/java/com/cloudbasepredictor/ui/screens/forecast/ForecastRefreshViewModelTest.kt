@@ -48,6 +48,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -106,6 +107,26 @@ class ForecastRefreshViewModelTest {
         advanceTimeBy(120_000)
         runCurrent()
         assertEquals("Success should restore the future model deadline", 2, repository.forceRefreshRequests.size)
+    }
+
+    @Test
+    fun outOfMemoryErrorDuringALoadIsNotShownAsALoadError() {
+        // runTest rethrows what the view model scope leaves uncaught.
+        assertThrows(OutOfMemoryError::class.java) {
+            runTest {
+                val repository = ScriptedRepository(clock()) { throw OutOfMemoryError("test") }
+                val viewModel = createViewModel(repository)
+                backgroundScope.launch { viewModel.uiState.collect {} }
+                val errors = mutableListOf<ForecastLoadError>()
+                backgroundScope.launch { viewModel.networkErrorEvent.collect { errors += it } }
+                viewModel.setPlaceLocation(LOCATION)
+                runCurrent()
+                viewModel.retryLoad()
+                runCurrent()
+
+                assertEquals(emptyList<ForecastLoadError>(), errors)
+            }
+        }
     }
 
     @Test

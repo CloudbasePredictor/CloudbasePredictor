@@ -254,7 +254,7 @@ class MapViewModel @Inject constructor(
                 }
             } catch (throwable: CancellationException) {
                 throw throwable
-            } catch (throwable: Throwable) {
+            } catch (throwable: Exception) {
                 if (lastLaunchSiteBoundsKey == bounds.key) {
                     lastLaunchSiteBoundsKey = null
                 }

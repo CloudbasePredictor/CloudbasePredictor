@@ -503,7 +503,7 @@
     <ID>TooGenericExceptionCaught:ForecastCacheMaintenance.kt:ForecastCacheMaintenance$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ForecastRepository.kt:InMemoryForecastRepository$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DefaultLaunchSiteRepository.kt:DefaultLaunchSiteRepository$throwable: Throwable</ID>
-    <ID>TooGenericExceptionCaught:MapViewModel.kt:MapViewModel$throwable: Throwable</ID>
+    <ID>TooGenericExceptionCaught:MapViewModel.kt:MapViewModel$throwable: Exception</ID>
     <ID>TooManyFunctions:CclAnalysis.kt:com.cloudbasepredictor.domain.forecast.CclAnalysis.kt</ID>
     <ID>TooManyFunctions:CloudForecastView.kt:com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView.kt</ID>
     <ID>TooManyFunctions:FavoritePlacesBackupStore.kt:FavoritePlacesBackupStore</ID>

@@ -160,10 +160,12 @@ class CachingLaunchSiteSnapshotSource(
 
     private fun parseManifestOrNull(bytes: ByteArray): LaunchSiteSnapshotManifest? =
         runCatching { json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString()) }
+            .rethrowError()
             .getOrNull()
 
     private fun parseTileOrNull(bytes: ByteArray): ParaglidingEarthFeatureCollection? =
         runCatching { json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString()) }
+            .rethrowError()
             .getOrNull()
 
     companion object {
@@ -189,7 +191,10 @@ private fun ensureSuccess(response: HttpResponse) {
 }
 
 private fun readOrNull(file: File): ByteArray? =
-    runCatching { file.takeIf(File::isFile)?.readBytes() }.getOrNull()
+    runCatching { file.takeIf(File::isFile)?.readBytes() }.rethrowError().getOrNull()
+
+/** Only exceptions mean an unusable file; an [Error] such as [OutOfMemoryError] must not be hidden. */
+private fun <T> Result<T>.rethrowError(): Result<T> = onFailure { if (it is Error) throw it }
 
 /** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */
 private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
@@ -198,7 +203,7 @@ private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
         val temporary = File(file.parentFile, "${file.name}.tmp")
         temporary.writeBytes(bytes)
         temporary.renameTo(file).also { renamed -> if (!renamed) temporary.delete() }
-    }.onFailure { error -> Timber.w(error, "Could not store a launch-site snapshot file") }
+    }.rethrowError().onFailure { error -> Timber.w(error, "Could not store a launch-site snapshot file") }
     return stored.getOrDefault(false)
 }
 

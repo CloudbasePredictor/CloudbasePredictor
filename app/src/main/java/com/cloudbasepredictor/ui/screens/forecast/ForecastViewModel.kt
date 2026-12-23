@@ -515,7 +515,8 @@ class ForecastViewModel @Inject constructor(
             loadError.value = null
             refreshBackoff.value = if (isCurrent) RefreshBackoff() else nextBackoff(error = null)
         }.onFailure { throwable ->
-            if (throwable is CancellationException) {
+            // An Error, such as OutOfMemoryError, is not a load failure: it must reach the crash report.
+            if (throwable is CancellationException || throwable is Error) {
                 throw throwable
             }
             val error = throwable.toForecastLoadError()

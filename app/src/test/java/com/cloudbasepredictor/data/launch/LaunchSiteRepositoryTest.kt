@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.IOException
 
 class LaunchSiteRepositoryTest {
     @Test
@@ -23,6 +25,41 @@ class LaunchSiteRepositoryTest {
 
         assertEquals(0, sites.size)
         assertEquals(0, source.manifestLoads)
+    }
+
+    @Test
+    fun manifestLoad_hidesOnlyExceptions() {
+        fun load(failure: Throwable) = runBlocking {
+            StaticLaunchSiteRepository(FailingSnapshotSource(manifestFailure = failure)).getLaunchSites(testBounds)
+        }
+
+        assertEquals(0, load(IOException("offline")).size)
+        assertThrows(OutOfMemoryError::class.java) { load(OutOfMemoryError("test")) }
+    }
+
+    @Test
+    fun tileLoad_hidesOnlyExceptions() {
+        fun load(failure: Throwable) = runBlocking {
+            StaticLaunchSiteRepository(FailingSnapshotSource(tileFailure = failure)).getLaunchSites(testBounds)
+        }
+
+        assertEquals(0, load(IOException("offline")).size)
+        assertThrows(OutOfMemoryError::class.java) { load(OutOfMemoryError("test")) }
+        assertThrows(LinkageError::class.java) { load(LinkageError("test")) }
+    }
+
+    private class FailingSnapshotSource(
+        private val manifestFailure: Throwable? = null,
+        private val tileFailure: Throwable? = null,
+    ) : LaunchSiteSnapshotSource {
+        override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
+            manifestFailure?.let { throw it }
+            val tile = LaunchSiteSnapshotTile(path = "tile", south = 44.0, west = 4.0, north = 46.0, east = 8.0)
+            return LaunchSiteSnapshotManifest(tiles = listOf(tile))
+        }
+
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection =
+            throw checkNotNull(tileFailure)
     }
 
     private class FakeLaunchSiteDisplayRepository(

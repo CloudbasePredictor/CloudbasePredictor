@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,6 +37,20 @@ class PlaceRepositoryDatabaseFailureTest {
 
         assertEquals(listOf(BRAUNECK), repository.observeFavoritePlaces().first())
         assertFalse("Favorites failures are database failures", errors.isCacheAvailable)
+    }
+
+    @Test
+    fun outOfMemoryErrorInTheFavoritesQuery_isNotHiddenByTheBackup() {
+        val dao = object : SavedPlaceDao by InMemorySavedPlaceDao() {
+            override fun observeFavoritePlaces(): Flow<List<SavedPlaceEntity>> =
+                flow { throw OutOfMemoryError("test") }
+        }
+
+        assertThrows(OutOfMemoryError::class.java) {
+            runTest {
+                repository(dao, StandardTestDispatcher(testScheduler)).observeFavoritePlaces().first()
+            }
+        }
     }
 
     @Test
