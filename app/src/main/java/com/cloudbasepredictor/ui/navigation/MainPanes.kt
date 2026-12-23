@@ -41,6 +41,7 @@ import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.PaneArrangement
 import com.cloudbasepredictor.ui.panes.PaneBorder
+import com.cloudbasepredictor.ui.screens.forecast.ForecastCloseButton
 import com.cloudbasepredictor.ui.screens.map.MapPane
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
@@ -156,7 +157,10 @@ private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boole
     val entry = navigator.forecastEntry
     val place = navigator.place
     if (entry == null || place == null) {
-        ForecastWithoutPlace(onOpenMap = navigator::openMap.takeUnless { canClose })
+        ForecastWithoutPlace(
+            onOpenMap = navigator::openMap.takeUnless { canClose },
+            onClose = navigator::closeForecast.takeIf { canClose },
+        )
         return
     }
     CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
@@ -176,16 +180,28 @@ private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boole
 
 /** Stands beside the map until the user has chosen a place there. */
 @Composable
-private fun ForecastWithoutPlace(onOpenMap: (() -> Unit)?) {
+private fun ForecastWithoutPlace(onOpenMap: (() -> Unit)?, onClose: (() -> Unit)?) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        ) {
-            Text(text = stringResource(R.string.forecast_choose_location), textAlign = TextAlign.Center)
-            if (onOpenMap != null) {
-                Button(onClick = onOpenMap) { Text(text = stringResource(R.string.cd_open_map)) }
+        Box {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                Text(text = stringResource(R.string.forecast_choose_location), textAlign = TextAlign.Center)
+                if (onOpenMap != null) {
+                    Button(onClick = onOpenMap) { Text(text = stringResource(R.string.cd_open_map)) }
+                }
+            }
+            if (onClose != null) {
+                ForecastCloseButton(
+                    label = stringResource(R.string.cd_close_forecast),
+                    onClick = onClose,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                        .padding(4.dp),
+                )
             }
         }
     }
@@ -196,5 +212,5 @@ private const val PANES_FADE_MILLIS = 300
 @Preview(showBackground = true, widthDp = 480, heightDp = 480)
 @Composable
 private fun ForecastWithoutPlacePreview() {
-    CloudbasePredictorTheme { ForecastWithoutPlace(onOpenMap = {}) }
+    CloudbasePredictorTheme { ForecastWithoutPlace(onOpenMap = null, onClose = {}) }
 }

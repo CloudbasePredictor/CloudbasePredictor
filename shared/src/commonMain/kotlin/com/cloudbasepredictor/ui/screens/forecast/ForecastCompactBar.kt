@@ -76,7 +76,7 @@ internal fun ForecastCompactBar(
                 modifier = Modifier.weight(1f).height(CONTROL_SIZE),
             )
             ForecastRefreshButton(strings, uiState.canRefresh, uiState.isRefreshing, onClick = actions.onRefresh)
-            actions.onClose?.let { ForecastCloseButton(strings, onClick = it) }
+            actions.onClose?.let { ForecastCloseButton(strings.closeForecast, onClick = it) }
         }
     }
 }

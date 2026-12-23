@@ -88,6 +88,7 @@ fun WebForecastDestination(
     if (location == null) {
         WebForecastNoLocation(
             onOpenMap = onOpenMap.takeIf { onClose == null },
+            onClose = onClose,
             onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = modifier,
         )

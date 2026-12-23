@@ -121,7 +121,7 @@ fun ForecastTopBar(
                             Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
                         }
                     }
-                    if (onClose != null) ForecastCloseButton(strings, onClick = onClose)
+                    if (onClose != null) ForecastCloseButton(strings.closeForecast, onClick = onClose)
                 }
             }
         }
@@ -220,9 +220,9 @@ internal fun ForecastRefreshButton(
 
 /** Leaves only the map on the screen. */
 @Composable
-internal fun ForecastCloseButton(strings: ForecastScreenStrings, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.testTag(ForecastTestTags.CLOSE_BUTTON)) {
-        Icon(imageVector = Icons.Outlined.Close, contentDescription = strings.closeForecast)
+fun ForecastCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.testTag(ForecastTestTags.CLOSE_BUTTON)) {
+        Icon(imageVector = Icons.Outlined.Close, contentDescription = label)
     }
 }
 
