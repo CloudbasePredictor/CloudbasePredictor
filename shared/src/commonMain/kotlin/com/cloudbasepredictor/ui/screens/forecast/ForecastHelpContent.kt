@@ -36,7 +36,7 @@ import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** Title of the help dialog for the selected chart. */
 fun forecastHelpTitle(mode: ForecastMode, strings: ForecastHelpStrings): String = when (mode) {
@@ -502,7 +502,7 @@ private fun WindSpeedLegend(strings: ForecastHelpStrings, displayUnits: DisplayU
 @Preview(name = "Forecast help content", showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun ForecastHelpContentPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ForecastHelpContent(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
             strings = ForecastPreviewData.helpStrings,

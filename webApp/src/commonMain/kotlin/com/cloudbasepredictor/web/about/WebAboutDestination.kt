@@ -32,19 +32,17 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebBuildConfig
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.presentation.WebScreenTitle
 import com.cloudbasepredictor.web.i18n.russianWebStrings
 
-/**
- * Web "About" screen. Mirrors the Android AboutScreen attribution content so the four navigation
- * destinations match the Android app. The version is injected at build time via [WebBuildConfig]
- * (generated from the `cloudbaseVersionName` Gradle property). Strings are English for now; Stage F
- * migrates them to shared Compose resources.
- */
+/** Opened from the settings, with the credits of the Android app's about screen. */
 @Suppress("LongMethod")
 @Composable
 fun WebAboutDestination(
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -61,11 +59,7 @@ fun WebAboutDestination(
             verticalArrangement = Arrangement.spacedBy(SectionSpacing),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(HeaderSpacing)) {
-                Text(
-                    text = strings.aboutTitle,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
+                WebScreenTitle(strings.aboutTitle, onBack)
                 Text(
                     text = "Cloudbase Predictor",
                     style = MaterialTheme.typography.titleLarge,
@@ -125,7 +119,7 @@ private fun AboutSection(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
     ) {
         Column(
@@ -204,17 +198,17 @@ private val ProviderSpacing = 6.dp
 @Preview(name = "Web about", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable
 private fun WebAboutDestinationPreview() {
-    MaterialTheme {
-        WebAboutDestination()
+    CloudbasePredictorTheme {
+        WebAboutDestination(onBack = {})
     }
 }
 
 @Preview(name = "Web about, Russian", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable
 private fun WebAboutDestinationRussianPreview() {
-    MaterialTheme {
+    CloudbasePredictorTheme {
         CompositionLocalProvider(LocalWebStrings provides russianWebStrings) {
-            WebAboutDestination()
+            WebAboutDestination(onBack = {})
         }
     }
 }

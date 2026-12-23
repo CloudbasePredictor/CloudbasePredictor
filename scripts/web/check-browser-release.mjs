@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { forecastFixtureForToday } from "./forecast-fixture.mjs";
+import { forecastFixtureForToday, repeatForecastDay } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -36,14 +36,14 @@ const MAP_STYLE_HOST = "tiles.openfreemap.org";
 // One transparent pixel.
 const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-const NAVIGATION_NAMES = ["Map", "Forecast", "Settings", "About"];
+const NAVIGATION_NAMES = ["Favorites", "Map", "Forecast", "Settings"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
 const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
-// The caption below the chart; an outdated forecast is spoken as such.
-const FORECAST_CAPTION = /Forecast data by Open-Meteo\.com · \d+\s(?:min|h|days)\sold$/u;
-const OUTDATED_CAPTION = /^Outdated forecast\. .*Forecast data by Open-Meteo\.com · 3\sh\sold$/u;
+// The caption below the model button; an outdated forecast is spoken as such.
+const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const TOP_ALTITUDE_EXPRESSION =
@@ -326,10 +326,6 @@ try {
     );
   }
   check(
-    "shareable forecast exposes an accessible Copy link control",
-    findAccessibleControl(accessibility, "Copy link") !== undefined,
-  );
-  check(
     "deterministic forecast fixture was requested",
     apiMocks.forecastRequests > 0,
     String(apiMocks.forecastRequests),
@@ -338,7 +334,7 @@ try {
   const forecastModeResults = await exerciseForecastModes(browser);
 
   // Forecast model selector: pill opens an in-canvas sheet listing every model with Best Effort
-  // last (mirrors Android's ModelSelectorOverlay). Opened and closed without changing the model so
+  // last (mirrors Android's model list). Opened and closed without changing the model so
   // the deterministic forecast request contract (icon_seamless) is preserved.
   await clickAccessibleControl(browser, "Forecast model: ICON Seamless", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
@@ -359,7 +355,8 @@ try {
   // them on again.
   const launchSitesControlName = config.browser.persistenceSelections
     .find((selection) => selection.id === "launch-sites").controlName;
-  await clickAccessibleControl(browser, "Settings", config.browser.interactionTimeoutMillis);
+  // On a phone the settings open from the map, so go there by address to keep the map unvisited.
+  await evaluate(browser, `location.hash = location.hash.replace(/^#[^?]*/u, "#/settings")`);
   const defaultLaunchSitesNodes = await waitForAccessibility(
     browser,
     (nodes) => findAccessibleControl(nodes, launchSitesControlName) !== undefined,
@@ -384,7 +381,7 @@ try {
   );
   const disabledMapTransfersStart = transfers.length;
 
-  await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
+  await clickAccessibleControl(browser, "Back", config.browser.interactionTimeoutMillis);
   await waitForExpression(
     browser,
     `document.querySelector(".cloudbase-map-root") !== null &&
@@ -560,10 +557,11 @@ try {
     confirmedHash,
   );
   check(
-    "confirmed forecast retains the Copy link control",
-    findAccessibleControl(confirmedForecastAccessibility, "Copy link") !== undefined,
+    "confirmed forecast belongs to a favorite",
+    findAccessibleControl(confirmedForecastAccessibility, "Edit favorite") !== undefined,
   );
   await evaluate(browser, "globalThis.__cloudbaseCopiedText = null");
+  await clickAccessibleControl(browser, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Copy link", config.browser.interactionTimeoutMillis);
   const expectedShareUrl = `${baseUrl}${confirmedHash}`;
   await waitForExpression(
@@ -581,10 +579,9 @@ try {
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
-  // The list of favorites opens from the star in the title row, which a phone shows on the map tab,
-  // so the web navigation matches the Android app's four destinations (Map, Forecast, Settings, About).
+  // On a phone the list of favorites opens from the star on the map, as in the Android app.
   const favoriteOpenControlName = `Open forecast for ${MOCK_LOCATION.name}`;
-  await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
+  await clickAccessibleControl(browser, "Open map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Favorite locations", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
     browser,
@@ -672,7 +669,7 @@ try {
   // The persistence journey turned "Show paragliding launch sites" back on; open the map (route is
   // centered on the deterministic location) and confirm the tiles for the viewport are loaded.
   const launchTransfersStart = transfers.length;
-  await clickAccessibleControl(browser, "Map", config.browser.interactionTimeoutMillis);
+  await clickAccessibleControl(browser, "Back", config.browser.interactionTimeoutMillis);
   await waitForExpression(
     browser,
     `document.querySelector(".cloudbase-map-canvas canvas") !== null`,
@@ -784,6 +781,7 @@ try {
     paraglidingRequests.join(", "),
   );
 
+  await clickAccessibleControl(browser, "Settings", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "About", config.browser.interactionTimeoutMillis);
   const aboutSourceControl = await waitForAccessibleControl(
     browser,
@@ -854,9 +852,9 @@ try {
     config.browser.forecastReadyTimeoutMillis,
     "saved forecast without a network",
   );
-  offlineState.showsSavedForecast = savedNodes.some((node) => /saved forecast$/iu.test(node.name.trim())) &&
+  offlineState.showsSavedForecast = isForecastReadyAccessibility(savedNodes) &&
     !savedNodes.some((node) => node.name.includes(REFRESH_FAILED_OFFLINE));
-  check("without a network the saved forecast is shown as saved and outdated", offlineState.showsSavedForecast);
+  check("without a network the saved forecast is shown as outdated", offlineState.showsSavedForecast);
   await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
   await waitForAccessibility(
     browser,
@@ -876,8 +874,9 @@ try {
   // --- Interface language ---
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
   // starts in English, so the German names are absent until the choice is made.
+  await clickAccessibleControl(browser, "Open map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Settings", config.browser.interactionTimeoutMillis);
-  const germanNavigation = ["Karte", "Vorhersage", "Einstellungen", "Info"];
+  const germanNavigation = ["Zurück", "Info"];
   const hasGermanNavigation = (nodes) =>
     germanNavigation.every((name) => findAccessibleControl(nodes, name)?.name.trim() === name);
   const languageState = {
@@ -908,8 +907,10 @@ try {
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
+  const history = await exerciseHistory(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
-  const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
+  const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
 
   check(
@@ -959,8 +960,10 @@ try {
       shortScreenDialogs,
       narrowScreen,
       portrait,
+      dayRow,
+      history,
       landscape,
-      mapTab,
+      fullMap,
       softwareCompositing,
       offlineRecovery: offlineState,
       language: languageState,
@@ -1082,6 +1085,9 @@ function installDeterministicApiMocks(client) {
     offline: false,
     offlineRequests: 0,
     location: MOCK_LOCATION,
+    model: "icon_seamless",
+    // The number of days asked for, and answered when there is more than the recorded one.
+    forecastDays: 7,
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -1123,6 +1129,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : forecastBody();
+    if (!isPreflight && state.forecastDays > 7) body = repeatForecastDay(body, state.forecastDays);
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -1187,10 +1194,10 @@ function validateForecastMockRequest(url, method, state) {
   if (Math.abs(Number(request.longitude) - state.location.longitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast longitude: ${request.longitude}`);
   }
-  if (request.model !== "icon_seamless") {
+  if (request.model !== state.model) {
     state.failures.push(`Unexpected forecast model: ${request.model}`);
   }
-  if (request.forecastDays !== "7") {
+  if (request.forecastDays !== String(state.forecastDays)) {
     state.failures.push(`Unexpected forecast horizon: ${request.forecastDays}`);
   }
   if (request.timezone !== "auto") {
@@ -1226,16 +1233,18 @@ async function exerciseForecastModes(client) {
     await waitForBrowserPaint(client);
     const nodes = await waitForAccessibility(
       client,
-      (snapshot) => findAccessibleNode(snapshot, mode.rendererName) !== undefined,
+      // The previous chart fades out, so both are there for a moment.
+      (snapshot) => config.browser.forecastModes.every(({ rendererName }) =>
+        (findChart(snapshot, rendererName) !== undefined) === (rendererName === mode.rendererName)),
       config.browser.interactionTimeoutMillis,
       `${mode.controlName} renderer accessibility node`,
     );
     const control = findAccessibleControl(nodes, mode.controlName);
-    const renderer = findAccessibleNode(nodes, mode.rendererName);
+    const renderer = findChart(nodes, mode.rendererName);
     const unexpectedRendererNames = config.browser.forecastModes
       .filter((candidate) => candidate.rendererName !== mode.rendererName)
       .map((candidate) => candidate.rendererName)
-      .filter((name) => findAccessibleNode(nodes, name) !== undefined);
+      .filter((name) => findChart(nodes, name) !== undefined);
     const accessibleSelected = accessibleNodeMatchesState(control, "selected");
     const visual = await captureRendererVisualMetrics(client, renderer.backendDOMNodeId);
     const visualConfig = config.browser.chartVisual;
@@ -1294,7 +1303,7 @@ async function exerciseForecastModes(client) {
     );
     if (mode.routeValue === "cloud") {
       check(
-        "Cloud chart starts with the sunshine row and its sun symbol",
+        "Cloud chart starts with the sunshine row right below the model button and its caption",
         visual.topLeftSunPixels > 0,
         `${visual.topLeftSunPixels} sun-colored pixels in the first row label`,
       );
@@ -1324,7 +1333,7 @@ async function exerciseChartControls(client) {
     await clickAccessibleControl(client, mode.controlName, timeout);
     await waitForAccessibility(
       client,
-      (nodes) => findAccessibleNode(nodes, mode.rendererName) !== undefined,
+      (nodes) => findChart(nodes, mode.rendererName) !== undefined,
       timeout,
       `${mode.controlName} view before its help`,
     );
@@ -1374,12 +1383,12 @@ async function exerciseChartControls(client) {
 async function wheelOverRenderer(client, mode, notches) {
   const nodes = await waitForAccessibility(
     client,
-    (snapshot) => findAccessibleNode(snapshot, mode.rendererName) !== undefined,
+    (snapshot) => findChart(snapshot, mode.rendererName) !== undefined,
     config.browser.interactionTimeoutMillis,
     `${mode.controlName} view before the wheel`,
   );
   await waitForBrowserPaint(client);
-  const bounds = await nodeBounds(client, findAccessibleNode(nodes, mode.rendererName).backendDOMNodeId);
+  const bounds = await nodeBounds(client, findChart(nodes, mode.rendererName).backendDOMNodeId);
   await client.send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
     x: bounds.x + bounds.width / 2,
@@ -1452,28 +1461,17 @@ async function exerciseForecastMapPanel(client) {
   const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
   const chartBounds = async () => nodeBounds(
     client,
-    findAccessibleNode(await accessibilitySnapshot(client), thermic.rendererName).backendDOMNodeId,
+    findChart(await accessibilitySnapshot(client), thermic.rendererName).backendDOMNodeId,
   );
   await clickAccessibleControl(client, thermic.controlName, timeout);
   await waitForAccessibility(
     client,
-    (nodes) => findAccessibleNode(nodes, thermic.rendererName) !== undefined,
+    (nodes) => findChart(nodes, thermic.rendererName) !== undefined,
     timeout,
     "Thermic view before the map panel",
   );
   const closed = await chartBounds();
-  const mapTab = await nodeBounds(
-    client,
-    (await waitForAccessibleControl(client, "Map", timeout)).backendDOMNodeId,
-  );
-  const handle = { x: await evaluate(client, "innerWidth / 2"), y: mapTab.y - 14 };
-  await dragMouse(client, handle, { x: handle.x, y: handle.y - 300 });
-  await waitForExpression(
-    client,
-    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
-    config.browser.mapMountTimeoutMillis,
-    "map panel under the chart",
-  );
+  await openMapPanel(client, closed);
   await delay(500);
   const open = await chartBounds();
   const map = await evaluate(client, `(() => {
@@ -1523,6 +1521,18 @@ async function exerciseForecastMapPanel(client) {
   return { closed, open, map, darkPixels, ...panel };
 }
 
+/** Drags the handle right below the chart with the bounds [chart]. */
+async function openMapPanel(client, chart) {
+  const handle = { x: chart.x + chart.width / 2, y: chart.y + chart.height + 12 };
+  await dragMouse(client, handle, { x: handle.x, y: handle.y - 300 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "map panel under the chart",
+  );
+}
+
 // The favorites dialog opens by itself over the map. The map is HTML above the canvas, so the
 // accessibility tree and element.click() worked even while the map hid the dialog and took its taps.
 // Therefore compare pixels and send real mouse input.
@@ -1542,7 +1552,10 @@ async function exerciseDialogsOverMap(client, appUrl) {
   const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
   const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
   const results = [];
-  for (const size of [{ width: 390, height: 844, mobile: true }, { width: 1280, height: 800, mobile: false }]) {
+  for (const { star, ...size } of [
+    { star: "Favorite locations", width: 390, height: 844, mobile: true },
+    { star: "Favorites", width: 1280, height: 800, mobile: false },
+  ]) {
     const label = `${size.width}x${size.height}`;
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
     await client.send("Page.navigate", { url: "about:blank" });
@@ -1566,7 +1579,7 @@ async function exerciseDialogsOverMap(client, appUrl) {
     const withoutDialog = await capturePixels(client, cardArea);
     check(`${label} favorites dialog is drawn above the map`, withDialog !== withoutDialog);
 
-    await clickControlWithMouse(client, "Favorite locations", timeout);
+    await clickControlWithMouse(client, star, timeout);
     await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites from the star`);
     await clickPoint(client, { x: close.x + close.width / 2, y: size.height - 100 });
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} click outside closes`);
@@ -1576,7 +1589,7 @@ async function exerciseDialogsOverMap(client, appUrl) {
     );
     check(`${label} click outside the dialog does not reach the map`, !selected);
 
-    await clickControlWithMouse(client, "Favorite locations", timeout);
+    await clickControlWithMouse(client, star, timeout);
     await clickControlWithMouse(client, openForecast, timeout);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast from favorites`);
     const hash = await evaluate(client, "location.hash");
@@ -1690,12 +1703,12 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
     const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === mode);
     const nodes = await waitForAccessibility(
       client,
-      (snapshot) => findAccessibleNode(snapshot, rendererName) !== undefined,
+      (snapshot) => findChart(snapshot, rendererName) !== undefined,
       timeout,
       `${mode} on a narrow screen`,
     );
     await delay(500);
-    return nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
+    return nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
   };
 
   const wind = await boundsOf("wind");
@@ -1793,7 +1806,7 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places, namedPlaces };
 }
 
-async function exerciseMapTab(client, origin, appUrl, apiMocks) {
+async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // From here on the map style is a mock too: the map can fail and recover on demand.
   await client.send("Fetch.enable", {
@@ -2020,23 +2033,38 @@ async function exerciseSoftwareCompositing(appUrl) {
   let client;
   try {
     client = await CdpClient.connect(await createPage(software.debuggerUrl, "about:blank"));
-    await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
+    const mocks = installDeterministicApiMocks(client);
+    await Promise.all([
+      client.send("Page.enable"),
+      client.send("Runtime.enable"),
+      client.send("DOM.enable"),
+      client.send("Accessibility.enable"),
+      client.send("Fetch.enable", { patterns: [{ urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" }] }),
+    ]);
     const size = { width: 360, height: 740 };
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
-    await client.send("Page.navigate", { url: `${appUrl}#/map` });
-    await waitForExpression(
+    await client.send("Page.navigate", { url: forecastUrl(appUrl, MOCK_LOCATION, "thermic") });
+    const nodes = await waitForForecastReady(
       client,
-      `document.querySelector(".cloudbase-map-root .maplibregl-canvas") !== null`,
-      config.browser.mapMountTimeoutMillis,
-      "map without a GPU",
+      config.browser.forecastReadyTimeoutMillis,
+      "forecast without a GPU",
     );
+    const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+    await openMapPanel(client, await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId));
     await delay(1_000);
     // The strip shows only while the whole page is captured, as on a real screen.
     const { pixels } = await readPixels(client, undefined);
-    const mapBottom = await evaluate(client, `document.querySelector(".cloudbase-map-root").getBoundingClientRect().bottom`);
+    const mapBottom = await evaluate(
+      client,
+      `document.querySelector(".cloudbase-forecast-map").getBoundingClientRect().bottom`,
+    );
     const colorAt = (y) => pixels[Math.round(y) * size.width + 3].join(",");
-    const colors = { belowMap: colorAt(mapBottom + 6), inNavigationBar: colorAt(mapBottom + 40) };
-    check("no strip between the map and the navigation bar", colors.belowMap === colors.inNavigationBar, JSON.stringify(colors));
+    const colors = { belowMap: colorAt(mapBottom + 6), besideDays: colorAt(mapBottom + 40) };
+    check(
+      "no strip between the map and the days",
+      mapBottom + 40 < size.height && colors.belowMap === colors.besideDays && mocks.failures.length === 0,
+      JSON.stringify({ mapBottom, ...colors, failures: mocks.failures }),
+    );
     return colors;
   } finally {
     client?.close();
@@ -2045,44 +2073,70 @@ async function exerciseSoftwareCompositing(appUrl) {
   }
 }
 
-// On a phone the forecast has one star, beside the place, and gives the height of the title row to the
-// chart. Where there is no place row the favorites must still be in reach.
+// A phone in portrait has no navigation bars: the forecast leads to the map, and the map to the
+// favorites and the settings. The other favorites are in reach from the star on every forecast.
 async function exercisePhonePortrait(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
   const charts = {};
-  for (const [size, minimumHeight] of [[{ width: 360, height: 740 }, 330], [{ width: 320, height: 568 }, 150]]) {
+  for (const [size, minimumHeight] of [[{ width: 360, height: 740 }, 520], [{ width: 320, height: 568 }, 350]]) {
     const label = `${size.width}x${size.height}`;
     await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
     const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
     await delay(500);
-    const stars = ["Favorite locations", "Edit favorite"].filter((name) => findAccessibleControl(nodes, name) !== undefined);
+    const stars = ["Favorites", "Favorite locations", "Edit favorite"]
+      .filter((name) => findAccessibleControl(nodes, name) !== undefined);
     check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
-    const chart = await nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
-    check(`${label} chart gets the height of the title row`, chart.height >= minimumHeight, JSON.stringify(chart));
+    const chart = await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
+    check(`${label} chart gets the height`, chart.height >= minimumHeight, JSON.stringify(chart));
+    const names = [
+      "Edit favorite", ...config.browser.forecastModes.map(({ controlName }) => controlName), "Refresh", "Open map",
+      "Open forecast help", "Forecast model: ICON Seamless", "Today",
+    ];
+    const cut = await cutControls(client, names, size);
+    check(`${label} controls are whole and on screen`, cut.length === 0, cut.join("; "));
     charts[label] = chart;
   }
 
-  const checkFavorites = async (label) => {
-    const isInReach = await waitForAccessibleControl(client, "Favorite locations", timeout, label).then(() => true, () => false);
-    if (isInReach) {
-      await clickControlWithMouse(client, "Favorite locations", timeout);
-      await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, `${label}: favorites`);
-    }
-    check(`favorites are in reach ${label}`, isInReach);
-  };
   const size = { width: 320, height: 568 };
+  await clickControlWithMouse(client, "Open map", timeout);
+  await waitForAccessibleControl(client, "Favorite locations", timeout, "star on the map");
+  const cutOnMap = await cutControls(
+    client,
+    ["Favorite locations", "Streets", "Settings", "Use my location", "Add a location manually", "Show forecast"],
+    size,
+  );
+  check("320x568 map controls are whole and on screen", cutOnMap.length === 0, cutOnMap.join("; "));
+  await clickControlWithMouse(client, "Settings", timeout);
+  await waitForAccessibleControl(client, "Language option: Deutsch", timeout, "settings from the map");
+  await clickAccessibleControl(client, "About", timeout);
+  await waitForAccessibleControl(client, "Source code on GitHub", timeout, "About from the settings");
+  await clickControlWithMouse(client, "Back", timeout);
+  await waitForAccessibleControl(client, "Language option: Deutsch", timeout, "settings after About");
+  await clickControlWithMouse(client, "Back", timeout);
+  await clickControlWithMouse(client, "Show forecast", timeout);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the settings");
+  check("map, settings and About are in reach without navigation bars", true);
+
   await openWithFavorites(client, `${appUrl}#/forecast`, size);
   await waitForAccessibleControl(client, "Open map", timeout, "forecast without a place");
-  await checkFavorites("without a place");
+  await clickControlWithMouse(client, "Favorite locations", timeout);
+  await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorites without a place");
+  check("favorites are in reach without a place", true);
 
   // A place that is not in the cache, first without an answer, then with a failed one.
+  const checkFavorites = async (label) => {
+    await clickControlWithMouse(client, "Save favorite", timeout);
+    const isInReach = await waitForAccessibleControl(client, `Jump to ${MOCK_LOCATION.name}`, timeout, label)
+      .then(() => true, () => false);
+    check(`favorites are in reach ${label}`, isInReach);
+    await clickControlWithMouse(client, "Cancel", timeout);
+  };
   apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
   let answer;
   apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
   await openWithFavorites(client, forecastUrl(appUrl, apiMocks.location, "thermic"), size);
   await checkFavorites("while the forecast loads");
-  await clickControlWithMouse(client, "Close", timeout);
   apiMocks.offline = true;
   answer();
   apiMocks.forecastGate = undefined;
@@ -2091,6 +2145,123 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   apiMocks.offline = false;
   apiMocks.location = MOCK_LOCATION;
   return charts;
+}
+
+// A forecast of 14 days is wider than most screens: the selected day must be in sight, every day
+// must be known to a screen reader, and an ordinary wheel must reach the last one.
+async function exerciseDayRow(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const findDays = (nodes) =>
+    nodes.filter(({ role, name }) => role === "button" && /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u.test(name));
+  const link = (day) =>
+    forecastUrl(appUrl, MOCK_LOCATION, "thermic").replace("icon_seamless", apiMocks.model).replace("day=0", `day=${day}`);
+  const openDay = async (day, size) => {
+    await openWithFavorites(client, link(day), size);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `day ${day}`);
+    await delay(1_000);
+    return accessibilitySnapshot(client);
+  };
+  const isWhole = ({ x, width }, screenWidth) => width >= 30 && x >= 0 && x + width <= screenWidth;
+  apiMocks.model = "gfs_seamless";
+  apiMocks.forecastDays = 14;
+
+  const lateNodes = await openDay(9, { width: 360, height: 740 });
+  const lateDays = findDays(lateNodes);
+  check("every day is in the accessibility tree", lateDays.length === 14, `${lateDays.length} days`);
+  const late = await nodeBounds(client, lateDays[9].backendDOMNodeId, "border");
+  check("360x740 link to a late day shows its chip", isWhole(late, 360), JSON.stringify(late));
+  const [, lateDate] = lateDays[9].name.match(/(\d+ \w+)$/u);
+  const chartName = findChart(lateNodes, rendererName)?.name;
+  check("the chart tells a screen reader the shown day", chartName?.startsWith(`${lateDate} in `), chartName);
+
+  const size = { width: 1024, height: 768 };
+  const first = await nodeBounds(client, findDays(await openDay(0, size))[0].backendDOMNodeId, "border");
+  // With mobile emulation Chromium does not always pass the wheel on to the page.
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
+  await delay(800);
+  const overDays = { x: size.width / 2, y: first.y + first.height / 2 };
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...overDays });
+  let last;
+  let notches = 0;
+  for (; notches < 20 && !(last && isWhole(last, size.width)); notches++) {
+    await client.send("Input.dispatchMouseEvent", { type: "mouseWheel", ...overDays, deltaX: 0, deltaY: 100 });
+    await delay(300);
+    const lastDay = findDays(await accessibilitySnapshot(client)).at(-1);
+    last = await nodeBounds(client, lastDay.backendDOMNodeId, "border");
+  }
+  check("1024x768 wheel over the days reaches the last one", isWhole(last, size.width), JSON.stringify({ ...last, notches }));
+  await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
+  await waitForExpression(client, `location.hash.includes("day=13")`, timeout, "last day selected with the mouse");
+
+  apiMocks.model = "icon_seamless";
+  apiMocks.forecastDays = 7;
+  return { late, last, chartName };
+}
+
+// Back of the browser and the Back buttons of the pages must agree.
+async function exerciseHistory(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 360, height: 740 };
+  const second = { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true };
+  const waitForPage = (slug) =>
+    waitForExpression(client, `location.hash.startsWith("#/${slug}")`, timeout, `${slug} page`);
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
+  const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "first favorite");
+  const name = `Edit favorite: ${MOCK_LOCATION.name}`;
+  const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
+  check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  apiMocks.location = second;
+  await clickControlWithMouse(client, "Jump to Second", timeout);
+  await waitForAccessibleControl(client, "Edit favorite: Second", timeout, "second favorite");
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");
+  apiMocks.location = MOCK_LOCATION;
+  await evaluate(client, "history.back()");
+  await waitForAccessibleControl(client, name, timeout, "first favorite again");
+  await delay(500);
+  const isOpen = findAccessibleControl(await accessibilitySnapshot(client), "Cancel") !== undefined;
+  check("going back closes the editor of the other place", !isOpen);
+
+  // With one favorite, so that the map does not open the list of them by itself.
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+  await clickControlWithMouse(client, "Open map", timeout);
+  await clickControlWithMouse(client, "Settings", timeout);
+  await waitForPage("settings");
+  await clickAccessibleControl(client, "About", timeout);
+  await waitForPage("about");
+  await clickControlWithMouse(client, "Back", timeout);
+  await waitForPage("settings");
+  await clickControlWithMouse(client, "Back", timeout);
+  await waitForPage("map");
+  await evaluate(client, "history.back()");
+  await waitForPage("forecast");
+  check("the browser goes back past pages left with their Back button", true);
+
+  await openWithFavorites(client, `${appUrl}#/settings`, size);
+  await waitForAccessibleControl(client, "Language option: Deutsch", timeout, "settings from a link");
+  await clickControlWithMouse(client, "Back", timeout);
+  await waitForPage("map");
+  const { currentIndex, entries } = await client.send("Page.getNavigationHistory");
+  const before = entries[currentIndex - 1]?.url;
+  check("Back on linked settings opens the map in their place", before === "about:blank", before);
+  return { roles };
+}
+
+/** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
+async function cutControls(client, names, { width, height }) {
+  const nodes = await accessibilitySnapshot(client);
+  const cut = [];
+  for (const name of names) {
+    const node = findAccessibleControl(nodes, name);
+    const bounds = node === undefined ? null : await nodeBounds(client, node.backendDOMNodeId, "border");
+    const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
+      bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
+    if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
+  }
+  return cut;
 }
 
 async function exercisePhoneLandscape(client, appUrl, apiMocks) {
@@ -2110,28 +2281,33 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   for (const [width, height] of [[640, 320], [667, 375], [740, 360], [844, 390], [932, 430]]) {
     await resize(width, height);
     const label = `${width}x${height}`;
-    const chart = await boundsOf(rendererName, findAccessibleNode);
+    const chart = await boundsOf(rendererName, findChart);
     check(`${label} chart gets the height`, chart !== null && chart.height >= height - 40, JSON.stringify(chart));
-    const names = [...NAVIGATION_NAMES, "Favorites", "Copy link", "Edit favorite", "Forecast model: ICON Seamless"];
-    const cut = [];
-    for (const name of names) {
-      const bounds = await boundsOf(name);
-      const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
-        bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
-      if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
-    }
+    const names = [...NAVIGATION_NAMES, "Refresh", "Edit favorite", "Open forecast help", "Forecast model: ICON Seamless"];
+    const cut = await cutControls(client, names, { width, height });
     check(`${label} controls are whole and on screen`, cut.length === 0, cut.join("; "));
     results.push({ label, chart, cut });
   }
 
   await resize(740, 480);
-  const portraitNavigation = await boundsOf("Map");
+  const chartBelowHeader = await boundsOf(rendererName, findChart);
   await resize(740, 479);
-  const railNavigation = await boundsOf("Map");
+  const chartBesideControls = await boundsOf(rendererName, findChart);
   check(
-    "the rail appears below 480 px of height only",
-    portraitNavigation?.y > 380 && railNavigation?.y < 200,
-    JSON.stringify({ portraitNavigation, railNavigation }),
+    "the controls stand beside the chart below 480 px of height only",
+    chartBelowHeader?.x < 100 && chartBelowHeader.y > 40 && chartBesideControls?.x > 280 && chartBesideControls.y < 20,
+    JSON.stringify({ chartBelowHeader, chartBesideControls }),
+  );
+  const navigationAt = async (width) => {
+    await resize(width, 740);
+    const nodes = await accessibilitySnapshot(client);
+    return ["Map", "Open map"].filter((name) => findAccessibleControl(nodes, name) !== undefined).join(", ");
+  };
+  const navigation = [await navigationAt(599), await navigationAt(600)];
+  check(
+    "the rail replaces the map button of the header from 600 px of width",
+    navigation[0] === "Open map" && navigation[1] === "Map",
+    JSON.stringify(navigation),
   );
 
   // Turning the phone must keep an open dialog, the open map, and the loaded forecast.
@@ -2151,7 +2327,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     "map panel in phone landscape",
   );
   await delay(500);
-  const chartOverMap = await boundsOf(rendererName, findAccessibleNode);
+  const chartOverMap = await boundsOf(rendererName, findChart);
   const map = await evaluate(client, `(() => {
     const { y, height } = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
     return { y, height };
@@ -2179,10 +2355,11 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   );
 
   await resize(640, 320);
-  for (const [name, control] of [["Settings", "Language option: Deutsch"], ["About", "Source code on GitHub"]]) {
-    await clickControlWithMouse(client, name, timeout);
-    await waitForAccessibleControl(client, control, timeout, `${name} beside the rail`);
-  }
+  await clickControlWithMouse(client, "Settings", timeout);
+  await waitForAccessibleControl(client, "Language option: Deutsch", timeout, "Settings beside the rail");
+  // At the end of a scrolling page.
+  await clickAccessibleControl(client, "About", timeout);
+  await waitForAccessibleControl(client, "Source code on GitHub", timeout, "About beside the rail");
   await clickControlWithMouse(client, "Map", timeout);
   await waitForExpression(
     client,
@@ -2250,9 +2427,9 @@ function inkRows({ width, pixels }, isInk) {
   return rows.length === 0 ? null : { top: rows[0], bottom: rows[rows.length - 1] };
 }
 
-async function nodeBounds(client, backendDOMNodeId) {
+async function nodeBounds(client, backendDOMNodeId, box = "content") {
   const { model } = await client.send("DOM.getBoxModel", { backendNodeId: backendDOMNodeId });
-  const quad = model.content ?? model.border;
+  const quad = model[box] ?? model.border;
   const xs = quad.filter((_, index) => index % 2 === 0);
   const ys = quad.filter((_, index) => index % 2 === 1);
   const x = Math.min(...xs);
@@ -2341,12 +2518,14 @@ function isForecastReadyAccessibility(nodes) {
   const hasModeControls = config.browser.forecastModes.every(
     (mode) => findAccessibleControl(nodes, mode.controlName) !== undefined,
   );
-  const hasShare = findAccessibleControl(nodes, "Copy link") !== undefined;
+  const hasHelpAndModel = ["Open forecast help", "Forecast model:"].every(
+    (name) => findAccessibleControl(nodes, name) !== undefined,
+  );
   const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
   const hasCaption = nodes.some((node) => FORECAST_CAPTION.test(node.name.trim()));
-  return hasModeControls && hasShare && hasFavorite && hasCaption;
+  return hasModeControls && hasHelpAndModel && hasFavorite && hasCaption;
 }
 
 async function selectAndVerifyPreferences(client) {
@@ -2461,6 +2640,11 @@ function findAccessibleControl(nodes, name) {
 
 function findAccessibleNode(nodes, name) {
   return nodes.find((node) => node.name.trim() === name);
+}
+
+// A chart is named by the weather of the shown day; the end of that text tells the four apart.
+function findChart(nodes, rendererName) {
+  return nodes.find((node) => node.name.trim().endsWith(rendererName));
 }
 
 function findAccessibleTextInput(nodes, name) {
@@ -2605,10 +2789,10 @@ async function analyzeScreenshotPixels(client, base64Png, cssWidth) {
           }
         }
       }
-      // Label column (60 px wide) of a first row that starts at the top of the chart.
+      // Label column (60 px wide) of a first row that starts below the buttons over the chart.
       const pixelsPerCssPixel = image.width / ${cssWidth};
       let topLeftSunPixels = 0;
-      for (let y = 0; y < 32 * pixelsPerCssPixel; y++) {
+      for (let y = 0; y < 104 * pixelsPerCssPixel; y++) {
         for (let x = 0; x < 58 * pixelsPerCssPixel; x++) {
           const offset = (y * image.width + x) * 4;
           const isSunColored = imageData[offset] > 200 &&

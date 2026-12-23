@@ -1,15 +1,24 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import android.content.Intent
+import androidx.core.content.IntentCompat
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,13 +26,15 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_LAYERS_ROW
@@ -33,6 +44,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_SCROLL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_SUNSHINE_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AXIS_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_VIEW
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.DAY_CHIP_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FORECAST_CHART_AREA
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL_SURFACE
@@ -219,6 +231,94 @@ class ForecastScreenTest {
         composeRule.runOnIdle {
             assertEquals(zurichPlace, selectedPlace)
         }
+    }
+
+    @Test
+    fun forecastScreen_placeDialogSharesTheLink() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var shared = 0
+
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = SimulatedTestData.forecastUiState(context),
+                    onDateSelected = {},
+                    onShareLink = { shared++ },
+                    onOpenMap = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_favorites)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.action_share_link)).performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.action_share_link)).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(1, shared) }
+    }
+
+    @Test
+    fun forecastScreen_placeDialogSurvivesRotationButNotAnotherPlace() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val brauneck = SimulatedTestData.forecastUiState(context)
+        val zurich = SavedPlace("favorite-zurich", "Zurich", latitude = 47.3769, longitude = 8.5417, isFavorite = true)
+        var uiState by mutableStateOf(brauneck)
+        val rotation = StateRestorationTester(composeRule)
+        rotation.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(uiState = uiState, onDateSelected = {}, onOpenMap = {})
+            }
+        }
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_favorites)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement("West launch")
+
+        rotation.emulateSavedInstanceStateRestore()
+        composeRule.onNode(hasSetTextAction()).assertTextContains("West launch")
+
+        composeRule.runOnIdle { uiState = brauneck.copy(selectedPlace = zurich) }
+        composeRule.onNode(hasSetTextAction()).assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_favorites)).performClick()
+        composeRule.onNode(hasSetTextAction()).assertTextContains("Zurich")
+    }
+
+    @Test
+    fun forecastScreen_scrollsToTheSelectedDay() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val days = (11..24).map { day ->
+            ForecastDayChipUiModel(title = "Day $day", subtitle = "Jul $day", date = "2026-07-$day")
+        }
+        var uiState by mutableStateOf(
+            SimulatedTestData.forecastUiState(context).copy(dayChips = days, selectedDayIndex = 9),
+        )
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = uiState,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    modifier = Modifier.width(360.dp),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("${DAY_CHIP_PREFIX}9").assertIsDisplayed().assertIsSelected()
+
+        for (index in listOf(13, 0)) {
+            composeRule.runOnIdle { uiState = uiState.copy(selectedDayIndex = index) }
+            composeRule.onNodeWithTag("$DAY_CHIP_PREFIX$index").assertIsDisplayed().assertIsSelected()
+        }
+    }
+
+    @Test
+    fun shareIntent_offersTheLinkAsText() {
+        val link = ForecastLink(PlaceLocation(latitude = 47.6631, longitude = 11.5217, name = "Brauneck"))
+
+        val chooser = link.toShareIntent()
+        val send = requireNotNull(IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java))
+
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals(Intent.ACTION_SEND, send.action)
+        assertEquals("text/plain", send.type)
+        assertEquals(link.toUrl(), send.getStringExtra(Intent.EXTRA_TEXT))
     }
 
     @Test

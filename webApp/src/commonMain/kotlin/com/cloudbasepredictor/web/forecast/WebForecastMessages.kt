@@ -9,23 +9,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cloudbasepredictor.model.PlaceLocation
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
-import com.cloudbasepredictor.web.presentation.LocalForecastWithoutTitleRow
-import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.presentation.LocalNavigationRail
 
+/** The web app can be opened on the forecast without a place; Android always has one. */
 @Composable
 internal fun WebForecastNoLocation(
     onChooseLocation: () -> Unit,
@@ -33,48 +29,6 @@ internal fun WebForecastNoLocation(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
-    CenteredMessage(onFavoriteLocationsClick, modifier) {
-        Text(strings.chooseLocationPrompt)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onChooseLocation) { Text(strings.openMap) }
-    }
-}
-
-@Composable
-internal fun WebForecastLoading(
-    location: PlaceLocation,
-    onFavoriteLocationsClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(onFavoriteLocationsClick, modifier) {
-        CircularProgressIndicator()
-        Spacer(Modifier.height(12.dp))
-        Text(strings.loadingForecastFor.replace("%s", location.name ?: strings.selectedLocationFallback))
-    }
-}
-
-@Composable
-internal fun WebForecastError(
-    message: String,
-    onRetry: () -> Unit,
-    onFavoriteLocationsClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(onFavoriteLocationsClick, modifier) {
-        Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onRetry) { Text(strings.actionRetry) }
-    }
-}
-
-@Composable
-private fun CenteredMessage(
-    onFavoriteLocationsClick: () -> Unit,
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -82,23 +36,21 @@ private fun CenteredMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        content()
-        // Without the title row nothing else on the screen leads to the favorites.
-        if (LocalForecastWithoutTitleRow.current) {
+        Text(strings.chooseLocationPrompt, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onChooseLocation) { Text(strings.openMap) }
+        // Without the rail nothing else on the screen leads to the favorites.
+        if (!LocalNavigationRail.current) {
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onFavoriteLocationsClick) {
-                Text(LocalWebStrings.current.favoriteLocations)
-            }
+            TextButton(onClick = onFavoriteLocationsClick) { Text(strings.favoriteLocations) }
         }
     }
 }
 
-@Preview(name = "Web forecast loading on a phone", showBackground = true, widthDp = 360, heightDp = 640)
+@Preview(name = "Web forecast without a place", showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
-private fun WebForecastLoadingPreview() {
-    ForecastPreviewTheme {
-        CompositionLocalProvider(LocalForecastWithoutTitleRow provides true) {
-            WebForecastLoading(location = WebPreviewData.brauneck, onFavoriteLocationsClick = {})
-        }
+private fun WebForecastNoLocationPreview() {
+    CloudbasePredictorTheme {
+        WebForecastNoLocation(onChooseLocation = {}, onFavoriteLocationsClick = {})
     }
 }

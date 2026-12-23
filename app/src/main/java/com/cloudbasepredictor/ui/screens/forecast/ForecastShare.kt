@@ -1,0 +1,29 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+import android.content.Intent
+import com.cloudbasepredictor.model.ForecastLink
+import com.cloudbasepredictor.model.PlaceLocation
+
+/** The shown forecast in the web app, or null without a place. */
+internal fun ForecastUiState.toForecastLink(): ForecastLink? {
+    val place = selectedPlace ?: return null
+    return ForecastLink(
+        location = PlaceLocation(
+            latitude = place.latitude,
+            longitude = place.longitude,
+            name = favoriteDialogInitialName(place).ifEmpty { null },
+        ),
+        model = selectedModel,
+        mode = selectedForecastMode,
+        dayIndex = selectedDayIndex,
+        hour = (this as? ForecastReadyUiState)?.stuveChart?.selectedHour ?: ForecastLink.DEFAULT_HOUR,
+    )
+}
+
+/** Opens the system share sheet with the link as text. */
+internal fun ForecastLink.toShareIntent(): Intent {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, toUrl())
+    return Intent.createChooser(send, location.name)
+}

@@ -25,8 +25,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_SELECTED_HOUR
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_TIME_SLIDER
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_VIEW
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun StuveForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = STUVE_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     onStuveHourChanged: (Int) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
@@ -103,6 +105,7 @@ fun StuveForecastView(
                     onVisibleTopAltitudeChange(topAltitudeKm)
                 },
                 overlayBackHandler = overlayBackHandler,
+                description = description,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -173,7 +176,7 @@ private fun StuveTimeSlider(
 @Preview(name = "Stuve Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun SkewTForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         StuveForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )
@@ -188,7 +191,7 @@ private fun SkewTForecastViewPreview() {
 )
 @Composable
 private fun SkewTForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         StuveForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )

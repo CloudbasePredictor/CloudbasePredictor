@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -188,6 +189,38 @@ class WebRouteStateCodecTest {
             WebRouteStateCodec.decode(
                 "#/forecast?lat=999&lon=oops&model=missing&view=nope&day=-9&hour=99",
             ),
+        )
+    }
+
+    @Test
+    fun goingBackFromTheSettingsKeepsTheModelChosenThere() {
+        val location = PlaceLocation(latitude = 47.66, longitude = 11.52)
+        val map = WebRouteState(WebDestination.Map, location, ForecastModel.GFS_SEAMLESS, dayIndex = 9)
+        val settings = map.copy(destination = WebDestination.Settings)
+
+        assertEquals(map, map.reenteredFrom(settings))
+        assertEquals(
+            map.copy(model = ForecastModel.ICON_D2, dayIndex = 0),
+            map.reenteredFrom(settings.copy(model = ForecastModel.ICON_D2, dayIndex = 0)),
+        )
+    }
+
+    @Test
+    fun sharedLinkOpensTheSameForecast() {
+        val link = ForecastLink(
+            location = PlaceLocation(latitude = -33.8688, longitude = 151.2093, name = "Гора & Süd #1"),
+            model = ForecastModel.ECMWF_IFS,
+            mode = ForecastMode.STUVE,
+            dayIndex = 3,
+            hour = 15,
+        )
+
+        val url = link.toUrl()
+
+        assertTrue(url.startsWith("https://cloudbasepredictor.github.io${WebRouteStateCodec.PROJECT_BASE_PATH}#/"), url)
+        assertEquals(
+            WebRouteState(WebDestination.Forecast, link.location, link.model, link.mode, link.dayIndex, link.hour),
+            WebRouteStateCodec.decode(url),
         )
     }
 }

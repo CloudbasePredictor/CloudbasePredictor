@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.foundation.clickable
@@ -29,22 +31,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMode
-import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
+/** Everything above the chart in one row; a name that does not fit there gets its own line. */
 @Composable
-internal fun ForecastTopBar(
+fun ForecastTopBar(
+    strings: ForecastScreenStrings,
     placeName: String?,
     isFavorite: Boolean,
     selectedMode: ForecastMode,
@@ -53,21 +57,26 @@ internal fun ForecastTopBar(
     isRefreshEnabled: Boolean,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
-    onOpenMap: () -> Unit,
+    onOpenMap: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
-    val name = placeName ?: stringResource(R.string.title_forecast)
+    val name = placeName ?: strings.title
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+        tonalElevation = ForecastControlsElevation,
     ) {
         BoxWithConstraints(modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-            val nameFitsInRow = maxWidth - SINGLE_ROW_CONTROLS_WIDTH >= MIN_NAME_WIDTH_IN_ROW
+            // Star, four modes and refresh stand next to the name, and the map where it has a button.
+            val buttonCount = if (onOpenMap == null) 2 else 3
+            val controlsWidth = CONTROL_SIZE * buttonCount + MODE_PICKER_WIDTH + HORIZONTAL_PADDING * 2
+            val nameFitsInRow = maxWidth - controlsWidth >= MIN_NAME_WIDTH_IN_ROW
 
             Column {
                 if (!nameFitsInRow) {
                     ForecastPlaceName(
+                        strings = strings,
                         name = name,
                         style = MaterialTheme.typography.titleMedium.copy(lineHeight = NAME_STRIP_LINE_HEIGHT),
                         onClick = onFavoriteClick,
@@ -82,10 +91,11 @@ internal fun ForecastTopBar(
                         .padding(top = if (nameFitsInRow) 8.dp else 0.dp, bottom = if (nameFitsInRow) 8.dp else 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ForecastFavoriteButton(isFavorite = isFavorite, onClick = onFavoriteClick)
+                    ForecastFavoriteButton(strings, isFavorite = isFavorite, onClick = onFavoriteClick)
 
                     if (nameFitsInRow) {
                         ForecastPlaceName(
+                            strings = strings,
                             name = name,
                             style = MaterialTheme.typography.titleLarge,
                             onClick = onFavoriteClick,
@@ -95,22 +105,18 @@ internal fun ForecastTopBar(
                     }
 
                     ForecastModePicker(
+                        strings = strings,
                         selectedMode = selectedMode,
                         onModeSelected = onModeSelected,
                         modifier = if (nameFitsInRow) Modifier.width(MODE_PICKER_WIDTH) else Modifier.weight(1f),
                     )
 
-                    ForecastRefreshButton(
-                        enabled = isRefreshEnabled,
-                        isRefreshing = isRefreshing,
-                        onClick = onRefresh,
-                    )
+                    ForecastRefreshButton(strings, isRefreshEnabled, isRefreshing, onClick = onRefresh)
 
-                    IconButton(onClick = onOpenMap) {
-                        Icon(
-                            imageVector = Icons.Outlined.Map,
-                            contentDescription = stringResource(R.string.cd_open_map),
-                        )
+                    if (onOpenMap != null) {
+                        IconButton(onClick = onOpenMap) {
+                            Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
+                        }
                     }
                 }
             }
@@ -119,61 +125,74 @@ internal fun ForecastTopBar(
 }
 
 @Composable
-@Suppress("FunctionNaming")
-private fun ForecastFavoriteButton(
+internal fun ForecastFavoriteButton(
+    strings: ForecastScreenStrings,
     isFavorite: Boolean,
     onClick: () -> Unit,
 ) {
     IconButton(onClick = onClick) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-            contentDescription = stringResource(R.string.cd_favorites),
+            contentDescription = strings.favoriteButtonName(isFavorite),
         )
     }
 }
 
 /** The name on one line: a long one shrinks to [MIN_NAME_FONT_SIZE] and then ends in an ellipsis. */
 @Composable
-@Suppress("FunctionNaming")
-private fun ForecastPlaceName(
+internal fun ForecastPlaceName(
+    strings: ForecastScreenStrings,
     name: String,
     style: TextStyle,
     onClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val screenReaderName = strings.placeName(name)
     Box(
-        modifier = modifier
-            .clickable(
-                onClickLabel = stringResource(R.string.cd_favorites),
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(contentPadding),
-        contentAlignment = Alignment.CenterStart,
+        modifier = modifier.semantics { if (HEADING_HIDES_BUTTON) heading() },
+        propagateMinConstraints = true,
     ) {
-        Text(
-            text = name,
-            style = style,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = MIN_NAME_FONT_SIZE,
-                maxFontSize = style.fontSize,
-                stepSize = NAME_FONT_SIZE_STEP,
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(
+            modifier = Modifier
+                .clickable(
+                    onClickLabel = strings.openPlaceDialog,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
+                .semantics {
+                    if (!HEADING_HIDES_BUTTON) heading()
+                    screenReaderName?.let { contentDescription = it }
+                }
+                .padding(contentPadding),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = name,
+                style = style,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = MIN_NAME_FONT_SIZE,
+                    maxFontSize = style.fontSize,
+                    stepSize = NAME_FONT_SIZE_STEP,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
+/** In a browser an element has one role, so there the heading has to be an element around the button. */
+internal expect val HEADING_HIDES_BUTTON: Boolean
+
 @Composable
-@Suppress("FunctionNaming")
-private fun ForecastRefreshButton(
+internal fun ForecastRefreshButton(
+    strings: ForecastScreenStrings,
     enabled: Boolean,
     isRefreshing: Boolean,
     onClick: () -> Unit,
 ) {
-    val refreshDescription = stringResource(R.string.action_refresh)
+    val refreshDescription = strings.refresh
     IconButton(
         onClick = onClick,
         enabled = enabled && !isRefreshing,
@@ -195,12 +214,12 @@ private fun ForecastRefreshButton(
     }
 }
 
+/** Marks the header, or the column beside the chart, off from the chart. */
+internal val ForecastControlsElevation = 2.dp
+
 private val CONTROL_SIZE = 48.dp
 private val MODE_PICKER_WIDTH = CONTROL_SIZE * 4
 private val HORIZONTAL_PADDING = 4.dp
-
-// Star, four modes, refresh and map next to the name.
-private val SINGLE_ROW_CONTROLS_WIDTH = CONTROL_SIZE * 3 + MODE_PICKER_WIDTH + HORIZONTAL_PADDING * 2
 private val MIN_NAME_WIDTH_IN_ROW = 160.dp
 
 private val NAME_STRIP_LINE_HEIGHT = 22.sp
@@ -210,11 +229,11 @@ private val NAME_FONT_SIZE_STEP = 0.5.sp
 @Preview(showBackground = true, widthDp = 320)
 @Preview(showBackground = true, widthDp = 600)
 @Composable
-@Suppress("FunctionNaming")
 private fun ForecastTopBarPreview() {
     CloudbasePredictorTheme {
         ForecastTopBar(
-            placeName = "${PreviewData.savedPlace.latitude}, ${PreviewData.savedPlace.longitude}",
+            strings = PreviewForecastScreenStrings,
+            placeName = "${ForecastPreviewData.savedPlace.latitude}, ${ForecastPreviewData.savedPlace.longitude}",
             isFavorite = false,
             selectedMode = ForecastMode.THERMIC,
             onModeSelected = {},
@@ -232,8 +251,9 @@ private fun ForecastTopBarPreview() {
 private fun ForecastTopBarFavoritePreview() {
     CloudbasePredictorTheme {
         ForecastTopBar(
-            placeName = PreviewData.savedPlace.name,
-            isFavorite = PreviewData.savedPlace.isFavorite,
+            strings = PreviewForecastScreenStrings,
+            placeName = ForecastPreviewData.savedPlace.name,
+            isFavorite = ForecastPreviewData.savedPlace.isFavorite,
             selectedMode = ForecastMode.THERMIC,
             onModeSelected = {},
             onFavoriteClick = {},

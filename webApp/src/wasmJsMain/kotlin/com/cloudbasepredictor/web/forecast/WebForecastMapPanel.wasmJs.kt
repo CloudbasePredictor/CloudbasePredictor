@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -77,7 +76,7 @@ internal actual fun WebForecastMapPanel(
     favoritePlaces: List<SavedPlace>,
     mapLayer: MapLayerPreference,
     maxMapHeight: Dp,
-    onMapHeightChanged: (Dp) -> Unit,
+    onHeightChanged: (Float) -> Unit,
     onLocationChanged: (PlaceLocation) -> Unit,
     modifier: Modifier,
 ) {
@@ -88,19 +87,14 @@ internal actual fun WebForecastMapPanel(
     val handleHeightPx = with(density) { MapPanelHandleHeight.toPx() }
     val panelHeight = remember { Animatable(0f) }
     val maxPanelPx = with(density) { maxMapHeight.toPx() }
-    val currentOnMapHeightChanged = rememberUpdatedState(onMapHeightChanged)
+    val currentOnHeightChanged = rememberUpdatedState(onHeightChanged)
 
     // An open map follows a resized or rotated window.
     LaunchedEffect(maxPanelPx) {
         if (panelHeight.value > 0f) panelHeight.snapTo(maxPanelPx)
     }
-    LaunchedEffect(panelHeight, density) {
-        snapshotFlow { panelHeight.value }.collect { height ->
-            currentOnMapHeightChanged.value(with(density) { height.toDp() })
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose { currentOnMapHeightChanged.value(0.dp) }
+    LaunchedEffect(panelHeight, handleHeightPx) {
+        snapshotFlow { panelHeight.value }.collect { height -> currentOnHeightChanged.value(height + handleHeightPx) }
     }
 
     var lastUpdateMs by remember { mutableLongStateOf(0L) }
@@ -423,6 +417,7 @@ private fun panelNowMillis(): Long = panelNowMillisAsDouble().toLong()
 
 private fun panelNowMillisAsDouble(): Double = js("Date.now()")
 
+private val MapPanelHandleHeight = 24.dp
 private val HandleBarWidth = 32.dp
 private val HandleBarHeight = 4.dp
 private val PanelCorner = 12.dp
@@ -443,7 +438,7 @@ private fun WebForecastMapPanelPreview() {
         favoritePlaces = WebPreviewData.favoritePlaces,
         mapLayer = MapLayerPreference.OPENFREEMAP,
         maxMapHeight = 200.dp,
-        onMapHeightChanged = {},
+        onHeightChanged = {},
         onLocationChanged = {},
         modifier = Modifier.fillMaxSize(),
     )

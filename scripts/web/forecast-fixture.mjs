@@ -17,3 +17,19 @@ export function forecastFixtureForToday(path) {
       new Date(Date.parse(date) + shift).toISOString().slice(0, 10));
   };
 }
+
+/** The answer of [body], which holds one day, with that day repeated on [days] dates in a row. */
+export function repeatForecastDay(body, days) {
+  const forecast = JSON.parse(body);
+  const [firstDate] = forecast.daily.time;
+  const later = (value, day) =>
+    typeof value === "string" && value.startsWith(firstDate)
+      ? new Date(Date.parse(firstDate) + day * 86_400_000).toISOString().slice(0, 10) + value.slice(10)
+      : value;
+  for (const part of [forecast.hourly, forecast.daily]) {
+    for (const [name, values] of Object.entries(part)) {
+      part[name] = Array.from({ length: days }, (_, day) => values.map((value) => later(value, day))).flat();
+    }
+  }
+  return JSON.stringify(forecast);
+}

@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.CloudForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_LAYERS_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_RENDERER_DESCRIPTION
@@ -67,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun CloudForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     topOverlayClearance: Dp = CLOUD_TOP_OVERLAY_CLEARANCE,
 ) {
@@ -74,7 +75,7 @@ fun CloudForecastView(
         modifier = modifier
             .fillMaxSize()
             .testTag(CLOUD_VIEW)
-            .semantics { contentDescription = CLOUD_RENDERER_DESCRIPTION },
+            .semantics { contentDescription = description },
     ) {
         val density = LocalDensity.current
         val sunshineLayout = with(density) {
@@ -786,7 +787,7 @@ private val TIME_AXIS_HEIGHT = 28.dp
 @Preview(name = "Cloud Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun CloudForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         CloudForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
         )
@@ -801,7 +802,7 @@ private fun CloudForecastViewPreview() {
 )
 @Composable
 private fun CloudForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         CloudForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
         )

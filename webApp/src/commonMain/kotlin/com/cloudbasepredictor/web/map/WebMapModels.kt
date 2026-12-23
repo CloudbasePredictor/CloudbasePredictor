@@ -36,6 +36,8 @@ data class WebMapRenderState(
     val markers: List<WebMapMarker>,
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
     val showLaunchSites: Boolean = false,
+    /** The map leads to the favorites and the settings itself, for screens without the navigation rail. */
+    val showsNavigation: Boolean = false,
 )
 
 @Composable
@@ -49,6 +51,8 @@ internal expect fun WebMapDestination(
     onLocationConfirmed: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
+    onFavoritesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 )
 
@@ -65,5 +69,7 @@ private fun WebMapModelsPreview() {
         onLocationConfirmed = {},
         onCameraChanged = {},
         onAddFavorite = {},
+        onFavoritesClick = {},
+        onSettingsClick = {},
     )
 }

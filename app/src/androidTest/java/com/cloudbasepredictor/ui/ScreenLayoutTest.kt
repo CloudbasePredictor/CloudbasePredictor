@@ -44,6 +44,7 @@ import com.cloudbasepredictor.ui.screens.about.AboutScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTopBar
+import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.screens.map.MapUiState
 import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
@@ -70,6 +71,7 @@ class ScreenLayoutTest {
             content = { name ->
                 Box(Modifier.testTag(HEADER_TAG).consumeWindowInsets(WindowInsets.statusBars)) {
                     ForecastTopBar(
+                        strings = forecastScreenStrings(),
                         placeName = name,
                         isFavorite = false,
                         selectedMode = ForecastMode.THERMIC,

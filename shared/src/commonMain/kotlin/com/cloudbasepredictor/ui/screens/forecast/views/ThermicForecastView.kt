@@ -68,7 +68,7 @@ import com.cloudbasepredictor.domain.forecast.ThermalForecastConfidence
 import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_RENDERER_DESCRIPTION
@@ -89,6 +89,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun ThermicForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = THERMIC_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     noThermalsMessage: String = DEFAULT_NO_THERMALS_MESSAGE,
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
@@ -106,6 +107,7 @@ fun ThermicForecastView(
                 displayUnits = uiState.displayUnits,
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
                 overlayBackHandler = overlayBackHandler,
+                description = description,
                 modifier = Modifier.fillMaxSize(),
             )
             if (uiState.thermicChart.cells.isEmpty()) {
@@ -124,6 +126,7 @@ private fun ThermicForecastGrid(
     elevationKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
 ) {
@@ -220,7 +223,7 @@ private fun ThermicForecastGrid(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { chartSize = it }
-                .semantics { contentDescription = THERMIC_RENDERER_DESCRIPTION },
+                .semantics { contentDescription = description },
         ) {
             if (chart.timeSlots.isEmpty()) {
                 return@Canvas
@@ -1045,7 +1048,7 @@ private const val DEFAULT_NO_THERMALS_MESSAGE = "Unfortunately, no thermals are 
 @Preview(name = "Thermic Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ThermicForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )
@@ -1055,7 +1058,7 @@ private fun ThermicForecastViewPreview() {
 @Preview(name = "Thermic Zoomed Out", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ThermicForecastViewZoomedOutPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.THERMIC,
@@ -1073,7 +1076,7 @@ private fun ThermicForecastViewZoomedOutPreview() {
 )
 @Composable
 private fun ThermicForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )

@@ -5,7 +5,7 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import androidx.compose.ui.tooling.preview.Preview
 
 /** Platform hook used by a chart to dismiss its transient cursor before navigating back. */
@@ -17,7 +17,7 @@ val ignoreForecastOverlayBack: ForecastOverlayBackHandler = { _, _ -> }
 @Preview(showBackground = true)
 @Composable
 private fun ForecastOverlayBackHandlerPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         Text(text = ForecastPreviewData.readyState.forecastText)
     }
 }

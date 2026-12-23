@@ -57,7 +57,7 @@ import com.cloudbasepredictor.data.units.formatAltitudeKm
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_TIME_AXIS
@@ -81,6 +81,7 @@ import kotlin.math.sin
 fun WindForecastView(
     uiState: ForecastReadyUiState,
     modifier: Modifier = Modifier,
+    description: String = WIND_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
@@ -97,6 +98,7 @@ fun WindForecastView(
             displayUnits = uiState.displayUnits,
             onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
             overlayBackHandler = overlayBackHandler,
+            description = description,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -117,6 +119,7 @@ private fun WindChartCanvas(
     elevationKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
 ) {
@@ -205,7 +208,7 @@ private fun WindChartCanvas(
         modifier = modifier
             .testTag(WIND_CHART_CANVAS)
             .semantics {
-                contentDescription = WIND_RENDERER_DESCRIPTION
+                contentDescription = description
                 stateDescription = if (crosshairPos != null) "cursor" else "idle"
             }
             .pointerInput(Unit) {
@@ -931,7 +934,7 @@ private val WIND_TIME_AXIS_HEIGHT = 16.dp
 @Preview(name = "Wind Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun WindForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )
@@ -941,7 +944,7 @@ private fun WindForecastViewPreview() {
 @Preview(name = "Wind Zoomed Out", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun WindForecastViewZoomedOutPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.WIND,
@@ -959,7 +962,7 @@ private fun WindForecastViewZoomedOutPreview() {
 )
 @Composable
 private fun WindForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )

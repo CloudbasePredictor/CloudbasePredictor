@@ -5,10 +5,15 @@ import kotlin.test.assertEquals
 
 class ResponsiveDestinationLayoutTest {
     @Test
-    fun navigationChangesFromBottomBarToRailAtTheWideBreakpoint() {
+    fun screensFromTabletWidthOnUseTheRail() {
         assertEquals(false, usesNavigationRail(NAVIGATION_RAIL_MIN_WIDTH_DP - 1f, isPhoneLandscape = false))
         assertEquals(true, usesNavigationRail(NAVIGATION_RAIL_MIN_WIDTH_DP, isPhoneLandscape = false))
-        assertEquals(true, usesNavigationRail(NAVIGATION_RAIL_MIN_WIDTH_DP + 1f, isPhoneLandscape = false))
+        listOf(320f, 360f, 430f).forEach { width ->
+            assertEquals(false, usesNavigationRail(width, isPhoneLandscape = false), "$width")
+        }
+        listOf(768f, 1280f).forEach { width ->
+            assertEquals(true, usesNavigationRail(width, isPhoneLandscape = false), "$width")
+        }
     }
 
     @Test
@@ -23,7 +28,7 @@ class ResponsiveDestinationLayoutTest {
     }
 
     @Test
-    fun portraitTabletAndDesktopKeepTheirLayout() {
+    fun portraitTabletAndDesktopKeepTheControlsAboveTheChart() {
         val others = listOf(320f to 568f, 360f to 740f, 430f to 430f, 740f to 480f, 1024f to 768f, 1280f to 450f)
 
         others.forEach { (width, height) ->
@@ -37,12 +42,6 @@ class ResponsiveDestinationLayoutTest {
             assertEquals(false, isPhoneLandscape(width, height), "$width x $height")
         }
         assertEquals(true, isPhoneLandscape(PHONE_LANDSCAPE_MIN_WIDTH_DP, availableHeightDp = 320f))
-    }
-
-    @Test
-    fun onlyPhoneWidthsHideTheTitleRowOfTheForecast() {
-        listOf(320f, 360f, 430f, 599f).forEach { assertEquals(true, hidesForecastTitleRow(it), "$it") }
-        listOf(600f, 768f, 1280f).forEach { assertEquals(false, hidesForecastTitleRow(it), "$it") }
     }
 
     @Test

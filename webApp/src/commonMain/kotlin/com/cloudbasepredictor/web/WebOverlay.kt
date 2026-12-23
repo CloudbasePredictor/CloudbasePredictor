@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.preview.WebPreviewData
 
 /** One open [WebOverlay]; [cardBounds] is in dp (CSS pixels) relative to the app root. */
@@ -157,7 +157,7 @@ private const val SCRIM_ALPHA = 0.5f
 @Preview(name = "Web overlay", showBackground = true, widthDp = 360, heightDp = 320)
 @Composable
 private fun WebOverlayPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebOverlay(onDismiss = {}) {
             Text(WebPreviewData.favoritePlaces.first().name)
         }

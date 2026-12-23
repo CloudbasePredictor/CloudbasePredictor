@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import kotlin.math.PI
 import kotlin.math.abs
@@ -420,7 +420,7 @@ private val LOCAL_FORECAST_HOURS = (6..22).toList()
 @Preview(name = "Forecast Grid Card", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ForecastGridCardPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ForecastGridCard(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
             mode = ForecastMode.CLOUD,
