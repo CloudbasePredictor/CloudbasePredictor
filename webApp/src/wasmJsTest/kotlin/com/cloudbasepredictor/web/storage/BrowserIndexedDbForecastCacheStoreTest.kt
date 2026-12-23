@@ -5,7 +5,9 @@
 package com.cloudbasepredictor.web.storage
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.coroutines.resume
@@ -20,7 +22,22 @@ import kotlin.test.assertTrue
 
 class BrowserIndexedDbForecastCacheStoreTest {
     @Test
-    fun recordsRoundTripAndCleanupIsStrictlyOlderThan() = runTest {
+    fun databaseThatDoesNotAnswerIsReplacedByTheSessionCache() = runTest {
+        val restore = hangIndexedDb()
+        try {
+            val store = BrowserIndexedDbForecastCacheStore("hanging")
+            val record = testRecord("place")
+
+            assertNull(store.read(record.placeId, record.requestedModelApiName))
+            store.upsert(record)
+            assertEquals(record, store.read(record.placeId, record.requestedModelApiName))
+        } finally {
+            restore()
+        }
+    }
+
+    @Test
+    fun recordsRoundTripAndCleanupIsStrictlyOlderThan() = realTimeTest {
         val databaseName = uniqueDatabaseName("round-trip")
         try {
             val store = BrowserIndexedDbForecastCacheStore(databaseName)
@@ -42,7 +59,7 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
-    fun deleteAllRemovesEveryModelAndPlace() = runTest {
+    fun deleteAllRemovesEveryModelAndPlace() = realTimeTest {
         val databaseName = uniqueDatabaseName("delete-all")
         try {
             val store = BrowserIndexedDbForecastCacheStore(databaseName)
@@ -61,7 +78,7 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
-    fun openingVersionOneDatabaseMigratesTheFetchedAtIndexToVersionTwo() = runTest {
+    fun openingVersionOneDatabaseMigratesTheFetchedAtIndexToVersionTwo() = realTimeTest {
         val databaseName = uniqueDatabaseName("migration")
         val record = testRecord("legacy", fetchedAtMillis = 42)
         val key = testCacheKey(record.placeId, record.requestedModelApiName)
@@ -79,7 +96,7 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
-    fun malformedRecordsAreCacheMissesAndAreRemoved() = runTest {
+    fun malformedRecordsAreCacheMissesAndAreRemoved() = realTimeTest {
         val databaseName = uniqueDatabaseName("malformed")
         val placeId = "malformed-place"
         val model = "icon"
@@ -101,7 +118,7 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
-    fun futureRecordSchemaIsAMissButIsPreserved() = runTest {
+    fun futureRecordSchemaIsAMissButIsPreserved() = realTimeTest {
         val databaseName = uniqueDatabaseName("future-record")
         val placeId = "future-record-place"
         val model = "icon"
@@ -123,7 +140,7 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
-    fun futureDatabaseVersionFallsBackWithoutDeletingTheDatabase() = runTest {
+    fun futureDatabaseVersionFallsBackWithoutDeletingTheDatabase() = realTimeTest {
         val databaseName = uniqueDatabaseName("future")
         val record = testRecord("session-only")
         try {
@@ -181,6 +198,18 @@ private fun uniqueDatabaseName(label: String): String {
     databaseCounter += 1
     return "cbp-kmp-test-$label-$databaseCounter"
 }
+
+/** The virtual time of [runTest] would end the wait for the real database at once. */
+private fun realTimeTest(block: suspend () -> Unit) = runTest { withContext(Dispatchers.Default) { block() } }
+
+/** Opening a database gets no answer until the returned function is called. */
+private fun hangIndexedDb(): () -> Unit = js(
+    """{
+        const open = IDBFactory.prototype.open;
+        IDBFactory.prototype.open = () => ({});
+        return () => { IDBFactory.prototype.open = open; };
+    }""",
+)
 
 private suspend fun createVersionOneDatabase(databaseName: String, key: String, valueJson: String) {
     awaitTestUnitOperation { success, failure ->
