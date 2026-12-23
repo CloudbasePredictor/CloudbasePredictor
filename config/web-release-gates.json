@@ -38,10 +38,9 @@
       "minimumPairwiseFingerprintDifferenceRatio": 0.08
     },
     "requiredNavigationNames": [
-      "Map",
-      "Forecast",
-      "Settings",
-      "About"
+      "Edit favorite: Release Gate",
+      "Refresh",
+      "Open map"
     ],
     "requiredMapLayerNames": [
       "Streets",

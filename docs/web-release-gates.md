@@ -35,17 +35,18 @@ they include the entire navigation and are not relaxed for environment delays.
 The browser gate verifies:
 
 - time until the Compose viewport is visible;
-- a fully loaded forecast state with model status, attribution, favorite, and
-  share controls, rather than accepting a loading spinner, error, or unrelated
+- a fully loaded forecast state with model, attribution, help, and favorite
+  controls, rather than accepting a loading spinner, error, or unrelated
   canvas as success;
 - the initial raw and compressed transfer before opening the map;
 - a complete shareable forecast route and an accessible `Copy link` control
-  that writes the exact current forecast URL to an instrumented clipboard;
+  in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
   drawing region, nonblank screenshot pixels, and a visual fingerprint distinct
   from the other three renderers;
-- the Cloud chart starting at the top with the sunshine row and its sun symbol;
+- the Cloud chart starting right below the model button and its caption with the
+  sunshine row and its sun symbol;
 - the DOM-hosted MapLibre adapter, its visibly sized real canvas,
   accessibility-tree layer and geolocation controls, and its lazy chunk after
   startup (by stable name when available, otherwise by a MapLibre content
@@ -71,27 +72,29 @@ The browser gate verifies:
   they take real mouse clicks, and the favorites list shows the first favorite
   at once and scrolls to the last one;
 - the landscape layout of phones, from 640x320 to 932x430: the chart gets the
-  height, every control is whole and on screen, the rail gives way to the bars at
-  480 px of height, an open dialog, the open map and the loaded forecast survive
+  height, every control is whole and on screen, the controls move above the chart
+  at 480 px of height, the rail gives way to the map button of the header below
+  600 px of width, an open dialog, the open map and the loaded forecast survive
   turning the phone, the open map leaves a readable chart and the age of the
   forecast in sight, and Settings, About and the map with its manual form work
   beside the rail;
-- the forecast of a phone in portrait, 360x740 and 320x568: one star and no title
-  row, so the chart gets its height, and the favorites in reach without a place,
-  while the forecast loads and after it failed;
+- the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
+  gets the height, every control whole and on screen, the way to the map, the
+  settings, About and back with real mouse clicks, and the favorites in reach
+  without a place, while the forecast loads and after it failed;
 - at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
   apart from each other, in pixels, and a point 150 m from a favorite keeping its
   name and star, with a save updating that favorite, while a place with a name of
   its own is saved beside it and its editor leads to the other favorites;
-- the map tab at 320x568: Retry after a failed map, also beside a short notice and
+- the full map at 320x568: Retry after a failed map, also beside a short notice and
   after further tile errors, the error leaving once tiles load again or the
   position is found, both credits clear of each other, named favorite pins, the close
   button of the selection card, no location request before it is allowed, and a
   dot following the position once it is;
 - a favorite on the map opening as itself, from the flag it shares with a launch
   site and from its pin beside another favorite;
-- the map tab without GPU compositing, in a second Chromium: the navigation bar
-  starts right below the map;
+- the map panel without GPU compositing, in a second Chromium: the days start
+  right below the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;
@@ -107,7 +110,7 @@ The browser gate verifies:
 - a forecast saved three hours earlier, opened with the network down: it is
   shown with its age and as outdated, a refresh in vain says so, and a refresh
   succeeds once the network is back;
-- choosing Deutsch translating the navigation at once and after a reload;
+- choosing Deutsch translating the interface at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
 - uncaught exceptions during startup and the complete parity journey.

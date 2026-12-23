@@ -109,7 +109,7 @@ try {
     `hasTouch=${String(device.hasTouch)}`,
   );
 
-  const mapControl = page.getByRole("button", { name: "Map", exact: true });
+  const mapControl = page.getByRole("button", { name: "Open map", exact: true });
   await mapControl.waitFor({
     state: "attached",
     timeout: config.browser.forecastReadyTimeoutMillis,
