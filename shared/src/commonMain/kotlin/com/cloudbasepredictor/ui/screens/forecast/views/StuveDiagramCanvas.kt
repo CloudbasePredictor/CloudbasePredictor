@@ -688,6 +688,7 @@ internal fun StuveDiagramCanvas(
                 pressureToY(barb.pressureHpa) to formatWindSpeed(barb.speedKmh, displayUnits, withUnit = false)
             }.filter { (y, _) -> y in plotTop..plotBottom },
             left = plotRight + rightAltitudeWidth + WIND_SPEED_LABEL_X.toPx(),
+            maxWidth = rightWindWidth - WIND_SPEED_LABEL_X.toPx(),
             style = windLabelStyle,
         )
 
