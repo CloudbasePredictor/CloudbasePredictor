@@ -1,9 +1,14 @@
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.SavedForecast
+import com.cloudbasepredictor.data.forecast.forecastExpiresAtMillis
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastWindow
+import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
+import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -24,7 +29,8 @@ data class WebForecastResult(
     val resolvedModel: ForecastModel,
     val fetchedAtMillis: Long,
     val fromCache: Boolean,
-    val nextExpectedUpdateMillis: Long = Long.MAX_VALUE,
+    /** When a refresh is due: the next expected model update or midnight at the forecast location. */
+    val expiresAtMillis: Long = Long.MAX_VALUE,
 )
 
 /**
@@ -70,54 +76,44 @@ class WebForecastRepository(
             ),
         )
         runCatchingPreservingCancellation {
-            cacheStore.deleteOlderThan(fetchedAtMillis - CACHE_RETENTION_MILLIS)
+            cacheStore.deleteOlderThan(fetchedAtMillis - FORECAST_CACHE_RETENTION_MILLIS)
         }
         return WebForecastResult(
             hourlyData = hourlyData,
             resolvedModel = resolvedModel,
             fetchedAtMillis = fetchedAtMillis,
             fromCache = false,
-            nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(
-                fetchedAtMillis = fetchedAtMillis,
-                model = resolvedModel,
-            ),
+            expiresAtMillis = forecastExpiresAtMillis(hourlyData, fetchedAtMillis, resolvedModel),
         )
     }
+
+    /** The last downloaded forecast that can stand in for a failed or slow download, or null. */
+    suspend fun savedForecast(location: PlaceLocation, requestedModel: ForecastModel): WebForecastResult? =
+        cacheStore.read(location.cachePlaceId(), requestedModel.apiName)
+            ?.toSavedForecast(json)
+            ?.takeIf { it.isUsableOffline(nowMillis()) }
+            ?.toResult()
 
     private suspend fun readUsableCache(
         placeId: String,
         requestedModel: ForecastModel,
         minimumForecastDays: Int,
-    ): WebForecastResult? {
-        val record = cacheStore.read(placeId, requestedModel.apiName) ?: return null
-        if (record.forecastDays < minimumForecastDays) return null
-        if (nowMillis() >= record.nextExpectedUpdateMillis) return null
-        val resolvedModel = ForecastModel.fromApiName(record.resolvedModelApiName) ?: return null
-        val hourlyData = runCatching {
-            json.decodeFromString(HourlyForecastData.serializer(), record.hourlyDataJson)
-        }.getOrNull() ?: return null
-        if (hourlyData.dailyForecasts.size < minimumForecastDays) return null
-        if (!hourlyData.hasRequiredForecastWindow(minimumForecastDays)) return null
-        return WebForecastResult(
-            hourlyData = hourlyData,
-            resolvedModel = resolvedModel,
-            fetchedAtMillis = record.fetchedAtMillis,
-            fromCache = true,
-            nextExpectedUpdateMillis = record.nextExpectedUpdateMillis,
-        )
-    }
+    ): WebForecastResult? = cacheStore.read(placeId, requestedModel.apiName)
+        ?.toSavedForecast(json)
+        ?.takeIf { it.isCurrent(minimumForecastDays, nowMillis()) }
+        ?.toResult()
 }
+
+private fun SavedForecast.toResult() = WebForecastResult(
+    hourlyData = hourlyData,
+    resolvedModel = resolvedModel,
+    fetchedAtMillis = fetchedAtMillis,
+    fromCache = true,
+    expiresAtMillis = expiresAtMillis,
+)
 
 private fun PlaceLocation.cachePlaceId(): String {
     return SavedPlace.fromCoordinates(latitude, longitude).id
-}
-
-private fun nextExpectedModelUpdateMillis(
-    fetchedAtMillis: Long,
-    model: ForecastModel,
-): Long {
-    val modelRunMillis = (fetchedAtMillis / model.updateIntervalMillis) * model.updateIntervalMillis
-    return modelRunMillis + model.updateIntervalMillis
 }
 
 private suspend inline fun runCatchingPreservingCancellation(block: suspend () -> Unit) {
@@ -129,5 +125,3 @@ private suspend inline fun runCatchingPreservingCancellation(block: suspend () -
         // Cleanup is best effort and must not hide a successful forecast response.
     }
 }
-
-private const val CACHE_RETENTION_MILLIS = 24L * 60L * 60L * 1000L

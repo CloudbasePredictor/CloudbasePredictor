@@ -50,6 +50,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -66,11 +69,19 @@ import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.i18n.WebForecastErrorStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
+import com.cloudbasepredictor.data.forecast.localDateAt
+import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
+import com.cloudbasepredictor.data.forecast.withoutPastDays
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -115,27 +126,33 @@ fun WebForecastDestination(
                     forecastDays = routeState.model.availableForecastDays.coerceIn(1, MAX_WEB_FORECAST_DAYS),
                     forceRefresh = forceRefresh,
                 )
+                val shownData = result.hourlyData.withoutPastDays(repository.now())
                 val selectedDay = currentRoute.dayIndex.coerceIn(
-                    0, result.hourlyData.dailyForecasts.lastIndex.coerceAtLeast(0),
+                    0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
                 )
-                if (!result.hourlyData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
+                if (!shownData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
                     throw IncompleteForecastDataException()
                 }
                 result
             },
-            refreshAtMillis = ::autoRefreshAtMillis,
+            refreshAtMillis = { result, _ -> result.expiresAtMillis },
             nowMillis = repository::now,
+            readSaved = { repository.savedForecast(location, routeState.model) },
         )
     }
     val loadState by controller.state.collectAsState()
     val scope = key(controller) { rememberCoroutineScope() }
     LaunchedEffect(controller) { controller.load() }
-    LaunchedEffect(controller) { controller.runAutoRefresh() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(controller, lifecycle) {
+        // A hidden tab makes no requests; it catches up when it is shown again.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
+    }
     val result = loadState.value
 
     when {
         result == null && loadState.failed -> WebForecastError(
-            message = strings.forecastLoadError,
+            message = strings.forecastErrors.messageFor(loadState.error),
             onRetry = { scope.launch { controller.load(forceRefresh = true) } },
             modifier = contentModifier,
         )
@@ -144,8 +161,11 @@ fun WebForecastDestination(
             var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
             }
+            val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
             val readyState = remember(
                 result,
+                nowMillis,
+                loadState.error,
                 routeState,
                 visibleTopAltitudeKm,
                 preferences.unitPreset,
@@ -167,6 +187,8 @@ fun WebForecastDestination(
                             mapLayer = preferences.mapLayer,
                             favoritePlaces = favoritePlaces,
                             forecastStrings = strings.forecast,
+                            nowMillis = nowMillis,
+                            refreshError = loadState.error,
                         ),
                     )
                 } catch (_: IncompleteForecastDataException) {
@@ -175,7 +197,7 @@ fun WebForecastDestination(
             }
             if (readyState == null) {
                 WebForecastError(
-                    message = strings.forecastLoadError,
+                    message = strings.forecastErrors.messageFor(loadState.error),
                     onRetry = { scope.launch { controller.load(forceRefresh = true) } },
                     modifier = contentModifier,
                 )
@@ -611,15 +633,25 @@ internal val ForecastMode.webLabel: String
         ForecastMode.CLOUD -> "Cloud"
     }
 
-// Keep the platform's existing UTC-midnight policy; the shared controller owns retries.
-private fun autoRefreshAtMillis(result: WebForecastResult, nowMillis: Long): Long {
-    val nextMidnight = ((nowMillis / DAY_MILLIS) + 1) * DAY_MILLIS
-    return minOf(result.nextExpectedUpdateMillis, nextMidnight)
+/** The time, emitted again when the date at the location or the freshness of [result] changes. */
+private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
+    forecastClock(::now) { now ->
+        val midnight = result.hourlyData.nextLocalMidnightMillis(now)
+        if (result.expiresAtMillis > now) minOf(result.expiresAtMillis, midnight) else midnight
+    }.distinctUntilChangedBy { now -> result.hourlyData.localDateAt(now) to (now >= result.expiresAtMillis) }
+
+/** A forecast that cannot be drawn without a load error has gaps in its data. */
+private fun WebForecastErrorStrings.messageFor(error: ForecastLoadError?): String = when (error) {
+    ForecastLoadError.Offline -> offline
+    ForecastLoadError.Timeout -> timeout
+    is ForecastLoadError.RateLimited -> rateLimited
+    is ForecastLoadError.ServerError -> server
+    ForecastLoadError.ModelUnavailable -> modelUnavailable
+    ForecastLoadError.InvalidData, null -> invalidData
 }
 
 private const val MAX_WEB_FORECAST_DAYS = 14
 private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
-private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
 
 @Preview(name = "Web forecast", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable

@@ -25,7 +25,6 @@
     <ID>LongMethod:WebMapDestination.wasmJs.kt:MapLibreBinding$private fun buildDom</ID>
     <ID>MatchingDeclarationName:WebForecastPresentation.kt:WebForecastPresentationInput</ID>
     <ID>MatchingDeclarationName:WebMapStyles.kt:WebMapStyle</ID>
-    <ID>ReturnCount:WebForecastRepository.kt:WebForecastRepository$private suspend fun readUsableCache: WebForecastResult?</ID>
     <ID>ThrowsCount:BrowserLocalStorageKeyValueStorage.kt:DurableLocalStorageKeyValueStorage$private fun writeState</ID>
     <ID>ThrowsCount:BrowserLocalStorageKeyValueStorage.kt:private fun decodeUserState: UserState</ID>
     <ID>TooGenericExceptionCaught:WebForecastDestination.kt:exception: Exception</ID>
