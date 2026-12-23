@@ -98,7 +98,7 @@ class BrowserLocalStorageFavoritePlaceStore(
                 saved = (saved + legacy).distinctBy(SavedPlace::id)
                 durableAvailable = writeAndVerify(saved)
             }
-            if (durableAvailable) availableStorage.removeItemSafely(legacyFavoritesKey)
+            if (durableAvailable) availableStorage.removeMigrated(legacyFavoritesKey)
         } catch (_: BrowserStorageException) {
             durableAvailable = false
         }
@@ -129,6 +129,14 @@ class BrowserLocalStorageFavoritePlaceStore(
         } catch (_: BrowserStorageException) {
             false
         }
+    }
+}
+
+private fun Storage.removeMigrated(key: String) {
+    try {
+        removeItemSafely(key)
+    } catch (_: BrowserStorageException) {
+        // Its content is stored under the new key already; a later session retries the removal.
     }
 }
 

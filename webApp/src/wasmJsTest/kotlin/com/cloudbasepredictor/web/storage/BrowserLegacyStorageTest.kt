@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Documents of the earlier web app beside damaged ones of this app. */
 class BrowserLegacyStorageTest {
@@ -56,4 +57,34 @@ class BrowserLegacyStorageTest {
             assertNull(storage.getItem("legacy"))
         }
     }
+
+    @Test
+    fun legacyFavoritesStayWhenTheStorageIsFull() = runTest {
+        val storage = fakeStorage(isFull = true, legacy = LEGACY_FAVORITES)
+        val store = BrowserLocalStorageFavoritePlaceStore("favorites", "legacy", storage)
+        assertEquals(listOf("Legacy"), store.readAll().map(SavedPlace::name))
+        assertEquals(LEGACY_FAVORITES, storage.getItem("legacy"))
+    }
+
+    @Test
+    fun legacySettingsStayWhenTheStorageIsFull() {
+        val legacy = """{"schemaVersion":1,"settings":{"unitPreset":"AVIATION","themeMode":"dark"}}"""
+        val storage = fakeStorage(isFull = true, legacy = legacy)
+        val state = BrowserLocalStorageKeyValueStorage("state", "legacy", storage)
+        assertEquals("AVIATION", state.getString("unit_preset"))
+        assertEquals(legacy, storage.getItem("legacy"))
+    }
+
+    @Test
+    fun savingGoesOnWhenTheLegacyFavoritesCannotBeRemoved() = runTest {
+        val storage = fakeStorage(isFull = false, legacy = LEGACY_FAVORITES, canRemove = false)
+        val store = BrowserLocalStorageFavoritePlaceStore("favorites", "legacy", storage)
+        store.upsert(second)
+        assertTrue(store.isDurable)
+        val reloaded = BrowserLocalStorageFavoritePlaceStore("favorites", "legacy", storage)
+        assertEquals(listOf("Second", "Legacy"), reloaded.readAll().map(SavedPlace::name))
+    }
 }
+
+private const val LEGACY_FAVORITES =
+    """{"schemaVersion":1,"places":[{"name":"Legacy","latitude":45.0,"longitude":9.0}]}"""

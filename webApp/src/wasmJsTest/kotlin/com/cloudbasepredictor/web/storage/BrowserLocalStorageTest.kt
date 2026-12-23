@@ -243,15 +243,18 @@ class BrowserLocalStorageTest {
 internal val second = SavedPlace.fromCoordinates(47.0, 11.0).copy(name = "Second")
 
 @Suppress("UnusedParameter")
-internal fun fakeStorage(isFull: Boolean): Storage = js(
+internal fun fakeStorage(isFull: Boolean, legacy: String? = null, canRemove: Boolean = true): Storage = js(
     """({
-        items: new Map(),
+        items: new Map(legacy === null ? [] : [["legacy", legacy]]),
         getItem(key) { return this.items.get(key) ?? null; },
         setItem(key, value) {
             if (isFull) throw new DOMException("Full", "QuotaExceededError");
             this.items.set(key, value);
         },
-        removeItem(key) { this.items.delete(key); },
+        removeItem(key) {
+            if (!canRemove) throw new DOMException("Blocked", "SecurityError");
+            this.items.delete(key);
+        },
     })""",
 )
 
