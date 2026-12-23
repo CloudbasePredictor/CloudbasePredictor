@@ -98,17 +98,6 @@
     <ID>FunctionNaming:ForecastTopBar.kt:@Preview(showBackground = true) @Composable private fun ForecastTopBarFavoritePreview</ID>
     <ID>FunctionNaming:ForecastTopBar.kt:@Preview(showBackground = true) @Composable private fun ForecastTopBarPreview</ID>
     <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable internal fun HelpButtonOverlay</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun CloudForecastLegend</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun ForecastHelpInfoRow</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun ForecastHelpModelInfo</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun ForecastLineLegendRow</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun StuveControlsHelp</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun StuveDiagramLegend</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun ThermicDiagnosticLineLegend</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun ThermicStrengthLegend</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun WindCclLegendRow</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun WindMoistureLegend</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable private fun WindSpeedLegend</ID>
     <ID>FunctionNaming:HelpButtonOverlay.kt:@Preview(name = "Forecast Help Overlay", showBackground = true) @Composable private fun HelpButtonOverlayPreview</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Composable internal fun ManualFavoriteDialog</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Preview(showBackground = true) @Composable private fun ManualFavoriteDialogPreview</ID>
@@ -191,7 +180,6 @@
     <ID>LongMethod:ForecastScreen.kt:@Composable fun ForecastScreen</ID>
     <ID>LongMethod:ForecastScreenTest.kt:ForecastScreenTest$@Test fun forecastScreen_thermicCursorPanelAvoidsSelectedPointAndRemainsTouchable</ID>
     <ID>LongMethod:ForecastViewModel.kt:private fun buildForecastText: String</ID>
-    <ID>LongMethod:HelpButtonOverlay.kt:@Composable internal fun HelpButtonOverlay</ID>
     <ID>LongMethod:HourlyForecastConversion.kt:fun OpenMeteoHourlyForecastResponse.toHourlyForecastData: HourlyForecastData</ID>
     <ID>LongMethod:HourlyForecastConversionTest.kt:HourlyForecastConversionTest$@Test fun toHourlyForecastData_synthesizesMissingUpperPressureLevels</ID>
     <ID>LongMethod:ManualFavoriteDialog.kt:@Composable internal fun ManualFavoriteDialog</ID>
@@ -264,14 +252,6 @@
     <ID>MagicNumber:ForecastScreen.kt:300</ID>
     <ID>MagicNumber:ForecastViewModel.kt:ForecastViewModel$22</ID>
     <ID>MagicNumber:ForecastViewModel.kt:ForecastViewModel$6</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFF2088E0</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFF2E6FB5</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFF59A36A</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFFA040C0</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFFB36A27</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFFD83A3A</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFFE07020</ID>
-    <ID>MagicNumber:HelpButtonOverlay.kt:0xFFFF8C00</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:0.1903</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:1013.25</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:180.0</ID>
@@ -562,7 +542,6 @@
     <ID>TooManyFunctions:ForecastGridCard.kt:com.cloudbasepredictor.ui.screens.forecast.views.ForecastGridCard.kt</ID>
     <ID>TooManyFunctions:ForecastViewModel.kt:ForecastViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ForecastViewModel.kt:com.cloudbasepredictor.ui.screens.forecast.ForecastViewModel.kt</ID>
-    <ID>TooManyFunctions:HelpButtonOverlay.kt:com.cloudbasepredictor.ui.screens.forecast.HelpButtonOverlay.kt</ID>
     <ID>TooManyFunctions:MapSelectionCards.kt:com.cloudbasepredictor.ui.screens.map.MapSelectionCards.kt</ID>
     <ID>TooManyFunctions:MapViewModel.kt:MapViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ParcelAnalysis.kt:com.cloudbasepredictor.domain.forecast.ParcelAnalysis.kt</ID>

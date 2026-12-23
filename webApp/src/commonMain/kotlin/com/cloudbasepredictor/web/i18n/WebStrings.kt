@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 
 /**
  * UI strings for the web app, selected by the current [WebLanguage] and provided through
@@ -115,6 +116,8 @@ class WebStrings(
     // Forecast model pill
     val forecastModelPillLabel: String,
     val forecastModelResolvedSuffix: String,
+    // Forecast help
+    val openForecastHelp: String,
     // Map DOM overlay
     val mapAriaLabel: String,
     val loadingMap: String,
@@ -144,6 +147,7 @@ class WebStrings(
     val manualErrorLatitudeRange: String,
     val manualErrorLongitudeRange: String,
     val forecast: WebForecastStrings,
+    val forecastHelp: ForecastHelpStrings,
 )
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -255,6 +259,7 @@ val englishWebStrings = WebStrings(
     editFavoriteContentDescription = "Edit favorite: %s",
     forecastModelPillLabel = "Model: ",
     forecastModelResolvedSuffix = " (resolved: %s)",
+    openForecastHelp = "Open forecast help",
     mapAriaLabel = "Forecast location map",
     loadingMap = "Loading map…",
     useMyLocation = "Use my location",
@@ -283,6 +288,7 @@ val englishWebStrings = WebStrings(
     manualErrorLatitudeRange = "Latitude must be between -90 and 90.",
     manualErrorLongitudeRange = "Longitude must be between -180 and 180.",
     forecast = englishWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val germanWebStrings = WebStrings(
@@ -377,6 +383,7 @@ val germanWebStrings = WebStrings(
     editFavoriteContentDescription = "Favorit bearbeiten: %s",
     forecastModelPillLabel = "Modell: ",
     forecastModelResolvedSuffix = " (aufgelöst: %s)",
+    openForecastHelp = "Vorhersagehilfe öffnen",
     mapAriaLabel = "Karte zur Vorhersage-Ortsauswahl",
     loadingMap = "Karte wird geladen…",
     useMyLocation = "Meinen Standort verwenden",
@@ -405,6 +412,7 @@ val germanWebStrings = WebStrings(
     manualErrorLatitudeRange = "Der Breitengrad muss zwischen -90 und 90 liegen.",
     manualErrorLongitudeRange = "Der Längengrad muss zwischen -180 und 180 liegen.",
     forecast = germanWebForecastStrings,
+    forecastHelp = germanForecastHelpStrings,
 )
 
 val spanishWebStrings = WebStrings(
@@ -499,6 +507,7 @@ val spanishWebStrings = WebStrings(
     editFavoriteContentDescription = "Editar favorito: %s",
     forecastModelPillLabel = "Modelo: ",
     forecastModelResolvedSuffix = " (resuelto: %s)",
+    openForecastHelp = "Abrir la ayuda del pronóstico",
     mapAriaLabel = "Mapa de selección de ubicación del pronóstico",
     loadingMap = "Cargando el mapa…",
     useMyLocation = "Usar mi ubicación",
@@ -527,6 +536,7 @@ val spanishWebStrings = WebStrings(
     manualErrorLatitudeRange = "La latitud debe estar entre -90 y 90.",
     manualErrorLongitudeRange = "La longitud debe estar entre -180 y 180.",
     forecast = spanishWebForecastStrings,
+    forecastHelp = spanishForecastHelpStrings,
 )
 
 val frenchWebStrings = WebStrings(
@@ -622,6 +632,7 @@ val frenchWebStrings = WebStrings(
     editFavoriteContentDescription = "Modifier le favori : %s",
     forecastModelPillLabel = "Modèle : ",
     forecastModelResolvedSuffix = " (résolu : %s)",
+    openForecastHelp = "Ouvrir l'aide des prévisions",
     mapAriaLabel = "Carte de sélection du lieu de prévision",
     loadingMap = "Chargement de la carte…",
     useMyLocation = "Utiliser ma position",
@@ -650,6 +661,7 @@ val frenchWebStrings = WebStrings(
     manualErrorLatitudeRange = "La latitude doit être comprise entre -90 et 90.",
     manualErrorLongitudeRange = "La longitude doit être comprise entre -180 et 180.",
     forecast = frenchWebForecastStrings,
+    forecastHelp = frenchForecastHelpStrings,
 )
 
 val portugueseWebStrings = WebStrings(
@@ -744,6 +756,7 @@ val portugueseWebStrings = WebStrings(
     editFavoriteContentDescription = "Editar favorito: %s",
     forecastModelPillLabel = "Modelo: ",
     forecastModelResolvedSuffix = " (resolvido: %s)",
+    openForecastHelp = "Abrir a ajuda da previsão",
     mapAriaLabel = "Mapa de seleção do local de previsão",
     loadingMap = "A carregar o mapa…",
     useMyLocation = "Usar a minha localização",
@@ -772,6 +785,7 @@ val portugueseWebStrings = WebStrings(
     manualErrorLatitudeRange = "A latitude deve estar entre -90 e 90.",
     manualErrorLongitudeRange = "A longitude deve estar entre -180 e 180.",
     forecast = portugueseWebForecastStrings,
+    forecastHelp = portugueseForecastHelpStrings,
 )
 
 val russianWebStrings = WebStrings(
@@ -866,6 +880,7 @@ val russianWebStrings = WebStrings(
     editFavoriteContentDescription = "Изменить избранное: %s",
     forecastModelPillLabel = "Модель: ",
     forecastModelResolvedSuffix = " (выбрано: %s)",
+    openForecastHelp = "Открыть справку по прогнозу",
     mapAriaLabel = "Карта выбора места прогноза",
     loadingMap = "Загрузка карты…",
     useMyLocation = "Использовать моё местоположение",
@@ -894,6 +909,7 @@ val russianWebStrings = WebStrings(
     manualErrorLatitudeRange = "Широта должна быть от -90 до 90.",
     manualErrorLongitudeRange = "Долгота должна быть от -180 до 180.",
     forecast = russianWebForecastStrings,
+    forecastHelp = russianForecastHelpStrings,
 )
 
 val georgianWebStrings = WebStrings(
@@ -989,6 +1005,7 @@ val georgianWebStrings = WebStrings(
     editFavoriteContentDescription = "რჩეულის რედაქტირება: %s",
     forecastModelPillLabel = "მოდელი: ",
     forecastModelResolvedSuffix = " (გადაწყდა: %s)",
+    openForecastHelp = "პროგნოზის დახმარების გახსნა",
     mapAriaLabel = "პროგნოზის ადგილის ასარჩევი რუკა",
     loadingMap = "იტვირთება რუკა…",
     useMyLocation = "ჩემი მდებარეობის გამოყენება",
@@ -1017,6 +1034,7 @@ val georgianWebStrings = WebStrings(
     manualErrorLatitudeRange = "განედი უნდა იყოს -90-სა და 90-ს შორის.",
     manualErrorLongitudeRange = "გრძედი უნდა იყოს -180-სა და 180-ს შორის.",
     forecast = georgianWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val thaiWebStrings = WebStrings(
@@ -1111,6 +1129,7 @@ val thaiWebStrings = WebStrings(
     editFavoriteContentDescription = "แก้ไขรายการโปรด: %s",
     forecastModelPillLabel = "แบบจำลอง: ",
     forecastModelResolvedSuffix = " (แก้ไขเป็น: %s)",
+    openForecastHelp = "เปิดวิธีใช้การพยากรณ์",
     mapAriaLabel = "แผนที่เลือกตำแหน่งพยากรณ์",
     loadingMap = "กำลังโหลดแผนที่…",
     useMyLocation = "ใช้ตำแหน่งของฉัน",
@@ -1139,6 +1158,7 @@ val thaiWebStrings = WebStrings(
     manualErrorLatitudeRange = "ละติจูดต้องอยู่ระหว่าง -90 ถึง 90",
     manualErrorLongitudeRange = "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180",
     forecast = thaiWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )
 
 val chineseWebStrings = WebStrings(
@@ -1232,6 +1252,7 @@ val chineseWebStrings = WebStrings(
     editFavoriteContentDescription = "编辑收藏：%s",
     forecastModelPillLabel = "模型：",
     forecastModelResolvedSuffix = "（已解析：%s）",
+    openForecastHelp = "打开预报帮助",
     mapAriaLabel = "预报地点选择地图",
     loadingMap = "正在加载地图…",
     useMyLocation = "使用我的位置",
@@ -1260,4 +1281,5 @@ val chineseWebStrings = WebStrings(
     manualErrorLatitudeRange = "纬度必须在 -90 到 90 之间。",
     manualErrorLongitudeRange = "经度必须在 -180 到 180 之间。",
     forecast = chineseWebForecastStrings,
+    forecastHelp = englishForecastHelpStrings,
 )

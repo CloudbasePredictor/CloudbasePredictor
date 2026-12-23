@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.model.WeatherCondition
+import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -94,6 +95,30 @@ class WebLanguageTest {
         }
     }
 
+    // Characters outside the bundled font are drawn as empty boxes; these were checked in the browser.
+    @Test
+    fun helpUsesOnlyCharactersTheCanvasFontDraws() {
+        WebLanguage.selectable.forEach { language ->
+            val unknown = webStringsFor(language).forecastHelp.allTexts().joinToString("")
+                .filterNot { it.code < 0x80 || it.isLetter() || it in "«»²–—’" }
+
+            assertEquals("", unknown, language.name)
+        }
+    }
+
+    @Test
+    fun helpIsTranslatedAndNamesTheUnits() {
+        WebLanguage.selectable.forEach { language ->
+            val help = webStringsFor(language).forecastHelp
+            assertTrue(help.allTexts().all(String::isNotBlank), language.name)
+            assertTrue(listOf("m/s", "м/с").any { it in help.thermicSummary }, language.name)
+            assertTrue(listOf("km/h", "км/ч").any { it in help.windSummary }, language.name)
+            if (language != WebLanguage.ENGLISH) {
+                assertNotEquals(englishForecastHelpStrings.thermicSummary, help.thermicSummary, language.name)
+            }
+        }
+    }
+
     @Test
     fun scriptCheckIgnoresDigitsPunctuationAndSymbols() {
         assertTrue("Thermik 12 °C · 3,5 m/s — «Ёж», Übergänge".usesOnlyCanvasFontScripts())
@@ -172,3 +197,46 @@ class WebLanguageTest {
         }
     }
 }
+
+private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
+    thermicTitle,
+    thermicSummary,
+    thermicModelBlocksInfo,
+    thermicCursorInfo,
+    thermicDashedLinesTitle,
+    thermicDryTopLine,
+    thermicCloudBaseLine,
+    thermicMoistTopLine,
+    thermicPressureLevelsLine,
+    stuveTitle,
+    stuveSummary,
+    stuveLinesTitle,
+    stuveTemperatureLine,
+    stuveDewpointLine,
+    stuveParcelLine,
+    stuveActiveParcelLine,
+    stuveCclLine,
+    stuveReferenceGrid,
+    stuveControlsTitle,
+    stuveControlHour,
+    stuveControlCursor,
+    stuveControlHeatingZoom,
+    windTitle,
+    windSummary,
+    windModelLevelsInfo,
+    windMoistureTitle,
+    windCclLine,
+    cloudTitle,
+    cloudSummary,
+    cloudLegendSun,
+    cloudLegendRadiation,
+    cloudLegendLayers,
+    cloudLegendRain,
+    statusNoPlace,
+    modelLabel,
+    dataDownloadedLabel,
+    modelGeneratedLabel,
+    thermicScaleStart,
+    windScaleStart,
+    scaleMaximum,
+)

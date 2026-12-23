@@ -234,6 +234,7 @@ private fun WebForecastReadyContent(
     val strings = LocalWebStrings.current
     var showModelSheet by remember(routeState.location) { mutableStateOf(false) }
     var showSaveDialog by remember(routeState.location) { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
     var visibleDayCount by remember(uiState.dayChips.size) {
         mutableIntStateOf(INITIAL_VISIBLE_DAY_CHIPS)
     }
@@ -275,10 +276,16 @@ private fun WebForecastReadyContent(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            WebForecastModePicker(
-                selectedMode = routeState.mode,
-                onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WebForecastModePicker(
+                    selectedMode = routeState.mode,
+                    onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+                )
+                WebForecastHelpButton(onClick = { showHelp = true })
+            }
             WebForecastModelPill(
                 selectedModel = routeState.model,
                 resolvedModel = uiState.resolvedModel,
@@ -346,6 +353,10 @@ private fun WebForecastReadyContent(
                 onJumpToFavorite = onJumpToFavorite,
                 onDismiss = { showSaveDialog = false },
             )
+        }
+
+        if (showHelp) {
+            WebForecastHelpDialog(uiState = uiState, onDismiss = { showHelp = false })
         }
     }
 }

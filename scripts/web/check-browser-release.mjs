@@ -558,6 +558,7 @@ try {
   const copiedShareUrl = await evaluate(browser, "globalThis.__cloudbaseCopiedText");
   check("Copy link writes the complete shareable URL", copiedShareUrl === expectedShareUrl, copiedShareUrl);
 
+  const chartControls = await exerciseChartControls(browser);
   const favoriteRename = await exerciseFavoriteEditor(browser);
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
@@ -884,6 +885,7 @@ try {
         storageBeforeReload: favoriteStorageBeforeReload,
         storageAfterReload: favoriteStorageAfterReload,
       },
+      chartControls,
       favoriteRename,
       mapDialogs,
       offlineRecovery: offlineState,
@@ -1211,6 +1213,39 @@ async function exerciseForecastModes(client) {
     results.push(result);
   }
   return results;
+}
+
+// Help of every view. The help title is absent until the button is pressed.
+async function exerciseChartControls(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const helpTitles = [];
+  for (const mode of config.browser.forecastModes) {
+    await clickAccessibleControl(client, mode.controlName, timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.rendererName) !== undefined,
+      timeout,
+      `${mode.controlName} view before its help`,
+    );
+    const absentBefore = findAccessibleNode(await accessibilitySnapshot(client), mode.helpTitle) === undefined;
+    await clickControlWithMouse(client, "Open forecast help", timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.helpTitle) !== undefined,
+      timeout,
+      `${mode.controlName} help`,
+    );
+    check(`${mode.controlName} help opens with its own content`, absentBefore, mode.helpTitle);
+    helpTitles.push(mode.helpTitle);
+    await clickControlWithMouse(client, "Close", timeout);
+    await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleNode(nodes, mode.helpTitle) === undefined,
+      timeout,
+      `${mode.controlName} help closes`,
+    );
+  }
+  return { helpTitles };
 }
 
 // Renames the saved favorite, deletes it, and saves it again under its first name.

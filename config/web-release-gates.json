@@ -53,22 +53,26 @@
       {
         "controlName": "Stüve",
         "routeValue": "stuve",
-        "rendererName": "Stüve forecast chart renderer"
+        "rendererName": "Stüve forecast chart renderer",
+        "helpTitle": "Skew-T log-P diagram"
       },
       {
         "controlName": "Wind",
         "routeValue": "wind",
-        "rendererName": "Wind forecast chart renderer"
+        "rendererName": "Wind forecast chart renderer",
+        "helpTitle": "Wind forecast help"
       },
       {
         "controlName": "Thermic",
         "routeValue": "thermic",
-        "rendererName": "Thermic forecast chart renderer"
+        "rendererName": "Thermic forecast chart renderer",
+        "helpTitle": "Thermic forecast help"
       },
       {
         "controlName": "Cloud",
         "routeValue": "cloud",
-        "rendererName": "Cloud forecast chart renderer"
+        "rendererName": "Cloud forecast chart renderer",
+        "helpTitle": "Cloud forecast help"
       }
     ],
     "persistenceSelections": [
