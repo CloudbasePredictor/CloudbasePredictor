@@ -116,7 +116,7 @@ The browser gate verifies:
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - the notice after the first saved favorite that says where favorites are stored:
-  shown once, also after a reload, and not after a failed save; its buttons on
+  shown once, also after a reload, and replaced by "Changes not saved" after a failed save; its buttons on
   screen on phones, a phone in landscape and a desktop, by mouse and keyboard; the
   Android app opening in a new tab, and not offered on Apple devices;
 - a favicon linked from `index.html` and published in the distribution;
@@ -135,6 +135,18 @@ The browser gate verifies:
 - choosing Deutsch translating the interface at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
+- the page around the app: a loading screen while the module is on its way, also after an
+  error of another script, a panel with `Reload` after a failed download of either module
+  or an error of the app while starting, a message for a browser that cannot run the app,
+  without downloading it, and no change to the page by an error after the start;
+- links that name a day by `date=` or by the older `day=`: the right day, and a message with
+  today for a day that is over and with the last day for one the forecast does not reach;
+- a forecast and a working `Refresh` while IndexedDB does not answer;
+- the app and its address bar after the browser refused history calls, as Safari does
+  after 100 of them in 10 seconds, also for a page that is left meanwhile and for moves of
+  the map, which still share one entry;
+- favorites beside one that cannot be read, with a message about it once, favorites saved
+  in two tabs, and the message that a favorite was not stored;
 - uncaught exceptions during startup and the complete parity journey.
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
@@ -143,6 +155,9 @@ repository's simulated Brauneck snapshot with its dates moved to today. This kee
 production Kotlin/Wasm networking, presentation, navigation, and persistence
 code while remaining deterministic. The production application does not contain
 or use these mocks.
+
+The maps are mocked the same way, and a request to any other host fails the gate: an
+outage of a map provider cannot stop a deploy.
 
 The CDP interceptor validates request method, endpoint, coordinates, selected
 model, forecast horizon, and pressure-level variables before serving a fixture.
@@ -227,6 +242,9 @@ regression review, geolocation permission tests, or live map-tile/provider
 monitoring. It proves that the production MapLibre module is deferred and can
 mount a real map canvas, but intentionally does not compare map pixels or
 require a third-party tile response.
+
+The `launchSiteData` limits in `config/web-release-gates.json` leave about half as much
+again over the live dataset of 2026-12 (17 MB, largest tile 515 kB).
 
 For an explicit developer-side check of the pixels composited on screen, run:
 
@@ -323,6 +341,9 @@ The freshness check tracks two fixed issue titles independently:
   beyond the grace window, or build metadata is unavailable or unreadable.
 - `Deployed launch-site dataset is stale`: the dataset is older than 45 days,
   or its manifest is missing or unreadable.
+
+When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
+the verified files under its own artifact name.
 
 Each issue closes only when its own condition passes, even if the other
 condition keeps the workflow failing.

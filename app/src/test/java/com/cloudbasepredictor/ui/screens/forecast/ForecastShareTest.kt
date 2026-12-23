@@ -7,6 +7,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PreviewData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ForecastShareTest {
@@ -21,7 +22,8 @@ class ForecastShareTest {
 
         assertEquals(
             "https://cloudbasepredictor.github.io/CloudbasePredictor/#/forecast" +
-                "?lat=46.5582&lon=7.8354&name=Interlaken&model=gfs_seamless&view=stuve&day=3&hour=15",
+                "?lat=46.5582&lon=7.8354&name=Interlaken&model=gfs_seamless&view=stuve" +
+                "&date=${state.dayChips[3].date}&hour=15",
             state.toForecastLink()?.toUrl(),
         )
     }
@@ -36,6 +38,8 @@ class ForecastShareTest {
         val link = requireNotNull(state.toForecastLink())
 
         assertNull(link.location.name)
+        assertTrue("without a known date", "&day=${state.selectedDayIndex}&" in link.toUrl())
+        assertTrue("&date=2026-07-14&" in state.copy(selectedDate = "2026-07-14").toForecastLink()?.toUrl().orEmpty())
         assertEquals(12, link.hour)
     }
 

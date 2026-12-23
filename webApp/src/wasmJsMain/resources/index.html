@@ -1,1 +1,106 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="description" content="Thermic, wind, cloud, and Stuve forecasts for soaring pilots." /><base href="./" /><title>Cloudbase Predictor</title><link rel="stylesheet" href="styles.css" /><link rel="icon" href="favicon.ico" sizes="16x16 32x32" /><link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="apple-touch-icon.png" /><meta name="theme-color" content="#0f4c81" /></head><body><noscript>Cloudbase Predictor requires JavaScript and WebAssembly.</noscript><div id="cloudbase-app"></div><script src="cloudbase-predictor.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="Thermic, wind, cloud, and Stuve forecasts for soaring pilots." />
+<base href="./" />
+<title>Cloudbase Predictor</title>
+<style>
+#cloudbase-startup{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;color:#10202e;background:#fbfdff;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+#cloudbase-startup h1,#cloudbase-startup p{max-width:26rem;margin:0}
+#cloudbase-startup div,#cloudbase-startup p,#cloudbase-startup button{margin-top:1rem}
+#cloudbase-startup h1{font-size:1.25rem;font-weight:600}
+#cloudbase-startup button{min-height:2.75rem;padding:.5rem 1.4rem;border:0;border-radius:999px;color:#fff;background:#0f4c81;font:inherit;font-weight:600;cursor:pointer}
+#cloudbase-startup button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+#cloudbase-startup[hidden],#cloudbase-startup [hidden]{display:none}
+.cloudbase-startup-spinner{width:2.5rem;height:2.5rem;border:.25rem solid #0f4c8133;border-top-color:#0f4c81;border-radius:50%;animation:cloudbase-startup-turn 1s linear infinite}
+@keyframes cloudbase-startup-turn{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.cloudbase-startup-spinner{animation-duration:4s}}
+@media (prefers-color-scheme:dark){#cloudbase-startup{color:#eaf3fa;background:#0a2236}#cloudbase-startup button{color:#0a2236;background:#9fc9f3}.cloudbase-startup-spinner{border-color:#9fc9f333;border-top-color:#9fc9f3}}
+</style>
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#0f4c81" />
+</head>
+<body>
+<noscript>Cloudbase Predictor requires JavaScript and WebAssembly.</noscript>
+<div id="cloudbase-app"></div>
+<div id="cloudbase-startup" hidden>
+<h1>Cloudbase Predictor</h1>
+<div class="cloudbase-startup-spinner"></div>
+<p role="status"></p>
+<button type="button" hidden></button>
+</div>
+<script>
+// Covers the page until the app removes #cloudbase-startup after its first frame. From then on this
+// script changes nothing, so a later error leaves the working app alone. Old browsers must be able to
+// read it: no modern syntax here.
+(function () {
+  // Loading, slow, failed, unsupported browser, button.
+  var texts = {
+    en: ["Loading…", "This is taking longer than usual. Check your connection or reload the page.", "The app could not start. Check your connection and reload the page.", "This browser cannot run the app. Update it, or open this page in a current Chrome, Edge, Firefox or Safari.", "Reload"],
+    de: ["Wird geladen…", "Das dauert länger als üblich. Prüfe deine Verbindung oder lade die Seite neu.", "Die App konnte nicht starten. Prüfe deine Verbindung und lade die Seite neu.", "Dieser Browser kann die App nicht ausführen. Aktualisiere ihn oder öffne die Seite in einem aktuellen Chrome, Edge, Firefox oder Safari.", "Neu laden"],
+    es: ["Cargando…", "Está tardando más de lo normal. Comprueba tu conexión o recarga la página.", "La app no pudo iniciarse. Comprueba tu conexión y recarga la página.", "Este navegador no puede ejecutar la app. Actualízalo o abre esta página en una versión actual de Chrome, Edge, Firefox o Safari.", "Recargar"],
+    fr: ["Chargement…", "Le chargement est plus long que d'habitude. Vérifiez votre connexion ou rechargez la page.", "L'application n'a pas pu démarrer. Vérifiez votre connexion et rechargez la page.", "Ce navigateur ne peut pas exécuter l'application. Mettez-le à jour ou ouvrez cette page dans une version récente de Chrome, Edge, Firefox ou Safari.", "Recharger"],
+    pt: ["A carregar…", "Está a demorar mais do que o normal. Verifique a ligação ou recarregue a página.", "Não foi possível iniciar a app. Verifique a ligação e recarregue a página.", "Este navegador não consegue executar a app. Atualize-o ou abra esta página numa versão atual do Chrome, Edge, Firefox ou Safari.", "Recarregar"],
+    ru: ["Загрузка…", "Загрузка идёт дольше обычного. Проверьте связь или перезагрузите страницу.", "Приложение не запустилось. Проверьте связь и перезагрузите страницу.", "Этот браузер не может запустить приложение. Обновите его или откройте страницу в новой версии Chrome, Edge, Firefox или Safari.", "Перезагрузить"],
+    ka: ["იტვირთება…", "ჩატვირთვას ჩვეულებრივზე მეტი დრო სჭირდება. შეამოწმე კავშირი ან გადატვირთე გვერდი.", "აპი ვერ გაეშვა. შეამოწმე კავშირი და გადატვირთე გვერდი.", "ეს ბრაუზერი აპს ვერ უშვებს. განაახლე ის ან გახსენი გვერდი Chrome-ის, Edge-ის, Firefox-ის ან Safari-ს ახალ ვერსიაში.", "გადატვირთვა"],
+    th: ["กำลังโหลด…", "ใช้เวลานานกว่าปกติ ตรวจสอบการเชื่อมต่อหรือโหลดหน้านี้ใหม่", "แอปเริ่มทำงานไม่ได้ ตรวจสอบการเชื่อมต่อแล้วโหลดหน้านี้ใหม่", "เบราว์เซอร์นี้ใช้งานแอปไม่ได้ โปรดอัปเดต หรือเปิดหน้านี้ใน Chrome, Edge, Firefox หรือ Safari รุ่นปัจจุบัน", "โหลดใหม่"],
+    zh: ["正在加载…", "加载时间比平时长。请检查网络连接或重新加载页面。", "应用无法启动。请检查网络连接并重新加载页面。", "此浏览器无法运行该应用。请更新浏览器，或使用最新版 Chrome、Edge、Firefox 或 Safari 打开此页面。", "重新加载"]
+  };
+  var LOADING = 0, SLOW = 1, FAILED = 2, UNSUPPORTED = 3, RELOAD = 4;
+  var language = (navigator.language || "en").split("-")[0].toLowerCase();
+  if (!texts.hasOwnProperty(language)) language = "en";
+  var screen = document.getElementById("cloudbase-startup");
+  var button = screen.querySelector("button");
+  var shown = -1;
+
+  function show(state) {
+    // The first cause of a failure counts, and an app that has started owns the page.
+    if (state <= shown || shown >= FAILED || !document.getElementById("cloudbase-startup")) return;
+    shown = state;
+    screen.querySelector("p").textContent = texts[language][state];
+    screen.querySelector(".cloudbase-startup-spinner").hidden = state >= FAILED;
+    button.hidden = state === LOADING || state === UNSUPPORTED;
+  }
+
+  // The smallest module with a garbage-collected type, which the app is made of.
+  function isSupported() {
+    try {
+      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  screen.lang = language;
+  screen.hidden = false;
+  button.textContent = texts[language][RELOAD];
+  button.onclick = function () { location.reload(); };
+  show(LOADING);
+  if (!isSupported()) {
+    show(UNSUPPORTED);
+    // Spares the download of an app that cannot run.
+    if (window.stop) window.stop();
+    return;
+  }
+  // Errors of other scripts, such as those of an extension, do not stop the app: only its own files count.
+  function onError(source, error) {
+    if (/cloudbase-predictor\.js|wasm/.test([source, error, error && error.stack].join(" "))) show(FAILED);
+  }
+  addEventListener("error", function (event) { onError(event.filename, event.error); });
+  addEventListener("unhandledrejection", function (event) { onError("", event.reason); });
+  document.addEventListener("DOMContentLoaded", function () {
+    // The script of the app leaves a promise that fails with its module; without one it did not load.
+    if (!window.webApp) show(FAILED);
+    else if (window.webApp.then) window.webApp.then(null, function () { show(FAILED); });
+  });
+  setTimeout(function () { show(SLOW); }, 30000);
+})();
+</script>
+<script src="cloudbase-predictor.js"></script>
+</body>
+</html>

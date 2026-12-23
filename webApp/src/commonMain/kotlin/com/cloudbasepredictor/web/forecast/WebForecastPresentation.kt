@@ -185,6 +185,9 @@ private fun localizedDayMonth(day: Int, month: Int, strings: WebForecastStrings)
         "month" to strings.monthShort[month - 1],
     )
 
+internal fun localizedDate(date: String, strings: WebForecastStrings): String =
+    parseIsoDate(date)?.let { (_, month, day) -> localizedDayMonth(day, month, strings) } ?: date
+
 private fun parseIsoDate(date: String): Triple<Int, Int, Int>? {
     val parts = date.split('-')
     if (parts.size != 3) return null

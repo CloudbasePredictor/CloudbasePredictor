@@ -46,25 +46,31 @@ class BrowserLocalStorageTest {
     }
 
     @Test
-    fun malformedAndFutureUserStateStayUntouchedWhileWritesFallBackToMemory() {
-        listOf(
-            "not-json",
-            """{"schemaVersion":99,"strings":{"future":"value"},"booleans":{},"floats":{}}""",
-        ).forEachIndexed { index, original ->
-            val storageKey = uniqueBrowserKey("unreadable-$index")
-            val legacyKey = uniqueBrowserKey("legacy-unreadable-$index")
-            window.localStorage.setItem(storageKey, original)
-            try {
-                val storage = BrowserLocalStorageKeyValueStorage(storageKey, legacyKey)
-                storage.putString("session", "value")
+    fun userStateOfANewerVersionStaysUntouchedWhileWritesFallBackToMemory() {
+        val original = """{"schemaVersion":99,"strings":{"future":"value"},"booleans":{},"floats":{}}"""
+        val storage = fakeStorage(isFull = false)
+        storage.setItem("state", original)
+        val state = BrowserLocalStorageKeyValueStorage("state", storage = storage)
+        state.putString("session", "value")
 
-                assertEquals("value", storage.getString("session"))
-                assertEquals(original, window.localStorage.getItem(storageKey))
-                assertNull(BrowserLocalStorageKeyValueStorage(storageKey, legacyKey).getString("session"))
-            } finally {
-                window.localStorage.removeItem(storageKey)
-                window.localStorage.removeItem(legacyKey)
-            }
+        assertEquals("value", state.getString("session"))
+        assertEquals(original, storage.getItem("state"))
+        assertNull(BrowserLocalStorageKeyValueStorage("state", storage = storage).getString("session"))
+    }
+
+    @Test
+    fun unreadableUserStateKeepsItsGoodValuesAndDoesNotStopSaving() {
+        listOf(
+            "not-json" to null,
+            """{"schemaVersion":1,"strings":{"theme":"DARK","bad":[]},"booleans":7}""" to "DARK",
+        ).forEach { (original, theme) ->
+            val storage = fakeStorage(isFull = false)
+            storage.setItem("state", original)
+            BrowserLocalStorageKeyValueStorage("state", storage = storage).putString("unit", "METRIC")
+
+            val reloaded = BrowserLocalStorageKeyValueStorage("state", storage = storage)
+            assertEquals(theme to "METRIC", reloaded.getString("theme") to reloaded.getString("unit"))
+            assertEquals(original, storage.getItem("state.unreadable"))
         }
     }
 
@@ -152,18 +158,103 @@ class BrowserLocalStorageTest {
         assertFalse(full.isDurable)
         assertEquals(listOf("Start"), full.readAll().map(SavedPlace::name))
     }
+
+    @Test
+    fun unreadableFavoriteIsSkippedAndSavingGoesOn() = runTest {
+        listOf(
+            "not-json" to emptyList(),
+            """{"schemaVersion":1,"places":[
+                {"id":"a","name":"Good","latitude":46.0,"longitude":10.0,"isFavorite":true},
+                {"id":"b","name":{},"latitude":"north"},
+                7
+            ]}""" to listOf("Good"),
+        ).forEach { (original, names) ->
+            val storage = fakeStorage(isFull = false)
+            storage.setItem("favorites", original)
+            val store = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage)
+            assertEquals(names, store.readAll().map(SavedPlace::name))
+
+            store.upsert(second)
+            assertTrue(store.isDurable)
+            val reloaded = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage)
+            assertEquals(listOf("Second") + names, reloaded.readAll().map(SavedPlace::name))
+            assertEquals(original, storage.getItem("favorites.unreadable"))
+        }
+    }
+
+    @Test
+    fun missingFavoritesAreToldOnceForEachDamagedDocument() = runTest {
+        val storage = fakeStorage(isFull = false)
+        var toldCount = 0
+        fun open() = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage) { toldCount++ }
+        storage.setItem("favorites", "not-json")
+        val store = open()
+        assertEquals(1, toldCount)
+        open()
+        assertEquals(1, toldCount, "after a reload")
+
+        storage.setItem("favorites", """{"schemaVersion":1,"places":[7]}""")
+        store.onStorageChanged("favorites")
+        store.upsert(second)
+        assertEquals(2, toldCount, "another damaged document")
+
+        val good = storage.getItem("favorites")!!
+        storage.setItem("favorites", good.replace("\"schemaVersion\":1,", ""))
+        assertEquals(listOf("Second"), open().readAll().map(SavedPlace::name))
+        storage.setItem("favorites", """{"schemaVersion":2,"places":[7]}""")
+        open()
+        assertEquals(2, toldCount, "nothing is missing or it is a newer version")
+    }
+
+    @Test
+    fun favoritesOfANewerVersionAreShownButNotOverwritten() = runTest {
+        val original = """{"schemaVersion":2,"places":[{"id":"a","name":"Newer","latitude":46.0,"longitude":10.0}]}"""
+        val storage = fakeStorage(isFull = false)
+        storage.setItem("favorites", original)
+        val store = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage)
+
+        store.upsert(second)
+
+        assertFalse(store.isDurable)
+        assertEquals(listOf("Second", "Newer"), store.readAll().map(SavedPlace::name))
+        assertEquals(original, storage.getItem("favorites"))
+    }
+
+    @Test
+    fun twoTabsKeepEachOthersFavorites() = runTest {
+        val storage = fakeStorage(isFull = false)
+        val (tab, otherTab) = List(2) { BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage) }
+        val first = SavedPlace.fromCoordinates(46.0, 10.0).copy(name = "First")
+        tab.upsert(first)
+        otherTab.upsert(second)
+        assertEquals(listOf("Second", "First"), otherTab.readAll().map(SavedPlace::name))
+
+        tab.onStorageChanged("another key")
+        assertEquals(listOf("First"), tab.readAll().map(SavedPlace::name))
+        tab.onStorageChanged("favorites")
+        assertEquals(listOf("Second", "First"), tab.readAll().map(SavedPlace::name))
+
+        otherTab.delete(first.id)
+        tab.upsert(second.copy(name = "Renamed"))
+        assertEquals(listOf("Renamed"), tab.readAll().map(SavedPlace::name))
+    }
 }
 
+internal val second = SavedPlace.fromCoordinates(47.0, 11.0).copy(name = "Second")
+
 @Suppress("UnusedParameter")
-private fun fakeStorage(isFull: Boolean): Storage = js(
+internal fun fakeStorage(isFull: Boolean, legacy: String? = null, canRemove: Boolean = true): Storage = js(
     """({
-        items: new Map(),
+        items: new Map(legacy === null ? [] : [["legacy", legacy]]),
         getItem(key) { return this.items.get(key) ?? null; },
         setItem(key, value) {
             if (isFull) throw new DOMException("Full", "QuotaExceededError");
             this.items.set(key, value);
         },
-        removeItem(key) { this.items.delete(key); },
+        removeItem(key) {
+            if (!canRemove) throw new DOMException("Blocked", "SecurityError");
+            this.items.delete(key);
+        },
     })""",
 )
 

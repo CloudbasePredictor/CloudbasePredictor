@@ -62,12 +62,18 @@ fun CloudbaseWebApp(
         .observeAll()
         .collectAsState(initial = emptyList())
     val storageNotice = environment.favoritesStorageNotice
-    val isStorageNoticeOpen by storageNotice.isOpen.collectAsState()
+    val openStorageNotice by storageNotice.openNotice.collectAsState()
     val scope = rememberCoroutineScope()
     val saveFavorite: (SavedPlace) -> Unit = { place ->
         scope.launch {
             environment.favoritePlaceStore.upsert(place)
             storageNotice.onFavoriteSaved(isDurable = environment.favoritePlaceStore.isDurable)
+        }
+    }
+    val deleteFavorite: (SavedPlace) -> Unit = { place ->
+        scope.launch {
+            environment.favoritePlaceStore.delete(place.id)
+            storageNotice.onFavoriteDeleted(isDurable = environment.favoritePlaceStore.isDurable)
         }
     }
     val systemDark = isSystemInDarkTheme()
@@ -125,15 +131,16 @@ fun CloudbaseWebApp(
                             onNavigate(routeState.copy(location = location.copy(name = name)))
                         },
                         onDeleteFavorite = { location ->
-                            val place = location.resolveWebForecastPlace(favoritePlaces)
-                            scope.launch { environment.favoritePlaceStore.delete(place.id) }
+                            deleteFavorite(location.resolveWebForecastPlace(favoritePlaces))
                         },
                         onAddFavorite = saveFavorite,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
-                    if (isStorageNoticeOpen) {
+                    val storageNoticeToShow = openStorageNotice
+                    if (storageNoticeToShow != null) {
                         FavoritesStorageNoticeDialog(
+                            notice = storageNoticeToShow,
                             offersAndroidApp = storageNotice.offersAndroidApp,
                             onDismiss = storageNotice::dismiss,
                         )
@@ -144,9 +151,7 @@ fun CloudbaseWebApp(
                                 showFavorites = false
                                 navigation.openForecast(place.toLocation())
                             },
-                            onPlaceDeleted = { place ->
-                                scope.launch { environment.favoritePlaceStore.delete(place.id) }
-                            },
+                            onPlaceDeleted = deleteFavorite,
                             onDismiss = { showFavorites = false },
                         )
                     }
@@ -271,7 +276,7 @@ private fun WebPanes(content: WebAppContent) {
                 onForecastModelSelected = environment.preferences::selectForecastModel,
                 onSaveFavorite = content.onSaveFavorite,
                 onDeleteFavorite = content.onDeleteFavorite,
-                onShareRequested = { copyWebShareUrl(route) },
+                onShareRequested = { date -> copyWebShareUrl(route.copy(selectedDate = date)) },
                 onFavoriteLocationsClick = content.onFavoritesClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,

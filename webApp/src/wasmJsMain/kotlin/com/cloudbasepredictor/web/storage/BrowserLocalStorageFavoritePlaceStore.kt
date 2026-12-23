@@ -10,7 +10,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -25,11 +24,16 @@ const val DEFAULT_FAVORITES_STORAGE_KEY = "cbp.kmp.favorites"
 private const val FAVORITES_SCHEMA_VERSION = 1
 private const val LEGACY_FAVORITES_STORAGE_KEY = "cbp.favorites.v1"
 
-/** Browser favorite store backed by a dedicated schema-versioned localStorage document. */
+/**
+ * Browser favorite store backed by a dedicated schema-versioned localStorage document. Every change
+ * starts from the stored list, so that two open tabs do not overwrite each other's favorites.
+ */
 class BrowserLocalStorageFavoritePlaceStore(
     private val storageKey: String = DEFAULT_FAVORITES_STORAGE_KEY,
     private val legacyFavoritesKey: String = LEGACY_FAVORITES_STORAGE_KEY,
     private val storage: Storage? = browserLocalStorageOrNull(),
+    /** Called once for each stored document with favorites that cannot be read. */
+    private val onUnreadable: () -> Unit = {},
 ) : WebFavoritePlaceStore {
     private var durableAvailable = storage != null
     private val places = MutableStateFlow(loadInitialPlaces())
@@ -47,82 +51,92 @@ class BrowserLocalStorageFavoritePlaceStore(
 
     override suspend fun upsert(place: SavedPlace) {
         val favorite = place.copy(isFavorite = true)
-        // A renamed favorite keeps its place in the list; a new one goes first.
-        val isSaved = places.value.any { it.id == favorite.id }
-        val updated = if (isSaved) {
-            places.value.map { if (it.id == favorite.id) favorite else it }
-        } else {
-            listOf(favorite) + places.value
+        update { saved ->
+            // A renamed favorite keeps its place in the list; a new one goes first.
+            if (saved.any { it.id == favorite.id }) {
+                saved.map { if (it.id == favorite.id) favorite else it }
+            } else {
+                listOf(favorite) + saved
+            }
         }
-        places.value = updated
-        persistOrDisable(updated)
     }
 
-    override suspend fun delete(placeId: String) {
-        val updated = places.value.filterNot { it.id == placeId }
-        if (updated.size == places.value.size) return
+    override suspend fun delete(placeId: String) = update { saved -> saved.filterNot { it.id == placeId } }
+
+    /** Shows what another tab has changed. [key] is that of the `storage` event; null means all keys. */
+    fun onStorageChanged(key: String?) {
+        if (key == null || key == storageKey) places.value = readStoredPlaces()
+    }
+
+    private fun update(change: (List<SavedPlace>) -> List<SavedPlace>) {
+        val updated = change(readStoredPlaces())
         places.value = updated
-        persistOrDisable(updated)
+        if (durableAvailable) durableAvailable = writeAndVerify(updated)
+    }
+
+    /** The stored favorites, or those of this session once the browser does not keep them. */
+    private fun readStoredPlaces(): List<SavedPlace> {
+        if (!durableAvailable) return places.value
+        return try {
+            storage?.getItemSafely(storageKey)?.let(::readFavorites)?.places.orEmpty()
+        } catch (_: BrowserStorageException) {
+            durableAvailable = false
+            places.value
+        }
     }
 
     private fun loadInitialPlaces(): List<SavedPlace> {
         val availableStorage = storage ?: return emptyList()
-        val kmpRaw = try {
-            availableStorage.getItemSafely(storageKey)
-        } catch (_: BrowserStorageException) {
-            durableAvailable = false
-            return emptyList()
-        }
-
-        if (kmpRaw != null) {
-            val decoded = decodeFavoritesOrNull(kmpRaw)
-            if (decoded == null) {
-                durableAvailable = false
-                return emptyList()
+        var saved = emptyList<SavedPlace>()
+        try {
+            val current = availableStorage.getItemSafely(storageKey)?.let(::readFavorites)
+            saved = current?.places.orEmpty()
+            val legacy = availableStorage.getItemSafely(legacyFavoritesKey)?.let(::decodeLegacyFavoritesOrNull)
+            if (!durableAvailable || legacy == null) return saved
+            // A complete document has taken over the older one before; a damaged one may still need it.
+            if (current?.isComplete != true) {
+                saved = (saved + legacy).distinctBy(SavedPlace::id)
+                durableAvailable = writeAndVerify(saved)
             }
-            removeVerifiedLegacyKey(availableStorage)
-            return decoded
-        }
-
-        val legacyRaw = try {
-            availableStorage.getItemSafely(legacyFavoritesKey)
+            if (durableAvailable) availableStorage.removeMigrated(legacyFavoritesKey)
         } catch (_: BrowserStorageException) {
             durableAvailable = false
-            return emptyList()
-        } ?: return emptyList()
-        val migrated = decodeLegacyFavoritesOrNull(legacyRaw) ?: return emptyList()
-        if (!writeAndVerify(migrated)) {
-            durableAvailable = false
-            return migrated
         }
-        removeVerifiedLegacyKey(availableStorage)
-        return migrated
+        return saved
     }
 
-    private fun persistOrDisable(updated: List<SavedPlace>) {
-        if (!durableAvailable) return
-        if (!writeAndVerify(updated)) durableAvailable = false
+    /**
+     * Skips what cannot be read, and keeps a copy of the document then, because the next change
+     * overwrites it. A document of a newer version is shown but never written.
+     */
+    private fun readFavorites(raw: String): DecodedFavorites {
+        val decoded = decodeFavorites(raw)
+        if (decoded.isNewerVersion) {
+            durableAvailable = false
+        } else if (!decoded.isComplete) {
+            // The document stays until the next change; the copy tells that it is known already.
+            val isNew = storage?.backUpUnreadable(storageKey, raw) == true
+            if (isNew && decoded.lacksPlaces) onUnreadable()
+        }
+        return decoded
     }
 
     private fun writeAndVerify(updated: List<SavedPlace>): Boolean {
         val availableStorage = storage ?: return false
         return try {
             availableStorage.setItemSafely(storageKey, encodeFavorites(updated))
-            val persisted = availableStorage.getItemSafely(storageKey)?.let(::decodeFavoritesOrNull)
-            persisted == updated
+            availableStorage.getItemSafely(storageKey)?.let(::decodeFavorites)?.places == updated
         } catch (_: BrowserStorageException) {
             false
         }
     }
+}
 
-    private fun removeVerifiedLegacyKey(storage: Storage) {
-        try {
-            if (storage.getItemSafely(legacyFavoritesKey) != null) {
-                storage.removeItemSafely(legacyFavoritesKey)
-            }
-        } catch (_: BrowserStorageException) {
-            // Existing KMP state remains authoritative; cleanup can be retried later.
-        }
+private fun Storage.removeMigrated(key: String) {
+    try {
+        removeItemSafely(key)
+    } catch (_: BrowserStorageException) {
+        // Its content is stored under the new key already; a later session retries the removal.
     }
 }
 
@@ -148,14 +162,27 @@ private fun encodeFavorites(places: List<SavedPlace>): String {
     }.toString()
 }
 
-private fun decodeFavoritesOrNull(raw: String): List<SavedPlace>? {
+private class DecodedFavorites(
+    val places: List<SavedPlace> = emptyList(),
+    val isComplete: Boolean = false,
+    val isNewerVersion: Boolean = false,
+    val lacksPlaces: Boolean = true,
+)
+
+private fun decodeFavorites(raw: String): DecodedFavorites {
     return try {
         val root = Json.parseToJsonElement(raw).jsonObject
-        if (root["schemaVersion"]?.jsonPrimitive?.intOrNull != FAVORITES_SCHEMA_VERSION) return null
-        val rawPlaces = root["places"] as? JsonArray ?: return null
-        rawPlaces.map { element -> decodeKmpFavorite(element) ?: return null }.distinctBy(SavedPlace::id)
+        val version = root["schemaVersion"]?.jsonPrimitive?.intOrNull
+        val rawPlaces = root["places"] as? JsonArray
+        val places = rawPlaces.orEmpty().mapNotNull(::decodeKmpFavorite)
+        DecodedFavorites(
+            places = places.distinctBy(SavedPlace::id),
+            isComplete = version == FAVORITES_SCHEMA_VERSION && places.size == rawPlaces?.size,
+            isNewerVersion = version != null && version > FAVORITES_SCHEMA_VERSION,
+            lacksPlaces = places.size != rawPlaces?.size,
+        )
     } catch (_: IllegalArgumentException) {
-        null
+        DecodedFavorites()
     }
 }
 
@@ -166,8 +193,7 @@ private fun decodeKmpFavorite(element: kotlinx.serialization.json.JsonElement): 
     val latitude = place.number("latitude") ?: return null
     val longitude = place.number("longitude") ?: return null
     if (!coordinatesAreValid(latitude, longitude)) return null
-    val isFavorite = place["isFavorite"]?.jsonPrimitive?.booleanOrNull ?: return null
-    return SavedPlace(id, name, latitude, longitude, isFavorite = isFavorite).copy(isFavorite = true)
+    return SavedPlace(id, name, latitude, longitude, isFavorite = true)
 }
 
 private fun decodeLegacyFavoritesOrNull(raw: String): List<SavedPlace>? {
@@ -190,13 +216,12 @@ private fun decodeLegacyFavoritesOrNull(raw: String): List<SavedPlace>? {
 }
 
 private fun JsonObject.string(name: String): String? {
-    return this[name]
-        ?.jsonPrimitive
+    return (this[name] as? JsonPrimitive)
         ?.takeIf(JsonPrimitive::isString)
         ?.contentOrNull
 }
 
-private fun JsonObject.number(name: String): Double? = this[name]?.jsonPrimitive?.doubleOrNull
+private fun JsonObject.number(name: String): Double? = (this[name] as? JsonPrimitive)?.doubleOrNull
 
 private fun coordinatesAreValid(latitude: Double, longitude: Double): Boolean {
     return latitude.isFinite() && longitude.isFinite() &&

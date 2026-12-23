@@ -1,8 +1,9 @@
 package com.cloudbasepredictor.model
 
 /**
- * A forecast that a link opens in the web app. [dayIndex] counts from the first day that is not over
- * at [location] when the link is opened.
+ * A forecast that a link opens in the web app. [date] (yyyy-MM-dd) names the day. Without it, as in links
+ * of earlier versions, [dayIndex] counts from the first day that is not over at [location] when the link
+ * is opened.
  */
 data class ForecastLink(
     val location: PlaceLocation,
@@ -10,6 +11,7 @@ data class ForecastLink(
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
     val hour: Int = DEFAULT_HOUR,
+    val date: String? = null,
 ) {
     /** The link into the published web app. */
     fun toUrl(): String = "$WEB_APP_URL#/$SLUG?${toQuery()}"
@@ -21,7 +23,7 @@ data class ForecastLink(
             location.name?.takeIf(String::isNotBlank)?.let { add("name" to it) }
             add("model" to model.apiName)
             add("view" to mode.name.lowercase())
-            add("day" to dayIndex.coerceIn(DAY_INDICES).toString())
+            add(date?.let { "date" to it } ?: ("day" to dayIndex.coerceIn(DAY_INDICES).toString()))
             add("hour" to hour.coerceIn(HOURS).toString())
         }
         return parameters.joinToString("&") { (key, value) -> "$key=${percentEncode(value)}" }

@@ -64,14 +64,19 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      # One name per attempt: a re-run keeps the artifacts of the earlier attempts, and deploy-pages
+      # refuses to choose between two with the same name.
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # A failed gate skips `publish` instead of failing it, and nobody watches the Actions tab. One
   # issue per outage is visible on the repository page: it is opened by the first failing run and

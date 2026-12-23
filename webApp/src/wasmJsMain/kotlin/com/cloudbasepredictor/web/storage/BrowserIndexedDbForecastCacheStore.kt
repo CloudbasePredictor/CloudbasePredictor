@@ -7,6 +7,11 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ResilientForecastCacheStore
 import com.cloudbasepredictor.data.storage.StorageUnavailableException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -18,7 +23,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 import kotlin.js.JsAny
 
 const val DEFAULT_FORECAST_CACHE_DATABASE_NAME = "cbp-kmp"
@@ -27,14 +31,20 @@ private const val FORECAST_CACHE_DATABASE_VERSION = 2
 private const val FORECAST_CACHE_STORE_NAME = "forecast_cache"
 private const val FETCHED_AT_INDEX_NAME = "by_fetched_at"
 private const val RECORD_SCHEMA_VERSION = 1
+// Long enough for a slow phone that is still starting the app.
+private const val STORAGE_TIMEOUT_MILLIS = 5_000L
 private const val QUOTA_EXCEEDED_ERROR = "QuotaExceededError"
 
-/** Durable browser forecast cache with a session-memory fallback. */
+/**
+ * Durable browser forecast cache with a session-memory fallback, also for a database that does not
+ * answer within [timeoutMillis]: the forecast waits for the cache and must not wait forever.
+ */
 class BrowserIndexedDbForecastCacheStore(
     databaseName: String = DEFAULT_FORECAST_CACHE_DATABASE_NAME,
+    timeoutMillis: Long = STORAGE_TIMEOUT_MILLIS,
 ) : ForecastCacheStore {
     private val delegate = ResilientForecastCacheStore(
-        durable = DurableBrowserIndexedDbForecastCacheStore(databaseName),
+        durable = DurableBrowserIndexedDbForecastCacheStore(databaseName, timeoutMillis),
     )
 
     override suspend fun read(
@@ -53,6 +63,7 @@ class BrowserIndexedDbForecastCacheStore(
 
 private class DurableBrowserIndexedDbForecastCacheStore(
     private val databaseName: String,
+    private val timeoutMillis: Long,
 ) : ForecastCacheStore {
     override suspend fun read(
         placeId: String,
@@ -83,17 +94,15 @@ private class DurableBrowserIndexedDbForecastCacheStore(
     override suspend fun upsert(record: ForecastCacheRecord) {
         val key = forecastCacheKey(record.placeId, record.requestedModelApiName)
         val encoded = encodeIndexedDbEntry(record)
-        try {
-            withDatabase { database -> awaitWrite(database, key, encoded) }
-        } catch (failure: IndexedDbFailure) {
-            if (failure.errorName != QUOTA_EXCEEDED_ERROR) throw failure.asUnavailable()
+        storageOperation {
             try {
+                withDatabase { database -> awaitWrite(database, key, encoded) }
+            } catch (failure: IndexedDbFailure) {
+                if (failure.errorName != QUOTA_EXCEEDED_ERROR) throw failure
                 withDatabase { database ->
                     awaitDeleteOlderThan(database, record.fetchedAtMillis)
                 }
                 withDatabase { database -> awaitWrite(database, key, encoded) }
-            } catch (retryFailure: IndexedDbFailure) {
-                throw retryFailure.asUnavailable()
             }
         }
     }
@@ -110,9 +119,20 @@ private class DurableBrowserIndexedDbForecastCacheStore(
 
     private suspend fun deleteMalformedEntryBestEffort(key: String) {
         try {
-            withDatabase { database -> awaitDelete(database, key) }
-        } catch (_: IndexedDbFailure) {
+            storageOperation { withDatabase { database -> awaitDelete(database, key) } }
+        } catch (_: StorageUnavailableException) {
             // A malformed cache entry is still treated as a miss if cleanup is unavailable.
+        }
+    }
+
+    private suspend fun <T> storageOperation(operation: suspend () -> T): T {
+        return try {
+            withTimeout(timeoutMillis) { operation() }
+        } catch (failure: IndexedDbFailure) {
+            throw failure.asUnavailable()
+        } catch (timeout: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            throw StorageUnavailableException("Browser IndexedDB did not answer", timeout)
         }
     }
 
@@ -126,7 +146,7 @@ private class DurableBrowserIndexedDbForecastCacheStore(
     }
 }
 
-private suspend fun awaitOpenDatabase(databaseName: String): JsAny = suspendCoroutine { continuation ->
+private suspend fun awaitOpenDatabase(databaseName: String): JsAny = suspendCancellableCoroutine { continuation ->
     var completed = false
     try {
         openIndexedDb(
@@ -137,7 +157,8 @@ private suspend fun awaitOpenDatabase(databaseName: String): JsAny = suspendCoro
             onSuccess = { database ->
                 if (!completed) {
                     completed = true
-                    continuation.resume(database)
+                    // A database that opens after the timeout has nobody left to close it.
+                    continuation.resume(database) { _, late, _ -> closeIndexedDb(late) }
                 }
             },
             onFailure = { errorName ->
@@ -155,7 +176,7 @@ private suspend fun awaitOpenDatabase(databaseName: String): JsAny = suspendCoro
     }
 }
 
-private suspend fun awaitRead(database: JsAny, key: String): String? = suspendCoroutine { continuation ->
+private suspend fun awaitRead(database: JsAny, key: String): String? = suspendCancellableCoroutine { continuation ->
     var completed = false
     readIndexedDbValue(
         database = database,
@@ -189,7 +210,7 @@ private suspend fun awaitDelete(database: JsAny, key: String) {
 }
 
 private suspend fun awaitDeleteOlderThan(database: JsAny, cutoffMillis: Long): Int {
-    return suspendCoroutine { continuation ->
+    return suspendCancellableCoroutine { continuation ->
         var completed = false
         deleteIndexedDbValuesOlderThan(
             database = database,
@@ -221,7 +242,7 @@ private suspend fun awaitClear(database: JsAny) {
 private suspend fun awaitUnitOperation(
     start: (onSuccess: () -> Unit, onFailure: (String) -> Unit) -> Unit,
 ) {
-    suspendCoroutine { continuation ->
+    suspendCancellableCoroutine { continuation ->
         var completed = false
         start(
             {
@@ -237,14 +258,6 @@ private suspend fun awaitUnitOperation(
                 }
             },
         )
-    }
-}
-
-private suspend fun <T> storageOperation(operation: suspend () -> T): T {
-    return try {
-        operation()
-    } catch (failure: IndexedDbFailure) {
-        throw failure.asUnavailable()
     }
 }
 

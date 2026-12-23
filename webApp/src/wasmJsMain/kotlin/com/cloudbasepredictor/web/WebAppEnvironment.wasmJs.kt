@@ -22,6 +22,8 @@ import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
+import org.w3c.dom.StorageEvent
+import org.w3c.dom.events.Event
 
 actual fun createWebAppEnvironment(): WebAppEnvironment {
     val json = Json {
@@ -32,6 +34,15 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val remoteDataSource = OpenMeteoRemoteDataSource(KtorOpenMeteoApi(httpClient))
     val cacheStore = BrowserIndexedDbForecastCacheStore()
     val keyValueStorage = BrowserLocalStorageKeyValueStorage()
+    val favoritesStorageNotice = FavoritesStorageNotice(
+        storage = keyValueStorage,
+        offersAndroidApp = !isAppleDevice(window.navigator.userAgent),
+    )
+    val favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(
+        onUnreadable = favoritesStorageNotice::onFavoritesUnreadable,
+    )
+    val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
+    window.addEventListener("storage", onStorageEvent)
     return WebAppEnvironment(
         forecastRepository = WebForecastRepository(
             source = WebForecastSource { location, requestedModel, forecastDays ->
@@ -47,11 +58,8 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             nowMillis = ::browserCurrentTimeMillis,
         ),
         preferences = WebPreferences(keyValueStorage),
-        favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(),
-        favoritesStorageNotice = FavoritesStorageNotice(
-            storage = keyValueStorage,
-            offersAndroidApp = !isAppleDevice(window.navigator.userAgent),
-        ),
+        favoritePlaceStore = favoritePlaceStore,
+        favoritesStorageNotice = favoritesStorageNotice,
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = WebChartViewportStore(keyValueStorage),
         panePreferences = PanePreferences(keyValueStorage),
@@ -62,7 +70,10 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             ),
         ),
         systemLanguageTag = browserLanguageTag(),
-        closeAction = httpClient::close,
+        closeAction = {
+            window.removeEventListener("storage", onStorageEvent)
+            httpClient.close()
+        },
     )
 }
 
