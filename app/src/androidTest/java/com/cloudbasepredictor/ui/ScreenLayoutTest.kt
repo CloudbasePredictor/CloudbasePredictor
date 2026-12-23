@@ -239,7 +239,6 @@ class ScreenLayoutTest {
                         onFavoriteTapped = {},
                         onLaunchSiteTapped = {},
                         onOpenForecast = {},
-                        onFavoriteClick = {},
                         onSaveCameraPosition = { _, _, _ -> },
                     )
                 }

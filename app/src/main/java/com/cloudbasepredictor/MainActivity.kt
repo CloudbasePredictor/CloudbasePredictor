@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
                 CloudbasePredictorApp(
                     databaseErrorManager = appGraph.databaseErrorManager,
                     themeRepository = appGraph.themeRepository,
+                    panePreferences = appGraph.panePreferences,
                 )
             }
         }

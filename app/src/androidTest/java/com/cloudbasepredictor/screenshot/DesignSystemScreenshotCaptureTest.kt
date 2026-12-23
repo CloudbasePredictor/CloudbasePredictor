@@ -44,8 +44,10 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTO
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
+import com.cloudbasepredictor.ui.screens.map.FavoritesDialogs
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.screens.map.MapUiState
+import com.cloudbasepredictor.ui.screens.map.rememberFavoritesDialogsState
 import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Rule
@@ -1006,9 +1008,7 @@ class DesignSystemScreenshotCaptureTest {
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }
@@ -1028,9 +1028,7 @@ class DesignSystemScreenshotCaptureTest {
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }
@@ -1065,24 +1063,35 @@ class DesignSystemScreenshotCaptureTest {
         captureCurrentWindow(name)
     }
 
-    private fun captureFavoritesDialog(
-        name: String,
-        darkTheme: Boolean,
-    ) {
+    private fun showMapWithFavorites(uiState: MapUiState, darkTheme: Boolean) {
         composeRule.setContent {
             CloudbasePredictorTheme(darkTheme = darkTheme) {
+                val dialogs = rememberFavoritesDialogsState()
                 MapScreen(
-                    uiState = PreviewData.mapUiState,
+                    uiState = uiState,
                     onMapTapped = { _, _ -> },
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
+                    onFavoritesClick = dialogs::open,
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
+                )
+                FavoritesDialogs(
+                    state = dialogs,
+                    favorites = uiState.favoritePlaces,
+                    opensAtStart = false,
+                    onPlaceClick = {},
+                    onManualFavoriteSave = {},
                 )
             }
         }
+    }
+
+    private fun captureFavoritesDialog(
+        name: String,
+        darkTheme: Boolean,
+    ) {
+        showMapWithFavorites(PreviewData.mapUiState, darkTheme)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
         composeRule.waitForIdle()
@@ -1093,23 +1102,7 @@ class DesignSystemScreenshotCaptureTest {
         name: String,
         darkTheme: Boolean,
     ) {
-        composeRule.setContent {
-            CloudbasePredictorTheme(darkTheme = darkTheme) {
-                MapScreen(
-                    uiState = PreviewData.mapUiState.copy(
-                        selectedPlace = null,
-                        favoritePlaces = emptyList(),
-                    ),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onFavoriteClick = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
-                )
-            }
-        }
+        showMapWithFavorites(PreviewData.mapUiState.copy(selectedPlace = null, favoritePlaces = emptyList()), darkTheme)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
         composeRule.waitForIdle()
@@ -1120,20 +1113,7 @@ class DesignSystemScreenshotCaptureTest {
         name: String,
         darkTheme: Boolean,
     ) {
-        composeRule.setContent {
-            CloudbasePredictorTheme(darkTheme = darkTheme) {
-                MapScreen(
-                    uiState = PreviewData.mapUiState,
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onFavoriteClick = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
-                )
-            }
-        }
+        showMapWithFavorites(PreviewData.mapUiState, darkTheme)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
         composeRule.waitForIdle()

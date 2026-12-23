@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
@@ -56,42 +57,60 @@ internal fun MapChrome(
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
+    /** Without the navigation rail the map itself leads to the favorites and the settings. */
+    showsNavigation: Boolean = true,
+    /** Closes the map beside the forecast; null where it is the only pane. */
+    onClose: (() -> Unit)? = null,
 ) {
     var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
     val normalizedCameraBearing = normalizedBearingDegrees(bearing)
+    val top = if (showsNavigation) 42.dp else 12.dp
 
     Box(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 12.dp, top = 42.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            MapChromeIconButton(
-                onClick = onFavoritesClick,
-                imageVector = Icons.Filled.Star,
-                contentDescription = stringResource(R.string.cd_favorites),
-                modifier = Modifier.testTag(MapTestTags.FAVORITES_BUTTON),
-                contentColor = Color(0xFFFFD700),
-            )
+        if (showsNavigation) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(start = 12.dp, top = top),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                MapChromeIconButton(
+                    onClick = onFavoritesClick,
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = stringResource(R.string.cd_favorites),
+                    modifier = Modifier.testTag(MapTestTags.FAVORITES_BUTTON),
+                    contentColor = Color(0xFFFFD700),
+                )
+            }
         }
 
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(end = 12.dp, top = 42.dp),
+                .padding(end = 12.dp, top = top),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            MapChromeIconButton(
-                onClick = onSettingsClick,
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.cd_settings),
-                modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (showsNavigation) {
+                MapChromeIconButton(
+                    onClick = onSettingsClick,
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = stringResource(R.string.cd_settings),
+                    modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (onClose != null) {
+                MapChromeIconButton(
+                    onClick = onClose,
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.cd_close_map),
+                    modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             MapChromeIconButton(
                 onClick = onCurrentLocationClick,

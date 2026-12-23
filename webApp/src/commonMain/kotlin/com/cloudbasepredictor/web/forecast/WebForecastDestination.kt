@@ -18,9 +18,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -38,13 +35,13 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastScaffold
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
-import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
+import com.cloudbasepredictor.ui.panes.VisiblePanes
+import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
-import com.cloudbasepredictor.web.presentation.LocalNavigationRail
-import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
+import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
@@ -82,13 +79,16 @@ fun WebForecastDestination(
     onFavoriteLocationsClick: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
+    onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Closes the forecast beside the map; null where it is the only pane. */
+    onClose: (() -> Unit)? = null,
 ) {
-    val openMap = { onRouteChanged(routeState.copy(destination = WebDestination.Map)) }
     val location = routeState.location
     if (location == null) {
         WebForecastNoLocation(
-            onChooseLocation = openMap,
+            onOpenMap = onOpenMap.takeIf { onClose == null },
+            onClose = onClose,
             onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = modifier,
         )
@@ -96,7 +96,7 @@ fun WebForecastDestination(
     }
 
     val strings = LocalWebStrings.current
-    val isPhoneLandscape = LocalPhoneLandscape.current
+    val layout = LocalWindowLayout.current
     val currentRoute by rememberUpdatedState(routeState)
     // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
     val point = location.copy(name = null)
@@ -164,35 +164,30 @@ fun WebForecastDestination(
                 onForecastModelSelected(model)
                 onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
             },
-            onOpenMap = openMap.takeUnless { LocalNavigationRail.current },
+            onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
+            onClose = onClose,
         ),
         platform = WebForecastScreenPlatform,
-        mapPanel = { onHeightChanged ->
-            var panelHeightPx by remember { mutableFloatStateOf(0f) }
-            WebForecastMapPanel(
-                currentLocation = location,
-                favoritePlaces = favoritePlaces,
-                mapLayer = preferences.mapLayer,
-                maxMapHeight = maxHeight / if (isPhoneLandscape) LANDSCAPE_MAP_SHARE else MAP_SHARE,
-                onHeightChanged = { height ->
-                    panelHeightPx = height
-                    onHeightChanged(height)
-                },
-                onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
-                modifier = Modifier.fillMaxSize(),
-            )
-            // The browser shows the open map above everything drawn by Compose.
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = with(LocalDensity.current) { panelHeightPx.toDp() }),
-            )
+        mapPanel = if (layout.hasNavigationRail) {
+            null
+        } else {
+            { onHeightChanged ->
+                WebForecastMapPanel(
+                    currentLocation = location,
+                    favoritePlaces = favoritePlaces,
+                    mapLayer = preferences.mapLayer,
+                    maxMapHeight = maxHeight / MAP_SHARE,
+                    onHeightChanged = onHeightChanged,
+                    onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         },
-        controlsBesideChart = isPhoneLandscape,
+        controls = layout.forecastControls(VisiblePanes(forecast = true, map = onClose != null)),
         altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
         dayRowScrollState = dayRowScrollState,
         dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
+        messages = { SnackbarHost(snackbarHostState) },
         modifier = modifier,
     )
 }
@@ -366,9 +361,6 @@ private const val AGE_UPDATE_MILLIS = 60_000L
 private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
 
 private const val MAP_SHARE = 3
-
-// The Stüve diagram also needs its hour slider, so a third would leave too little of it.
-private const val LANDSCAPE_MAP_SHARE = 4
 
 @Preview(name = "Web forecast", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable

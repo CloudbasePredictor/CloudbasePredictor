@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.StarBorder
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -59,6 +61,7 @@ fun ForecastTopBar(
     onRefresh: () -> Unit,
     onOpenMap: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null,
 ) {
     val name = placeName ?: strings.title
 
@@ -68,8 +71,8 @@ fun ForecastTopBar(
         tonalElevation = ForecastControlsElevation,
     ) {
         BoxWithConstraints(modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-            // Star, four modes and refresh stand next to the name, and the map where it has a button.
-            val buttonCount = if (onOpenMap == null) 2 else 3
+            // Star, four modes and refresh stand next to the name, and the map and Close where they have a button.
+            val buttonCount = 2 + listOfNotNull(onOpenMap, onClose).size
             val controlsWidth = CONTROL_SIZE * buttonCount + MODE_PICKER_WIDTH + HORIZONTAL_PADDING * 2
             val nameFitsInRow = maxWidth - controlsWidth >= MIN_NAME_WIDTH_IN_ROW
 
@@ -118,6 +121,7 @@ fun ForecastTopBar(
                             Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
                         }
                     }
+                    if (onClose != null) ForecastCloseButton(strings.closeForecast, onClick = onClose)
                 }
             }
         }
@@ -211,6 +215,14 @@ internal fun ForecastRefreshButton(
                 contentDescription = null,
             )
         }
+    }
+}
+
+/** Leaves only the map on the screen. */
+@Composable
+fun ForecastCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.testTag(ForecastTestTags.CLOSE_BUTTON)) {
+        Icon(imageVector = Icons.Outlined.Close, contentDescription = label)
     }
 }
 

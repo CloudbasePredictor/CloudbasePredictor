@@ -21,6 +21,10 @@
     <string name="cd_current_location">Localização atual</string>
     <string name="cd_reset_north">Repor o norte</string>
     <string name="cd_open_map">Abrir o mapa</string>
+    <string name="cd_close_forecast">Fechar previsão</string>
+    <string name="cd_close_map">Fechar mapa</string>
+    <string name="cd_resize_panes">Redimensionar mapa e previsão</string>
+    <string name="cd_choose_day">Escolher dia</string>
     <string name="cd_open_forecast_help">Abrir a ajuda da previsão</string>
     <string name="cd_favorite_marker">Favorito %1$s</string>
     <string name="cd_launch_site_marker">Local de descolagem %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">Previsão</string>
+    <string name="forecast_choose_location">Escolha um local para carregar uma previsão de voo.</string>
     <string name="loading_forecast_for_place">A carregar a previsão para %1$s…</string>
     <string name="loading_forecast">A carregar a previsão…</string>
     <string name="forecast_refresh_failed">Não foi possível atualizar. Tente mais tarde.</string>

@@ -149,6 +149,17 @@ class WebRouteStateCodecTest {
     }
 
     @Test
+    fun movesOfTheMapInARowShareOneHistoryEntry() {
+        val base = WebRouteState(destination = WebDestination.Forecast, location = PlaceLocation(47.0, 11.0, "A"))
+        val moved = base.copy(location = PlaceLocation(47.1, 11.1))
+
+        assertTrue(addsHistoryEntry(base, moved, isMapMove = true, isMapMoveEntry = false), "the place before stays")
+        assertFalse(addsHistoryEntry(base, moved, isMapMove = true, isMapMoveEntry = true))
+        assertTrue(addsHistoryEntry(base, moved, isMapMove = false, isMapMoveEntry = true), "a tap after a move")
+        assertFalse(addsHistoryEntry(base, base.copy(hour = 15), isMapMove = false, isMapMoveEntry = true))
+    }
+
+    @Test
     fun renamedFavoriteUpdatesTheLinkWithoutNavigation() {
         val base = WebRouteState(
             destination = WebDestination.Forecast,

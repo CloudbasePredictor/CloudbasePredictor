@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.navigation
 
 import android.widget.Toast
@@ -10,13 +12,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.NavBackStackEntry
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -24,58 +30,129 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.panes.PanePreferences
+import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.screens.about.AboutRoute
 import com.cloudbasepredictor.ui.screens.forecast.ForecastRoute
+import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsRoute
+import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsState
+import com.cloudbasepredictor.ui.screens.map.MapPane
 import com.cloudbasepredictor.ui.screens.map.MapRoute
+import com.cloudbasepredictor.ui.screens.map.rememberFavoritesDialogsState
 import com.cloudbasepredictor.ui.screens.settings.SettingsRoute
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
 import timber.log.Timber
 
 private const val NAV_ANIM_DURATION = 300
+
+/** What the map page or pane shows and leads to. */
+class MapDestinationState internal constructor(
+    val onOpenForecast: (PlaceLocation) -> Unit,
+    val onOpenSettings: () -> Unit,
+    val onFavoritesClick: () -> Unit,
+    val hasNavigationRail: Boolean,
+    /** Null where the map has the page to itself. */
+    val pane: MapPane?,
+)
+
+/** What the forecast page or pane shows and leads to. */
+class ForecastDestinationState internal constructor(
+    val placeLocation: PlaceLocation,
+    val onOpenMap: () -> Unit,
+    /** Opens another place. */
+    val onPlaceLocationChanged: (PlaceLocation) -> Unit,
+    /** Moves the forecast that is open. */
+    val onMapLocationChanged: (PlaceLocation) -> Unit,
+    val layout: WindowLayout,
+    /** Closes the forecast beside the map; null where it is the only pane. */
+    val onClose: (() -> Unit)?,
+)
+
+/** The favorites over the pages. */
+class FavoritesDialogsDestinationState internal constructor(
+    val dialogs: FavoritesDialogsState,
+    val onOpenForecast: (PlaceLocation) -> Unit,
+    val opensAddedFavorite: Boolean,
+)
 
 @Composable
 fun CloudbaseNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    mapDestination: @Composable (
-        onOpenForecast: (PlaceLocation) -> Unit,
-        onOpenSettings: () -> Unit,
-    ) -> Unit = { onOpenForecast, onOpenSettings ->
-        MapRoute(onOpenForecast = onOpenForecast, onOpenSettings = onOpenSettings)
-    },
-    forecastDestination: @Composable (
-        placeLocation: PlaceLocation,
-        onOpenMap: () -> Unit,
-        onPlaceLocationChanged: (PlaceLocation) -> Unit,
-    ) -> Unit = { placeLocation, onOpenMap, onPlaceLocationChanged ->
-        ForecastRoute(
-            placeLocation = placeLocation,
-            onOpenMap = onOpenMap,
-            onPlaceLocationChanged = onPlaceLocationChanged,
+    panePreferences: PanePreferences = remember { PanePreferences(InMemoryKeyValueStorage()) },
+    mapDestination: @Composable (MapDestinationState) -> Unit = { state ->
+        MapRoute(
+            onOpenForecast = state.onOpenForecast,
+            onOpenSettings = state.onOpenSettings,
+            onFavoritesClick = state.onFavoritesClick,
+            hasNavigationRail = state.hasNavigationRail,
+            pane = state.pane,
         )
     },
+    forecastDestination: @Composable (ForecastDestinationState) -> Unit = { state ->
+        ForecastRoute(
+            placeLocation = state.placeLocation,
+            onOpenMap = state.onOpenMap,
+            onPlaceLocationChanged = state.onPlaceLocationChanged,
+            onMapLocationChanged = state.onMapLocationChanged,
+            layout = state.layout,
+            onClose = state.onClose,
+        )
+    },
+    favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
+        FavoritesDialogsRoute(state.dialogs, state.onOpenForecast, state.opensAddedFavorite)
+    },
 ) {
+    val navigator = rememberPaneNavigator(navController, panePreferences)
+    val layout = navigator.layout
+    val dialogs = rememberFavoritesDialogsState()
+    LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
+    // The pages move between the back stack and the panes, so that turning the device keeps them.
+    val pages = rememberPages(mapDestination, forecastDestination)
+    val mapState = @Composable { pane: MapPane? ->
+        MapDestinationState(
+            onOpenForecast = navigator::openForecast,
+            onOpenSettings = navigator::openSettings,
+            onFavoritesClick = dialogs::open,
+            hasNavigationRail = layout.hasNavigationRail,
+            pane = pane,
+        )
+    }
+
+    RailAndContent(navigator, onFavoritesClick = dialogs::open, modifier = modifier) {
+        PageNavHost(navController, navigator, pages, mapState)
+        PanesOverPages(navigator, pages, mapState)
+    }
+    navigator.mapEntry?.let { entry ->
+        CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
+            favoritesDialogs(
+                FavoritesDialogsDestinationState(dialogs, navigator::openForecast, layout.hasNavigationRail),
+            )
+        }
+    }
+}
+
+/** The pages as they are in the back stack. The map and the forecast are left to the panes where both fit. */
+@Suppress("LongMethod")
+@Composable
+private fun PageNavHost(
+    navController: NavHostController,
+    currentNavigator: PaneNavigator,
+    pages: Pages,
+    currentMapState: @Composable (MapPane?) -> MapDestinationState,
+) {
+    // Behind a state: the graph must not be built again for every new navigator.
+    val navigator by rememberUpdatedState(currentNavigator)
+    val mapState by rememberUpdatedState(currentMapState)
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.Map.route,
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
     ) {
         composable(route = TopLevelDestination.Map.route) {
-            mapDestination(
-                { placeLocation ->
-                    navController.navigate(TopLevelDestination.forecastRoute(placeLocation)) {
-                        launchSingleTop = true
-                    }
-                },
-                {
-                    navController.navigate(TopLevelDestination.Settings.route) {
-                        launchSingleTop = true
-                    }
-                },
-            )
+            if (!navigator.hasPanes) pages.map(mapState(null))
         }
         composable(
             route = TopLevelDestination.Forecast.route,
@@ -104,7 +181,7 @@ fun CloudbaseNavGraph(
                 }
             },
         ) { backStackEntry ->
-            val placeLocation = backStackEntry.placeLocationArgument()
+            val placeLocation = backStackEntry.forecastLocation()
             if (placeLocation == null) {
                 InvalidForecastDestination(
                     reason = "Invalid forecast placeLocation route argument: ${
@@ -112,13 +189,17 @@ fun CloudbaseNavGraph(
                     }",
                     onOpenCleanMap = { navController.openCleanMapDestination() },
                 )
-            } else {
-                forecastDestination(
-                    placeLocation,
-                    { navController.openMapDestination() },
-                    { newPlaceLocation ->
-                        navController.replaceCurrentForecastLocation(newPlaceLocation)
-                    },
+            } else if (!navigator.hasPanes) {
+                pages.forecast(
+                    backStackEntry,
+                    ForecastDestinationState(
+                        placeLocation = placeLocation,
+                        onOpenMap = navigator::openMap,
+                        onPlaceLocationChanged = navigator::openForecast,
+                        onMapLocationChanged = backStackEntry::moveForecastTo,
+                        layout = navigator.layout,
+                        onClose = null,
+                    ),
                 )
             }
         }
@@ -138,7 +219,7 @@ fun CloudbaseNavGraph(
             exitTransition = { fadeOut(animationSpec = tween(NAV_ANIM_DURATION)) },
         ) {
             SettingsRoute(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.popBackStack(); Unit }.takeUnless { navigator.layout.hasNavigationRail },
                 onOpenAbout = {
                     navController.navigate(TopLevelDestination.About.route) {
                         launchSingleTop = true
@@ -173,65 +254,6 @@ private fun InvalidForecastDestination(
     }
 }
 
-private fun NavBackStackEntry.placeLocationArgument(): PlaceLocation? {
-    val location = arguments
-        ?.getString(TopLevelDestination.FORECAST_PLACE_LOCATION_ARGUMENT)
-        ?.let(PlaceLocation::fromRouteValue)
-        ?: return null
-    val placeName = arguments
-        ?.getString(TopLevelDestination.FORECAST_PLACE_NAME_ARGUMENT)
-        ?.decodeRouteQueryValue()
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
-    return location.copy(name = placeName)
-}
-
-private fun String.decodeRouteQueryValue(): String {
-    return runCatching {
-        URLDecoder.decode(this, StandardCharsets.UTF_8.toString())
-    }.getOrDefault(this)
-}
-
-private fun NavHostController.openMapDestination() {
-    val popped = popBackStack(
-        route = TopLevelDestination.Map.route,
-        inclusive = false,
-    )
-    if (!popped) {
-        navigate(TopLevelDestination.Map.route) {
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
-}
-
-private fun NavHostController.openCleanMapDestination() {
-    navigate(TopLevelDestination.Map.route) {
-        popUpTo(TopLevelDestination.Map.route) {
-            inclusive = false
-            saveState = false
-        }
-        launchSingleTop = true
-        restoreState = false
-    }
-}
-
-private fun NavHostController.replaceCurrentForecastLocation(placeLocation: PlaceLocation) {
-    val currentRoute = currentBackStackEntry?.destination?.route
-    val routeToReplace = currentRoute?.takeIf { route ->
-        route == TopLevelDestination.Forecast.route ||
-            route == TopLevelDestination.LEGACY_FORECAST_ROUTE
-    }
-    navigate(TopLevelDestination.forecastRoute(placeLocation)) {
-        launchSingleTop = true
-        if (routeToReplace != null) {
-            popUpTo(routeToReplace) {
-                inclusive = true
-            }
-        }
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun CloudbaseNavGraphPreview() {
@@ -239,7 +261,7 @@ private fun CloudbaseNavGraphPreview() {
         val navController = rememberNavController()
         CloudbaseNavGraph(
             navController = navController,
-            mapDestination = { _, _ ->
+            mapDestination = {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
@@ -247,7 +269,7 @@ private fun CloudbaseNavGraphPreview() {
                     Text(text = "Map destination preview")
                 }
             },
-            forecastDestination = { _, _, _ ->
+            forecastDestination = {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
@@ -255,6 +277,7 @@ private fun CloudbaseNavGraphPreview() {
                     Text(text = "Forecast destination preview")
                 }
             },
+            favoritesDialogs = {},
         )
     }
 }

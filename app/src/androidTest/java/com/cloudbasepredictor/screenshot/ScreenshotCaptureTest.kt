@@ -254,9 +254,7 @@ class ScreenshotCaptureTest {
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},
-                    onFavoriteClick = {},
                     onSaveCameraPosition = { _, _, _ -> },
-                    autoOpenFavoritesOnStartup = false,
                 )
             }
         }

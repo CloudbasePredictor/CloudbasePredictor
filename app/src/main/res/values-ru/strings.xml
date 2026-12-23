@@ -21,6 +21,10 @@
     <string name="cd_current_location">Текущее местоположение</string>
     <string name="cd_reset_north">Сбросить на север</string>
     <string name="cd_open_map">Открыть карту</string>
+    <string name="cd_close_forecast">Закрыть прогноз</string>
+    <string name="cd_close_map">Закрыть карту</string>
+    <string name="cd_resize_panes">Изменить размер карты и прогноза</string>
+    <string name="cd_choose_day">Выбрать день</string>
     <string name="cd_open_forecast_help">Открыть справку по прогнозу</string>
     <string name="cd_favorite_marker">Избранное %1$s</string>
     <string name="cd_launch_site_marker">Место старта %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">Прогноз</string>
+    <string name="forecast_choose_location">Выберите место, чтобы загрузить прогноз для полётов.</string>
     <string name="loading_forecast_for_place">Загрузка прогноза для %1$s…</string>
     <string name="loading_forecast">Загрузка прогноза…</string>
     <string name="forecast_refresh_failed">Не удалось обновить. Повторите попытку позже.</string>

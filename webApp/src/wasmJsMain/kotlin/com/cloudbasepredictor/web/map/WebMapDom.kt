@@ -37,6 +37,8 @@ internal fun domLink(label: String, href: String): HTMLAnchorElement {
 // Material icons, as in the header of the forecast and in the navigation rail.
 internal const val STAR_ICON_PATH =
     "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+internal const val CLOSE_ICON_PATH =
+    "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
 internal const val SETTINGS_ICON_PATH =
     "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39" +
         "-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38" +

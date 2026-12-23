@@ -28,13 +28,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,7 +47,7 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
-import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.map.mapLayerAttributionDetailRes
 import com.cloudbasepredictor.ui.map.mapLayerAttributionRes
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -77,38 +77,46 @@ private val LOCATION_PERMISSIONS = arrayOf(
 fun MapRoute(
     onOpenForecast: (PlaceLocation) -> Unit,
     onOpenSettings: () -> Unit,
+    onFavoritesClick: () -> Unit,
+    hasNavigationRail: Boolean = false,
+    pane: MapPane? = null,
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
+    // The panes beside the map change what opening a forecast means, while this keeps collecting.
+    val openForecast by rememberUpdatedState(onOpenForecast)
     LaunchedEffect(viewModel) {
-        viewModel.events.collectLatest { event ->
-            when (event) {
-                is MapEvent.OpenForecast -> onOpenForecast(event.placeLocation)
-                MapEvent.FavoriteUpdateFailed -> Toast.makeText(
-                    context,
-                    R.string.favorite_update_failed,
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
+        viewModel.events.collect { event ->
+            if (event is MapEvent.OpenForecast) openForecast(event.placeLocation)
         }
     }
 
     MapScreen(
         uiState = uiState,
-        onMapTapped = viewModel::selectPoint,
-        onFavoriteTapped = viewModel::selectFavoritePlace,
-        onLaunchSiteTapped = viewModel::selectLaunchSite,
+        // In a pane a tap opens the forecast at once.
+        onMapTapped = { latitude, longitude ->
+            viewModel.selectPoint(latitude, longitude)
+            if (pane != null) viewModel.openSelectedForecast()
+        },
+        onFavoriteTapped = { place ->
+            viewModel.selectFavoritePlace(place)
+            if (pane != null) viewModel.openSelectedForecast()
+        },
+        onLaunchSiteTapped = { site ->
+            viewModel.selectLaunchSite(site)
+            if (pane != null) viewModel.openSelectedForecast()
+        },
         onOpenForecast = viewModel::openSelectedForecast,
         onDismissSelection = viewModel::clearSelection,
-        onFavoriteClick = viewModel::openForecastForPlace,
-        onManualFavoriteSave = viewModel::addManualFavorite,
         onSaveCameraPosition = viewModel::saveCameraPosition,
+        onFavoritesClick = onFavoritesClick,
         onOpenSettings = onOpenSettings,
         onMapLayerSelected = viewModel::selectMapLayer,
         onVisibleBoundsChanged = viewModel::loadLaunchSitesForVisibleBounds,
-        autoOpenFavoritesOnStartup = uiState.startWithFavorites,
+        hasNavigationRail = hasNavigationRail,
+        pane = pane,
+        lastCamera = viewModel.lastCamera,
     )
 }
 
@@ -121,13 +129,15 @@ fun MapScreen(
     onLaunchSiteTapped: (ParaglidingLaunchSite) -> Unit,
     onOpenForecast: () -> Unit,
     onDismissSelection: () -> Unit = {},
-    onFavoriteClick: (SavedPlace) -> Unit,
     onSaveCameraPosition: (Double, Double, Double) -> Unit,
-    onManualFavoriteSave: (SavedPlace) -> Unit = {},
+    onFavoritesClick: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMapLayerSelected: (MapLayerPreference) -> Unit = {},
     onVisibleBoundsChanged: (north: Double, south: Double, west: Double, east: Double, zoom: Double) -> Unit = { _, _, _, _, _ -> },
-    autoOpenFavoritesOnStartup: Boolean = true,
+    hasNavigationRail: Boolean = false,
+    pane: MapPane? = null,
+    /** Where a map that comes back to the screen was. */
+    lastCamera: MapCameraData? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -162,6 +172,15 @@ fun MapScreen(
             zoom = initialCamera?.zoom ?: 5.5,
         )
     )
+    // The page and the pane keep their own states, and the older one must not win.
+    LaunchedEffect(Unit) {
+        if (lastCamera != null) {
+            cameraState.position = cameraState.position.copy(
+                target = Position(longitude = lastCamera.longitude, latitude = lastCamera.latitude),
+                zoom = lastCamera.zoom,
+            )
+        }
+    }
     val locationProvider = if (hasLocationPermission) {
         rememberDefaultLocationProvider(
             updateInterval = 5.seconds,
@@ -256,11 +275,10 @@ fun MapScreen(
         }
     }
 
-    val markerLayerData = buildMapMarkerLayerData(uiState)
+    if (pane != null) FollowForecastPlace(cameraState, pane)
+    val selection = if (pane == null) uiState else pane.selectionIn(uiState)
+    val markerLayerData = buildMapMarkerLayerData(selection)
 
-    var showFavoritesDialog by rememberSaveable { mutableStateOf(false) }
-    var showManualFavoriteDialog by rememberSaveable { mutableStateOf(false) }
-    var didAutoOpenFavoritesDialog by rememberSaveable { mutableStateOf(false) }
     val baseMapAttributionText = stringResource(mapLayerAttributionRes(uiState.mapLayer))
     val mapAttributionText = if (uiState.showLaunchSites) {
         val launchSiteAttributionText = stringResource(R.string.map_attribution_paraglidingearth_compact)
@@ -287,17 +305,6 @@ fun MapScreen(
 
     LaunchedEffect(uiState.mapLayer) {
         mapLoadError = null
-    }
-
-    LaunchedEffect(autoOpenFavoritesOnStartup, uiState.favoritePlaces.size) {
-        if (
-            autoOpenFavoritesOnStartup &&
-            !didAutoOpenFavoritesDialog &&
-            uiState.favoritePlaces.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG
-        ) {
-            showFavoritesDialog = true
-            didAutoOpenFavoritesDialog = true
-        }
     }
 
     Box(
@@ -345,10 +352,12 @@ fun MapScreen(
             )
         }
 
+        if (pane?.isFollowedByForecast == true) MapCrosshair(modifier = Modifier.align(Alignment.Center))
+
         MapChrome(
             mapLayer = uiState.mapLayer,
             bearing = cameraState.position.bearing,
-            onFavoritesClick = { showFavoritesDialog = true },
+            onFavoritesClick = onFavoritesClick,
             onSettingsClick = onOpenSettings,
             onCurrentLocationClick = {
                 val permissionGranted = context.hasAnyLocationPermission()
@@ -376,16 +385,20 @@ fun MapScreen(
                 }
             },
             onMapLayerSelected = onMapLayerSelected,
+            showsNavigation = !hasNavigationRail,
+            onClose = pane?.onClose,
         )
 
         // System bars draw theme-coloured icons over the map; the scrims keep them visible.
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
-        )
+        if (pane?.isBelowForecast != true) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
+            )
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -395,10 +408,13 @@ fun MapScreen(
         )
 
         MapSelectionCards(
-            selectedPlace = uiState.selectedPlace,
-            selectedLaunchSite = uiState.selectedLaunchSite,
-            selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite,
-            onOpenForecast = onOpenForecast,
+            selectedPlace = uiState.selectedPlace.takeIf { pane == null },
+            selectedLaunchSite = selection.selectedLaunchSite,
+            // In a pane the place of the forecast is always selected; only a tap shows its launch site.
+            selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
+                pane == null || pane.isAtForecast(uiState.selectedPlace) || selection.selectedLaunchSite != null
+            },
+            onOpenForecast = onOpenForecast.takeIf { pane == null },
             onDismissSelection = onDismissSelection,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -412,30 +428,8 @@ fun MapScreen(
                 .padding(start = 8.dp, end = 8.dp),
         )
     }
-
-    if (showFavoritesDialog) {
-        FavoritesListDialog(
-            favorites = uiState.favoritePlaces,
-            onPlaceClick = onFavoriteClick,
-            onAddManualClick = {
-                showFavoritesDialog = false
-                showManualFavoriteDialog = true
-            },
-            onDismiss = { showFavoritesDialog = false },
-            modifier = Modifier.testTag(MapTestTags.FAVORITES_DIALOG),
-        )
-    }
-
-    if (showManualFavoriteDialog) {
-        ManualFavoriteDialog(
-            onSave = onManualFavoriteSave,
-            onDismiss = { showManualFavoriteDialog = false },
-            modifier = Modifier.testTag(MapTestTags.MANUAL_FAVORITE_DIALOG),
-        )
-    }
 }
 
-private const val MIN_FAVORITES_FOR_STARTUP_DIALOG = 2
 private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
 
 private fun cameraPositionForDeviceLocation(
@@ -468,9 +462,7 @@ private fun MapScreenPreview() {
             onFavoriteTapped = {},
             onLaunchSiteTapped = {},
             onOpenForecast = {},
-            onFavoriteClick = {},
             onSaveCameraPosition = { _, _, _ -> },
-            autoOpenFavoritesOnStartup = false,
         )
     }
 }

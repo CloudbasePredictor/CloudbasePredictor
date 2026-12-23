@@ -52,6 +52,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.forecastMapLocationUpdateDecision
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
+import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.screens.map.FavoriteLabelsLayer
 import com.cloudbasepredictor.ui.map.MapRasterBaseLayer
 import com.cloudbasepredictor.ui.map.mapBaseStyle
@@ -360,21 +361,7 @@ fun ForecastMapPanel(
                             }
                         }
 
-                        // Crosshair center indicator
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .width(2.dp)
-                                .height(20.dp)
-                                .background(Color.Black.copy(alpha = 0.4f)),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .width(20.dp)
-                                .height(2.dp)
-                                .background(Color.Black.copy(alpha = 0.4f)),
-                        )
+                        MapCrosshair(modifier = Modifier.align(Alignment.Center))
 
                         MapAttributionOverlay(
                             text = mapAttributionText,

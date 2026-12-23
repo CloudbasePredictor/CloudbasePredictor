@@ -53,6 +53,17 @@ fun isRouteNavigation(previous: WebRouteState, next: WebRouteState): Boolean =
     previous.destination != next.destination ||
         previous.location?.copy(name = null) != next.location?.copy(name = null)
 
+/**
+ * Whether [next] gets an entry of its own in the history. A forecast that follows the map gets one for all
+ * moves in a row ([isMapMoveEntry]: the current entry is it), so one step back is the place before them.
+ */
+fun addsHistoryEntry(
+    previous: WebRouteState,
+    next: WebRouteState,
+    isMapMove: Boolean,
+    isMapMoveEntry: Boolean,
+): Boolean = isRouteNavigation(previous, next) && !(isMapMove && isMapMoveEntry)
+
 /** This earlier entry of the history with the model that was chosen on [left], the page after it. */
 fun WebRouteState.reenteredFrom(left: WebRouteState): WebRouteState =
     if (model == left.model) this else copy(model = left.model, dayIndex = 0, selectedDate = null)

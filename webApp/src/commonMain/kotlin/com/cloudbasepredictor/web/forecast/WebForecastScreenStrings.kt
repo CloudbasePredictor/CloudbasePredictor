@@ -21,6 +21,8 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     override val cancel: String get() = strings.actionCancel
     override val delete: String get() = strings.actionDelete
     override val close: String get() = strings.actionClose
+    override val closeForecast: String get() = strings.closeForecast
+    override val chooseDay: String get() = strings.chooseDay
     override val placeNameLabel: String get() = strings.manualNameLabel
     override val shareLink: String get() = strings.copyLink
     override val weatherModel: String get() = strings.forecastModelTitle

@@ -47,6 +47,8 @@ object ForecastTestTags {
     const val FORECAST_ERROR_MESSAGE = "forecast_error_message"
     const val MAP_PANEL = "forecast_map_panel"
     const val MAP_PANEL_SURFACE = "forecast_map_panel_surface"
+    const val CLOSE_BUTTON = "forecast_close_button"
+    const val DAY_BUTTON = "forecast_day_button"
     const val DAY_CHIP_PREFIX = "forecast_day_chip_"
     const val CLOUD_SCROLL = "forecast_cloud_scroll"
     const val CLOUD_SUNSHINE_ROW = "forecast_cloud_sunshine"

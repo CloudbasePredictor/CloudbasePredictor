@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.cloudbasepredictor.ui.panes.windowLayout
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
@@ -21,12 +22,18 @@ fun main() {
     val environment = createWebAppEnvironment()
     ComposeViewport(findWebAppRoot()) {
         var routeState by remember {
-            mutableStateOf(
-                WebRouteStateCodec.decode(
-                    fragment = window.location.hash,
-                    defaultModel = environment.preferences.state.value.forecastModel,
-                ),
+            val opened = WebRouteStateCodec.decode(
+                fragment = window.location.hash,
+                defaultModel = environment.preferences.state.value.forecastModel,
             )
+            val started = startRoute(
+                route = opened,
+                fragment = window.location.hash,
+                layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
+                panes = environment.panePreferences,
+            )
+            if (started != opened) replaceRoute(started)
+            mutableStateOf(started)
         }
 
         // The page that its Back button is leaving, until the browser has gone back.
@@ -50,24 +57,16 @@ fun main() {
             }
         }
 
+        val navigate = { newState: WebRouteState, isMapMove: Boolean ->
+            writeHistory(routeState, newState, isMapMove)
+            routeState = newState
+        }
+
         CloudbaseWebApp(
             environment = environment,
             routeState = routeState,
-            onNavigate = { newState ->
-                val previous = routeState
-                routeState = newState
-                // Real navigations (destination/location changes) push a history entry; transient
-                // view-state changes (model/mode/day/hour) replace it so Back leaves the screen in
-                // one step instead of stepping through every chip tap. Both use the History API
-                // rather than assigning `location.hash`, which would also fire `hashchange` and
-                // double-apply the route we just set here.
-                if (isRouteNavigation(previous, newState)) {
-                    val fragment = WebRouteStateCodec.encodeFragment(newState)
-                    window.history.pushState(OPENED_BY_APP.toJsString(), "", fragment)
-                } else {
-                    replaceRoute(newState)
-                }
-            },
+            onNavigate = { navigate(it, false) },
+            onMapMove = { navigate(it, true) },
             onBack = { parent ->
                 if (window.history.state == null) {
                     // Opened by a link: the entry before this one can be another site.
@@ -82,6 +81,21 @@ fun main() {
     }
 }
 
+/**
+ * Real navigations (destination/location changes) push a history entry; transient view-state changes
+ * (model/mode/day/hour) replace it so Back leaves the screen in one step instead of stepping through every
+ * chip tap. Both use the History API rather than assigning `location.hash`, which would also fire
+ * `hashchange` and apply the route twice.
+ */
+private fun writeHistory(previous: WebRouteState, next: WebRouteState, isMapMove: Boolean) {
+    if (addsHistoryEntry(previous, next, isMapMove, isMapMoveEntry())) {
+        val mark = if (isMapMove) OPENED_BY_MAP_MOVE else OPENED_BY_APP
+        window.history.pushState(mark.toJsString(), "", WebRouteStateCodec.encodeFragment(next))
+    } else {
+        replaceRoute(next)
+    }
+}
+
 /** Keeps the mark of an entry that the app itself has added. */
 private fun replaceRoute(route: WebRouteState) {
     window.history.replaceState(window.history.state, "", WebRouteStateCodec.encodeFragment(route))
@@ -89,6 +103,12 @@ private fun replaceRoute(route: WebRouteState) {
 
 /** Marks a history entry with a page of this app before it. */
 private const val OPENED_BY_APP = "app"
+
+/** The same for a place that the user reached by moving the map. */
+private const val OPENED_BY_MAP_MOVE = "map-move"
+
+private fun isMapMoveEntry(): Boolean =
+    window.history.state?.unsafeCast<JsString>()?.toString() == OPENED_BY_MAP_MOVE
 
 internal fun findWebAppRoot(): Element = requireNotNull(document.getElementById(WEB_APP_ROOT_ID)) {
     "Missing #$WEB_APP_ROOT_ID application root"
