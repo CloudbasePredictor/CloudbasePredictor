@@ -20,7 +20,11 @@ import com.cloudbasepredictor.web.i18n.LocalWebStrings
 
 /** Tells where the favorites are stored and, with [offersAndroidApp], that the Android app keeps them. */
 @Composable
-internal fun FavoritesStorageNoticeDialog(offersAndroidApp: Boolean, onDismiss: () -> Unit) {
+internal fun FavoritesStorageNoticeDialog(
+    notice: StorageNotice,
+    offersAndroidApp: Boolean,
+    onDismiss: () -> Unit,
+) {
     val strings = LocalWebStrings.current.favoritesStorage
     val uriHandler = LocalUriHandler.current
     val openApp: @Composable () -> Unit = {
@@ -34,7 +38,7 @@ internal fun FavoritesStorageNoticeDialog(offersAndroidApp: Boolean, onDismiss: 
         }
     }
     WebForecastScreenPlatform.Dialog(
-        title = strings.title,
+        title = if (notice == StorageNotice.NOT_SAVED) strings.notSavedTitle else strings.title,
         onDismiss = onDismiss,
         confirmActions = { TextButton(onClick = onDismiss) { Text(strings.ok) } },
         dismissAction = openApp.takeIf { offersAndroidApp },
@@ -43,7 +47,8 @@ internal fun FavoritesStorageNoticeDialog(offersAndroidApp: Boolean, onDismiss: 
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = strings.browserMayClear, style = MaterialTheme.typography.bodyMedium)
+            val explanation = if (notice == StorageNotice.NOT_SAVED) strings.notSaved else strings.browserMayClear
+            Text(text = explanation, style = MaterialTheme.typography.bodyMedium)
             if (offersAndroidApp) {
                 Text(text = strings.androidAppKeeps, style = MaterialTheme.typography.bodyMedium)
             }
@@ -57,7 +62,7 @@ private const val ANDROID_APP_URL = "https://heyvasily.com/#cloudbase-predictor"
 @Composable
 private fun FavoritesStorageNoticeDialogPreview() {
     CloudbasePredictorTheme {
-        FavoritesStorageNoticeDialog(offersAndroidApp = true, onDismiss = {})
+        FavoritesStorageNoticeDialog(StorageNotice.SAVED_IN_BROWSER, offersAndroidApp = true, onDismiss = {})
     }
 }
 
@@ -65,6 +70,14 @@ private fun FavoritesStorageNoticeDialogPreview() {
 @Composable
 private fun FavoritesStorageNoticeDialogApplePreview() {
     CloudbasePredictorTheme {
-        FavoritesStorageNoticeDialog(offersAndroidApp = false, onDismiss = {})
+        FavoritesStorageNoticeDialog(StorageNotice.SAVED_IN_BROWSER, offersAndroidApp = false, onDismiss = {})
+    }
+}
+
+@Preview(name = "Favorites not stored", showBackground = true, widthDp = 360, heightDp = 480)
+@Composable
+private fun FavoritesNotStoredDialogPreview() {
+    CloudbasePredictorTheme {
+        FavoritesStorageNoticeDialog(StorageNotice.NOT_SAVED, offersAndroidApp = true, onDismiss = {})
     }
 }

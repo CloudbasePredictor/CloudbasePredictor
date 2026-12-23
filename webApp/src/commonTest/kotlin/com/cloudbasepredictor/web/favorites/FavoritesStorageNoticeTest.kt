@@ -3,8 +3,7 @@ package com.cloudbasepredictor.web.favorites
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class FavoritesStorageNoticeTest {
     private val storage = InMemoryKeyValueStorage()
@@ -12,27 +11,33 @@ class FavoritesStorageNoticeTest {
     @Test
     fun opensOnceAndStaysShownAfterAReload() {
         val notice = openedPage()
-        assertFalse(notice.isOpen.value)
+        assertNull(notice.openNotice.value)
 
         notice.onFavoriteSaved(isDurable = true)
-        assertTrue(notice.isOpen.value)
+        assertEquals(StorageNotice.SAVED_IN_BROWSER, notice.openNotice.value)
         notice.dismiss()
         notice.onFavoriteSaved(isDurable = true)
-        assertFalse(notice.isOpen.value)
+        assertNull(notice.openNotice.value)
 
         val reloaded = openedPage()
         reloaded.onFavoriteSaved(isDurable = true)
-        assertFalse(reloaded.isOpen.value)
+        assertNull(reloaded.openNotice.value)
     }
 
     @Test
-    fun failedSaveNeitherOpensNorCountsAsShown() {
-        val notice = openedPage()
-        notice.onFavoriteSaved(isDurable = false)
-        assertFalse(notice.isOpen.value)
+    fun changeThatTheBrowserDoesNotStoreIsToldOncePerPage() {
+        listOf(FavoritesStorageNotice::onFavoriteSaved, FavoritesStorageNotice::onFavoriteDeleted).forEach { change ->
+            val notice = openedPage()
+            change(notice, false)
+            assertEquals(StorageNotice.NOT_SAVED, notice.openNotice.value)
+            notice.dismiss()
+            change(notice, false)
+            assertNull(notice.openNotice.value)
+        }
 
-        notice.onFavoriteSaved(isDurable = true)
-        assertTrue(notice.isOpen.value)
+        val working = openedPage()
+        working.onFavoriteSaved(isDurable = true)
+        assertEquals(StorageNotice.SAVED_IN_BROWSER, working.openNotice.value, "a failed save does not count as shown")
     }
 
     @Test

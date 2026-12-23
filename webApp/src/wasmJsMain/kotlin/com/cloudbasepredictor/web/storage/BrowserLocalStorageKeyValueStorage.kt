@@ -176,7 +176,9 @@ private class DurableLocalStorageKeyValueStorage(
         } catch (cause: BrowserStorageException) {
             throw StorageUnavailableException(cause.message ?: "Browser localStorage is unavailable", cause)
         }
-        return raw?.let(::decodeUserState) ?: UserState()
+        val decoded = raw?.let(::decodeUserState) ?: return UserState()
+        if (!decoded.isComplete) availableStorage.backUpUnreadable(storageKey, raw)
+        return decoded.state
     }
 
     private fun writeState(state: UserState) {
@@ -211,24 +213,35 @@ private data class LegacySettings(
     val themePreference: String?,
 )
 
-private fun decodeUserState(raw: String): UserState {
-    try {
-        val root = Json.parseToJsonElement(raw).jsonObject
-        val schemaVersion = root["schemaVersion"]?.jsonPrimitive?.intOrNull
-        if (schemaVersion != USER_STATE_SCHEMA_VERSION) {
-            throw StorageUnavailableException("Unsupported browser user-state schema")
-        }
-        return UserState(
-            strings = root.decodeStringMap("strings"),
-            booleans = root.decodeBooleanMap("booleans"),
-            floats = root.decodeFloatMap("floats"),
-        )
-    } catch (cause: StorageUnavailableException) {
-        throw cause
-    } catch (cause: IllegalArgumentException) {
-        throw StorageUnavailableException("Browser user state is malformed", cause)
+private class DecodedUserState(val state: UserState, val isComplete: Boolean)
+
+/** Skips what cannot be read, so that it does not stop the browser from saving; throws for a newer version. */
+private fun decodeUserState(raw: String): DecodedUserState {
+    val root = try {
+        Json.parseToJsonElement(raw).jsonObject
+    } catch (_: IllegalArgumentException) {
+        return DecodedUserState(UserState(), isComplete = false)
     }
+    val schemaVersion = (root["schemaVersion"] as? JsonPrimitive)?.intOrNull
+    if (schemaVersion != null && schemaVersion > USER_STATE_SCHEMA_VERSION) {
+        throw StorageUnavailableException("Browser user state was written by a newer version")
+    }
+    val maps = listOf("strings", "booleans", "floats").map { name -> root[name] as? JsonObject }
+    val (strings, booleans, floats) = maps
+    val state = UserState(
+        strings = strings.decodeValues { it.takeIf(JsonPrimitive::isString)?.contentOrNull },
+        booleans = booleans.decodeValues { it.takeUnless(JsonPrimitive::isString)?.booleanOrNull },
+        floats = floats.decodeValues { it.takeUnless(JsonPrimitive::isString)?.floatOrNull?.takeIf(Float::isFinite) },
+    )
+    val decodedCount = state.strings.size + state.booleans.size + state.floats.size
+    return DecodedUserState(
+        state = state,
+        isComplete = schemaVersion == USER_STATE_SCHEMA_VERSION && maps.sumOf { it?.size ?: -1 } == decodedCount,
+    )
 }
+
+private fun <T : Any> JsonObject?.decodeValues(decode: (JsonPrimitive) -> T?): Map<String, T> =
+    orEmpty().mapNotNull { (key, value) -> (value as? JsonPrimitive)?.let(decode)?.let { key to it } }.toMap()
 
 private fun encodeUserState(state: UserState): String {
     return buildJsonObject {
@@ -237,33 +250,6 @@ private fun encodeUserState(state: UserState): String {
         put("booleans", JsonObject(state.booleans.mapValues { JsonPrimitive(it.value) }))
         put("floats", JsonObject(state.floats.mapValues { JsonPrimitive(it.value) }))
     }.toString()
-}
-
-private fun JsonObject.decodeStringMap(name: String): Map<String, String> {
-    val values = this[name]?.jsonObject
-        ?: throw StorageUnavailableException("Browser user-state string map is missing")
-    return values.mapValues { (_, element) ->
-        element.jsonPrimitive.takeIf(JsonPrimitive::isString)?.contentOrNull
-            ?: throw StorageUnavailableException("Browser user-state string value is malformed")
-    }
-}
-
-private fun JsonObject.decodeBooleanMap(name: String): Map<String, Boolean> {
-    val values = this[name]?.jsonObject
-        ?: throw StorageUnavailableException("Browser user-state boolean map is missing")
-    return values.mapValues { (_, element) ->
-        element.jsonPrimitive.takeUnless(JsonPrimitive::isString)?.booleanOrNull
-            ?: throw StorageUnavailableException("Browser user-state boolean value is malformed")
-    }
-}
-
-private fun JsonObject.decodeFloatMap(name: String): Map<String, Float> {
-    val values = this[name]?.jsonObject
-        ?: throw StorageUnavailableException("Browser user-state float map is missing")
-    return values.mapValues { (_, element) ->
-        element.jsonPrimitive.takeUnless(JsonPrimitive::isString)?.floatOrNull?.takeIf(Float::isFinite)
-            ?: throw StorageUnavailableException("Browser user-state float value is malformed")
-    }
 }
 
 private fun decodeLegacySettings(raw: String): LegacySettings? {

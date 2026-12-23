@@ -37,6 +37,15 @@ internal fun Storage.removeItemSafely(key: String) {
     }
 }
 
+/** Keeps the last document that could not be read completely; a full storage does not matter here. */
+internal fun Storage.backUpUnreadable(key: String, raw: String) {
+    try {
+        setItemSafely("$key.unreadable", raw)
+    } catch (_: BrowserStorageException) {
+        // Losing the copy is better than losing the ability to save.
+    }
+}
+
 internal class BrowserStorageException(
     message: String,
     cause: Throwable? = null,
