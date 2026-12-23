@@ -339,7 +339,7 @@ private class MapLibreBinding(
         onRequestedLocation = ::selectDeviceLocation,
         onRequestFailed = { status.showNotice(strings.locationError, isError = true) },
     )
-    private val layerButtons = mutableMapOf<MapLayerPreference, HTMLButtonElement>()
+    private var layerSwitcher: WebMapLayerSwitcher? = null
 
     fun attach(host: HTMLDivElement, state: WebMapRenderState) {
         releaseCurrentMap()
@@ -410,7 +410,7 @@ private class MapLibreBinding(
         attributionButton = null
         attributionDetail = null
         launchAttribution = null
-        layerButtons.clear()
+        layerSwitcher = null
     }
 
     private fun buildDom(host: HTMLDivElement) {
@@ -431,7 +431,7 @@ private class MapLibreBinding(
         mapContainer = canvasHost
         host.appendChild(canvasHost)
 
-        buildLayerToolbar(host)
+        layerSwitcher = WebMapLayerSwitcher(strings.mapLayerTitle, onLayerSelected).also { it.addTo(host) }
         buildNavigation(host)
         buildMapButtons(host)
         buildManualAddForm(host)
@@ -443,22 +443,6 @@ private class MapLibreBinding(
         buildSelectionCard(bottom)
         buildAttribution(bottom)
         host.appendChild(bottom)
-    }
-
-    private fun buildLayerToolbar(host: HTMLDivElement) {
-        val toolbar = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-layer-toolbar"
-            setAttribute("role", "group")
-            setAttribute("aria-label", strings.mapLayerTitle)
-        }
-        MapLayerPreference.entries.forEach { layer ->
-            val button = domButton(layer.label, "cloudbase-map-layer-button") {
-                onLayerSelected(layer)
-            }
-            layerButtons[layer] = button
-            toolbar.appendChild(button)
-        }
-        host.appendChild(toolbar)
     }
 
     /** What styles.css shows depends on the window and on the forecast beside the map. */
@@ -824,11 +808,7 @@ private class MapLibreBinding(
             toggle("cloudbase-map-closable", state.pane?.canClose == true)
             toggle("cloudbase-map-centered", state.pane?.forecastPlace != null)
         }
-        layerButtons.forEach { (layer, button) ->
-            val selected = layer == state.layer
-            button.className = "cloudbase-map-layer-button" + if (selected) " active" else ""
-            button.setAttribute("aria-pressed", selected.toString())
-        }
+        layerSwitcher?.show(state.layer)
         val selectedMarker = state.markers.firstOrNull { it.kind == WebMapMarkerKind.SELECTED }
         val launchSite = state.selectedLaunchSite
         val hasSelection = launchSite != null || selectedMarker != null && state.pane == null

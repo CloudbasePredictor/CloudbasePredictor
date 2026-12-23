@@ -77,14 +77,17 @@ The browser gate verifies:
   600 px of width, an open dialog and the loaded forecast survive turning the
   phone, the forecast is alone at first, the map that the rail opens beside it
   leaves a readable chart, the age of the forecast and every control in sight and is
-  back after turning the phone twice, and Settings, About and the map with its manual form work
+  back after turning the phone twice, also the narrowest map keeps its controls apart and
+  offers every layer, and Settings, About and the map with its manual form work
   beside the rail;
 - the forecast and the map together, on the right at 1280x800 and below at 800x1280:
   dragging the border far into the map moves neither the map nor the forecast and
   asks for no data, an arrow key moves the border, resizing the window keeps the same
   map and the loaded forecast, each arrangement keeps its own border also after a
   reload, either pane closes and comes back from the rail or with the browser's Back,
-  and the only pane has no close button;
+  the only pane has no close button, a forecast without a place can be closed too, a
+  border that goes away during its drag leaves the map and its place as they were, and
+  a map opened by its address is still alone after the settings;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
   gets the height, every control whole and on screen, the way to the map, the
   settings, About and back with real mouse clicks, and the favorites in reach
