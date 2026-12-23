@@ -2090,6 +2090,12 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     "map beside the rail",
   );
   check("Settings, About and Map open beside the rail", true);
+  // Long translations of the credits lift the card, so it must stay beside the map buttons.
+  const beside = await evaluate(client, `({
+    card: document.querySelector(".cloudbase-map-selection-card").getBoundingClientRect().right,
+    button: document.querySelector(".cloudbase-map-add-point").getBoundingClientRect().left
+  })`);
+  check("640x320 selection card leaves the map buttons free", beside.card > 80 && beside.card <= beside.button, JSON.stringify(beside));
   await clickPoint(client, await evaluate(client, `(() => {
     const { x, y, width, height } = document.querySelector(".cloudbase-map-add-point").getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
