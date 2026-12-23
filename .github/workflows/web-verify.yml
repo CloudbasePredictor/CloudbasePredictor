@@ -68,7 +68,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       live-snapshot-outcome: ${{ steps.live_snapshot.outcome }}
-      playwright-version: ${{ steps.playwright.outputs.version }}
+      webkit-container: ${{ steps.webkit.outputs.container }}
 
     steps:
       - name: Checkout
@@ -87,11 +87,21 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Read the locked Playwright version
-        id: playwright
+      # The official image already holds WebKit and its system packages. Installing them on the runner
+      # took from 20 seconds to over 15 minutes, depending on the Ubuntu mirror. The tag follows
+      # package-lock.json, because each Playwright release starts only its own browser build.
+      # macOS runs no containers and needs no system packages: there the name stays empty.
+      - name: Choose the container of the WebKit gate
+        id: webkit
+        env:
+          WEBKIT_RUNNER: ${{ inputs.webkit-runner }}
         run: |
           version="$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$WEBKIT_RUNNER" in
+            macos*) container="" ;;
+            *) container="mcr.microsoft.com/playwright:v$version-noble" ;;
+          esac
+          echo "container=$container" >> "$GITHUB_OUTPUT"
 
       - name: Set up Chrome
         id: chrome
@@ -206,12 +216,9 @@ jobs:
     name: Verify mobile WebKit input
     needs: verify-web
     runs-on: ${{ inputs.webkit-runner }}
-    # The official image already holds WebKit and its 140 MB of system packages. Installing those on
-    # the runner took from 20 seconds to over 15 minutes, depending on the Ubuntu mirror. The tag
-    # follows package-lock.json, because each Playwright release starts only its own browser build.
-    # macOS runs no containers and needs no system packages: an empty name means no container.
-    # Pinned by tag, like the actions: a digest would not follow the lock file.
-    container: ${{ inputs.webkit-runner == 'ubuntu-latest' && format('mcr.microsoft.com/playwright:v{0}-noble', needs.verify-web.outputs.playwright-version) || '' }} # zizmor: ignore[unpinned-images]
+    # Without a container (an empty name) the job installs WebKit itself, below. Pinned by tag, like the
+    # actions: a digest would not follow the lock file.
+    container: ${{ needs.verify-web.outputs.webkit-container }} # zizmor: ignore[unpinned-images]
     timeout-minutes: 15
 
     steps:
@@ -230,7 +237,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install Playwright WebKit
-        if: runner.os != 'Linux'
+        if: needs.verify-web.outputs.webkit-container == ''
         run: npx playwright install webkit
 
       # Runs against the exact bytes verify-web produced, so the gate and the deploy cannot diverge.
