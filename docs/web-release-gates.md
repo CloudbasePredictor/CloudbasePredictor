@@ -87,6 +87,7 @@ The browser gate verifies:
   position is found, both credits clear of each other, named favorite pins, the close
   button of the selection card, no location request before it is allowed, and a
   dot following the position once it is;
+- a favorite on the map opening as itself from the flag it shares with a launch site;
 - the map tab without GPU compositing, in a second Chromium: the navigation bar
   starts right below the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and

@@ -99,9 +99,9 @@ internal actual fun WebMapDestination(
             selectedLaunchSite = null
             selectedLocation = nearbyFavorite?.toLocation() ?: tapped
         },
-        onLaunchSiteTap = { site ->
+        onLaunchSiteTap = { site, location ->
             selectedLaunchSite = site
-            selectedLocation = site.toPlaceLocation()
+            selectedLocation = location
         },
         onSelectionClosed = {
             selectedLaunchSite = null
@@ -195,7 +195,7 @@ private fun WebMapSurface(
     state: WebMapRenderState,
     strings: WebStrings,
     onMapTap: (PlaceLocation) -> Unit,
-    onLaunchSiteTap: (ParaglidingLaunchSite) -> Unit,
+    onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
     onSelectionClosed: () -> Unit,
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
@@ -218,7 +218,7 @@ private fun WebMapSurface(
             scope = scope,
             strings = strings,
             onMapTap = { currentMapTap.value(it) },
-            onLaunchSiteTap = { currentLaunchSiteTap.value(it) },
+            onLaunchSiteTap = { site, location -> currentLaunchSiteTap.value(site, location) },
             onSelectionClosed = { currentSelectionClosed.value() },
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
@@ -255,7 +255,7 @@ private class MapLibreBinding(
     private val scope: CoroutineScope,
     private val strings: WebStrings,
     private val onMapTap: (PlaceLocation) -> Unit,
-    private val onLaunchSiteTap: (ParaglidingLaunchSite) -> Unit,
+    private val onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
     private val onSelectionClosed: () -> Unit,
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
@@ -731,7 +731,8 @@ private class MapLibreBinding(
                 element.style.cursor = "pointer"
                 element.addEventListener("click", { event ->
                     event.stopPropagation()
-                    markerModel.launchSite?.let(onLaunchSiteTap)
+                    // The flag of a favorite on a launch site shows the site but opens the favorite.
+                    markerModel.launchSite?.let { site -> onLaunchSiteTap(site, markerModel.location) }
                 })
             }
             WebMapMarkerKind.SELECTED -> Unit

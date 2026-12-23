@@ -27,6 +27,7 @@ const MOCK_LOCATION = Object.freeze({
   latitude: 47.6631,
   longitude: 11.5217,
 });
+const MOCK_FAVORITE = { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true };
 // 150 m north of the mock location: near enough to belong to a favorite saved there.
 const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
 const FORECAST_URL_PATTERN = "https://api.open-meteo.com/*";
@@ -1917,7 +1918,51 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   await waitForExpression(client, `${statusExpression} === ""`, timeout, "map recovery").catch(() => {});
   const messageAfterRecovery = await evaluate(client, statusExpression);
   check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
-  return { retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+
+  const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
+  return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+// A favorite must open as itself: from the flag it shares with a launch site.
+async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const directory = join(distDirectory, "data", "launch-sites");
+  const [tile] = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8")).tiles;
+  const [site] = JSON.parse(readFileSync(join(directory, tile.path), "utf8")).features;
+  const [longitude, siteLatitude] = site.geometry.coordinates;
+  const favorite = (name, metersNorth) => {
+    const latitude = Number((siteLatitude + metersNorth / 111_195).toFixed(6));
+    return { id: `place:${name}`, name, latitude, longitude, isFavorite: true };
+  };
+  const results = [];
+  for (const { label, places } of [
+    { label: "flag shared with a launch site", places: [favorite("My hill", 20)] },
+  ]) {
+    const target = places.at(-1);
+    apiMocks.location = target;
+    const query = new URLSearchParams({ lat: target.latitude, lon: target.longitude });
+    await openWithFavorites(client, `${appUrl}#/map?${query}`, { width: 320, height: 568 }, places);
+    const isShared = label.startsWith("flag");
+    const pin = `[...document.querySelectorAll(".cloudbase-favorite-marker")].find((element) =>
+      element.title === "My hill" && element.classList.contains("cloudbase-launch-marker") === ${isShared})`;
+    await waitForExpression(client, `(${pin}) !== undefined`, config.browser.mapMountTimeoutMillis, label);
+    await evaluate(client, `(${pin}).click()`);
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-selection-detail")?.style.display === ${JSON.stringify(isShared ? "block" : "none")}`,
+      timeout,
+      `${label}: selection`,
+    );
+    await delay(300);
+    await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label}: forecast`);
+    const name = await evaluate(client, `new URLSearchParams(location.hash.split("?")[1]).get("name")`);
+    const hasStar = findAccessibleControl(await accessibilitySnapshot(client), "Edit favorite") !== undefined;
+    check(`${label} opens the favorite`, name === "My hill" && hasStar, JSON.stringify({ name, hasStar }));
+    results.push({ label, name, hasStar });
+  }
+  apiMocks.location = MOCK_LOCATION;
+  return results;
 }
 
 // Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
@@ -2124,8 +2169,7 @@ function forecastUrl(appUrl, location, view) {
 }
 
 /** Opens [url] in a fresh page with the mock location as the only favorite. */
-async function openWithFavorites(client, url, size) {
-  const places = [{ ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true }];
+async function openWithFavorites(client, url, size, places = [MOCK_FAVORITE]) {
   await evaluate(client, `(() => {
     localStorage.clear();
     localStorage.setItem(
