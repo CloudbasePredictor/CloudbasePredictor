@@ -180,7 +180,7 @@
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Справка по прогнозу термичности</string>
-    <string name="help_thermic_summary">Цвет показывает оценочный восходящий поток воздуха в м/с, а не чистый набор высоты параплана. Шкала идёт от бледно-голубого через зелёный к красному.</string>
+    <string name="help_thermic_summary">Цвет показывает оценочный восходящий поток воздуха в {unit}, а не чистый набор высоты параплана. Шкала идёт от бледно-голубого через зелёный к красному.</string>
     <string name="help_thermic_model_blocks_info">Цветные квадраты — это ячейки «время — высота»; сплошной красный цвет отмечает верхнюю границу шкалы потока.</string>
     <string name="help_thermic_cursor_info">Нажмите на ячейку, чтобы увидеть время, высоту, диапазон подъёма, слой облаков, достоверность и диагностику модели.</string>
     <string name="help_thermic_dashed_lines_title">Линии, полосы и диагностика:</string>
@@ -206,7 +206,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Справка по прогнозу ветра</string>
-    <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы (км/ч):</string>
+    <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы ({unit}):</string>
     <string name="help_wind_model_levels_info">Маркеры справа показывают высоты с прямыми данными ветра из модели. Значения между ними интерполируются для выбранного часа.</string>
     <string name="help_wind_moisture_title">Признаки влажности:</string>
     <string name="help_wind_ccl_line">Оранжевая линия CCL — оценочная база кучевых облаков при достаточном прогреве.</string>

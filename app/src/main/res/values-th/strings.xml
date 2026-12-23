@@ -177,7 +177,7 @@
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">วิธีใช้การพยากรณ์กระแสอากาศร้อน</string>
-    <string name="help_thermic_summary">สีแสดงกระแสอากาศยกตัวโดยประมาณเป็น m/s ไม่ใช่อัตราไต่สุทธิของร่มร่อน สเกลไล่จากสีฟ้าอ่อนผ่านสีเขียวไปจนถึงสีแดง</string>
+    <string name="help_thermic_summary">สีแสดงกระแสอากาศยกตัวโดยประมาณเป็น {unit} ไม่ใช่อัตราไต่สุทธิของร่มร่อน สเกลไล่จากสีฟ้าอ่อนผ่านสีเขียวไปจนถึงสีแดง</string>
     <string name="help_thermic_model_blocks_info">สี่เหลี่ยมสีคือช่องเวลา-ระดับความสูง สีแดงทึบแสดงขอบบนสุดของสเกลกระแสยกตัว</string>
     <string name="help_thermic_cursor_info">แตะที่เซลล์เพื่อดูเวลา ระดับความสูง ช่วงการยกตัว ชั้นเมฆ ความเชื่อมั่น และข้อมูลวินิจฉัยของแบบจำลอง</string>
     <string name="help_thermic_dashed_lines_title">เส้น แถบ และข้อมูลวินิจฉัย:</string>
@@ -203,7 +203,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">วิธีใช้การพยากรณ์ลม</string>
-    <string name="help_wind_summary">สีของความเร็วลมไล่จากสีน้ำเงินผ่านสีเขียวไปจนถึงสีแดง สีแดงแสดงค่าสูงสุดของสเกล (km/h):</string>
+    <string name="help_wind_summary">สีของความเร็วลมไล่จากสีน้ำเงินผ่านสีเขียวไปจนถึงสีแดง สีแดงแสดงค่าสูงสุดของสเกล ({unit}):</string>
     <string name="help_wind_model_levels_info">เครื่องหมายด้านขวาแสดงระดับความสูงที่มีข้อมูลลมโดยตรงจากแบบจำลอง ค่าระหว่างระดับจะถูกประมาณแบบแทรกสำหรับชั่วโมงที่เลือก</string>
     <string name="help_wind_moisture_title">สัญญาณความชื้น:</string>
     <string name="help_wind_ccl_line">เส้น CCL สีส้ม – ฐานเมฆคิวมูลัสโดยประมาณเมื่อมีการให้ความร้อนเพียงพอ</string>

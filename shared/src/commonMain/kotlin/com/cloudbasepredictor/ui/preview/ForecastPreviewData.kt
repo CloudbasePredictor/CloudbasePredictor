@@ -72,7 +72,7 @@ object ForecastPreviewData {
 
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",
-        thermicSummary = "Color shows estimated air updraft in m/s, not glider net climb. The scale runs from pale blue through green to red.",
+        thermicSummary = "Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.",
         thermicModelBlocksInfo = "Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.",
         thermicCursorInfo = "Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.",
         thermicDashedLinesTitle = "Lines, bands and diagnostics:",
@@ -94,7 +94,7 @@ object ForecastPreviewData {
         stuveControlCursor = "Tap or drag the chart - read temperature, dew point, parcel, wind, pressure, and altitude at a level.",
         stuveControlHeatingZoom = "Drag the green bottom handle to change parcel start temperature. Pinch to zoom altitude.",
         windTitle = "Wind forecast help",
-        windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum (km/h):",
+        windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):",
         windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
         windMoistureTitle = "Moisture cues:",
         windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",

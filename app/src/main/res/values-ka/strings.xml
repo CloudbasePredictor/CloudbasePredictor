@@ -178,7 +178,7 @@
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">თერმიკის პროგნოზის დახმარება</string>
-    <string name="help_thermic_summary">ფერი აჩვენებს ჰაერის სავარაუდო აღმავალ ნაკადს m/s-ში და არა ფრთის წმინდა აწევას. სკალა გადადის ღია ცისფრიდან მწვანეზე და წითელზე.</string>
+    <string name="help_thermic_summary">ფერი აჩვენებს ჰაერის სავარაუდო აღმავალ ნაკადს {unit}-ში და არა ფრთის წმინდა აწევას. სკალა გადადის ღია ცისფრიდან მწვანეზე და წითელზე.</string>
     <string name="help_thermic_model_blocks_info">ფერადი კვადრატები არის დრო-სიმაღლის უჯრები; მკვეთრი წითელი ფერები აღნიშნავს აღმავალი ნაკადის სკალის ზედა კიდეს.</string>
     <string name="help_thermic_cursor_info">შეეხეთ უჯრას დროის, სიმაღლის, აწევის დიაპაზონის, ღრუბლის შრის, სანდოობისა და მოდელის დიაგნოსტიკის სანახავად.</string>
     <string name="help_thermic_dashed_lines_title">ხაზები, ზოლები და დიაგნოსტიკა:</string>
@@ -204,7 +204,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">ქარის პროგნოზის დახმარება</string>
-    <string name="help_wind_summary">ქარის სიჩქარის ფერები გადადის ლურჯიდან მწვანეზე და წითელზე; წითელი აღნიშნავს სკალის მაქსიმუმს (km/h):</string>
+    <string name="help_wind_summary">ქარის სიჩქარის ფერები გადადის ლურჯიდან მწვანეზე და წითელზე; წითელი აღნიშნავს სკალის მაქსიმუმს ({unit}):</string>
     <string name="help_wind_model_levels_info">მარჯვენა კიდის ნიშნები აჩვენებს სიმაღლეებს, სადაც მოდელის ქარის პირდაპირი მონაცემებია. შუალედური მნიშვნელობები არჩეული საათისთვის ინტერპოლირდება.</string>
     <string name="help_wind_moisture_title">ტენიანობის ნიშნები:</string>
     <string name="help_wind_ccl_line">ნარინჯისფერი CCL ხაზი – კუმულუსის სავარაუდო ფუძე, როდესაც გათბობა საკმარისია.</string>

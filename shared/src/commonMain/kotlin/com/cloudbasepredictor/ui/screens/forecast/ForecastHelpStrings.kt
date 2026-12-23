@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+/** Stands for the selected unit in [ForecastHelpStrings.thermicSummary] and [ForecastHelpStrings.windSummary]. */
+const val HELP_UNIT_PLACEHOLDER = "{unit}"
+
 /** Texts of [ForecastHelpContent], supplied by the platform's own localization. */
 @Suppress("LongParameterList")
 class ForecastHelpStrings(

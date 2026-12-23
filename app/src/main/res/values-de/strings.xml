@@ -178,7 +178,7 @@
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Hilfe zur Thermikvorhersage</string>
-    <string name="help_thermic_summary">Die Farbe zeigt das geschätzte Steigen der Luft in m/s, nicht das Netto-Steigen des Schirms. Die Skala reicht von blassblau über grün bis rot.</string>
+    <string name="help_thermic_summary">Die Farbe zeigt das geschätzte Steigen der Luft in {unit}, nicht das Netto-Steigen des Schirms. Die Skala reicht von blassblau über grün bis rot.</string>
     <string name="help_thermic_model_blocks_info">Farbige Quadrate sind Zeit-Höhen-Felder; rote Vollfarben markieren die Obergrenze der Steigskala.</string>
     <string name="help_thermic_cursor_info">Tippe auf eine Zelle für Zeit, Höhe, Steigbereich, Wolkenschicht, Konfidenz und Modelldiagnose.</string>
     <string name="help_thermic_dashed_lines_title">Linien, Bänder und Diagnose:</string>
@@ -204,7 +204,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Hilfe zur Windvorhersage</string>
-    <string name="help_wind_summary">Die Farben der Windgeschwindigkeit reichen von blau über grün bis rot; rot markiert das Skalenmaximum (km/h):</string>
+    <string name="help_wind_summary">Die Farben der Windgeschwindigkeit reichen von blau über grün bis rot; rot markiert das Skalenmaximum ({unit}):</string>
     <string name="help_wind_model_levels_info">Markierungen am rechten Rand zeigen Höhen mit direkten Winddaten des Modells. Werte dazwischen werden für die gewählte Stunde interpoliert.</string>
     <string name="help_wind_moisture_title">Feuchtigkeitshinweise:</string>
     <string name="help_wind_ccl_line">Orange CCL-Linie – geschätzte Cumulus-Basis bei ausreichender Erwärmung.</string>

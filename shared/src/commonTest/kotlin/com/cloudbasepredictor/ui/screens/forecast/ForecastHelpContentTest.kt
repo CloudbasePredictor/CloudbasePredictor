@@ -6,7 +6,6 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ForecastHelpContentTest {
@@ -22,13 +21,13 @@ class ForecastHelpContentTest {
 
     @Test
     fun summariesUseTheSelectedUnits() {
-        val imperial = UnitPreset.IMPERIAL.resolveDisplayUnits()
-        val thermic = ForecastPreviewData.stateForMode(ForecastMode.THERMIC).copy(displayUnits = imperial)
-        val wind = ForecastPreviewData.stateForMode(ForecastMode.WIND).copy(displayUnits = imperial)
+        UnitPreset.entries.forEach { preset ->
+            val units = preset.resolveDisplayUnits()
+            val thermic = ForecastPreviewData.stateForMode(ForecastMode.THERMIC).copy(displayUnits = units)
+            val wind = ForecastPreviewData.stateForMode(ForecastMode.WIND).copy(displayUnits = units)
 
-        assertTrue(imperial.verticalSpeed.label in forecastHelpSummary(thermic, strings))
-        assertFalse("m/s" in forecastHelpSummary(thermic, strings))
-        assertTrue(imperial.windSpeed.label in forecastHelpSummary(wind, strings))
-        assertFalse("km/h" in forecastHelpSummary(wind, strings))
+            assertTrue(units.verticalSpeed.label in forecastHelpSummary(thermic, strings), preset.name)
+            assertTrue(units.windSpeed.label in forecastHelpSummary(wind, strings), preset.name)
+        }
     }
 }

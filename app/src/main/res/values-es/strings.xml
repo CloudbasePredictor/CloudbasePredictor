@@ -179,7 +179,7 @@
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Ayuda del pronóstico térmico</string>
-    <string name="help_thermic_summary">El color muestra la corriente ascendente estimada del aire en m/s, no el ascenso neto del parapente. La escala va del azul pálido al rojo pasando por el verde.</string>
+    <string name="help_thermic_summary">El color muestra la corriente ascendente estimada del aire en {unit}, no el ascenso neto del parapente. La escala va del azul pálido al rojo pasando por el verde.</string>
     <string name="help_thermic_model_blocks_info">Los cuadrados de color son intervalos de tiempo y altitud; los rojos sólidos marcan el límite superior de la escala de ascendencia.</string>
     <string name="help_thermic_cursor_info">Toca una celda para ver la hora, la altitud, el rango de ascendencia, la capa de nubes, la confianza y los diagnósticos del modelo.</string>
     <string name="help_thermic_dashed_lines_title">Líneas, bandas y diagnósticos:</string>
@@ -205,7 +205,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Ayuda del pronóstico de viento</string>
-    <string name="help_wind_summary">Los colores de la velocidad del viento van del azul al rojo pasando por el verde; el rojo marca el máximo de la escala (km/h):</string>
+    <string name="help_wind_summary">Los colores de la velocidad del viento van del azul al rojo pasando por el verde; el rojo marca el máximo de la escala ({unit}):</string>
     <string name="help_wind_model_levels_info">Los marcadores del borde derecho indican alturas con datos de viento directos del modelo. Los valores intermedios se interpolan para la hora seleccionada.</string>
     <string name="help_wind_moisture_title">Indicadores de humedad:</string>
     <string name="help_wind_ccl_line">Línea CCL naranja: base estimada de los cúmulos cuando el calentamiento es suficiente.</string>
