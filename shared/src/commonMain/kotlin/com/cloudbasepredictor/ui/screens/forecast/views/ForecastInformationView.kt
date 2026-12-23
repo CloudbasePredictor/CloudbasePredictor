@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -38,7 +38,7 @@ fun ForecastInformationView(
 @Preview(showBackground = true)
 @Composable
 private fun ForecastInformationViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ForecastInformationView(
             message = ForecastPreviewData.noThermalsMessage,
         )
@@ -50,7 +50,7 @@ private fun ForecastInformationViewPreview() {
 )
 @Composable
 private fun ForecastInformationViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         ForecastInformationView(
             message = ForecastPreviewData.noThermalsMessage,
         )

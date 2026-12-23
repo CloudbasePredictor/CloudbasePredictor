@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import android.content.Intent
+import androidx.core.content.IntentCompat
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.geometry.Offset
@@ -22,8 +24,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_LAYERS_ROW
@@ -219,6 +223,42 @@ class ForecastScreenTest {
         composeRule.runOnIdle {
             assertEquals(zurichPlace, selectedPlace)
         }
+    }
+
+    @Test
+    fun forecastScreen_placeDialogSharesTheLink() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var shared = 0
+
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = SimulatedTestData.forecastUiState(context),
+                    onDateSelected = {},
+                    onShareLink = { shared++ },
+                    onOpenMap = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_favorites)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.action_share_link)).performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.action_share_link)).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(1, shared) }
+    }
+
+    @Test
+    fun shareIntent_offersTheLinkAsText() {
+        val link = ForecastLink(PlaceLocation(latitude = 47.6631, longitude = 11.5217, name = "Brauneck"))
+
+        val chooser = link.toShareIntent()
+        val send = requireNotNull(IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java))
+
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals(Intent.ACTION_SEND, send.action)
+        assertEquals("text/plain", send.type)
+        assertEquals(link.toUrl(), send.getStringExtra(Intent.EXTRA_TEXT))
     }
 
     @Test

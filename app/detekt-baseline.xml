@@ -68,8 +68,6 @@
     <ID>FunctionNaming:FavoritesListDialog.kt:@Composable private fun FavoritesEmptyContent</ID>
     <ID>FunctionNaming:FavoritesListDialog.kt:@Preview(showBackground = true) @Composable private fun FavoritesListDialogEmptyPreview</ID>
     <ID>FunctionNaming:FavoritesListDialog.kt:@Preview(showBackground = true) @Composable private fun FavoritesListDialogPreview</ID>
-    <ID>FunctionNaming:ForecastDatePicker.kt:@Composable internal fun ForecastDatePicker</ID>
-    <ID>FunctionNaming:ForecastDatePicker.kt:@Preview(showBackground = true, widthDp = 420) @Composable private fun ForecastDatePickerPreview</ID>
     <ID>FunctionNaming:ForecastGridCard.kt:@Composable internal fun ForecastChartCard</ID>
     <ID>FunctionNaming:ForecastGridCard.kt:@Composable internal fun ForecastGridCard</ID>
     <ID>FunctionNaming:ForecastGridCard.kt:@Composable private fun ForecastRiskGrid</ID>
@@ -80,25 +78,13 @@
     <ID>FunctionNaming:ForecastMapPanel.kt:@Composable fun ForecastMapPanel</ID>
     <ID>FunctionNaming:ForecastMapPanel.kt:@Preview(showBackground = true, heightDp = 400) @Composable private fun ForecastMapPanelPreview</ID>
     <ID>FunctionNaming:ForecastMapPanel.kt:@Preview(showBackground = true, heightDp = 400, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES) @Composable private fun ForecastMapPanelDarkPreview</ID>
-    <ID>FunctionNaming:ForecastModePicker.kt:@Composable internal fun ForecastModePicker</ID>
-    <ID>FunctionNaming:ForecastModePicker.kt:@Composable private fun ForecastModePickerItem</ID>
-    <ID>FunctionNaming:ForecastModePicker.kt:@Preview(showBackground = true) @Composable private fun ForecastModePickerPreview</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Composable fun ForecastRoute</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Composable fun ForecastScreen</ID>
-    <ID>FunctionNaming:ForecastScreen.kt:@Composable private fun ForecastErrorContent</ID>
-    <ID>FunctionNaming:ForecastScreen.kt:@Composable private fun ForecastLoadingContent</ID>
-    <ID>FunctionNaming:ForecastScreen.kt:@Composable private fun ForecastReadyContent</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Preview( name = "Forecast Loading Dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun ForecastScreenLoadingDarkPreview</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Preview(showBackground = true) @Composable private fun ForecastScreenCloudPreview</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Preview(showBackground = true) @Composable private fun ForecastScreenErrorPreview</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Preview(showBackground = true) @Composable private fun ForecastScreenLoadingPreview</ID>
     <ID>FunctionNaming:ForecastScreen.kt:@Preview(showBackground = true) @Composable private fun ForecastScreenPreview</ID>
-    <ID>FunctionNaming:ForecastTopBar.kt:@Composable internal fun ForecastTopBar</ID>
-    <ID>FunctionNaming:ForecastTopBar.kt:@Composable private fun AutoScalingTitle</ID>
-    <ID>FunctionNaming:ForecastTopBar.kt:@Preview(showBackground = true) @Composable private fun ForecastTopBarFavoritePreview</ID>
-    <ID>FunctionNaming:ForecastTopBar.kt:@Preview(showBackground = true) @Composable private fun ForecastTopBarPreview</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Composable internal fun HelpButtonOverlay</ID>
-    <ID>FunctionNaming:HelpButtonOverlay.kt:@Preview(name = "Forecast Help Overlay", showBackground = true) @Composable private fun HelpButtonOverlayPreview</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Composable internal fun ManualFavoriteDialog</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Preview(showBackground = true) @Composable private fun ManualFavoriteDialogPreview</ID>
     <ID>FunctionNaming:MapAttributionOverlay.kt:@Composable fun MapAttributionOverlay</ID>
@@ -126,15 +112,6 @@
     <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun LaunchSiteCardPreview</ID>
     <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun MapSelectionCardsPreview</ID>
     <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun SelectedPointCardPreview</ID>
-    <ID>FunctionNaming:ModelSelectorOverlay.kt:@Composable private fun ModelOptionRow</ID>
-    <ID>FunctionNaming:ModelSelectorOverlay.kt:@Composable private fun ModelSelectorSheetContent</ID>
-    <ID>FunctionNaming:ModelSelectorOverlay.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ModelSelectorOverlay</ID>
-    <ID>FunctionNaming:ModelSelectorOverlay.kt:@Preview(showBackground = true) @Composable private fun ModelSelectorOverlayPreview</ID>
-    <ID>FunctionNaming:ModelSelectorOverlay.kt:@Preview(showBackground = true) @Composable private fun ModelSelectorSheetContentPreview</ID>
-    <ID>FunctionNaming:SaveFavoriteDialog.kt:@Composable fun SaveFavoriteDialog</ID>
-    <ID>FunctionNaming:SaveFavoriteDialog.kt:@Composable private fun FavoritePlaceListItem</ID>
-    <ID>FunctionNaming:SaveFavoriteDialog.kt:@Preview(showBackground = true) @Composable private fun SaveFavoriteDialogEditPreview</ID>
-    <ID>FunctionNaming:SaveFavoriteDialog.kt:@Preview(showBackground = true) @Composable private fun SaveFavoriteDialogNewPreview</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@Composable fun SettingsRoute</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@Preview( showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun SettingsScreenDarkPreview</ID>
@@ -146,8 +123,6 @@
     <ID>FunctionNaming:StuveForecastView.kt:@Composable private fun StuveTimeSlider</ID>
     <ID>FunctionNaming:StuveForecastView.kt:@Preview( name = "Stuve Dark", showBackground = true, widthDp = 420, heightDp = 720, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun SkewTForecastViewDarkPreview</ID>
     <ID>FunctionNaming:StuveForecastView.kt:@Preview(name = "Stuve Default", showBackground = true, widthDp = 420, heightDp = 720) @Composable private fun SkewTForecastViewPreview</ID>
-    <ID>FunctionNaming:Theme.kt:@Composable fun CloudbasePredictorTheme</ID>
-    <ID>FunctionNaming:Theme.kt:@Preview(showBackground = true) @Composable private fun CloudbasePredictorThemePreview</ID>
     <ID>FunctionNaming:ThermicForecastView.kt:@Composable internal fun ThermicForecastView</ID>
     <ID>FunctionNaming:ThermicForecastView.kt:@Composable private fun ThermicCursorInfoPanel</ID>
     <ID>FunctionNaming:ThermicForecastView.kt:@Composable private fun ThermicForecastGrid</ID>
@@ -177,7 +152,6 @@
     <ID>LongMethod:ForecastGridCard.kt:@Composable private fun ForecastRiskGrid</ID>
     <ID>LongMethod:ForecastMapPanel.kt:@Composable fun ForecastMapPanel</ID>
     <ID>LongMethod:ForecastRepository.kt:InMemoryForecastRepository$override suspend fun loadForecast</ID>
-    <ID>LongMethod:ForecastScreen.kt:@Composable fun ForecastScreen</ID>
     <ID>LongMethod:ForecastScreenTest.kt:ForecastScreenTest$@Test fun forecastScreen_thermicCursorPanelAvoidsSelectedPointAndRemainsTouchable</ID>
     <ID>LongMethod:ForecastViewModel.kt:private fun buildForecastText: String</ID>
     <ID>LongMethod:HourlyForecastConversion.kt:fun OpenMeteoHourlyForecastResponse.toHourlyForecastData: HourlyForecastData</ID>
@@ -190,7 +164,6 @@
     <ID>LongMethod:MapScreen.kt:@SuppressLint("MissingPermission") @Composable fun MapScreen</ID>
     <ID>LongMethod:MapSelectionCards.kt:@Composable internal fun LaunchSiteCard</ID>
     <ID>LongMethod:ParcelAnalysis.kt:fun analyzeParcel: ParcelAnalysisResult?</ID>
-    <ID>LongMethod:SaveFavoriteDialog.kt:@Composable fun SaveFavoriteDialog</ID>
     <ID>LongMethod:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
     <ID>LongMethod:StuveDiagramCanvas.kt:@Composable internal fun StuveDiagramCanvas</ID>
     <ID>LongMethod:StuveDiagramCursorOverlay.kt:internal fun DrawScope.drawCursorOverlay</ID>
@@ -248,8 +221,6 @@
     <ID>MagicNumber:ForecastMapPanel.kt:0xFFFFD700</ID>
     <ID>MagicNumber:ForecastMapPanel.kt:200</ID>
     <ID>MagicNumber:ForecastMapPanel.kt:3f</ID>
-    <ID>MagicNumber:ForecastScreen.kt:0.6f</ID>
-    <ID>MagicNumber:ForecastScreen.kt:300</ID>
     <ID>MagicNumber:ForecastViewModel.kt:ForecastViewModel$22</ID>
     <ID>MagicNumber:ForecastViewModel.kt:ForecastViewModel$6</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:0.1903</ID>
@@ -456,7 +427,6 @@
     <ID>MaxLineLength:MapScreen.kt:onVisibleBoundsChanged: (north: Double, south: Double, west: Double, east: Double, zoom: Double) -&gt; Unit = { _, _, _, _, _ -&gt; }</ID>
     <ID>MaxLineLength:OpenMeteoApi.kt:"geopotential_height_1000hPa,geopotential_height_975hPa,geopotential_height_950hPa,geopotential_height_925hPa,geopotential_height_900hPa,"</ID>
     <ID>MaxLineLength:OpenMeteoApi.kt:"geopotential_height_700hPa,geopotential_height_650hPa,geopotential_height_600hPa,geopotential_height_550hPa,geopotential_height_500hPa,"</ID>
-    <ID>MaxLineLength:SaveFavoriteDialog.kt:Text(text = if (isFavorite) stringResource(R.string.dialog_title_edit_favorite) else stringResource(R.string.dialog_title_save_favorite))</ID>
     <ID>MaxLineLength:StuveDiagramCanvas.kt:mapXY = { temperature, pressure -&gt; Offset(temperatureToX(temperature, pressure), pressureToY(pressure)) }</ID>
     <ID>MaxLineLength:StuveDiagramCursorOverlay.kt:pressures</ID>
     <ID>MaxLineLength:StuveDiagramLabels.kt:"${formatWindSpeed(readout.windSpeedKmh, displayUnits)} ${String.format(Locale.US, "%03.0f°", readout.windDirectionDeg)}"</ID>

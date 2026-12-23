@@ -1,0 +1,48 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.model.ForecastMode
+
+/** Texts of the forecast screen, supplied by the platform's own localization. */
+@Suppress("TooManyFunctions")
+interface ForecastScreenStrings {
+    /** Stands in the header while there is no place. */
+    val title: String
+    val refresh: String
+    val openMap: String
+    val retry: String
+    val save: String
+    val cancel: String
+    val delete: String
+    val close: String
+    val placeNameLabel: String
+    val shareLink: String
+    val weatherModel: String
+    val dataAttribution: String
+    val noThermals: String
+    val openHelp: String
+    val help: ForecastHelpStrings
+
+    /** What a tap on the place name does. */
+    val openPlaceDialog: String
+
+    fun placeDialogTitle(isFavorite: Boolean): String
+    fun loading(placeName: String?): String
+    fun loadError(error: ForecastLoadError): String
+    fun fellBackTo(modelName: String): String
+    fun age(age: ForecastAge): String
+
+    // Names for screen readers. Null leaves the visible text.
+
+    /** Of the check mark beside the selected model. */
+    val selected: String?
+
+    fun favoriteButtonName(isFavorite: Boolean): String
+    fun modeName(mode: ForecastMode, selected: Boolean): String
+    fun placeName(name: String): String?
+    fun modelButtonName(label: String): String?
+    fun modelOptionName(modelName: String, selected: Boolean): String?
+    fun otherFavoriteName(name: String): String?
+    fun captionName(caption: String, isOutdated: Boolean): String?
+}

@@ -29,14 +29,16 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
-import com.cloudbasepredictor.ui.components.SaveFavoriteDialog
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastNoPlaceUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.AndroidForecastScreenPlatform
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
+import com.cloudbasepredictor.ui.screens.forecast.PlaceDialog
+import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.HELP_BUTTON
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTOR_BUTTON
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
@@ -580,14 +582,7 @@ class DesignSystemScreenshotCaptureTest {
     @Test
     fun captureSaveFavoriteNewDialogLight() {
         captureDialog("dialog_save_favorite_new_light") {
-            SaveFavoriteDialog(
-                currentName = "",
-                isFavorite = false,
-                favoritePlaces = PreviewData.favoritePlaces,
-                onSave = {},
-                onDelete = {},
-                onDismiss = {},
-            )
+            PlaceDialogSample(isFavorite = false)
         }
     }
 
@@ -597,30 +592,14 @@ class DesignSystemScreenshotCaptureTest {
             name = "dialog_save_favorite_new_dark",
             darkTheme = true,
         ) {
-            SaveFavoriteDialog(
-                currentName = "",
-                isFavorite = false,
-                favoritePlaces = PreviewData.favoritePlaces,
-                onSave = {},
-                onDelete = {},
-                onDismiss = {},
-            )
+            PlaceDialogSample(isFavorite = false)
         }
     }
 
     @Test
     fun captureSaveFavoriteEditDialogLight() {
         captureDialog("dialog_save_favorite_edit_light") {
-            SaveFavoriteDialog(
-                currentName = PreviewData.savedPlace.name,
-                isFavorite = true,
-                favoritePlaces = PreviewData.favoritePlaces,
-                selectedPlaceId = PreviewData.savedPlace.id,
-                onSave = {},
-                onDelete = {},
-                onFavoriteSelected = {},
-                onDismiss = {},
-            )
+            PlaceDialogSample(isFavorite = true)
         }
     }
 
@@ -630,16 +609,7 @@ class DesignSystemScreenshotCaptureTest {
             name = "dialog_save_favorite_edit_dark",
             darkTheme = true,
         ) {
-            SaveFavoriteDialog(
-                currentName = PreviewData.savedPlace.name,
-                isFavorite = true,
-                favoritePlaces = PreviewData.favoritePlaces,
-                selectedPlaceId = PreviewData.savedPlace.id,
-                onSave = {},
-                onDelete = {},
-                onFavoriteSelected = {},
-                onDismiss = {},
-            )
+            PlaceDialogSample(isFavorite = true)
         }
     }
 
@@ -881,6 +851,26 @@ class DesignSystemScreenshotCaptureTest {
                 AboutScreen(onBack = {})
             }
         }
+    }
+
+    @Composable
+    private fun PlaceDialogSample(isFavorite: Boolean) {
+        PlaceDialog(
+            strings = forecastScreenStrings(),
+            platform = AndroidForecastScreenPlatform,
+            currentName = if (isFavorite) PreviewData.savedPlace.name else "",
+            isFavorite = isFavorite,
+            otherFavorites = if (isFavorite) {
+                PreviewData.favoritePlaces - PreviewData.savedPlace
+            } else {
+                PreviewData.favoritePlaces
+            },
+            onSave = {},
+            onDelete = {},
+            onShareLink = {},
+            onFavoriteSelected = {},
+            onDismiss = {},
+        )
     }
 
     private fun captureForecastScreen(

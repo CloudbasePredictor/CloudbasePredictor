@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * Icon segmented control mirroring the Android forecast mode picker. Display order and icons match
@@ -122,7 +122,7 @@ private val ForecastMode.pickerIcon: ImageVector
 @Preview(name = "Web forecast mode picker", showBackground = true)
 @Composable
 private fun WebForecastModePickerPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebForecastModePicker(
             selectedMode = ForecastMode.STUVE,
             onModeSelected = {},

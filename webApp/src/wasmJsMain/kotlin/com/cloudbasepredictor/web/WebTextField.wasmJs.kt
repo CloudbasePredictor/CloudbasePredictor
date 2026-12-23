@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import kotlin.js.JsAny
 import kotlinx.browser.document
@@ -81,7 +81,7 @@ private const val RGB_HEX_DIGITS = 6
 @Preview
 @Composable
 private fun WebTextFieldPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebTextField(
             value = WebPreviewData.favoritePlaces.first().name,
             onValueChange = {},

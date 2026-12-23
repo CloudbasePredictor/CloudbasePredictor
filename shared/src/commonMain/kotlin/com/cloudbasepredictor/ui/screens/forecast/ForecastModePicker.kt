@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.foundation.background
@@ -22,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -30,16 +31,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_MODE_TAB
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_MODE_TAB
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_MODE_TAB
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_MODE_TAB
+import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 @Composable
 internal fun ForecastModePicker(
+    strings: ForecastScreenStrings,
     selectedMode: ForecastMode,
     onModeSelected: (ForecastMode) -> Unit,
     modifier: Modifier = Modifier,
@@ -54,38 +56,17 @@ internal fun ForecastModePicker(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {}
         Row {
-            ForecastModePickerItem(
-                icon = Icons.Outlined.WbSunny,
-                contentDescription = stringResource(R.string.cd_mode_stuve),
-                testTag = STUVE_MODE_TAB,
-                selected = selectedMode == ForecastMode.STUVE,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeSelected(ForecastMode.STUVE) },
-            )
-            ForecastModePickerItem(
-                icon = Icons.Outlined.Air,
-                contentDescription = stringResource(R.string.cd_mode_wind),
-                testTag = WIND_MODE_TAB,
-                selected = selectedMode == ForecastMode.WIND,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeSelected(ForecastMode.WIND) },
-            )
-            ForecastModePickerItem(
-                icon = Icons.Outlined.ArrowUpward,
-                contentDescription = stringResource(R.string.cd_mode_thermic),
-                testTag = THERMIC_MODE_TAB,
-                selected = selectedMode == ForecastMode.THERMIC,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeSelected(ForecastMode.THERMIC) },
-            )
-            ForecastModePickerItem(
-                icon = Icons.Outlined.Cloud,
-                contentDescription = stringResource(R.string.cd_mode_cloud),
-                testTag = CLOUD_MODE_TAB,
-                selected = selectedMode == ForecastMode.CLOUD,
-                modifier = Modifier.weight(1f),
-                onClick = { onModeSelected(ForecastMode.CLOUD) },
-            )
+            ForecastModeOrder.forEach { mode ->
+                val selected = mode == selectedMode
+                ForecastModePickerItem(
+                    icon = mode.icon,
+                    contentDescription = strings.modeName(mode, selected),
+                    testTag = mode.testTag,
+                    selected = selected,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onModeSelected(mode) },
+                )
+            }
         }
     }
 }
@@ -132,12 +113,31 @@ private fun ForecastModePickerItem(
     }
 }
 
+private val ForecastModeOrder =
+    listOf(ForecastMode.STUVE, ForecastMode.WIND, ForecastMode.THERMIC, ForecastMode.CLOUD)
+
+private val ForecastMode.icon: ImageVector
+    get() = when (this) {
+        ForecastMode.STUVE -> Icons.Outlined.WbSunny
+        ForecastMode.WIND -> Icons.Outlined.Air
+        ForecastMode.THERMIC -> Icons.Outlined.ArrowUpward
+        ForecastMode.CLOUD -> Icons.Outlined.Cloud
+    }
+
+private val ForecastMode.testTag: String
+    get() = when (this) {
+        ForecastMode.STUVE -> STUVE_MODE_TAB
+        ForecastMode.WIND -> WIND_MODE_TAB
+        ForecastMode.THERMIC -> THERMIC_MODE_TAB
+        ForecastMode.CLOUD -> CLOUD_MODE_TAB
+    }
+
 @Preview(showBackground = true, widthDp = 192)
 @Composable
-@Suppress("FunctionNaming")
 private fun ForecastModePickerPreview() {
     CloudbasePredictorTheme {
         ForecastModePicker(
+            strings = PreviewForecastScreenStrings,
             selectedMode = ForecastMode.CLOUD,
             onModeSelected = {},
         )

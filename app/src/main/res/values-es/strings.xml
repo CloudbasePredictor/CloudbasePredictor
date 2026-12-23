@@ -8,6 +8,7 @@
     <string name="action_close">Cerrar</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_refresh">Actualizar</string>
+    <string name="action_share_link">Compartir enlace</string>
     <string name="action_open">Abrir</string>
     <string name="action_add_manually">Añadir manualmente</string>
     <string name="action_about">Acerca de la app</string>

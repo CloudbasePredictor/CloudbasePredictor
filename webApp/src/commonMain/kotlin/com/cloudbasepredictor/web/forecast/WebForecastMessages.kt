@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.PlaceLocation
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.presentation.LocalForecastWithoutTitleRow
 import com.cloudbasepredictor.web.preview.WebPreviewData
@@ -96,7 +96,7 @@ private fun CenteredMessage(
 @Preview(name = "Web forecast loading on a phone", showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun WebForecastLoadingPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         CompositionLocalProvider(LocalForecastWithoutTitleRow provides true) {
             WebForecastLoading(location = WebPreviewData.brauneck, onFavoriteLocationsClick = {})
         }

@@ -68,7 +68,7 @@ import com.cloudbasepredictor.domain.forecast.ThermalForecastConfidence
 import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_RENDERER_DESCRIPTION
@@ -1045,7 +1045,7 @@ private const val DEFAULT_NO_THERMALS_MESSAGE = "Unfortunately, no thermals are 
 @Preview(name = "Thermic Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ThermicForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )
@@ -1055,7 +1055,7 @@ private fun ThermicForecastViewPreview() {
 @Preview(name = "Thermic Zoomed Out", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ThermicForecastViewZoomedOutPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.THERMIC,
@@ -1073,7 +1073,7 @@ private fun ThermicForecastViewZoomedOutPreview() {
 )
 @Composable
 private fun ThermicForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         ThermicForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )

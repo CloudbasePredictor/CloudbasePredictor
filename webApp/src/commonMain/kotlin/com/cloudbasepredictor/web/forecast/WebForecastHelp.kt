@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpContent
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.forecastHelpTitle
@@ -85,7 +85,7 @@ private val HelpButtonSize = 44.dp
 @Preview(name = "Web forecast help button", showBackground = true)
 @Composable
 private fun WebForecastHelpButtonPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebForecastHelpButton(onClick = {})
     }
 }
@@ -93,7 +93,7 @@ private fun WebForecastHelpButtonPreview() {
 @Preview(name = "Web forecast help", showBackground = true, widthDp = 360, heightDp = 600)
 @Composable
 private fun WebForecastHelpDialogPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebForecastHelpDialog(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
             onDismiss = {},

@@ -61,7 +61,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.favoriteDialogInitialName
@@ -704,7 +704,7 @@ private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
 @Preview(name = "Web forecast", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable
 private fun WebForecastReadyContentPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebForecastReadyContent(
             routeState = WebPreviewData.forecastRoute,
             uiState = ForecastPreviewData.readyState,
@@ -730,7 +730,7 @@ private fun WebForecastReadyContentPreview() {
 @Preview(name = "Web forecast footer", showBackground = true, widthDp = 360)
 @Composable
 private fun WebForecastFooterPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         Column {
             WebForecastFooter(uiState = ForecastPreviewData.readyState, showSummary = true)
             WebForecastFooter(uiState = ForecastPreviewData.outdatedState, showSummary = false)

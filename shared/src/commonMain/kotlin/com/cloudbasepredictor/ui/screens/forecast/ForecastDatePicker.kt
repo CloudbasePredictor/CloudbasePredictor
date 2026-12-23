@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 @Composable
@@ -36,23 +38,33 @@ internal fun ForecastDatePicker(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             itemsIndexed(dayChips) { index, dayChip ->
-                FilterChip(
-                    selected = index == selectedDayIndex,
-                    onClick = { onDateSelected(dayChip.date) },
-                    modifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index"),
-                    label = {
-                        Column {
-                            Text(text = dayChip.title)
-                            Text(
-                                text = dayChip.subtitle,
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                    },
-                )
+                ForecastDayChip(dayChip, index, index == selectedDayIndex, onDateSelected)
             }
         }
     }
+}
+
+@Composable
+internal fun ForecastDayChip(
+    dayChip: ForecastDayChipUiModel,
+    index: Int,
+    selected: Boolean,
+    onDateSelected: (String) -> Unit,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = { onDateSelected(dayChip.date) },
+        modifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index"),
+        label = {
+            Column {
+                Text(text = dayChip.title)
+                Text(
+                    text = dayChip.subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        },
+    )
 }
 
 @Preview(showBackground = true, widthDp = 420)
@@ -60,7 +72,7 @@ internal fun ForecastDatePicker(
 private fun ForecastDatePickerPreview() {
     CloudbasePredictorTheme {
         ForecastDatePicker(
-            dayChips = PreviewData.forecastDayChips(),
+            dayChips = ForecastPreviewData.dayChips,
             selectedDayIndex = 2,
             onDateSelected = {},
         )

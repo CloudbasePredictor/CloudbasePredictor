@@ -4,10 +4,7 @@ package com.cloudbasepredictor.ui.preview
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
@@ -21,6 +18,7 @@ import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderStuveChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderThermicForecastChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderWindForecastChart
 import androidx.compose.ui.tooling.preview.Preview
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** Realistic, deterministic forecast fixtures shared by all forecast UI previews. */
 object ForecastPreviewData {
@@ -125,21 +123,10 @@ object ForecastPreviewData {
     )
 }
 
-@Composable
-fun ForecastPreviewTheme(
-    darkTheme: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme(),
-        content = content,
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
-private fun ForecastPreviewThemePreview() {
-    ForecastPreviewTheme {
+private fun ForecastPreviewDataPreview() {
+    CloudbasePredictorTheme {
         Text(text = ForecastPreviewData.readyState.forecastText)
     }
 }

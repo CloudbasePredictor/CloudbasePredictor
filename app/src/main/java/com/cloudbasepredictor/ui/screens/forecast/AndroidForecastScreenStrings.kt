@@ -1,0 +1,127 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+import android.content.res.Resources
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.model.ForecastMode
+
+@Composable
+internal fun forecastScreenStrings(): ForecastScreenStrings {
+    val resources = LocalResources.current
+    return remember(resources, LocalConfiguration.current) { AndroidForecastScreenStrings(resources) }
+}
+
+/** The controls keep their visible texts and icon descriptions as names; TalkBack adds the states itself. */
+@Suppress("TooManyFunctions")
+private class AndroidForecastScreenStrings(private val resources: Resources) : ForecastScreenStrings {
+    override val title = resources.getString(R.string.title_forecast)
+    override val refresh = resources.getString(R.string.action_refresh)
+    override val openMap = resources.getString(R.string.cd_open_map)
+    override val retry = resources.getString(R.string.action_retry)
+    override val save = resources.getString(R.string.action_save)
+    override val cancel = resources.getString(R.string.action_cancel)
+    override val delete = resources.getString(R.string.action_delete)
+    override val close = resources.getString(R.string.action_close)
+    override val placeNameLabel = resources.getString(R.string.label_name)
+    override val shareLink = resources.getString(R.string.action_share_link)
+    override val weatherModel = resources.getString(R.string.title_weather_model)
+    override val selected = resources.getString(R.string.cd_selected)
+    override val dataAttribution = resources.getString(R.string.model_selector_attribution)
+    override val noThermals = resources.getString(R.string.forecast_no_thermals)
+    override val openHelp = resources.getString(R.string.cd_open_forecast_help)
+    override val help by lazy { resources.forecastHelpStrings() }
+    override val openPlaceDialog = resources.getString(R.string.cd_favorites)
+
+    override fun placeDialogTitle(isFavorite: Boolean): String = resources.getString(
+        if (isFavorite) R.string.dialog_title_edit_favorite else R.string.dialog_title_save_favorite,
+    )
+
+    override fun loading(placeName: String?): String = if (placeName != null) {
+        resources.getString(R.string.loading_forecast_for_place, placeName)
+    } else {
+        resources.getString(R.string.loading_forecast)
+    }
+
+    override fun loadError(error: ForecastLoadError): String = resources.getString(forecastLoadErrorMessage(error))
+
+    override fun fellBackTo(modelName: String): String =
+        resources.getString(R.string.model_selector_fell_back, modelName)
+
+    override fun age(age: ForecastAge): String = when (age.unit) {
+        ForecastAgeUnit.MINUTES -> resources.getString(R.string.forecast_age_minutes, age.value)
+        ForecastAgeUnit.HOURS -> resources.getString(R.string.forecast_age_hours, age.value)
+        ForecastAgeUnit.DAYS -> resources.getQuantityString(R.plurals.forecast_age_days, age.value, age.value)
+    }
+
+    override fun favoriteButtonName(isFavorite: Boolean): String = openPlaceDialog
+
+    override fun modeName(mode: ForecastMode, selected: Boolean): String = resources.getString(
+        when (mode) {
+            ForecastMode.STUVE -> R.string.cd_mode_stuve
+            ForecastMode.WIND -> R.string.cd_mode_wind
+            ForecastMode.THERMIC -> R.string.cd_mode_thermic
+            ForecastMode.CLOUD -> R.string.cd_mode_cloud
+        },
+    )
+
+    override fun placeName(name: String): String? = null
+
+    override fun modelButtonName(label: String): String? = null
+
+    override fun modelOptionName(modelName: String, selected: Boolean): String? = null
+
+    override fun otherFavoriteName(name: String): String? = null
+
+    override fun captionName(caption: String, isOutdated: Boolean): String? =
+        if (isOutdated) "${resources.getString(R.string.cd_forecast_outdated)}. $caption" else null
+}
+
+@Suppress("LongMethod")
+private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpStrings(
+    thermicTitle = getString(R.string.help_thermic_title),
+    thermicSummary = getString(R.string.help_thermic_summary),
+    thermicModelBlocksInfo = getString(R.string.help_thermic_model_blocks_info),
+    thermicCursorInfo = getString(R.string.help_thermic_cursor_info),
+    thermicDashedLinesTitle = getString(R.string.help_thermic_dashed_lines_title),
+    thermicDryTopLine = getString(R.string.help_thermic_dry_top_line),
+    thermicCloudBaseLine = getString(R.string.help_thermic_cloud_base_line),
+    thermicMoistTopLine = getString(R.string.help_thermic_moist_top_line),
+    thermicPressureLevelsLine = getString(R.string.help_thermic_pressure_levels_line),
+    stuveTitle = getString(R.string.help_stuve_title),
+    stuveSummary = getString(R.string.help_stuve_summary),
+    stuveLinesTitle = getString(R.string.help_stuve_lines_title),
+    stuveTemperatureLine = getString(R.string.help_stuve_temperature_line),
+    stuveDewpointLine = getString(R.string.help_stuve_dewpoint_line),
+    stuveParcelLine = getString(R.string.help_stuve_parcel_line),
+    stuveActiveParcelLine = getString(R.string.help_stuve_active_parcel_line),
+    stuveCclLine = getString(R.string.help_stuve_ccl_line),
+    stuveReferenceGrid = getString(R.string.help_stuve_reference_grid),
+    stuveControlsTitle = getString(R.string.help_stuve_controls_title),
+    stuveControlHour = getString(R.string.help_stuve_control_hour),
+    stuveControlCursor = getString(R.string.help_stuve_control_cursor),
+    stuveControlHeatingZoom = getString(R.string.help_stuve_control_heating_zoom),
+    windTitle = getString(R.string.help_wind_title),
+    windSummary = getString(R.string.help_wind_summary),
+    windModelLevelsInfo = getString(R.string.help_wind_model_levels_info),
+    windMoistureTitle = getString(R.string.help_wind_moisture_title),
+    windCclLine = getString(R.string.help_wind_ccl_line),
+    cloudTitle = getString(R.string.help_cloud_title),
+    cloudSummary = getString(R.string.help_cloud_summary),
+    cloudLegendSun = getString(R.string.help_cloud_legend_sun),
+    cloudLegendRadiation = getString(R.string.help_cloud_legend_radiation),
+    cloudLegendLayers = getString(R.string.help_cloud_legend_layers),
+    cloudLegendRain = getString(R.string.help_cloud_legend_rain),
+    statusNoPlace = getString(R.string.help_status_no_place),
+    modelLabel = getString(R.string.help_model_label),
+    dataDownloadedLabel = getString(R.string.help_data_downloaded_label),
+    modelGeneratedLabel = getString(R.string.help_model_generated_label),
+    thermicScaleStart = "weak air lift",
+    windScaleStart = "calm",
+    scaleMaximum = "scale maximum",
+)

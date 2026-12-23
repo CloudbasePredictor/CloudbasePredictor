@@ -47,7 +47,7 @@ import com.cloudbasepredictor.domain.forecast.moistAdiabatTempC
 import com.cloudbasepredictor.domain.forecast.potentialTemperatureK
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.STUVE_DRY_ADIABAT_THETAS_K
@@ -771,7 +771,7 @@ internal val WIND_SPEED_LABEL_X = 30.dp
 @Composable
 private fun StuveDiagramCanvasPreview() {
     val uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE)
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         StuveDiagramCanvas(
             chart = uiState.stuveChart,
             visibleTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm,

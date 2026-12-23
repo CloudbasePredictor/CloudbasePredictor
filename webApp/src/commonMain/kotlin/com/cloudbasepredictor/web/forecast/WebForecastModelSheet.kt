@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastModel
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebOverlay
 import com.cloudbasepredictor.web.WebOverlayStyle
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -157,7 +157,7 @@ private val ActionSpacing = 8.dp
 @Preview(name = "Web forecast model sheet", showBackground = true, widthDp = 600, heightDp = 720)
 @Composable
 private fun WebForecastModelSheetPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebForecastModelSheet(
             selectedModel = ForecastModel.ICON_SEAMLESS,
             onModelSelected = {},

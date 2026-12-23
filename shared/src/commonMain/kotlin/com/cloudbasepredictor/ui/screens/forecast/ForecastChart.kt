@@ -1,0 +1,111 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber")
+
+package com.cloudbasepredictor.ui.screens.forecast
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandler
+import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.WindForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.ignoreForecastOverlayBack
+import com.cloudbasepredictor.ui.preview.previewForecastScreenActions
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+
+/** The chart of the selected mode; another one slides in. */
+@Composable
+internal fun ForecastChart(
+    uiState: ForecastReadyUiState,
+    noThermalsMessage: String,
+    overlayBackHandler: ForecastOverlayBackHandler,
+    topOverlayClearance: Dp,
+    actions: ForecastScreenActions,
+    altitudeChartModifier: Modifier = Modifier,
+) {
+    AnimatedContent(
+        targetState = uiState.selectedForecastMode,
+        transitionSpec = { modeTransition() },
+        label = "forecast_mode_transition",
+    ) { mode ->
+        val altitudeModifier = altitudeChartModifier.fillMaxSize()
+        when (mode) {
+            ForecastMode.THERMIC -> {
+                val chartRequestedModel = uiState.chartRequestedModel
+                ThermicForecastView(
+                    uiState = uiState,
+                    onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                    noThermalsMessage = noThermalsMessage,
+                    overlayBackHandler = overlayBackHandler,
+                    modifier = altitudeModifier.semantics {
+                        chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
+                    },
+                )
+            }
+            ForecastMode.STUVE -> StuveForecastView(
+                uiState = uiState,
+                onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                onStuveHourChanged = actions.onStuveHourChanged,
+                overlayBackHandler = overlayBackHandler,
+                modifier = altitudeModifier,
+            )
+            ForecastMode.WIND -> WindForecastView(
+                uiState = uiState,
+                onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                overlayBackHandler = overlayBackHandler,
+                modifier = altitudeModifier,
+            )
+            ForecastMode.CLOUD -> CloudForecastView(
+                uiState = uiState,
+                onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                topOverlayClearance = topOverlayClearance,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+private fun AnimatedContentTransitionScope<ForecastMode>.modeTransition(): ContentTransform {
+    val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+    val enter = slideInHorizontally(
+        animationSpec = tween(MODE_TRANSITION_MILLIS),
+        initialOffsetX = { fullWidth -> direction * fullWidth / 4 },
+    ) + fadeIn(animationSpec = tween(MODE_TRANSITION_MILLIS))
+    val exit = slideOutHorizontally(
+        animationSpec = tween(MODE_TRANSITION_MILLIS),
+        targetOffsetX = { fullWidth -> -direction * fullWidth / 4 },
+    ) + fadeOut(animationSpec = tween(MODE_TRANSITION_MILLIS))
+    return enter togetherWith exit
+}
+
+private const val MODE_TRANSITION_MILLIS = 300
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 560)
+@Composable
+private fun ForecastChartPreview() {
+    CloudbasePredictorTheme {
+        ForecastChart(
+            uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            overlayBackHandler = ignoreForecastOverlayBack,
+            topOverlayClearance = 0.dp,
+            actions = previewForecastScreenActions,
+        )
+    }
+}

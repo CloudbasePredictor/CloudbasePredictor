@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import com.cloudbasepredictor.model.ForecastModel
 
 /**
  * Semantics key carrying the active parcel dry-adiabat potential temperature (K) when the chart
@@ -8,6 +9,9 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
  * tap X position and bottom-handle drag produce distinct parcel guides.
  */
 val StuveActiveThetaKKey = SemanticsPropertyKey<Float>("StuveActiveThetaK")
+
+/** Requested model of the forecast that the thermic chart shows. */
+val ChartRequestedModelKey = SemanticsPropertyKey<ForecastModel>("ChartRequestedModel")
 
 object ForecastTestTags {
     const val THERMIC_MODE_TAB = "forecast_mode_tab_thermic"

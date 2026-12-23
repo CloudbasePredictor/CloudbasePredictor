@@ -57,7 +57,7 @@ import com.cloudbasepredictor.data.units.formatAltitudeKm
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_TIME_AXIS
@@ -931,7 +931,7 @@ private val WIND_TIME_AXIS_HEIGHT = 16.dp
 @Preview(name = "Wind Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun WindForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )
@@ -941,7 +941,7 @@ private fun WindForecastViewPreview() {
 @Preview(name = "Wind Zoomed Out", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun WindForecastViewZoomedOutPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.WIND,
@@ -959,7 +959,7 @@ private fun WindForecastViewZoomedOutPreview() {
 )
 @Composable
 private fun WindForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         WindForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )

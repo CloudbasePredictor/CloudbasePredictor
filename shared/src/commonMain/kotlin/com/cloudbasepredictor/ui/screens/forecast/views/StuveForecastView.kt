@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_SELECTED_HOUR
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_TIME_SLIDER
@@ -173,7 +173,7 @@ private fun StuveTimeSlider(
 @Preview(name = "Stuve Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun SkewTForecastViewPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         StuveForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )
@@ -188,7 +188,7 @@ private fun SkewTForecastViewPreview() {
 )
 @Composable
 private fun SkewTForecastViewDarkPreview() {
-    ForecastPreviewTheme(darkTheme = true) {
+    CloudbasePredictorTheme(darkTheme = true) {
         StuveForecastView(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )

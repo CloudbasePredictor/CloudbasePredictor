@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebOverlay
 import com.cloudbasepredictor.web.WebTextField
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -191,7 +191,7 @@ private val ActionPadding = PaddingValues(horizontal = 8.dp)
 @Preview(name = "Web save favorite dialog", showBackground = true, widthDp = 520, heightDp = 520)
 @Composable
 private fun WebSaveFavoriteDialogPreview() {
-    ForecastPreviewTheme {
+    CloudbasePredictorTheme {
         WebSaveFavoriteDialog(
             currentName = "Brauneck",
             isFavorite = true,

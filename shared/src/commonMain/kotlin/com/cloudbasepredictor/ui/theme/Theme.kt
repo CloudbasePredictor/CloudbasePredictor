@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "MagicNumber")
+
 package com.cloudbasepredictor.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
