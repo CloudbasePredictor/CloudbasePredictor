@@ -1689,8 +1689,34 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
     places.length === 1 && places[0].latitude === MOCK_LOCATION.latitude,
     JSON.stringify(places),
   );
+
+  // The same point with a name of its own, as from a launch site or a shared link.
+  const named = `${forecastUrl(appUrl, NEARBY_LOCATION, "thermic")}&name=Garland%20launch`;
+  await openWithFavorites(client, named, { width: 360, height: 740 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "named place near a favorite");
+  const isSeparate = findAccessibleControl(await accessibilitySnapshot(client), "Save favorite") !== undefined;
+  await clickControlWithMouse(client, isSeparate ? "Save favorite" : "Edit favorite", timeout);
+  await waitForAccessibleControl(client, "Cancel", timeout, "editor of the named place");
+  const hasOthers = findAccessibleControl(await accessibilitySnapshot(client), `Jump to ${MOCK_LOCATION.name}`);
+  check("the editor of an unsaved place leads to the other favorites", isSeparate && hasOthers !== undefined);
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes("Garland launch")`,
+    timeout,
+    "named place saved",
+  ).catch(() => {});
+  const namedPlaces = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map(({ name }) => name).sort()`,
+  );
+  check(
+    "a named place near a favorite is saved beside it without renaming it",
+    namedPlaces.join("|") === `${MOCK_LOCATION.name}|Garland launch`,
+    namedPlaces.join(", "),
+  );
   apiMocks.location = MOCK_LOCATION;
-  return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places };
+  return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places, namedPlaces };
 }
 
 async function exerciseMapTab(client, origin, appUrl, apiMocks) {

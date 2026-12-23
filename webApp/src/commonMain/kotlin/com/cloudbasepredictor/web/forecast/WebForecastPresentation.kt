@@ -9,7 +9,6 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.WeatherCode
-import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
@@ -44,7 +43,7 @@ data class WebForecastPresentationInput(
 )
 
 fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
-    val place = input.location.resolveForecastPlace(input.favoritePlaces)
+    val place = input.location.resolveWebForecastPlace(input.favoritePlaces)
     val days = input.result.hourlyData.dailyForecasts
     val dayChips = buildLocalizedWebForecastDayChips(days, input.forecastStrings)
     val safeDayIndex = input.dayIndex.coerceIn(0, dayChips.lastIndex.coerceAtLeast(0))
