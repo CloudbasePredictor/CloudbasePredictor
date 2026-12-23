@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
@@ -14,6 +15,9 @@ detekt {
     baseline = file("detekt-baseline.xml")
     source.setFrom(files("src"))
 }
+
+// npm libraries of the app stand in a package.json, because Dependabot cannot read them here.
+val npmLibraries = (JsonSlurper().parse(file("npm/package.json")) as Map<*, *>)["dependencies"] as Map<*, *>
 
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
@@ -56,7 +60,7 @@ kotlin {
             implementation(libs.kotlinx.browser)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
-            implementation(npm("maplibre-gl", libs.versions.maplibreGl.get()))
+            npmLibraries.forEach { (name, version) -> implementation(npm(name.toString(), version.toString())) }
         }
 
         wasmJsTest.dependencies {

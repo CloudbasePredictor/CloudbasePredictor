@@ -48,3 +48,14 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  # Libraries of the web app; Gradle reads their versions from this package.json.
+  - package-ecosystem: npm
+    directory: /webApp/npm
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Otherwise only version 6 is proposed, and fixes of version 5 go unnoticed.
+      - dependency-name: "maplibre-gl"
+        update-types: ["version-update:semver-major"]
