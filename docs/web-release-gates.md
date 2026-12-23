@@ -70,6 +70,9 @@ The browser gate verifies:
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
   at once and scrolls its actions into reach;
+- at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
+  apart from each other, in pixels, and a point 150 m from a favorite keeping its
+  name and star, with a save updating that favorite;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;

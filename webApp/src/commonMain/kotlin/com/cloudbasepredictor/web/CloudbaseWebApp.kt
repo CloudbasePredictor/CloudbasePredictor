@@ -48,6 +48,7 @@ import androidx.compose.ui.zIndex
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.web.about.WebAboutDestination
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
@@ -124,15 +125,16 @@ fun CloudbaseWebApp(
                         onNavigate = onNavigate,
                         onSaveFavorite = { location, name ->
                             scope.launch {
-                                val place = location.toSavedPlace()
-                                val saved = environment.favoritePlaceStore.findById(place.id) ?: place
-                                environment.favoritePlaceStore.upsert(saved.copy(name = name, isFavorite = true))
+                                // Near a favorite this renames it instead of adding a second one beside it.
+                                val place = location.resolveForecastPlace(favoritePlaces)
+                                environment.favoritePlaceStore.upsert(place.copy(name = name, isFavorite = true))
                             }
                             // The route carries the name into the address bar and the shared link.
                             onNavigate(routeState.copy(location = location.copy(name = name)))
                         },
                         onDeleteFavorite = { location ->
-                            scope.launch { environment.favoritePlaceStore.delete(location.toSavedPlace().id) }
+                            val place = location.resolveForecastPlace(favoritePlaces)
+                            scope.launch { environment.favoritePlaceStore.delete(place.id) }
                         },
                         onShareRequested = { copyWebShareUrl(routeState) },
                         onAddFavorite = { place ->

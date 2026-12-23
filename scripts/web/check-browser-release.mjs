@@ -27,6 +27,8 @@ const MOCK_LOCATION = Object.freeze({
   latitude: 47.6631,
   longitude: 11.5217,
 });
+// 150 m north of the mock location: near enough to belong to a favorite saved there.
+const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
@@ -848,6 +850,7 @@ try {
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
+  const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
 
   check(
     "deterministic API interception has no failures",
@@ -894,6 +897,7 @@ try {
       mapPanel,
       mapDialogs,
       shortScreenDialogs,
+      narrowScreen,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1014,6 +1018,7 @@ function installDeterministicApiMocks(client) {
     failures: [],
     offline: false,
     offlineRequests: 0,
+    location: MOCK_LOCATION,
   };
 
   client.on("Fetch.requestPaused", (params) => {
@@ -1090,10 +1095,10 @@ function validateForecastMockRequest(url, method, state) {
   };
   state.forecastRequests++;
   state.forecastRequestParams.push(request);
-  if (Math.abs(Number(request.latitude) - MOCK_LOCATION.latitude) >= 0.000001) {
+  if (Math.abs(Number(request.latitude) - state.location.latitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast latitude: ${request.latitude}`);
   }
-  if (Math.abs(Number(request.longitude) - MOCK_LOCATION.longitude) >= 0.000001) {
+  if (Math.abs(Number(request.longitude) - state.location.longitude) >= 0.000001) {
     state.failures.push(`Unexpected forecast longitude: ${request.longitude}`);
   }
   if (request.model !== "icon_seamless") {
@@ -1585,6 +1590,133 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
   return results;
 }
 
+// The labels in the charts are pixels only, so look at their ink. The page opens 150 m from the
+// favorite, as after a small move of the map.
+async function exerciseNarrowScreen(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  apiMocks.location = NEARBY_LOCATION;
+  await openWithFavorites(client, forecastUrl(appUrl, NEARBY_LOCATION, "wind"), { width: 360, height: 740 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast near a favorite");
+  const boundsOf = async (mode) => {
+    const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === mode);
+    const nodes = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleNode(snapshot, rendererName) !== undefined,
+      timeout,
+      `${mode} on a narrow screen`,
+    );
+    await delay(500);
+    return nodeBounds(client, findAccessibleNode(nodes, rendererName).backendDOMNodeId);
+  };
+
+  const wind = await boundsOf("wind");
+  // The altitude axis column, 60 px wide, where the orange and the cyan label stand.
+  const axis = await readPixels(client, { x: wind.x, y: wind.y, width: 59, height: wind.height });
+  const ccl = inkRows(axis, ([red, , blue]) => red - blue > 110);
+  const freezingLevel = inkRows(axis, ([red, , blue]) => blue - red > 110);
+  check(
+    "CCL and 0 °C labels do not overlap",
+    ccl !== null && freezingLevel !== null && (ccl.bottom < freezingLevel.top || freezingLevel.bottom < ccl.top),
+    JSON.stringify({ ccl, freezingLevel }),
+  );
+
+  const stuveControl = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve").controlName;
+  await clickAccessibleControl(client, stuveControl, timeout);
+  const stuve = await boundsOf("stuve");
+  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds.
+  const column = await readPixels(client, {
+    x: stuve.x + stuve.width - 58,
+    y: stuve.y,
+    width: 58,
+    height: stuve.height,
+  });
+  const inkPerColumn = Array.from({ length: column.width }, (_, x) =>
+    column.pixels.filter((pixel, index) => index % column.width === x && Math.max(...pixel) < 160).length);
+  const barbInk = sum(inkPerColumn.slice(0, 27));
+  const gapInk = sum(inkPerColumn.slice(27, 30));
+  const speedInk = sum(inkPerColumn.slice(30));
+  check(
+    "Stüve wind speeds stand clear of the barbs",
+    barbInk > 50 && speedInk > 20 && gapInk === 0,
+    `dark pixels: barbs ${barbInk}, gap ${gapInk}, speeds ${speedInk}`,
+  );
+
+  const nodes = await accessibilitySnapshot(client);
+  const keepsStar = findAccessibleControl(nodes, "Edit favorite") !== undefined;
+  check("a point 150 m from a favorite keeps its star", keepsStar);
+  await clickControlWithMouse(client, keepsStar ? "Edit favorite" : "Save favorite", timeout);
+  const dialog = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+    timeout,
+    "favorite editor near a favorite",
+  );
+  const prefilled = findAccessibleTextInput(dialog, "Favorite name").value;
+  check("a point 150 m from a favorite keeps its name", prefilled === MOCK_LOCATION.name, prefilled);
+  await exerciseTextInput(
+    client,
+    findAccessibleTextInput(dialog, "Favorite name").backendDOMNodeId,
+    RENAMED_FAVORITE,
+  );
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(RENAMED_FAVORITE)})`,
+    timeout,
+    "favorite saved near a favorite",
+  );
+  const places = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places`,
+  );
+  check(
+    "saving near a favorite updates it instead of adding a second one",
+    places.length === 1 && places[0].latitude === MOCK_LOCATION.latitude,
+    JSON.stringify(places),
+  );
+  apiMocks.location = MOCK_LOCATION;
+  return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places };
+}
+
+function forecastUrl(appUrl, location, view) {
+  const route = new URLSearchParams({
+    lat: location.latitude,
+    lon: location.longitude,
+    model: "icon_seamless",
+    view,
+    day: 0,
+    hour: 12,
+  });
+  return `${appUrl}#/forecast?${route}`;
+}
+
+/** Opens [url] in a fresh page with the mock location as the only favorite. */
+async function openWithFavorites(client, url, size) {
+  const places = [{ ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true }];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(
+    client,
+    `location.href === "about:blank"`,
+    config.browser.interactionTimeoutMillis,
+    "leave app",
+  );
+  await client.send("Page.navigate", { url });
+}
+
+/** First and last row of [image] with a pixel that [isInk] accepts. */
+function inkRows({ width, pixels }, isInk) {
+  const rows = pixels.flatMap((pixel, index) => (isInk(pixel) ? [Math.floor(index / width)] : []));
+  return rows.length === 0 ? null : { top: rows[0], bottom: rows[rows.length - 1] };
+}
+
 async function nodeBounds(client, backendDOMNodeId) {
   const { model } = await client.send("DOM.getBoxModel", { backendNodeId: backendDOMNodeId });
   const quad = model.content ?? model.border;
@@ -1641,6 +1773,12 @@ async function capturePixels(client, clip) {
 }
 
 async function countDarkPixels(client, clip) {
+  const { pixels } = await readPixels(client, clip);
+  return pixels.filter((pixel) => Math.max(...pixel) < 110).length;
+}
+
+/** The screen inside [clip] as [red, green, blue] per pixel, row by row. */
+async function readPixels(client, clip) {
   const png = await capturePixels(client, clip);
   return evaluate(client, `(async () => {
     const bytes = Uint8Array.from(atob(${JSON.stringify(png)}), (character) => character.charCodeAt(0));
@@ -1648,11 +1786,11 @@ async function countDarkPixels(client, clip) {
     const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
     context.drawImage(image, 0, 0);
     const { data } = context.getImageData(0, 0, image.width, image.height);
-    let dark = 0;
+    const pixels = [];
     for (let index = 0; index < data.length; index += 4) {
-      if (Math.max(data[index], data[index + 1], data[index + 2]) < 110) dark++;
+      pixels.push([data[index], data[index + 1], data[index + 2]]);
     }
-    return dark;
+    return { width: image.width, pixels };
   })()`);
 }
 

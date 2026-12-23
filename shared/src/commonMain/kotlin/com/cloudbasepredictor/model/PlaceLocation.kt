@@ -48,3 +48,14 @@ data class PlaceLocation(
         }
     }
 }
+
+/**
+ * The place a forecast at this location belongs to: the favorite saved there, else a favorite within
+ * ~200 m, so a small move of the map keeps its name and star, else the location itself.
+ */
+fun PlaceLocation.resolveForecastPlace(favoritePlaces: List<SavedPlace>): SavedPlace {
+    val routePlace = toSavedPlace()
+    return favoritePlaces.firstOrNull { it.id == routePlace.id }
+        ?: favoritePlaces.firstOrNull { it.isNearby(latitude, longitude) }
+        ?: routePlace
+}

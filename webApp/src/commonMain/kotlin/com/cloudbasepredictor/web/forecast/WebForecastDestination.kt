@@ -54,6 +54,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
@@ -181,7 +182,7 @@ fun WebForecastDestination(
                 )
                 return
             }
-            val currentId = SavedPlace.fromCoordinates(location.latitude, location.longitude).id
+            val currentId = location.resolveForecastPlace(favoritePlaces).id
             val isFavorite = favoritePlaces.any { it.id == currentId }
             WebForecastReadyContent(
                 routeState = routeState,
