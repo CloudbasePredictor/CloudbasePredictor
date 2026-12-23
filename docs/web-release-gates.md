@@ -330,6 +330,9 @@ The freshness check tracks two fixed issue titles independently:
 - `Deployed launch-site dataset is stale`: the dataset is older than 45 days,
   or its manifest is missing or unreadable.
 
+When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
+the verified files under its own artifact name.
+
 Each issue closes only when its own condition passes, even if the other
 condition keeps the workflow failing.
 
