@@ -14,6 +14,7 @@ import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.nearestWithinReach
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -132,9 +133,7 @@ class MapViewModel @Inject constructor(
         latitude: Double,
         longitude: Double,
     ) {
-        val matchingFavorite = uiState.value.favoritePlaces.find { fav ->
-            fav.isNearby(latitude, longitude)
-        }
+        val matchingFavorite = uiState.value.favoritePlaces.nearestWithinReach(latitude, longitude)
         selectedLaunchSiteDraft.value = null
         selectedPlaceDraft.value = matchingFavorite ?: SavedPlace.fromCoordinates(
             latitude = latitude,

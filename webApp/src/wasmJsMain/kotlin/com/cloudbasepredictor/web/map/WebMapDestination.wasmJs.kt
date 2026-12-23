@@ -23,6 +23,7 @@ import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.mergeColocatedFavoriteLaunchSites
 import com.cloudbasepredictor.model.parseManualFavoriteInput
 import com.cloudbasepredictor.web.WebRouteState
@@ -94,9 +95,7 @@ internal actual fun WebMapDestination(
         strings = strings,
         onMapTap = { tapped ->
             // Tapping within ~200 m of a favorite selects the favorite (like Android).
-            val nearbyFavorite = favoritePlaces.firstOrNull { favorite ->
-                favorite.isNearby(tapped.latitude, tapped.longitude)
-            }
+            val nearbyFavorite = favoritePlaces.nearestWithinReach(tapped.latitude, tapped.longitude)
             selectedLaunchSite = null
             selectedLocation = nearbyFavorite?.toLocation() ?: tapped
         },

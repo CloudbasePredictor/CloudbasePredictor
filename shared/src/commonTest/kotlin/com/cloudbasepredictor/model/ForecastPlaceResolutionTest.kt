@@ -82,6 +82,17 @@ class ForecastPlaceResolutionTest {
         assertEquals(exact, PlaceLocation(47.6641, 11.5217).resolveForecastPlace(listOf(neighbor, exact)))
     }
 
+    @Test
+    fun resolveForecastPlace_nearestOfTwoFavoritesWinsInAnyOrder() {
+        val farther = favoriteAt(47.6631, 11.5217)
+        val nearest = favoriteAt(47.6645, 11.5217)
+        // 110 m from the first, 45 m from the second.
+        val location = PlaceLocation(47.6641, 11.5217)
+
+        assertEquals(nearest, location.resolveForecastPlace(listOf(farther, nearest)))
+        assertEquals(nearest, location.resolveForecastPlace(listOf(nearest, farther)))
+    }
+
     private fun favoriteAt(latitude: Double, longitude: Double) =
         SavedPlace.fromCoordinates(latitude, longitude).copy(name = "Favorite", isFavorite = true)
 }
