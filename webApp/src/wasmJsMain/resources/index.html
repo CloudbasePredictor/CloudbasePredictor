@@ -7,8 +7,9 @@
 <base href="./" />
 <title>Cloudbase Predictor</title>
 <style>
-#cloudbase-startup{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;color:#10202e;background:#fbfdff;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+#cloudbase-startup{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;color:#10202e;background:#fbfdff;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
 #cloudbase-startup h1,#cloudbase-startup p{max-width:26rem;margin:0}
+#cloudbase-startup div,#cloudbase-startup p,#cloudbase-startup button{margin-top:1rem}
 #cloudbase-startup h1{font-size:1.25rem;font-weight:600}
 #cloudbase-startup button{min-height:2.75rem;padding:.5rem 1.4rem;border:0;border-radius:999px;color:#fff;background:#0f4c81;font:inherit;font-weight:600;cursor:pointer}
 #cloudbase-startup button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
@@ -86,11 +87,17 @@
     if (window.stop) window.stop();
     return;
   }
-  addEventListener("error", function (event) {
-    // Without a message it is a file that did not load; only a script stops the app.
-    if (event.message || (event.target && event.target.tagName === "SCRIPT")) show(FAILED);
-  }, true);
-  addEventListener("unhandledrejection", function () { show(FAILED); });
+  // Errors of other scripts, such as those of an extension, do not stop the app: only its own files count.
+  function onError(source, error) {
+    if (/cloudbase-predictor\.js|wasm/.test([source, error, error && error.stack].join(" "))) show(FAILED);
+  }
+  addEventListener("error", function (event) { onError(event.filename, event.error); });
+  addEventListener("unhandledrejection", function (event) { onError("", event.reason); });
+  document.addEventListener("DOMContentLoaded", function () {
+    // The script of the app leaves a promise that fails with its module; without one it did not load.
+    if (!window.webApp) show(FAILED);
+    else if (window.webApp.then) window.webApp.then(null, function () { show(FAILED); });
+  });
   setTimeout(function () { show(SLOW); }, 30000);
 })();
 </script>
