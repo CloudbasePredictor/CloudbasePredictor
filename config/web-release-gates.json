@@ -12,10 +12,10 @@
   },
   "launchSiteData": {
     "directory": "data/launch-sites",
-    "minimumSiteCount": 0,
-    "maximumRawBytes": 0,
-    "maximumGzipBytes": 0,
-    "maximumTileBytes": 0
+    "minimumSiteCount": 1,
+    "maximumRawBytes": 25000000,
+    "maximumGzipBytes": 4000000,
+    "maximumTileBytes": 800000
   },
   "browser": {
     "startupBudgetMillis": 8000,

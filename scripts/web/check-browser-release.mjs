@@ -31,8 +31,10 @@ const MOCK_LOCATION = Object.freeze({
 const MOCK_FAVORITE = { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true };
 // 150 m north of the mock location: near enough to belong to a favorite saved there.
 const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
-const FORECAST_URL_PATTERN = "https://api.open-meteo.com/*";
 const MAP_STYLE_HOST = "tiles.openfreemap.org";
+const OTHER_MAP_HOSTS = ["tile.opentopomap.org", "gibs.earthdata.nasa.gov", "server.arcgisonline.com"];
+// Nothing outside the distribution answers for real, so an outage elsewhere cannot fail this gate.
+const EXTERNAL_REQUESTS = [{ urlPattern: "https://*", requestStage: "Request" }];
 // One transparent pixel.
 const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -47,6 +49,7 @@ const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
+const NOT_STORED_NOTICE = "Changes not saved";
 const ANDROID_APP_BUTTON = "Get the Android app";
 const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
@@ -193,11 +196,7 @@ try {
     browser.send("DOM.enable"),
     browser.send("Accessibility.enable"),
     browser.send("Network.enable"),
-    browser.send("Fetch.enable", {
-      patterns: [
-        { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
-      ],
-    }),
+    browser.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
   ]);
   await browser.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {
@@ -575,7 +574,8 @@ try {
   await evaluate(browser, "globalThis.__cloudbaseCopiedText = null");
   await clickAccessibleControl(browser, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Copy link", config.browser.interactionTimeoutMillis);
-  const expectedShareUrl = `${baseUrl}${confirmedHash}`;
+  // The address of today follows the calendar; a link that is sent names the day.
+  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${apiMocks.today}`);
   await waitForExpression(
     browser,
     `globalThis.__cloudbaseCopiedText === ${JSON.stringify(expectedShareUrl)}`,
@@ -925,6 +925,8 @@ try {
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
+  const startup = await exerciseStartup(launched.debuggerUrl, baseUrl);
+  const unusualStates = await exerciseUnusualStates(launched.debuggerUrl, baseUrl);
 
   check(
     "deterministic API interception has no failures",
@@ -979,6 +981,8 @@ try {
       landscape,
       fullMap,
       softwareCompositing,
+      startup,
+      unusualStates,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1102,6 +1106,9 @@ function installDeterministicApiMocks(client) {
     model: "icon_seamless",
     // The number of days asked for, and answered when there is more than the recorded one.
     forecastDays: 7,
+    // True to repeat the recorded day also for 7 days.
+    repeatsDay: false,
+    today: JSON.parse(forecastBody()).daily.time[0],
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -1131,6 +1138,10 @@ function installDeterministicApiMocks(client) {
 
 async function fulfillDeterministicApiRequest(client, params, forecastBody, state) {
   const url = new URL(params.request.url);
+  if (url.pathname.endsWith(".wasm")) {
+    await state.answerModule(params.requestId);
+    return;
+  }
   const method = params.request.method;
   const isPreflight = method === "OPTIONS";
   let body;
@@ -1143,7 +1154,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : forecastBody();
-    if (!isPreflight && state.forecastDays > 7) body = repeatForecastDay(body, state.forecastDays);
+    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) body = repeatForecastDay(body, state.forecastDays);
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -1161,9 +1172,10 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
         { id: "tiles", type: "raster", source: "tiles" },
       ],
     });
+  } else if (OTHER_MAP_HOSTS.some((host) => url.hostname.endsWith(host))) {
+    body = MAP_TILE;
   } else {
-    await client.send("Fetch.continueRequest", { requestId: params.requestId });
-    return;
+    throw new Error(`Unexpected request to ${url.origin}${url.pathname}`);
   }
 
   await client.send("Fetch.fulfillRequest", {
@@ -1827,7 +1839,7 @@ function hasStorageNotice(nodes) {
 }
 
 // Everyone here already has a favorite and saves it again. The buttons must stay on the screen and
-// take a real click; Apple devices are not offered the Android app; a failed save says nothing.
+// take a real click; Apple devices are not offered the Android app; a failed save has another notice.
 async function exerciseStorageNotice(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { userAgent } = await client.send("Browser.getVersion");
@@ -1910,7 +1922,7 @@ async function exerciseStorageNotice(client, appUrl) {
   const openedByKey = await evaluate(client, "globalThis.__cloudbaseOpened.length");
   check("storage notice opens the Android app from the keyboard", openedByKey === 1, String(openedByKey));
 
-  // A full storage: the favorite is not stored, so the notice would be wrong. The next save that works shows it.
+  // A full storage: the favorite is not stored, and the notice says so. The next page that can save shows the usual one.
   await saveAgain({ width: 360, height: 740 });
   await evaluate(client, `(() => {
     const original = Storage.prototype.setItem;
@@ -1920,9 +1932,10 @@ async function exerciseStorageNotice(client, appUrl) {
     };
   })()`);
   await save();
-  await waitForAccessibleControl(client, "Edit favorite", timeout, "forecast after a failed save");
-  await delay(1_000);
-  check("a failed save shows no storage notice", !hasStorageNotice(await accessibilitySnapshot(client)));
+  await waitForAccessibility(
+    client, (nodes) => nodes.some(({ name }) => name.includes(NOT_STORED_NOTICE)), timeout, "notice of a failed save",
+  );
+  check("a failed save does not claim to be stored", !hasStorageNotice(await accessibilitySnapshot(client)));
   await reloadCurrentPage(client);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after a failed save");
   await save();
@@ -1934,13 +1947,6 @@ async function exerciseStorageNotice(client, appUrl) {
 
 async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
-  // From here on the map style is a mock too: the map can fail and recover on demand.
-  await client.send("Fetch.enable", {
-    patterns: [
-      { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
-      { urlPattern: `https://${MAP_STYLE_HOST}/styles/*`, requestStage: "Request" },
-    ],
-  });
   await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {
       globalThis.__cloudbaseLocationRequests = 0;
@@ -2166,7 +2172,7 @@ async function exerciseSoftwareCompositing(appUrl) {
       client.send("Runtime.enable"),
       client.send("DOM.enable"),
       client.send("Accessibility.enable"),
-      client.send("Fetch.enable", { patterns: [{ urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" }] }),
+      client.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
     ]);
     const size = { width: 360, height: 740 };
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
@@ -2196,7 +2202,8 @@ async function exerciseSoftwareCompositing(appUrl) {
   } finally {
     client?.close();
     await stopChrome(software.process);
-    rmSync(software.profileDirectory, { recursive: true, force: true });
+    // Its child processes can still write there for a moment.
+    rmSync(software.profileDirectory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 
@@ -2319,7 +2326,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   }
   check("1024x768 wheel over the days reaches the last one", isWhole(last, size.width), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
-  await waitForExpression(client, `location.hash.includes("day=13")`, timeout, "last day selected with the mouse");
+  await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
 
   apiMocks.model = "icon_seamless";
   apiMocks.forecastDays = 7;
@@ -2375,6 +2382,220 @@ async function exerciseHistory(client, appUrl, apiMocks) {
   const before = entries[currentIndex - 1]?.url;
   check("Back on linked settings opens the map in their place", before === "about:blank", before);
   return { roles };
+}
+
+/** A page of its own with the mocks, whose uncaught errors do not count as those of the journey above. */
+async function openMockedPage(debuggerUrl) {
+  const client = await CdpClient.connect(await createPage(debuggerUrl, "about:blank"));
+  const mocks = installDeterministicApiMocks(client);
+  const errors = [];
+  client.on("Runtime.exceptionThrown", ({ exceptionDetails }) =>
+    errors.push(exceptionDetails?.exception?.description ?? exceptionDetails?.text));
+  await Promise.all([
+    client.send("Page.enable"),
+    client.send("Runtime.enable"),
+    client.send("DOM.enable"),
+    client.send("Accessibility.enable"),
+    client.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
+    client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }),
+  ]);
+  return { client, mocks, errors };
+}
+
+/** Opens [url] with [source] run before the app. */
+async function openWithScript(client, url, source) {
+  const { identifier } = await client.send("Page.addScriptToEvaluateOnNewDocument", { source });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await client.send("Page.navigate", { url });
+  await waitForExpression(
+    client, `location.href !== "about:blank" && document.readyState !== "loading"`,
+    config.browser.startupBudgetMillis, "page with a script",
+  );
+  await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+}
+
+// The plain page around the app: it is never empty while the app loads, fails to load or cannot run.
+async function exerciseStartup(debuggerUrl, appUrl) {
+  const { client, mocks } = await openMockedPage(debuggerUrl);
+  const timeout = config.browser.interactionTimeoutMillis;
+  const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
+  const screen = () => evaluate(client, `(() => {
+    const screen = document.querySelector("#cloudbase-startup");
+    if (screen === null) return null;
+    const { x, y, width, height } = screen.getBoundingClientRect();
+    return {
+      text: screen.innerText,
+      covers: x === 0 && y === 0 && width === innerWidth && height === innerHeight,
+      reload: screen.querySelector("button").offsetHeight > 0,
+    };
+  })()`);
+  const waitForText = (text, label) => waitForExpression(
+    client, `document.querySelector("#cloudbase-startup")?.innerText.includes(${JSON.stringify(text)})`, timeout, label,
+  );
+  // The module gets no answer until `release`, as on a slow connection, or fails.
+  const interceptModule = (answer) => {
+    mocks.answerModule = answer;
+    return client.send("Fetch.enable", {
+      patterns: [...EXTERNAL_REQUESTS, { urlPattern: "*.wasm", requestStage: "Request" }],
+    });
+  };
+  const states = {};
+  try {
+    let release;
+    const released = new Promise((resolve) => { release = resolve; });
+    await interceptModule(async (requestId) => {
+      await released;
+      await client.send("Fetch.continueRequest", { requestId });
+    });
+    await client.send("Page.navigate", { url });
+    await waitForText("Loading…", "loading screen");
+    states.loading = await screen();
+    check("a loading screen covers the page", states.loading.covers && !states.loading.reload, JSON.stringify(states.loading));
+    release();
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "app after the loading screen");
+    check("the loading screen leaves with the app on the screen", await screen() === null);
+    await evaluate(client, `setTimeout(() => { Promise.reject(new Error("late")); throw new Error("after startup"); });`);
+    await delay(500);
+    const nodes = await accessibilitySnapshot(client);
+    check("an error after startup leaves the app alone", await screen() === null && isForecastReadyAccessibility(nodes));
+
+    await client.send("Page.navigate", { url: "about:blank" });
+    await interceptModule((requestId) => client.send("Fetch.failRequest", { requestId, errorReason: "ConnectionReset" }));
+    await client.send("Page.navigate", { url });
+    await waitForText("The app could not start.", "failed download");
+    states.failed = await screen();
+    check("a failed download offers to reload", states.failed.covers && states.failed.reload, JSON.stringify(states.failed));
+    await interceptModule((requestId) => client.send("Fetch.continueRequest", { requestId }));
+    await clickControlWithMouse(client, "Reload", timeout);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "app after Reload");
+    check("Reload starts the app once the download works", await screen() === null);
+
+    await openWithScript(client, url, "HTMLCanvasElement.prototype.getContext = () => null;");
+    await waitForText("The app could not start.", "app without WebGL");
+    check("an error while the app starts offers to reload", (await screen()).reload);
+
+    const downloads = transfers.length;
+    await openWithScript(client, url, "WebAssembly.validate = () => false;");
+    await waitForText("This browser cannot run the app.", "unsupported browser");
+    await delay(1_000);
+    states.unsupported = await screen();
+    const modules = transfers.slice(downloads).filter(({ path }) => path.endsWith(".wasm")).length;
+    check("an unsupported browser is told so", states.unsupported.covers && !states.unsupported.reload);
+    check("an unsupported browser does not download the app", modules === 0, String(modules));
+    check("startup pages have no mock failures", mocks.failures.length === 0, mocks.failures.join("; "));
+    return states;
+  } finally {
+    client.close();
+  }
+}
+
+// Links to a certain day, storage that fails in some way, and Safari's limit for the address bar.
+async function exerciseUnusualStates(debuggerUrl, appUrl) {
+  const { client, mocks, errors } = await openMockedPage(debuggerUrl);
+  const timeout = config.browser.interactionTimeoutMillis;
+  const ready = config.browser.forecastReadyTimeoutMillis;
+  const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
+  const dayName = (days) => new Date(`${dateAfter(mocks.today, days)}T00:00Z`)
+    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
+  mocks.repeatsDay = true;
+  const links = {};
+  let otherTab;
+  try {
+    // A page of this origin, to prepare its storage from.
+    await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
+    await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
+    for (const { day, shown, address, message } of [
+      { day: `date=${dateAfter(mocks.today, 2)}`, shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
+      { day: "day=2", shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
+      { day: `date=${dateAfter(mocks.today, -3)}`, shown: 0, address: "day=0", message: `${dayName(-3)} is over.` },
+      {
+        day: `date=${dateAfter(mocks.today, 20)}`, shown: 6, address: `date=${dateAfter(mocks.today, 6)}`,
+        message: `The forecast does not reach ${dayName(20)} yet.`,
+      },
+    ]) {
+      await openWithFavorites(client, url.replace("day=0", day), { width: 390, height: 844 });
+      const start = shown === 0 ? "Today in " : `${dayName(shown)} in `;
+      const nodes = await waitForAccessibility(
+        client,
+        (nodes) => findChart(nodes, rendererName)?.name.startsWith(start) && (!message || hasText(nodes, message)),
+        ready,
+        `link with ${day}`,
+      );
+      await waitForExpression(client, `location.hash.includes(${JSON.stringify(address)})`, timeout, `address of ${day}`);
+      links[day] = findChart(nodes, rendererName).name;
+      const isTold = hasText(nodes, "Showing");
+      check(`a link with ${day} shows the right day`, isTold === (message !== undefined), JSON.stringify(links[day]));
+    }
+
+    await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
+    await openWithScript(client, url, "IDBFactory.prototype.open = () => ({});");
+    await waitForForecastReady(client, ready, "forecast with a database that does not answer");
+    const requests = mocks.forecastRequests;
+    await clickControlWithMouse(client, "Refresh", timeout);
+    for (let waited = 0; mocks.forecastRequests === requests && waited < timeout; waited += 100) await delay(100);
+    check("a database that does not answer stops neither the forecast nor Refresh", mocks.forecastRequests > requests);
+
+    // The hour slider can reach this limit; the address catches up once it is over.
+    await openWithScript(client, url, `(() => {
+      const replaceState = history.replaceState;
+      globalThis.__cloudbaseHistoryLimit = true;
+      globalThis.__cloudbaseRefused = 0;
+      history.replaceState = function (...args) {
+        if (globalThis.__cloudbaseHistoryLimit) {
+          globalThis.__cloudbaseRefused++;
+          throw new DOMException("more than 100 times per 10 seconds", "SecurityError");
+        }
+        return replaceState.apply(this, args);
+      };
+    })();`);
+    await waitForForecastReady(client, ready, "forecast with a history limit");
+    for (const mode of ["Wind", "Cloud"]) {
+      await clickAccessibleControl(client, mode, timeout);
+      await waitForAccessibility(client, (nodes) => hasText(nodes, `${mode} selected`), timeout, `${mode} at the limit`);
+    }
+    const refused = await evaluate(client, "globalThis.__cloudbaseRefused");
+    await evaluate(client, "globalThis.__cloudbaseHistoryLimit = false");
+    await waitForExpression(client, `location.hash.includes("view=cloud")`, timeout, "address after the limit");
+    check("the app works on at the history limit and the address catches up", refused >= 2, String(refused));
+
+    const good = { ...MOCK_FAVORITE, id: "place:good", name: "Good hill", latitude: 46.5 };
+    await openWithFavorites(client, `${appUrl}#/forecast`, { width: 390, height: 844 }, [good, { id: "bad", latitude: "north" }]);
+    const openFavorites = (page) => clickControlWithMouse(page, "Favorite locations", timeout);
+    await openFavorites(client);
+    await waitForAccessibleControl(client, "Open forecast for Good hill", timeout, "good favorite beside a bad one");
+    check("a favorite that cannot be read does not hide the others", true);
+    await clickControlWithMouse(client, "Close", timeout);
+
+    // Each tab saves one; both must be in the storage and in the open list of the first tab.
+    otherTab = (await openMockedPage(debuggerUrl)).client;
+    await otherTab.send("Page.navigate", { url: `${url}&name=${encodeURIComponent(MOCK_LOCATION.name)}` });
+    await waitForForecastReady(otherTab, ready, "second tab");
+    await saveShownPlace(otherTab, timeout);
+    await client.send("Page.bringToFront");
+    await openFavorites(client);
+    await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorite of the other tab");
+    const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
+    check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
+
+    check("unusual states have no uncaught errors", errors.length === 0, errors.join("; "));
+    check("unusual states have no mock failures", mocks.failures.length === 0, mocks.failures.join("; "));
+    return { links, refused, stored };
+  } finally {
+    otherTab?.close();
+    client.close();
+  }
+}
+
+async function saveShownPlace(client, timeoutMillis) {
+  await clickControlWithMouse(client, "Save favorite", timeoutMillis);
+  await waitForAccessibleControl(client, "Cancel", timeoutMillis, "favorite editor");
+  await clickControlWithMouse(client, "Save", timeoutMillis);
+}
+
+function dateAfter(date, days) {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 /** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
@@ -3029,7 +3250,8 @@ function isCompleteForecastHash(hash, location) {
   return Math.abs(latitude - location.latitude) < 0.000001 &&
     Math.abs(longitude - location.longitude) < 0.000001 &&
     parameters.get("name") === location.name &&
-    ["model", "view", "day", "hour"].every((name) => parameters.has(name));
+    ["model", "view", "hour"].every((name) => parameters.has(name)) &&
+    (parameters.has("day") || parameters.has("date"));
 }
 
 async function startStaticServer() {
