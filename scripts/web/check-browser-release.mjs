@@ -562,6 +562,7 @@ try {
 
   const chartControls = await exerciseChartControls(browser);
   const favoriteRename = await exerciseFavoriteEditor(browser);
+  const mapPanel = await exerciseForecastMapPanel(browser);
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
@@ -889,6 +890,7 @@ try {
       },
       chartControls,
       favoriteRename,
+      mapPanel,
       mapDialogs,
       offlineRecovery: offlineState,
       language: languageState,
@@ -1347,6 +1349,84 @@ async function exerciseFavoriteEditor(client) {
   return { prefilled, namesBefore, namesAfter };
 }
 
+// Opens the map under the chart with a real drag. The chart must shrink and end above the map, and
+// the crosshair must be visible in the browser's pixels: Compose drew it below the HTML map before.
+async function exerciseForecastMapPanel(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
+  const chartBounds = async () => nodeBounds(
+    client,
+    findAccessibleNode(await accessibilitySnapshot(client), thermic.rendererName).backendDOMNodeId,
+  );
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleNode(nodes, thermic.rendererName) !== undefined,
+    timeout,
+    "Thermic view before the map panel",
+  );
+  const closed = await chartBounds();
+  const mapTab = await nodeBounds(
+    client,
+    (await waitForAccessibleControl(client, "Map", timeout)).backendDOMNodeId,
+  );
+  const handle = { x: await evaluate(client, "innerWidth / 2"), y: mapTab.y - 14 };
+  await dragMouse(client, handle, { x: handle.x, y: handle.y - 300 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "map panel under the chart",
+  );
+  await delay(500);
+  const open = await chartBounds();
+  const map = await evaluate(client, `(() => {
+    const bounds = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
+    return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+  })()`);
+  check(
+    "chart shrinks and ends above the open map",
+    open.height < closed.height && open.height >= 100 && open.y + open.height <= map.y,
+    `chart ${closed.height} -> ${open.height} px, bottom ${open.y + open.height}, map top ${map.y}`,
+  );
+
+  // The selected point's red dot lies under the crosshair, so look at the arm outside the dot.
+  const center = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
+  const crosshair = await evaluate(client, `(() => {
+    const element = document.querySelector(".cloudbase-panel-crosshair");
+    return element === null ? null : element.getBoundingClientRect().width;
+  })()`);
+  const darkPixels = await countDarkPixels(client, { x: center.x - 12, y: center.y - 12, width: 24, height: 24 });
+  check(
+    "map panel shows its crosshair above the map",
+    crosshair !== null && darkPixels > 0,
+    `${darkPixels} dark pixels at the center`,
+  );
+  const panel = await evaluate(client, `({
+    favoriteLabels: [...document.querySelectorAll(".cloudbase-panel-point.favorite")].map((point) => point.textContent),
+    attribution: document.querySelector(".cloudbase-forecast-map .cloudbase-map-attribution")?.innerText ?? "",
+    message: document.querySelector(".cloudbase-forecast-map .cloudbase-map-status")?.innerText ?? ""
+  })`);
+  check(
+    "map panel labels favorites",
+    panel.favoriteLabels.includes(MOCK_LOCATION.name),
+    JSON.stringify(panel.favoriteLabels),
+  );
+  check("map panel shows the map attribution", panel.attribution.includes("OpenStreetMap"), panel.attribution);
+  check("map panel has no message before a move", panel.message === "", panel.message);
+  const from = { x: map.x + map.width / 4, y: center.y };
+  await dragMouse(client, from, { x: from.x + 5, y: from.y });
+  await waitForExpression(
+    client,
+    `(document.querySelector(".cloudbase-forecast-map .cloudbase-map-status")?.innerText ?? "")
+      .includes("move at least 200 m")`,
+    timeout,
+    "message about an ignored map move",
+  );
+  check("map panel explains an ignored move", true);
+  return { closed, open, map, darkPixels, ...panel };
+}
+
 // The favorites dialog opens by itself over the map. The map is HTML above the canvas, so the
 // accessibility tree and element.click() worked even while the map hid the dialog and took its taps.
 // Therefore compare pixels and send real mouse input.
@@ -1436,6 +1516,25 @@ async function clickPoint(client, { x, y }) {
   }
 }
 
+async function dragMouse(client, from, to) {
+  const steps = 6;
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...from });
+  await client.send("Input.dispatchMouseEvent", { type: "mousePressed", ...from, button: "left", clickCount: 1 });
+  for (let step = 1; step <= steps; step++) {
+    await client.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      x: from.x + ((to.x - from.x) * step) / steps,
+      y: from.y + ((to.y - from.y) * step) / steps,
+      button: "left",
+      buttons: 1,
+    });
+    await waitForBrowserPaint(client);
+  }
+  // Rest before the release so the map does not glide on.
+  await delay(300);
+  await client.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
+}
+
 async function capturePixels(client, clip) {
   const screenshot = await client.send("Page.captureScreenshot", {
     format: "png",
@@ -1444,6 +1543,22 @@ async function capturePixels(client, clip) {
     clip: { ...clip, scale: 1 },
   });
   return screenshot.data;
+}
+
+async function countDarkPixels(client, clip) {
+  const png = await capturePixels(client, clip);
+  return evaluate(client, `(async () => {
+    const bytes = Uint8Array.from(atob(${JSON.stringify(png)}), (character) => character.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let dark = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (Math.max(data[index], data[index + 1], data[index + 2]) < 110) dark++;
+    }
+    return dark;
+  })()`);
 }
 
 async function waitForForecastReady(client, timeoutMillis, label) {

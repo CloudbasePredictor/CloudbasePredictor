@@ -86,6 +86,8 @@ internal fun styleValue(value: String, isJson: Boolean): JsAny =
 
 internal fun markerOptions(color: String): JsAny = js("({ color: color })")
 
+internal fun elementMarkerOptions(element: HTMLElement): JsAny = js("({ element: element })")
+
 // Builds a flag-shaped marker (Material "Flag" glyph) in [color] with a white halo, anchored so the
 // base of the pole sits on the coordinate — mirroring the Android launch-site markers. Returned as
 // MapLibre Marker options with a custom element; getElement() then returns this same div to configure.

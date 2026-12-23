@@ -87,16 +87,18 @@ fun WebForecastDestination(
     onShareRequested: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
+    mapPanel: WebForecastMapPanelSpace,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
     val location = routeState.location
+    val contentModifier = modifier.padding(bottom = mapPanel.height)
     if (location == null) {
         WebForecastNoLocation(
             onChooseLocation = {
                 onRouteChanged(routeState.copy(destination = WebDestination.Map))
             },
-            modifier = modifier,
+            modifier = contentModifier,
         )
         return
     }
@@ -135,9 +137,9 @@ fun WebForecastDestination(
         result == null && loadState.failed -> WebForecastError(
             message = strings.forecastLoadError,
             onRetry = { scope.launch { controller.load(forceRefresh = true) } },
-            modifier = modifier,
+            modifier = contentModifier,
         )
-        result == null -> WebForecastLoading(location, modifier)
+        result == null -> WebForecastLoading(location, contentModifier)
         else -> {
             var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
@@ -175,7 +177,7 @@ fun WebForecastDestination(
                 WebForecastError(
                     message = strings.forecastLoadError,
                     onRetry = { scope.launch { controller.load(forceRefresh = true) } },
-                    modifier = modifier,
+                    modifier = contentModifier,
                 )
                 return
             }
@@ -207,6 +209,7 @@ fun WebForecastDestination(
                     )
                 },
                 otherFavorites = favoritePlaces.filterNot { it.id == currentId },
+                mapPanel = mapPanel,
                 modifier = modifier,
             )
         }
@@ -232,6 +235,7 @@ private fun WebForecastReadyContent(
     currentTopAltitudeKm: () -> Float,
     onJumpToFavorite: (SavedPlace) -> Unit,
     otherFavorites: List<SavedPlace>,
+    mapPanel: WebForecastMapPanelSpace,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
@@ -255,6 +259,7 @@ private fun WebForecastReadyContent(
                 .align(Alignment.TopCenter)
                 .widthIn(max = ForecastContentMaxWidth)
                 .fillMaxSize()
+                .padding(bottom = mapPanel.height)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -289,11 +294,13 @@ private fun WebForecastReadyContent(
                 )
                 WebForecastHelpButton(onClick = { showHelp = true })
             }
-            WebForecastModelPill(
-                selectedModel = routeState.model,
-                resolvedModel = uiState.resolvedModel,
-                onClick = { showModelSheet = true },
-            )
+            if (!mapPanel.hidesModelPill) {
+                WebForecastModelPill(
+                    selectedModel = routeState.model,
+                    resolvedModel = uiState.resolvedModel,
+                    onClick = { showModelSheet = true },
+                )
+            }
             ScrollableChipRow {
                 uiState.dayChips.take(shownDayCount).forEachIndexed { index, day ->
                     val isSelected = index == uiState.selectedDayIndex
@@ -328,8 +335,13 @@ private fun WebForecastReadyContent(
                     .fillMaxWidth()
                     .weight(1f),
             )
+            // The summary makes room for the chart while the map is open; the attribution always stays.
             Text(
-                text = "${uiState.forecastText} · ${strings.forecastDataAttribution}",
+                text = if (mapPanel.isMapOpen) {
+                    strings.forecastDataAttribution
+                } else {
+                    "${uiState.forecastText} · ${strings.forecastDataAttribution}"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -630,6 +642,7 @@ private fun WebForecastReadyContentPreview() {
             currentTopAltitudeKm = { DEFAULT_VISIBLE_TOP_ALTITUDE_KM },
             onJumpToFavorite = {},
             otherFavorites = emptyList(),
+            mapPanel = WebForecastMapPanelSpace(),
         )
     }
 }

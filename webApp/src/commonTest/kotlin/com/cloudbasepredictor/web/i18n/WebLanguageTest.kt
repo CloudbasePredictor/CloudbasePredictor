@@ -120,6 +120,15 @@ class WebLanguageTest {
     }
 
     @Test
+    fun ignoredMapMovesNameTheLimit() {
+        WebLanguage.entries.forEach { language ->
+            val strings = webStringsFor(language)
+            assertTrue("%s" in strings.mapUpdateTooSoon, language.name)
+            assertTrue("%s" in strings.mapUpdateTooClose, language.name)
+        }
+    }
+
+    @Test
     fun scriptCheckIgnoresDigitsPunctuationAndSymbols() {
         assertTrue("Thermik 12 °C · 3,5 m/s — «Ёж», Übergänge".usesOnlyCanvasFontScripts())
         assertTrue("".usesOnlyCanvasFontScripts())

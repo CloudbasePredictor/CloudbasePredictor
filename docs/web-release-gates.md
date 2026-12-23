@@ -60,6 +60,9 @@ The browser gate verifies:
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
   deleting and saving again;
+- the map panel under the chart: the chart shrinks and ends above the open map,
+  the crosshair is visible in screenshot pixels, favorites are labeled, the
+  attribution is shown, and an ignored short move is explained;
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
   1280x800: it changes the pixels above the map, `Close` and `Open forecast`
   take real mouse clicks, and a click outside does not reach the map;

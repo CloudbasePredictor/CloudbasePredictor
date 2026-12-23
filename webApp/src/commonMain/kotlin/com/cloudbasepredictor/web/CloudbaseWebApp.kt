@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -51,6 +52,8 @@ import com.cloudbasepredictor.web.about.WebAboutDestination
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.forecast.WebForecastMapPanel
+import com.cloudbasepredictor.web.forecast.WebForecastMapPanelSpace
+import com.cloudbasepredictor.web.forecast.maxForecastMapHeight
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.i18n.webStringsFor
@@ -304,7 +307,11 @@ private fun DestinationContent(
         .fillMaxSize()
         .padding(contentPadding)
     when (routeState.destination) {
-        WebDestination.Forecast -> Box(modifier = contentModifier) {
+        WebDestination.Forecast -> BoxWithConstraints(modifier = contentModifier) {
+            val contentHeight = maxHeight
+            var mapHeight by remember { mutableStateOf(0.dp) }
+            // The dialogs of the forecast must cover the map panel, which is otherwise in front.
+            val hasOverlay = LocalWebOverlayState.current.top != null
             WebForecastDestination(
                 routeState = routeState,
                 repository = environment.forecastRepository,
@@ -317,16 +324,20 @@ private fun DestinationContent(
                 onShareRequested = onShareRequested,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                mapPanel = WebForecastMapPanelSpace(mapHeight = mapHeight, contentHeight = contentHeight),
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = FORECAST_MAP_PANEL_PEEK),
+                    .zIndex(if (hasOverlay) 1f else 0f),
             )
             // Sibling of the forecast content so the draggable map panel survives the chart's
             // background reloads instead of being torn down and re-created on every location update.
             routeState.location?.let { location ->
                 WebForecastMapPanel(
                     currentLocation = location,
+                    favoritePlaces = favoritePlaces,
                     mapLayer = preferences.mapLayer,
+                    maxMapHeight = maxForecastMapHeight(contentHeight),
+                    onMapHeightChanged = { mapHeight = it },
                     onLocationChanged = { updated ->
                         onNavigate(routeState.copy(location = updated))
                     },
@@ -376,7 +387,6 @@ private fun SavedPlace.toLocation(): PlaceLocation {
 }
 
 private const val AUTO_OPEN_FAVORITE_THRESHOLD = 2
-private val FORECAST_MAP_PANEL_PEEK = 28.dp
 
 @Preview(name = "Web about shell content", showBackground = true, widthDp = 1024, heightDp = 760)
 @Composable
