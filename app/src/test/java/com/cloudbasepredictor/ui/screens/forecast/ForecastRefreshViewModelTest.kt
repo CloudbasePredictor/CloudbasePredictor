@@ -283,6 +283,32 @@ class ForecastRefreshViewModelTest {
         assertFalse((viewModel.uiState.value as ForecastReadyUiState).isStale)
     }
 
+    @Test
+    fun forecastHeldInMemoryIsShownForThreeDaysAtMost() = runTest {
+        var online = true
+        val repository = ScriptedRepository(clock()) {
+            if (!online) throw IOException("Offline")
+            snapshots.value = snapshot(LocalDate.of(2026, 7, 11), clock().nowMillis())
+        }
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        online = false
+
+        advanceTimeBy(72 * HOUR)
+        runCurrent()
+        assertTrue(viewModel.uiState.value is ForecastReadyUiState)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(ForecastLoadError.Offline, (viewModel.uiState.value as ForecastErrorUiState).error)
+
+        val requests = repository.requests
+        advanceTimeBy(301_000)
+        runCurrent()
+        assertTrue("The refresh goes on", repository.requests > requests)
+    }
+
     private fun TestScope.clock() = AppClock { NOW + testScheduler.currentTime }
 
     private fun TestScope.createViewModel(

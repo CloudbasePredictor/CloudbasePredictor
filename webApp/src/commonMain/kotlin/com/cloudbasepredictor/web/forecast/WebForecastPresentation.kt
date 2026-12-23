@@ -3,7 +3,9 @@
 package com.cloudbasepredictor.web.forecast
 
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.estimateModelRunMillis
+import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -48,7 +50,9 @@ data class WebForecastPresentationInput(
     val refreshError: ForecastLoadError? = null,
 )
 
+/** Throws [IncompleteForecastDataException] when the forecast has a gap or is too old to be shown. */
 fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
+    if (isForecastTooOld(input.result.fetchedAtMillis, input.nowMillis)) throw IncompleteForecastDataException()
     val place = input.location.toSavedPlace(input.favoritePlaces)
     val hourlyData = input.result.hourlyData.withoutPastDays(input.nowMillis)
     val today = hourlyData.localDateAt(input.nowMillis)

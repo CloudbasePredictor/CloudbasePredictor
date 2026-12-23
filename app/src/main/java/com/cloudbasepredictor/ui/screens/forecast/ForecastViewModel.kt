@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.MAX_FORECAST_DAYS
@@ -164,7 +165,10 @@ class ForecastViewModel @Inject constructor(
     /** What [observedForecast] emitted last. */
     private var latestForecast = ObservedForecast(ForecastLoadTarget(null, ForecastModel.BEST_MATCH), snapshot = null)
 
-    /** The observed forecast with the time, emitted again when the date or the freshness changes. */
+    /**
+     * The observed forecast with the time, emitted again when the date or the freshness changes.
+     * A forecast that got too old in memory is left out; its refresh goes on.
+     */
     private val datedForecast = observedForecast.flatMapLatest { forecast ->
         val snapshot = forecast.snapshot
         val hourlyData = snapshot?.hourlyData
@@ -172,12 +176,17 @@ class ForecastViewModel @Inject constructor(
             flowOf(DatedForecast(forecast, clock.nowMillis()))
         } else {
             val expiresAtMillis = snapshot.expiresAtMillis(forecast.target.model)
+            val tooOldAtMillis = snapshot.updatedAtUtcMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
             forecastClock(clock::nowMillis) { now ->
-                val midnight = hourlyData.nextLocalMidnightMillis(now)
-                if (expiresAtMillis > now) minOf(expiresAtMillis, midnight) else midnight
+                listOf(expiresAtMillis, tooOldAtMillis, hourlyData.nextLocalMidnightMillis(now))
+                    .filter { it > now }.min()
             }
-                .distinctUntilChangedBy { now -> hourlyData.localDateAt(now) to (now >= expiresAtMillis) }
-                .map { now -> DatedForecast(forecast, now) }
+                .distinctUntilChangedBy { now ->
+                    Triple(hourlyData.localDateAt(now), now >= expiresAtMillis, now >= tooOldAtMillis)
+                }
+                .map { now ->
+                    DatedForecast(if (now >= tooOldAtMillis) forecast.copy(snapshot = null) else forecast, now)
+                }
         }
     }
 

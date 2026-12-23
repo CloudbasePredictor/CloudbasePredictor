@@ -79,6 +79,8 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
+import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
+import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.withoutPastDays
@@ -209,6 +211,10 @@ fun WebForecastDestination(
                 } catch (_: IncompleteForecastDataException) {
                     null
                 }
+            }
+            if (readyState == null && loadState.isLoading) {
+                WebForecastLoading(location, contentModifier)
+                return
             }
             if (readyState == null) {
                 WebForecastError(
@@ -654,9 +660,16 @@ internal val ForecastMode.webLabel: String
 /** The time, emitted again when the date at the location or the freshness of [result] changes. */
 private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
     forecastClock(::now) { now ->
-        val midnight = result.hourlyData.nextLocalMidnightMillis(now)
-        if (result.expiresAtMillis > now) minOf(result.expiresAtMillis, midnight) else midnight
-    }.distinctUntilChangedBy { now -> result.hourlyData.localDateAt(now) to (now >= result.expiresAtMillis) }
+        val tooOldAtMillis = result.fetchedAtMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
+        listOf(result.expiresAtMillis, tooOldAtMillis, result.hourlyData.nextLocalMidnightMillis(now))
+            .filter { it > now }.min()
+    }.distinctUntilChangedBy { now ->
+        Triple(
+            result.hourlyData.localDateAt(now),
+            now >= result.expiresAtMillis,
+            isForecastTooOld(result.fetchedAtMillis, now),
+        )
+    }
 
 /** A forecast that cannot be drawn without a load error has gaps in its data. */
 private fun WebForecastErrorStrings.messageFor(error: ForecastLoadError?): String = when (error) {

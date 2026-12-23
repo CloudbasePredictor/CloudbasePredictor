@@ -12,6 +12,10 @@ import kotlinx.serialization.json.Json
 /** Saved forecasts stay this long as a fallback for a failed download. */
 const val FORECAST_CACHE_RETENTION_MILLIS = 72L * 60L * 60L * 1000L
 
+/** True when a forecast, saved or still in memory, is too old to be shown. */
+fun isForecastTooOld(fetchedAtMillis: Long, nowMillis: Long): Boolean =
+    nowMillis - fetchedAtMillis > FORECAST_CACHE_RETENTION_MILLIS
+
 /** A download that takes longer than this shows the saved forecast meanwhile. */
 const val SAVED_FORECAST_GRACE_MILLIS = 3_000L
 
@@ -57,7 +61,7 @@ data class SavedForecast(
 
     /** True when this record is still worth showing after a failed download. */
     fun isUsableOffline(nowMillis: Long): Boolean =
-        nowMillis - fetchedAtMillis <= FORECAST_CACHE_RETENTION_MILLIS &&
+        !isForecastTooOld(fetchedAtMillis, nowMillis) &&
             hourlyData.withoutPastDays(nowMillis).hasRequiredForecastWindow(forecastDays = 1)
 }
 

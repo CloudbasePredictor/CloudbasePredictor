@@ -163,6 +163,22 @@ class WebForecastPresentationTest {
         assertFalse(buildWebForecastReadyState(input).isStale)
     }
 
+    @Test
+    fun forecastHeldInMemoryIsShownForThreeDaysAtMost() {
+        val data = sampleHourlyData()
+        val nextWeek = data.copy(
+            dailyForecasts = data.dailyForecasts.map { it.copy(date = "2026-07-18") },
+            hourlyPoints = data.hourlyPoints.map { it.copy(date = "2026-07-18") },
+        )
+        val input = presentationInput(nextWeek)
+        val limit = NOW_MILLIS + 72 * 3_600_000L
+
+        assertEquals("18 Jul", buildWebForecastReadyState(input.copy(nowMillis = limit)).dayChips.single().subtitle)
+        assertFailsWith<IncompleteForecastDataException> {
+            buildWebForecastReadyState(input.copy(nowMillis = limit + 1))
+        }
+    }
+
     private fun presentationInput(data: HourlyForecastData) = WebForecastPresentationInput(
         location = PlaceLocation(47.67, 11.56, "Brauneck"),
         requestedModel = ForecastModel.ICON_D2,
