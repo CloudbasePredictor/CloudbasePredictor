@@ -104,6 +104,10 @@ The browser gate verifies:
   right below the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
+- the notice after the first saved favorite that says where favorites are stored:
+  shown once, also after a reload, and not after a failed save; its buttons on
+  screen on phones, a phone in landscape and a desktop, by mouse and keyboard; the
+  Android app opening in a new tab, and not offered on Apple devices;
 - a favicon linked from `index.html` and published in the distribution;
 - changing units, theme, map layer, startup behavior, forecast model, and
   launch sites, then observing their selected accessibility states again after
@@ -191,7 +195,8 @@ The focused WebKit input gate runs the same production distribution with
 Playwright's `iPhone 15` Mobile Safari device profile. It opens the map's
 manual-add form, touch-focuses its native name and coordinate fields, enters
 text through WebKit keyboard events, saves, and requires the typed location to
-be parsed and written to durable favorite storage.
+be parsed and written to durable favorite storage. The storage notice that follows
+must not offer the Android app there.
 It also fails on uncaught page errors or a WebKit page crash and writes
 `webkit-input.json` beside the Chromium report. On Linux, install browser and
 system dependencies with `npx playwright install --with-deps webkit`. Pull requests,

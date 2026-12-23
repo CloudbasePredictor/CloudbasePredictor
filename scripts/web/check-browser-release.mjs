@@ -46,6 +46,8 @@ const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
+const STORAGE_NOTICE = "Saved in this browser";
+const ANDROID_APP_BUTTON = "Get the Android app";
 const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
@@ -498,6 +500,16 @@ try {
     "favorite saved from the manual-add form",
   );
   check("manually added location is written to durable browser storage", await localStorageHas(browser, FAVORITES_STORAGE_KEY));
+  // The first save tells where favorites are stored. exerciseFavoriteEditor saves again later,
+  // before and after a reload, and expects no second notice.
+  await waitForAccessibility(browser, hasStorageNotice, config.browser.interactionTimeoutMillis, "storage notice");
+  await clickControlWithMouse(browser, "OK", config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => !hasStorageNotice(nodes),
+    config.browser.interactionTimeoutMillis,
+    "storage notice closed over the map",
+  );
 
   // Tapping the favorite marker selects it (Android snaps to a favorite within ~200 m of the tap).
   await evaluate(browser, `document.querySelector(${JSON.stringify(favoriteMarkerSelector)}).click()`);
@@ -906,6 +918,7 @@ try {
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
+  const storageNotice = await exerciseStorageNotice(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
@@ -959,6 +972,7 @@ try {
       mapDialogs,
       shortScreenDialogs,
       narrowScreen,
+      storageNotice,
       portrait,
       dayRow,
       history,
@@ -1426,6 +1440,8 @@ async function exerciseFavoriteEditor(client) {
       timeout,
       `favorite saved as ${name}`,
     );
+    await delay(500);
+    check(`saving as ${name} shows no second storage notice`, !hasStorageNotice(await accessibilitySnapshot(client)));
     return input.value;
   };
 
@@ -1806,6 +1822,116 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places, namedPlaces };
 }
 
+function hasStorageNotice(nodes) {
+  return findAccessibleNode(nodes, STORAGE_NOTICE) !== undefined;
+}
+
+// Everyone here already has a favorite and saves it again. The buttons must stay on the screen and
+// take a real click; Apple devices are not offered the Android app; a failed save says nothing.
+async function exerciseStorageNotice(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { userAgent } = await client.send("Browser.getVersion");
+  const macUserAgent =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
+  const saveAgain = async (size) => {
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before saving again");
+    await evaluate(client, `(() => {
+      globalThis.__cloudbaseOpened = [];
+      globalThis.open = (...args) => { globalThis.__cloudbaseOpened.push(args.slice(0, 2).map(String)); return null; };
+    })()`);
+  };
+  const save = async () => {
+    await clickControlWithMouse(client, "Edit favorite", timeout);
+    await clickControlWithMouse(client, "Save", timeout);
+  };
+  const closed = (label) =>
+    waitForAccessibility(client, (nodes) => !hasStorageNotice(nodes), timeout, `${label} storage notice closes`);
+  const pressKey = async (key, code, text) => {
+    const event = { key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code };
+    await client.send("Input.dispatchKeyEvent", { type: "keyDown", ...event, ...(text ? { text } : {}) });
+    await client.send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+    await waitForBrowserPaint(client);
+  };
+  const results = [];
+
+  for (const { isApple, ...size } of [
+    { width: 320, height: 568, isApple: false },
+    { width: 640, height: 320, isApple: false },
+    { width: 1280, height: 800, isApple: false },
+    { width: 360, height: 740, isApple: true },
+  ]) {
+    const label = `${size.width}x${size.height}${isApple ? " Apple" : ""}`;
+    await client.send("Emulation.setUserAgentOverride", { userAgent: isApple ? macUserAgent : userAgent });
+    await saveAgain(size);
+    await save();
+    await waitForAccessibility(client, hasStorageNotice, timeout, `${label} storage notice`);
+    await delay(500);
+    const nodes = await accessibilitySnapshot(client);
+    const offersApp = findAccessibleControl(nodes, ANDROID_APP_BUTTON) !== undefined;
+    const namesApp = nodes.some(({ name }) => name.includes("Android"));
+    check(`${label} storage notice offers the Android app only off Apple devices`,
+      offersApp === !isApple && namesApp === !isApple, JSON.stringify({ offersApp, namesApp }));
+    const bounds = [];
+    for (const name of offersApp ? [ANDROID_APP_BUTTON, "OK"] : ["OK"]) {
+      bounds.push({ name, ...await nodeBounds(client, findAccessibleControl(nodes, name).backendDOMNodeId) });
+    }
+    check(
+      `${label} storage notice keeps its buttons on screen`,
+      bounds.every(({ x, y, width, height }) =>
+        width >= 40 && height >= 36 && x >= 0 && y >= 0 && x + width <= size.width && y + height <= size.height),
+      JSON.stringify(bounds),
+    );
+    if (offersApp) {
+      await clickControlWithMouse(client, ANDROID_APP_BUTTON, timeout);
+      await closed(label);
+      const opened = JSON.stringify(await evaluate(client, "globalThis.__cloudbaseOpened"));
+      check(
+        `${label} Android app opens in a new tab`,
+        opened === JSON.stringify([["https://heyvasily.com/#cloudbase-predictor", "_blank"]]),
+        opened,
+      );
+    } else {
+      await clickControlWithMouse(client, "OK", timeout);
+      await closed(label);
+    }
+    results.push({ label, offersApp, bounds });
+  }
+  await client.send("Emulation.setUserAgentOverride", { userAgent });
+
+  // With the keyboard: the card itself takes the first Tab, the app button the second.
+  await saveAgain({ width: 360, height: 740 });
+  await save();
+  await waitForAccessibility(client, hasStorageNotice, timeout, "storage notice for the keyboard");
+  await pressKey("Tab", 9);
+  await pressKey("Tab", 9);
+  await pressKey("Enter", 13, "\r");
+  await closed("keyboard");
+  const openedByKey = await evaluate(client, "globalThis.__cloudbaseOpened.length");
+  check("storage notice opens the Android app from the keyboard", openedByKey === 1, String(openedByKey));
+
+  // A full storage: the favorite is not stored, so the notice would be wrong. The next save that works shows it.
+  await saveAgain({ width: 360, height: 740 });
+  await evaluate(client, `(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === ${JSON.stringify(FAVORITES_STORAGE_KEY)}) throw new DOMException("Full", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  })()`);
+  await save();
+  await waitForAccessibleControl(client, "Edit favorite", timeout, "forecast after a failed save");
+  await delay(1_000);
+  check("a failed save shows no storage notice", !hasStorageNotice(await accessibilitySnapshot(client)));
+  await reloadCurrentPage(client);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after a failed save");
+  await save();
+  await waitForAccessibility(client, hasStorageNotice, timeout, "storage notice after a failed save");
+  await pressKey("Escape", 27);
+  await closed("Escape");
+  return results;
+}
+
 async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // From here on the map style is a mock too: the map can fail and recover on demand.
@@ -1861,7 +1987,8 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
     document.querySelector(".cloudbase-map-manual-save").click();
   })()`);
   await waitForExpression(client, `${statusExpression}.includes("Added while broken")`, timeout, "added notice");
-  // The second favorite opens the list of favorites, as at a start on the map.
+  await clickControlWithMouse(client, "OK", timeout);
+  // The second favorite opens the list of favorites, as at a start on the map, after the storage notice.
   await waitForAccessibleControl(client, "Open forecast for Added while broken", timeout, "favorites after adding");
   await clickPoint(client, { x: 8, y: 330 });
   await delay(500);
