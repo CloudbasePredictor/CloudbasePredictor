@@ -19,8 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +93,8 @@ fun ForecastMapPanes(
             // In the order in which a keyboard and a screen reader reach them.
             Box(Modifier.layoutId(PaneSlot.FORECAST)) { pane(visible.forecast, forecast) }
             if (split != null) {
-                PaneBorderHandle(split, border, state, Modifier.layoutId(PaneSlot.BORDER))
+                // Another arrangement has another border, so a drag of this one ends with it.
+                key(split) { PaneBorderHandle(split, border, state, Modifier.layoutId(PaneSlot.BORDER)) }
             }
             Box(Modifier.layoutId(PaneSlot.MAP)) { pane(visible.map, map) }
         },
@@ -186,6 +189,13 @@ private fun PaneBorderHandle(
     var wanted by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(isDragged) { currentBorder.onDraggedChanged(isDragged) }
+    // A window that gets too small, or the browser's Back, can take the border away under the pointer.
+    DisposableEffect(state) {
+        onDispose {
+            state.draggedShare = null
+            currentBorder.onDraggedChanged(false)
+        }
+    }
 
     Box(
         modifier = modifier
