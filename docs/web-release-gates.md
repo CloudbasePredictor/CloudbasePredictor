@@ -21,8 +21,8 @@ across local machines and GitHub-hosted runners; it does not change the emitted
 optimization level or release artifact.
 
 `check-bundle.mjs` records the uncompressed and gzip-compressed distribution
-size and prevents MapLibre from being linked into a script loaded directly by
-`index.html`. `check-browser-release.mjs` serves the production files with
+size, prevents MapLibre from being linked into a script loaded directly by
+`index.html`, and requires the privacy policy page. `check-browser-release.mjs` serves the production files with
 gzip, starts headless Chromium at a mobile viewport, and uses the Chrome
 DevTools Protocol (CDP) to measure startup and exercise the release build.
 
@@ -95,7 +95,17 @@ The browser gate verifies:
   without a place, while the forecast loads and after it failed;
 - a forecast of 14 days: every day in the accessibility tree, the chip of a late
   day in sight when a link opens it at 360x740, the name of the chart telling that
-  day, and at 1024x768 an ordinary mouse wheel over the days reaching the last one;
+  day, at 1024x768 an ordinary mouse wheel over the days reaching the last one, and
+  clicks on days changing the name of the chart and, where the days differ, its pixels;
+- choosing another model on the forecast: one request for that model, its forecast in the
+  chart, and its name on the button and in the address, also after a reload;
+- the hour of Stüve: the arrow keys on the slider change the hour in the address, in the text
+  and in the diagram, and a link with that hour draws the same diagram;
+- units and theme on the forecast itself: imperial units change the altitude axis and metric
+  units bring it back, and the dark theme makes a light forecast dark, also after a reload;
+- the source code, privacy policy and feedback links of About opening their pages in a
+  new tab, with the Russian chat for the Russian interface, and the privacy policy being
+  part of the site;
 - the place name as a heading around a button;
 - going back in the browser: it closes the editor of the other place, and skips
   Settings and About once their own Back button has left them, while that button on
@@ -147,7 +157,8 @@ The browser gate verifies:
   the map, which still share one entry;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
   in two tabs, and the message that a favorite was not stored;
-- uncaught exceptions during startup and the complete parity journey.
+- uncaught exceptions during startup and the complete parity journey, and errors that the
+  journey logs to the console.
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the

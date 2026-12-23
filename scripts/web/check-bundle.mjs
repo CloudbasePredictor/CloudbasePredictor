@@ -73,6 +73,12 @@ check(
   "production index exists",
   fileMetrics.some((file) => file.path === "index.html"),
 );
+// The app and the store listing link to it.
+check(
+  failures,
+  "privacy policy exists",
+  fileMetrics.some((file) => file.path === "privacy/index.html"),
+);
 check(
   failures,
   "production JavaScript exists",

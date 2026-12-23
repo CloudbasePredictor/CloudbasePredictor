@@ -18,8 +18,11 @@ export function forecastFixtureForToday(path) {
   };
 }
 
-/** The answer of [body], which holds one day, with that day repeated on [days] dates in a row. */
-export function repeatForecastDay(body, days) {
+/**
+ * The answer of [body], which holds one day, with that day repeated on [days] dates in a row.
+ * The day with the index [warmDay], if any, is 10 °C warmer near the ground.
+ */
+export function repeatForecastDay(body, days, warmDay) {
   const forecast = JSON.parse(body);
   const [firstDate] = forecast.daily.time;
   const later = (value, day) =>
@@ -31,5 +34,17 @@ export function repeatForecastDay(body, days) {
       part[name] = Array.from({ length: days }, (_, day) => values.map((value) => later(value, day))).flat();
     }
   }
+  if (warmDay !== undefined) {
+    const { time, temperature_2m: temperatures } = forecast.hourly;
+    const warmDate = later(firstDate, warmDay);
+    forecast.hourly.temperature_2m = temperatures.map((value, hour) => time[hour].startsWith(warmDate) ? value + 10 : value);
+  }
+  return JSON.stringify(forecast);
+}
+
+/** The answer of [body] with [celsius] as the high of every day. */
+export function withDailyHigh(body, celsius) {
+  const forecast = JSON.parse(body);
+  forecast.daily.temperature_2m_max = forecast.daily.time.map(() => celsius);
   return JSON.stringify(forecast);
 }
