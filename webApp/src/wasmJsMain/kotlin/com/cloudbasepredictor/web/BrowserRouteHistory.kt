@@ -12,6 +12,9 @@ import kotlinx.browser.window
 internal class BrowserRouteHistory {
     private var pendingReplace: Int? = null
 
+    /** The routes that the browser has refused so far, by the address that their entry still has. */
+    private val refusedRoutes = mutableMapOf<String, WebRouteState>()
+
     /** Adds an entry for a new page of the app. */
     fun push(route: WebRouteState) {
         cancelPendingReplace()
@@ -27,16 +30,27 @@ internal class BrowserRouteHistory {
     fun replace(route: WebRouteState) {
         cancelPendingReplace()
         val fragment = WebRouteStateCodec.encodeFragment(route)
-        if (fragment == window.location.hash) return
+        val currentFragment = window.location.hash
+        refusedRoutes.remove(currentFragment)
+        if (fragment == currentFragment) return
         try {
             window.history.replaceState(window.history.state, "", fragment)
         } catch (_: Throwable) {
+            refusedRoutes[currentFragment] = route
             pendingReplace = window.setTimeout({ replace(route); null }, RETRY_MILLIS)
         }
     }
 
-    /** Call when the browser has moved to another entry: a late update must not overwrite that one. */
-    fun cancelPendingReplace() {
+    /**
+     * Call when the browser has moved to another entry: a late update must not overwrite that one.
+     * Returns the last route of this entry when the browser had refused to write it into the address.
+     */
+    fun onEntryOpened(): WebRouteState? {
+        cancelPendingReplace()
+        return refusedRoutes.remove(window.location.hash)
+    }
+
+    private fun cancelPendingReplace() {
         pendingReplace?.let(window::clearTimeout)
         pendingReplace = null
     }

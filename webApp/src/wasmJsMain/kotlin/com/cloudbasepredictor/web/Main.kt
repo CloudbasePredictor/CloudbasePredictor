@@ -37,15 +37,16 @@ fun main() {
 
         DisposableEffect(Unit) {
             val listener: (Event) -> Unit = {
-                history.cancelPendingReplace()
-                val opened = WebRouteStateCodec.decode(
+                val refused = history.onEntryOpened()
+                val decoded = WebRouteStateCodec.decode(
                     fragment = window.location.hash,
                     defaultModel = environment.preferences.state.value.forecastModel,
                 )
+                val opened = refused ?: decoded
                 val left = leftRoute
                 leftRoute = null
                 routeState = if (left == null) opened else opened.reenteredFrom(left)
-                if (routeState != opened) history.replace(routeState)
+                if (routeState != decoded) history.replace(routeState)
             }
             window.addEventListener("hashchange", listener)
             onDispose {
