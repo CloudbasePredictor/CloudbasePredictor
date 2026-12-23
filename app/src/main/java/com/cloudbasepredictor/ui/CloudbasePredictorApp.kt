@@ -10,13 +10,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -81,8 +82,10 @@ fun CloudbasePredictorApp(
 private fun ApplySystemBarsStyle(darkTheme: Boolean) {
     val view = LocalView.current
     val activity = view.context.findActivity() ?: return
+    // The activity stays when the device turns, but then the system resets the bars to its own theme.
+    val configuration = LocalConfiguration.current
 
-    SideEffect {
+    LaunchedEffect(activity, darkTheme, configuration) {
         val window = activity.window
         val transparent = Color.Transparent.toArgb()
         window.statusBarColor = transparent
