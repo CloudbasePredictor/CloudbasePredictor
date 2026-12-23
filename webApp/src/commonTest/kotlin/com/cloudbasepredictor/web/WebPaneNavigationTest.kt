@@ -63,6 +63,21 @@ class WebPaneNavigationTest {
         assertEquals(WebDestination.Map, route.destination)
     }
 
+    /** The app remembers on every page what the address opened; here a link or the browser's Back leads to it. */
+    @Test
+    fun mapOpenedByItsAddressIsStillAloneAfterTheSettings() {
+        panes.isForecastOpen = true
+        route = route.copy(destination = WebDestination.Map)
+        navigation().rememberForecastPane()
+        route = route.copy(destination = WebDestination.Settings)
+        navigation().rememberForecastPane()
+
+        navigation().openMap()
+
+        assertEquals(WebDestination.Map, route.destination)
+        assertEquals(VisiblePanes(forecast = false, map = true), navigation().visiblePanes)
+    }
+
     @Test
     fun phoneInPortraitShowsWhatTheAddressNames() {
         assertEquals(VisiblePanes(forecast = true, map = false), navigation(portrait).visiblePanes)

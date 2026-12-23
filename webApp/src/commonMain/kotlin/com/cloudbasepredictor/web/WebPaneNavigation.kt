@@ -54,15 +54,13 @@ internal class WebPaneNavigation(
         if (next != route) onNavigate(next)
     }
 
-    fun closeForecast() {
-        panes.isForecastOpen = false
-        open(WebDestination.Map)
-    }
+    fun closeForecast() = open(WebDestination.Map)
 
     fun closeMap() = panes.setMapOpen(layout, false)
 
-    fun rememberOpenForecast() {
-        if (isForecastPage && layout.arrangement != null) panes.isForecastOpen = true
+    /** The address decides; this keeps its answer for the settings, which have another address, and for a restart. */
+    fun rememberForecastPane() {
+        if (isPanePage && layout.arrangement != null) panes.isForecastOpen = isForecastPage
     }
 
     private val isPanePage: Boolean get() = isForecastPage || route.destination == WebDestination.Map

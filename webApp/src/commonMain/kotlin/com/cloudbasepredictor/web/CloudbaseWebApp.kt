@@ -102,7 +102,7 @@ fun CloudbaseWebApp(
                 val layout = windowLayout(maxWidth.value, maxHeight.value)
                 CompositionLocalProvider(LocalWindowLayout provides layout) {
                     val navigation = WebPaneNavigation(layout, environment.panePreferences, routeState, onNavigate)
-                    KeepForecastOpen(navigation)
+                    RememberForecastPane(navigation)
                     val content = WebAppContent(
                         environment = environment,
                         preferences = preferences,
@@ -167,10 +167,10 @@ private class WebAppContent(
     val onAddFavorite: (SavedPlace) -> Unit,
 )
 
-/** A forecast on the screen is there again after a restart, also when the browser's Back brought it. */
+/** What a link or the browser's Back opened counts like what the user opened here. */
 @Composable
-private fun KeepForecastOpen(navigation: WebPaneNavigation) {
-    LaunchedEffect(navigation.route.destination, navigation.layout) { navigation.rememberOpenForecast() }
+private fun RememberForecastPane(navigation: WebPaneNavigation) {
+    LaunchedEffect(navigation.route.destination, navigation.layout) { navigation.rememberForecastPane() }
 }
 
 /** The rail where the window is wide enough; a phone in portrait gets the whole screen for the content. */
