@@ -2,7 +2,10 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -180,8 +183,8 @@ class ForecastViewModelTest {
     }
 }
 
-/** The forecast screen after an app restart without a network, on the real cache database. */
-class OfflineForecastInstrumentedTest {
+/** The forecast screen with its view model, repository and cache database; only the network is a fake. */
+class ForecastRouteInstrumentedTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
@@ -236,6 +239,34 @@ class OfflineForecastInstrumentedTest {
         composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertIsDisplayed()
     }
 
+    @Test
+    fun choosingAModelRequestsItAndShowsItsForecast() {
+        val requestedModels = CopyOnWriteArrayList<String?>()
+        val viewModel = viewModel(nowMillis = DOWNLOADED_AT) { model ->
+            requestedModels += model
+            savedAnswer()
+        }
+        show(viewModel, SimulatedTestData.brauneckPlace)
+        waitForChartOf(ForecastModel.ICON_SEAMLESS)
+
+        composeRule.onNodeWithTag(ForecastTestTags.MODEL_SELECTOR_BUTTON).performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.MODEL_OPTION_PREFIX + ForecastModel.GFS_SEAMLESS.apiName)
+            .performClick()
+
+        waitForChartOf(ForecastModel.GFS_SEAMLESS)
+        assertEquals(ForecastModel.GFS_SEAMLESS.apiName, requestedModels.last())
+        composeRule.onNodeWithTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)
+            .assertTextContains(ForecastModel.GFS_SEAMLESS.displayName)
+    }
+
+    private fun waitForChartOf(model: ForecastModel) {
+        val chart = hasTestTag(ForecastTestTags.THERMIC_VIEW) and
+            SemanticsMatcher.expectValue(ChartRequestedModelKey, model)
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            composeRule.onAllNodes(chart).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun show(viewModel: ForecastViewModel, place: SavedPlace) {
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -249,7 +280,7 @@ class OfflineForecastInstrumentedTest {
         }
     }
 
-    private fun viewModel(nowMillis: Long, answer: () -> OpenMeteoHourlyForecastResponse) = ForecastViewModel(
+    private fun viewModel(nowMillis: Long, answer: (String?) -> OpenMeteoHourlyForecastResponse) = ForecastViewModel(
         forecastRepository = repository(nowMillis, answer),
         placeRepository = FakePlaceRepository(SimulatedTestData.brauneckPlace),
         forecastModeRepository = FakeForecastModeRepository(),
@@ -262,7 +293,7 @@ class OfflineForecastInstrumentedTest {
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */
-    private fun repository(nowMillis: Long, answer: () -> OpenMeteoHourlyForecastResponse) =
+    private fun repository(nowMillis: Long, answer: (model: String?) -> OpenMeteoHourlyForecastResponse) =
         InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
@@ -282,7 +313,7 @@ class OfflineForecastInstrumentedTest {
                         forecastDays: Int,
                         timezone: String,
                         models: String?,
-                    ): OpenMeteoHourlyForecastResponse = answer()
+                    ): OpenMeteoHourlyForecastResponse = answer(models)
                 },
             ),
             dataSourceRepository = InMemoryDataSourceRepository(),

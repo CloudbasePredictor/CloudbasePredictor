@@ -57,7 +57,7 @@ class AboutScreenTest {
     }
 
     @Test
-    fun aboutScreen_feedbackLinkOpensChatUrl() {
+    fun aboutScreen_linksOpenTheSourceCodeThePrivacyPolicyAndTheChat() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val openedUrls = mutableListOf<String>()
         val uriHandler = object : UriHandler {
@@ -69,7 +69,7 @@ class AboutScreenTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalUriHandler provides uriHandler) {
                 CloudbasePredictorTheme {
-                    AboutScreen(onBack = {}, feedbackChatUrl = ENGLISH_CHAT_URL)
+                    AboutScreen(onBack = {})
                 }
             }
         }
@@ -77,11 +77,20 @@ class AboutScreenTest {
         composeRule.onNodeWithText(context.getString(R.string.about_feedback_detail))
             .performScrollTo()
             .assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.about_feedback))
-            .performScrollTo()
-            .performClick()
+        listOf(R.string.about_source_code, R.string.about_privacy_policy, R.string.about_feedback).forEach { link ->
+            composeRule.onNodeWithText(context.getString(link))
+                .performScrollTo()
+                .performClick()
+        }
 
-        assertEquals(listOf(ENGLISH_CHAT_URL), openedUrls)
+        assertEquals(
+            listOf(
+                "https://github.com/CloudbasePredictor/CloudbasePredictor",
+                "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/",
+                feedbackChatUrlFor(context.resources.configuration.locales[0]),
+            ),
+            openedUrls,
+        )
     }
 
     @Test

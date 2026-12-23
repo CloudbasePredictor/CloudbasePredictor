@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.theme.ThemeRepository
+import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -44,6 +45,7 @@ interface AppGraph : ViewModelGraph {
     val panePreferences: PanePreferences
     val placeRepository: PlaceRepository
     val themeRepository: ThemeRepository
+    val unitSettingsRepository: UnitSettingsRepository
 
     @DependencyGraph.Factory
     fun interface Factory {

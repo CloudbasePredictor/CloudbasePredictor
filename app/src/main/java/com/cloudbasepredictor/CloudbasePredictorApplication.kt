@@ -1,6 +1,7 @@
 package com.cloudbasepredictor
 
 import android.app.Application
+import androidx.annotation.VisibleForTesting
 import com.cloudbasepredictor.di.AppGraph
 import com.cloudbasepredictor.di.cloudbasePredictorUserAgentInterceptor
 import dev.zacsweers.metro.createGraphFactory
@@ -12,8 +13,9 @@ import timber.log.Timber
 
 class CloudbasePredictorApplication : Application() {
 
+    /** Tests replace it to start the app again on the stored data. */
     lateinit var appGraph: AppGraph
-        private set
+        @VisibleForTesting internal set
 
     override fun onCreate() {
         super.onCreate()

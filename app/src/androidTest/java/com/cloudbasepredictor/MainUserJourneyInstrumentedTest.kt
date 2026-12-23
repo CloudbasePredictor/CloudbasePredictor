@@ -13,8 +13,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +39,14 @@ class MainUserJourneyInstrumentedTest {
 
     private val favoriteInDialog =
         hasText(PLACE_NAME) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+
+    /** Here and not in the journey, so that a failed one leaves nothing to the next test either. */
+    @After
+    fun restoreDataSourceAndFavorites() {
+        val graph = (composeRule.activity.application as CloudbasePredictorApplication).appGraph
+        runBlocking { graph.placeRepository.deleteFavorite(PLACE.id) }
+        composeRule.runOnUiThread { graph.dataSourceRepository.setPreference(DataSourcePreference.REAL) }
+    }
 
     @Test
     fun addFavoriteByCoordinates_opensItsForecast_andRemovesIt() {
@@ -76,9 +88,6 @@ class MainUserJourneyInstrumentedTest {
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertIsDisplayed()
         composeRule.waitUntil(INTERACTION_TIMEOUT_MILLIS) { !favoriteListed() }
-        composeRule.onNodeWithText(string(R.string.action_cancel)).performClick()
-
-        selectDataSource(REAL)
     }
 
     private fun favoriteListed(): Boolean =
@@ -110,6 +119,7 @@ class MainUserJourneyInstrumentedTest {
 
         // Open Atlantic: no launch site nearby that could be merged with the favorite.
         const val PLACE_COORDINATES = "45.0, -30.0"
+        val PLACE = SavedPlace.fromCoordinates(latitude = 45.0, longitude = -30.0)
 
         // Data-source labels are not translated (SettingsScreen).
         const val REAL = "Real"
