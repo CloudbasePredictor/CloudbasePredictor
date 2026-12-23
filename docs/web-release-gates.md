@@ -82,6 +82,13 @@ The browser gate verifies:
   gets the height, every control whole and on screen, the way to the map, the
   settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
+- a forecast of 14 days: every day in the accessibility tree, the chip of a late
+  day in sight when a link opens it at 360x740, the name of the chart telling that
+  day, and at 1024x768 an ordinary mouse wheel over the days reaching the last one;
+- the place name as a heading around a button;
+- going back in the browser: it closes the editor of the other place, and skips
+  Settings and About once their own Back button has left them, while that button on
+  settings opened by a link adds no entry and stays in the app;
 - at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
   apart from each other, in pixels, and a point 150 m from a favorite keeping its
   name and star, with a save updating that favorite, while a place with a name of
@@ -127,12 +134,13 @@ model, forecast horizon, and pressure-level variables before serving a fixture.
 It therefore fails if the production client silently calls the wrong Open-Meteo
 contract instead of merely returning a fixture for any request on the host.
 
-Each chart renderer exposes a stable accessible name on its drawing surface. The
-gate crops that surface from a real Chromium screenshot, verifies that the crop
-has a visible size, color variation, and drawn edges, then compares a coarse
-visual fingerprint with every other mode. Together with the renderer-specific
-accessible name, this fails for a blank surface, a stale renderer, or a route
-that displays the wrong chart without relying on brittle golden-image matching.
+The accessible name of each chart is the summary of the shown day; its last
+sentence differs per view and identifies the renderer. The gate crops that
+surface from a real Chromium screenshot, verifies that the crop has a visible
+size, color variation, and drawn edges, then compares a coarse visual
+fingerprint with every other mode. Together with that sentence, this fails for a
+blank surface, a stale renderer, or a route that displays the wrong chart
+without relying on brittle golden-image matching.
 
 Compose Multiplatform 1.11 currently exposes some selectable canvas controls as
 accessibility buttons without a native checked property. Those controls include

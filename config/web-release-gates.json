@@ -52,25 +52,25 @@
       {
         "controlName": "Stüve",
         "routeValue": "stuve",
-        "rendererName": "Stüve forecast chart renderer",
+        "rendererName": "Stuve diagram is ready for the selected hour.",
         "helpTitle": "Skew-T log-P diagram"
       },
       {
         "controlName": "Wind",
         "routeValue": "wind",
-        "rendererName": "Wind forecast chart renderer",
+        "rendererName": "Wind profile is ready for the selected altitude range.",
         "helpTitle": "Wind forecast help"
       },
       {
         "controlName": "Thermic",
         "routeValue": "thermic",
-        "rendererName": "Thermic forecast chart renderer",
+        "rendererName": "Thermic profile is ready for the selected altitude range.",
         "helpTitle": "Thermic forecast help"
       },
       {
         "controlName": "Cloud",
         "routeValue": "cloud",
-        "rendererName": "Cloud forecast chart renderer",
+        "rendererName": "Cloud layers, radiation, sunshine, and precipitation are ready.",
         "helpTitle": "Cloud forecast help"
       }
     ],
