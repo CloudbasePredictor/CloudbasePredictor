@@ -2,7 +2,6 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -61,7 +60,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
-import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -109,7 +107,7 @@ fun ForecastRoute(
 
     LaunchedEffect(viewModel) {
         viewModel.networkErrorEvent.collectLatest { error ->
-            Toast.makeText(context, forecastLoadErrorMessage(error), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, forecastRefreshErrorMessage(error), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -260,6 +258,8 @@ fun ForecastScreen(
                     selectedModel = uiState.selectedModel,
                     resolvedModel = uiState.resolvedModel,
                     onModelSelected = onModelSelected,
+                    age = (uiState as? ForecastReadyUiState)?.age,
+                    isOutdated = (uiState as? ForecastReadyUiState)?.isOutdated == true,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .onSizeChanged { modelSelectorBottomPx = it.height }
@@ -297,16 +297,6 @@ fun ForecastScreen(
             )
         }
     }
-}
-
-@StringRes
-internal fun forecastLoadErrorMessage(error: ForecastLoadError): Int = when (error) {
-    ForecastLoadError.Offline -> R.string.forecast_error_offline
-    ForecastLoadError.Timeout -> R.string.forecast_error_timeout
-    is ForecastLoadError.RateLimited -> R.string.forecast_error_rate_limited
-    is ForecastLoadError.ServerError -> R.string.forecast_error_server
-    ForecastLoadError.ModelUnavailable -> R.string.forecast_error_model_unavailable
-    ForecastLoadError.InvalidData -> R.string.forecast_error_invalid_data
 }
 
 @Composable
@@ -508,6 +498,19 @@ private fun ForecastScreenCloudPreview() {
     CloudbasePredictorTheme {
         ForecastScreen(
             uiState = PreviewData.forecastUiStateForMode(ForecastMode.CLOUD),
+            onDateSelected = {},
+            onOpenMap = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Suppress("FunctionNaming")
+@Composable
+private fun ForecastScreenOutdatedPreview() {
+    CloudbasePredictorTheme {
+        ForecastScreen(
+            uiState = PreviewData.forecastOutdatedUiState,
             onDateSelected = {},
             onOpenMap = {},
         )

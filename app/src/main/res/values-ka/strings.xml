@@ -90,6 +90,8 @@
     <string name="title_forecast">პროგნოზი</string>
     <string name="loading_forecast_for_place">იტვირთება პროგნოზი %1$s-ისთვის…</string>
     <string name="loading_forecast">იტვირთება პროგნოზი…</string>
+    <string name="forecast_refresh_failed">განახლება ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
+    <string name="forecast_refresh_failed_offline">განახლება ვერ მოხერხდა: კავშირი არ არის.</string>
     <string name="forecast_error_offline">პროგნოზის სერვისთან კავშირი არ არის. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.</string>
     <string name="forecast_error_timeout">პროგნოზის სერვისმა დროულად არ უპასუხა. სცადეთ ხელახლა.</string>
     <string name="forecast_error_rate_limited">ახლა ძალიან ბევრი მოთხოვნაა. დაელოდეთ რამდენიმე წუთი და სცადეთ ხელახლა.</string>
@@ -130,6 +132,13 @@
     <string name="title_weather_model">ამინდის მოდელი</string>
     <string name="model_selector_fell_back">დაბრუნდა %1$s-ზე</string>
     <string name="model_selector_attribution">open-meteo.com-ის მიერ</string>
+    <string name="forecast_age_minutes">%1$d წთ-ის წინ</string>
+    <string name="forecast_age_hours">%1$d სთ-ის წინ</string>
+    <plurals name="forecast_age_days">
+        <item quantity="one">%1$d დღის წინ</item>
+        <item quantity="other">%1$d დღის წინ</item>
+    </plurals>
+    <string name="cd_forecast_outdated">მოძველებული პროგნოზი</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">რუკის პროვაიდერი ამჟამად მიუწვდომელია.</string>

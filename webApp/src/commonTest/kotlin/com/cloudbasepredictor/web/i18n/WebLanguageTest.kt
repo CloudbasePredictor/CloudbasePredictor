@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import kotlin.test.Test
@@ -116,6 +118,19 @@ class WebLanguageTest {
             if (language != WebLanguage.ENGLISH) {
                 assertNotEquals(englishForecastHelpStrings.thermicSummary, help.thermicSummary, language.name)
             }
+        }
+    }
+
+    @Test
+    fun forecastAgeIsTranslatedAndDrawable() {
+        assertEquals("12 h old", englishWebStrings.forecastAge.text(ForecastAge(12, ForecastAgeUnit.HOURS)))
+        assertEquals("2 дня назад", russianWebStrings.forecastAge.text(ForecastAge(2, ForecastAgeUnit.DAYS)))
+        WebLanguage.selectable.forEach { language ->
+            val strings = webStringsFor(language)
+            val texts = ForecastAgeUnit.entries.map { strings.forecastAge.text(ForecastAge(3, it)) } +
+                listOf(strings.forecastAge.outdated, strings.couldNotRefresh, strings.couldNotRefreshOffline)
+            assertTrue(texts.none { '{' in it } && texts.take(3).all { '3' in it }, language.name)
+            assertEquals("", texts.joinToString("").filterNot { it.code < 0x80 || it.isLetter() }, language.name)
         }
     }
 

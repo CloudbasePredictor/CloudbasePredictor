@@ -1,7 +1,25 @@
 package com.cloudbasepredictor.web.i18n
 
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
+
+/** How old the shown forecast is; `{value}` is the number. */
+data class WebForecastAgeStrings(
+    val minutes: String,
+    val hours: String,
+    /** A forecast is shown for three days at most, so only the forms for 2 and 3 are needed. */
+    val days: String,
+    /** Spoken before the age when a newer forecast is due. */
+    val outdated: String,
+) {
+    fun text(age: ForecastAge): String = when (age.unit) {
+        ForecastAgeUnit.MINUTES -> minutes
+        ForecastAgeUnit.HOURS -> hours
+        ForecastAgeUnit.DAYS -> days
+    }.replace("{value}", age.value.toString())
+}
 
 /**
  * UI strings for the web app, selected by the current [WebLanguage] and provided through
@@ -37,8 +55,9 @@ class WebStrings(
     val showForecast: String,
     val moreDays: String,
     val couldNotRefresh: String,
+    val couldNotRefreshOffline: String,
     val savedForecastSuffix: String,
-    val liveForecastSuffix: String,
+    val forecastAge: WebForecastAgeStrings,
     // Settings
     val settingsTitle: String,
     val settingsSubtitle: String,
@@ -189,9 +208,15 @@ val englishWebStrings = WebStrings(
     actionDelete = "Delete",
     showForecast = "Show forecast",
     moreDays = "More days",
-    couldNotRefresh = "Could not refresh — showing the saved forecast.",
+    couldNotRefresh = "Could not refresh. Try again later.",
+    couldNotRefreshOffline = "Could not refresh: no connection.",
     savedForecastSuffix = "saved forecast",
-    liveForecastSuffix = "live forecast",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "{value} min old",
+        hours = "{value} h old",
+        days = "{value} days old",
+        outdated = "Outdated forecast",
+    ),
     settingsTitle = "Settings",
     settingsSubtitle = "Choose how forecasts, maps, and startup behavior work in this browser.",
     unitsTitle = "Display units",
@@ -322,9 +347,15 @@ val germanWebStrings = WebStrings(
     actionDelete = "Löschen",
     showForecast = "Vorhersage anzeigen",
     moreDays = "Mehr Tage",
-    couldNotRefresh = "Aktualisierung fehlgeschlagen – gespeicherte Vorhersage wird angezeigt.",
+    couldNotRefresh = "Aktualisierung fehlgeschlagen. Versuche es später erneut.",
+    couldNotRefreshOffline = "Aktualisierung fehlgeschlagen: keine Verbindung.",
     savedForecastSuffix = "gespeicherte Vorhersage",
-    liveForecastSuffix = "aktuelle Vorhersage",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "vor {value} Min.",
+        hours = "vor {value} Std.",
+        days = "vor {value} Tagen",
+        outdated = "Veraltete Vorhersage",
+    ),
     settingsTitle = "Einstellungen",
     settingsSubtitle = "Lege fest, wie Vorhersagen, Karten und der Start in diesem Browser funktionieren.",
     unitsTitle = "Anzeigeeinheiten",
@@ -455,9 +486,15 @@ val spanishWebStrings = WebStrings(
     actionDelete = "Eliminar",
     showForecast = "Ver pronóstico",
     moreDays = "Más días",
-    couldNotRefresh = "No se pudo actualizar: se muestra el pronóstico guardado.",
+    couldNotRefresh = "No se pudo actualizar. Inténtalo más tarde.",
+    couldNotRefreshOffline = "No se pudo actualizar: sin conexión.",
     savedForecastSuffix = "pronóstico guardado",
-    liveForecastSuffix = "pronóstico en vivo",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "hace {value} min",
+        hours = "hace {value} h",
+        days = "hace {value} días",
+        outdated = "Pronóstico desactualizado",
+    ),
     settingsTitle = "Ajustes",
     settingsSubtitle = "Elige cómo funcionan los pronósticos, los mapas y el inicio en este navegador.",
     unitsTitle = "Unidades",
@@ -590,9 +627,15 @@ val frenchWebStrings = WebStrings(
     actionDelete = "Supprimer",
     showForecast = "Voir les prévisions",
     moreDays = "Plus de jours",
-    couldNotRefresh = "Actualisation impossible — prévisions enregistrées affichées.",
+    couldNotRefresh = "Actualisation impossible. Réessayez plus tard.",
+    couldNotRefreshOffline = "Actualisation impossible : pas de connexion.",
     savedForecastSuffix = "prévisions enregistrées",
-    liveForecastSuffix = "prévisions en direct",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "il y a {value} min",
+        hours = "il y a {value} h",
+        days = "il y a {value} jours",
+        outdated = "Prévisions périmées",
+    ),
     settingsTitle = "Réglages",
     settingsSubtitle = "Choisissez le fonctionnement des prévisions, des cartes et du démarrage dans ce navigateur.",
     unitsTitle = "Unités d'affichage",
@@ -724,9 +767,15 @@ val portugueseWebStrings = WebStrings(
     actionDelete = "Eliminar",
     showForecast = "Ver previsão",
     moreDays = "Mais dias",
-    couldNotRefresh = "Não foi possível atualizar — a mostrar a previsão guardada.",
+    couldNotRefresh = "Não foi possível atualizar. Tente mais tarde.",
+    couldNotRefreshOffline = "Não foi possível atualizar: sem ligação.",
     savedForecastSuffix = "previsão guardada",
-    liveForecastSuffix = "previsão ao vivo",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "há {value} min",
+        hours = "há {value} h",
+        days = "há {value} dias",
+        outdated = "Previsão desatualizada",
+    ),
     settingsTitle = "Definições",
     settingsSubtitle = "Escolha como as previsões, os mapas e o arranque funcionam neste navegador.",
     unitsTitle = "Unidades",
@@ -857,9 +906,15 @@ val russianWebStrings = WebStrings(
     actionDelete = "Удалить",
     showForecast = "Показать прогноз",
     moreDays = "Больше дней",
-    couldNotRefresh = "Не удалось обновить — показан сохранённый прогноз.",
+    couldNotRefresh = "Не удалось обновить. Повторите попытку позже.",
+    couldNotRefreshOffline = "Не удалось обновить: нет связи.",
     savedForecastSuffix = "сохранённый прогноз",
-    liveForecastSuffix = "актуальный прогноз",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "{value} мин назад",
+        hours = "{value} ч назад",
+        days = "{value} дня назад",
+        outdated = "Прогноз устарел",
+    ),
     settingsTitle = "Настройки",
     settingsSubtitle = "Выберите, как в этом браузере работают прогнозы, карты и запуск.",
     unitsTitle = "Единицы измерения",
@@ -990,9 +1045,15 @@ val georgianWebStrings = WebStrings(
     actionDelete = "წაშლა",
     showForecast = "პროგნოზის ჩვენება",
     moreDays = "მეტი დღე",
-    couldNotRefresh = "განახლება ვერ მოხერხდა — ნაჩვენებია შენახული პროგნოზი.",
+    couldNotRefresh = "განახლება ვერ მოხერხდა. სცადეთ მოგვიანებით.",
+    couldNotRefreshOffline = "განახლება ვერ მოხერხდა: კავშირი არ არის.",
     savedForecastSuffix = "შენახული პროგნოზი",
-    liveForecastSuffix = "მიმდინარე პროგნოზი",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "{value} წთ-ის წინ",
+        hours = "{value} სთ-ის წინ",
+        days = "{value} დღის წინ",
+        outdated = "მოძველებული პროგნოზი",
+    ),
     settingsTitle = "პარამეტრები",
     settingsSubtitle = "აირჩიეთ, როგორ მუშაობს პროგნოზები, რუკები და გაშვება ამ ბრაუზერში.",
     unitsTitle = "საზომი ერთეულები",
@@ -1124,9 +1185,15 @@ val thaiWebStrings = WebStrings(
     actionDelete = "ลบ",
     showForecast = "แสดงการพยากรณ์",
     moreDays = "วันเพิ่มเติม",
-    couldNotRefresh = "ไม่สามารถรีเฟรชได้ — กำลังแสดงการพยากรณ์ที่บันทึกไว้",
+    couldNotRefresh = "รีเฟรชไม่สำเร็จ ลองอีกครั้งภายหลัง",
+    couldNotRefreshOffline = "รีเฟรชไม่สำเร็จ: ไม่มีการเชื่อมต่อ",
     savedForecastSuffix = "การพยากรณ์ที่บันทึกไว้",
-    liveForecastSuffix = "การพยากรณ์สด",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "{value} นาทีที่แล้ว",
+        hours = "{value} ชม. ที่แล้ว",
+        days = "{value} วันที่แล้ว",
+        outdated = "พยากรณ์ล้าสมัย",
+    ),
     settingsTitle = "การตั้งค่า",
     settingsSubtitle = "เลือกวิธีการทำงานของการพยากรณ์ แผนที่ และการเริ่มต้นในเบราว์เซอร์นี้",
     unitsTitle = "หน่วยแสดงผล",
@@ -1257,9 +1324,15 @@ val chineseWebStrings = WebStrings(
     actionDelete = "删除",
     showForecast = "显示预报",
     moreDays = "更多天数",
-    couldNotRefresh = "无法刷新 — 正在显示已保存的预报。",
+    couldNotRefresh = "无法刷新，请稍后重试。",
+    couldNotRefreshOffline = "无法刷新：没有网络连接。",
     savedForecastSuffix = "已保存的预报",
-    liveForecastSuffix = "实时预报",
+    forecastAge = WebForecastAgeStrings(
+        minutes = "{value} 分钟前",
+        hours = "{value} 小时前",
+        days = "{value} 天前",
+        outdated = "预报已过时",
+    ),
     settingsTitle = "设置",
     settingsSubtitle = "选择本浏览器中预报、地图和启动的工作方式。",
     unitsTitle = "显示单位",

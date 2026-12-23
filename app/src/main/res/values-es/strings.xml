@@ -90,6 +90,8 @@
     <string name="title_forecast">Pronóstico</string>
     <string name="loading_forecast_for_place">Cargando el pronóstico de %1$s…</string>
     <string name="loading_forecast">Cargando el pronóstico…</string>
+    <string name="forecast_refresh_failed">No se pudo actualizar. Inténtalo más tarde.</string>
+    <string name="forecast_refresh_failed_offline">No se pudo actualizar: sin conexión.</string>
     <string name="forecast_error_offline">No hay conexión con el servicio de pronóstico. Comprueba tu conexión a Internet e inténtalo de nuevo.</string>
     <string name="forecast_error_timeout">El servicio de pronóstico no respondió a tiempo. Inténtalo de nuevo.</string>
     <string name="forecast_error_rate_limited">Hay demasiadas solicitudes en este momento. Espera unos minutos e inténtalo de nuevo.</string>
@@ -130,6 +132,14 @@
     <string name="title_weather_model">Modelo meteorológico</string>
     <string name="model_selector_fell_back">Se recurrió a %1$s</string>
     <string name="model_selector_attribution">por open-meteo.com</string>
+    <string name="forecast_age_minutes">hace %1$d min</string>
+    <string name="forecast_age_hours">hace %1$d h</string>
+    <plurals name="forecast_age_days">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="many">hace %1$d días</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+    <string name="cd_forecast_outdated">Pronóstico desactualizado</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">El proveedor de mapas no está disponible en este momento.</string>

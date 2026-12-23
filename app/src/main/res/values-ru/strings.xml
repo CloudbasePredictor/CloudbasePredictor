@@ -90,6 +90,8 @@
     <string name="title_forecast">Прогноз</string>
     <string name="loading_forecast_for_place">Загрузка прогноза для %1$s…</string>
     <string name="loading_forecast">Загрузка прогноза…</string>
+    <string name="forecast_refresh_failed">Не удалось обновить. Повторите попытку позже.</string>
+    <string name="forecast_refresh_failed_offline">Не удалось обновить: нет связи.</string>
     <string name="forecast_error_offline">Нет связи с сервисом прогнозов. Проверьте подключение к интернету и повторите попытку.</string>
     <string name="forecast_error_timeout">Сервис прогнозов не ответил вовремя. Повторите попытку.</string>
     <string name="forecast_error_rate_limited">Сейчас слишком много запросов. Подождите несколько минут и повторите попытку.</string>
@@ -130,6 +132,15 @@
     <string name="title_weather_model">Метеомодель</string>
     <string name="model_selector_fell_back">Выполнен переход на %1$s</string>
     <string name="model_selector_attribution">от open-meteo.com</string>
+    <string name="forecast_age_minutes">%1$d мин назад</string>
+    <string name="forecast_age_hours">%1$d ч назад</string>
+    <plurals name="forecast_age_days">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="cd_forecast_outdated">Прогноз устарел</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">Поставщик карт сейчас недоступен.</string>

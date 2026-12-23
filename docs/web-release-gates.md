@@ -83,8 +83,8 @@ The browser gate verifies:
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;
 - a forecast saved three hours earlier, opened with the network down: it is
-  shown as saved and not refreshed, and a refresh succeeds once the network is
-  back;
+  shown with its age and as outdated, a refresh in vain says so, and a refresh
+  succeeds once the network is back;
 - choosing Deutsch translating the navigation at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;

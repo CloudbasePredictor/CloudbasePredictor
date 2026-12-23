@@ -2,6 +2,8 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
@@ -44,6 +46,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -307,6 +310,32 @@ class ForecastRefreshViewModelTest {
         advanceTimeBy(301_000)
         runCurrent()
         assertTrue("The refresh goes on", repository.requests > requests)
+    }
+
+    @Test
+    fun ageMovesOnWhileTheScreenIsVisibleWithoutRequests() = runTest {
+        val repository = RefreshRepository()
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        fun state() = viewModel.uiState.value as ForecastReadyUiState
+        assertEquals(ForecastAge(1, ForecastAgeUnit.MINUTES), state().age)
+        val chart = state().thermicChart
+
+        advanceTimeBy(7 * 60_000L)
+        runCurrent()
+        assertEquals(ForecastAge(7, ForecastAgeUnit.MINUTES), state().age)
+        advanceTimeBy(HOUR)
+        runCurrent()
+        assertEquals(ForecastAge(1, ForecastAgeUnit.HOURS), state().age)
+        assertSame("The charts are not prepared again", chart, state().thermicChart)
+        assertFalse(state().isOutdated)
+        assertTrue(repository.forceRefreshRequests.isEmpty())
+
+        viewModel.retryLoad()
+        runCurrent()
+        assertTrue("A failed refresh marks the forecast", state().isOutdated)
     }
 
     private fun TestScope.clock() = AppClock { NOW + testScheduler.currentTime }

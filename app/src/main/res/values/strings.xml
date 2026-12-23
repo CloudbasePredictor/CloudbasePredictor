@@ -90,6 +90,8 @@
     <string name="title_forecast">Forecast</string>
     <string name="loading_forecast_for_place">Loading forecast for %1$s…</string>
     <string name="loading_forecast">Loading forecast…</string>
+    <string name="forecast_refresh_failed">Could not refresh. Try again later.</string>
+    <string name="forecast_refresh_failed_offline">Could not refresh: no connection.</string>
     <string name="forecast_error_offline">No connection to the forecast service. Check your internet connection and try again.</string>
     <string name="forecast_error_timeout">The forecast service did not answer in time. Try again.</string>
     <string name="forecast_error_rate_limited">Too many forecast requests right now. Wait a few minutes and try again.</string>
@@ -130,6 +132,13 @@
     <string name="title_weather_model">Weather Model</string>
     <string name="model_selector_fell_back">Fell back to %1$s</string>
     <string name="model_selector_attribution">by open-meteo.com</string>
+    <string name="forecast_age_minutes">%1$d min old</string>
+    <string name="forecast_age_hours">%1$d h old</string>
+    <plurals name="forecast_age_days">
+        <item quantity="one">%1$d day old</item>
+        <item quantity="other">%1$d days old</item>
+    </plurals>
+    <string name="cd_forecast_outdated">Outdated forecast</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">Map provider is unavailable right now.</string>

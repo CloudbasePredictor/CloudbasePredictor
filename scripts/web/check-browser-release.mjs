@@ -31,7 +31,10 @@ const MOCK_LOCATION = Object.freeze({
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
-const REFRESH_FAILED = "Could not refresh";
+const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
+// The caption below the chart; an outdated forecast is spoken as such.
+const FORECAST_CAPTION = /Forecast data by Open-Meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+const OUTDATED_CAPTION = /^Outdated forecast\. .*Forecast data by Open-Meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const TOP_ALTITUDE_EXPRESSION =
@@ -819,7 +822,7 @@ try {
   check("Retry loads the forecast once the network is back", offlineState.recovered);
 
   // A forecast saved three hours ago is due for a refresh. Without a network the page must still
-  // show it, marked as saved and not refreshed, and must not present it as a live forecast.
+  // show it with its age, marked as outdated, and say so when the user refreshes in vain.
   const leaveApp = async () => {
     await browser.send("Page.navigate", { url: "about:blank" });
     await waitForExpression(browser, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
@@ -837,18 +840,25 @@ try {
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   const savedNodes = await waitForAccessibility(
     browser,
-    (nodes) => isForecastReadyAccessibility(nodes) && nodes.some((node) => node.name.includes(REFRESH_FAILED)),
+    (nodes) => isForecastReadyAccessibility(nodes) && nodes.some((node) => OUTDATED_CAPTION.test(node.name.trim())),
     config.browser.forecastReadyTimeoutMillis,
     "saved forecast without a network",
   );
   offlineState.showsSavedForecast = savedNodes.some((node) => /saved forecast$/iu.test(node.name.trim())) &&
-    !savedNodes.some((node) => /live forecast/iu.test(node.name));
-  check("without a network the saved forecast is shown as saved and not refreshed", offlineState.showsSavedForecast);
+    !savedNodes.some((node) => node.name.includes(REFRESH_FAILED_OFFLINE));
+  check("without a network the saved forecast is shown as saved and outdated", offlineState.showsSavedForecast);
+  await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => nodes.some((node) => node.name.includes(REFRESH_FAILED_OFFLINE)),
+    config.browser.forecastReadyTimeoutMillis,
+    "message after a refresh without a network",
+  );
   apiMocks.offline = false;
   await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
   await waitForAccessibility(
     browser,
-    (nodes) => isForecastReadyAccessibility(nodes) && !nodes.some((node) => node.name.includes(REFRESH_FAILED)),
+    (nodes) => isForecastReadyAccessibility(nodes) && !nodes.some((node) => OUTDATED_CAPTION.test(node.name.trim())),
     config.browser.forecastReadyTimeoutMillis,
     "refresh after the network is back",
   );
@@ -1710,13 +1720,8 @@ function isForecastReadyAccessibility(nodes) {
   const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
-  const hasLoadedForecastStatus = nodes.some(
-    (node) => /(?:live|saved) forecast/iu.test(node.name),
-  );
-  const hasAttribution = nodes.some(
-    (node) => node.name.includes("Forecast data by Open-Meteo.com"),
-  );
-  return hasModeControls && hasShare && hasFavorite && hasLoadedForecastStatus && hasAttribution;
+  const hasCaption = nodes.some((node) => FORECAST_CAPTION.test(node.name.trim()));
+  return hasModeControls && hasShare && hasFavorite && hasCaption;
 }
 
 async function selectAndVerifyPreferences(client) {

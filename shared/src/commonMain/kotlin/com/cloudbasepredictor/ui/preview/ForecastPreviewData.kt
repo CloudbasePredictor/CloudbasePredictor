@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.ui.preview
 
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -62,10 +64,13 @@ object ForecastPreviewData {
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_752_220_800_000L,
+        age = ForecastAge(1, ForecastAgeUnit.HOURS),
         modelGeneratedAtMillis = 1_752_199_200_000L,
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
     )
+
+    val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",

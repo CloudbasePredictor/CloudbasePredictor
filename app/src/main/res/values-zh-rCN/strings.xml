@@ -90,6 +90,8 @@
     <string name="title_forecast">预报</string>
     <string name="loading_forecast_for_place">正在加载 %1$s 的预报…</string>
     <string name="loading_forecast">正在加载预报…</string>
+    <string name="forecast_refresh_failed">无法刷新，请稍后重试。</string>
+    <string name="forecast_refresh_failed_offline">无法刷新：没有网络连接。</string>
     <string name="forecast_error_offline">无法连接预报服务。请检查网络连接后重试。</string>
     <string name="forecast_error_timeout">预报服务未及时响应。请重试。</string>
     <string name="forecast_error_rate_limited">当前请求过多。请等待几分钟后重试。</string>
@@ -130,6 +132,12 @@
     <string name="title_weather_model">天气模型</string>
     <string name="model_selector_fell_back">已回退到 %1$s</string>
     <string name="model_selector_attribution">由 open-meteo.com 提供</string>
+    <string name="forecast_age_minutes">%1$d 分钟前</string>
+    <string name="forecast_age_hours">%1$d 小时前</string>
+    <plurals name="forecast_age_days">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <string name="cd_forecast_outdated">预报已过时</string>
 
     <!-- Map -->
     <string name="map_unavailable_title">地图提供商当前不可用。</string>

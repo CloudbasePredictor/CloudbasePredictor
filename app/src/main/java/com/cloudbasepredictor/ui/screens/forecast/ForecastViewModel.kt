@@ -14,6 +14,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.expiresAtMillis
 import com.cloudbasepredictor.data.forecast.exposedForecastDayCount
+import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.localDateAt
@@ -237,7 +238,7 @@ class ForecastViewModel @Inject constructor(
         .onStart { isObserved.value = true }
         .onCompletion { isObserved.value = false }
 
-    val uiState: StateFlow<ForecastUiState> = combine(
+    private val reducedUiState = combine(
         uiInputs,
         forecastModelRepository.selectedModel,
         favoritePlaces,
@@ -261,6 +262,15 @@ class ForecastViewModel @Inject constructor(
                 )
             },
         )
+    }
+
+    /** The age moves on every minute without preparing the charts again. */
+    val uiState: StateFlow<ForecastUiState> = combine(
+        reducedUiState,
+        forecastClock(clock::nowMillis) { now -> now + AGE_UPDATE_MILLIS },
+    ) { state, _ ->
+        val fetchedAtMillis = (state as? ForecastReadyUiState)?.forecastUpdatedAtMillis
+        if (fetchedAtMillis == null) state else state.copy(age = forecastAge(fetchedAtMillis, clock.nowMillis()))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -350,9 +360,8 @@ class ForecastViewModel @Inject constructor(
             ?.snapshot?.hourlyData?.dailyForecasts.orEmpty().any { it.date == selectedDate.value }
         val isOnItsWay = isLoading.value && loadingForecastDays >= requiredForecastDays
         val mustWait = clock.nowMillis() < refreshBackoff.value.untilMillis
-        if (!isShown && !isOnItsWay && !mustWait &&
-            !forecastRepository.isCached(place.id, model, requiredForecastDays)
-        ) {
+        val isMissing = !isShown && !isOnItsWay && !forecastRepository.isCached(place.id, model, requiredForecastDays)
+        if (isMissing && !mustWait) {
             startForecastLoad(
                 place = place,
                 model = model,
@@ -559,6 +568,8 @@ class ForecastViewModel @Inject constructor(
         }
     }
 }
+
+private const val AGE_UPDATE_MILLIS = 60_000L
 
 internal data class ForecastChartContext(
     val selectedForecastMode: ForecastMode,

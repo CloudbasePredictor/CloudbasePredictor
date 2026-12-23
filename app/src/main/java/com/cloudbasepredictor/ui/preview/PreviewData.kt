@@ -7,6 +7,8 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.theme.ThemePreference
@@ -130,8 +132,15 @@ object PreviewData {
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_715_777_600_000L,
+        age = ForecastAge(1, ForecastAgeUnit.HOURS),
         elevationKm = 0.58f, // Interlaken ~580m ASL
         favoritePlaces = favoritePlaces,
+    )
+
+    val forecastOutdatedUiState = forecastReadyUiState.copy(
+        isStale = true,
+        refreshError = ForecastLoadError.Offline,
+        age = ForecastAge(12, ForecastAgeUnit.HOURS),
     )
 
     val forecastLoadingUiState = ForecastLoadingUiState(

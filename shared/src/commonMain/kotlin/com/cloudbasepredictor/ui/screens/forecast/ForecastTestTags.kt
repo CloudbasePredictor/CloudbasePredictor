@@ -36,6 +36,7 @@ object ForecastTestTags {
     const val HELP_BUTTON = "forecast_help_button"
 
     const val MODEL_SELECTOR_BUTTON = "forecast_model_selector_button"
+    const val FORECAST_CAPTION = "forecast_caption"
     const val MODEL_OPTION_PREFIX = "forecast_model_option_"
 
     const val FORECAST_CHART_AREA = "forecast_chart_area"

@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.DisplayUnits
@@ -127,4 +128,9 @@ data class ForecastReadyUiState(
     val isStale: Boolean = false,
     /** Why the last refresh of the shown forecast failed, or null when it did not. */
     val refreshError: ForecastLoadError? = null,
-) : ForecastUiState
+    /** Age of the forecast now, or null while the shell does not show one. */
+    val age: ForecastAge? = null,
+) : ForecastUiState {
+    /** True when the user must not take the forecast for the latest one. */
+    val isOutdated: Boolean get() = isStale || refreshError != null
+}
