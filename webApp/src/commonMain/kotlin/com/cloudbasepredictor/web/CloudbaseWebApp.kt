@@ -82,6 +82,7 @@ fun CloudbaseWebApp(
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true
     }
+    val overlayState = remember { WebOverlayState() }
     var showFavorites by remember { mutableStateOf(false) }
     var autoOpenHandled by remember { mutableStateOf(false) }
 
@@ -99,7 +100,10 @@ fun CloudbaseWebApp(
 
     val strings = webStringsFor(preferences.language.resolve(environment.systemLanguageTag))
     MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) {
-        CompositionLocalProvider(LocalWebStrings provides strings) {
+        CompositionLocalProvider(
+            LocalWebStrings provides strings,
+            LocalWebOverlayState provides overlayState,
+        ) {
         Surface(modifier = modifier.fillMaxSize()) {
             ResponsiveWebScaffold(
                 selectedDestination = routeState.destination,
@@ -148,6 +152,7 @@ fun CloudbaseWebApp(
                                 scope.launch { environment.favoritePlaceStore.delete(place.id) }
                             },
                             onDismiss = { showFavorites = false },
+                            modifier = Modifier.padding(contentPadding),
                         )
                     }
                 }

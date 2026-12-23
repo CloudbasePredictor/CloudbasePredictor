@@ -53,6 +53,9 @@ The browser gate verifies:
 - keyboard entry into the accessible manual-add form, saving the typed location
   as a favorite, selecting it by tapping its map marker, and `Show forecast`
   navigation;
+- the Favorites dialog that opens by itself over the start map, at 390x844 and
+  1280x800: it changes the pixels above the map, `Close` and `Open forecast`
+  take real mouse clicks, and a click outside does not reach the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;
@@ -94,6 +97,12 @@ accessibility buttons without a native checked property. Those controls include
 an explicit `selected` or `not selected` accessible state in their name, and the
 gate accepts that state only when Chrome does not expose `checked`, `selected`,
 or `pressed` directly.
+
+The browser shows HTML elements (the maps, native inputs) above the canvas on
+which Compose draws. A dialog hidden by a map is still in the accessibility
+tree, and `element.click()` still activates it. Checks of anything that shares
+the screen with a map therefore use screenshot pixels and `clickControlWithMouse`,
+which presses whatever is on top at the control's place.
 
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate
