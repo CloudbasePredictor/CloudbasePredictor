@@ -11,6 +11,7 @@ import kotlin.js.JsAny
  */
 internal class MapDeviceLocation(
     private val onRequestStarted: () -> Unit,
+    private val onLocationFound: () -> Unit,
     private val onRequestedLocation: (PlaceLocation) -> Unit,
     private val onRequestFailed: () -> Unit,
 ) {
@@ -75,6 +76,8 @@ internal class MapDeviceLocation(
         val current = PlaceLocation(latitude = positionLatitude(position), longitude = positionLongitude(position))
         location = current
         render()
+        // Also after a failed request: the watch goes on and may succeed later.
+        onLocationFound()
         if (isRequested) {
             isRequested = false
             onRequestedLocation(current)

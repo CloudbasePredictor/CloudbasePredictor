@@ -31,6 +31,9 @@ const MOCK_LOCATION = Object.freeze({
 const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
 const FORECAST_URL_PATTERN = "https://api.open-meteo.com/*";
 const MAP_STYLE_HOST = "tiles.openfreemap.org";
+// One transparent pixel.
+const MAP_TILE =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
@@ -1053,6 +1056,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   let body;
   if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
+    if (!isPreflight) await state.forecastGate;
     if (state.offline) {
       if (!isPreflight) state.offlineRequests++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
@@ -1060,14 +1064,21 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : forecastBody;
   } else if (url.hostname === MAP_STYLE_HOST) {
-    if (state.isMapProviderDown) {
+    const isTile = url.pathname.startsWith("/styles/tile/");
+    if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
+      if (isTile) state.failedTiles++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = JSON.stringify({
+    body = isTile ? MAP_TILE : JSON.stringify({
       version: 8,
-      sources: {},
-      layers: [{ id: "background", type: "background", paint: { "background-color": "#dfeccd" } }],
+      sources: {
+        tiles: { type: "raster", tiles: [`https://${MAP_STYLE_HOST}/styles/tile/{z}/{x}/{y}.png`], tileSize: 256 },
+      },
+      layers: [
+        { id: "background", type: "background", paint: { "background-color": "#dfeccd" } },
+        { id: "tiles", type: "raster", source: "tiles" },
+      ],
     });
   } else {
     await client.send("Fetch.continueRequest", { requestId: params.requestId });
@@ -1083,10 +1094,10 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       { name: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
       { name: "Access-Control-Allow-Origin", value: "*" },
       { name: "Cache-Control", value: "no-store" },
-      { name: "Content-Type", value: "application/json; charset=utf-8" },
+      { name: "Content-Type", value: body === MAP_TILE ? "image/png" : "application/json; charset=utf-8" },
       { name: "Timing-Allow-Origin", value: "*" },
     ],
-    body: Buffer.from(body, "utf8").toString("base64"),
+    body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
 }
 
@@ -1761,15 +1772,34 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   })()`);
   const statusExpression = `(document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText ?? "")`;
 
-  apiMocks.isMapProviderDown = true;
+  apiMocks.mapProvider = "style-down";
   await openMap();
   await waitForExpression(client, `${statusExpression}.includes("reported an error")`, timeout, "map error");
   const retry = await elementCenter(".cloudbase-map-retry");
   check("a map that failed to load offers Retry", retry?.isHit === true, JSON.stringify(retry));
-  apiMocks.isMapProviderDown = false;
+  // A short notice must not take the error and its Retry away.
+  await evaluate(client, `(() => {
+    document.querySelector(".cloudbase-map-add-point").click();
+    document.querySelector("[data-testid=manual-favorite-name]").value = "Added while broken";
+    document.querySelector("[data-testid=manual-favorite-coordinates]").value = "47.7, 11.6";
+    document.querySelector(".cloudbase-map-manual-save").click();
+  })()`);
+  await waitForExpression(client, `${statusExpression}.includes("Added while broken")`, timeout, "added notice");
+  // The second favorite opens the list of favorites, as at a start on the map.
+  await waitForAccessibleControl(client, "Open forecast for Added while broken", timeout, "favorites after adding");
+  await clickPoint(client, { x: 8, y: 330 });
+  await delay(500);
+  const messageWithNotice = await evaluate(client, statusExpression);
+  const retryWithNotice = await elementCenter(".cloudbase-map-retry");
+  check(
+    "a notice leaves the map error and Retry in place",
+    messageWithNotice.includes("reported an error") && retryWithNotice?.isHit === true,
+    JSON.stringify({ messageWithNotice, retryWithNotice }),
+  );
+  apiMocks.mapProvider = "ok";
   if (retry !== null) {
-    await clickPoint(client, retry);
-    await waitForExpression(client, `${statusExpression} === ""`, timeout, "map after Retry");
+    await evaluate(client, `document.querySelector(".cloudbase-map-retry")?.click()`);
+    await waitForExpression(client, `!${statusExpression}.includes("map")`, timeout, "map after Retry").catch(() => {});
   }
   const afterRetry = await evaluate(client, `({
     message: ${statusExpression},
@@ -1778,7 +1808,7 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
       .filter((label) => label.getBoundingClientRect().width > 0)
       .map((label) => label.textContent)
   })`);
-  check("Retry loads the map", afterRetry.message === "" && afterRetry.maps === 1, JSON.stringify(afterRetry));
+  check("Retry loads the map", !afterRetry.message.includes("map") && afterRetry.maps === 1, JSON.stringify(afterRetry));
   check("map tab names the favorite pins", afterRetry.labels.includes(MOCK_LOCATION.name), afterRetry.labels.join(", "));
 
   const locationState = `({
@@ -1800,7 +1830,22 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
 
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
+  // Without coordinates the browser reports that the position is unavailable.
+  await client.send("Emulation.setGeolocationOverride", {});
+  await openMap();
+  await clickPoint(client, await elementCenter(".cloudbase-map-geolocate"));
+  await waitForExpression(client, `${statusExpression}.includes("location")`, timeout, "location message");
+  await waitForExpression(client, `!${statusExpression}.includes("Finding")`, timeout, "location error");
   await client.send("Emulation.setGeolocationOverride", position);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-device-location") !== null`,
+    timeout,
+    "position after a failure",
+  ).catch(() => {});
+  const messageAfterFix = await evaluate(client, statusExpression);
+  check("a position that arrives late clears the location error", messageAfterFix === "", messageAfterFix);
+
   await openMap();
   await waitForExpression(
     client,
@@ -1822,7 +1867,30 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   check("map follows the allowed position with a dot", true);
   await client.send("Emulation.clearGeolocationOverride");
   await client.send("Browser.resetPermissions");
-  return { retry, afterRetry, beforePermission, close };
+
+  apiMocks.mapProvider = "tiles-down";
+  await openMap();
+  await waitForExpression(client, `document.querySelector(".cloudbase-map-retry") !== null`, timeout, "tile errors");
+  await evaluate(client, `document.querySelector(".cloudbase-map-retry").dataset.first = "yes"`);
+  // Beside the message and the selection card.
+  const dragMap = () => dragMouse(client, { x: 40, y: 150 }, { x: 40, y: 290 });
+  const failedBefore = apiMocks.failedTiles;
+  await dragMap();
+  await dragMap();
+  await delay(500);
+  const isSameRetry = await evaluate(client, `document.querySelector(".cloudbase-map-retry")?.dataset.first === "yes"`);
+  check(
+    "further tile errors keep the same Retry button",
+    isSameRetry && apiMocks.failedTiles > failedBefore,
+    `${apiMocks.failedTiles - failedBefore} more failed tiles`,
+  );
+  apiMocks.mapProvider = "ok";
+  await dragMap();
+  await dragMap();
+  await waitForExpression(client, `${statusExpression} === ""`, timeout, "map recovery").catch(() => {});
+  const messageAfterRecovery = await evaluate(client, statusExpression);
+  check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
+  return { retry, messageWithNotice, afterRetry, beforePermission, close, messageAfterFix, isSameRetry };
 }
 
 function forecastUrl(appUrl, location, view) {

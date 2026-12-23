@@ -277,7 +277,7 @@ private class MapLibreBinding(
     private var appliedLayer: MapLayerPreference? = null
     private var root: HTMLDivElement? = null
     private var mapContainer: HTMLDivElement? = null
-    private var status: HTMLDivElement? = null
+    private val status = WebMapStatus(strings, onRetry = ::retryMap)
     private var northResetButton: HTMLButtonElement? = null
     private var manualForm: HTMLDivElement? = null
     private var manualFormKeydownListener: ((Event) -> Unit)? = null
@@ -292,15 +292,15 @@ private class MapLibreBinding(
     private var attributionButton: HTMLButtonElement? = null
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
-    private var hasLoadedTile = false
-    private var hasMapError = false
+    private var hasTileSinceError = false
     private val deviceLocation = MapDeviceLocation(
-        onRequestStarted = { showStatus(strings.findingLocation, isError = false) },
-        onRequestedLocation = { location ->
-            showStatus("", isError = false)
-            selectDeviceLocation(location)
+        onRequestStarted = { status.showNotice(strings.findingLocation) },
+        onLocationFound = {
+            status.clearNotice(strings.findingLocation)
+            status.clearNotice(strings.locationError)
         },
-        onRequestFailed = { showStatus(strings.locationError, isError = true) },
+        onRequestedLocation = ::selectDeviceLocation,
+        onRequestFailed = { status.showNotice(strings.locationError, isError = true) },
     )
     private val layerButtons = mutableMapOf<MapLayerPreference, HTMLButtonElement>()
 
@@ -316,7 +316,8 @@ private class MapLibreBinding(
     }
 
     private fun loadMap(host: HTMLDivElement, camera: MapCameraPosition) {
-        showStatus(strings.loadingMap, isError = false)
+        status.clearMapError()
+        status.showNotice(strings.loadingMap)
         loadJob = scope.launch {
             try {
                 val module = loadMapLibreBundle().await()
@@ -324,7 +325,7 @@ private class MapLibreBinding(
                 mapModule = module
                 createMap(host, module, requireNotNull(latestState), camera)
             } catch (_: Throwable) {
-                if (!disposed) showMapError(strings.mapLoadError)
+                if (!disposed) status.showMapError(strings.mapLoadError)
             }
         }
     }
@@ -355,7 +356,6 @@ private class MapLibreBinding(
         releaseCurrentMap()
         root = null
         mapContainer = null
-        status = null
         northResetButton = null
         manualFormKeydownListener?.let { listener ->
             manualForm?.removeEventListener("keydown", listener)
@@ -434,10 +434,7 @@ private class MapLibreBinding(
         host.appendChild(addPoint)
         buildManualAddForm(host)
 
-        status = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-status"
-            setAttribute("role", "status")
-        }.also(host::appendChild)
+        host.appendChild(status.element)
 
         buildSelectionCard(host)
         buildAttribution(host)
@@ -589,7 +586,7 @@ private class MapLibreBinding(
             is ManualFavoriteInputResult.Valid -> {
                 onAddFavorite(result.input.toSavedPlace())
                 hideManualForm()
-                showStatus(strings.addedToFavorites.replace("%s", result.input.name), isError = false)
+                status.showNotice(strings.addedToFavorites.replace("%s", result.input.name))
             }
             is ManualFavoriteInputResult.Invalid -> {
                 manualError?.apply {
@@ -628,11 +625,14 @@ private class MapLibreBinding(
         )
         map = createdMap
         subscriptions += createdMap.on("data") { event ->
-            if (isTileEvent(event)) hasLoadedTile = true
+            if (isTileEvent(event)) hasTileSinceError = true
+        }
+        subscriptions += createdMap.on("idle") {
+            if (hasTileSinceError) status.clearMapError()
         }
         subscriptions += createdMap.on("load") {
-            // MapLibre also reports "load" when every tile failed, which leaves an empty map.
-            if (hasLoadedTile || !hasMapError) showStatus("", isError = false)
+            // MapLibre also reports "load" when every tile failed: an error outlasts it.
+            status.clearNotice(strings.loadingMap)
             createdMap.resize()
             saveCamera(createdMap)
             reportViewport(createdMap)
@@ -654,8 +654,8 @@ private class MapLibreBinding(
             )
         }
         subscriptions += createdMap.on("error") {
-            hasMapError = true
-            showMapError(strings.mapProviderError)
+            hasTileSinceError = false
+            status.showMapError(strings.mapProviderError)
         }
         resizeObserver = createResizeObserver { createdMap.resize() }.also { observer ->
             observer.observe(host)
@@ -840,20 +840,6 @@ private class MapLibreBinding(
         )
     }
 
-    private fun showMapError(message: String) {
-        showStatus(message, isError = true)
-        status?.appendChild(domButton(strings.actionRetry, "cloudbase-map-retry") { retryMap() })
-    }
-
-    private fun showStatus(message: String, isError: Boolean) {
-        status?.apply {
-            textContent = message
-            className = "cloudbase-map-status" + if (isError) " error" else ""
-            style.display = if (message.isEmpty()) "none" else "block"
-            setAttribute("role", if (isError) "alert" else "status")
-        }
-    }
-
     private fun releaseCurrentMap() {
         resizeObserver?.disconnect()
         resizeObserver = null
@@ -862,8 +848,7 @@ private class MapLibreBinding(
         markers.values.forEach { it.marker.remove() }
         markers.clear()
         deviceLocation.hide()
-        hasLoadedTile = false
-        hasMapError = false
+        hasTileSinceError = false
         map?.remove()
         map = null
         mapModule = null
