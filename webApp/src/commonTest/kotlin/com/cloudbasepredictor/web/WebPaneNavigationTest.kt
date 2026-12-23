@@ -20,7 +20,7 @@ class WebPaneNavigationTest {
     private val portrait = windowLayout(360f, 740f)
 
     private fun navigation(layout: WindowLayout = desktop) =
-        WebPaneNavigation(layout, panes, route) { route = it }
+        WebPaneNavigation(layout, panes, route, onNavigate = { route = it }, onMapMove = { route = it })
 
     @Test
     fun closedPanesComeBackFromTheRail() {

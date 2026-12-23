@@ -17,6 +17,8 @@ internal class WebPaneNavigation(
     private val panes: PanePreferences,
     val route: WebRouteState,
     val onNavigate: (WebRouteState) -> Unit,
+    /** Like [onNavigate], for the places on the way of a map that the user moves. */
+    private val onMapMove: (WebRouteState) -> Unit,
 ) {
     private val isForecastPage = route.destination == WebDestination.Forecast
 
@@ -53,6 +55,9 @@ internal class WebPaneNavigation(
         val next = route.copy(destination = WebDestination.Forecast, location = location)
         if (next != route) onNavigate(next)
     }
+
+    /** The forecast beside the map follows its center. */
+    fun followMap(location: PlaceLocation) = onMapMove(route.copy(location = location))
 
     fun closeForecast() = open(WebDestination.Map)
 

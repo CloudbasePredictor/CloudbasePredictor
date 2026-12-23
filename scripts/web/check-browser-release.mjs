@@ -2567,7 +2567,8 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await evaluate(client, "history.back()");
   await waitForPage("map");
   // The address changes before the panes do.
-  await delay(700);
+  const mapWidth = `document.querySelector('[data-testid="web-map-host"]')?.getBoundingClientRect().width`;
+  await waitForExpression(client, `${mapWidth} === 1200`, timeout, "map alone during a drag");
   await release();
   await delay(700);
   await waitForMap(client, "map after going back during a drag");
@@ -2581,6 +2582,50 @@ async function exercisePanes(client, appUrl, apiMocks) {
     Math.abs(unfinished.x - cutByBack.before) <= 1,
     JSON.stringify({ cutByResize, cutByBack, unfinished }),
   );
+
+  // The forecast follows the map; however often the user moves it, one step back is the place before.
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 1280, height: 800 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the map moves");
+  await waitForMap(client, "map before it moves");
+  await delay(1_000);
+  apiMocks.location = null;
+  const historyState = async () => {
+    const { currentIndex, entries } = await client.send("Page.getNavigationHistory");
+    return { index: currentIndex, url: entries[currentIndex].url };
+  };
+  const moveMap = async (distance) => {
+    const { x, y, width, height } = await mapBounds(client);
+    const from = { x: x + width / 2, y: y + height / 2 + 100 };
+    const hash = await evaluate(client, "location.hash");
+    // Moves that follow each other too fast are refused.
+    await delay(1_700);
+    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
+    await waitForExpression(client, `location.hash !== ${JSON.stringify(hash)}`, timeout, "forecast that follows the map");
+    return historyState();
+  };
+  // The browser keeps 50 entries, which the checks before this one have used up.
+  await client.send("Page.resetNavigationHistory");
+  const beforeMoves = await historyState();
+  const moves = [await moveMap(80), await moveMap(-60), await moveMap(70)];
+  check(
+    "all moves of the map share one history entry",
+    moves.every(({ index }) => index === beforeMoves.index + 1) && new Set(moves.map(({ url }) => url)).size === 3,
+    JSON.stringify({ beforeMoves, moves }),
+  );
+  await delay(500);
+  const root = await mapBounds(client);
+  await clickPoint(client, { x: root.x + root.width / 4, y: root.y + root.height * 0.7 });
+  await waitForExpression(client, `location.href !== ${JSON.stringify(moves[2].url)}`, timeout, "tapped place");
+  const tapped = await historyState();
+  check("a tap on the map adds a history entry", tapped.index === beforeMoves.index + 2, JSON.stringify(tapped));
+  await delay(1_500);
+  for (const [label, url] of [["to the moved map", moves[2].url], ["to the place before all moves", beforeMoves.url]]) {
+    await evaluate(client, "history.back()");
+    await delay(2_000);
+    const back = await historyState();
+    check(`the browser goes back ${label}`, back.url === url, JSON.stringify({ back, url }));
+  }
+  apiMocks.location = MOCK_LOCATION;
 
   await openWithFavorites(client, appUrl, { width: 1280, height: 800 });
   await waitForMap(client, "map beside a forecast without a place");

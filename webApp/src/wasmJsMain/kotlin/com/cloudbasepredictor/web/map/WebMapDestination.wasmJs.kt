@@ -54,6 +54,7 @@ internal actual fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
+    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -109,6 +110,7 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = onLocationConfirmed,
+        onMapMoved = onMapMoved,
         onCameraChanged = onCameraChanged,
         onAddFavorite = onAddFavorite,
         onFavoritesClick = onFavoritesClick,
@@ -224,6 +226,7 @@ private fun WebMapSurface(
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
+    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -238,6 +241,7 @@ private fun WebMapSurface(
     val currentViewportChanged = rememberUpdatedState(onViewportChanged)
     val currentLayerSelected = rememberUpdatedState(onLayerSelected)
     val currentLocationConfirmed = rememberUpdatedState(onLocationConfirmed)
+    val currentMapMoved = rememberUpdatedState(onMapMoved)
     val currentCameraChanged = rememberUpdatedState(onCameraChanged)
     val currentAddFavorite = rememberUpdatedState(onAddFavorite)
     val currentFavoritesClick = rememberUpdatedState(onFavoritesClick)
@@ -253,6 +257,7 @@ private fun WebMapSurface(
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
             onLocationConfirmed = { currentLocationConfirmed.value(it) },
+            onMapMoved = { currentMapMoved.value(it) },
             onCameraChanged = { currentCameraChanged.value(it) },
             onAddFavorite = { currentAddFavorite.value(it) },
             onFavoritesClick = { currentFavoritesClick.value() },
@@ -293,6 +298,7 @@ private class MapLibreBinding(
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
     private val onLocationConfirmed: (PlaceLocation) -> Unit,
+    onMapMoved: (PlaceLocation) -> Unit,
     private val onCameraChanged: (MapCameraPosition) -> Unit,
     private val onAddFavorite: (SavedPlace) -> Unit,
     private val onFavoritesClick: () -> Unit,
@@ -329,7 +335,7 @@ private class MapLibreBinding(
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
     private var hasTileSinceError = false
-    private val follower = WebMapForecastFollower(strings, status, onLocationConfirmed)
+    private val follower = WebMapForecastFollower(strings, status, onMapMoved)
     private val deviceLocation = MapDeviceLocation(
         onRequestStarted = { status.showNotice(strings.findingLocation) },
         onLocationFound = {
@@ -985,6 +991,7 @@ private fun WebMapDestinationPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
+        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

@@ -87,7 +87,8 @@ The browser gate verifies:
   reload, either pane closes and comes back from the rail or with the browser's Back,
   the only pane has no close button, a forecast without a place can be closed too, a
   border that goes away during its drag leaves the map and its place as they were, and
-  a map opened by its address is still alone after the settings;
+  a map opened by its address is still alone after the settings, and one step back leads
+  from a map that was moved several times to the place before;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
   gets the height, every control whole and on screen, the way to the map, the
   settings, About and back with real mouse clicks, and the favorites in reach

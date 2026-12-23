@@ -43,13 +43,17 @@ import com.cloudbasepredictor.web.settings.WebSettingsDestination
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 
-/** [onBack] leaves a page that has a Back button; it gets the page to show when there is none to go back to. */
+/**
+ * [onMapMove] is [onNavigate] for a forecast that follows the map. [onBack] leaves a page that has a Back
+ * button; it gets the page to show when there is none to go back to.
+ */
 @Suppress("LongMethod")
 @Composable
 fun CloudbaseWebApp(
     environment: WebAppEnvironment,
     routeState: WebRouteState,
     onNavigate: (WebRouteState) -> Unit,
+    onMapMove: (WebRouteState) -> Unit,
     onBack: (parent: WebRouteState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -101,7 +105,9 @@ fun CloudbaseWebApp(
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val layout = windowLayout(maxWidth.value, maxHeight.value)
                 CompositionLocalProvider(LocalWindowLayout provides layout) {
-                    val navigation = WebPaneNavigation(layout, environment.panePreferences, routeState, onNavigate)
+                    val navigation = WebPaneNavigation(
+                        layout, environment.panePreferences, routeState, onNavigate, onMapMove,
+                    )
                     RememberForecastPane(navigation)
                     val content = WebAppContent(
                         environment = environment,
@@ -287,6 +293,7 @@ private fun WebPanes(content: WebAppContent) {
                 onCameraChanged = environment.mapCameraStore::write,
                 onAddFavorite = content.onAddFavorite,
                 onLocationConfirmed = navigation::openForecast,
+                onMapMoved = navigation::followMap,
                 onFavoritesClick = content.onFavoritesClick,
                 onSettingsClick = { navigation.open(WebDestination.Settings) },
                 modifier = Modifier.fillMaxSize(),
