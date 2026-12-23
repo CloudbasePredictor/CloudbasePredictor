@@ -926,6 +926,8 @@ try {
   const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
   const startup = await exerciseStartup(launched.debuggerUrl, baseUrl);
+  // An app left open here would react to the storage of the next pages first.
+  await browser.send("Page.navigate", { url: "about:blank" });
   const unusualStates = await exerciseUnusualStates(launched.debuggerUrl, baseUrl);
 
   check(
@@ -1078,12 +1080,15 @@ try {
   browser?.close();
   if (chrome) await stopChrome(chrome);
   if (server) await new Promise((resolveClose) => server.close(resolveClose));
-  if (profileDirectory) {
-    try {
-      rmSync(profileDirectory, { recursive: true, force: true });
-    } catch (error) {
-      console.warn(`Could not remove temporary Chromium profile: ${error}`);
-    }
+  if (profileDirectory) removeProfile(profileDirectory);
+}
+
+/** Child processes of a stopped browser can still write there for a moment, which says nothing about the app. */
+function removeProfile(directory) {
+  try {
+    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`Could not remove temporary Chromium profile: ${error}`);
   }
 }
 
@@ -1139,7 +1144,7 @@ function installDeterministicApiMocks(client) {
 async function fulfillDeterministicApiRequest(client, params, forecastBody, state) {
   const url = new URL(params.request.url);
   if (url.pathname.endsWith(".wasm")) {
-    await state.answerModule(params.requestId);
+    await state.answerModule(params.requestId, url.pathname);
     return;
   }
   const method = params.request.method;
@@ -2202,8 +2207,7 @@ async function exerciseSoftwareCompositing(appUrl) {
   } finally {
     client?.close();
     await stopChrome(software.process);
-    // Its child processes can still write there for a moment.
-    rmSync(software.profileDirectory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    removeProfile(software.profileDirectory);
   }
 }
 
@@ -2449,8 +2453,10 @@ async function exerciseStartup(debuggerUrl, appUrl) {
     });
     await client.send("Page.navigate", { url });
     await waitForText("Loading…", "loading screen");
+    await evaluate(client, `setTimeout(() => { Promise.reject(new Error("other")); throw new Error("other script"); });`);
+    await delay(500);
     states.loading = await screen();
-    check("a loading screen covers the page", states.loading.covers && !states.loading.reload, JSON.stringify(states.loading));
+    check("a loading screen covers the page and stays through an error of another script", states.loading.covers && !states.loading.reload && states.loading.text.includes("Loading…"), JSON.stringify(states.loading));
     release();
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "app after the loading screen");
     check("the loading screen leaves with the app on the screen", await screen() === null);
@@ -2459,12 +2465,19 @@ async function exerciseStartup(debuggerUrl, appUrl) {
     const nodes = await accessibilitySnapshot(client);
     check("an error after startup leaves the app alone", await screen() === null && isForecastReadyAccessibility(nodes));
 
-    await client.send("Page.navigate", { url: "about:blank" });
-    await interceptModule((requestId) => client.send("Fetch.failRequest", { requestId, errorReason: "ConnectionReset" }));
-    await client.send("Page.navigate", { url });
-    await waitForText("The app could not start.", "failed download");
-    states.failed = await screen();
-    check("a failed download offers to reload", states.failed.covers && states.failed.reload, JSON.stringify(states.failed));
+    // The app and the drawing library are two modules, and either download can fail.
+    const modules = [...new Set(transfers.map(({ path }) => path).filter((path) => path.endsWith(".wasm")))];
+    check("the app consists of two modules", modules.length === 2, modules.join());
+    for (const failing of modules) {
+      await client.send("Page.navigate", { url: "about:blank" });
+      await interceptModule((requestId, path) => path.endsWith(failing)
+        ? client.send("Fetch.failRequest", { requestId, errorReason: "ConnectionReset" })
+        : client.send("Fetch.continueRequest", { requestId }));
+      await client.send("Page.navigate", { url });
+      await waitForText("The app could not start.", `failed download of ${failing}`);
+      states.failed = await screen();
+      check("a failed download offers to reload", states.failed.covers && states.failed.reload, failing);
+    }
     await interceptModule((requestId) => client.send("Fetch.continueRequest", { requestId }));
     await clickControlWithMouse(client, "Reload", timeout);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "app after Reload");
@@ -2479,9 +2492,9 @@ async function exerciseStartup(debuggerUrl, appUrl) {
     await waitForText("This browser cannot run the app.", "unsupported browser");
     await delay(1_000);
     states.unsupported = await screen();
-    const modules = transfers.slice(downloads).filter(({ path }) => path.endsWith(".wasm")).length;
+    const downloaded = transfers.slice(downloads).filter(({ path }) => path.endsWith(".wasm")).length;
     check("an unsupported browser is told so", states.unsupported.covers && !states.unsupported.reload);
-    check("an unsupported browser does not download the app", modules === 0, String(modules));
+    check("an unsupported browser does not download the app", downloaded === 0, String(downloaded));
     check("startup pages have no mock failures", mocks.failures.length === 0, mocks.failures.join("; "));
     return states;
   } finally {
@@ -2560,9 +2573,26 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await waitForExpression(client, `location.hash.includes("view=cloud")`, timeout, "address after the limit");
     check("the app works on at the history limit and the address catches up", refused >= 2, String(refused));
 
+    // A page that is left while the browser still refuses keeps its last view.
+    await evaluate(client, "globalThis.__cloudbaseHistoryLimit = true");
+    await clickAccessibleControl(client, "Wind", timeout);
+    await waitForAccessibility(client, (nodes) => hasText(nodes, "Wind selected"), timeout, "Wind before the map");
+    await clickAccessibleControl(client, "Open map", timeout);
+    await waitForExpression(client, `!location.hash.includes("/forecast")`, timeout, "map at the limit");
+    await evaluate(client, "globalThis.__cloudbaseHistoryLimit = false; history.back();");
+    await waitForAccessibility(client, (nodes) => hasText(nodes, "Wind selected"), timeout, "Wind after Back");
+    await waitForExpression(client, `location.hash.includes("view=wind")`, timeout, "address of Wind after Back");
+    check("Back returns to the last view of a page left at the history limit", true);
+
     const good = { ...MOCK_FAVORITE, id: "place:good", name: "Good hill", latitude: 46.5 };
     await openWithFavorites(client, `${appUrl}#/forecast`, { width: 390, height: 844 }, [good, { id: "bad", latitude: "north" }]);
     const openFavorites = (page) => clickControlWithMouse(page, "Favorite locations", timeout);
+    await waitForAccessibility(client, (nodes) => hasText(nodes, "Favorites missing"), timeout, "notice of a bad favorite");
+    await clickControlWithMouse(client, "OK", timeout);
+    await reloadCurrentPage(client);
+    await waitForAccessibleControl(client, "Favorite locations", timeout, "page after the notice");
+    await delay(1_000);
+    check("a favorite that cannot be read is told once", !hasText(await accessibilitySnapshot(client), "Favorites missing"));
     await openFavorites(client);
     await waitForAccessibleControl(client, "Open forecast for Good hill", timeout, "good favorite beside a bad one");
     check("a favorite that cannot be read does not hide the others", true);

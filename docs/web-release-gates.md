@@ -124,17 +124,17 @@ The browser gate verifies:
 - choosing Deutsch translating the interface at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
-- the page around the app: a loading screen while the module is on its way, a panel with
-  `Reload` after a failed download or an error while starting, a message for a browser
-  that cannot run the app, without downloading it, and no change to the page by an error
-  after the start;
+- the page around the app: a loading screen while the module is on its way, also after an
+  error of another script, a panel with `Reload` after a failed download of either module
+  or an error of the app while starting, a message for a browser that cannot run the app,
+  without downloading it, and no change to the page by an error after the start;
 - links that name a day by `date=` or by the older `day=`: the right day, and a message with
   today for a day that is over and with the last day for one the forecast does not reach;
 - a forecast and a working `Refresh` while IndexedDB does not answer;
 - the app and its address bar after the browser refused history calls, as Safari does
-  after 100 of them in 10 seconds;
-- favorites beside one that cannot be read, favorites saved in two tabs, and the message
-  that a favorite was not stored;
+  after 100 of them in 10 seconds, also for a page that is left meanwhile;
+- favorites beside one that cannot be read, with a message about it once, favorites saved
+  in two tabs, and the message that a favorite was not stored;
 - uncaught exceptions during startup and the complete parity journey.
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
