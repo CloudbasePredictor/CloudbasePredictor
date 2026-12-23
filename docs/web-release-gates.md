@@ -53,6 +53,9 @@ The browser gate verifies:
 - keyboard entry into the accessible manual-add form, saving the typed location
   as a favorite, selecting it by tapping its map marker, and `Show forecast`
   navigation;
+- the favorite editor: prefilled with the current name, renaming without losing
+  or duplicating the favorite, the new name in the URL and after a reload,
+  deleting and saving again;
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
   1280x800: it changes the pixels above the map, `Close` and `Open forecast`
   take real mouse clicks, and a click outside does not reach the map;

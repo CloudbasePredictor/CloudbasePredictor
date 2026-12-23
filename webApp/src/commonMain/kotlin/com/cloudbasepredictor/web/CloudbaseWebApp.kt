@@ -119,15 +119,17 @@ fun CloudbaseWebApp(
                         preferences = preferences,
                         favoritePlaces = favoritePlaces,
                         onNavigate = onNavigate,
-                        onFavoriteToggle = { location, isFavorite ->
+                        onSaveFavorite = { location, name ->
                             scope.launch {
-                                val place = location.toSavedPlace().copy(isFavorite = true)
-                                if (isFavorite) {
-                                    environment.favoritePlaceStore.delete(place.id)
-                                } else {
-                                    environment.favoritePlaceStore.upsert(place)
-                                }
+                                val place = location.toSavedPlace()
+                                val saved = environment.favoritePlaceStore.findById(place.id) ?: place
+                                environment.favoritePlaceStore.upsert(saved.copy(name = name, isFavorite = true))
                             }
+                            // The route carries the name into the address bar and the shared link.
+                            onNavigate(routeState.copy(location = location.copy(name = name)))
+                        },
+                        onDeleteFavorite = { location ->
+                            scope.launch { environment.favoritePlaceStore.delete(location.toSavedPlace().id) }
                         },
                         onShareRequested = { copyWebShareUrl(routeState) },
                         onAddFavorite = { place ->
@@ -292,7 +294,8 @@ private fun DestinationContent(
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onNavigate: (WebRouteState) -> Unit,
-    onFavoriteToggle: (PlaceLocation, Boolean) -> Unit,
+    onSaveFavorite: (PlaceLocation, String) -> Unit,
+    onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     contentPadding: PaddingValues,
@@ -309,7 +312,8 @@ private fun DestinationContent(
                 favoritePlaces = favoritePlaces,
                 onRouteChanged = onNavigate,
                 onForecastModelSelected = environment.preferences::selectForecastModel,
-                onFavoriteToggle = onFavoriteToggle,
+                onSaveFavorite = onSaveFavorite,
+                onDeleteFavorite = onDeleteFavorite,
                 onShareRequested = onShareRequested,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,

@@ -124,9 +124,13 @@ class BrowserLocalStorageTest {
             val reloaded = BrowserLocalStorageFavoritePlaceStore(storageKey, legacyKey)
             assertEquals(listOf("Second", "Brauneck"), reloaded.readAll().map(SavedPlace::name))
 
+            reloaded.upsert(places.single().copy(name = "Start"))
+            val renamed = BrowserLocalStorageFavoritePlaceStore(storageKey, legacyKey).readAll()
+            assertEquals(listOf("Second", "Start"), renamed.map(SavedPlace::name))
+
             reloaded.delete(additional.id)
             val afterDelete = BrowserLocalStorageFavoritePlaceStore(storageKey, legacyKey).readAll()
-            assertEquals(listOf("Brauneck"), afterDelete.map(SavedPlace::name))
+            assertEquals(listOf("Start"), afterDelete.map(SavedPlace::name))
         } finally {
             window.localStorage.removeItem(storageKey)
             window.localStorage.removeItem(legacyKey)

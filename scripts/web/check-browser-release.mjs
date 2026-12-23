@@ -30,6 +30,7 @@ const MOCK_LOCATION = Object.freeze({
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
+const RENAMED_FAVORITE = "Brauneck west launch";
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
 const INTERACTIVE_ROLES = new Set([
   "button",
@@ -557,22 +558,7 @@ try {
   const copiedShareUrl = await evaluate(browser, "globalThis.__cloudbaseCopiedText");
   check("Copy link writes the complete shareable URL", copiedShareUrl === expectedShareUrl, copiedShareUrl);
 
-  // The location was saved from the map's manual-add form, so the forecast opens already favorited.
-  // Toggle it off and on again to exercise both directions of the forecast favorite control.
-  await clickAccessibleControl(browser, "Remove favorite", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    "Save favorite",
-    config.browser.interactionTimeoutMillis,
-    "favorite toggle after removal",
-  );
-  await clickAccessibleControl(browser, "Save favorite", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    "Remove favorite",
-    config.browser.interactionTimeoutMillis,
-    "favorite toggle",
-  );
+  const favoriteRename = await exerciseFavoriteEditor(browser);
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
@@ -898,6 +884,7 @@ try {
         storageBeforeReload: favoriteStorageBeforeReload,
         storageAfterReload: favoriteStorageAfterReload,
       },
+      favoriteRename,
       mapDialogs,
       offlineRecovery: offlineState,
       language: languageState,
@@ -1226,6 +1213,60 @@ async function exerciseForecastModes(client) {
   return results;
 }
 
+// Renames the saved favorite, deletes it, and saves it again under its first name.
+async function exerciseFavoriteEditor(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const readNames = () => evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? '{"places":[]}').places
+      .map((place) => place.name)`,
+  );
+  const saveAs = async (openName, name) => {
+    await clickControlWithMouse(client, openName, timeout);
+    const nodes = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+      timeout,
+      `${openName} dialog`,
+    );
+    const input = findAccessibleTextInput(nodes, "Favorite name");
+    await exerciseTextInput(client, input.backendDOMNodeId, name);
+    await clickControlWithMouse(client, "Save", timeout);
+    await waitForExpression(
+      client,
+      `(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(name)}) &&
+        new URLSearchParams(location.hash.split("?")[1] ?? "").get("name") === ${JSON.stringify(name)}`,
+      timeout,
+      `favorite saved as ${name}`,
+    );
+    return input.value;
+  };
+
+  const namesBefore = await readNames();
+  const prefilled = await saveAs("Edit favorite", RENAMED_FAVORITE);
+  const namesAfter = await readNames();
+  check("favorite editor is prefilled with the current name", prefilled === MOCK_LOCATION.name, prefilled);
+  check(
+    "renaming a favorite neither loses nor duplicates it",
+    namesBefore.length === 1 && namesBefore[0] === MOCK_LOCATION.name &&
+      namesAfter.length === 1 && namesAfter[0] === RENAMED_FAVORITE,
+    `${JSON.stringify(namesBefore)} -> ${JSON.stringify(namesAfter)}`,
+  );
+  await reloadCurrentPage(client);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "renamed favorite after reload");
+  check(
+    "forecast shows the new favorite name after reload",
+    await accessibilityContainsName(client, RENAMED_FAVORITE),
+  );
+
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  await clickControlWithMouse(client, "Delete", timeout);
+  await waitForAccessibleControl(client, "Save favorite", timeout, "favorite control after deletion");
+  await saveAs("Save favorite", MOCK_LOCATION.name);
+  await waitForAccessibleControl(client, "Edit favorite", timeout, "favorite control after saving");
+  return { prefilled, namesBefore, namesAfter };
+}
+
 // The favorites dialog opens by itself over the map. The map is HTML above the canvas, so the
 // accessibility tree and element.click() worked even while the map hid the dialog and took its taps.
 // Therefore compare pixels and send real mouse input.
@@ -1339,7 +1380,7 @@ function isForecastReadyAccessibility(nodes) {
     (mode) => findAccessibleControl(nodes, mode.controlName) !== undefined,
   );
   const hasShare = findAccessibleControl(nodes, "Copy link") !== undefined;
-  const hasFavorite = ["Save favorite", "Remove favorite"].some(
+  const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
   const hasLoadedForecastStatus = nodes.some(
@@ -1893,6 +1934,7 @@ async function exerciseTextInput(client, backendDOMNodeId, text) {
     key: "a",
     code: "KeyA",
     modifiers: 2,
+    commands: ["selectAll"],
   });
   await client.send("Input.dispatchKeyEvent", {
     type: "keyUp",
@@ -1900,7 +1942,7 @@ async function exerciseTextInput(client, backendDOMNodeId, text) {
     code: "KeyA",
     modifiers: 2,
   });
-  await client.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace" });
+  await client.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
   await client.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace" });
   await client.send("Input.insertText", { text });
   await delay(200);

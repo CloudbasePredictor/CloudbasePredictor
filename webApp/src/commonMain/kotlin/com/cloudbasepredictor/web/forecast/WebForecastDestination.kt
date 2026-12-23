@@ -57,6 +57,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.favoriteDialogInitialName
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
@@ -80,7 +81,8 @@ fun WebForecastDestination(
     favoritePlaces: List<SavedPlace>,
     onRouteChanged: (WebRouteState) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
-    onFavoriteToggle: (PlaceLocation, Boolean) -> Unit,
+    onSaveFavorite: (PlaceLocation, String) -> Unit,
+    onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
@@ -99,7 +101,9 @@ fun WebForecastDestination(
     }
 
     val currentRoute by rememberUpdatedState(routeState)
-    val controller = remember(location, routeState.model, repository) {
+    // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
+    val point = location.copy(name = null)
+    val controller = remember(point, routeState.model, repository) {
         ForecastLoadController(
             fetch = { forceRefresh ->
                 val result = repository.load(
@@ -134,7 +138,7 @@ fun WebForecastDestination(
         )
         result == null -> WebForecastLoading(location, modifier)
         else -> {
-            var visibleTopAltitudeKm by remember(location, routeState.model) {
+            var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
             }
             val readyState = remember(
@@ -185,7 +189,8 @@ fun WebForecastDestination(
                 isFavorite = isFavorite,
                 onRouteChanged = onRouteChanged,
                 onForecastModelSelected = onForecastModelSelected,
-                onFavoriteToggle = { onFavoriteToggle(location, isFavorite) },
+                onSaveFavorite = { name -> onSaveFavorite(location, name) },
+                onDeleteFavorite = { onDeleteFavorite(location) },
                 onShareRequested = onShareRequested,
                 onRefreshRequested = { scope.launch { controller.load(forceRefresh = true) } },
                 onVisibleTopAltitudeChanged = {
@@ -217,7 +222,8 @@ private fun WebForecastReadyContent(
     isFavorite: Boolean,
     onRouteChanged: (WebRouteState) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
-    onFavoriteToggle: () -> Unit,
+    onSaveFavorite: (String) -> Unit,
+    onDeleteFavorite: () -> Unit,
     onShareRequested: () -> Unit,
     onRefreshRequested: () -> Unit,
     onVisibleTopAltitudeChanged: (Float) -> Unit,
@@ -260,7 +266,6 @@ private fun WebForecastReadyContent(
                 isRefreshing = isRefreshing,
                 onRefreshRequested = onRefreshRequested,
                 onShareRequested = onShareRequested,
-                onFavoriteToggle = onFavoriteToggle,
             )
 
             if (refreshFailed) {
@@ -333,12 +338,11 @@ private fun WebForecastReadyContent(
 
         if (showSaveDialog) {
             WebSaveFavoriteDialog(
-                currentName = uiState.selectedPlace?.name
-                    ?: routeState.location?.name
-                    ?: strings.newLocation,
+                currentName = favoriteDialogInitialName(uiState.selectedPlace),
                 isFavorite = isFavorite,
                 otherFavorites = otherFavorites,
-                onToggleFavorite = onFavoriteToggle,
+                onSave = onSaveFavorite,
+                onDelete = onDeleteFavorite,
                 onJumpToFavorite = onJumpToFavorite,
                 onDismiss = { showSaveDialog = false },
             )
@@ -355,7 +359,6 @@ private fun ForecastHeader(
     isRefreshing: Boolean,
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
-    onFavoriteToggle: () -> Unit,
 ) {
     val strings = LocalWebStrings.current
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -392,7 +395,7 @@ private fun ForecastHeader(
                 isFavorite = isFavorite,
                 onRefreshRequested = onRefreshRequested,
                 onShareRequested = onShareRequested,
-                onFavoriteToggle = onFavoriteToggle,
+                onEditFavorite = onEditFavorite,
             )
         }
     }
@@ -405,7 +408,7 @@ private fun ForecastHeaderActions(
     isFavorite: Boolean,
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
-    onFavoriteToggle: () -> Unit,
+    onEditFavorite: () -> Unit,
 ) {
     val strings = LocalWebStrings.current
     if (compact) {
@@ -428,10 +431,10 @@ private fun ForecastHeaderActions(
         IconButton(onClick = onShareRequested) {
             Icon(imageVector = Icons.Outlined.ContentCopy, contentDescription = strings.copyLink)
         }
-        IconButton(onClick = onFavoriteToggle) {
+        IconButton(onClick = onEditFavorite) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                contentDescription = if (isFavorite) strings.removeFavorite else strings.saveFavorite,
+                contentDescription = if (isFavorite) strings.editFavorite else strings.saveFavorite,
             )
         }
     } else {
@@ -447,8 +450,8 @@ private fun ForecastHeaderActions(
                 Text(strings.actionRefresh)
             }
             OutlinedButton(onClick = onShareRequested) { Text(strings.copyLink) }
-            OutlinedButton(onClick = onFavoriteToggle) {
-                Text(if (isFavorite) strings.removeFavorite else strings.saveFavorite)
+            OutlinedButton(onClick = onEditFavorite) {
+                Text(if (isFavorite) strings.editFavorite else strings.saveFavorite)
             }
         }
     }
@@ -597,7 +600,8 @@ private fun WebForecastReadyContentPreview() {
             isFavorite = true,
             onRouteChanged = {},
             onForecastModelSelected = {},
-            onFavoriteToggle = {},
+            onSaveFavorite = {},
+            onDeleteFavorite = {},
             onShareRequested = {},
             onRefreshRequested = {},
             onVisibleTopAltitudeChanged = {},
