@@ -16,6 +16,26 @@ interface ForecastCacheDao {
     @Query("DELETE FROM forecast_cache WHERE fetchedAtMillis < :cutoffMillis")
     suspend fun deleteOlderThan(cutoffMillis: Long): Int
 
+    @Query("SELECT COUNT(*) FROM forecast_cache")
+    suspend fun count(): Int
+
+    /** Keeps the latest forecast of each favorite and the [maxRows] newest of the others. */
+    @Query(
+        """
+        DELETE FROM forecast_cache WHERE rowid IN (
+            SELECT rowid FROM forecast_cache AS entry
+            WHERE placeId NOT IN (SELECT id FROM saved_places WHERE isFavorite = 1)
+                OR EXISTS (
+                    SELECT 1 FROM forecast_cache AS newer
+                    WHERE newer.placeId = entry.placeId AND newer.fetchedAtMillis > entry.fetchedAtMillis
+                )
+            ORDER BY fetchedAtMillis DESC
+            LIMIT -1 OFFSET :maxRows
+        )
+        """,
+    )
+    suspend fun deleteBeyond(maxRows: Int): Int
+
     @Query("DELETE FROM forecast_cache")
     suspend fun deleteAll()
 }

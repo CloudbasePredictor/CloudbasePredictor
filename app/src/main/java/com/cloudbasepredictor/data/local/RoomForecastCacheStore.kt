@@ -15,6 +15,7 @@ class RoomForecastCacheStore(
 
     override suspend fun upsert(record: ForecastCacheRecord) {
         dao.upsertForecast(record.toRoomEntity())
+        if (dao.count() > MAX_CACHED_FORECASTS) dao.deleteBeyond(MAX_CACHED_FORECASTS)
     }
 
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
@@ -25,6 +26,12 @@ class RoomForecastCacheStore(
         dao.deleteAll()
     }
 }
+
+/**
+ * Every move of the forecast map panel saves a forecast. The largest one, 14 days with every
+ * variable, takes 1.4 MB, so this many stay below 50 MB.
+ */
+internal const val MAX_CACHED_FORECASTS = 30
 
 private fun CachedForecastEntity.toStoreRecord(): ForecastCacheRecord {
     return ForecastCacheRecord(

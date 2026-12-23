@@ -127,6 +127,10 @@ private class FakeForecastCacheDao : ForecastCacheDao {
         upserted = entity
     }
 
+    override suspend fun count(): Int = entities.size
+
+    override suspend fun deleteBeyond(maxRows: Int): Int = error("Not needed below the limit")
+
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
         lastCleanupCutoff = cutoffMillis
         val oldRecords = entities.filter { entity -> entity.fetchedAtMillis < cutoffMillis }
