@@ -82,6 +82,9 @@ The browser gate verifies:
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;
+- a forecast saved three hours earlier, opened with the network down: it is
+  shown as saved and not refreshed, and a refresh succeeds once the network is
+  back;
 - choosing Deutsch translating the navigation at once and after a reload;
 - named navigation controls, unnamed interactive controls, and manual-add
   keyboard input in Chromium's accessibility tree;
@@ -89,7 +92,7 @@ The browser gate verifies:
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the
-repository's simulated Brauneck snapshot. This keeps the test focused on
+repository's simulated Brauneck snapshot with its dates moved to today. This keeps the test focused on
 production Kotlin/Wasm networking, presentation, navigation, and persistence
 code while remaining deterministic. The production application does not contain
 or use these mocks.

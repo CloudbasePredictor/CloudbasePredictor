@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -28,7 +29,9 @@ const MOCK_LOCATION = Object.freeze({
   longitude: 11.5217,
 });
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
-const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
+const FORECAST_LOAD_ERROR =
+  "No connection to the forecast service. Check your internet connection and try again.";
+const REFRESH_FAILED = "Could not refresh";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const TOP_ALTITUDE_EXPRESSION =
@@ -815,6 +818,41 @@ try {
   offlineState.recovered = !recoveredNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR);
   check("Retry loads the forecast once the network is back", offlineState.recovered);
 
+  // A forecast saved three hours ago is due for a refresh. Without a network the page must still
+  // show it, marked as saved and not refreshed, and must not present it as a live forecast.
+  const leaveApp = async () => {
+    await browser.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(browser, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
+  };
+  await leaveApp();
+  await browser.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  const earlierClock = await browser.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
+  });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast to save");
+  await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
+  await leaveApp();
+  apiMocks.offline = true;
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  const savedNodes = await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && nodes.some((node) => node.name.includes(REFRESH_FAILED)),
+    config.browser.forecastReadyTimeoutMillis,
+    "saved forecast without a network",
+  );
+  offlineState.showsSavedForecast = savedNodes.some((node) => /saved forecast$/iu.test(node.name.trim())) &&
+    !savedNodes.some((node) => /live forecast/iu.test(node.name));
+  check("without a network the saved forecast is shown as saved and not refreshed", offlineState.showsSavedForecast);
+  apiMocks.offline = false;
+  await clickAccessibleControl(browser, "Refresh", config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && !nodes.some((node) => node.name.includes(REFRESH_FAILED)),
+    config.browser.forecastReadyTimeoutMillis,
+    "refresh after the network is back",
+  );
+
   // --- Interface language ---
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
   // starts in English, so the German names are absent until the choice is made.
@@ -1006,8 +1044,7 @@ function installDeterministicApiMocks(client) {
   if (!existsSync(forecastFixturePath)) {
     throw new Error(`Forecast fixture does not exist: ${relative(repositoryRoot, forecastFixturePath)}`);
   }
-  const forecastBody = readFileSync(forecastFixturePath, "utf8");
-  JSON.parse(forecastBody);
+  const forecastBody = forecastFixtureForToday(forecastFixturePath);
   const state = {
     forecastRequests: 0,
     forecastRequestParams: [],
@@ -1048,7 +1085,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody;
+    body = isPreflight ? "{}" : forecastBody();
   } else {
     await client.send("Fetch.continueRequest", { requestId: params.requestId });
     return;
