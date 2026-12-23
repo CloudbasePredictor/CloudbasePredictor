@@ -95,6 +95,9 @@ The browser gate verifies:
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
   request for exactly the coordinates that the card names;
+- real touch events at 360x740: two fingers on Thermic change the stored altitude range both
+  ways, a tap on Stüve leaves the values of that level below the axis, and a swipe moves the
+  days without choosing one;
 - a forecast of 14 days: every day in the accessibility tree, the chip of a late
   day in sight when a link opens it at 360x740, the name of the chart telling that
   day, at 1024x768 an ordinary mouse wheel over the days reaching the last one, and
