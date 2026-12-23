@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -211,6 +212,26 @@ internal fun DrawScope.drawWindBarb(
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
+    }
+}
+
+/**
+ * Speeds beside their wind barbs, centered on the barb's height. Where the levels are too close for
+ * the text, the upper one of two colliding numbers is left out; its barb still shows the speed.
+ */
+internal fun DrawScope.drawWindSpeedLabels(
+    textMeasurer: TextMeasurer,
+    labels: List<Pair<Float, String>>,
+    left: Float,
+    style: TextStyle,
+) {
+    val layouts = labels.map { (y, text) -> y to textMeasurer.measureCanvasText(text, style) }
+    var previousTop = Float.POSITIVE_INFINITY
+    layouts.sortedByDescending { (y, _) -> y }.forEach { (y, layout) ->
+        val top = y - layout.size.height / 2f
+        if (top + layout.size.height > previousTop) return@forEach
+        drawText(textLayoutResult = layout, topLeft = Offset(left, top))
+        previousTop = top
     }
 }
 

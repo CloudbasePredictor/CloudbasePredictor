@@ -106,6 +106,25 @@ class StuveCanvasHelpersTest {
         assertTrue(calmWind.feathers.isEmpty())
     }
 
+    @Test
+    fun windBarbsStayClearOfTheSpeedLabelsBesideThem() {
+        val rightmost = (0 until 360 step 5).flatMap { direction ->
+            listOf(3f, 10f, 28f, 60f, 93f, 180f).flatMap { speed ->
+                val barb = buildWindBarbGeometry(
+                    centerX = WIND_BARB_CENTER_X.value,
+                    centerY = 0f,
+                    speedKmh = speed,
+                    directionDeg = direction.toFloat(),
+                    barbSize = WIND_BARB_SIZE.value,
+                )
+                (barb.feathers + barb.shaft).flatMap { listOf(it.start.x, it.end.x) } +
+                    barb.flags.flatMap { flag -> flag.points.map { it.x } }
+            }
+        }.max()
+
+        assertTrue(rightmost < WIND_SPEED_LABEL_X.value, "$rightmost")
+    }
+
     private fun windBarbGeometry(
         directionDeg: Float,
         speedKmh: Float = 28f,

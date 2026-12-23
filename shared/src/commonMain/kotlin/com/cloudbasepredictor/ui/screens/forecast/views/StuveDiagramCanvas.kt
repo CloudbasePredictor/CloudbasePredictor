@@ -612,11 +612,11 @@ internal fun StuveDiagramCanvas(
             val y = pressureToY(barb.pressureHpa)
             if (y in plotTop..plotBottom) {
                 drawWindBarb(
-                    centerX = plotRight + rightAltitudeWidth + rightWindWidth / 2f,
+                    centerX = plotRight + rightAltitudeWidth + WIND_BARB_CENTER_X.toPx(),
                     centerY = y,
                     speedKmh = barb.speedKmh,
                     directionDeg = barb.directionDeg,
-                    barbSize = with(density) { 20.dp.toPx() },
+                    barbSize = WIND_BARB_SIZE.toPx(),
                     color = onSurfaceColor,
                 )
             }
@@ -682,19 +682,14 @@ internal fun StuveDiagramCanvas(
             )
         }
 
-        chart.windBarbs.forEach { barb ->
-            val y = pressureToY(barb.pressureHpa)
-            if (y in plotTop..plotBottom) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = formatWindSpeed(barb.speedKmh, displayUnits, withUnit = false),
-                    x = plotRight + rightAltitudeWidth + rightWindWidth / 2f,
-                    baselineY = y + with(density) { 22.dp.toPx() },
-                    style = windLabelStyle,
-                    anchor = CanvasTextAnchor.CENTER,
-                )
-            }
-        }
+        drawWindSpeedLabels(
+            textMeasurer = textMeasurer,
+            labels = chart.windBarbs.map { barb ->
+                pressureToY(barb.pressureHpa) to formatWindSpeed(barb.speedKmh, displayUnits, withUnit = false)
+            }.filter { (y, _) -> y in plotTop..plotBottom },
+            left = plotRight + rightAltitudeWidth + WIND_SPEED_LABEL_X.toPx(),
+            style = windLabelStyle,
+        )
 
         pressureLabels.forEach { pressure ->
             val y = pressureToY(pressure)
@@ -766,6 +761,10 @@ internal fun StuveDiagramCanvas(
     }
 }
 
+// The column right of the altitude labels: the barb, then its speed on the same line.
+internal val WIND_BARB_SIZE = 20.dp
+internal val WIND_BARB_CENTER_X = 16.dp
+internal val WIND_SPEED_LABEL_X = 30.dp
 
 @Preview(name = "Stuve Diagram Canvas", showBackground = true, widthDp = 420, heightDp = 640)
 @Composable
