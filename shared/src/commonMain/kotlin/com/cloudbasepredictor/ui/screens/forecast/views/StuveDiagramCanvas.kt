@@ -48,6 +48,7 @@ import com.cloudbasepredictor.domain.forecast.potentialTemperatureK
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.STUVE_DRY_ADIABAT_THETAS_K
@@ -65,6 +66,7 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 internal fun StuveDiagramCanvas(
     chart: StuveForecastChartUiModel,
+    strings: ForecastChartStrings,
     visibleTopAltitudeKm: Float,
     displayUnits: DisplayUnits,
     onVisibleTopAltitudeChange: (Float) -> Unit,
@@ -740,6 +742,7 @@ internal fun StuveDiagramCanvas(
                 drawCursorInlineLabels(
                     textMeasurer = textMeasurer,
                     readout = readout,
+                    strings = strings,
                     cursorY = cursorY,
                     plotLeft = plotLeft,
                     plotRight = plotRight,
@@ -776,6 +779,7 @@ private fun StuveDiagramCanvasPreview() {
         StuveDiagramCanvas(
             description = STUVE_RENDERER_DESCRIPTION,
             chart = uiState.stuveChart,
+            strings = ForecastPreviewData.chartStrings,
             visibleTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm,
             displayUnits = uiState.displayUnits,
             onVisibleTopAltitudeChange = {},

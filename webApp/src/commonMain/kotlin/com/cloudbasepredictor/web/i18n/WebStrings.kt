@@ -3,6 +3,7 @@ package com.cloudbasepredictor.web.i18n
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 
 /** How old the shown forecast is; `{value}` is the number. */
@@ -178,6 +179,7 @@ class WebStrings(
     val manualErrorLongitudeRange: String,
     val forecast: WebForecastStrings,
     val forecastHelp: ForecastHelpStrings,
+    val forecastChart: ForecastChartStrings,
 )
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -339,6 +341,7 @@ val englishWebStrings = WebStrings(
     manualErrorLongitudeRange = "Longitude must be between -180 and 180.",
     forecast = englishWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val germanWebStrings = WebStrings(
@@ -483,6 +486,7 @@ val germanWebStrings = WebStrings(
     manualErrorLongitudeRange = "Der Längengrad muss zwischen -180 und 180 liegen.",
     forecast = germanWebForecastStrings,
     forecastHelp = germanForecastHelpStrings,
+    forecastChart = germanForecastChartStrings,
 )
 
 val spanishWebStrings = WebStrings(
@@ -629,6 +633,7 @@ val spanishWebStrings = WebStrings(
     manualErrorLongitudeRange = "La longitud debe estar entre -180 y 180.",
     forecast = spanishWebForecastStrings,
     forecastHelp = spanishForecastHelpStrings,
+    forecastChart = spanishForecastChartStrings,
 )
 
 val frenchWebStrings = WebStrings(
@@ -774,6 +779,7 @@ val frenchWebStrings = WebStrings(
     manualErrorLongitudeRange = "La longitude doit être comprise entre -180 et 180.",
     forecast = frenchWebForecastStrings,
     forecastHelp = frenchForecastHelpStrings,
+    forecastChart = frenchForecastChartStrings,
 )
 
 val portugueseWebStrings = WebStrings(
@@ -918,6 +924,7 @@ val portugueseWebStrings = WebStrings(
     manualErrorLongitudeRange = "A longitude deve estar entre -180 e 180.",
     forecast = portugueseWebForecastStrings,
     forecastHelp = portugueseForecastHelpStrings,
+    forecastChart = portugueseForecastChartStrings,
 )
 
 val russianWebStrings = WebStrings(
@@ -1062,6 +1069,7 @@ val russianWebStrings = WebStrings(
     manualErrorLongitudeRange = "Долгота должна быть от -180 до 180.",
     forecast = russianWebForecastStrings,
     forecastHelp = russianForecastHelpStrings,
+    forecastChart = russianForecastChartStrings,
 )
 
 val georgianWebStrings = WebStrings(
@@ -1207,6 +1215,7 @@ val georgianWebStrings = WebStrings(
     manualErrorLongitudeRange = "გრძედი უნდა იყოს -180-სა და 180-ს შორის.",
     forecast = georgianWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val thaiWebStrings = WebStrings(
@@ -1351,6 +1360,7 @@ val thaiWebStrings = WebStrings(
     manualErrorLongitudeRange = "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180",
     forecast = thaiWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val chineseWebStrings = WebStrings(
@@ -1494,4 +1504,5 @@ val chineseWebStrings = WebStrings(
     manualErrorLongitudeRange = "经度必须在 -180 到 180 之间。",
     forecast = chineseWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )

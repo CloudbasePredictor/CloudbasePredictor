@@ -156,9 +156,9 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     val dataSourceLabels = mapOf(
-                        DataSourcePreference.REAL to "Real",
-                        DataSourcePreference.SIMULATED to "Simulated",
-                        DataSourcePreference.FAKE to "Fake",
+                        DataSourcePreference.REAL to stringResource(R.string.settings_data_source_real),
+                        DataSourcePreference.SIMULATED to stringResource(R.string.settings_data_source_simulated),
+                        DataSourcePreference.FAKE to stringResource(R.string.settings_data_source_fake),
                     )
                     var expanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(
@@ -194,13 +194,13 @@ fun SettingsScreen(
                 // Theme dropdown
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Theme",
+                        text = stringResource(R.string.settings_theme),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     val themeLabels = mapOf(
-                        ThemePreference.AUTO to "Auto (system)",
-                        ThemePreference.LIGHT to "Light",
-                        ThemePreference.DARK to "Dark",
+                        ThemePreference.AUTO to stringResource(R.string.settings_theme_system),
+                        ThemePreference.LIGHT to stringResource(R.string.settings_theme_light),
+                        ThemePreference.DARK to stringResource(R.string.settings_theme_dark),
                     )
                     var themeExpanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(
@@ -281,10 +281,10 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     val unitLabels = mapOf(
-                        UnitPreset.METRIC_KMH to "Metric (km/h)",
-                        UnitPreset.METRIC_MPS to "Metric (m/s)",
-                        UnitPreset.IMPERIAL to "Imperial (mph, ft)",
-                        UnitPreset.AVIATION to "Aviation (kt, ft)",
+                        UnitPreset.METRIC_KMH to stringResource(R.string.settings_units_metric_kmh),
+                        UnitPreset.METRIC_MPS to stringResource(R.string.settings_units_metric_mps),
+                        UnitPreset.IMPERIAL to stringResource(R.string.settings_units_imperial),
+                        UnitPreset.AVIATION to stringResource(R.string.settings_units_aviation),
                     )
                     var unitExpanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(

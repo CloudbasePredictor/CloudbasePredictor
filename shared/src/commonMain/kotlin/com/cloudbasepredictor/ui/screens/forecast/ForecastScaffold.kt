@@ -213,7 +213,7 @@ private fun ForecastChartArea(
                 ForecastChart(
                     uiState = uiState,
                     description = strings.chartDescription(uiState.forecastText),
-                    noThermalsMessage = strings.noThermals,
+                    strings = strings,
                     overlayBackHandler = platform.overlayBackHandler,
                     topOverlayClearance = with(density) { modelButtonBottomPx.toDp() },
                     actions = actions,

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.StuveActiveThetaKKey
@@ -41,6 +42,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -65,6 +67,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -96,6 +99,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -134,6 +138,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -169,6 +174,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -215,6 +221,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -251,6 +258,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
@@ -301,6 +309,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,

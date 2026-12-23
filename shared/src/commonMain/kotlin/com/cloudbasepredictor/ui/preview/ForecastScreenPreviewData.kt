@@ -8,6 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenPlatform
@@ -36,6 +37,7 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override val noThermals = ForecastPreviewData.noThermalsMessage
     override val openHelp = "Open forecast help"
     override val help: ForecastHelpStrings = ForecastPreviewData.helpStrings
+    override val chart: ForecastChartStrings = ForecastPreviewData.chartStrings
     override val openPlaceDialog = "Favorites"
 
     override fun placeDialogTitle(isFavorite: Boolean) = if (isFavorite) "Edit Favorite" else "Save Favorite"

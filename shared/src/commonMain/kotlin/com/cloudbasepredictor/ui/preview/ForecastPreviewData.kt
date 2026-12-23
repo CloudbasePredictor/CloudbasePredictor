@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
@@ -111,6 +112,37 @@ object ForecastPreviewData {
         thermicScaleStart = "weak air lift",
         windScaleStart = "calm",
         scaleMaximum = "scale maximum",
+    )
+
+    val chartStrings = ForecastChartStrings(
+        cloudHigh = "High",
+        cloudMid = "Mid",
+        cloudLow = "Low",
+        rain = "Rain",
+        parcel = "Parcel",
+        altitude = "Alt",
+        airLift = "Air lift",
+        top = "Top",
+        rawRange = "raw range",
+        rawLevels = "Raw levels",
+        confidence = "Conf",
+        confidenceHigh = "HIGH",
+        confidenceMedium = "MED",
+        confidenceLow = "LOW",
+        limit = "limit",
+        limitHeating = "heating",
+        limitInversion = "inversion",
+        limitCloudBase = "cloud base",
+        limitProfileTop = "profile top",
+        limitRain = "rain",
+        limitWeakSun = "weak sun",
+        limitWindShear = "wind shear",
+        limitMissingData = "missing data",
+        heatTrigger = "Heat trigger",
+        heatDry = "dry",
+        cloudLayer = "Cloud layer",
+        cloudBase = "Cloud base",
+        diagnostics = "Diag",
     )
 
     fun stateForMode(

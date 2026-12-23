@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandler
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
@@ -38,7 +39,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 internal fun ForecastChart(
     uiState: ForecastReadyUiState,
     description: String?,
-    noThermalsMessage: String,
+    strings: ForecastScreenStrings,
     overlayBackHandler: ForecastOverlayBackHandler,
     topOverlayClearance: Dp,
     actions: ForecastScreenActions,
@@ -60,7 +61,8 @@ internal fun ForecastChart(
                     uiState = uiState,
                     description = ownDescription ?: ForecastTestTags.THERMIC_RENDERER_DESCRIPTION,
                     onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
-                    noThermalsMessage = noThermalsMessage,
+                    strings = strings.chart,
+                    noThermalsMessage = strings.noThermals,
                     overlayBackHandler = overlayBackHandler,
                     modifier = altitudeModifier.semantics {
                         chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
@@ -69,6 +71,7 @@ internal fun ForecastChart(
             }
             ForecastMode.STUVE -> StuveForecastView(
                 uiState = uiState,
+                strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.STUVE_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 onStuveHourChanged = actions.onStuveHourChanged,
@@ -84,6 +87,7 @@ internal fun ForecastChart(
             )
             ForecastMode.CLOUD -> CloudForecastView(
                 uiState = uiState,
+                strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.CLOUD_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 topOverlayClearance = topOverlayClearance,
@@ -115,7 +119,7 @@ private fun ForecastChartPreview() {
         ForecastChart(
             description = null,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
-            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            strings = PreviewForecastScreenStrings,
             overlayBackHandler = ignoreForecastOverlayBack,
             topOverlayClearance = 0.dp,
             actions = previewForecastScreenActions,

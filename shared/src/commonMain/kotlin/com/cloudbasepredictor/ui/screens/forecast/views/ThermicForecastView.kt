@@ -69,6 +69,7 @@ import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_RENDERER_DESCRIPTION
@@ -88,10 +89,11 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 fun ThermicForecastView(
     uiState: ForecastReadyUiState,
+    strings: ForecastChartStrings,
+    noThermalsMessage: String,
     modifier: Modifier = Modifier,
     description: String = THERMIC_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
-    noThermalsMessage: String = DEFAULT_NO_THERMALS_MESSAGE,
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
     ForecastChartCard(
@@ -102,6 +104,7 @@ fun ThermicForecastView(
         ) {
             ThermicForecastGrid(
                 chart = uiState.thermicChart,
+                strings = strings,
                 visibleTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm,
                 elevationKm = uiState.elevationKm,
                 displayUnits = uiState.displayUnits,
@@ -122,6 +125,7 @@ fun ThermicForecastView(
 @Composable
 private fun ThermicForecastGrid(
     chart: ThermicForecastChartUiModel,
+    strings: ForecastChartStrings,
     visibleTopAltitudeKm: Float,
     elevationKm: Float,
     displayUnits: DisplayUnits,
@@ -177,6 +181,7 @@ private fun ThermicForecastGrid(
         crosshairPos,
         chartSize,
         chart,
+        strings,
         visibleTopAltitudeKm,
         elevationKm,
         displayUnits,
@@ -187,6 +192,7 @@ private fun ThermicForecastGrid(
             position = crosshairPos,
             chartSize = chartSize,
             chart = chart,
+            strings = strings,
             visibleTopAltitudeKm = visibleTopAltitudeKm,
             elevationKm = elevationKm,
             displayUnits = displayUnits,
@@ -663,7 +669,8 @@ private fun ThermicForecastGrid(
                             marginPx = with(density) { THERMIC_CURSOR_PANEL_MARGIN.toPx() },
                         )
                     }
-                    .onSizeChanged { cursorPanelSize = it },
+                    .onSizeChanged { cursorPanelSize = it }
+                    .widthIn(max = with(density) { chartSize.width.toDp() } - THERMIC_CURSOR_PANEL_MARGIN * 2),
             )
         }
     }
@@ -684,6 +691,7 @@ private fun buildThermicCursorInfo(
     position: Offset?,
     chartSize: IntSize,
     chart: ThermicForecastChartUiModel,
+    strings: ForecastChartStrings,
     visibleTopAltitudeKm: Float,
     elevationKm: Float,
     displayUnits: DisplayUnits,
@@ -758,29 +766,30 @@ private fun buildThermicCursorInfo(
 
     val diag = diagnosticsBySlot[timeSlot]
     val lines = mutableListOf<String>()
-    lines += "${formatTimeLabel(timeSlot)}  Alt ${formatAltitudeKm(altKm, displayUnits)}"
+    lines += "${formatTimeLabel(timeSlot)}  ${strings.altitude} ${formatAltitudeKm(altKm, displayUnits)}"
     if (cell != null) {
-        lines += "Air lift ${formatVerticalSpeedRange(cell.updraftLowMps, cell.updraftHighMps, displayUnits)}"
+        lines += "${strings.airLift} ${formatVerticalSpeedRange(cell.updraftLowMps, cell.updraftHighMps, displayUnits)}"
     }
     if (diag != null) {
-        lines += "Top ${formatAltitudeKm(diag.topNominalKm, displayUnits)}  " +
-            "raw range ${formatAltitudeKm(diag.topLowKm, displayUnits)}-" +
+        lines += "${strings.top} ${formatAltitudeKm(diag.topNominalKm, displayUnits)}  " +
+            "${strings.rawRange} ${formatAltitudeKm(diag.topLowKm, displayUnits)}-" +
             formatAltitudeKm(diag.topHighKm, displayUnits)
         if (diag.topLowerPressureHpa != null && diag.topUpperPressureHpa != null) {
-            lines += "Raw levels ${diag.topLowerPressureHpa.toInt()}-${diag.topUpperPressureHpa.toInt()} hPa"
+            lines += "${strings.rawLevels} ${diag.topLowerPressureHpa.toInt()}-${diag.topUpperPressureHpa.toInt()} hPa"
         }
-        lines += "Conf ${formatConfidenceLabel(diag.confidence)}  limit " +
-            formatLimitingReasonLabel(diag.limitingReason)
+        lines += "${strings.confidence} ${strings.label(diag.confidence)}  " +
+            "${strings.limit} ${strings.label(diag.limitingReason)}"
         if (diag.triggerExcessC > 0f || diag.dryTopExcessC > 0f) {
-            lines += "Heat trigger ${formatSignedValue(diag.triggerExcessC)} dry ${formatSignedValue(diag.dryTopExcessC)}"
+            lines += "${strings.heatTrigger} ${formatSignedValue(diag.triggerExcessC)} " +
+                "${strings.heatDry} ${formatSignedValue(diag.dryTopExcessC)}"
         }
         diag.cloudBaseKm?.let { cloudBaseKm ->
             val moistTopKm = diag.moistEquilibriumTopKm
             lines += if (moistTopKm != null && moistTopKm > cloudBaseKm + 0.1f) {
-                "Cloud layer ${formatAltitudeKm(cloudBaseKm, displayUnits)}-" +
+                "${strings.cloudLayer} ${formatAltitudeKm(cloudBaseKm, displayUnits)}-" +
                     formatAltitudeKm(moistTopKm, displayUnits)
             } else {
-                "Cloud base ${formatAltitudeKm(cloudBaseKm, displayUnits)}"
+                "${strings.cloudBase} ${formatAltitudeKm(cloudBaseKm, displayUnits)}"
             }
         }
         val convectionDiagnostics = buildList {
@@ -789,7 +798,7 @@ private fun buildThermicCursorInfo(
             diag.liftedIndexC?.let { add("LI ${formatSignedValue(it)}") }
         }
         if (convectionDiagnostics.isNotEmpty()) {
-            lines += "Diag ${convectionDiagnostics.joinToString("  ")}"
+            lines += "${strings.diagnostics} ${convectionDiagnostics.joinToString("  ")}"
         }
         diag.boundaryLayerHeightM?.let {
             lines += "PBL ${formatAltitudeMeters(it, displayUnits)}"
@@ -903,8 +912,6 @@ private fun ThermicCursorInfoPanel(
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontFamily = FontFamily.Monospace,
                     ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -1001,24 +1008,24 @@ private fun DrawScope.drawHatchedVerticalBand(
     }
 }
 
-private fun formatConfidenceLabel(confidence: ThermalForecastConfidence): String {
+private fun ForecastChartStrings.label(confidence: ThermalForecastConfidence): String {
     return when (confidence) {
-        ThermalForecastConfidence.HIGH -> "HIGH"
-        ThermalForecastConfidence.MEDIUM -> "MED"
-        ThermalForecastConfidence.LOW -> "LOW"
+        ThermalForecastConfidence.HIGH -> confidenceHigh
+        ThermalForecastConfidence.MEDIUM -> confidenceMedium
+        ThermalForecastConfidence.LOW -> confidenceLow
     }
 }
 
-private fun formatLimitingReasonLabel(reason: ThermalLimitingReason): String {
+private fun ForecastChartStrings.label(reason: ThermalLimitingReason): String {
     return when (reason) {
-        ThermalLimitingReason.SURFACE_HEATING -> "heating"
-        ThermalLimitingReason.INVERSION -> "inversion"
-        ThermalLimitingReason.CLOUD_BASE -> "cloud base"
-        ThermalLimitingReason.PROFILE_TOP -> "profile top"
-        ThermalLimitingReason.PRECIPITATION -> "rain"
-        ThermalLimitingReason.WEAK_RADIATION -> "weak sun"
-        ThermalLimitingReason.WIND_SHEAR -> "wind shear"
-        ThermalLimitingReason.MISSING_DATA -> "missing data"
+        ThermalLimitingReason.SURFACE_HEATING -> limitHeating
+        ThermalLimitingReason.INVERSION -> limitInversion
+        ThermalLimitingReason.CLOUD_BASE -> limitCloudBase
+        ThermalLimitingReason.PROFILE_TOP -> limitProfileTop
+        ThermalLimitingReason.PRECIPITATION -> limitRain
+        ThermalLimitingReason.WEAK_RADIATION -> limitWeakSun
+        ThermalLimitingReason.WIND_SHEAR -> limitWindShear
+        ThermalLimitingReason.MISSING_DATA -> limitMissingData
     }
 }
 
@@ -1043,13 +1050,14 @@ private val THERMIC_BOTTOM_AXIS_HEIGHT = 38.dp
 private val THERMIC_CURSOR_PANEL_AVOID_RADIUS = 28.dp
 private val THERMIC_CURSOR_PANEL_MARGIN = 8.dp
 private val THERMIC_CURSOR_PANEL_MAX_WIDTH = 360.dp
-private const val DEFAULT_NO_THERMALS_MESSAGE = "Unfortunately, no thermals are expected."
 
 @Preview(name = "Thermic Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
 private fun ThermicForecastViewPreview() {
     CloudbasePredictorTheme {
         ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )
     }
@@ -1060,6 +1068,8 @@ private fun ThermicForecastViewPreview() {
 private fun ThermicForecastViewZoomedOutPreview() {
     CloudbasePredictorTheme {
         ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.THERMIC,
                 topAltitudeKm = 6.5f,
@@ -1078,6 +1088,8 @@ private fun ThermicForecastViewZoomedOutPreview() {
 private fun ThermicForecastViewDarkPreview() {
     CloudbasePredictorTheme(darkTheme = true) {
         ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
         )
     }

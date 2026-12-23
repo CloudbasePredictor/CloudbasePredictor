@@ -132,6 +132,34 @@ class WebLanguageTest {
     }
 
     @Test
+    fun cloudHelpExplainsTheCaptionsOfTheChart() {
+        WebLanguage.entries.forEach { language ->
+            val strings = webStringsFor(language)
+            val chart = strings.forecastChart
+            val layers = "${chart.cloudHigh} / ${chart.cloudMid} / ${chart.cloudLow}"
+            assertTrue(strings.forecastHelp.cloudLegendLayers.startsWith(layers), language.name)
+            assertTrue(strings.forecastHelp.cloudLegendRain.startsWith(chart.rain), language.name)
+        }
+    }
+
+    /** On a screen of 320 dp the panel of the thermic chart holds 37 characters of its fixed-width font. */
+    @Test
+    fun limitOfTheThermalIsALabelWithItsReasonAndFitsThePanel() {
+        WebLanguage.entries.forEach { language ->
+            val chart = webStringsFor(language).forecastChart
+            val confidence = listOf(chart.confidenceHigh, chart.confidenceMedium, chart.confidenceLow)
+                .maxBy(String::length)
+            val reason = listOf(
+                chart.limitHeating, chart.limitInversion, chart.limitCloudBase, chart.limitProfileTop,
+                chart.limitRain, chart.limitWeakSun, chart.limitWindShear, chart.limitMissingData,
+            ).maxBy(String::length)
+            val longest = "${chart.confidence} $confidence  ${chart.limit} $reason"
+            assertTrue(chart.limit.endsWith(":"), "$language: ${chart.limit}")
+            assertTrue(longest.length <= 37, "$language: $longest")
+        }
+    }
+
+    @Test
     fun forecastAgeIsTranslatedAndDrawable() {
         assertEquals("12 h old", englishWebStrings.forecastAge.text(ForecastAge(12, ForecastAgeUnit.HOURS)))
         assertEquals("2 дня назад", russianWebStrings.forecastAge.text(ForecastAge(2, ForecastAgeUnit.DAYS)))

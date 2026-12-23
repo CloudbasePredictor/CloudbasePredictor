@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">Paramètres</string>
     <string name="settings_data_source">Source des données</string>
+    <string name="settings_data_source_real">Réelles</string>
+    <string name="settings_data_source_simulated">Simulées</string>
+    <string name="settings_data_source_fake">Fictives</string>
     <string name="settings_units">Unités</string>
+    <string name="settings_units_metric_kmh">Métrique (km/h)</string>
+    <string name="settings_units_metric_mps">Métrique (m/s)</string>
+    <string name="settings_units_imperial">Impérial (mph, ft)</string>
+    <string name="settings_units_aviation">Aviation (kt, ft)</string>
     <string name="settings_map">Carte</string>
     <string name="settings_show_launch_sites">Afficher les sites de décollage</string>
     <string name="settings_start_with_favorites">Démarrer avec les favoris</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Par défaut du système</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
 
     <!-- About -->
     <string name="title_about">À propos</string>
@@ -173,9 +184,40 @@
     <string name="map_launch_site_original_name_format">Nom d\'origine : %1$s</string>
     <string name="map_launch_site_altitude_format">Altitude %1$d m</string>
     <string name="map_launch_site_wind_format">Vent : %1$s</string>
+    <string name="map_launch_site_wind_best_possible">idéal %1$s ; possible %2$s</string>
     <string name="map_launch_site_activity_format">Adapté à : %1$s</string>
     <string name="map_launch_site_landing_format">Atterrissage : %1$s</string>
     <string name="map_launch_site_data_attribution">Données : ParaglidingEarth (CC BY-SA 3.0)</string>
+
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">Haut</string>
+    <string name="chart_cloud_mid">Moyen</string>
+    <string name="chart_cloud_low">Bas</string>
+    <string name="chart_rain">Pluie</string>
+    <string name="chart_parcel">Parcelle</string>
+    <string name="chart_altitude">Alt.</string>
+    <string name="chart_air_lift">Ascendance</string>
+    <string name="chart_top">Sommet</string>
+    <string name="chart_raw_range">brut</string>
+    <string name="chart_raw_levels">Niveaux bruts</string>
+    <string name="chart_confidence">Conf.</string>
+    <string name="chart_confidence_high">HAUTE</string>
+    <string name="chart_confidence_medium">MOY.</string>
+    <string name="chart_confidence_low">BASSE</string>
+    <string name="chart_limit">limite :</string>
+    <string name="chart_limit_heating">réchauffement</string>
+    <string name="chart_limit_inversion">inversion</string>
+    <string name="chart_limit_cloud_base">base des nuages</string>
+    <string name="chart_limit_profile_top">haut du profil</string>
+    <string name="chart_limit_rain">pluie</string>
+    <string name="chart_limit_weak_sun">soleil faible</string>
+    <string name="chart_limit_wind_shear">cisaillement</string>
+    <string name="chart_limit_missing_data">sans données</string>
+    <string name="chart_heat_trigger">Déclenchement</string>
+    <string name="chart_heat_dry">sec</string>
+    <string name="chart_cloud_layer">Couche nuageuse</string>
+    <string name="chart_cloud_base">Base des nuages</string>
+    <string name="chart_diagnostics">Diagn.</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Aide sur les prévisions thermiques</string>
@@ -215,8 +257,11 @@
     <string name="help_cloud_summary">Couverture nuageuse et énergie solaire au sol.</string>
     <string name="help_cloud_legend_sun">Heures de soleil – ensoleillement direct atteignant le sol.</string>
     <string name="help_cloud_legend_radiation">W/m² – énergie solaire au sol ; le principal déclencheur thermique.</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low – couverture du ciel par couche, pas l\'épaisseur des nuages.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain – probabilité et quantité.</string>
+    <string name="help_cloud_legend_layers" formatted="false">Haut / Moyen / Bas – couverture du ciel par couche, pas l\'épaisseur des nuages.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Pluie – probabilité et quantité.</string>
+    <string name="help_thermic_scale_start">ascendance faible</string>
+    <string name="help_wind_scale_start">calme</string>
+    <string name="help_scale_maximum">maximum de l’échelle</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">Aucun lieu n\'est encore sélectionné. Ouvrez un point depuis la carte pour charger le contexte de prévision de cet écran.</string>

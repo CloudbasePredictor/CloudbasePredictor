@@ -1,0 +1,37 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+/** Words drawn in the charts, supplied by the platform's own localization. Settled abbreviations are not among them. */
+@Suppress("LongParameterList")
+class ForecastChartStrings(
+    // Cloud layers and rain: they stand in a narrow column left of the chart.
+    val cloudHigh: String,
+    val cloudMid: String,
+    val cloudLow: String,
+    val rain: String,
+    // Beside the temperature of the air parcel in the Stüve diagram.
+    val parcel: String,
+    // Values at the tapped point of the thermic chart.
+    val altitude: String,
+    val airLift: String,
+    val top: String,
+    val rawRange: String,
+    val rawLevels: String,
+    val confidence: String,
+    val confidenceHigh: String,
+    val confidenceMedium: String,
+    val confidenceLow: String,
+    val limit: String,
+    val limitHeating: String,
+    val limitInversion: String,
+    val limitCloudBase: String,
+    val limitProfileTop: String,
+    val limitRain: String,
+    val limitWeakSun: String,
+    val limitWindShear: String,
+    val limitMissingData: String,
+    val heatTrigger: String,
+    val heatDry: String,
+    val cloudLayer: String,
+    val cloudBase: String,
+    val diagnostics: String,
+)

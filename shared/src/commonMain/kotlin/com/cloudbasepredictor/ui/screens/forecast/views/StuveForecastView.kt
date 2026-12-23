@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_SELECTED_HOUR
@@ -37,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 fun StuveForecastView(
     uiState: ForecastReadyUiState,
+    strings: ForecastChartStrings,
     modifier: Modifier = Modifier,
     description: String = STUVE_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
@@ -98,6 +100,7 @@ fun StuveForecastView(
         ) {
             StuveDiagramCanvas(
                 chart = stuveChart,
+                strings = strings,
                 visibleTopAltitudeKm = effectiveTopAltitudeKm,
                 displayUnits = uiState.displayUnits,
                 onVisibleTopAltitudeChange = { topAltitudeKm ->
@@ -178,6 +181,7 @@ private fun StuveTimeSlider(
 private fun SkewTForecastViewPreview() {
     CloudbasePredictorTheme {
         StuveForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )
     }
@@ -193,6 +197,7 @@ private fun SkewTForecastViewPreview() {
 private fun SkewTForecastViewDarkPreview() {
     CloudbasePredictorTheme(darkTheme = true) {
         StuveForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
         )
     }

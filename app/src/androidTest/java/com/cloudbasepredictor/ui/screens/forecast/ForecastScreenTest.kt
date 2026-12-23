@@ -37,6 +37,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_LAYERS_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_RADIATION_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_RAIN_ROW
@@ -613,6 +614,7 @@ class ForecastScreenTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 CloudForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
                     modifier = Modifier
                         .width(360.dp)
@@ -650,6 +652,7 @@ class ForecastScreenTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 CloudForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
                     modifier = Modifier
                         .width(360.dp)
@@ -670,6 +673,7 @@ class ForecastScreenTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 CloudForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
                     modifier = Modifier
                         .width(360.dp)

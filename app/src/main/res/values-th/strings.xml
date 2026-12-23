@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">การตั้งค่า</string>
     <string name="settings_data_source">แหล่งข้อมูล</string>
+    <string name="settings_data_source_real">จริง</string>
+    <string name="settings_data_source_simulated">จำลอง</string>
+    <string name="settings_data_source_fake">สมมติ</string>
     <string name="settings_units">หน่วย</string>
+    <string name="settings_units_metric_kmh">เมตริก (กม./ชม.)</string>
+    <string name="settings_units_metric_mps">เมตริก (ม./วินาที)</string>
+    <string name="settings_units_imperial">อิมพีเรียล (ไมล์/ชม., ฟุต)</string>
+    <string name="settings_units_aviation">การบิน (นอต, ฟุต)</string>
     <string name="settings_map">แผนที่</string>
     <string name="settings_show_launch_sites">แสดงจุดบินขึ้น</string>
     <string name="settings_start_with_favorites">เริ่มต้นด้วยรายการโปรด</string>
     <string name="settings_language">ภาษา</string>
     <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="settings_theme">ธีม</string>
+    <string name="settings_theme_system">ระบบ</string>
+    <string name="settings_theme_light">สว่าง</string>
+    <string name="settings_theme_dark">มืด</string>
 
     <!-- About -->
     <string name="title_about">เกี่ยวกับ</string>
@@ -171,9 +182,40 @@
     <string name="map_launch_site_original_name_format">ชื่อเดิม: %1$s</string>
     <string name="map_launch_site_altitude_format">ระดับความสูง %1$d ม.</string>
     <string name="map_launch_site_wind_format">ลม: %1$s</string>
+    <string name="map_launch_site_wind_best_possible">ดีที่สุด %1$s; เป็นไปได้ %2$s</string>
     <string name="map_launch_site_activity_format">เหมาะสำหรับ: %1$s</string>
     <string name="map_launch_site_landing_format">จุดลงจอด: %1$s</string>
     <string name="map_launch_site_data_attribution">ข้อมูล: ParaglidingEarth (CC BY-SA 3.0)</string>
+
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">สูง</string>
+    <string name="chart_cloud_mid">กลาง</string>
+    <string name="chart_cloud_low">ต่ำ</string>
+    <string name="chart_rain">ฝน</string>
+    <string name="chart_parcel">ก้อนอากาศ</string>
+    <string name="chart_altitude">สูง</string>
+    <string name="chart_air_lift">อากาศยกตัว</string>
+    <string name="chart_top">ยอด</string>
+    <string name="chart_raw_range">ช่วงดิบ</string>
+    <string name="chart_raw_levels">ระดับดิบ</string>
+    <string name="chart_confidence">ความเชื่อมั่น</string>
+    <string name="chart_confidence_high">สูง</string>
+    <string name="chart_confidence_medium">ปานกลาง</string>
+    <string name="chart_confidence_low">ต่ำ</string>
+    <string name="chart_limit">ขีดจำกัด:</string>
+    <string name="chart_limit_heating">ความร้อน</string>
+    <string name="chart_limit_inversion">อุณหภูมิผกผัน</string>
+    <string name="chart_limit_cloud_base">ฐานเมฆ</string>
+    <string name="chart_limit_profile_top">ยอดโปรไฟล์</string>
+    <string name="chart_limit_rain">ฝน</string>
+    <string name="chart_limit_weak_sun">แดดอ่อน</string>
+    <string name="chart_limit_wind_shear">ลมเฉือน</string>
+    <string name="chart_limit_missing_data">ข้อมูลไม่ครบ</string>
+    <string name="chart_heat_trigger">ความร้อนกระตุ้น</string>
+    <string name="chart_heat_dry">แห้ง</string>
+    <string name="chart_cloud_layer">ชั้นเมฆ</string>
+    <string name="chart_cloud_base">ฐานเมฆ</string>
+    <string name="chart_diagnostics">วินิจฉัย</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">วิธีใช้การพยากรณ์กระแสอากาศร้อน</string>
@@ -213,8 +255,11 @@
     <string name="help_cloud_summary">ปริมาณเมฆปกคลุมและพลังงานแสงอาทิตย์ที่พื้นดิน</string>
     <string name="help_cloud_legend_sun">ชั่วโมงแสงแดด – แสงแดดโดยตรงที่ส่องถึงพื้นดิน</string>
     <string name="help_cloud_legend_radiation">W/m² – พลังงานแสงอาทิตย์ที่พื้นดิน ตัวกระตุ้นกระแสอากาศร้อนหลัก</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low – การปกคลุมท้องฟ้าตามชั้น ไม่ใช่ความหนาของเมฆ</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain – ความน่าจะเป็นและปริมาณ</string>
+    <string name="help_cloud_legend_layers" formatted="false">สูง / กลาง / ต่ำ – การปกคลุมท้องฟ้าตามชั้น ไม่ใช่ความหนาของเมฆ</string>
+    <string name="help_cloud_legend_rain" formatted="false">ฝน – ความน่าจะเป็นและปริมาณ</string>
+    <string name="help_thermic_scale_start">ยกตัวอ่อน</string>
+    <string name="help_wind_scale_start">ลมสงบ</string>
+    <string name="help_scale_maximum">ค่าสูงสุดของสเกล</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">ยังไม่ได้เลือกสถานที่ เปิดจุดจากแผนที่เพื่อโหลดบริบทการพยากรณ์สำหรับหน้าจอนี้</string>

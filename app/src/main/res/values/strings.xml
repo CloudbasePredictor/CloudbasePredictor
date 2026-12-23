@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">Settings</string>
     <string name="settings_data_source">Data source</string>
+    <string name="settings_data_source_real">Real</string>
+    <string name="settings_data_source_simulated">Simulated</string>
+    <string name="settings_data_source_fake">Fake</string>
     <string name="settings_units">Units</string>
+    <string name="settings_units_metric_kmh">Metric (km/h)</string>
+    <string name="settings_units_metric_mps">Metric (m/s)</string>
+    <string name="settings_units_imperial">Imperial (mph, ft)</string>
+    <string name="settings_units_aviation">Aviation (kt, ft)</string>
     <string name="settings_map">Map</string>
     <string name="settings_show_launch_sites">Show launch sites</string>
     <string name="settings_start_with_favorites">Start with favorites</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Auto (system)</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
 
     <!-- About -->
     <string name="title_about">About</string>
@@ -172,9 +183,40 @@
     <string name="map_launch_site_original_name_format">Original name: %1$s</string>
     <string name="map_launch_site_altitude_format">Altitude %1$d m</string>
     <string name="map_launch_site_wind_format">Wind: %1$s</string>
+    <string name="map_launch_site_wind_best_possible">best %1$s; possible %2$s</string>
     <string name="map_launch_site_activity_format">Suitable for: %1$s</string>
     <string name="map_launch_site_landing_format">Landing: %1$s</string>
     <string name="map_launch_site_data_attribution">Data: ParaglidingEarth (CC BY-SA 3.0)</string>
+
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">High</string>
+    <string name="chart_cloud_mid">Mid</string>
+    <string name="chart_cloud_low">Low</string>
+    <string name="chart_rain">Rain</string>
+    <string name="chart_parcel">Parcel</string>
+    <string name="chart_altitude">Alt</string>
+    <string name="chart_air_lift">Air lift</string>
+    <string name="chart_top">Top</string>
+    <string name="chart_raw_range">raw range</string>
+    <string name="chart_raw_levels">Raw levels</string>
+    <string name="chart_confidence">Conf</string>
+    <string name="chart_confidence_high">HIGH</string>
+    <string name="chart_confidence_medium">MED</string>
+    <string name="chart_confidence_low">LOW</string>
+    <string name="chart_limit">limit:</string>
+    <string name="chart_limit_heating">heating</string>
+    <string name="chart_limit_inversion">inversion</string>
+    <string name="chart_limit_cloud_base">cloud base</string>
+    <string name="chart_limit_profile_top">profile top</string>
+    <string name="chart_limit_rain">rain</string>
+    <string name="chart_limit_weak_sun">weak sun</string>
+    <string name="chart_limit_wind_shear">wind shear</string>
+    <string name="chart_limit_missing_data">missing data</string>
+    <string name="chart_heat_trigger">Heat trigger</string>
+    <string name="chart_heat_dry">dry</string>
+    <string name="chart_cloud_layer">Cloud layer</string>
+    <string name="chart_cloud_base">Cloud base</string>
+    <string name="chart_diagnostics">Diag</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Thermic forecast help</string>
@@ -216,6 +258,9 @@
     <string name="help_cloud_legend_radiation">W/m² - solar energy at the ground; the main thermal trigger.</string>
     <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low - sky coverage by layer, not cloud thickness.</string>
     <string name="help_cloud_legend_rain" formatted="false">Rain - probability and amount.</string>
+    <string name="help_thermic_scale_start">weak air lift</string>
+    <string name="help_wind_scale_start">calm</string>
+    <string name="help_scale_maximum">scale maximum</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">No place is selected yet. Open a point from the map to load forecast context for this screen.</string>

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
@@ -34,6 +35,8 @@ class ForecastOverlayBackDismissInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 ThermicForecastView(
+                    strings = ForecastPreviewData.chartStrings,
+                    noThermalsMessage = ForecastPreviewData.noThermalsMessage,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.THERMIC,

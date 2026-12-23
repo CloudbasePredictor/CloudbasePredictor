@@ -55,6 +55,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_SCROLL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_SUNSHINE_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AXIS_ROW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_VIEW
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import kotlin.math.PI
 import kotlin.math.cos
@@ -66,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 fun CloudForecastView(
     uiState: ForecastReadyUiState,
+    strings: ForecastChartStrings,
     modifier: Modifier = Modifier,
     description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
@@ -139,6 +141,7 @@ fun CloudForecastView(
                 // Cloud layers (High / Mid / Low)
                 CloudLayersCanvas(
                     chart = uiState.cloudChart,
+                    strings = strings,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(CLOUD_LAYERS_HEIGHT)
@@ -150,6 +153,7 @@ fun CloudForecastView(
                 // Rain row (bar chart)
                 CloudRainCanvas(
                     chart = uiState.cloudChart,
+                    label = strings.rain,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(RAIN_ROW_HEIGHT)
@@ -392,6 +396,7 @@ private fun CloudRadiationCanvas(
 @Composable
 private fun CloudLayersCanvas(
     chart: CloudForecastChartUiModel,
+    strings: ForecastChartStrings,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -461,7 +466,7 @@ private fun CloudLayersCanvas(
             )
         }
 
-        val layerNames = listOf("High", "Mid", "Low")
+        val layerNames = listOf(strings.cloudHigh, strings.cloudMid, strings.cloudLow)
         layerNames.forEachIndexed { index, name ->
             val centerY = layerTopY(index) + layerHeight / 2f
             drawCanvasText(
@@ -528,6 +533,7 @@ private fun CloudLayersCanvas(
 @Composable
 private fun CloudRainCanvas(
     chart: CloudForecastChartUiModel,
+    label: String,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -582,7 +588,7 @@ private fun CloudRainCanvas(
 
         drawCanvasText(
             textMeasurer = textMeasurer,
-            text = "Rain",
+            text = label,
             x = 8.dp.toPx(),
             baselineY = size.height / 2f + with(density) { 10.sp.toPx() } * 0.35f,
             style = labelStyle,
@@ -789,6 +795,7 @@ private val TIME_AXIS_HEIGHT = 28.dp
 private fun CloudForecastViewPreview() {
     CloudbasePredictorTheme {
         CloudForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
         )
     }
@@ -804,6 +811,7 @@ private fun CloudForecastViewPreview() {
 private fun CloudForecastViewDarkPreview() {
     CloudbasePredictorTheme(darkTheme = true) {
         CloudForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
         )
     }

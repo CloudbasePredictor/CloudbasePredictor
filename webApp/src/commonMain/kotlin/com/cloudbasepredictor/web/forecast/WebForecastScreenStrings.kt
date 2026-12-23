@@ -3,6 +3,7 @@ package com.cloudbasepredictor.web.forecast
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
@@ -31,6 +32,7 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     override val noThermals: String get() = strings.noThermalsMessage
     override val openHelp: String get() = strings.openForecastHelp
     override val help: ForecastHelpStrings get() = strings.forecastHelp
+    override val chart: ForecastChartStrings get() = strings.forecastChart
     override val openPlaceDialog: String get() = strings.editFavorite
 
     override fun placeDialogTitle(isFavorite: Boolean): String = favoriteButtonName(isFavorite)
