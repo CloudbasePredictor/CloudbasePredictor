@@ -23,6 +23,7 @@ import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.mergeColocatedFavoriteLaunchSites
 import com.cloudbasepredictor.model.parseManualFavoriteInput
 import com.cloudbasepredictor.web.WebRouteState
@@ -94,15 +95,17 @@ internal actual fun WebMapDestination(
         strings = strings,
         onMapTap = { tapped ->
             // Tapping within ~200 m of a favorite selects the favorite (like Android).
-            val nearbyFavorite = favoritePlaces.firstOrNull { favorite ->
-                favorite.isNearby(tapped.latitude, tapped.longitude)
-            }
+            val nearbyFavorite = favoritePlaces.nearestWithinReach(tapped.latitude, tapped.longitude)
             selectedLaunchSite = null
             selectedLocation = nearbyFavorite?.toLocation() ?: tapped
         },
-        onLaunchSiteTap = { site ->
+        onLaunchSiteTap = { site, location ->
             selectedLaunchSite = site
-            selectedLocation = site.toPlaceLocation()
+            selectedLocation = location
+        },
+        onSelectionClosed = {
+            selectedLaunchSite = null
+            selectedLocation = null
         },
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
@@ -192,7 +195,8 @@ private fun WebMapSurface(
     state: WebMapRenderState,
     strings: WebStrings,
     onMapTap: (PlaceLocation) -> Unit,
-    onLaunchSiteTap: (ParaglidingLaunchSite) -> Unit,
+    onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
+    onSelectionClosed: () -> Unit,
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
@@ -203,6 +207,7 @@ private fun WebMapSurface(
     val scope = rememberCoroutineScope()
     val currentMapTap = rememberUpdatedState(onMapTap)
     val currentLaunchSiteTap = rememberUpdatedState(onLaunchSiteTap)
+    val currentSelectionClosed = rememberUpdatedState(onSelectionClosed)
     val currentViewportChanged = rememberUpdatedState(onViewportChanged)
     val currentLayerSelected = rememberUpdatedState(onLayerSelected)
     val currentLocationConfirmed = rememberUpdatedState(onLocationConfirmed)
@@ -213,7 +218,8 @@ private fun WebMapSurface(
             scope = scope,
             strings = strings,
             onMapTap = { currentMapTap.value(it) },
-            onLaunchSiteTap = { currentLaunchSiteTap.value(it) },
+            onLaunchSiteTap = { site, location -> currentLaunchSiteTap.value(site, location) },
+            onSelectionClosed = { currentSelectionClosed.value() },
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
             onLocationConfirmed = { currentLocationConfirmed.value(it) },
@@ -249,7 +255,8 @@ private class MapLibreBinding(
     private val scope: CoroutineScope,
     private val strings: WebStrings,
     private val onMapTap: (PlaceLocation) -> Unit,
-    private val onLaunchSiteTap: (ParaglidingLaunchSite) -> Unit,
+    private val onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
+    private val onSelectionClosed: () -> Unit,
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
     private val onLocationConfirmed: (PlaceLocation) -> Unit,
@@ -270,7 +277,7 @@ private class MapLibreBinding(
     private var appliedLayer: MapLayerPreference? = null
     private var root: HTMLDivElement? = null
     private var mapContainer: HTMLDivElement? = null
-    private var status: HTMLDivElement? = null
+    private val status = WebMapStatus(strings, onRetry = ::retryMap)
     private var northResetButton: HTMLButtonElement? = null
     private var manualForm: HTMLDivElement? = null
     private var manualFormKeydownListener: ((Event) -> Unit)? = null
@@ -285,6 +292,16 @@ private class MapLibreBinding(
     private var attributionButton: HTMLButtonElement? = null
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
+    private var hasTileSinceError = false
+    private val deviceLocation = MapDeviceLocation(
+        onRequestStarted = { status.showNotice(strings.findingLocation) },
+        onLocationFound = {
+            status.clearNotice(strings.findingLocation)
+            status.clearNotice(strings.locationError)
+        },
+        onRequestedLocation = ::selectDeviceLocation,
+        onRequestFailed = { status.showNotice(strings.locationError, isError = true) },
+    )
     private val layerButtons = mutableMapOf<MapLayerPreference, HTMLButtonElement>()
 
     fun attach(host: HTMLDivElement, state: WebMapRenderState) {
@@ -294,16 +311,33 @@ private class MapLibreBinding(
         latestState = state
         buildDom(host)
         renderState(state)
+        loadMap(host, state.initialCamera)
+        deviceLocation.start()
+    }
+
+    private fun loadMap(host: HTMLDivElement, camera: MapCameraPosition) {
+        status.clearMapError()
+        status.showNotice(strings.loadingMap)
         loadJob = scope.launch {
             try {
                 val module = loadMapLibreBundle().await()
                 if (disposed || root !== host) return@launch
                 mapModule = module
-                createMap(host, module, latestState ?: state)
+                createMap(host, module, requireNotNull(latestState), camera)
             } catch (_: Throwable) {
-                if (!disposed) showStatus(strings.mapLoadError, isError = true)
+                if (!disposed) status.showMapError(strings.mapLoadError)
             }
         }
+    }
+
+    /** Starts the map again where it was, like Retry in the Android app. */
+    private fun retryMap() {
+        val host = root ?: return
+        val state = latestState ?: return
+        val camera = map?.cameraPosition() ?: state.initialCamera
+        loadJob?.cancel()
+        releaseCurrentMap()
+        loadMap(host, camera)
     }
 
     fun update(host: HTMLDivElement, state: WebMapRenderState) {
@@ -318,10 +352,10 @@ private class MapLibreBinding(
         disposed = true
         loadJob?.cancel()
         loadJob = null
+        deviceLocation.stop()
         releaseCurrentMap()
         root = null
         mapContainer = null
-        status = null
         northResetButton = null
         manualFormKeydownListener?.let { listener ->
             manualForm?.removeEventListener("keydown", listener)
@@ -375,7 +409,7 @@ private class MapLibreBinding(
         host.appendChild(toolbar)
 
         val geolocate = domButton("◎", "cloudbase-map-geolocate") {
-            requestDeviceLocation()
+            deviceLocation.request()
         }.apply {
             title = strings.useMyLocation
             setAttribute("aria-label", strings.useMyLocation)
@@ -400,17 +434,16 @@ private class MapLibreBinding(
         host.appendChild(addPoint)
         buildManualAddForm(host)
 
-        status = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-status"
-            setAttribute("role", "status")
-            textContent = strings.loadingMap
-        }.also(host::appendChild)
+        host.appendChild(status.element)
 
-        buildSelectionCard(host)
-        buildAttribution(host)
+        // The card stands on the credits, however many lines they take.
+        val bottom = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-bottom" }
+        buildSelectionCard(bottom)
+        buildAttribution(bottom)
+        host.appendChild(bottom)
     }
 
-    private fun buildSelectionCard(host: HTMLDivElement) {
+    private fun buildSelectionCard(parent: HTMLDivElement) {
         val label = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-selection-label"
         }
@@ -434,15 +467,22 @@ private class MapLibreBinding(
         confirmButton = domButton(strings.showForecast, "cloudbase-map-confirm") {
             confirmSelection()
         }
+        val close = domButton("×", "cloudbase-map-selection-close") { onSelectionClosed() }.apply {
+            title = strings.actionClose
+            setAttribute("aria-label", strings.actionClose)
+        }
         selectionCard = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-selection-card"
             setAttribute("data-testid", "map-selection-card")
             appendChild(text)
             appendChild(requireNotNull(confirmButton))
-        }.also(host::appendChild)
+            appendChild(close)
+        }.also(parent::appendChild)
     }
 
-    private fun buildAttribution(host: HTMLDivElement) {
+    private fun buildAttribution(parent: HTMLDivElement) {
+        val credits = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-credits" }
+        parent.appendChild(credits)
         attributionButton = domButton("", "cloudbase-map-attribution-button") {
             val detail = attributionDetail ?: return@domButton
             val expanded = detail.style.display == "block"
@@ -455,12 +495,6 @@ private class MapLibreBinding(
             className = "cloudbase-map-attribution-detail"
             style.display = "none"
         }
-        (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-attribution"
-            appendChild(requireNotNull(attributionButton))
-            appendChild(requireNotNull(attributionDetail))
-        }.also(host::appendChild)
-
         launchAttribution = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-launch-attribution"
             setAttribute("data-testid", "launch-attribution")
@@ -468,7 +502,13 @@ private class MapLibreBinding(
             appendChild(document.createTextNode(strings.launchSiteDataPrefix))
             appendChild(domLink("ParaglidingEarth", PARAGLIDING_EARTH_HOME))
             appendChild(document.createTextNode(strings.launchSiteLicenseSuffix))
-        }.also(host::appendChild)
+        }.also(credits::appendChild)
+
+        (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-attribution"
+            appendChild(requireNotNull(attributionButton))
+            appendChild(requireNotNull(attributionDetail))
+        }.also(credits::appendChild)
     }
 
     private fun buildManualAddForm(host: HTMLDivElement) {
@@ -551,7 +591,7 @@ private class MapLibreBinding(
             is ManualFavoriteInputResult.Valid -> {
                 onAddFavorite(result.input.toSavedPlace())
                 hideManualForm()
-                showStatus(strings.addedToFavorites.replace("%s", result.input.name), isError = false)
+                status.showNotice(strings.addedToFavorites.replace("%s", result.input.name))
             }
             is ManualFavoriteInputResult.Invalid -> {
                 manualError?.apply {
@@ -571,21 +611,33 @@ private class MapLibreBinding(
         ManualFavoriteInputError.LONGITUDE_OUT_OF_RANGE -> strings.manualErrorLongitudeRange
     }
 
-    private fun createMap(host: HTMLDivElement, module: kotlin.js.JsAny, state: WebMapRenderState) {
+    private fun createMap(
+        host: HTMLDivElement,
+        module: kotlin.js.JsAny,
+        state: WebMapRenderState,
+        camera: MapCameraPosition,
+    ) {
         val container = mapContainer ?: return
         val createdMap = createMapLibreMap(
             module = module,
             options = mapOptions(
                 container = container,
                 style = styleFor(state.layer),
-                longitude = state.initialCamera.longitude,
-                latitude = state.initialCamera.latitude,
-                zoom = state.initialCamera.zoom,
+                longitude = camera.longitude,
+                latitude = camera.latitude,
+                zoom = camera.zoom,
             ),
         )
         map = createdMap
+        subscriptions += createdMap.on("data") { event ->
+            if (isTileEvent(event)) hasTileSinceError = true
+        }
+        subscriptions += createdMap.on("idle") {
+            if (hasTileSinceError) status.clearMapError()
+        }
         subscriptions += createdMap.on("load") {
-            showStatus("", isError = false)
+            // MapLibre also reports "load" when every tile failed: an error outlasts it.
+            status.clearNotice(strings.loadingMap)
             createdMap.resize()
             saveCamera(createdMap)
             reportViewport(createdMap)
@@ -607,12 +659,14 @@ private class MapLibreBinding(
             )
         }
         subscriptions += createdMap.on("error") {
-            showStatus(strings.mapProviderError, isError = true)
+            hasTileSinceError = false
+            status.showMapError(strings.mapProviderError)
         }
         resizeObserver = createResizeObserver { createdMap.resize() }.also { observer ->
             observer.observe(host)
         }
         syncMap(state, force = true)
+        deviceLocation.showOn(module, createdMap)
     }
 
     private fun syncMap(state: WebMapRenderState, force: Boolean = false) {
@@ -651,6 +705,15 @@ private class MapLibreBinding(
     ) {
         element.title = markerModel.title
         element.setAttribute("aria-label", markerModel.title)
+        if (markerModel.kind.isFavorite) {
+            element.classList.add(FAVORITE_MARKER_CLASS)
+            element.appendChild(
+                (document.createElement("span") as HTMLElement).apply {
+                    className = "cloudbase-map-point-label"
+                    textContent = markerModel.title
+                },
+            )
+        }
         when (markerModel.kind) {
             WebMapMarkerKind.FAVORITE -> {
                 element.style.cursor = "pointer"
@@ -668,7 +731,8 @@ private class MapLibreBinding(
                 element.style.cursor = "pointer"
                 element.addEventListener("click", { event ->
                     event.stopPropagation()
-                    markerModel.launchSite?.let(onLaunchSiteTap)
+                    // The flag of a favorite on a launch site shows the site but opens the favorite.
+                    markerModel.launchSite?.let { site -> onLaunchSiteTap(site, markerModel.location) }
                 })
             }
             WebMapMarkerKind.SELECTED -> Unit
@@ -750,14 +814,7 @@ private class MapLibreBinding(
     }
 
     private fun saveCamera(currentMap: MapLibreMap) {
-        val center = currentMap.getCenter()
-        onCameraChanged(
-            MapCameraPosition(
-                latitude = center.lat,
-                longitude = center.lng,
-                zoom = currentMap.getZoom(),
-            ),
-        )
+        onCameraChanged(currentMap.cameraPosition())
     }
 
     private fun updateNorthReset(currentMap: MapLibreMap) {
@@ -778,38 +835,15 @@ private class MapLibreBinding(
         )
     }
 
-    private fun requestDeviceLocation() {
-        showStatus(strings.findingLocation, isError = false)
-        scope.launch {
-            try {
-                val position = requestBrowserLocation().await()
-                if (disposed) return@launch
-                val location = PlaceLocation(
-                    latitude = positionLatitude(position),
-                    longitude = positionLongitude(position),
-                )
-                onMapTap(location)
-                map?.flyTo(
-                    flyToOptions(
-                        longitude = location.longitude,
-                        latitude = location.latitude,
-                        zoom = DEVICE_LOCATION_ZOOM,
-                    ),
-                )
-                showStatus("", isError = false)
-            } catch (_: Throwable) {
-                if (!disposed) showStatus(strings.locationError, isError = true)
-            }
-        }
-    }
-
-    private fun showStatus(message: String, isError: Boolean) {
-        status?.apply {
-            textContent = message
-            className = "cloudbase-map-status" + if (isError) " error" else ""
-            style.display = if (message.isEmpty()) "none" else "block"
-            setAttribute("role", if (isError) "alert" else "status")
-        }
+    private fun selectDeviceLocation(location: PlaceLocation) {
+        onMapTap(location)
+        map?.flyTo(
+            flyToOptions(
+                longitude = location.longitude,
+                latitude = location.latitude,
+                zoom = DEVICE_LOCATION_ZOOM,
+            ),
+        )
     }
 
     private fun releaseCurrentMap() {
@@ -819,6 +853,8 @@ private class MapLibreBinding(
         subscriptions.clear()
         markers.values.forEach { it.marker.remove() }
         markers.clear()
+        deviceLocation.hide()
+        hasTileSinceError = false
         map?.remove()
         map = null
         mapModule = null
@@ -832,6 +868,9 @@ private class MapLibreBinding(
         val marker: MapLibreMarker,
     )
 }
+
+private val WebMapMarkerKind.isFavorite: Boolean
+    get() = this == WebMapMarkerKind.FAVORITE || this == WebMapMarkerKind.FAVORITE_LAUNCH_SITE
 
 private fun domButton(
     label: String,
@@ -892,6 +931,7 @@ private const val SELECTED_MARKER_COLOR = "#e64a5b"
 private const val FAVORITE_MARKER_COLOR = "#ffc107"
 private const val LAUNCH_SITE_MARKER_COLOR = "#00796b"
 private const val LAUNCH_MARKER_CLASS = "cloudbase-launch-marker"
+private const val FAVORITE_MARKER_CLASS = "cloudbase-favorite-marker"
 private const val PARAGLIDING_EARTH_HOME = "https://www.paragliding.earth"
 private const val INITIAL_MAP_ZOOM = 10.0
 private const val DEFAULT_MAP_ZOOM = 5.5

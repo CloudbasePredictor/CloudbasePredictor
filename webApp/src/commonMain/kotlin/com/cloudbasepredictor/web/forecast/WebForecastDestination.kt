@@ -10,7 +10,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,9 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,7 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.runtime.Composable
@@ -55,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -67,6 +62,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.favoriteDialogInitialName
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
@@ -80,6 +76,8 @@ import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebForecastErrorStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
+import com.cloudbasepredictor.web.presentation.FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP
+import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
@@ -109,6 +107,7 @@ fun WebForecastDestination(
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
     onShareRequested: () -> Unit,
+    onFavoriteLocationsClick: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
     mapPanel: WebForecastMapPanelSpace,
@@ -122,6 +121,7 @@ fun WebForecastDestination(
             onChooseLocation = {
                 onRouteChanged(routeState.copy(destination = WebDestination.Map))
             },
+            onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = contentModifier,
         )
         return
@@ -172,9 +172,10 @@ fun WebForecastDestination(
         result == null && loadState.failed -> WebForecastError(
             message = strings.forecastErrors.messageFor(loadState.error),
             onRetry = { scope.launch { controller.refresh() } },
+            onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = contentModifier,
         )
-        result == null -> WebForecastLoading(location, contentModifier)
+        result == null -> WebForecastLoading(location, onFavoriteLocationsClick, contentModifier)
         else -> {
             var visibleTopAltitudeKm by remember(point, routeState.model) {
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
@@ -224,11 +225,12 @@ fun WebForecastDestination(
             }
             if (readyState == null) {
                 if (loadState.isLoading) {
-                    WebForecastLoading(location, contentModifier)
+                    WebForecastLoading(location, onFavoriteLocationsClick, contentModifier)
                 } else {
                     WebForecastError(
                         message = strings.forecastErrors.messageFor(loadState.error),
                         onRetry = { scope.launch { controller.refresh() } },
+                        onFavoriteLocationsClick = onFavoriteLocationsClick,
                         modifier = contentModifier,
                     )
                 }
@@ -239,7 +241,7 @@ fun WebForecastDestination(
                 forecastClock(repository::now) { now -> now + AGE_UPDATE_MILLIS }
                     .map { now -> forecastAge(result.fetchedAtMillis, now) }
             }.collectAsState(forecastAge(result.fetchedAtMillis, repository.now()))
-            val currentId = SavedPlace.fromCoordinates(location.latitude, location.longitude).id
+            val currentId = location.resolveWebForecastPlace(favoritePlaces).id
             val isFavorite = favoritePlaces.any { it.id == currentId }
             WebForecastReadyContent(
                 routeState = datedRoute,
@@ -301,6 +303,7 @@ private fun WebForecastReadyContent(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
+    val isPhoneLandscape = LocalPhoneLandscape.current
     var showModelSheet by remember(routeState.location) { mutableStateOf(false) }
     var showSaveDialog by remember(routeState.location) { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
@@ -312,87 +315,79 @@ private fun WebForecastReadyContent(
         .coerceAtMost(uiState.dayChips.size)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            // Cap and center the content on wide desktop screens so the header actions no longer
-            // drift to the far edge and the chart stops stretching edge-to-edge. Mirrors the
-            // Settings/About destinations (DestinationMaxWidth / ContentMaxWidth); a no-op on
-            // phone-width viewports where the available width is already below the cap.
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .widthIn(max = ForecastContentMaxWidth)
-                .fillMaxSize()
-                .padding(bottom = mapPanel.height)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ForecastHeader(
-                title = uiState.selectedPlace?.name ?: strings.navForecast,
-                subtitle = buildString {
-                    append(uiState.resolvedModel?.displayName ?: uiState.selectedModel.displayName)
-                    if (fromCache || uiState.isOutdated) append(" · ${strings.savedForecastSuffix}")
-                },
-                isFavorite = isFavorite,
-                onEditFavorite = { showSaveDialog = true },
-                isRefreshing = isRefreshing,
-                onRefreshRequested = onRefreshRequested,
-                onShareRequested = onShareRequested,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                WebForecastModePicker(
-                    selectedMode = routeState.mode,
-                    onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+        val parts = ForecastScreenParts(
+            header = {
+                ForecastHeader(
+                    title = uiState.selectedPlace?.name ?: strings.navForecast,
+                    subtitle = buildString {
+                        append(uiState.resolvedModel?.displayName ?: uiState.selectedModel.displayName)
+                        if (fromCache || uiState.isOutdated) append(" · ${strings.savedForecastSuffix}")
+                    },
+                    isFavorite = isFavorite,
+                    onEditFavorite = { showSaveDialog = true },
+                    isRefreshing = isRefreshing,
+                    onRefreshRequested = onRefreshRequested,
+                    onShareRequested = onShareRequested,
                 )
-                WebForecastHelpButton(onClick = { showHelp = true })
-            }
-            if (!mapPanel.hidesModelPill) {
-                WebForecastModelPill(
-                    selectedModel = routeState.model,
-                    resolvedModel = uiState.resolvedModel,
-                    onClick = { showModelSheet = true },
-                )
-            }
-            ScrollableChipRow {
-                uiState.dayChips.take(shownDayCount).forEachIndexed { index, day ->
-                    val isSelected = index == uiState.selectedDayIndex
-                    val label = listOf(day.title, day.subtitle)
-                        .distinct()
-                        .joinToString(" ")
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            val date = day.date.takeIf { index > 0 }
-                            onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date))
-                        },
-                        label = { Text(label) },
+            },
+            selectors = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    WebForecastModePicker(
+                        selectedMode = routeState.mode,
+                        onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+                    )
+                    WebForecastHelpButton(onClick = { showHelp = true })
+                }
+                if (!mapPanel.hidesModelPill) {
+                    WebForecastModelPill(
+                        selectedModel = routeState.model,
+                        resolvedModel = uiState.resolvedModel,
+                        onClick = { showModelSheet = true },
                     )
                 }
-                if (shownDayCount < uiState.dayChips.size) {
-                    FilterChip(
-                        selected = false,
-                        onClick = {
-                            visibleDayCount = (shownDayCount + DAY_CHIP_INCREMENT)
-                                .coerceAtMost(uiState.dayChips.size)
-                        },
-                        label = { Text(strings.moreDays) },
-                    )
-                }
-            }
-
-            ForecastChart(
-                mode = routeState.mode,
-                uiState = uiState,
-                onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
-                currentTopAltitudeKm = currentTopAltitudeKm,
-                onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+            },
+            dayChips = {
+                ForecastDayChips(
+                    days = uiState.dayChips,
+                    shownCount = shownDayCount,
+                    selectedIndex = uiState.selectedDayIndex,
+                    onDaySelected = { index ->
+                        val date = uiState.dayChips[index].date.takeIf { index > 0 }
+                        onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date))
+                    },
+                    onMoreDays = {
+                        visibleDayCount = (shownDayCount + DAY_CHIP_INCREMENT)
+                            .coerceAtMost(uiState.dayChips.size)
+                    },
+                )
+            },
+            chart = { chartModifier ->
+                ForecastChart(
+                    mode = routeState.mode,
+                    uiState = uiState,
+                    onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
+                    currentTopAltitudeKm = currentTopAltitudeKm,
+                    onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+                    modifier = chartModifier,
+                )
+            },
+            footer = {
+                // The summary makes room for the chart in landscape and while the map is open; the attribution stays.
+                WebForecastFooter(uiState = uiState, showSummary = !isPhoneLandscape && !mapPanel.isMapOpen)
+            },
+        )
+        if (isPhoneLandscape) {
+            LandscapeForecastLayout(parts, Modifier.padding(bottom = mapPanel.height))
+        } else {
+            PortraitForecastLayout(
+                parts = parts,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .align(Alignment.TopCenter)
+                    .padding(bottom = mapPanel.height),
             )
-            // The summary makes room for the chart while the map is open; the attribution always stays.
-            WebForecastCaption(uiState = uiState, showSummary = !mapPanel.isMapOpen)
         }
 
         SnackbarHost(
@@ -432,13 +427,29 @@ private fun WebForecastReadyContent(
     }
 }
 
-/** The summary, the data source and the age of the forecast; an outdated age is red and is spoken as such. */
+/** The summary, cut to two lines in favor of the chart, and below it the data source with the age of the forecast. */
 @Composable
-private fun WebForecastCaption(uiState: ForecastReadyUiState, showSummary: Boolean) {
+private fun WebForecastFooter(uiState: ForecastReadyUiState, showSummary: Boolean) {
+    Column {
+        if (showSummary) {
+            Text(
+                text = uiState.forecastText,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WebForecastCaption(uiState)
+    }
+}
+
+/** An outdated age is red and is spoken as such. */
+@Composable
+private fun WebForecastCaption(uiState: ForecastReadyUiState) {
     val strings = LocalWebStrings.current
     val outdatedStyle = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
     val text = buildAnnotatedString {
-        if (showSummary) append("${uiState.forecastText} · ")
         append(strings.forecastDataAttribution)
         uiState.age?.let { age ->
             append(" · ")
@@ -459,6 +470,30 @@ private fun WebForecastCaption(uiState: ForecastReadyUiState, showSummary: Boole
 }
 
 @Composable
+private fun ForecastDayChips(
+    days: List<ForecastDayChipUiModel>,
+    shownCount: Int,
+    selectedIndex: Int,
+    onDaySelected: (Int) -> Unit,
+    onMoreDays: () -> Unit,
+) {
+    days.take(shownCount).forEachIndexed { index, day ->
+        FilterChip(
+            selected = index == selectedIndex,
+            onClick = { onDaySelected(index) },
+            label = { Text(listOf(day.title, day.subtitle).distinct().joinToString(" ")) },
+        )
+    }
+    if (shownCount < days.size) {
+        FilterChip(
+            selected = false,
+            onClick = onMoreDays,
+            label = { Text(LocalWebStrings.current.moreDays) },
+        )
+    }
+}
+
+@Composable
 private fun ForecastHeader(
     title: String,
     subtitle: String,
@@ -468,6 +503,7 @@ private fun ForecastHeader(
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
 ) {
+    val isPhoneLandscape = LocalPhoneLandscape.current
     val strings = LocalWebStrings.current
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val compactActions = maxWidth < COMPACT_FORECAST_ACTIONS_MAX_WIDTH
@@ -479,9 +515,14 @@ private fun ForecastHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    maxLines = 1,
+                    // Beside the chart the title is narrow, but has the height for a second line.
+                    maxLines = if (isPhoneLandscape) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (isPhoneLandscape) {
+                        MaterialTheme.typography.titleMedium
+                    } else {
+                        MaterialTheme.typography.titleLarge
+                    },
                     modifier = Modifier
                         .clickable(onClick = onEditFavorite)
                         .semantics {
@@ -537,7 +578,7 @@ private fun ForecastHeaderActions(
             }
         }
         IconButton(onClick = onShareRequested) {
-            Icon(imageVector = Icons.Outlined.ContentCopy, contentDescription = strings.copyLink)
+            Icon(imageVector = Icons.Outlined.Share, contentDescription = strings.copyLink)
         }
         IconButton(onClick = onEditFavorite) {
             Icon(
@@ -612,77 +653,8 @@ private fun ForecastChart(
 
 private const val INITIAL_VISIBLE_DAY_CHIPS = 5
 private const val DAY_CHIP_INCREMENT = 2
-private val COMPACT_FORECAST_ACTIONS_MAX_WIDTH = 600.dp
-
-// Shared with the Settings/About destinations (DestinationMaxWidth / ContentMaxWidth) so every web
-// screen caps and centers its content at the same width on wide desktop displays.
-private val ForecastContentMaxWidth = 1_080.dp
-
-@Composable
-private fun ScrollableChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        content = { content() },
-    )
-}
-
-@Composable
-private fun WebForecastNoLocation(
-    onChooseLocation: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        Text(strings.chooseLocationPrompt)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onChooseLocation) { Text(strings.openMap) }
-    }
-}
-
-@Composable
-private fun WebForecastLoading(
-    location: PlaceLocation,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        CircularProgressIndicator()
-        Spacer(Modifier.height(12.dp))
-        Text(strings.loadingForecastFor.replace("%s", location.name ?: strings.selectedLocationFallback))
-    }
-}
-
-@Composable
-private fun WebForecastError(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalWebStrings.current
-    CenteredMessage(modifier) {
-        Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onRetry) { Text(strings.actionRetry) }
-    }
-}
-
-@Composable
-private fun CenteredMessage(
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        content = { content() },
-    )
-}
+// The header is narrower than the window by the padding of the portrait layout.
+private val COMPACT_FORECAST_ACTIONS_MAX_WIDTH = (FORECAST_TEXT_ACTIONS_MIN_WIDTH_DP - 24f).dp
 
 internal val ForecastMode.webLabel: String
     get() = when (this) {
@@ -754,13 +726,13 @@ private fun WebForecastReadyContentPreview() {
     }
 }
 
-@Preview(name = "Web forecast caption", showBackground = true, widthDp = 360)
+@Preview(name = "Web forecast footer", showBackground = true, widthDp = 360)
 @Composable
-private fun WebForecastCaptionPreview() {
+private fun WebForecastFooterPreview() {
     ForecastPreviewTheme {
         Column {
-            WebForecastCaption(uiState = ForecastPreviewData.readyState, showSummary = true)
-            WebForecastCaption(uiState = ForecastPreviewData.outdatedState, showSummary = false)
+            WebForecastFooter(uiState = ForecastPreviewData.readyState, showSummary = true)
+            WebForecastFooter(uiState = ForecastPreviewData.outdatedState, showSummary = false)
         }
     }
 }

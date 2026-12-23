@@ -73,11 +73,24 @@ class MapViewModelFavoriteFailureTest {
         assertEquals(emptyList<MapEvent>(), events)
     }
 
-    private fun createViewModel(saveSucceeds: Boolean) = MapViewModel(
+    @Test
+    fun tapWithinReachOfTwoFavorites_selectsTheNearest() = runTest {
+        val farther = PLACE.copy(id = "farther", name = "Farther", latitude = PLACE.latitude + 0.0013)
+        val viewModel = createViewModel(saveSucceeds = true, favorites = listOf(farther, PLACE))
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+
+        viewModel.selectPoint(PLACE.latitude + 0.0002, PLACE.longitude)
+        runCurrent()
+
+        assertEquals(PLACE, viewModel.uiState.value.selectedPlace)
+    }
+
+    private fun createViewModel(saveSucceeds: Boolean, favorites: List<SavedPlace> = emptyList()) = MapViewModel(
         placeRepository = object : PlaceRepository {
             override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
             override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
-            override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
+            override fun observeFavoritePlaces() = flowOf(favorites)
             override suspend fun saveAndSelectPlace(place: SavedPlace) = Unit
             override suspend fun saveFavorite(placeId: String, name: String) = saveSucceeds
             override suspend fun saveFavoritePlace(place: SavedPlace) = saveSucceeds

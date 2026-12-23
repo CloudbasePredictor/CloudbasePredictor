@@ -22,6 +22,17 @@ class WebForecastMapPanelLayoutTest {
     }
 
     @Test
+    fun chartInPhoneLandscapeKeepsThreeQuartersAboveTheMap() {
+        listOf(320.dp, 360.dp, 390.dp, 430.dp).forEach { contentHeight ->
+            val map = maxForecastMapHeight(contentHeight, isPhoneLandscape = true)
+            val space = WebForecastMapPanelSpace(map, contentHeight, isPhoneLandscape = true)
+
+            assertTrue(contentHeight - space.height >= map * 2.8f, "$contentHeight: map $map")
+            assertFalse(space.hidesModelPill)
+        }
+    }
+
+    @Test
     fun forecastEndsAboveTheOpenMap() {
         assertEquals(28.dp, WebForecastMapPanelSpace().height)
         assertEquals(128.dp, WebForecastMapPanelSpace(mapHeight = 100.dp).height)

@@ -11,6 +11,7 @@ import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.web.i18n.englishWebForecastStrings
 import com.cloudbasepredictor.web.i18n.russianWebForecastStrings
 import kotlin.test.Test
@@ -20,6 +21,50 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WebForecastPresentationTest {
+    @Test
+    fun aPlaceWithItsOwnNameStaysSeparateFromANearbyFavorite() {
+        val favorite = SavedPlace.fromCoordinates(47.6631, 11.5217).copy(name = "Brauneck", isFavorite = true)
+        // 150 m north of the favorite.
+        fun shownName(name: String?) =
+            readyState(PlaceLocation(47.66445, 11.5217, name), listOf(favorite)).selectedPlace?.name
+
+        assertEquals("Garland launch", shownName("Garland launch"))
+        assertEquals("Brauneck", shownName("Brauneck"))
+        assertEquals("Brauneck", shownName(null))
+        assertEquals("Brauneck", shownName(" "))
+    }
+
+    @Test
+    fun theFavoriteAtThePointWinsOverTheNameOfTheLocation() {
+        val favorite = SavedPlace.fromCoordinates(47.6631, 11.5217).copy(name = "Brauneck", isFavorite = true)
+
+        val state = readyState(PlaceLocation(47.6631, 11.5217, "Old link name"), listOf(favorite))
+
+        assertEquals(favorite, state.selectedPlace)
+    }
+
+    private fun readyState(location: PlaceLocation, favorites: List<SavedPlace>) = buildWebForecastReadyState(
+        WebForecastPresentationInput(
+            location = location,
+            requestedModel = ForecastModel.ICON_D2,
+            result = WebForecastResult(
+                hourlyData = sampleHourlyData(),
+                resolvedModel = ForecastModel.ICON_EU,
+                fetchedAtMillis = NOW_MILLIS,
+                fromCache = false,
+            ),
+            mode = ForecastMode.THERMIC,
+            dayIndex = 0,
+            hour = 12,
+            visibleTopAltitudeKm = 6f,
+            unitPreset = UnitPreset.METRIC_KMH,
+            mapLayer = MapLayerPreference.OPENFREEMAP,
+            favoritePlaces = favorites,
+            forecastStrings = englishWebForecastStrings,
+            nowMillis = NOW_MILLIS,
+        ),
+    )
+
     @Test
     fun createsAllFourSharedChartModelsWithSafeRouteBounds() {
         val state = buildWebForecastReadyState(

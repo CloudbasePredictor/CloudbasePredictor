@@ -53,7 +53,7 @@ data class WebForecastPresentationInput(
 /** Throws [IncompleteForecastDataException] when the forecast has a gap or is too old to be shown. */
 fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
     if (isForecastTooOld(input.result.fetchedAtMillis, input.nowMillis)) throw IncompleteForecastDataException()
-    val place = input.location.toSavedPlace(input.favoritePlaces)
+    val place = input.location.resolveWebForecastPlace(input.favoritePlaces)
     val hourlyData = input.result.hourlyData.withoutPastDays(input.nowMillis)
     val today = hourlyData.localDateAt(input.nowMillis)
     val days = hourlyData.dailyForecasts
@@ -201,11 +201,5 @@ private fun String.render(vararg replacements: Pair<String, String>): String =
     replacements.fold(this) { result, (key, value) -> result.replace("{$key}", value) }
 
 private fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-
-private fun PlaceLocation.toSavedPlace(favorites: List<SavedPlace>): SavedPlace {
-    val coordinatePlace = SavedPlace.fromCoordinates(latitude, longitude)
-    return favorites.firstOrNull { it.id == coordinatePlace.id }
-        ?: coordinatePlace.copy(name = name ?: coordinatePlace.name)
-}
 
 private val DAYS_IN_MONTH = intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)

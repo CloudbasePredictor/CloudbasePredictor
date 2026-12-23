@@ -4,6 +4,7 @@
 
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.data.map.MapCameraPosition
 import kotlin.js.JsAny
 import kotlin.js.Promise
 import org.w3c.dom.Element
@@ -118,28 +119,59 @@ internal fun eventLongitude(event: JsAny): Double = js("event.lngLat.lng")
 
 internal fun eventLatitude(event: JsAny): Double = js("event.lngLat.lat")
 
+/** True for the "data" event of a loaded tile. */
+internal fun isTileEvent(event: JsAny): Boolean = js("event.tile != null")
+
 internal fun createResizeObserver(callback: (JsAny) -> Unit): WebResizeObserver =
     js("new ResizeObserver(callback)")
 
 internal fun yesterdayUtcDate(): String =
     js("new Date(Date.now() - 86400000).toISOString().slice(0, 10)")
 
-internal fun requestBrowserLocation(): Promise<JsAny> = js(
-    """
-    new Promise((resolve, reject) => {
-      if (!globalThis.navigator || !navigator.geolocation) {
-        reject(new Error("Geolocation is unavailable in this browser."));
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 60000
-      });
-    })
-    """,
-)
-
 internal fun positionLatitude(position: JsAny): Double = js("position.coords.latitude")
 
 internal fun positionLongitude(position: JsAny): Double = js("position.coords.longitude")
+
+/**
+ * Reports the device position until [stopWatchingBrowserLocation]. The browser asks for permission
+ * unless it was granted before; see [onBrowserLocationGranted].
+ */
+internal fun watchBrowserLocation(onPosition: (JsAny) -> Unit, onError: (denied: Boolean) -> Unit): Int = js(
+    """{
+      if (!globalThis.navigator || !navigator.geolocation) {
+        queueMicrotask(() => onError(true));
+        return -1;
+      }
+      return navigator.geolocation.watchPosition(
+        onPosition,
+        (error) => onError(error.code === 1),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+      );
+    }""",
+)
+
+internal fun stopWatchingBrowserLocation(watchId: Int) {
+    js("navigator.geolocation?.clearWatch(watchId)")
+}
+
+/**
+ * Calls [onGranted] when this site may already use the location, without asking the user. A browser
+ * that cannot tell never calls it.
+ */
+internal fun onBrowserLocationGranted(onGranted: () -> Unit) {
+    js(
+        """
+        if (globalThis.navigator && navigator.geolocation && navigator.permissions) {
+          navigator.permissions.query({ name: "geolocation" }).then(
+            (status) => { if (status.state === "granted") onGranted(); },
+            () => {}
+          );
+        }
+        """,
+    )
+}
+
+internal fun MapLibreMap.cameraPosition(): MapCameraPosition {
+    val center = getCenter()
+    return MapCameraPosition(latitude = center.lat, longitude = center.lng, zoom = getZoom())
+}
