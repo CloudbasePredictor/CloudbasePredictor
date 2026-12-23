@@ -26,7 +26,7 @@ class ForecastRefreshScheduler(private val nowMillis: () -> Long) {
         /** The same delay, or longer when the service asked for a longer wait. */
         fun retryDelayMillis(failures: Int, error: ForecastLoadError?): Long = maxOf(
             retryDelayMillis(failures),
-            (error as? ForecastLoadError.RateLimited)?.retryAfterMillis ?: 0,
+            error?.retryAfterMillis ?: 0,
         )
 
         private const val INITIAL_RETRY_MILLIS = 30_000L

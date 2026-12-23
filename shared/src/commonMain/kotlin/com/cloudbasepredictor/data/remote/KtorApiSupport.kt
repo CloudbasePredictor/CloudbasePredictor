@@ -161,13 +161,13 @@ private suspend fun HttpResponse.toRemoteApiException(): RemoteApiException {
     )
 }
 
-/** `Retry-After` is a number of seconds or an HTTP date. */
+/** `Retry-After` is a number of seconds or an HTTP date; a wait longer than a day is cut to a day. */
 private fun parseRetryAfterMillis(value: String): Long? {
     value.trim().toLongOrNull()?.let { seconds ->
-        return seconds.coerceIn(0, MAX_RETRY_AFTER_SECONDS) * MILLIS_PER_SECOND
+        return seconds.coerceIn(0, MAX_NAMED_WAIT_MILLIS / MILLIS_PER_SECOND) * MILLIS_PER_SECOND
     }
     return try {
-        (value.fromHttpToGmtDate().timestamp - GMTDate().timestamp).coerceAtLeast(0)
+        (value.fromHttpToGmtDate().timestamp - GMTDate().timestamp).coerceIn(0, MAX_NAMED_WAIT_MILLIS)
     } catch (_: IllegalStateException) {
         null
     } catch (_: IllegalArgumentException) {
@@ -185,5 +185,5 @@ private const val SOCKET_TIMEOUT_MILLIS = 15_000L
 private const val REQUEST_TIMEOUT_MILLIS = 45_000L
 private const val RETRY_PAUSE_MILLIS = 600L
 private const val MAX_RETRY_AFTER_MILLIS = 10_000L
-private const val MAX_RETRY_AFTER_SECONDS = 86_400L
+private const val MAX_NAMED_WAIT_MILLIS = 86_400_000L
 private const val MILLIS_PER_SECOND = 1_000L

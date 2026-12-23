@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.remote
 
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
 import com.cloudbasepredictor.data.forecast.toForecastLoadError
 import com.cloudbasepredictor.model.ForecastModel
 import io.ktor.client.engine.mock.MockEngine
@@ -184,6 +185,29 @@ class KtorRemoteApiTest {
         assertEquals(ForecastLoadError.RateLimited(retryAfterMillis = 120_000), error.toForecastLoadError())
         assertEquals(1, requests)
         assertEquals(0, currentTime)
+    }
+
+    @Test
+    fun longWaitNamedByAnOverloadedServerIsReportedWithoutRepeatingTheRequest() = runTest {
+        // The wait is cut to a day, also when it is given as a date.
+        val waits = mapOf(
+            "3600" to 3_600_000L,
+            "9999999" to 86_400_000L,
+            "Fri, 31 Dec 2100 23:59:59 GMT" to 86_400_000L,
+        )
+        for ((header, expectedWaitMillis) in waits) {
+            var requests = 0
+            val api = api { _ ->
+                requests++
+                respondJson(ERROR_RESPONSE, HttpStatusCode.ServiceUnavailable, HttpHeaders.RetryAfter to header)
+            }
+
+            val error = assertFailsWith<RemoteApiException> { api.getHourlyForecast(46.5, 7.8) }.toForecastLoadError()
+
+            assertEquals(ForecastLoadError.ServerError(503, expectedWaitMillis), error)
+            assertEquals(expectedWaitMillis, ForecastRefreshScheduler.retryDelayMillis(failures = 1, error = error))
+            assertEquals(1, requests)
+        }
     }
 
     @Test

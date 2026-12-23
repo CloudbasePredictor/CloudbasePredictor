@@ -10,14 +10,19 @@ import kotlinx.io.IOException
 
 /** Why a forecast could not be loaded. Each platform has one translated message per type. */
 sealed interface ForecastLoadError {
+    /** The wait the service asked for, when it named one. */
+    val retryAfterMillis: Long? get() = null
+
     data object Offline : ForecastLoadError
 
     data object Timeout : ForecastLoadError
 
-    /** [retryAfterMillis] is the wait the service asked for, when it named one. */
-    data class RateLimited(val retryAfterMillis: Long? = null) : ForecastLoadError
+    data class RateLimited(override val retryAfterMillis: Long? = null) : ForecastLoadError
 
-    data class ServerError(val statusCode: Int) : ForecastLoadError
+    data class ServerError(
+        val statusCode: Int,
+        override val retryAfterMillis: Long? = null,
+    ) : ForecastLoadError
 
     data object ModelUnavailable : ForecastLoadError
 
@@ -30,7 +35,7 @@ fun Throwable.toForecastLoadError(): ForecastLoadError = when (this) {
     is RemoteApiException -> when (statusCode) {
         HttpStatusCode.TooManyRequests.value -> ForecastLoadError.RateLimited(retryAfterMillis)
         HttpStatusCode.BadRequest.value -> ForecastLoadError.ModelUnavailable
-        else -> ForecastLoadError.ServerError(statusCode)
+        else -> ForecastLoadError.ServerError(statusCode, retryAfterMillis)
     }
     is IOException -> ForecastLoadError.Offline
     else -> ForecastLoadError.InvalidData
