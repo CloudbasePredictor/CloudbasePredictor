@@ -93,6 +93,8 @@ The browser gate verifies:
   gets the height, every control whole and on screen, the way to the map, the
   settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
+- a click on an empty place of the map at 360x740: the pin at that point, and one forecast
+  request for exactly the coordinates that the card names;
 - a forecast of 14 days: every day in the accessibility tree, the chip of a late
   day in sight when a link opens it at 360x740, the name of the chart telling that
   day, at 1024x768 an ordinary mouse wheel over the days reaching the last one, and

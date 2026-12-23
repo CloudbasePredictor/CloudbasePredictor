@@ -925,6 +925,7 @@ try {
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
@@ -990,6 +991,7 @@ try {
       narrowScreen,
       storageNotice,
       portrait,
+      mapTap,
       dayRow,
       modelChoice,
       aboutLinks,
@@ -2309,6 +2311,63 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   apiMocks.offline = false;
   apiMocks.location = MOCK_LOCATION;
   return charts;
+}
+
+// An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
+// clicked, the card names the coordinates, and "Show forecast" asks for exactly those.
+async function exerciseMapTap(client, appUrl, apiMocks) {
+  const size = { width: 360, height: 740 };
+  const query = new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name });
+  await openWithFavorites(client, `${appUrl}#/map?${query}`, size);
+  // The card names the chosen place, and the pin with that title is not a favorite.
+  const readMap = () => evaluate(client, `(() => {
+    const center = (element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    };
+    const canvas = document.querySelector(".cloudbase-map-canvas canvas");
+    const card = document.querySelector(".cloudbase-map-selection-card");
+    const name = document.querySelector(".cloudbase-map-selection-label")?.textContent;
+    const pin = [...document.querySelectorAll(".maplibregl-marker:not(.cloudbase-favorite-marker)")]
+      .find((element) => element.title === name);
+    if (!canvas || !pin || card?.style.display !== "flex") return null;
+    return { name, map: center(canvas), pin: center(pin) };
+  })()`);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-canvas canvas") !== null &&
+      document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText === ""`,
+    config.browser.mapMountTimeoutMillis,
+    "loaded map before the click",
+  );
+  const before = await readMap();
+  check("map starts with the place of its link", before?.name === MOCK_LOCATION.name, JSON.stringify(before));
+  const move = { x: -90, y: -110 };
+  const target = { x: before.map.x + move.x, y: before.map.y + move.y };
+  const isEmpty = await evaluate(client, `document.elementFromPoint(${target.x}, ${target.y})?.tagName === "CANVAS"`);
+  check("the clicked place on the map is empty", isEmpty, JSON.stringify(target));
+
+  await clickPoint(client, target);
+  let after = null;
+  await checkEventually(
+    "a click on an empty place moves the pin there",
+    async () => (after = await readMap()),
+    (state) => state !== null && /^-?[\d.]+, -?[\d.]+$/u.test(state.name) &&
+      Math.abs(state.pin.x - before.pin.x - move.x) <= 2 && Math.abs(state.pin.y - before.pin.y - move.y) <= 2,
+  );
+  const [latitude, longitude] = (after?.name ?? "").split(", ").map(Number);
+  // The mock reports a request for any other place as a failure.
+  apiMocks.location = { latitude, longitude };
+  const earlierRequests = apiMocks.forecastRequestParams.length;
+  await clickControlWithMouse(client, "Show forecast", config.browser.interactionTimeoutMillis);
+  await checkEventually(
+    "Show forecast requests exactly the clicked coordinates",
+    () => apiMocks.forecastRequestParams.slice(earlierRequests).map((request) => `${request.latitude}, ${request.longitude}`),
+    (requests) => requests.length === 1 && requests[0] === after?.name,
+  );
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the clicked place");
+  apiMocks.location = MOCK_LOCATION;
+  return { before, after };
 }
 
 // A forecast of 14 days is wider than most screens: the selected day must be in sight, every day
