@@ -21,6 +21,10 @@
     <string name="cd_current_location">ตำแหน่งปัจจุบัน</string>
     <string name="cd_reset_north">รีเซ็ตทิศเหนือ</string>
     <string name="cd_open_map">เปิดแผนที่</string>
+    <string name="cd_close_forecast">ปิดการพยากรณ์</string>
+    <string name="cd_close_map">ปิดแผนที่</string>
+    <string name="cd_resize_panes">ปรับขนาดแผนที่และการพยากรณ์</string>
+    <string name="cd_choose_day">เลือกวัน</string>
     <string name="cd_open_forecast_help">เปิดวิธีใช้การพยากรณ์</string>
     <string name="cd_favorite_marker">รายการโปรด %1$s</string>
     <string name="cd_launch_site_marker">จุดบินขึ้น %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">การพยากรณ์</string>
+    <string name="forecast_choose_location">เลือกสถานที่เพื่อโหลดการพยากรณ์สำหรับการบิน</string>
     <string name="loading_forecast_for_place">กำลังโหลดการพยากรณ์สำหรับ %1$s…</string>
     <string name="loading_forecast">กำลังโหลดการพยากรณ์…</string>
     <string name="forecast_refresh_failed">รีเฟรชไม่สำเร็จ ลองอีกครั้งภายหลัง</string>

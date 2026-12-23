@@ -19,7 +19,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +43,7 @@ import com.cloudbasepredictor.web.preview.WebPreviewData
 /** One open [WebOverlay]; [cardBounds] is in dp (CSS pixels) relative to the app root. */
 internal class WebOverlayEntry {
     var cardBounds: Rect? by mutableStateOf(null)
+    var content: @Composable () -> Unit by mutableStateOf({})
 }
 
 /**
@@ -53,8 +56,13 @@ internal class WebOverlayEntry {
 internal class WebOverlayState {
     private val entries = mutableStateListOf<WebOverlayEntry>()
 
+    /** The border between the map and the forecast is being moved; the map must not take the pointer. */
+    var isPaneBorderDragged by mutableStateOf(false)
+
     val top: WebOverlayEntry?
         get() = entries.lastOrNull()
+
+    val open: List<WebOverlayEntry> get() = entries
 
     fun open(entry: WebOverlayEntry) {
         entries += entry
@@ -71,28 +79,44 @@ internal val LocalWebOverlayState = staticCompositionLocalOf { WebOverlayState()
 internal class WebOverlayScope(columnScope: ColumnScope, val isTopmost: Boolean) : ColumnScope by columnScope
 
 /**
- * Scrim and card shared by every web dialog. Drawn in the app's own composition rather than as a
- * Compose `Dialog`/`Popup`: on the wasmJs target the popup layer is unreliable (dismissing it can
- * tear down the shared canvas).
+ * Scrim and card shared by every web dialog. [WebOverlayHost] draws them in the app's own composition
+ * rather than as a Compose `Dialog`/`Popup`: on the wasmJs target the popup layer is unreliable
+ * (dismissing it can tear down the shared canvas).
  */
 @Composable
 internal fun WebOverlay(
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
     style: WebOverlayStyle = WebOverlayStyle(),
+    content: @Composable WebOverlayScope.() -> Unit,
+) {
+    val overlayState = LocalWebOverlayState.current
+    val entry = remember { WebOverlayEntry() }
+    SideEffect { entry.content = { WebOverlayCard(entry, onDismiss, style, content) } }
+    DisposableEffect(overlayState, entry) {
+        overlayState.open(entry)
+        onDispose { overlayState.close(entry) }
+    }
+}
+
+/** Shows the open overlays over everything it is placed on, however small the pane that opened them. */
+@Composable
+internal fun WebOverlayHost(state: WebOverlayState) {
+    state.open.forEach { entry -> key(entry) { entry.content() } }
+}
+
+@Composable
+private fun WebOverlayCard(
+    entry: WebOverlayEntry,
+    onDismiss: () -> Unit,
+    style: WebOverlayStyle,
     content: @Composable WebOverlayScope.() -> Unit,
 ) {
     val scrimInteraction = remember { MutableInteractionSource() }
     val cardInteraction = remember { MutableInteractionSource() }
     val density = LocalDensity.current.density
     val overlayState = LocalWebOverlayState.current
-    val entry = remember { WebOverlayEntry() }
-    DisposableEffect(overlayState, entry) {
-        overlayState.open(entry)
-        onDispose { overlayState.close(entry) }
-    }
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
             .dismissibleOverlay(onDismiss)
@@ -161,5 +185,6 @@ private fun WebOverlayPreview() {
         WebOverlay(onDismiss = {}) {
             Text(WebPreviewData.favoritePlaces.first().name)
         }
+        WebOverlayHost(LocalWebOverlayState.current)
     }
 }

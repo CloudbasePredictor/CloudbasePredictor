@@ -2,6 +2,7 @@ package com.cloudbasepredictor.web
 
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.web.forecast.WebChartViewportStore
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
@@ -15,6 +16,7 @@ class WebAppEnvironment(
     val mapCameraStore: MapCameraStore,
     val launchSiteRepository: LaunchSiteRepository,
     val chartViewportStore: WebChartViewportStore,
+    val panePreferences: PanePreferences,
     val systemLanguageTag: String? = null,
     private val closeAction: () -> Unit = {},
 ) {

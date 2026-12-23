@@ -21,6 +21,10 @@
     <string name="cd_current_location">Position actuelle</string>
     <string name="cd_reset_north">Réinitialiser le nord</string>
     <string name="cd_open_map">Ouvrir la carte</string>
+    <string name="cd_close_forecast">Fermer les prévisions</string>
+    <string name="cd_close_map">Fermer la carte</string>
+    <string name="cd_resize_panes">Redimensionner la carte et les prévisions</string>
+    <string name="cd_choose_day">Choisir le jour</string>
     <string name="cd_open_forecast_help">Ouvrir l\'aide des prévisions</string>
     <string name="cd_favorite_marker">Favori %1$s</string>
     <string name="cd_launch_site_marker">Site de décollage %1$s</string>
@@ -89,6 +93,7 @@
 
     <!-- Forecast -->
     <string name="title_forecast">Prévisions</string>
+    <string name="forecast_choose_location">Choisissez un lieu pour charger des prévisions de vol.</string>
     <string name="loading_forecast_for_place">Chargement des prévisions pour %1$s…</string>
     <string name="loading_forecast">Chargement des prévisions…</string>
     <string name="forecast_refresh_failed">Actualisation impossible. Réessayez plus tard.</string>

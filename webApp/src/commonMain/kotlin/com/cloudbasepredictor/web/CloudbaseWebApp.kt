@@ -2,28 +2,12 @@
 
 package com.cloudbasepredictor.web
 
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.WbCloudy
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,12 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapPanes
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
+import com.cloudbasepredictor.ui.panes.MainNavigationRail
+import com.cloudbasepredictor.ui.panes.PaneBorder
+import com.cloudbasepredictor.ui.panes.windowLayout
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.about.WebAboutDestination
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
@@ -48,13 +34,11 @@ import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.webStringsFor
 import com.cloudbasepredictor.web.map.WebMapDestination
+import com.cloudbasepredictor.web.map.WebMapPane
+import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
 import com.cloudbasepredictor.web.settings.WebSettingsDestination
-import com.cloudbasepredictor.web.presentation.LocalNavigationRail
-import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
-import com.cloudbasepredictor.web.presentation.isPhoneLandscape
-import com.cloudbasepredictor.web.presentation.usesNavigationRail
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -86,7 +70,10 @@ fun CloudbaseWebApp(
     // Auto-open the favorites dialog on the map when the user opted in and has at least two saved
     // locations, once per app load — matching the Android app's startup behavior.
     LaunchedEffect(favoritePlaces, routeState.destination, preferences.startWithFavorites) {
-        val shouldAutoOpen = routeState.destination == WebDestination.Map &&
+        // The start page; in a wide window it also has room for the forecast, still without a place.
+        val isAtStart = routeState.destination == WebDestination.Map ||
+            routeState.destination == WebDestination.Forecast && routeState.location == null
+        val shouldAutoOpen = isAtStart &&
             preferences.startWithFavorites &&
             favoritePlaces.size >= AUTO_OPEN_FAVORITE_THRESHOLD
         if (!autoOpenHandled && shouldAutoOpen) {
@@ -102,21 +89,19 @@ fun CloudbaseWebApp(
             LocalWebOverlayState provides overlayState,
         ) {
         Surface(modifier = modifier.fillMaxSize()) {
-            ResponsiveWebScaffold(
-                selectedDestination = routeState.destination,
-                onDestinationSelected = { destination ->
-                    onNavigate(routeState.copy(destination = destination))
-                },
-                onFavoriteLocationsClick = { showFavorites = true },
-            ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    DestinationContent(
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val layout = windowLayout(maxWidth.value, maxHeight.value)
+                CompositionLocalProvider(LocalWindowLayout provides layout) {
+                    val navigation = WebPaneNavigation(layout, environment.panePreferences, routeState, onNavigate)
+                    KeepForecastOpen(navigation)
+                    val content = WebAppContent(
                         environment = environment,
-                        routeState = routeState,
                         preferences = preferences,
                         favoritePlaces = favoritePlaces,
-                        onNavigate = onNavigate,
+                        navigation = navigation,
                         onBack = onBack,
+                        onFavoritesClick = { showFavorites = true },
+                        onForecastClosed = { autoOpenHandled = true },
                         onSaveFavorite = { location, name ->
                             scope.launch {
                                 // Near a favorite this renames it instead of adding a second one beside it.
@@ -130,24 +115,17 @@ fun CloudbaseWebApp(
                             val place = location.resolveWebForecastPlace(favoritePlaces)
                             scope.launch { environment.favoritePlaceStore.delete(place.id) }
                         },
-                        onShareRequested = { copyWebShareUrl(routeState) },
-                        onFavoriteLocationsClick = { showFavorites = true },
                         onAddFavorite = { place ->
                             scope.launch { environment.favoritePlaceStore.upsert(place) }
                         },
                     )
-
+                    RailAndContent(content)
                     if (showFavorites) {
                         WebFavoritesDialog(
                             savedPlaces = favoritePlaces,
                             onPlaceSelected = { place ->
                                 showFavorites = false
-                                onNavigate(
-                                    routeState.copy(
-                                        destination = WebDestination.Forecast,
-                                        location = place.toLocation(),
-                                    ),
-                                )
+                                navigation.openForecast(place.toLocation())
                             },
                             onPlaceDeleted = { place ->
                                 scope.launch { environment.favoritePlaceStore.delete(place.id) }
@@ -155,6 +133,7 @@ fun CloudbaseWebApp(
                             onDismiss = { showFavorites = false },
                         )
                     }
+                    WebOverlayHost(overlayState)
                 }
             }
         }
@@ -162,146 +141,67 @@ fun CloudbaseWebApp(
     }
 }
 
-/** The rail where the screen is wide enough; a phone in portrait gets the whole screen for the content. */
+/** What the screens show and what they can do. */
+private class WebAppContent(
+    val environment: WebAppEnvironment,
+    val preferences: WebPreferencesState,
+    val favoritePlaces: List<SavedPlace>,
+    val navigation: WebPaneNavigation,
+    val onBack: (parent: WebRouteState) -> Unit,
+    val onFavoritesClick: () -> Unit,
+    /** The map that stays is not the start of the app, so the favorites do not open over it. */
+    val onForecastClosed: () -> Unit,
+    val onSaveFavorite: (PlaceLocation, String) -> Unit,
+    val onDeleteFavorite: (PlaceLocation) -> Unit,
+    val onAddFavorite: (SavedPlace) -> Unit,
+)
+
+/** A forecast on the screen is there again after a restart, also when the browser's Back brought it. */
 @Composable
-private fun ResponsiveWebScaffold(
-    selectedDestination: WebDestination,
-    onDestinationSelected: (WebDestination) -> Unit,
-    onFavoriteLocationsClick: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isPhoneLandscape = isPhoneLandscape(maxWidth.value, maxHeight.value)
-        val usesRail = usesNavigationRail(maxWidth.value, isPhoneLandscape)
-        // One arrangement for both layouts: turning the phone must not close a dialog or reload the forecast.
-        CompositionLocalProvider(
-            LocalPhoneLandscape provides isPhoneLandscape,
-            LocalNavigationRail provides usesRail,
-        ) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                if (usesRail) {
-                    WebNavigationRail(
-                        selectedDestination = selectedDestination,
-                        onDestinationSelected = onDestinationSelected,
-                        onFavoriteLocationsClick = onFavoriteLocationsClick,
-                    )
-                }
-                Box(modifier = Modifier.weight(1f)) { content() }
-            }
-        }
-    }
+private fun KeepForecastOpen(navigation: WebPaneNavigation) {
+    LaunchedEffect(navigation.route.destination, navigation.layout) { navigation.rememberOpenForecast() }
 }
 
+/** The rail where the window is wide enough; a phone in portrait gets the whole screen for the content. */
 @Composable
-private fun WebNavigationRail(
-    selectedDestination: WebDestination,
-    onDestinationSelected: (WebDestination) -> Unit,
-    onFavoriteLocationsClick: () -> Unit,
-) {
+private fun RailAndContent(content: WebAppContent) {
     val strings = LocalWebStrings.current
-    NavigationRail(modifier = Modifier.fillMaxHeight(), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        // With the browser's own bars a phone can be too short even for this, so the rail scrolls.
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            WebNavigationRailItem(
-                icon = Icons.Outlined.Star,
-                label = strings.navFavorites,
-                selected = false,
-                onClick = onFavoriteLocationsClick,
-            )
-            WebNavigationRailItem(
-                icon = Icons.Outlined.Map,
-                label = strings.navMap,
-                selected = selectedDestination == WebDestination.Map,
-                onClick = { onDestinationSelected(WebDestination.Map) },
-            )
-            WebNavigationRailItem(
-                icon = Icons.Outlined.WbCloudy,
-                label = strings.navForecast,
-                selected = selectedDestination == WebDestination.Forecast,
-                onClick = { onDestinationSelected(WebDestination.Forecast) },
-            )
-            WebNavigationRailItem(
-                icon = Icons.Outlined.Settings,
-                label = strings.navSettings,
-                // About is a part of the settings.
-                selected = selectedDestination == WebDestination.Settings ||
-                    selectedDestination == WebDestination.About,
-                onClick = { onDestinationSelected(WebDestination.Settings) },
+    val navigation = content.navigation
+    // One arrangement for all windows: turning a phone must not close a dialog or reload the forecast.
+    Row(modifier = Modifier.fillMaxSize()) {
+        if (navigation.layout.hasNavigationRail) {
+            MainNavigationRail(
+                label = { item ->
+                    when (item) {
+                        MainNavigationItem.FAVORITES -> strings.navFavorites
+                        MainNavigationItem.MAP -> strings.navMap
+                        MainNavigationItem.FORECAST -> strings.navForecast
+                        MainNavigationItem.SETTINGS -> strings.navSettings
+                    }
+                },
+                selected = navigation.selectedItems,
+                onClick = { item ->
+                    when (item) {
+                        MainNavigationItem.FAVORITES -> content.onFavoritesClick()
+                        MainNavigationItem.MAP -> navigation.openMap()
+                        MainNavigationItem.FORECAST -> navigation.openForecast()
+                        MainNavigationItem.SETTINGS -> navigation.open(WebDestination.Settings)
+                    }
+                },
             )
         }
+        Box(modifier = Modifier.weight(1f)) { DestinationContent(content) }
     }
 }
 
 @Composable
-private fun WebNavigationRailItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    NavigationRailItem(
-        selected = selected,
-        onClick = onClick,
-        icon = { Icon(imageVector = icon, contentDescription = null) },
-        label = { Text(label) },
-        colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface),
-        alwaysShowLabel = true,
-    )
-}
-
-@Suppress("LongMethod", "LongParameterList")
-@Composable
-private fun DestinationContent(
-    environment: WebAppEnvironment,
-    routeState: WebRouteState,
-    preferences: WebPreferencesState,
-    favoritePlaces: List<SavedPlace>,
-    onNavigate: (WebRouteState) -> Unit,
-    onBack: (parent: WebRouteState) -> Unit,
-    onSaveFavorite: (PlaceLocation, String) -> Unit,
-    onDeleteFavorite: (PlaceLocation) -> Unit,
-    onShareRequested: () -> Unit,
-    onFavoriteLocationsClick: () -> Unit,
-    onAddFavorite: (SavedPlace) -> Unit,
-) {
-    val hasRail = LocalNavigationRail.current
-    val open = { destination: WebDestination -> onNavigate(routeState.copy(destination = destination)) }
-    val backTo = { destination: WebDestination -> onBack(routeState.copy(destination = destination)) }
-    when (routeState.destination) {
-        WebDestination.Forecast -> WebForecastDestination(
-            routeState = routeState,
-            repository = environment.forecastRepository,
-            preferences = preferences,
-            favoritePlaces = favoritePlaces,
-            onRouteChanged = onNavigate,
-            onForecastModelSelected = environment.preferences::selectForecastModel,
-            onSaveFavorite = onSaveFavorite,
-            onDeleteFavorite = onDeleteFavorite,
-            onShareRequested = onShareRequested,
-            onFavoriteLocationsClick = onFavoriteLocationsClick,
-            initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
-            onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
-        )
-        WebDestination.Map -> WebMapDestination(
-            routeState = routeState,
-            preferences = preferences,
-            favoritePlaces = favoritePlaces,
-            savedCamera = environment.mapCameraStore.read(),
-            launchSiteRepository = environment.launchSiteRepository,
-            onMapLayerSelected = environment.preferences::selectMapLayer,
-            onCameraChanged = environment.mapCameraStore::write,
-            onAddFavorite = onAddFavorite,
-            onLocationConfirmed = { location ->
-                onNavigate(
-                    routeState.copy(
-                        destination = WebDestination.Forecast,
-                        location = location,
-                    ),
-                )
-            },
-            onFavoritesClick = onFavoriteLocationsClick,
-            onSettingsClick = { open(WebDestination.Settings) },
-            modifier = Modifier.fillMaxSize(),
-        )
+private fun DestinationContent(content: WebAppContent) {
+    val navigation = content.navigation
+    val route = navigation.route
+    val preferences = content.preferences
+    val environment = content.environment
+    when (route.destination) {
+        WebDestination.Map, WebDestination.Forecast -> WebPanes(content)
         WebDestination.Settings -> WebSettingsDestination(
             state = preferences,
             onUnitPresetSelected = environment.preferences::selectUnitPreset,
@@ -310,15 +210,83 @@ private fun DestinationContent(
             onStartWithFavoritesChanged = environment.preferences::setStartWithFavorites,
             onForecastModelSelected = { model ->
                 environment.preferences.selectForecastModel(model)
-                onNavigate(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
+                navigation.onNavigate(route.copy(model = model, dayIndex = 0, selectedDate = null))
             },
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
             onLanguageSelected = environment.preferences::selectLanguage,
-            onOpenAbout = { open(WebDestination.About) },
-            onBack = { backTo(WebDestination.Map) }.takeUnless { hasRail },
+            onOpenAbout = { navigation.open(WebDestination.About) },
+            onBack = { content.onBack(route.copy(destination = WebDestination.Map)) }
+                .takeUnless { navigation.layout.hasNavigationRail },
         )
-        WebDestination.About -> WebAboutDestination(onBack = { backTo(WebDestination.Settings) })
+        WebDestination.About -> WebAboutDestination(
+            onBack = { content.onBack(route.copy(destination = WebDestination.Settings)) },
+        )
     }
+}
+
+/** The forecast and the map: both where they fit, otherwise the one in the address. */
+@Suppress("LongMethod")
+@Composable
+private fun WebPanes(content: WebAppContent) {
+    val strings = LocalWebStrings.current
+    val overlayState = LocalWebOverlayState.current
+    val navigation = content.navigation
+    val route = navigation.route
+    val environment = content.environment
+    val arrangement = navigation.layout.arrangement
+    val visible = navigation.visiblePanes
+    ForecastMapPanes(
+        arrangement = arrangement,
+        visible = visible,
+        border = PaneBorder(
+            label = strings.resizePanes,
+            share = arrangement?.let(environment.panePreferences::share) ?: 0f,
+            onShareChanged = { share -> arrangement?.let { environment.panePreferences.setShare(it, share) } },
+            onDraggedChanged = { overlayState.isPaneBorderDragged = it },
+        ),
+        forecast = {
+            WebForecastDestination(
+                routeState = route,
+                repository = environment.forecastRepository,
+                preferences = content.preferences,
+                favoritePlaces = content.favoritePlaces,
+                onRouteChanged = navigation.onNavigate,
+                onForecastModelSelected = environment.preferences::selectForecastModel,
+                onSaveFavorite = content.onSaveFavorite,
+                onDeleteFavorite = content.onDeleteFavorite,
+                onShareRequested = { copyWebShareUrl(route) },
+                onFavoriteLocationsClick = content.onFavoritesClick,
+                initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
+                onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                onOpenMap = navigation::openMap,
+                onClose = {
+                    content.onForecastClosed()
+                    navigation.closeForecast()
+                }.takeIf { visible.areBoth },
+            )
+        },
+        map = {
+            WebMapDestination(
+                routeState = route,
+                preferences = content.preferences,
+                favoritePlaces = content.favoritePlaces,
+                savedCamera = environment.mapCameraStore.read(),
+                launchSiteRepository = environment.launchSiteRepository,
+                onMapLayerSelected = environment.preferences::selectMapLayer,
+                onCameraChanged = environment.mapCameraStore::write,
+                onAddFavorite = content.onAddFavorite,
+                onLocationConfirmed = navigation::openForecast,
+                onFavoritesClick = content.onFavoritesClick,
+                onSettingsClick = { navigation.open(WebDestination.Settings) },
+                modifier = Modifier.fillMaxSize(),
+                pane = arrangement?.let {
+                    WebMapPane(forecastPlace = route.location.takeIf { visible.forecast }, canClose = visible.areBoth)
+                },
+                onClose = navigation::closeMap,
+            )
+        },
+        modifier = Modifier.fillMaxSize(),
+    )
 }
 
 private fun SavedPlace.toLocation(): PlaceLocation {

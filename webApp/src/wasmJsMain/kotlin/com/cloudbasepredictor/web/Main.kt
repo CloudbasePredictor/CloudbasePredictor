@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.cloudbasepredictor.ui.panes.windowLayout
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
@@ -21,12 +22,18 @@ fun main() {
     val environment = createWebAppEnvironment()
     ComposeViewport(findWebAppRoot()) {
         var routeState by remember {
-            mutableStateOf(
-                WebRouteStateCodec.decode(
-                    fragment = window.location.hash,
-                    defaultModel = environment.preferences.state.value.forecastModel,
-                ),
+            val opened = WebRouteStateCodec.decode(
+                fragment = window.location.hash,
+                defaultModel = environment.preferences.state.value.forecastModel,
             )
+            val started = startRoute(
+                route = opened,
+                fragment = window.location.hash,
+                layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
+                panes = environment.panePreferences,
+            )
+            if (started != opened) replaceRoute(started)
+            mutableStateOf(started)
         }
 
         // The page that its Back button is leaving, until the browser has gone back.

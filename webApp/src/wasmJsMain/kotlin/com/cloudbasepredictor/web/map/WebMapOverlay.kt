@@ -21,6 +21,8 @@ import org.w3c.dom.HTMLElement
  */
 internal data class WebMapOverlay(
     val isCovered: Boolean,
+    /** The border of the map is being dragged across it. */
+    val isPassive: Boolean,
     val card: Rect?,
     val mapBounds: Rect?,
     val modifier: Modifier,
@@ -30,9 +32,11 @@ internal data class WebMapOverlay(
 internal fun rememberWebMapOverlay(): WebMapOverlay {
     val density = LocalDensity.current.density
     var mapBounds by remember { mutableStateOf<Rect?>(null) }
-    val top = LocalWebOverlayState.current.top
+    val state = LocalWebOverlayState.current
+    val top = state.top
     return WebMapOverlay(
         isCovered = top != null,
+        isPassive = state.isPaneBorderDragged,
         card = top?.cardBounds,
         mapBounds = mapBounds,
         modifier = Modifier.onGloballyPositioned { coordinates ->
@@ -48,6 +52,7 @@ internal fun rememberWebMapOverlay(): WebMapOverlay {
  * dimming and the pointer events, also those of Compose's wrapper around the map, are in styles.css.
  */
 internal fun WebMapOverlay.applyTo(host: HTMLElement) {
+    host.classList.toggle(PASSIVE_CLASS, isPassive)
     if (!isCovered) {
         host.classList.remove(BEHIND_OVERLAY_CLASS)
         host.removeAttribute("inert")
@@ -62,4 +67,5 @@ internal fun WebMapOverlay.applyTo(host: HTMLElement) {
     }
 }
 
+private const val PASSIVE_CLASS = "cloudbase-map-passive"
 private const val BEHIND_OVERLAY_CLASS = "cloudbase-map-behind-overlay"

@@ -19,12 +19,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
-import com.cloudbasepredictor.web.presentation.LocalNavigationRail
+import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 
 /** The web app can be opened on the forecast without a place; Android always has one. */
 @Composable
 internal fun WebForecastNoLocation(
-    onChooseLocation: () -> Unit,
+    onOpenMap: (() -> Unit)?,
     onFavoriteLocationsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,10 +37,13 @@ internal fun WebForecastNoLocation(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(strings.chooseLocationPrompt, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onChooseLocation) { Text(strings.openMap) }
+        // The map beside it already waits for the choice.
+        if (onOpenMap != null) {
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onOpenMap) { Text(strings.openMap) }
+        }
         // Without the rail nothing else on the screen leads to the favorites.
-        if (!LocalNavigationRail.current) {
+        if (!LocalWindowLayout.current.hasNavigationRail) {
             Spacer(Modifier.height(12.dp))
             TextButton(onClick = onFavoriteLocationsClick) { Text(strings.favoriteLocations) }
         }
@@ -51,6 +54,6 @@ internal fun WebForecastNoLocation(
 @Composable
 private fun WebForecastNoLocationPreview() {
     CloudbasePredictorTheme {
-        WebForecastNoLocation(onChooseLocation = {}, onFavoriteLocationsClick = {})
+        WebForecastNoLocation(onOpenMap = {}, onFavoriteLocationsClick = {})
     }
 }

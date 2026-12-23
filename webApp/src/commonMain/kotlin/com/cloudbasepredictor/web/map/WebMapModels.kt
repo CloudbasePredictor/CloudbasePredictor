@@ -38,6 +38,16 @@ data class WebMapRenderState(
     val showLaunchSites: Boolean = false,
     /** The map leads to the favorites and the settings itself, for screens without the navigation rail. */
     val showsNavigation: Boolean = false,
+    /** What the map has to do with the forecast in the same window; null where the map has the window to itself. */
+    val pane: WebMapPane? = null,
+)
+
+/** The map in a window where the forecast can stand beside it: a tap opens the forecast at once. */
+data class WebMapPane(
+    /** The place of the forecast beside the map, which stays in the center; null without one. */
+    val forecastPlace: PlaceLocation?,
+    /** Whether the map can be closed: it cannot when it stands alone. */
+    val canClose: Boolean,
 )
 
 @Composable
@@ -54,6 +64,8 @@ internal expect fun WebMapDestination(
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    pane: WebMapPane? = null,
+    onClose: () -> Unit = {},
 )
 
 @Preview

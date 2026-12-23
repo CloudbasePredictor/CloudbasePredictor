@@ -46,8 +46,8 @@ internal object WebForecastPanelInterop {
         map.setStyle(styleFor(layer))
     }
 
-    fun flyTo(map: MapLibreMap, longitude: Double, latitude: Double) {
-        map.flyTo(flyToOptions(longitude = longitude, latitude = latitude, zoom = map.getZoom()))
+    fun flyTo(map: MapLibreMap, longitude: Double, latitude: Double, zoom: Double = map.getZoom()) {
+        map.flyTo(flyToOptions(longitude = longitude, latitude = latitude, zoom = zoom))
     }
 
     /** Adds a dot with an optional name below it; the map stays draggable through both. */

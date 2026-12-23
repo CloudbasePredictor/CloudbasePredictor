@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
+import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.forecast.WebChartViewportStore
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.forecast.WebForecastSource
@@ -46,6 +47,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(),
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = WebChartViewportStore(keyValueStorage),
+        panePreferences = PanePreferences(keyValueStorage),
         launchSiteRepository = StaticLaunchSiteRepository(
             source = KtorLaunchSiteSnapshotSource(
                 httpClient = httpClient,

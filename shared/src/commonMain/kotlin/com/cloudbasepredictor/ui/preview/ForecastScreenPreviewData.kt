@@ -26,6 +26,8 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override val cancel = "Cancel"
     override val delete = "Delete"
     override val close = "Close"
+    override val closeForecast = "Close forecast"
+    override val chooseDay = "Choose day"
     override val placeNameLabel = "Name"
     override val shareLink = "Share link"
     override val weatherModel = "Weather Model"
