@@ -86,6 +86,7 @@
     <string name="about_data_sources">Fuentes de datos</string>
     <string name="about_forecast_data_label">Datos del pronóstico</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">La app calcula sus gráficos a partir de estos datos.</string>
     <string name="about_launch_sites_label">Sitios de despegue</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Los datos de los sitios de despegue los proporciona ParaglidingEarth y están licenciados bajo Creative Commons Attribution-ShareAlike 3.0. La aplicación lee una copia semanal desde el sitio web de Cloudbase Predictor.</string>
@@ -101,6 +102,7 @@
     <string name="about_technology">Tecnología</string>
     <string name="about_map_sdk_label">SDK de mapas</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">Licencias de código abierto</string>
 
     <!-- Forecast -->
     <string name="title_forecast">Pronóstico</string>

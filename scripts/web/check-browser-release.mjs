@@ -938,6 +938,7 @@ try {
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
+  await exerciseLicenseDialog(browser, baseUrl);
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
@@ -2779,6 +2780,26 @@ async function moveTouch(client, from, to) {
     })));
   }
   await sendTouch(client, "touchEnd", []);
+}
+
+// The notices are files of their own, so opening the dialog needs the network and may fail.
+async function exerciseLicenseDialog(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const showsNotices = (nodes) => nodes.some((node) => node.name.includes("Apache License"));
+  await openWithFavorites(client, `${appUrl}#/about`, { width: 360, height: 740 });
+  await client.send("Network.setBlockedURLs", { urls: ["*third_party_licenses_platform*"] });
+  await clickAccessibleControl(client, "Open-source licenses", timeout);
+  const failed = await waitForAccessibility(
+    client, (nodes) => findAccessibleControl(nodes, "Retry") !== undefined, timeout, "failed license notices",
+  );
+  check("license notices that cannot be loaded show an error with Retry",
+    failed.some((node) => node.name.startsWith("Could not refresh")) && !showsNotices(failed));
+  await client.send("Network.setBlockedURLs", { urls: [] });
+  await clickControlWithMouse(client, "Retry", timeout);
+  const loaded = await waitForAccessibility(client, showsNotices, timeout, "license notices after Retry");
+  check("the license dialog shows the notices", findAccessibleControl(loaded, "Retry") === undefined);
+  await clickAccessibleControl(client, "Close", timeout);
+  await waitForAccessibility(client, (nodes) => !showsNotices(nodes), timeout, "About after the licenses");
 }
 
 // Back of the browser and the Back buttons of the pages must agree.

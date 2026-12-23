@@ -111,6 +111,8 @@ The browser gate verifies:
 - the source code, privacy policy and feedback links of About opening their pages in a
   new tab, with the Russian chat for the Russian interface, and the privacy policy being
   part of the site;
+- the license dialog of About: a blocked file of notices shows an error with Retry, and Retry
+  shows the notices once the file is reachable;
 - the place name as a heading around a button;
 - going back in the browser: it closes the editor of the other place, and skips
   Settings and About once their own Back button has left them, while that button on

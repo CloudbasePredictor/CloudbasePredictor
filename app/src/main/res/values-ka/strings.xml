@@ -86,6 +86,7 @@
     <string name="about_data_sources">მონაცემთა წყაროები</string>
     <string name="about_forecast_data_label">პროგნოზის მონაცემები</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">აპი დიაგრამებს ამ მონაცემებით ითვლის.</string>
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ასაფრენი ადგილების მონაცემებს გთავაზობთ ParaglidingEarth და ლიცენზირებულია Creative Commons Attribution-ShareAlike 3.0-ით. აპი კითხულობს ყოველკვირეულ ასლს Cloudbase Predictor-ის ვებსაიტიდან.</string>
@@ -101,6 +102,7 @@
     <string name="about_technology">ტექნოლოგია</string>
     <string name="about_map_sdk_label">რუკის SDK</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">ღია კოდის ლიცენზიები</string>
 
     <!-- Forecast -->
     <string name="title_forecast">პროგნოზი</string>

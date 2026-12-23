@@ -17,8 +17,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -32,8 +37,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
+import com.cloudbasepredictor.ui.screens.about.ThirdPartyLicenses
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebBuildConfig
+import com.cloudbasepredictor.web.forecast.WebForecastScreenPlatform
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.presentation.WebScreenTitle
 import com.cloudbasepredictor.web.i18n.russianWebStrings
@@ -48,6 +55,18 @@ fun WebAboutDestination(
     val uriHandler = LocalUriHandler.current
     val openUrl: (String) -> Unit = uriHandler::openUri
     val strings = LocalWebStrings.current
+    var showsLicenses by rememberSaveable { mutableStateOf(false) }
+    if (showsLicenses) {
+        val close = { showsLicenses = false }
+        WebForecastScreenPlatform.Dialog(
+            title = strings.aboutOpenSourceLicenses,
+            onDismiss = close,
+            confirmActions = { TextButton(onClick = close) { Text(strings.actionClose) } },
+            dismissAction = null,
+        ) {
+            ThirdPartyLicenses(loadError = strings.couldNotRefresh, retry = strings.actionRetry)
+        }
+    }
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -87,6 +106,12 @@ fun WebAboutDestination(
             AboutSection(title = strings.aboutDataSources) {
                 AboutProvider(title = strings.aboutForecastData) {
                     AboutLink(title = "Open-Meteo", url = OPEN_METEO_URL, onOpenUrl = openUrl)
+                    AboutLink(title = "CC BY 4.0", url = CC_BY_4_URL, onOpenUrl = openUrl)
+                    Text(
+                        text = strings.aboutForecastDataDetail,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 AboutProvider(title = strings.launchSitesTitle) {
                     AboutLink(title = "ParaglidingEarth", url = PARAGLIDINGEARTH_URL, onOpenUrl = openUrl)
@@ -107,6 +132,7 @@ fun WebAboutDestination(
                 AboutProvider(title = strings.aboutMapRendering) {
                     AboutLink(title = "MapLibre", url = MAPLIBRE_URL, onOpenUrl = openUrl)
                 }
+                AboutLink(title = strings.aboutOpenSourceLicenses, onClick = { showsLicenses = true })
             }
         }
     }
@@ -156,6 +182,12 @@ private fun AboutLink(
     title: String,
     url: String,
     onOpenUrl: (String) -> Unit,
+) = AboutLink(title = title, onClick = { onOpenUrl(url) })
+
+@Composable
+private fun AboutLink(
+    title: String,
+    onClick: () -> Unit,
 ) {
     Text(
         text = title,
@@ -164,7 +196,7 @@ private fun AboutLink(
             textDecoration = TextDecoration.Underline,
         ),
         modifier = Modifier
-            .clickable { onOpenUrl(url) }
+            .clickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = title
@@ -175,6 +207,7 @@ private fun AboutLink(
 private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/CloudbasePredictor"
 private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
 private const val OPEN_METEO_URL = "https://open-meteo.com"
+private const val CC_BY_4_URL = "https://creativecommons.org/licenses/by/4.0/"
 private const val PARAGLIDINGEARTH_URL = "https://paragliding.earth"
 private const val OPENFREEMAP_URL = "https://openfreemap.org"
 private const val OPENMAPTILES_URL = "https://openmaptiles.org"
