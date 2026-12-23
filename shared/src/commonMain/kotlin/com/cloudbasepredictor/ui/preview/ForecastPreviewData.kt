@@ -44,10 +44,10 @@ object ForecastPreviewData {
     )
 
     val dayChips = listOf(
-        ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul"),
-        ForecastDayChipUiModel(title = "Sun", subtitle = "12 Jul"),
-        ForecastDayChipUiModel(title = "Mon", subtitle = "13 Jul"),
-        ForecastDayChipUiModel(title = "Tue", subtitle = "14 Jul"),
+        ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul", date = "2026-07-11"),
+        ForecastDayChipUiModel(title = "Sun", subtitle = "12 Jul", date = "2026-07-12"),
+        ForecastDayChipUiModel(title = "Mon", subtitle = "13 Jul", date = "2026-07-13"),
+        ForecastDayChipUiModel(title = "Tue", subtitle = "14 Jul", date = "2026-07-14"),
     )
 
     val readyState = ForecastReadyUiState(

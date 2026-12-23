@@ -372,7 +372,7 @@ private fun DestinationContent(
             onStartWithFavoritesChanged = environment.preferences::setStartWithFavorites,
             onForecastModelSelected = { model ->
                 environment.preferences.selectForecastModel(model)
-                onNavigate(routeState.copy(model = model, dayIndex = 0))
+                onNavigate(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
             },
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
             onLanguageSelected = environment.preferences::selectLanguage,

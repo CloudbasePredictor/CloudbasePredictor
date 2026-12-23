@@ -80,13 +80,13 @@ class ForecastScreenTest {
     @Test
     fun forecastScreen_clickingDayChipInvokesCallbackWithCorrectIndex() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        var selectedIndex: Int? = null
+        var selectedDate: String? = null
         val uiState = SimulatedTestData.forecastUiState(context).copy(
             selectedPlace = SimulatedTestData.brauneckPlace,
             selectedDayIndex = 0,
             dayChips = listOf(
-                ForecastDayChipUiModel(title = "Day 1", subtitle = "Now"),
-                ForecastDayChipUiModel(title = "Day 2", subtitle = "Next"),
+                ForecastDayChipUiModel(title = "Day 1", subtitle = "Now", date = "2026-07-11"),
+                ForecastDayChipUiModel(title = "Day 2", subtitle = "Next", date = "2026-07-12"),
             ),
             forecastText = "Forecast text",
         )
@@ -95,7 +95,7 @@ class ForecastScreenTest {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = uiState,
-                    onDateSelected = { selectedIndex = it },
+                    onDateSelected = { selectedDate = it },
                     onOpenMap = {},
                 )
             }
@@ -103,7 +103,7 @@ class ForecastScreenTest {
 
         composeRule.onNodeWithText("Day 2").performClick()
         composeRule.runOnIdle {
-            assertEquals(1, selectedIndex)
+            assertEquals("2026-07-12", selectedDate)
         }
     }
 

@@ -50,8 +50,8 @@ class ForecastReducerTest {
         state as ForecastReadyUiState
         assertEquals(place, state.selectedPlace)
         assertEquals(summary, state.forecastText)
-        assertEquals(ForecastDayChipUiModel(title = "today", subtitle = "2026-07-11"), state.dayChips.first())
-        assertEquals(ForecastDayChipUiModel(title = "day", subtitle = "2026-07-12"), state.dayChips[1])
+        assertEquals(ForecastDayChipUiModel("today", "2026-07-11", "2026-07-11"), state.dayChips.first())
+        assertEquals(ForecastDayChipUiModel("day", "2026-07-12", "2026-07-12"), state.dayChips[1])
         assertFalse(state.isStale)
         assertNull(state.refreshError)
     }
@@ -138,8 +138,8 @@ class ForecastReducerTest {
         }
         val snapshot = snapshot(hourly = twoDays)
 
-        val loading = reduce(inputs(place, snapshot, isLoading = true, selectedDayIndex = 3))
-        val failed = reduce(inputs(place, snapshot, error = ForecastLoadError.Offline, selectedDayIndex = 3))
+        val loading = reduce(inputs(place, snapshot, isLoading = true, selectedDate = "2026-07-14"))
+        val failed = reduce(inputs(place, snapshot, error = ForecastLoadError.Offline, selectedDate = "2026-07-14"))
 
         assertTrue(loading is ForecastLoadingUiState)
         assertEquals(3, loading.selectedDayIndex)
@@ -152,11 +152,23 @@ class ForecastReducerTest {
 
         val nextMorning = reduce(inputs(place, snapshot, nowMillis = NOW + DAY)) as ForecastReadyUiState
 
-        assertEquals(ForecastDayChipUiModel("today", "2026-07-12"), nextMorning.dayChips.first())
+        assertEquals(ForecastDayChipUiModel("today", "2026-07-12", "2026-07-12"), nextMorning.dayChips.first())
         assertEquals("an unloaded day follows the loaded ones", "2026-07-18", nextMorning.dayChips.last().subtitle)
         assertEquals(1, nextMorning.dayChips.count { it.title == "today" })
         assertTrue(nextMorning.isStale)
         assertEquals(NOW, nextMorning.forecastUpdatedAtMillis)
+    }
+
+    @Test
+    fun selectedDateStaysSelectedAfterMidnightUntilItIsOver() {
+        val snapshot = snapshot(hourly = forecastData())
+
+        val selected = (0..2).map { days ->
+            val inputs = inputs(place, snapshot, selectedDate = "2026-07-12", nowMillis = NOW + days * DAY)
+            (reduce(inputs) as ForecastReadyUiState).let { it.dayChips[it.selectedDayIndex].date }
+        }
+
+        assertEquals(listOf("2026-07-12", "2026-07-12", "2026-07-13"), selected)
     }
 
     @Test
@@ -169,26 +181,20 @@ class ForecastReducerTest {
     }
 
     @Test
-    fun noPlaceCoercesNegativeDayIndexToZero() {
-        val state = reduce(
-            inputs = inputs(
-                place = null,
-                snapshot = null,
-                selectedDayIndex = -5,
-            ),
-        )
+    fun noPlaceKeepsTodaySelected() {
+        val state = reduce(inputs(place = null, snapshot = null, selectedDate = "2026-07-14"))
 
         assertTrue(state is ForecastNoPlaceUiState)
         assertEquals(0, state.selectedDayIndex)
     }
 
     @Test
-    fun readyStateCoercesOutOfRangeDayIndex() {
+    fun readyStateKeepsASelectedDateBeyondTheModelHorizonInRange() {
         val state = reduce(
             inputs = inputs(
                 place = place,
                 snapshot = snapshot(hourly = forecastData()),
-                selectedDayIndex = 99,
+                selectedDate = "2026-12-31",
             ),
         )
 
@@ -196,7 +202,6 @@ class ForecastReducerTest {
         state as ForecastReadyUiState
         assertTrue(state.selectedDayIndex >= 0)
         assertTrue(state.selectedDayIndex <= state.dayChips.lastIndex)
-        assertNotEquals(99, state.selectedDayIndex)
     }
 
     @Test
@@ -236,7 +241,7 @@ class ForecastReducerTest {
                 unitPreset = UnitPreset.METRIC_KMH,
                 displayUnits = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
             ),
-            buildDayChip = { date, isToday -> ForecastDayChipUiModel(if (isToday) "today" else "day", date) },
+            buildDayChip = { date, isToday -> ForecastDayChipUiModel(if (isToday) "today" else "day", date, date) },
             buildSummary = { _, _, _, _, _ -> summary },
         )
 
@@ -245,14 +250,14 @@ class ForecastReducerTest {
         snapshot: ForecastSnapshot?,
         isLoading: Boolean = false,
         error: ForecastLoadError? = null,
-        selectedDayIndex: Int = 0,
+        selectedDate: String? = null,
         nowMillis: Long = NOW,
     ): ForecastUiInputs = ForecastUiInputs(
         place = place,
         snapshot = snapshot,
         chartContext = ForecastChartContext(
             selectedForecastMode = ForecastMode.THERMIC,
-            selectedDayIndex = selectedDayIndex,
+            selectedDate = selectedDate,
             chartViewport = ForecastChartViewport(),
             stuveHour = 12,
         ),

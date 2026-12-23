@@ -161,7 +161,7 @@ private val PlaceLocationSaver: Saver<PlaceLocation, Any> = listSaver(
 @Composable
 fun ForecastScreen(
     uiState: ForecastUiState,
-    onDateSelected: (Int) -> Unit,
+    onDateSelected: (String) -> Unit,
     onForecastModeSelected: (ForecastMode) -> Unit = {},
     onForecastViewportTopChanged: (Float) -> Unit = {},
     onStuveHourChanged: (Int) -> Unit = {},

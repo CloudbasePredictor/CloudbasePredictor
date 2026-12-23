@@ -110,6 +110,7 @@ fun buildForecastDayChips(days: List<DailyForecast>, today: String?): List<Forec
         ForecastDayChipUiModel(
             title = if (day.date == today) "Today" else formatIsoWeekday(day.date) ?: day.date,
             subtitle = formatIsoDayMonth(day.date) ?: day.date,
+            date = day.date,
         )
     }
 

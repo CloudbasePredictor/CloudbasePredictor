@@ -183,7 +183,7 @@ class ForecastRefreshViewModelTest {
         runCurrent()
         fun firstChip() = (viewModel.uiState.value as ForecastReadyUiState).dayChips.first()
         val today = "res:${R.string.forecast_summary_today}"
-        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-11"), firstChip())
+        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-11", "2026-07-11"), firstChip())
 
         advanceTimeBy(12 * 3_600_000L - 1)
         runCurrent()
@@ -191,8 +191,31 @@ class ForecastRefreshViewModelTest {
         advanceTimeBy(1)
         runCurrent()
 
-        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-12"), firstChip())
+        assertEquals(ForecastDayChipUiModel(today, "date:2026-07-12", "2026-07-12"), firstChip())
         assertTrue((viewModel.uiState.value as ForecastReadyUiState).isStale)
+    }
+
+    @Test
+    fun selectedDayStaysOnItsDateAfterMidnightAndBecomesTodayWhenItIsOver() = runTest {
+        val viewModel = createViewModel(RefreshRepository())
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        fun state() = viewModel.uiState.value as ForecastReadyUiState
+        fun selectedDate() = state().dayChips[state().selectedDayIndex].date
+        viewModel.selectDay(state().dayChips[1].date)
+        runCurrent()
+        assertEquals("2026-07-12", selectedDate())
+
+        advanceTimeBy(12 * 3_600_000L)
+        runCurrent()
+        assertEquals("2026-07-12", selectedDate())
+        assertEquals(0, state().selectedDayIndex)
+
+        advanceTimeBy(24 * 3_600_000L)
+        runCurrent()
+        assertEquals("2026-07-13", selectedDate())
+        assertEquals(0, state().selectedDayIndex)
     }
 
     private fun TestScope.clock() = AppClock { NOW + testScheduler.currentTime }

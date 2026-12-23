@@ -12,6 +12,8 @@ import com.cloudbasepredictor.model.SavedPlace
 data class ForecastDayChipUiModel(
     val title: String,
     val subtitle: String,
+    /** The calendar date (yyyy-MM-dd). */
+    val date: String,
 )
 
 /**

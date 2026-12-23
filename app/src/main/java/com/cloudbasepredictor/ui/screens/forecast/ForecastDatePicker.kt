@@ -22,7 +22,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 internal fun ForecastDatePicker(
     dayChips: List<ForecastDayChipUiModel>,
     selectedDayIndex: Int,
-    onDateSelected: (Int) -> Unit,
+    onDateSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -38,7 +38,7 @@ internal fun ForecastDatePicker(
             itemsIndexed(dayChips) { index, dayChip ->
                 FilterChip(
                     selected = index == selectedDayIndex,
-                    onClick = { onDateSelected(index) },
+                    onClick = { onDateSelected(dayChip.date) },
                     modifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index"),
                     label = {
                         Column {

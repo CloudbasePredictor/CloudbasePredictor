@@ -190,7 +190,7 @@ class ForecastReadyUiStateFactoryTest {
     fun progressiveChipsRemainVisibleButAnUnloadedSelectionIsRejected() {
         val data = forecastData()
         val chips = buildForecastDayChips(data.dailyForecasts, today = "2026-07-11") +
-            ForecastDayChipUiModel("Mon", "13 Jul")
+            ForecastDayChipUiModel("Mon", "13 Jul", "2026-07-13")
         val input = renderInput(data).copy(dayChips = chips)
 
         assertEquals(chips, buildForecastReadyUiState(input).dayChips)

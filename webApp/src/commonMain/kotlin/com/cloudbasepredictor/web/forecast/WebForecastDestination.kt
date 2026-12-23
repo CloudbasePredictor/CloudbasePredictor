@@ -73,6 +73,7 @@ import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebForecastErrorStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
@@ -116,6 +117,9 @@ fun WebForecastDestination(
     }
 
     val currentRoute by rememberUpdatedState(routeState)
+    val openedAtMillis = remember(location.copy(name = null), routeState.dayIndex, routeState.selectedDate) {
+        repository.now()
+    }
     // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
     val point = location.copy(name = null)
     val controller = remember(point, routeState.model, repository) {
@@ -127,8 +131,9 @@ fun WebForecastDestination(
                     forecastDays = routeState.model.availableForecastDays.coerceIn(1, MAX_WEB_FORECAST_DAYS),
                     forceRefresh = forceRefresh,
                 )
-                val shownData = result.hourlyData.withoutPastDays(repository.now())
-                val selectedDay = currentRoute.dayIndex.coerceIn(
+                val now = repository.now()
+                val shownData = result.hourlyData.withoutPastDays(now)
+                val selectedDay = currentRoute.withSelectedDate(shownData.localDateAt(now)).dayIndex.coerceIn(
                     0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
                 )
                 if (!shownData.hasRequiredForecastInputs(selectedDay, currentRoute.hour)) {
@@ -163,11 +168,20 @@ fun WebForecastDestination(
                 mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
             }
             val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
+            val datedRoute = remember(result, nowMillis, routeState) {
+                routeState.withSelectedDate(
+                    todayWhenOpened = result.hourlyData.localDateAt(openedAtMillis),
+                    today = result.hourlyData.localDateAt(nowMillis),
+                )
+            }
+            LaunchedEffect(datedRoute) {
+                if (datedRoute != currentRoute) onRouteChanged(datedRoute)
+            }
             val readyState = remember(
                 result,
                 nowMillis,
                 loadState.error,
-                routeState,
+                datedRoute,
                 visibleTopAltitudeKm,
                 preferences.unitPreset,
                 preferences.mapLayer,
@@ -180,9 +194,9 @@ fun WebForecastDestination(
                             location = location,
                             requestedModel = routeState.model,
                             result = result,
-                            mode = routeState.mode,
-                            dayIndex = routeState.dayIndex,
-                            hour = routeState.hour,
+                            mode = datedRoute.mode,
+                            dayIndex = datedRoute.dayIndex,
+                            hour = datedRoute.hour,
                             visibleTopAltitudeKm = visibleTopAltitudeKm,
                             unitPreset = preferences.unitPreset,
                             mapLayer = preferences.mapLayer,
@@ -207,7 +221,7 @@ fun WebForecastDestination(
             val currentId = SavedPlace.fromCoordinates(location.latitude, location.longitude).id
             val isFavorite = favoritePlaces.any { it.id == currentId }
             WebForecastReadyContent(
-                routeState = routeState,
+                routeState = datedRoute,
                 uiState = readyState,
                 fromCache = result.fromCache,
                 refreshFailed = loadState.failed,
@@ -332,7 +346,10 @@ private fun WebForecastReadyContent(
                         .joinToString(" ")
                     FilterChip(
                         selected = isSelected,
-                        onClick = { onRouteChanged(routeState.copy(dayIndex = index)) },
+                        onClick = {
+                            val date = day.date.takeIf { index > 0 }
+                            onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date))
+                        },
                         label = { Text(label) },
                     )
                 }
@@ -375,7 +392,7 @@ private fun WebForecastReadyContent(
                 selectedModel = routeState.model,
                 onModelSelected = { model ->
                     onForecastModelSelected(model)
-                    onRouteChanged(routeState.copy(model = model, dayIndex = 0))
+                    onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
                     visibleDayCount = INITIAL_VISIBLE_DAY_CHIPS
                 },
                 onDismiss = { showModelSheet = false },

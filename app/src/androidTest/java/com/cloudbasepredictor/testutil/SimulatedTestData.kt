@@ -53,6 +53,7 @@ object SimulatedTestData {
             ForecastDayChipUiModel(
                 title = if (index == 0) "Sat" else "Day $index",
                 subtitle = daily.date.substringAfter("-").replace("-", "/"),
+                date = daily.date,
             )
         }
 

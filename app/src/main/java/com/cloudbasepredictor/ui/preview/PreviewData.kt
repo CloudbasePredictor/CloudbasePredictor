@@ -113,6 +113,7 @@ object PreviewData {
             ForecastDayChipUiModel(
                 title = if (index == 0) "Today" else formatDate(dateOffsetByDays(index), "EEE"),
                 subtitle = formatDate(dateOffsetByDays(index), "d MMM"),
+                date = formatDate(dateOffsetByDays(index), "yyyy-MM-dd"),
             )
         }
     }

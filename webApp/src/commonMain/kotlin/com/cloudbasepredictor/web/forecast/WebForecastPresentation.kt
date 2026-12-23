@@ -108,6 +108,7 @@ internal fun buildLocalizedWebForecastDayChips(
         subtitle = parsedDate?.let { (_, month, date) ->
             localizedDayMonth(date, month, strings)
         } ?: day.date,
+        date = day.date,
     )
 }
 
