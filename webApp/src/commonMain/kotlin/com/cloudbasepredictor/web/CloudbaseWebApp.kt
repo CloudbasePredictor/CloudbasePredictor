@@ -2,6 +2,9 @@
 
 package com.cloudbasepredictor.web
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Settings
@@ -62,6 +66,8 @@ import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
 import com.cloudbasepredictor.web.settings.WebSettingsDestination
+import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
+import com.cloudbasepredictor.web.presentation.isPhoneLandscape
 import com.cloudbasepredictor.web.presentation.usesNavigationRail
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
@@ -178,31 +184,32 @@ private fun ResponsiveWebScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (usesNavigationRail(maxWidth.value)) {
+        val isPhoneLandscape = isPhoneLandscape(maxWidth.value, maxHeight.value)
+        val usesRail = usesNavigationRail(maxWidth.value, isPhoneLandscape)
+        // One scaffold for both layouts: turning the phone must not close a dialog or reload the forecast.
+        CompositionLocalProvider(LocalPhoneLandscape provides isPhoneLandscape) {
             Row(modifier = Modifier.fillMaxSize()) {
-                WebNavigationRail(
-                    selectedDestination = selectedDestination,
-                    onDestinationSelected = onDestinationSelected,
-                    onFavoriteLocationsClick = onFavoriteLocationsClick,
-                )
+                if (usesRail) {
+                    WebNavigationRail(
+                        selectedDestination = selectedDestination,
+                        onDestinationSelected = onDestinationSelected,
+                        onFavoriteLocationsClick = onFavoriteLocationsClick,
+                    )
+                }
                 Scaffold(
                     modifier = Modifier.weight(1f),
+                    topBar = { if (!usesRail) WebTopAppBar(onFavoriteLocationsClick) },
+                    bottomBar = {
+                        if (!usesRail) {
+                            WebNavigationBar(
+                                selectedDestination = selectedDestination,
+                                onDestinationSelected = onDestinationSelected,
+                            )
+                        }
+                    },
                     content = content,
                 )
             }
-        } else {
-            Scaffold(
-                topBar = {
-                    WebTopAppBar(onFavoriteLocationsClick)
-                },
-                bottomBar = {
-                    WebNavigationBar(
-                        selectedDestination = selectedDestination,
-                        onDestinationSelected = onDestinationSelected,
-                    )
-                },
-                content = content,
-            )
         }
     }
 }
@@ -210,16 +217,10 @@ private fun ResponsiveWebScaffold(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WebTopAppBar(onFavoriteLocationsClick: () -> Unit) {
-    val strings = LocalWebStrings.current
     TopAppBar(
         title = { Text("Cloudbase Predictor") },
         actions = {
-            IconButton(onClick = onFavoriteLocationsClick) {
-                Icon(
-                    imageVector = Icons.Outlined.Star,
-                    contentDescription = strings.favoriteLocations,
-                )
-            }
+            WebFavoritesButton(onFavoriteLocationsClick)
         },
     )
 }
@@ -231,30 +232,57 @@ private fun WebNavigationRail(
     onFavoriteLocationsClick: () -> Unit,
 ) {
     val strings = LocalWebStrings.current
+    val isPhoneLandscape = LocalPhoneLandscape.current
     NavigationRail(
         modifier = Modifier.fillMaxHeight(),
-        header = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        header = if (isPhoneLandscape) {
+            null
+        } else {
+            {
                 Text("Cloudbase", style = MaterialTheme.typography.labelLarge)
                 Text("Predictor", style = MaterialTheme.typography.labelMedium)
-                IconButton(onClick = onFavoriteLocationsClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.Star,
-                        contentDescription = strings.favoriteLocations,
-                    )
-                }
+                WebFavoritesButton(onFavoriteLocationsClick)
             }
         },
     ) {
-        WebDestination.entries.forEach { destination ->
-            NavigationRailItem(
-                selected = destination == selectedDestination,
-                onClick = { onDestinationSelected(destination) },
-                icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-                label = { Text(destination.navLabel(strings)) },
-                alwaysShowLabel = true,
-            )
+        // With the browser's own bars a phone can be too short even for this, so the rail scrolls.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (isPhoneLandscape) {
+                // A list, because the star beside the place is next to it and saves that place.
+                NavigationRailItem(
+                    selected = false,
+                    onClick = onFavoriteLocationsClick,
+                    icon = {
+                        Icon(imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted, contentDescription = null)
+                    },
+                    label = { Text(strings.navFavorites) },
+                    alwaysShowLabel = true,
+                )
+            }
+            WebDestination.entries.forEach { destination ->
+                NavigationRailItem(
+                    selected = destination == selectedDestination,
+                    onClick = { onDestinationSelected(destination) },
+                    icon = { Icon(imageVector = destination.icon, contentDescription = null) },
+                    label = { Text(destination.navLabel(strings)) },
+                    alwaysShowLabel = true,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun WebFavoritesButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = Icons.Outlined.Star,
+            contentDescription = LocalWebStrings.current.favoriteLocations,
+        )
     }
 }
 
@@ -311,6 +339,7 @@ private fun DestinationContent(
     when (routeState.destination) {
         WebDestination.Forecast -> BoxWithConstraints(modifier = contentModifier) {
             val contentHeight = maxHeight
+            val isPhoneLandscape = LocalPhoneLandscape.current
             var mapHeight by remember { mutableStateOf(0.dp) }
             // The dialogs of the forecast must cover the map panel, which is otherwise in front.
             val hasOverlay = LocalWebOverlayState.current.top != null
@@ -326,7 +355,11 @@ private fun DestinationContent(
                 onShareRequested = onShareRequested,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
-                mapPanel = WebForecastMapPanelSpace(mapHeight = mapHeight, contentHeight = contentHeight),
+                mapPanel = WebForecastMapPanelSpace(
+                    mapHeight = mapHeight,
+                    contentHeight = contentHeight,
+                    isPhoneLandscape = isPhoneLandscape,
+                ),
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(if (hasOverlay) 1f else 0f),
@@ -338,7 +371,7 @@ private fun DestinationContent(
                     currentLocation = location,
                     favoritePlaces = favoritePlaces,
                     mapLayer = preferences.mapLayer,
-                    maxMapHeight = maxForecastMapHeight(contentHeight),
+                    maxMapHeight = maxForecastMapHeight(contentHeight, isPhoneLandscape),
                     onMapHeightChanged = { mapHeight = it },
                     onLocationChanged = { updated ->
                         onNavigate(routeState.copy(location = updated))

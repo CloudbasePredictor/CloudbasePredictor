@@ -2,8 +2,8 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import androidx.compose.material3.Button
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -56,6 +53,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.favoriteDialogInitialName
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
@@ -67,6 +65,7 @@ import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
+import com.cloudbasepredictor.web.presentation.LocalPhoneLandscape
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
@@ -250,100 +249,82 @@ private fun WebForecastReadyContent(
         .coerceAtMost(uiState.dayChips.size)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            // Cap and center the content on wide desktop screens so the header actions no longer
-            // drift to the far edge and the chart stops stretching edge-to-edge. Mirrors the
-            // Settings/About destinations (DestinationMaxWidth / ContentMaxWidth); a no-op on
-            // phone-width viewports where the available width is already below the cap.
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .widthIn(max = ForecastContentMaxWidth)
-                .fillMaxSize()
-                .padding(bottom = mapPanel.height)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ForecastHeader(
-                title = uiState.selectedPlace?.name ?: strings.navForecast,
-                subtitle = buildString {
-                    append(uiState.resolvedModel?.displayName ?: uiState.selectedModel.displayName)
-                    append(" · ")
-                    append(if (fromCache) strings.savedForecastSuffix else strings.liveForecastSuffix)
-                },
-                isFavorite = isFavorite,
-                onEditFavorite = { showSaveDialog = true },
-                isRefreshing = isRefreshing,
-                onRefreshRequested = onRefreshRequested,
-                onShareRequested = onShareRequested,
-            )
-
-            if (refreshFailed) {
-                Text(
-                    text = strings.couldNotRefresh,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
+        val parts = ForecastScreenParts(
+            header = {
+                ForecastHeader(
+                    title = uiState.selectedPlace?.name ?: strings.navForecast,
+                    subtitle = buildString {
+                        append(uiState.resolvedModel?.displayName ?: uiState.selectedModel.displayName)
+                        append(" · ")
+                        append(if (fromCache) strings.savedForecastSuffix else strings.liveForecastSuffix)
+                    },
+                    isFavorite = isFavorite,
+                    onEditFavorite = { showSaveDialog = true },
+                    isRefreshing = isRefreshing,
+                    onRefreshRequested = onRefreshRequested,
+                    onShareRequested = onShareRequested,
                 )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                WebForecastModePicker(
-                    selectedMode = routeState.mode,
-                    onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
-                )
-                WebForecastHelpButton(onClick = { showHelp = true })
-            }
-            if (!mapPanel.hidesModelPill) {
-                WebForecastModelPill(
-                    selectedModel = routeState.model,
-                    resolvedModel = uiState.resolvedModel,
-                    onClick = { showModelSheet = true },
-                )
-            }
-            ScrollableChipRow {
-                uiState.dayChips.take(shownDayCount).forEachIndexed { index, day ->
-                    val isSelected = index == uiState.selectedDayIndex
-                    val label = listOf(day.title, day.subtitle)
-                        .distinct()
-                        .joinToString(" ")
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onRouteChanged(routeState.copy(dayIndex = index)) },
-                        label = { Text(label) },
+                if (refreshFailed) {
+                    Text(
+                        text = strings.couldNotRefresh,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                if (shownDayCount < uiState.dayChips.size) {
-                    FilterChip(
-                        selected = false,
-                        onClick = {
-                            visibleDayCount = (shownDayCount + DAY_CHIP_INCREMENT)
-                                .coerceAtMost(uiState.dayChips.size)
-                        },
-                        label = { Text(strings.moreDays) },
+            },
+            selectors = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    WebForecastModePicker(
+                        selectedMode = routeState.mode,
+                        onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+                    )
+                    WebForecastHelpButton(onClick = { showHelp = true })
+                }
+                if (!mapPanel.hidesModelPill) {
+                    WebForecastModelPill(
+                        selectedModel = routeState.model,
+                        resolvedModel = uiState.resolvedModel,
+                        onClick = { showModelSheet = true },
                     )
                 }
-            }
-
-            ForecastChart(
-                mode = routeState.mode,
-                uiState = uiState,
-                onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
-                currentTopAltitudeKm = currentTopAltitudeKm,
-                onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+            },
+            dayChips = {
+                ForecastDayChips(
+                    days = uiState.dayChips,
+                    shownCount = shownDayCount,
+                    selectedIndex = uiState.selectedDayIndex,
+                    onDaySelected = { index -> onRouteChanged(routeState.copy(dayIndex = index)) },
+                    onMoreDays = {
+                        visibleDayCount = (shownDayCount + DAY_CHIP_INCREMENT)
+                            .coerceAtMost(uiState.dayChips.size)
+                    },
+                )
+            },
+            chart = { chartModifier ->
+                ForecastChart(
+                    mode = routeState.mode,
+                    uiState = uiState,
+                    onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
+                    currentTopAltitudeKm = currentTopAltitudeKm,
+                    onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+                    modifier = chartModifier,
+                )
+            },
+        )
+        val attribution = strings.forecastDataAttribution
+        if (LocalPhoneLandscape.current) {
+            LandscapeForecastLayout(parts, attribution, Modifier.padding(bottom = mapPanel.height))
+        } else {
+            PortraitForecastLayout(
+                parts = parts,
+                // The summary makes room for the chart while the map is open; the attribution always stays.
+                footer = if (mapPanel.isMapOpen) attribution else "${uiState.forecastText} · $attribution",
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            )
-            // The summary makes room for the chart while the map is open; the attribution always stays.
-            Text(
-                text = if (mapPanel.isMapOpen) {
-                    strings.forecastDataAttribution
-                } else {
-                    "${uiState.forecastText} · ${strings.forecastDataAttribution}"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .align(Alignment.TopCenter)
+                    .padding(bottom = mapPanel.height),
             )
         }
 
@@ -378,6 +359,30 @@ private fun WebForecastReadyContent(
 }
 
 @Composable
+private fun ForecastDayChips(
+    days: List<ForecastDayChipUiModel>,
+    shownCount: Int,
+    selectedIndex: Int,
+    onDaySelected: (Int) -> Unit,
+    onMoreDays: () -> Unit,
+) {
+    days.take(shownCount).forEachIndexed { index, day ->
+        FilterChip(
+            selected = index == selectedIndex,
+            onClick = { onDaySelected(index) },
+            label = { Text(listOf(day.title, day.subtitle).distinct().joinToString(" ")) },
+        )
+    }
+    if (shownCount < days.size) {
+        FilterChip(
+            selected = false,
+            onClick = onMoreDays,
+            label = { Text(LocalWebStrings.current.moreDays) },
+        )
+    }
+}
+
+@Composable
 private fun ForecastHeader(
     title: String,
     subtitle: String,
@@ -387,6 +392,7 @@ private fun ForecastHeader(
     onRefreshRequested: () -> Unit,
     onShareRequested: () -> Unit,
 ) {
+    val isPhoneLandscape = LocalPhoneLandscape.current
     val strings = LocalWebStrings.current
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val compactActions = maxWidth < COMPACT_FORECAST_ACTIONS_MAX_WIDTH
@@ -398,9 +404,14 @@ private fun ForecastHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    maxLines = 1,
+                    // Beside the chart the title is narrow, but has the height for a second line.
+                    maxLines = if (isPhoneLandscape) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (isPhoneLandscape) {
+                        MaterialTheme.typography.titleMedium
+                    } else {
+                        MaterialTheme.typography.titleLarge
+                    },
                     modifier = Modifier
                         .clickable(onClick = onEditFavorite)
                         .semantics {
@@ -532,21 +543,6 @@ private fun ForecastChart(
 private const val INITIAL_VISIBLE_DAY_CHIPS = 5
 private const val DAY_CHIP_INCREMENT = 2
 private val COMPACT_FORECAST_ACTIONS_MAX_WIDTH = 600.dp
-
-// Shared with the Settings/About destinations (DestinationMaxWidth / ContentMaxWidth) so every web
-// screen caps and centers its content at the same width on wide desktop displays.
-private val ForecastContentMaxWidth = 1_080.dp
-
-@Composable
-private fun ScrollableChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        content = { content() },
-    )
-}
 
 @Composable
 private fun WebForecastNoLocation(

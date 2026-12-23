@@ -69,7 +69,12 @@ The browser gate verifies:
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
-  at once and scrolls its actions into reach;
+  at once and scrolls to the last one;
+- the landscape layout of phones, from 640x320 to 932x430: the chart gets the
+  height, every control is whole and on screen, the rail gives way to the bars at
+  480 px of height, an open dialog, the open map and the loaded forecast survive
+  turning the phone, the open map leaves a readable chart, and Settings, About and
+  the map with its manual form work beside the rail;
 - at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
   apart from each other, in pixels, and a point 150 m from a favorite keeping its
   name and star, with a save updating that favorite, while a place with a name of

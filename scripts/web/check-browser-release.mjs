@@ -34,6 +34,7 @@ const MAP_STYLE_HOST = "tiles.openfreemap.org";
 // One transparent pixel.
 const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const NAVIGATION_NAMES = ["Map", "Forecast", "Settings", "About"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
@@ -856,6 +857,7 @@ try {
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
+  const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
 
@@ -905,6 +907,7 @@ try {
       mapDialogs,
       shortScreenDialogs,
       narrowScreen,
+      landscape,
       mapTab,
       softwareCompositing,
       offlineRecovery: offlineState,
@@ -1570,7 +1573,7 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
   for (const { opener, dialog, buttons } of [
     { opener: "Edit favorite", dialog: "favorite editor", buttons: ["Cancel", "Delete", "Save"] },
     { opener: "Forecast model: ICON Seamless", dialog: "model list", buttons: ["Close"] },
-    { opener: "Favorite locations", dialog: "favorites list", buttons: ["Close"] },
+    { opener: "Favorites", dialog: "favorites list", buttons: ["Close"] },
   ]) {
     const isOpen = (nodes) => findAccessibleControl(nodes, buttons[0]) !== undefined;
     await clickControlWithMouse(client, opener, timeout);
@@ -1594,27 +1597,30 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
     await waitForAccessibility(client, (snapshot) => !isOpen(snapshot), timeout, `${label} ${dialog} closes`);
   }
 
-  // The first favorite must show at once, and its actions must scroll into reach.
-  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
-  await clickControlWithMouse(client, "Favorite locations", timeout);
-  await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites before scrolling`);
+  // The first favorite must show at once, and the last must scroll into reach.
+  await clickControlWithMouse(client, "Favorites", timeout);
+  const openFavorite = (name) => `Open forecast for ${name}`;
+  const first = await waitForAccessibleControl(client, openFavorite(MOCK_LOCATION.name), timeout, `${label} favorites`);
   await delay(500);
-  // Between the title and Close, where the list starts.
-  const firstRow = { x: 160, y: 146, width: 160, height: 44 };
-  const textPixels = await countDarkPixels(client, firstRow);
-  check(`${label} favorites list shows the first favorite`, textPixels > 50, `${textPixels} dark pixels`);
+  const firstBounds = await nodeBounds(client, first.backendDOMNodeId);
+  const isReachable = ({ y, height }) => height >= 36 && y >= 0 && y + height <= size.height;
+  check(`${label} favorites list shows the first favorite`, isReachable(firstBounds), JSON.stringify(firstBounds));
   await client.send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
-    x: size.width / 2,
-    y: 130,
+    x: firstBounds.x - 40,
+    y: firstBounds.y,
     deltaX: 0,
-    deltaY: 90,
+    deltaY: 5_000,
   });
   await delay(500);
-  const row = await waitForAccessibleControl(client, openForecast, timeout, `${label} favorites after scrolling`);
-  const rowBounds = await nodeBounds(client, row.backendDOMNodeId);
-  check(`${label} favorites list scrolls its rows into reach`, rowBounds.height >= 36, JSON.stringify(rowBounds));
-  results.push({ dialog: "favorites row", bounds: [rowBounds] });
+  const last = findAccessibleControl(await accessibilitySnapshot(client), openFavorite(places.at(-1).name));
+  const lastBounds = last === undefined ? null : await nodeBounds(client, last.backendDOMNodeId);
+  check(
+    `${label} favorites list scrolls its rows into reach`,
+    lastBounds !== null && isReachable(lastBounds),
+    JSON.stringify(lastBounds),
+  );
+  results.push({ dialog: "favorites row", bounds: [firstBounds, lastBounds] });
   return results;
 }
 
@@ -1905,6 +1911,112 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   const messageAfterRecovery = await evaluate(client, statusExpression);
   check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
   return { retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+async function exercisePhoneLandscape(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const resize = async (width, height) => {
+    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+    await delay(700);
+  };
+  const boundsOf = async (name, find = findAccessibleControl) => {
+    const node = find(await accessibilitySnapshot(client), name);
+    return node === undefined ? null : nodeBounds(client, node.backendDOMNodeId);
+  };
+  const results = [];
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 640, height: 320 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast in phone landscape");
+  for (const [width, height] of [[640, 320], [667, 375], [740, 360], [844, 390], [932, 430]]) {
+    await resize(width, height);
+    const label = `${width}x${height}`;
+    const chart = await boundsOf(rendererName, findAccessibleNode);
+    check(`${label} chart gets the height`, chart !== null && chart.height >= height - 40, JSON.stringify(chart));
+    const names = [...NAVIGATION_NAMES, "Favorites", "Copy link", "Edit favorite", "Forecast model: ICON Seamless"];
+    const cut = [];
+    for (const name of names) {
+      const bounds = await boundsOf(name);
+      const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
+        bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
+      if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
+    }
+    check(`${label} controls are whole and on screen`, cut.length === 0, cut.join("; "));
+    results.push({ label, chart, cut });
+  }
+
+  await resize(740, 480);
+  const portraitNavigation = await boundsOf("Map");
+  await resize(740, 479);
+  const railNavigation = await boundsOf("Map");
+  check(
+    "the rail appears below 480 px of height only",
+    portraitNavigation?.y > 380 && railNavigation?.y < 200,
+    JSON.stringify({ portraitNavigation, railNavigation }),
+  );
+
+  // Turning the phone must keep an open dialog, the open map, and the loaded forecast.
+  await resize(360, 740);
+  const requestsBefore = apiMocks.forecastRequests;
+  await clickControlWithMouse(client, "Edit favorite", timeout);
+  await waitForAccessibility(client, (nodes) => findAccessibleControl(nodes, "Cancel") !== undefined, timeout, "editor");
+  await resize(740, 360);
+  const cancel = await boundsOf("Cancel");
+  check("an open dialog survives turning the phone", cancel !== null && cancel.y + cancel.height <= 360, JSON.stringify(cancel));
+  if (cancel !== null) await clickControlWithMouse(client, "Cancel", timeout);
+  await dragMouse(client, { x: 410, y: 348 }, { x: 410, y: 150 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-forecast-map canvas") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "map panel in phone landscape",
+  );
+  await delay(500);
+  const chartOverMap = await boundsOf(rendererName, findAccessibleNode);
+  const map = await evaluate(client, `(() => {
+    const { y, height } = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
+    return { y, height };
+  })()`);
+  check(
+    "740x360 open map leaves a readable chart",
+    chartOverMap !== null && chartOverMap.height >= 180 && chartOverMap.y + chartOverMap.height <= map.y && map.height >= 72,
+    JSON.stringify({ chartOverMap, map }),
+  );
+  await evaluate(client, `document.querySelector(".cloudbase-forecast-map").dataset.first = "yes"`);
+  await resize(360, 740);
+  const isSameMap = await evaluate(client, `document.querySelector(".cloudbase-forecast-map")?.dataset.first === "yes"`);
+  check("an open map panel survives turning the phone", isSameMap);
+  check(
+    "turning the phone does not load the forecast again",
+    apiMocks.forecastRequests === requestsBefore,
+    `${requestsBefore} -> ${apiMocks.forecastRequests} requests`,
+  );
+
+  await resize(640, 320);
+  for (const [name, control] of [["Settings", "Language option: Deutsch"], ["About", "Source code on GitHub"]]) {
+    await clickControlWithMouse(client, name, timeout);
+    await waitForAccessibleControl(client, control, timeout, `${name} beside the rail`);
+  }
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-root")?.getBoundingClientRect().x === 80`,
+    config.browser.mapMountTimeoutMillis,
+    "map beside the rail",
+  );
+  check("Settings, About and Map open beside the rail", true);
+  await clickPoint(client, await evaluate(client, `(() => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-add-point").getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  })()`));
+  const form = await evaluate(client, `(() => {
+    const form = document.querySelector(".cloudbase-map-manual-form");
+    form.scrollTop = form.scrollHeight;
+    const { x, y, width, height } = form.querySelector(".cloudbase-map-manual-save").getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    return { y, bottom: y + height, isHit: hit?.className === "cloudbase-map-manual-save" };
+  })()`);
+  check("640x320 manual location form can be saved", form.isHit && form.bottom <= 320, JSON.stringify(form));
+  return { results, chartOverMap, map };
 }
 
 // Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
