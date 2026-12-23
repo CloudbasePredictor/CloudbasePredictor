@@ -62,6 +62,7 @@ import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.WindForecastView
+import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.WebDestination
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -197,6 +198,7 @@ fun WebForecastDestination(
                     visibleTopAltitudeKm = it
                     onTopAltitudeChanged(it)
                 },
+                currentTopAltitudeKm = { visibleTopAltitudeKm },
                 onJumpToFavorite = { place ->
                     onRouteChanged(
                         routeState.copy(
@@ -227,6 +229,7 @@ private fun WebForecastReadyContent(
     onShareRequested: () -> Unit,
     onRefreshRequested: () -> Unit,
     onVisibleTopAltitudeChanged: (Float) -> Unit,
+    currentTopAltitudeKm: () -> Float,
     onJumpToFavorite: (SavedPlace) -> Unit,
     otherFavorites: List<SavedPlace>,
     modifier: Modifier = Modifier,
@@ -319,6 +322,7 @@ private fun WebForecastReadyContent(
                 mode = routeState.mode,
                 uiState = uiState,
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChanged,
+                currentTopAltitudeKm = currentTopAltitudeKm,
                 onHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -473,11 +477,18 @@ private fun ForecastChart(
     mode: ForecastMode,
     uiState: ForecastReadyUiState,
     onVisibleTopAltitudeChange: (Float) -> Unit,
+    currentTopAltitudeKm: () -> Float,
     onHourChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalWebStrings.current
-    Box(modifier = modifier) {
+    // The cloud view has no altitude axis and scrolls with the wheel instead.
+    val wheelZoom = if (mode == ForecastMode.CLOUD) {
+        Modifier
+    } else {
+        Modifier.forecastWheelZoom(currentTopAltitudeKm, onVisibleTopAltitudeChange)
+    }
+    Box(modifier = modifier.then(wheelZoom)) {
         when (mode) {
             ForecastMode.THERMIC -> ThermicForecastView(
                 uiState = uiState,
@@ -616,6 +627,7 @@ private fun WebForecastReadyContentPreview() {
             onShareRequested = {},
             onRefreshRequested = {},
             onVisibleTopAltitudeChanged = {},
+            currentTopAltitudeKm = { DEFAULT_VISIBLE_TOP_ALTITUDE_KM },
             onJumpToFavorite = {},
             otherFavorites = emptyList(),
         )

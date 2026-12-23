@@ -55,6 +55,8 @@ The browser gate verifies:
   navigation;
 - the help of all four views, each with its own title, opened with a real mouse
   click;
+- one mouse-wheel notch zooming the altitude range of Thermic by one step, and
+  leaving it alone on Cloud, which scrolls instead;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
   deleting and saving again;

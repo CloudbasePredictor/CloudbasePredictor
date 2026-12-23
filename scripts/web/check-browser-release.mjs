@@ -31,6 +31,8 @@ const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const RENAMED_FAVORITE = "Brauneck west launch";
+const TOP_ALTITUDE_EXPRESSION =
+  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
 const INTERACTIVE_ROLES = new Set([
   "button",
@@ -1215,7 +1217,8 @@ async function exerciseForecastModes(client) {
   return results;
 }
 
-// Help of every view. The help title is absent until the button is pressed.
+// Help of every view, and mouse-wheel zoom of the altitude range. The help title is absent until the
+// button is pressed. The wheel is sent as a real input event at the chart.
 async function exerciseChartControls(client) {
   const timeout = config.browser.interactionTimeoutMillis;
   const helpTitles = [];
@@ -1245,7 +1248,49 @@ async function exerciseChartControls(client) {
       `${mode.controlName} help closes`,
     );
   }
-  return { helpTitles };
+
+  // The last mode is Cloud: it has no altitude axis, so the wheel must not touch the stored range.
+  // One notch on Thermic afterwards must account for the whole change.
+  const [cloud] = config.browser.forecastModes.filter((mode) => mode.routeValue === "cloud");
+  const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await wheelOverRenderer(client, thermic, 1);
+  await waitForExpression(client, `${TOP_ALTITUDE_EXPRESSION} > 0`, timeout, "stored altitude range after wheel down");
+  await waitForBrowserPaint(client);
+  const before = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  await clickAccessibleControl(client, cloud.controlName, timeout);
+  await wheelOverRenderer(client, cloud, -1);
+  await clickAccessibleControl(client, thermic.controlName, timeout);
+  await wheelOverRenderer(client, thermic, -1);
+  await waitForExpression(client, `${TOP_ALTITUDE_EXPRESSION} < ${before}`, timeout, "wheel up zooms the Thermic chart in");
+  await delay(300);
+  const after = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  check(
+    "wheel zooms the altitude range by one step on Thermic and not on Cloud",
+    Math.abs(before / after - 1.15) < 0.01,
+    `${before} -> ${after}`,
+  );
+  return { helpTitles, topAltitudeKm: { before, after } };
+}
+
+async function wheelOverRenderer(client, mode, notches) {
+  const nodes = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleNode(snapshot, mode.rendererName) !== undefined,
+    config.browser.interactionTimeoutMillis,
+    `${mode.controlName} view before the wheel`,
+  );
+  await waitForBrowserPaint(client);
+  const bounds = await nodeBounds(client, findAccessibleNode(nodes, mode.rendererName).backendDOMNodeId);
+  await client.send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height / 2,
+    deltaX: 0,
+    // Chromium divides an injected delta by the emulated pixel ratio; a real notch arrives as 100.
+    deltaY: notches * 100 * await evaluate(client, "devicePixelRatio"),
+  });
+  await waitForBrowserPaint(client);
 }
 
 // Renames the saved favorite, deletes it, and saves it again under its first name.
