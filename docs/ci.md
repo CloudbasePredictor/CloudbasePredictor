@@ -12,7 +12,7 @@ pull request cancels its unfinished run.
 |---|---|
 | `Repository` | forbidden files and the 1 MiB file limit (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test` |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
-| `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux) |
+| `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
 

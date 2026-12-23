@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -54,6 +55,9 @@ const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
 const ANDROID_APP_BUTTON = "Get the Android app";
+// Longer than a run of this gate, also on a slow machine.
+const LONGEST_RUN_MILLIS = 6 * 60_000;
+const DAY_CHIP = /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u;
 const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
 // The modifier bit of the DevTools protocol.
@@ -164,6 +168,7 @@ try {
     throw new Error(`Production index does not exist: ${relative(repositoryRoot, distDirectory)}`);
   }
 
+  await waitOutMidnight();
   const staticServer = await startStaticServer();
   server = staticServer.server;
   const origin = `http://127.0.0.1:${staticServer.port}`;
@@ -579,7 +584,8 @@ try {
   await clickAccessibleControl(browser, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Copy link", config.browser.interactionTimeoutMillis);
   // The address of today follows the calendar; a link that is sent names the day.
-  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${apiMocks.today}`);
+  const confirmedDay = firstShownDay(confirmedForecastAccessibility, apiMocks.today);
+  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${confirmedDay}`);
   await waitForExpression(
     browser,
     `globalThis.__cloudbaseCopiedText === ${JSON.stringify(expectedShareUrl)}`,
@@ -924,7 +930,10 @@ try {
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
+  // After the day row: the swipe loads the same model, and its saved forecast has no warmer day.
+  const touch = await exerciseTouch(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
@@ -989,6 +998,8 @@ try {
       narrowScreen,
       storageNotice,
       portrait,
+      mapTap,
+      touch,
       dayRow,
       modelChoice,
       aboutLinks,
@@ -1110,6 +1121,17 @@ function resolveFromRepository(path) {
   return isAbsolute(path) ? resolve(path) : resolve(repositoryRoot, path);
 }
 
+// At midnight at the forecast location the app drops the finished day and loads the forecast again. Checks
+// that count requests or choose a day by its place would fail, so a run that would meet midnight starts after it.
+async function waitOutMidnight() {
+  const forecastBody = forecastFixtureForToday(forecastFixturePath);
+  const dateAt = (millis) => JSON.parse(forecastBody(new Date(millis))).daily.time[0];
+  const endDate = dateAt(Date.now() + LONGEST_RUN_MILLIS);
+  if (dateAt(Date.now()) === endDate) return;
+  console.log("Waiting for midnight at the forecast location");
+  while (dateAt(Date.now()) !== endDate) await delay(1_000);
+}
+
 function installDeterministicApiMocks(client) {
   if (!existsSync(forecastFixturePath)) {
     throw new Error(`Forecast fixture does not exist: ${relative(repositoryRoot, forecastFixturePath)}`);
@@ -1132,7 +1154,8 @@ function installDeterministicApiMocks(client) {
     warmDay: undefined,
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
-    today: JSON.parse(forecastBody()).daily.time[0],
+    // Today at the forecast location. The gate may run over midnight, so never keep this value.
+    get today() { return JSON.parse(forecastBody()).daily.time[0]; },
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -1305,10 +1328,7 @@ async function exerciseForecastModes(client) {
     const rendererBoundsVisible =
       visual.bounds.width >= visualConfig.minimumWidthCssPixels &&
       visual.bounds.height >= visualConfig.minimumHeightCssPixels;
-    const nonBlankPixels =
-      visual.uniqueQuantizedColors >= visualConfig.minimumQuantizedColors &&
-      visual.nonDominantPixelRatio >= visualConfig.minimumNonDominantPixelRatio &&
-      visual.edgePixelRatio >= visualConfig.minimumEdgePixelRatio;
+    const nonBlankPixels = isChartDrawn(visual, visualConfig);
     const comparisons = fingerprints.map((previous) => ({
       comparedWith: previous.controlName,
       differenceRatio: fingerprintDifferenceRatio(visual.fingerprint, previous.fingerprint),
@@ -2313,13 +2333,70 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   return charts;
 }
 
+// An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
+// clicked, the card names the coordinates, and "Show forecast" asks for exactly those.
+async function exerciseMapTap(client, appUrl, apiMocks) {
+  const size = { width: 360, height: 740 };
+  const query = new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name });
+  await openWithFavorites(client, `${appUrl}#/map?${query}`, size);
+  // The card names the chosen place, and the pin with that title is not a favorite.
+  const readMap = () => evaluate(client, `(() => {
+    const center = (element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    };
+    const canvas = document.querySelector(".cloudbase-map-canvas canvas");
+    const card = document.querySelector(".cloudbase-map-selection-card");
+    const name = document.querySelector(".cloudbase-map-selection-label")?.textContent;
+    const pin = [...document.querySelectorAll(".maplibregl-marker:not(.cloudbase-favorite-marker)")]
+      .find((element) => element.title === name);
+    if (!canvas || !pin || card?.style.display !== "flex") return null;
+    return { name, map: center(canvas), pin: center(pin) };
+  })()`);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-canvas canvas") !== null &&
+      document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText === ""`,
+    config.browser.mapMountTimeoutMillis,
+    "loaded map before the click",
+  );
+  const before = await readMap();
+  check("map starts with the place of its link", before?.name === MOCK_LOCATION.name, JSON.stringify(before));
+  const move = { x: -90, y: -110 };
+  const target = { x: before.map.x + move.x, y: before.map.y + move.y };
+  const isEmpty = await evaluate(client, `document.elementFromPoint(${target.x}, ${target.y})?.tagName === "CANVAS"`);
+  check("the clicked place on the map is empty", isEmpty, JSON.stringify(target));
+
+  await clickPoint(client, target);
+  let after = null;
+  await checkEventually(
+    "a click on an empty place moves the pin there",
+    async () => (after = await readMap()),
+    (state) => state !== null && /^-?[\d.]+, -?[\d.]+$/u.test(state.name) &&
+      Math.abs(state.pin.x - before.pin.x - move.x) <= 2 && Math.abs(state.pin.y - before.pin.y - move.y) <= 2,
+  );
+  const [latitude, longitude] = (after?.name ?? "").split(", ").map(Number);
+  // The mock reports a request for any other place as a failure.
+  apiMocks.location = { latitude, longitude };
+  const earlierRequests = apiMocks.forecastRequestParams.length;
+  await clickControlWithMouse(client, "Show forecast", config.browser.interactionTimeoutMillis);
+  await checkEventually(
+    "Show forecast requests exactly the clicked coordinates",
+    () => apiMocks.forecastRequestParams.slice(earlierRequests).map((request) => `${request.latitude}, ${request.longitude}`),
+    (requests) => requests.length === 1 && requests[0] === after?.name,
+  );
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the clicked place");
+  apiMocks.location = MOCK_LOCATION;
+  return { before, after };
+}
+
 // A forecast of 14 days is wider than most screens: the selected day must be in sight, every day
 // must be known to a screen reader, and an ordinary wheel must reach the last one.
 async function exerciseDayRow(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
   const findDays = (nodes) =>
-    nodes.filter(({ role, name }) => role === "button" && /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u.test(name));
+    nodes.filter(({ role, name }) => role === "button" && DAY_CHIP.test(name));
   const link = (day) =>
     forecastUrl(appUrl, MOCK_LOCATION, "thermic").replace("icon_seamless", apiMocks.model).replace("day=0", `day=${day}`);
   const openDay = async (day, size) => {
@@ -2328,7 +2405,8 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
     await delay(1_000);
     return accessibilitySnapshot(client);
   };
-  const isWhole = ({ x, width }, screenWidth) => width >= 30 && x >= 0 && x + width <= screenWidth;
+  // The bounds are cut at the edges, so a chip that is cut ends exactly there.
+  const isWhole = ({ x, width }, screenWidth) => width > 0 && x > 0 && x + width < screenWidth;
   apiMocks.model = "gfs_seamless";
   apiMocks.forecastDays = 14;
   apiMocks.warmDay = 3;
@@ -2343,7 +2421,11 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   check("the chart tells a screen reader the shown day", chartName?.startsWith(`${lateDate} in `), chartName);
 
   const size = { width: 1024, height: 768 };
-  const days = findDays(await openDay(0, size));
+  const todayBefore = apiMocks.today;
+  const dayNodes = await openDay(0, size);
+  const days = findDays(dayNodes);
+  const firstDay = firstShownDay(dayNodes, apiMocks.today);
+  check("the days start today", firstDay >= todayBefore, `${days[0]?.name} on ${apiMocks.today}`);
   const first = await nodeBounds(client, days[0].backendDOMNodeId, "border");
 
   // The chart itself must be that of the chosen day, not only its name: day 3 is warmer than day 4.
@@ -2383,7 +2465,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   }
   check("1024x768 wheel over the days reaches the last one", isWhole(last, paneEnd), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
-  await waitForExpression(client, `location.hash.includes("date=${dateAfter(apiMocks.today, 13)}")`, timeout, "last day selected with the mouse");
+  await waitForExpression(client, `location.hash.includes("date=${dateAfter(firstDay, 13)}")`, timeout, "last day selected with the mouse");
   const [, lastDate] = findDays(await accessibilitySnapshot(client)).at(-1).name.match(/(\d+ \w+)$/u);
   await checkEventually(
     "the chart names the last day after a click on it",
@@ -2457,22 +2539,33 @@ async function exerciseStuveHour(client, appUrl) {
   await checkEventually("Stüve opens at the hour of its link", readHour, (hour) => hour === "12:00");
   await waitForBrowserPaint(client);
   const noon = await readChart();
-  // The slider is near the end of the page: step back to it until an arrow key moves the hour.
   const moves = async (hour, timeoutMillis) => {
     await pressKey(client, "ArrowRight", 39);
     return waitForExpression(client, `location.hash.includes("hour=${hour}")`, timeoutMillis, `hour ${hour}`)
       .then(() => true, () => false);
   };
-  let isMoving = false;
-  for (let step = 0; step < 10 && !isMoving; step++) {
-    await pressKey(client, "Tab", 9, SHIFT_KEY);
-    isMoving = await moves(13, 500);
-  }
-  for (const hour of isMoving ? [14, 15] : []) {
-    // The next key counts from the hour on the screen.
-    await waitForAccessibility(client, (nodes) => findAccessibleNode(nodes, `${hour - 1}:00`), timeout, `${hour - 1}:00`);
+  // The slider is near the end of the page: step back to it until an arrow key moves the hour. On a slow
+  // machine the address may follow only after the next step, which has left the slider. Its next hours
+  // then never come, and the search starts again in a fresh page and waits longer at every step.
+  const moveToAfternoon = async (stepMillis) => {
+    let isMoving = false;
+    for (let step = 0; step < 10 && !isMoving; step++) {
+      await pressKey(client, "Tab", 9, SHIFT_KEY);
+      isMoving = await moves(13, stepMillis);
+    }
+    for (const hour of [14, 15]) {
+      if (!isMoving) return false;
+      // The next key counts from the hour on the screen.
+      await waitForAccessibility(client, (nodes) => findAccessibleNode(nodes, `${hour - 1}:00`), timeout, `${hour - 1}:00`);
+      await waitForBrowserPaint(client);
+      isMoving = await moves(hour, timeout);
+    }
+    return isMoving;
+  };
+  if (!await moveToAfternoon(500)) {
+    await open(12);
     await waitForBrowserPaint(client);
-    await moves(hour, timeout);
+    await moveToAfternoon(3_000);
   }
   await checkEventually("an arrow key moves the hour of Stüve", readHour, (hour) => hour === "15:00");
   await checkEventually("the Stüve diagram follows the slider", readChart, (chart) => chart !== noon);
@@ -2500,11 +2593,25 @@ async function exerciseSettingsOnForecast(client, appUrl) {
     await ready();
   };
   const readAxis = () => captureChart(client, rendererName, 40);
-  const readBrightness = async () => {
-    const { x, y, height } = await chartBounds(client, rendererName);
-    const { pixels } = await readPixels(client, { x, y: y + height - 4, width: 4, height: 4 });
-    return Math.max(...pixels.flat());
+  // The background in the header, in a corner of the chart and in the sheet with the days.
+  const readBackground = async () => {
+    const chart = await chartBounds(client, rendererName);
+    const places = {
+      header: { x: 2, y: 4 },
+      controls: { x: 2, y: chart.y - 8 },
+      chart: { x: chart.x, y: chart.y + chart.height - 4 },
+      days: { x: 2, y: 734 },
+    };
+    const brightness = {};
+    for (const [name, place] of Object.entries(places)) {
+      const { pixels } = await readPixels(client, { ...place, width: 4, height: 4 });
+      const values = pixels.map((pixel) => Math.max(...pixel));
+      brightness[name] = [Math.min(...values), Math.max(...values)];
+    }
+    return brightness;
   };
+  const isLight = (brightness) => Object.values(brightness).flat().every((value) => value > 200);
+  const isDark = (brightness) => Object.values(brightness).flat().every((value) => value < 100);
 
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 360, height: 740 });
   await ready();
@@ -2515,12 +2622,12 @@ async function exerciseSettingsOnForecast(client, appUrl) {
   await choose("Display units option: Metric · km/h");
   await checkEventually("metric units bring the first axis back", readAxis, (axis) => axis === metric);
 
-  await checkEventually("the forecast is light at first", readBrightness, (brightness) => brightness > 200);
+  await checkEventually("the forecast is light at first", readBackground, isLight);
   await choose("Theme option: Dark");
-  await checkEventually("the dark theme darkens the forecast", readBrightness, (brightness) => brightness < 100);
+  await checkEventually("the dark theme darkens the forecast", readBackground, isDark);
   await reloadCurrentPage(client);
   await ready();
-  await checkEventually("the forecast is dark after a reload", readBrightness, (brightness) => brightness < 100);
+  await checkEventually("the forecast is dark after a reload", readBackground, isDark);
 }
 
 // The links of About open their pages in a new tab; the chat depends on the language.
@@ -2550,6 +2657,128 @@ async function exerciseAboutLinks(client, appUrl) {
   await clickAccessibleControl(client, "О программе", timeout);
   await expectLink("Отзывы и обсуждение", "https://t.me/cloudbasepredictor_ru");
   return results;
+}
+
+// Fingers on a phone. The mouse checks above never reach the touch gestures of the charts and the days.
+async function exerciseTouch(client, appUrl, apiMocks) {
+  const size = { width: 360, height: 740 };
+  // The emulated screen may be higher than the browser window. Below the edge of the window the browser
+  // takes a swipe for a scroll of its own and cancels it for the page.
+  const { windowId, bounds } = await client.send("Browser.getWindowForTarget");
+  await client.send("Browser.setWindowBounds", { windowId, bounds: { width: 1200, height: 1000 } });
+  const pinch = await exerciseTouchPinch(client, appUrl, size);
+  const tap = await exerciseTouchTap(client, appUrl, size);
+  const swipe = await exerciseTouchSwipe(client, appUrl, size, apiMocks);
+  await client.send("Browser.setWindowBounds", { windowId, bounds: { width: bounds.width, height: bounds.height } });
+  return { pinch, tap, swipe };
+}
+
+// The stored altitude range is absent in a fresh page: fingers moving apart must store a lower top, and
+// fingers moving together a higher one.
+async function exerciseTouchPinch(client, appUrl, size) {
+  const chart = await openChart(client, appUrl, "thermic", size);
+  const center = { x: chart.x + chart.width / 2, y: chart.y + chart.height / 2 };
+  const fingers = (distance) => [{ ...center, y: center.y - distance / 2 }, { ...center, y: center.y + distance / 2 }];
+  const readTop = () => evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  const initial = await readTop();
+  check("no altitude range is stored before the pinch", initial === 0, String(initial));
+  await moveTouch(client, fingers(100), fingers(140));
+  let zoomedIn = 0;
+  await checkEventually("fingers moving apart zoom the Thermic chart in", async () => (zoomedIn = await readTop()), (top) => top > 0);
+  await moveTouch(client, fingers(140), fingers(100));
+  let zoomedOut = 0;
+  await checkEventually(
+    `fingers moving together zoom the Thermic chart out from ${zoomedIn} km`,
+    async () => (zoomedOut = await readTop()),
+    (top) => top > zoomedIn * 1.3,
+  );
+  return { zoomedIn, zoomedOut };
+}
+
+// A tap leaves the values of the tapped level below the axis, in the colors of their curves.
+async function exerciseTouchTap(client, appUrl, size) {
+  const chart = await openChart(client, appUrl, "stuve", size);
+  const valueRow = { x: chart.x, y: chart.y + chart.height - 14, width: chart.width, height: 14 };
+  const countColored = async () => (await readPixels(client, valueRow)).pixels
+    .filter((pixel) => Math.max(...pixel) - Math.min(...pixel) > 60).length;
+  const before = await countColored();
+  check("Stüve shows no values before the tap", before === 0, `${before} colored pixels`);
+  const point = { x: chart.x + chart.width * 0.4, y: chart.y + chart.height / 2 };
+  await sendTouch(client, "touchStart", [point]);
+  await sendTouch(client, "touchEnd", []);
+  // The values also follow a finger that is down: let the end of the tap reach the screen first.
+  await waitForBrowserPaint(client);
+  let after = 0;
+  await checkEventually("a tap on Stüve shows the values", async () => (after = await countColored()), (count) => count >= 50);
+  return { before, after };
+}
+
+// 14 days are wider than the screen. A swipe moves them and selects none. A day beyond the edge has no
+// width in the accessibility tree, and one that is cut ends exactly there.
+async function exerciseTouchSwipe(client, appUrl, size, apiMocks) {
+  apiMocks.model = "gfs_seamless";
+  apiMocks.forecastDays = 14;
+  await openChart(client, appUrl, "thermic", size, apiMocks.model);
+  const readDay = async () => {
+    const day = (await accessibilitySnapshot(client)).filter(({ role, name }) => role === "button" && DAY_CHIP.test(name))[5];
+    return day && nodeBounds(client, day.backendDOMNodeId, "border");
+  };
+  const readHash = () => evaluate(client, "location.hash");
+  const before = await readDay();
+  const hash = await readHash();
+  check("the sixth day starts beyond the edge of the screen", before?.width === 0, JSON.stringify(before));
+  const today = await waitForAccessibleControl(client, "Today", config.browser.interactionTimeoutMillis);
+  const row = await nodeBounds(client, today.backendDOMNodeId, "border");
+  const y = row.y + row.height / 2;
+  await moveTouch(client, [{ x: 320, y }], [{ x: 60, y }]);
+  let after;
+  await checkEventually(
+    "a swipe over the days brings the sixth one on screen",
+    async () => (after = await readDay()),
+    (day) => day?.width > 0 && day.x > 0 && day.x + day.width < size.width,
+  );
+  // The address may follow a choice late: watch it for a while.
+  let hashAfter = await readHash();
+  for (const end = performance.now() + 2_000; hashAfter === hash && performance.now() < end;) {
+    await delay(100);
+    hashAfter = await readHash();
+  }
+  check("the swipe selects no other day", hashAfter === hash, hashAfter);
+  apiMocks.model = "icon_seamless";
+  apiMocks.forecastDays = 7;
+  return { before, after };
+}
+
+/** Opens the forecast on [view] in a fresh page and returns the bounds of its chart. */
+async function openChart(client, appUrl, view, size, model = "icon_seamless") {
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === view);
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, view).replace("icon_seamless", model), size);
+  const nodes = await waitForAccessibility(
+    client,
+    (snapshot) => isForecastReadyAccessibility(snapshot) && findChart(snapshot, rendererName) !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    `${view} chart for touch`,
+  );
+  await waitForBrowserPaint(client);
+  return nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
+}
+
+function sendTouch(client, type, points) {
+  return client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map((point, id) => ({ ...point, id })) });
+}
+
+/** Moves one finger per point of [from] to the same point of [to], in steps that the page draws. */
+async function moveTouch(client, from, to) {
+  const steps = 8;
+  await sendTouch(client, "touchStart", from);
+  for (let step = 1; step <= steps; step++) {
+    await waitForBrowserPaint(client);
+    await sendTouch(client, "touchMove", from.map(({ x, y }, index) => ({
+      x: x + ((to[index].x - x) * step) / steps,
+      y: y + ((to[index].y - y) * step) / steps,
+    })));
+  }
+  await sendTouch(client, "touchEnd", []);
 }
 
 // Back of the browser and the Back buttons of the pages must agree.
@@ -2725,8 +2954,6 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
   const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
-  const dayName = (days) => new Date(`${dateAfter(mocks.today, days)}T00:00Z`)
-    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
   mocks.repeatsDay = true;
   const links = {};
   let otherTab;
@@ -2734,20 +2961,33 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     // A page of this origin, to prepare its storage from.
     await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
-    for (const { day, shown, address, message } of [
-      { day: `date=${dateAfter(mocks.today, 2)}`, shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
-      { day: "day=2", shown: 2, address: `date=${dateAfter(mocks.today, 2)}` },
-      { day: `date=${dateAfter(mocks.today, -3)}`, shown: 0, address: "day=0", message: `${dayName(-3)} is over.` },
+    // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
+    for (const { link, shown, message } of [
+      { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
+      { link: () => "day=2", shown: (_, first) => dateAfter(first, 2) },
       {
-        day: `date=${dateAfter(mocks.today, 20)}`, shown: 6, address: `date=${dateAfter(mocks.today, 6)}`,
-        message: `The forecast does not reach ${dayName(20)} yet.`,
+        link: (today) => `date=${dateAfter(today, -3)}`, shown: (_, first) => first,
+        message: (today) => `${dayLabel(dateAfter(today, -3))} is over.`,
+      },
+      {
+        link: (today) => `date=${dateAfter(today, 20)}`, shown: (_, first) => dateAfter(first, 6),
+        message: (today) => `The forecast does not reach ${dayLabel(dateAfter(today, 20))} yet.`,
       },
     ]) {
+      const today = mocks.today;
+      const day = link(today);
       await openWithFavorites(client, url.replace("day=0", day), { width: 390, height: 844 });
-      const start = shown === 0 ? "Today in " : `${dayName(shown)} in `;
+      let address;
       const nodes = await waitForAccessibility(
         client,
-        (nodes) => findChart(nodes, rendererName)?.name.startsWith(start) && (!message || hasText(nodes, message)),
+        (nodes) => {
+          const first = firstShownDay(nodes, mocks.today);
+          if (first === undefined || first < today) return false;
+          const date = shown(today, first);
+          address = date === first ? "day=0" : `date=${date}`;
+          return findChart(nodes, rendererName)?.name.startsWith(date === first ? "Today in " : `${dayLabel(date)} in `) &&
+            (!message || hasText(nodes, message(today)));
+        },
         ready,
         `link with ${day}`,
       );
@@ -2841,6 +3081,21 @@ async function saveShownPlace(client, timeoutMillis) {
 
 function dateAfter(date, days) {
   return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** [date] as the app writes it, such as "23 Dec". */
+function dayLabel(date) {
+  return new Date(`${date}T00:00Z`)
+    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
+}
+
+/**
+ * The date of the first day on the page. A page from before midnight still starts on the day before
+ * [today]; for any other day the result is undefined.
+ */
+function firstShownDay(nodes, today) {
+  const first = nodes.find(({ role, name }) => role === "button" && DAY_CHIP.test(name))?.name;
+  return [today, dateAfter(today, -1)].find((date) => first?.endsWith(dayLabel(date)) && first.startsWith("Today"));
 }
 
 /** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
@@ -3725,112 +3980,12 @@ async function captureRendererVisualMetrics(client, backendDOMNodeId) {
     captureBeyondViewport: false,
     clip: { x: left, y: top, width, height, scale: 1 },
   });
-  const pixels = await analyzeScreenshotPixels(client, screenshot.data, width);
+  const measured = { base64Png: screenshot.data, cssWidth: width, skippedTop: CHART_BUTTONS_HEIGHT };
+  const pixels = await evaluate(client, `(${measureChartPixels})(${JSON.stringify(measured)})`);
   return {
     bounds: { x: left, y: top, width, height },
     ...pixels,
   };
-}
-
-async function analyzeScreenshotPixels(client, base64Png, cssWidth) {
-  return evaluate(
-    client,
-    `(async () => {
-      const binary = atob(${JSON.stringify(base64Png)});
-      const bytes = new Uint8Array(binary.length);
-      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-      const canvas = new OffscreenCanvas(image.width, image.height);
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      context.drawImage(image, 0, 0);
-      const imageData = context.getImageData(0, 0, image.width, image.height).data;
-      const step = Math.max(1, Math.floor(Math.sqrt((image.width * image.height) / 30000)));
-      const histogram = new Map();
-      let sampledPixels = 0;
-      let luminanceMin = 255;
-      let luminanceMax = 0;
-      let edgePixels = 0;
-      let edgeComparisons = 0;
-      const colorDistance = (first, second) =>
-        Math.abs(imageData[first] - imageData[second]) +
-        Math.abs(imageData[first + 1] - imageData[second + 1]) +
-        Math.abs(imageData[first + 2] - imageData[second + 2]);
-      for (let y = 0; y < image.height; y += step) {
-        for (let x = 0; x < image.width; x += step) {
-          const offset = (y * image.width + x) * 4;
-          const red = imageData[offset];
-          const green = imageData[offset + 1];
-          const blue = imageData[offset + 2];
-          const key = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
-          histogram.set(key, (histogram.get(key) ?? 0) + 1);
-          const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-          luminanceMin = Math.min(luminanceMin, luminance);
-          luminanceMax = Math.max(luminanceMax, luminance);
-          sampledPixels++;
-          if (x >= step) {
-            edgePixels += colorDistance(offset, offset - step * 4) >= 36 ? 1 : 0;
-            edgeComparisons++;
-          }
-          if (y >= step) {
-            edgePixels += colorDistance(offset, offset - step * image.width * 4) >= 36 ? 1 : 0;
-            edgeComparisons++;
-          }
-        }
-      }
-      // Label column (60 px wide) of a first row that starts below the buttons over the chart.
-      const pixelsPerCssPixel = image.width / ${cssWidth};
-      let topLeftSunPixels = 0;
-      for (let y = 0; y < 104 * pixelsPerCssPixel; y++) {
-        for (let x = 0; x < 58 * pixelsPerCssPixel; x++) {
-          const offset = (y * image.width + x) * 4;
-          const isSunColored = imageData[offset] > 200 &&
-            imageData[offset + 1] > 100 && imageData[offset + 1] < 200 &&
-            imageData[offset + 2] < 100;
-          if (isSunColored) topLeftSunPixels++;
-        }
-      }
-      const dominantPixels = Math.max(...histogram.values());
-      const fingerprintSize = 24;
-      const fingerprintCanvas = new OffscreenCanvas(fingerprintSize, fingerprintSize);
-      const fingerprintContext = fingerprintCanvas.getContext("2d", { willReadFrequently: true });
-      fingerprintContext.drawImage(image, 0, 0, fingerprintSize, fingerprintSize);
-      const fingerprintData = fingerprintContext.getImageData(
-        0,
-        0,
-        fingerprintSize,
-        fingerprintSize,
-      ).data;
-      const fingerprint = [];
-      for (let offset = 0; offset < fingerprintData.length; offset += 4) {
-        fingerprint.push(
-          ((fingerprintData[offset] >> 4) << 8) |
-            ((fingerprintData[offset + 1] >> 4) << 4) |
-            (fingerprintData[offset + 2] >> 4),
-        );
-      }
-      image.close();
-      return {
-        pixelWidth: canvas.width,
-        pixelHeight: canvas.height,
-        sampledPixels,
-        uniqueQuantizedColors: histogram.size,
-        nonDominantPixelRatio: sampledPixels === 0 ? 0 : 1 - dominantPixels / sampledPixels,
-        luminanceRange: luminanceMax - luminanceMin,
-        edgePixelRatio: edgeComparisons === 0 ? 0 : edgePixels / edgeComparisons,
-        fingerprint,
-        topLeftSunPixels,
-      };
-    })()`,
-  );
-}
-
-function fingerprintDifferenceRatio(first, second) {
-  if (first.length !== second.length || first.length === 0) return 1;
-  let different = 0;
-  for (let index = 0; index < first.length; index++) {
-    if (first[index] !== second[index]) different++;
-  }
-  return different / first.length;
 }
 
 function hashFingerprint(fingerprint) {

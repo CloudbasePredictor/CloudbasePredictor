@@ -68,6 +68,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       live-snapshot-outcome: ${{ steps.live_snapshot.outcome }}
+      webkit-container: ${{ steps.webkit.outputs.container }}
 
     steps:
       - name: Checkout
@@ -85,6 +86,22 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
+
+      # The official image already holds WebKit and its system packages. Installing them on the runner
+      # took from 20 seconds to over 15 minutes, depending on the Ubuntu mirror. The tag follows
+      # package-lock.json, because each Playwright release starts only its own browser build.
+      # macOS runs no containers and needs no system packages: there the name stays empty.
+      - name: Choose the container of the WebKit gate
+        id: webkit
+        env:
+          WEBKIT_RUNNER: ${{ inputs.webkit-runner }}
+        run: |
+          version="$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')"
+          case "$WEBKIT_RUNNER" in
+            macos*) container="" ;;
+            *) container="mcr.microsoft.com/playwright:v$version-noble" ;;
+          esac
+          echo "container=$container" >> "$GITHUB_OUTPUT"
 
       - name: Set up Chrome
         id: chrome
@@ -199,6 +216,9 @@ jobs:
     name: Verify mobile WebKit input
     needs: verify-web
     runs-on: ${{ inputs.webkit-runner }}
+    # Without a container (an empty name) the job installs WebKit itself, below. Pinned by tag, like the
+    # actions: a digest would not follow the lock file.
+    container: ${{ needs.verify-web.outputs.webkit-container }} # zizmor: ignore[unpinned-images]
     timeout-minutes: 15
 
     steps:
@@ -212,12 +232,13 @@ jobs:
         with:
           node-version: "24"
 
-      # No lifecycle scripts: Playwright needs none, and its browser comes from the next step.
+      # No lifecycle scripts: Playwright needs none, and its browser comes from the image or the next step.
       - name: Install release-gate dependencies
         run: npm ci --ignore-scripts
 
       - name: Install Playwright WebKit
-        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} webkit
+        if: needs.verify-web.outputs.webkit-container == ''
+        run: npx playwright install webkit
 
       # Runs against the exact bytes verify-web produced, so the gate and the deploy cannot diverge.
       - name: Download verified production web distribution

@@ -43,7 +43,7 @@ The browser gate verifies:
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
-  drawing region, nonblank screenshot pixels, and a visual fingerprint distinct
+  drawing region, nonblank screenshot pixels below the buttons over the chart, and a visual fingerprint distinct
   from the other three renderers;
 - the Cloud chart starting right below the model button and its caption with the
   sunshine row and its sun symbol;
@@ -93,6 +93,11 @@ The browser gate verifies:
   gets the height, every control whole and on screen, the way to the map, the
   settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
+- a click on an empty place of the map at 360x740: the pin at that point, and one forecast
+  request for exactly the coordinates that the card names;
+- real touch events at 360x740: two fingers on Thermic change the stored altitude range both
+  ways, a tap on Stüve leaves the values of that level below the axis, and a swipe moves the
+  days without choosing one;
 - a forecast of 14 days: every day in the accessibility tree, the chip of a late
   day in sight when a link opens it at 360x740, the name of the chart telling that
   day, at 1024x768 an ordinary mouse wheel over the days reaching the last one, and
@@ -102,7 +107,7 @@ The browser gate verifies:
 - the hour of Stüve: the arrow keys on the slider change the hour in the address, in the text
   and in the diagram, and a link with that hour draws the same diagram;
 - units and theme on the forecast itself: imperial units change the altitude axis and metric
-  units bring it back, and the dark theme makes a light forecast dark, also after a reload;
+  units bring it back, and the dark theme makes a light forecast dark from the header to the days, also after a reload;
 - the source code, privacy policy and feedback links of About opening their pages in a
   new tab, with the Russian chat for the Russian interface, and the privacy policy being
   part of the site;
@@ -195,6 +200,10 @@ tree, and `element.click()` still activates it. Checks of anything that shares
 the screen with a map therefore use screenshot pixels and `clickControlWithMouse`,
 which presses whatever is on top at the control's place.
 
+At midnight at the forecast location the app moves on to the next day and loads the forecast
+again. When a run would meet it, `check-browser-release.mjs` first waits for it, up to
+6 minutes.
+
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate
 fails.
@@ -229,16 +238,22 @@ genuine regression — with the stale value in the report — but it no longer f
 a slow machine.
 
 The focused WebKit input gate runs the same production distribution with
-Playwright's `iPhone 15` Mobile Safari device profile. It opens the map's
+Playwright's `iPhone 15` Mobile Safari device profile. It opens a forecast link with the
+recorded forecast and taps through the four views: each chart is absent before the tap,
+then alone on the page, not blank below the buttons that lie over it, and different from
+the chart before. There are no golden images. The gate then opens the map's
 manual-add form, touch-focuses its native name and coordinate fields, enters
 text through WebKit keyboard events, saves, and requires the typed location to
 be parsed and written to durable favorite storage. The storage notice that follows
 must not offer the Android app there.
 It also fails on uncaught page errors or a WebKit page crash and writes
 `webkit-input.json` beside the Chromium report. On Linux, install browser and
-system dependencies with `npx playwright install --with-deps webkit`. Pull requests,
+system dependencies with `npx playwright install --with-deps webkit`, or run the gate in
+the image that CI uses, `mcr.microsoft.com/playwright:v<version>-noble`. Pull requests,
 deploys and releases run this gate on Linux so they never wait for the macOS runner
-pool; the nightly Periodic run uses macOS, the closest automated approximation of
+pool. There it runs in that image, with the Playwright version of `package-lock.json`, so
+a slow Ubuntu mirror cannot use up the job limit. The nightly Periodic run uses macOS,
+the closest automated approximation of
 shipping Safari. Both are WebKit engine and Mobile Safari device emulation,
 not a physical-iPhone or App Store Safari test.
 
