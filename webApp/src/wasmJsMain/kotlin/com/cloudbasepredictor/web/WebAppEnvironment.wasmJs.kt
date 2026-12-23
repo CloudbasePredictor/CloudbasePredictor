@@ -7,6 +7,8 @@ import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.ui.panes.PanePreferences
+import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
+import com.cloudbasepredictor.web.favorites.isAppleDevice
 import com.cloudbasepredictor.web.forecast.WebChartViewportStore
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.forecast.WebForecastSource
@@ -18,6 +20,7 @@ import com.cloudbasepredictor.web.preferences.WebPreferences
 import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
+import kotlinx.browser.window
 import kotlinx.serialization.json.Json
 
 actual fun createWebAppEnvironment(): WebAppEnvironment {
@@ -45,6 +48,10 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         ),
         preferences = WebPreferences(keyValueStorage),
         favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(),
+        favoritesStorageNotice = FavoritesStorageNotice(
+            storage = keyValueStorage,
+            offersAndroidApp = !isAppleDevice(window.navigator.userAgent),
+        ),
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = WebChartViewportStore(keyValueStorage),
         panePreferences = PanePreferences(keyValueStorage),

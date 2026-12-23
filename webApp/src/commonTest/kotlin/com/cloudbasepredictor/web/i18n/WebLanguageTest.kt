@@ -124,6 +124,14 @@ class WebLanguageTest {
     }
 
     @Test
+    fun favoritesStorageNoticeIsTranslated() {
+        val notices = WebLanguage.entries.filterNot { it == WebLanguage.SYSTEM }
+            .map { webStringsFor(it).favoritesStorage }
+        assertEquals(notices.size, notices.map { it.browserMayClear }.distinct().size)
+        assertTrue(notices.all { "Android" in it.androidAppKeeps && "Android" in it.getAndroidApp })
+    }
+
+    @Test
     fun ignoredMapMovesNameTheLimit() {
         WebLanguage.entries.forEach { language ->
             val strings = webStringsFor(language)

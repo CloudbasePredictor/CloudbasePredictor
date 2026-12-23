@@ -218,6 +218,17 @@ try {
     },
     config.browser.interactionTimeoutMillis,
   );
+  // The first save tells where favorites are stored. An iPhone has no use for the Android app.
+  const noticeControl = (name) => page.getByRole("button", { name, exact: true });
+  await checkEventually(
+    "storage notice follows the first saved favorite",
+    async () => ({ passed: await noticeControl("OK").count() === 1 }),
+    config.browser.interactionTimeoutMillis,
+  );
+  check(
+    "storage notice offers no Android app on an iPhone",
+    await noticeControl("Get the Android app").count() === 0,
+  );
   check("deterministic API routes have no contract failures", apiState.failures.length === 0, apiState.failures.join("; "));
   check("WebKit journey has no uncaught runtime errors", runtimeErrors.length === 0, runtimeErrors.join("; "));
 } catch (error) {
