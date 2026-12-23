@@ -197,7 +197,8 @@ class OfflineForecastInstrumentedTest {
 
     @Test
     fun restartWithoutNetworkShowsTheSavedForecastAsStale() {
-        val place = SimulatedTestData.brauneckPlace
+        // The screen identifies a place by its coordinates.
+        val place = with(SimulatedTestData.brauneckPlace) { SavedPlace.fromCoordinates(latitude, longitude) }
         runBlocking {
             repository(nowMillis = DOWNLOADED_AT) { savedAnswer() }
                 .loadForecast(place, model = ForecastModel.ICON_SEAMLESS, forecastDays = 1)
