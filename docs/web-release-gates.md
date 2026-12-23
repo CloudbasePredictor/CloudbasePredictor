@@ -236,9 +236,12 @@ be parsed and written to durable favorite storage. The storage notice that follo
 must not offer the Android app there.
 It also fails on uncaught page errors or a WebKit page crash and writes
 `webkit-input.json` beside the Chromium report. On Linux, install browser and
-system dependencies with `npx playwright install --with-deps webkit`. Pull requests,
+system dependencies with `npx playwright install --with-deps webkit`, or run the gate in
+the image that CI uses, `mcr.microsoft.com/playwright:v<version>-noble`. Pull requests,
 deploys and releases run this gate on Linux so they never wait for the macOS runner
-pool; the nightly Periodic run uses macOS, the closest automated approximation of
+pool. There it runs in that image, with the Playwright version of `package-lock.json`, so
+a slow Ubuntu mirror cannot use up the job limit. The nightly Periodic run uses macOS,
+the closest automated approximation of
 shipping Safari. Both are WebKit engine and Mobile Safari device emulation,
 not a physical-iPhone or App Store Safari test.
 
