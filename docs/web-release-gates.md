@@ -73,6 +73,9 @@ The browser gate verifies:
 - at 360x740: the CCL and 0 °C labels of Wind and the barbs and speeds of Stüve
   apart from each other, in pixels, and a point 150 m from a favorite keeping its
   name and star, with a save updating that favorite;
+- the map tab at 320x568: Retry after a failed map, named favorite pins, the close
+  button of the selection card, no location request before it is allowed, and a
+  dot following the position once it is;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;

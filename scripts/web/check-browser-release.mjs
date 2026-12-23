@@ -29,6 +29,8 @@ const MOCK_LOCATION = Object.freeze({
 });
 // 150 m north of the mock location: near enough to belong to a favorite saved there.
 const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
+const FORECAST_URL_PATTERN = "https://api.open-meteo.com/*";
+const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR = "Forecast data could not be loaded.";
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
@@ -180,7 +182,7 @@ try {
     browser.send("Network.enable"),
     browser.send("Fetch.enable", {
       patterns: [
-        { urlPattern: "https://api.open-meteo.com/*", requestStage: "Request" },
+        { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
       ],
     }),
   ]);
@@ -851,6 +853,7 @@ try {
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
+  const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
 
   check(
     "deterministic API interception has no failures",
@@ -898,6 +901,7 @@ try {
       mapDialogs,
       shortScreenDialogs,
       narrowScreen,
+      mapTab,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1019,6 +1023,7 @@ function installDeterministicApiMocks(client) {
     offline: false,
     offlineRequests: 0,
     location: MOCK_LOCATION,
+    isMapProviderDown: false,
   };
 
   client.on("Fetch.requestPaused", (params) => {
@@ -1054,6 +1059,16 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : forecastBody;
+  } else if (url.hostname === MAP_STYLE_HOST) {
+    if (state.isMapProviderDown) {
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
+    body = JSON.stringify({
+      version: 8,
+      sources: {},
+      layers: [{ id: "background", type: "background", paint: { "background-color": "#dfeccd" } }],
+    });
   } else {
     await client.send("Fetch.continueRequest", { requestId: params.requestId });
     return;
@@ -1676,6 +1691,112 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   );
   apiMocks.location = MOCK_LOCATION;
   return { ccl, freezingLevel, barbInk, gapInk, speedInk, prefilled, places };
+}
+
+async function exerciseMapTab(client, origin, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  // From here on the map style is a mock too: the map can fail and recover on demand.
+  await client.send("Fetch.enable", {
+    patterns: [
+      { urlPattern: FORECAST_URL_PATTERN, requestStage: "Request" },
+      { urlPattern: `https://${MAP_STYLE_HOST}/styles/*`, requestStage: "Request" },
+    ],
+  });
+  await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      globalThis.__cloudbaseLocationRequests = 0;
+      for (const name of ["watchPosition", "getCurrentPosition"]) {
+        const original = Geolocation.prototype[name];
+        Geolocation.prototype[name] = function (...args) {
+          globalThis.__cloudbaseLocationRequests++;
+          return original.apply(this, args);
+        };
+      }
+    })();`,
+  });
+  const mapUrl = `${appUrl}#/map?${new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name })}`;
+  const openMap = async () => {
+    await openWithFavorites(client, mapUrl, { width: 320, height: 568 });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root .maplibregl-marker") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      "pins on the map tab",
+    );
+  };
+  const elementCenter = (selector) => evaluate(client, `(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (element === null) return null;
+    const bounds = element.getBoundingClientRect();
+    const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    // Only what a tap at this point would really hit counts.
+    const hit = document.elementFromPoint(center.x, center.y);
+    return { ...center, isHit: hit !== null && element.contains(hit) };
+  })()`);
+  const statusExpression = `(document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText ?? "")`;
+
+  apiMocks.isMapProviderDown = true;
+  await openMap();
+  await waitForExpression(client, `${statusExpression}.includes("reported an error")`, timeout, "map error");
+  const retry = await elementCenter(".cloudbase-map-retry");
+  check("a map that failed to load offers Retry", retry?.isHit === true, JSON.stringify(retry));
+  apiMocks.isMapProviderDown = false;
+  if (retry !== null) {
+    await clickPoint(client, retry);
+    await waitForExpression(client, `${statusExpression} === ""`, timeout, "map after Retry");
+  }
+  const afterRetry = await evaluate(client, `({
+    message: ${statusExpression},
+    maps: document.querySelectorAll(".cloudbase-map-canvas canvas").length,
+    labels: [...document.querySelectorAll(".cloudbase-favorite-marker .cloudbase-map-point-label")]
+      .filter((label) => label.getBoundingClientRect().width > 0)
+      .map((label) => label.textContent)
+  })`);
+  check("Retry loads the map", afterRetry.message === "" && afterRetry.maps === 1, JSON.stringify(afterRetry));
+  check("map tab names the favorite pins", afterRetry.labels.includes(MOCK_LOCATION.name), afterRetry.labels.join(", "));
+
+  const locationState = `({
+    requests: globalThis.__cloudbaseLocationRequests,
+    dots: document.querySelectorAll(".cloudbase-device-location").length
+  })`;
+  const beforePermission = await evaluate(client, locationState);
+  check(
+    "map does not ask for the location by itself",
+    beforePermission.requests === 0 && beforePermission.dots === 0,
+    JSON.stringify(beforePermission),
+  );
+  const close = await elementCenter(".cloudbase-map-selection-close");
+  check("selection card has a close button", close?.isHit === true, JSON.stringify(close));
+  if (close !== null) await clickPoint(client, close);
+  await delay(300);
+  const isCardShown = `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`;
+  check("close button hides the selection card", !await evaluate(client, isCardShown));
+
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
+  await client.send("Emulation.setGeolocationOverride", position);
+  await openMap();
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-device-location") !== null`,
+    timeout,
+    "own position on the map",
+  );
+  const before = await elementCenter(".cloudbase-device-location");
+  await client.send("Emulation.setGeolocationOverride", { ...position, latitude: position.latitude + 0.002 });
+  await waitForExpression(
+    client,
+    `(() => {
+      const bounds = document.querySelector(".cloudbase-device-location")?.getBoundingClientRect();
+      return bounds !== undefined && bounds.y + bounds.height / 2 < ${before.y - 3};
+    })()`,
+    timeout,
+    "own position moving north",
+  );
+  check("map follows the allowed position with a dot", true);
+  await client.send("Emulation.clearGeolocationOverride");
+  await client.send("Browser.resetPermissions");
+  return { retry, afterRetry, beforePermission, close };
 }
 
 function forecastUrl(appUrl, location, view) {
