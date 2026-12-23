@@ -107,7 +107,7 @@ The browser gate verifies:
 - the hour of Stüve: the arrow keys on the slider change the hour in the address, in the text
   and in the diagram, and a link with that hour draws the same diagram;
 - units and theme on the forecast itself: imperial units change the altitude axis and metric
-  units bring it back, and the dark theme makes a light forecast dark, also after a reload;
+  units bring it back, and the dark theme makes a light forecast dark from the header to the days, also after a reload;
 - the source code, privacy policy and feedback links of About opening their pages in a
   new tab, with the Russian chat for the Russian interface, and the privacy policy being
   part of the site;

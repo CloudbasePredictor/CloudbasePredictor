@@ -2518,22 +2518,33 @@ async function exerciseStuveHour(client, appUrl) {
   await checkEventually("Stüve opens at the hour of its link", readHour, (hour) => hour === "12:00");
   await waitForBrowserPaint(client);
   const noon = await readChart();
-  // The slider is near the end of the page: step back to it until an arrow key moves the hour.
   const moves = async (hour, timeoutMillis) => {
     await pressKey(client, "ArrowRight", 39);
     return waitForExpression(client, `location.hash.includes("hour=${hour}")`, timeoutMillis, `hour ${hour}`)
       .then(() => true, () => false);
   };
-  let isMoving = false;
-  for (let step = 0; step < 10 && !isMoving; step++) {
-    await pressKey(client, "Tab", 9, SHIFT_KEY);
-    isMoving = await moves(13, 500);
-  }
-  for (const hour of isMoving ? [14, 15] : []) {
-    // The next key counts from the hour on the screen.
-    await waitForAccessibility(client, (nodes) => findAccessibleNode(nodes, `${hour - 1}:00`), timeout, `${hour - 1}:00`);
+  // The slider is near the end of the page: step back to it until an arrow key moves the hour. On a slow
+  // machine the address may follow only after the next step, which has left the slider. Its next hours
+  // then never come, and the search starts again in a fresh page and waits longer at every step.
+  const moveToAfternoon = async (stepMillis) => {
+    let isMoving = false;
+    for (let step = 0; step < 10 && !isMoving; step++) {
+      await pressKey(client, "Tab", 9, SHIFT_KEY);
+      isMoving = await moves(13, stepMillis);
+    }
+    for (const hour of [14, 15]) {
+      if (!isMoving) return false;
+      // The next key counts from the hour on the screen.
+      await waitForAccessibility(client, (nodes) => findAccessibleNode(nodes, `${hour - 1}:00`), timeout, `${hour - 1}:00`);
+      await waitForBrowserPaint(client);
+      isMoving = await moves(hour, timeout);
+    }
+    return isMoving;
+  };
+  if (!await moveToAfternoon(500)) {
+    await open(12);
     await waitForBrowserPaint(client);
-    await moves(hour, timeout);
+    await moveToAfternoon(3_000);
   }
   await checkEventually("an arrow key moves the hour of Stüve", readHour, (hour) => hour === "15:00");
   await checkEventually("the Stüve diagram follows the slider", readChart, (chart) => chart !== noon);
@@ -2561,11 +2572,25 @@ async function exerciseSettingsOnForecast(client, appUrl) {
     await ready();
   };
   const readAxis = () => captureChart(client, rendererName, 40);
-  const readBrightness = async () => {
-    const { x, y, height } = await chartBounds(client, rendererName);
-    const { pixels } = await readPixels(client, { x, y: y + height - 4, width: 4, height: 4 });
-    return Math.max(...pixels.flat());
+  // The background in the header, in a corner of the chart and in the sheet with the days.
+  const readBackground = async () => {
+    const chart = await chartBounds(client, rendererName);
+    const places = {
+      header: { x: 2, y: 4 },
+      controls: { x: 2, y: chart.y - 8 },
+      chart: { x: chart.x, y: chart.y + chart.height - 4 },
+      days: { x: 2, y: 734 },
+    };
+    const brightness = {};
+    for (const [name, place] of Object.entries(places)) {
+      const { pixels } = await readPixels(client, { ...place, width: 4, height: 4 });
+      const values = pixels.map((pixel) => Math.max(...pixel));
+      brightness[name] = [Math.min(...values), Math.max(...values)];
+    }
+    return brightness;
   };
+  const isLight = (brightness) => Object.values(brightness).flat().every((value) => value > 200);
+  const isDark = (brightness) => Object.values(brightness).flat().every((value) => value < 100);
 
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 360, height: 740 });
   await ready();
@@ -2576,12 +2601,12 @@ async function exerciseSettingsOnForecast(client, appUrl) {
   await choose("Display units option: Metric · km/h");
   await checkEventually("metric units bring the first axis back", readAxis, (axis) => axis === metric);
 
-  await checkEventually("the forecast is light at first", readBrightness, (brightness) => brightness > 200);
+  await checkEventually("the forecast is light at first", readBackground, isLight);
   await choose("Theme option: Dark");
-  await checkEventually("the dark theme darkens the forecast", readBrightness, (brightness) => brightness < 100);
+  await checkEventually("the dark theme darkens the forecast", readBackground, isDark);
   await reloadCurrentPage(client);
   await ready();
-  await checkEventually("the forecast is dark after a reload", readBrightness, (brightness) => brightness < 100);
+  await checkEventually("the forecast is dark after a reload", readBackground, isDark);
 }
 
 // The links of About open their pages in a new tab; the chat depends on the language.
