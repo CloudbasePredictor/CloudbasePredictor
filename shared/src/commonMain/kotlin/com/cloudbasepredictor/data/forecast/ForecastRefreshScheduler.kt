@@ -7,7 +7,7 @@ import kotlinx.coroutines.ensureActive
 /** Shared refresh timing. The caller owns the request and reports whether it succeeded. */
 class ForecastRefreshScheduler(private val nowMillis: () -> Long) {
     suspend fun refreshWhenDue(refreshAtMillis: Long, refresh: suspend () -> Boolean) {
-        delay((refreshAtMillis - nowMillis()).coerceAtLeast(0))
+        delayUntil(refreshAtMillis, nowMillis)
         var failures = 0
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -22,6 +22,12 @@ class ForecastRefreshScheduler(private val nowMillis: () -> Long) {
         fun retryDelayMillis(failures: Int): Long =
             (INITIAL_RETRY_MILLIS * (1L shl (failures - 1).coerceIn(0, MAX_BACKOFF_SHIFT)))
                 .coerceAtMost(MAX_RETRY_MILLIS)
+
+        /** The same delay, or longer when the service asked for a longer wait. */
+        fun retryDelayMillis(failures: Int, error: ForecastLoadError?): Long = maxOf(
+            retryDelayMillis(failures),
+            (error as? ForecastLoadError.RateLimited)?.retryAfterMillis ?: 0,
+        )
 
         private const val INITIAL_RETRY_MILLIS = 30_000L
         private const val MAX_RETRY_MILLIS = 300_000L

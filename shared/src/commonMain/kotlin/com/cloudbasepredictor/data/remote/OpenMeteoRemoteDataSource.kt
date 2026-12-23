@@ -31,22 +31,39 @@ class OpenMeteoRemoteDataSource(
         longitude: Double,
         model: ForecastModel,
         forecastDays: Int = 7,
+    ): HourlyForecastData = getHourlyForecast(latitude, longitude, model, forecastDays, ForecastVariables())
+
+    private suspend fun getHourlyForecast(
+        latitude: Double,
+        longitude: Double,
+        model: ForecastModel,
+        forecastDays: Int,
+        variables: ForecastVariables,
     ): HourlyForecastData {
         val modelParam = if (model == ForecastModel.BEST_MATCH) null else model.apiName
-        return openMeteoApi.getHourlyForecast(
+        val response = openMeteoApi.getHourlyForecast(
             latitude = latitude,
             longitude = longitude,
+            hourly = variables.hourly,
+            daily = variables.daily,
             models = modelParam,
             forecastDays = forecastDays,
-        ).toHourlyForecastData()
+        )
+        return try {
+            response.toHourlyForecastData()
+        } catch (exception: IllegalArgumentException) {
+            throw InvalidRemoteDataException(exception)
+        }
     }
 
     /**
      * Fetch hourly forecast, falling back through the model's fallback chain
-     * if the requested model is not available for that location.
+     * if the requested model is not available for that location. When the service rejects a
+     * variable name instead, the request is repeated once with the reduced variable list.
      *
      * Returns a pair of (actualModel, forecastData).
      */
+    @Suppress("ThrowsCount")
     suspend fun getHourlyForecastWithFallback(
         latitude: Double,
         longitude: Double,
@@ -54,20 +71,42 @@ class OpenMeteoRemoteDataSource(
         forecastDays: Int = 7,
     ): Pair<ForecastModel, HourlyForecastData> {
         var currentModel = requestedModel
+        var variables = ForecastVariables()
         while (true) {
             try {
-                val data = getHourlyForecast(latitude, longitude, currentModel, forecastDays)
+                val data = getHourlyForecast(latitude, longitude, currentModel, forecastDays, variables)
                 return currentModel to data
             } catch (exception: RemoteApiException) {
-                if (
-                    exception.statusCode == HttpStatusCode.BadRequest.value &&
-                    currentModel != ForecastModel.BEST_MATCH
-                ) {
-                    currentModel = ForecastModel.fallbackFor(currentModel)
-                } else {
-                    throw exception
+                if (exception.statusCode != HttpStatusCode.BadRequest.value) throw exception
+                val rejected = variables.namesIn(exception.reason)
+                when {
+                    rejected.isNotEmpty() && variables.isReduced -> throw InvalidRemoteDataException(exception)
+                    rejected.isNotEmpty() -> variables = variables.reducedWithout(rejected)
+                    currentModel != ForecastModel.BEST_MATCH ->
+                        currentModel = ForecastModel.fallbackFor(currentModel)
+                    else -> throw exception
                 }
             }
         }
     }
 }
+
+private class ForecastVariables(
+    val hourly: String = HOURLY_VARIABLES,
+    val daily: String = DAILY_VARIABLES,
+    val isReduced: Boolean = false,
+) {
+    /** The requested variables that the error text of the service mentions. */
+    fun namesIn(reason: String?): Set<String> {
+        val words = reason.orEmpty().split(NOT_A_VARIABLE_NAME).toSet()
+        return (hourly.split(',') + daily.split(',')).filterTo(mutableSetOf()) { it in words }
+    }
+
+    fun reducedWithout(rejected: Set<String>) = ForecastVariables(
+        hourly = CORE_HOURLY_VARIABLES.filterNot { it in rejected }.joinToString(","),
+        daily = daily.split(',').filterNot { it in rejected }.joinToString(","),
+        isReduced = true,
+    )
+}
+
+private val NOT_A_VARIABLE_NAME = Regex("[^A-Za-z0-9_]+")

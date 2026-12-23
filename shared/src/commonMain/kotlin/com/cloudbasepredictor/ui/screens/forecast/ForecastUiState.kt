@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -27,7 +28,7 @@ sealed interface ForecastUiState {
     /** Active forecast visualisation mode (thermic / stuve / wind / cloud). */
     val selectedForecastMode: ForecastMode
 
-    /** Zero-based index of the selected forecast day (0 = today). */
+    /** Zero-based index of the selected forecast day (0 = first day that is not over). */
     val selectedDayIndex: Int
 
     /** Weather model requested by the user. */
@@ -74,7 +75,7 @@ data class ForecastNoPlaceUiState(
 ) : ForecastUiState
 
 data class ForecastErrorUiState(
-    val errorMessage: String,
+    val error: ForecastLoadError,
     override val selectedPlace: SavedPlace? = null,
     override val selectedForecastMode: ForecastMode = ForecastMode.THERMIC,
     override val selectedDayIndex: Int = 0,
@@ -120,4 +121,8 @@ data class ForecastReadyUiState(
     override val displayUnits: DisplayUnits = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
     /** Requested model of the snapshot supplying the chart data. */
     val chartRequestedModel: ForecastModel? = null,
+    /** True when a newer forecast is due; the shown one is the last that could be downloaded. */
+    val isStale: Boolean = false,
+    /** Why the last refresh of the shown forecast failed, or null when it did not. */
+    val refreshError: ForecastLoadError? = null,
 ) : ForecastUiState

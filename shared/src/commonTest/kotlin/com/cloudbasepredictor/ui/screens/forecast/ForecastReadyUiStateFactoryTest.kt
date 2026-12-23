@@ -41,6 +41,7 @@ class ForecastReadyUiStateFactoryTest {
                 unitPreset = UnitPreset.IMPERIAL,
                 displayUnits = units,
                 fetchedAtMillis = 1_752_220_800_000L,
+                today = "2026-07-11",
             ),
         )
 
@@ -177,9 +178,19 @@ class ForecastReadyUiStateFactoryTest {
     }
 
     @Test
+    fun firstDayIsNamedTodayOnlyOnItsOwnDate() {
+        val yesterdayFirst = buildForecastReadyUiState(renderInput(forecastData()).copy(today = "2026-07-12"))
+
+        assertEquals(listOf("Sat", "Today"), yesterdayFirst.dayChips.map { it.title })
+        assertEquals(listOf("11 Jul", "12 Jul"), yesterdayFirst.dayChips.map { it.subtitle })
+        assertTrue(yesterdayFirst.forecastText.startsWith("2026-07-11 in "))
+    }
+
+    @Test
     fun progressiveChipsRemainVisibleButAnUnloadedSelectionIsRejected() {
         val data = forecastData()
-        val chips = buildForecastDayChips(data.dailyForecasts) + ForecastDayChipUiModel("Mon", "13 Jul")
+        val chips = buildForecastDayChips(data.dailyForecasts, today = "2026-07-11") +
+            ForecastDayChipUiModel("Mon", "13 Jul")
         val input = renderInput(data).copy(dayChips = chips)
 
         assertEquals(chips, buildForecastReadyUiState(input).dayChips)

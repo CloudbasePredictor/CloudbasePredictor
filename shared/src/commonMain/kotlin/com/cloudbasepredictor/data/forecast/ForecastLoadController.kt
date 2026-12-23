@@ -2,7 +2,6 @@ package com.cloudbasepredictor.data.forecast
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,13 +10,23 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 
-/** One forecast target's load state. Platform adapters supply fetching, clocks, and expiry. */
+/**
+ * One forecast target's load state. Platform adapters supply fetching, clocks, expiry, and the
+ * saved forecast shown while a download is slow or after it failed.
+ */
 class ForecastLoadController<T : Any>(
     private val fetch: suspend (forceRefresh: Boolean) -> T,
     private val refreshAtMillis: (T, Long) -> Long,
     private val nowMillis: () -> Long,
+    private val readSaved: suspend () -> T? = { null },
 ) {
-    data class State<T>(val value: T? = null, val isLoading: Boolean = false, val failed: Boolean = false)
+    data class State<T>(
+        val value: T? = null,
+        val isLoading: Boolean = false,
+        val error: ForecastLoadError? = null,
+    ) {
+        val failed: Boolean get() = error != null
+    }
 
     private val mutableState = MutableStateFlow(State<T>())
     val state = mutableState.asStateFlow()
@@ -31,16 +40,15 @@ class ForecastLoadController<T : Any>(
     suspend fun load(forceRefresh: Boolean = false): Boolean {
         if (!requestMutex.tryLock()) return false
         var nextRefresh: Long? = null
-        mutableState.update { it.copy(isLoading = true, failed = false) }
+        mutableState.update { it.copy(isLoading = true, error = null) }
         return try {
-            val value = fetch(forceRefresh)
+            val value = fetchWithSavedFallback(::showSaved) { fetch(forceRefresh) }
             currentCoroutineContext().ensureActive()
             val now = nowMillis()
-            // A stale server response must not create an immediate successful-refresh loop.
-            nextRefresh = refreshAtMillis(value, now).let { deadline ->
-                if (deadline > now) deadline else now + ForecastRefreshScheduler.retryDelayMillis(1)
-            }
-            failures = 0
+            // A response that is already stale backs off like a failure instead of reloading in a loop.
+            val deadline = refreshAtMillis(value, now)
+            failures = if (deadline > now) 0 else failures + 1
+            nextRefresh = if (failures == 0) deadline else now + ForecastRefreshScheduler.retryDelayMillis(failures)
             mutableState.value = State(value = value)
             true
         } catch (exception: CancellationException) {
@@ -49,9 +57,10 @@ class ForecastLoadController<T : Any>(
             // Any other failure, including a browser fetch Error, is a load error the user can retry.
             if (failure.isFatalRuntimeError()) throw failure
             failures++
-            mutableState.update { it.copy(isLoading = false, failed = true) }
+            val error = failure.toForecastLoadError()
+            mutableState.update { it.copy(isLoading = false, error = error) }
             if (mutableState.value.value != null) {
-                nextRefresh = nowMillis() + ForecastRefreshScheduler.retryDelayMillis(failures)
+                nextRefresh = nowMillis() + ForecastRefreshScheduler.retryDelayMillis(failures, error)
             }
             false
         } finally {
@@ -70,10 +79,16 @@ class ForecastLoadController<T : Any>(
         }
     }
 
+    private suspend fun showSaved() {
+        if (mutableState.value.value != null) return
+        val saved = readSaved() ?: return
+        mutableState.update { it.copy(value = saved) }
+    }
+
     /** Run in the platform lifecycle scope; leaving the target cancels delays and active requests. */
     suspend fun runAutoRefresh() {
         scheduledRefresh.filterNotNull().collectLatest { schedule ->
-            delay((schedule.deadlineMillis - nowMillis()).coerceAtLeast(0))
+            delayUntil(schedule.deadlineMillis, nowMillis)
             load(forceRefresh = true)
         }
     }
