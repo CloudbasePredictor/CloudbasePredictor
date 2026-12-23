@@ -194,6 +194,7 @@
     <string name="chart_cloud_mid">Medias</string>
     <string name="chart_cloud_low">Bajas</string>
     <string name="chart_rain">Lluvia</string>
+    <string name="chart_wind_no_data">Sin datos de viento a estas alturas.</string>
     <string name="chart_parcel">Parcela</string>
     <string name="chart_altitude">Alt.</string>
     <string name="chart_air_lift">Ascenso</string>

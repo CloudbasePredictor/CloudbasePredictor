@@ -192,6 +192,7 @@
     <string name="chart_cloud_mid">中</string>
     <string name="chart_cloud_low">低</string>
     <string name="chart_rain">雨</string>
+    <string name="chart_wind_no_data">这些高度没有风的数据。</string>
     <string name="chart_parcel">气块</string>
     <string name="chart_altitude">海拔</string>
     <string name="chart_air_lift">上升气流</string>

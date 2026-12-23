@@ -80,6 +80,7 @@ internal fun ForecastChart(
             )
             ForecastMode.WIND -> WindForecastView(
                 uiState = uiState,
+                strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.WIND_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 overlayBackHandler = overlayBackHandler,

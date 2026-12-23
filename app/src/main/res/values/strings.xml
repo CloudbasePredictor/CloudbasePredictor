@@ -193,6 +193,7 @@
     <string name="chart_cloud_mid">Mid</string>
     <string name="chart_cloud_low">Low</string>
     <string name="chart_rain">Rain</string>
+    <string name="chart_wind_no_data">No wind data at these heights.</string>
     <string name="chart_parcel">Parcel</string>
     <string name="chart_altitude">Alt</string>
     <string name="chart_air_lift">Air lift</string>

@@ -193,6 +193,7 @@
     <string name="chart_cloud_mid">Mittel</string>
     <string name="chart_cloud_low">Tief</string>
     <string name="chart_rain">Regen</string>
+    <string name="chart_wind_no_data">Keine Winddaten in diesen Höhen.</string>
     <string name="chart_parcel">Paket</string>
     <string name="chart_altitude">Höhe</string>
     <string name="chart_air_lift">Steigen</string>

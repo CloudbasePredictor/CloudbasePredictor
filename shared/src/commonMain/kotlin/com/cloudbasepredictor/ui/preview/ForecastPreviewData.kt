@@ -70,6 +70,16 @@ object ForecastPreviewData {
 
     val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
+    val windWithoutLevelsState = readyState.copy(
+        selectedForecastMode = ForecastMode.WIND,
+        windChart = readyState.windChart.copy(
+            altitudeBandsKm = emptyList(),
+            altitudeBands = emptyList(),
+            modelLevelAltitudesKm = emptyList(),
+            cells = emptyList(),
+        ),
+    )
+
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",
         thermicSummary = "Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.",
@@ -117,6 +127,7 @@ object ForecastPreviewData {
         cloudMid = "Mid",
         cloudLow = "Low",
         rain = "Rain",
+        windNoData = "No wind data at these heights.",
         parcel = "Parcel",
         altitude = "Alt",
         airLift = "Air lift",

@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.domain.forecast.CclHourlyInput
@@ -19,10 +20,21 @@ import com.cloudbasepredictor.util.toFixedDecimalString
 
 /**
  * Builds chart UI models from real [HourlyForecastData] returned by the backend.
- * Falls back to placeholder builders when hourly data is not available.
+ * Throws [IncompleteForecastDataException] when the hourly data the chart needs is missing.
  */
 
 private const val THERMIC_MIN_DISPLAY_STRENGTH_MPS = 0.2f
+
+/** The points of one date; a date in the map always has some. */
+private fun HourlyForecastData.pointsOfDay(dayIndex: Int): List<HourlyPoint> {
+    val pointsByDate = pointsByDate()
+    val date = pointsByDate.keys.sorted().getOrNull(dayIndex) ?: throw IncompleteForecastDataException()
+    return pointsByDate.getValue(date)
+}
+
+/** The hours the charts show, 6:00–22:00. */
+private fun List<HourlyPoint>.daytime(): List<HourlyPoint> =
+    filter { it.hour in 6..22 }.ifEmpty { throw IncompleteForecastDataException() }
 
 // --- Stüve chart from real data ---
 
@@ -31,14 +43,10 @@ fun buildStuveChartFromData(
     dayIndex: Int,
     hour: Int,
 ): StuveForecastChartUiModel {
-    val pointsByDate = hourlyData.pointsByDate()
-    val dates = pointsByDate.keys.sorted()
-    val dateKey = dates.getOrNull(dayIndex) ?: return buildPlaceholderStuveChart(hour, dayIndex)
-    val dayPoints = pointsByDate[dateKey] ?: return buildPlaceholderStuveChart(hour, dayIndex)
+    val dayPoints = hourlyData.pointsOfDay(dayIndex)
 
     val hourPoint = dayPoints.firstOrNull { it.hour == hour }
-        ?: dayPoints.minByOrNull { kotlin.math.abs(it.hour - hour) }
-        ?: return buildPlaceholderStuveChart(hour, dayIndex)
+        ?: dayPoints.minBy { kotlin.math.abs(it.hour - hour) }
 
     val pressureLevels = hourPoint.pressureLevels.sortedByDescending { it.pressureHpa }
     val surfacePressure = hourPoint.surfacePressureHpa?.toFloat()
@@ -46,9 +54,9 @@ fun buildStuveChartFromData(
     val surfaceHeightMeters = hourlyData.elevation?.toFloat()
         ?: pressureToApproxHeightMeters(surfacePressure).toFloat()
     val surfaceTemperatureC = hourPoint.temperature2mC?.toFloat()
-        ?: return buildPlaceholderStuveChart(hour, dayIndex)
+        ?: throw IncompleteForecastDataException()
     val surfaceDewPointC = hourPoint.dewPoint2mC?.toFloat()
-        ?: return buildPlaceholderStuveChart(hour, dayIndex)
+        ?: throw IncompleteForecastDataException()
 
     val temperatureProfile = buildList {
         add(
@@ -73,8 +81,6 @@ fun buildStuveChartFromData(
                 )
             }
     }
-
-    if (temperatureProfile.isEmpty()) return buildPlaceholderStuveChart(hour, dayIndex)
 
     val dewpointProfile = buildList {
         add(
@@ -188,14 +194,9 @@ fun buildThermicChartFromData(
     hourlyData: HourlyForecastData,
     dayIndex: Int,
 ): ThermicForecastChartUiModel {
-    val pointsByDate = hourlyData.pointsByDate()
-    val dates = pointsByDate.keys.sorted()
-    val dateKey = dates.getOrNull(dayIndex) ?: return buildPlaceholderThermicForecastChart(dayIndex)
-    val dayPoints = pointsByDate[dateKey] ?: return buildPlaceholderThermicForecastChart(dayIndex)
+    val dayPoints = hourlyData.pointsOfDay(dayIndex)
 
-    // Filter to daytime hours (6:00–22:45)
-    val daytimePoints = dayPoints.filter { it.hour in 6..22 }
-    if (daytimePoints.isEmpty()) return buildPlaceholderThermicForecastChart(dayIndex)
+    val daytimePoints = dayPoints.daytime()
 
     val timeSlots = daytimePoints.map { it.hour * 60 }
 
@@ -370,17 +371,7 @@ fun buildWindChartFromData(
     dayIndex: Int,
     maxAltitudeKm: Float,
 ): WindForecastChartUiModel {
-    val pointsByDate = hourlyData.pointsByDate()
-    val dates = pointsByDate.keys.sorted()
-    val dateKey = dates.getOrNull(dayIndex)
-        ?: return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
-    val dayPoints = pointsByDate[dateKey]
-        ?: return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
-
-    val daytimePoints = dayPoints.filter { it.hour in 6..22 }
-    if (daytimePoints.isEmpty()) {
-        return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
-    }
+    val daytimePoints = hourlyData.pointsOfDay(dayIndex).daytime()
 
     val elevation = hourlyData.elevation ?: 0.0
     val elevationKm = elevation.toFloat() / 1000f
@@ -392,6 +383,7 @@ fun buildWindChartFromData(
     val altitudeSet = mutableSetOf<Float>()
     val cellList = mutableListOf<WindForecastCellUiModel>()
     val pressureSamples = mutableListOf<WindPressureSample>()
+    val hoursWithSurfaceWind = mutableSetOf<Int>()
 
     daytimePoints.forEach { hp ->
         // Surface wind
@@ -400,6 +392,7 @@ fun buildWindChartFromData(
         if (surfWindSpeed != null && surfWindDir != null) {
             val surfAlt = elevationKm + 0.01f // ~10m above terrain, ASL
             altitudeSet.add(surfAlt)
+            hoursWithSurfaceWind += hp.hour
             cellList += WindForecastCellUiModel(
                 hour = hp.hour,
                 altitudeKm = surfAlt,
@@ -434,7 +427,7 @@ fun buildWindChartFromData(
         }
 
     val visibleAltitudes = elevationKm..(elevationKm + maxAltitudeKm)
-    pressureSamples.groupBy { it.hour }.forEach { (_, samples) ->
+    pressureSamples.groupBy { it.hour }.forEach { (hour, samples) ->
         val hourlyCells = samples.map { sample ->
             WindForecastCellUiModel(
                 hour = sample.hour,
@@ -444,18 +437,15 @@ fun buildWindChartFromData(
             )
         }.sortedBy { it.altitudeKm }
 
-        hourlyCells.filter { it.altitudeKm in visibleAltitudes }.forEach { cell ->
-            altitudeSet.add(cell.altitudeKm)
-            cellList += cell
+        val cellsInView = hourlyCells.filter { it.altitudeKm in visibleAltitudes }
+        cellsInView.forEach { altitudeSet.add(it.altitudeKm) }
+        cellList += cellsInView
+
+        // Keep the closest real sample above the ceiling to interpolate up to it from a sample in
+        // view of the same hour. Levels below the terrain are model extrapolation and are never used.
+        if (cellsInView.isNotEmpty() || hour in hoursWithSurfaceWind) {
+            hourlyCells.firstOrNull { it.altitudeKm > visibleAltitudes.endInclusive }?.let(cellList::add)
         }
-
-        // Keep the closest real sample above the ceiling for interpolation. Levels below the
-        // terrain are model extrapolation and are never used.
-        hourlyCells.firstOrNull { it.altitudeKm > visibleAltitudes.endInclusive }?.let(cellList::add)
-    }
-
-    if (altitudeSet.isEmpty()) {
-        return buildPlaceholderWindForecastChart(dayIndex, maxAltitudeKm = maxAltitudeKm)
     }
 
     // Freezing level (0 °C isotherm) — from API, ASL
@@ -546,13 +536,7 @@ fun buildCloudChartFromData(
     hourlyData: HourlyForecastData,
     dayIndex: Int,
 ): CloudForecastChartUiModel {
-    val pointsByDate = hourlyData.pointsByDate()
-    val dates = pointsByDate.keys.sorted()
-    val dateKey = dates.getOrNull(dayIndex) ?: return buildPlaceholderCloudForecastChart(dayIndex)
-    val dayPoints = pointsByDate[dateKey] ?: return buildPlaceholderCloudForecastChart(dayIndex)
-
-    val daytimePoints = dayPoints.filter { it.hour in 6..22 }
-    if (daytimePoints.isEmpty()) return buildPlaceholderCloudForecastChart(dayIndex)
+    val daytimePoints = hourlyData.pointsOfDay(dayIndex).daytime()
 
     val hours = daytimePoints.map { it.hour }
 
@@ -568,7 +552,7 @@ fun buildCloudChartFromData(
     val precipitation = daytimePoints.map { hp ->
         CloudPrecipitationUiModel(
             hour = hp.hour,
-            probabilityPercent = hp.precipitationProbabilityPercent?.toFloat() ?: 0f,
+            probabilityPercent = hp.precipitationProbabilityPercent?.toFloat(),
             amountMm = hp.precipitationMm?.toFloat() ?: 0f,
         )
     }

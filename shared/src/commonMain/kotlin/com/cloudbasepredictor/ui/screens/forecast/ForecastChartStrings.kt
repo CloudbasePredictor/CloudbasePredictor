@@ -8,6 +8,7 @@ class ForecastChartStrings(
     val cloudMid: String,
     val cloudLow: String,
     val rain: String,
+    val windNoData: String,
     // Beside the temperature of the air parcel in the Stüve diagram.
     val parcel: String,
     // Values at the tapped point of the thermic chart.

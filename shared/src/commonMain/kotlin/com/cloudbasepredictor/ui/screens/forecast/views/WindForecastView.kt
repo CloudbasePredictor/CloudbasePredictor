@@ -62,6 +62,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CA
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_TIME_AXIS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.WindForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
@@ -80,6 +81,7 @@ import kotlin.math.sin
 @Composable
 fun WindForecastView(
     uiState: ForecastReadyUiState,
+    strings: ForecastChartStrings,
     modifier: Modifier = Modifier,
     description: String = WIND_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
@@ -101,6 +103,9 @@ fun WindForecastView(
             description = description,
             modifier = Modifier.fillMaxSize(),
         )
+        if (uiState.windChart.cells.isEmpty()) {
+            ForecastInformationView(message = strings.windNoData)
+        }
 
         Box(
             modifier = Modifier
@@ -273,10 +278,9 @@ private fun WindChartCanvas(
 
         val columnWidth = plotWidth / chart.hours.size
         val profileByHour = buildWindProfiles(chart.cells)
-        if (profileByHour.isEmpty()) return@Canvas
         val availableAltitudes = profileByHour.values.flatten().map { it.altitudeKm }
-        val lowAvailableAltitudeKm = availableAltitudes.minOrNull() ?: return@Canvas
-        val highAvailableAltitudeKm = availableAltitudes.maxOrNull() ?: return@Canvas
+        val lowAvailableAltitudeKm = availableAltitudes.minOrNull() ?: minAltitudeKm
+        val highAvailableAltitudeKm = availableAltitudes.maxOrNull() ?: effectiveTopAltitudeKm
         val visibleModelLevels = chart.modelLevelAltitudesKm.filter {
             it in minAltitudeKm..effectiveTopAltitudeKm
         }
@@ -936,6 +940,7 @@ private val WIND_TIME_AXIS_HEIGHT = 16.dp
 private fun WindForecastViewPreview() {
     CloudbasePredictorTheme {
         WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )
     }
@@ -946,6 +951,7 @@ private fun WindForecastViewPreview() {
 private fun WindForecastViewZoomedOutPreview() {
     CloudbasePredictorTheme {
         WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(
                 mode = ForecastMode.WIND,
                 topAltitudeKm = 6.5f,
@@ -964,7 +970,19 @@ private fun WindForecastViewZoomedOutPreview() {
 private fun WindForecastViewDarkPreview() {
     CloudbasePredictorTheme(darkTheme = true) {
         WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
+        )
+    }
+}
+
+@Preview(name = "Wind No Data", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun WindForecastViewNoDataPreview() {
+    CloudbasePredictorTheme {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.windWithoutLevelsState,
         )
     }
 }

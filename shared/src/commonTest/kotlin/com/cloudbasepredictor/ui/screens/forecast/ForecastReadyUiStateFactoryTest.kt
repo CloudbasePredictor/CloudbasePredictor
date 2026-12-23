@@ -168,6 +168,41 @@ class ForecastReadyUiStateFactoryTest {
     }
 
     @Test
+    fun windChartWithoutALevelInViewStaysEmpty() {
+        val data = forecastData()
+        val highWindOnly = data.copy(hourlyPoints = data.hourlyPoints.map { point ->
+            point.copy(
+                windSpeed10mKmh = null,
+                windDirection10mDeg = null,
+                pressureLevels = point.pressureLevels.map { level ->
+                    if (level.pressureHpa == 500) level else level.copy(windSpeedKmh = null, windDirectionDeg = null)
+                },
+            )
+        })
+        val input = renderInput(highWindOnly)
+
+        val low = buildForecastReadyUiState(input.copy(chartViewport = ForecastChartViewport(3f))).windChart
+        assertEquals((6..22).toList(), low.hours)
+        assertTrue(low.cells.isEmpty())
+        assertTrue(low.modelLevelAltitudesKm.isEmpty())
+
+        val high = buildForecastReadyUiState(input.copy(chartViewport = ForecastChartViewport(6f))).windChart
+        assertEquals(setOf(20f), high.cells.map { it.speedKmh }.toSet())
+    }
+
+    @Test
+    fun missingRainProbabilityIsNotShownAsZero() {
+        val data = forecastData()
+        val unknown = data.copy(hourlyPoints = data.hourlyPoints.map {
+            it.copy(precipitationMm = 1.0, precipitationProbabilityPercent = null)
+        })
+
+        val rain = buildForecastReadyUiState(renderInput(unknown)).cloudChart.precipitation
+
+        assertTrue(rain.all { it.probabilityPercent == null && it.amountMm == 1f })
+    }
+
+    @Test
     fun missingRequestedHourUsesAndLabelsTheClosestAvailableDaytimeHour() {
         val data = forecastData()
         val limitedHours = data.copy(hourlyPoints = data.hourlyPoints.filter { it.hour <= 20 })

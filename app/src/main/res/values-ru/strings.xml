@@ -195,6 +195,7 @@
     <string name="chart_cloud_mid">Средн.</string>
     <string name="chart_cloud_low">Нижн.</string>
     <string name="chart_rain">Дождь</string>
+    <string name="chart_wind_no_data">Нет данных о ветре на этих высотах.</string>
     <string name="chart_parcel">Частица</string>
     <string name="chart_altitude">Выс.</string>
     <string name="chart_air_lift">Подъём</string>

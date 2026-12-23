@@ -68,6 +68,7 @@ class ForecastOverlayBackDismissInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 WindForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.WIND,

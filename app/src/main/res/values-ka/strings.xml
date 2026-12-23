@@ -193,6 +193,7 @@
     <string name="chart_cloud_mid">საშუალო</string>
     <string name="chart_cloud_low">დაბალი</string>
     <string name="chart_rain">წვიმა</string>
+    <string name="chart_wind_no_data">ამ სიმაღლეებზე ქარის მონაცემები არ არის.</string>
     <string name="chart_parcel">ნაწილაკი</string>
     <string name="chart_altitude">სიმაღლე</string>
     <string name="chart_air_lift">აწევა</string>

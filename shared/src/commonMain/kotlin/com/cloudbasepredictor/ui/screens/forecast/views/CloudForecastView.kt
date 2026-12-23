@@ -603,29 +603,23 @@ private fun CloudRainCanvas(
             if (hourIndex < 0) return@forEachIndexed
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
 
-            if (precip.amountMm > 0f) {
+            val probability = precip.probabilityPercent
+            if (probability != null && (precip.amountMm > 0f || probability > 10f)) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
-                    text = "${precip.probabilityPercent.toInt()}%",
+                    text = "${probability.toInt()}%",
                     x = cx,
                     baselineY = with(density) { 9.sp.toPx() } + 2.dp.toPx(),
                     style = precipStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
+            }
+            if (precip.amountMm > 0f) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
                     text = formatFixedDecimal(precip.amountMm, fractionDigits = 1),
                     x = cx,
                     baselineY = with(density) { 9.sp.toPx() } * 2f + 4.dp.toPx(),
-                    style = precipStyle,
-                    anchor = CanvasTextAnchor.CENTER,
-                )
-            } else if (precip.probabilityPercent > 10f) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = "${precip.probabilityPercent.toInt()}%",
-                    x = cx,
-                    baselineY = with(density) { 9.sp.toPx() } + 2.dp.toPx(),
                     style = precipStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )

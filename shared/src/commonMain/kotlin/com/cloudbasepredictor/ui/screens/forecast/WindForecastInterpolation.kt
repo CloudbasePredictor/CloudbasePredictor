@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
@@ -18,6 +19,9 @@ internal data class WindSample(
     val speedKmh: Float,
     val directionDeg: Float,
 )
+
+/** Half the height of the band of a level without neighbors. */
+private const val SINGLE_SAMPLE_REACH_KM = 0.2f
 
 internal data class WindHourCluster(
     val startIndex: Int,
@@ -50,7 +54,8 @@ internal fun buildWindProfiles(
 
 /**
  * Interpolates wind at [targetAltitudeKm] using vector components, preserving direction wrapping
- * through north. Values outside the available profile are clamped to its nearest end.
+ * through north. Values outside the available profile are clamped to its nearest end, except that a
+ * single sample, such as the surface wind alone, says nothing about the wind far from it.
  */
 internal fun interpolateWind(
     profile: List<WindSample>,
@@ -60,6 +65,7 @@ internal fun interpolateWind(
     val first = profile.first()
     val last = profile.last()
     return when {
+        profile.size == 1 && abs(targetAltitudeKm - first.altitudeKm) > SINGLE_SAMPLE_REACH_KM -> null
         targetAltitudeKm <= first.altitudeKm -> first.copy(altitudeKm = targetAltitudeKm)
         targetAltitudeKm >= last.altitudeKm -> last.copy(altitudeKm = targetAltitudeKm)
         else -> {

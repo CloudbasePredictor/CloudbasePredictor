@@ -192,6 +192,7 @@
     <string name="chart_cloud_mid">กลาง</string>
     <string name="chart_cloud_low">ต่ำ</string>
     <string name="chart_rain">ฝน</string>
+    <string name="chart_wind_no_data">ไม่มีข้อมูลลมที่ระดับความสูงเหล่านี้</string>
     <string name="chart_parcel">ก้อนอากาศ</string>
     <string name="chart_altitude">สูง</string>
     <string name="chart_air_lift">อากาศยกตัว</string>
