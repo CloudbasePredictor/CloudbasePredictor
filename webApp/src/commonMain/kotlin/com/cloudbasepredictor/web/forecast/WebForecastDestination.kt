@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -604,7 +605,7 @@ private fun WebForecastError(
 ) {
     val strings = LocalWebStrings.current
     CenteredMessage(modifier) {
-        Text(message, color = MaterialTheme.colorScheme.error)
+        Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
         Button(onClick = onRetry) { Text(strings.actionRetry) }
     }
