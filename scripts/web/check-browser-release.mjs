@@ -857,6 +857,7 @@ try {
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const mapTab = await exerciseMapTab(browser, origin, baseUrl, apiMocks);
+  const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
 
   check(
     "deterministic API interception has no failures",
@@ -905,6 +906,7 @@ try {
       shortScreenDialogs,
       narrowScreen,
       mapTab,
+      softwareCompositing,
       offlineRecovery: offlineState,
       language: languageState,
       preferences: {
@@ -1811,6 +1813,18 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   check("Retry loads the map", !afterRetry.message.includes("map") && afterRetry.maps === 1, JSON.stringify(afterRetry));
   check("map tab names the favorite pins", afterRetry.labels.includes(MOCK_LOCATION.name), afterRetry.labels.join(", "));
 
+  const credits = await evaluate(client, `[".cloudbase-map-launch-attribution", ".cloudbase-map-attribution"].map((name) => {
+    const { x, y, width, height } = document.querySelector(".cloudbase-map-root " + name).getBoundingClientRect();
+    return { x, y, width, height };
+  })`);
+  check(
+    "launch-site and map credits stand clear of each other at 320 px",
+    credits.every(({ x, width }) => width > 0 && x >= 0 && x + width <= 320) &&
+      (credits[0].y + credits[0].height <= credits[1].y || credits[1].y + credits[1].height <= credits[0].y ||
+        credits[0].x + credits[0].width <= credits[1].x),
+    JSON.stringify(credits),
+  );
+
   const locationState = `({
     requests: globalThis.__cloudbaseLocationRequests,
     dots: document.querySelectorAll(".cloudbase-device-location").length
@@ -1890,7 +1904,38 @@ async function exerciseMapTab(client, origin, appUrl, apiMocks) {
   await waitForExpression(client, `${statusExpression} === ""`, timeout, "map recovery").catch(() => {});
   const messageAfterRecovery = await evaluate(client, statusExpression);
   check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
-  return { retry, messageWithNotice, afterRetry, beforePermission, close, messageAfterFix, isSameRetry };
+  return { retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+// Without a GPU Chromium composites in software, and there an opaque map hid the 16 px below it.
+async function exerciseSoftwareCompositing(appUrl) {
+  const software = await launchChrome(["--use-gl=swiftshader"]);
+  let client;
+  try {
+    client = await CdpClient.connect(await createPage(software.debuggerUrl, "about:blank"));
+    await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
+    const size = { width: 360, height: 740 };
+    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+    await client.send("Page.navigate", { url: `${appUrl}#/map` });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root .maplibregl-canvas") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      "map without a GPU",
+    );
+    await delay(1_000);
+    // The strip shows only while the whole page is captured, as on a real screen.
+    const { pixels } = await readPixels(client, undefined);
+    const mapBottom = await evaluate(client, `document.querySelector(".cloudbase-map-root").getBoundingClientRect().bottom`);
+    const colorAt = (y) => pixels[Math.round(y) * size.width + 3].join(",");
+    const colors = { belowMap: colorAt(mapBottom + 6), inNavigationBar: colorAt(mapBottom + 40) };
+    check("no strip between the map and the navigation bar", colors.belowMap === colors.inNavigationBar, JSON.stringify(colors));
+    return colors;
+  } finally {
+    client?.close();
+    await stopChrome(software.process);
+    rmSync(software.profileDirectory, { recursive: true, force: true });
+  }
 }
 
 function forecastUrl(appUrl, location, view) {
@@ -1977,12 +2022,13 @@ async function dragMouse(client, from, to) {
   await client.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
 }
 
+// Without a clip: the whole viewport.
 async function capturePixels(client, clip) {
   const screenshot = await client.send("Page.captureScreenshot", {
     format: "png",
     fromSurface: true,
     captureBeyondViewport: false,
-    clip: { ...clip, scale: 1 },
+    ...(clip === undefined ? {} : { clip: { ...clip, scale: 1 } }),
   });
   return screenshot.data;
 }
@@ -2454,7 +2500,7 @@ async function startStaticServer() {
   return { server: staticServer, port: staticServer.address().port };
 }
 
-async function launchChrome() {
+async function launchChrome(extraArguments = []) {
   const executable = findChrome();
   const profile = mkdtempSync(join(tmpdir(), "cloudbase-web-gate-"));
   const args = [
@@ -2468,6 +2514,7 @@ async function launchChrome() {
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
     "--use-angle=swiftshader",
+    ...extraArguments,
     "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "about:blank",

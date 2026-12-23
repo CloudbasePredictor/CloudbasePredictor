@@ -76,9 +76,11 @@ The browser gate verifies:
   its own is saved beside it and its editor leads to the other favorites;
 - the map tab at 320x568: Retry after a failed map, also beside a short notice and
   after further tile errors, the error leaving once tiles load again or the
-  position is found, named favorite pins, the close
+  position is found, both credits clear of each other, named favorite pins, the close
   button of the selection card, no location request before it is allowed, and a
   dot following the position once it is;
+- the map tab without GPU compositing, in a second Chromium: the navigation bar
+  starts right below the map;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - a favicon linked from `index.html` and published in the distribution;

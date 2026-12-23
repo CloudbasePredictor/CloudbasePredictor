@@ -436,11 +436,14 @@ private class MapLibreBinding(
 
         host.appendChild(status.element)
 
-        buildSelectionCard(host)
-        buildAttribution(host)
+        // The card stands on the credits, however many lines they take.
+        val bottom = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-bottom" }
+        buildSelectionCard(bottom)
+        buildAttribution(bottom)
+        host.appendChild(bottom)
     }
 
-    private fun buildSelectionCard(host: HTMLDivElement) {
+    private fun buildSelectionCard(parent: HTMLDivElement) {
         val label = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-selection-label"
         }
@@ -474,10 +477,12 @@ private class MapLibreBinding(
             appendChild(text)
             appendChild(requireNotNull(confirmButton))
             appendChild(close)
-        }.also(host::appendChild)
+        }.also(parent::appendChild)
     }
 
-    private fun buildAttribution(host: HTMLDivElement) {
+    private fun buildAttribution(parent: HTMLDivElement) {
+        val credits = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-credits" }
+        parent.appendChild(credits)
         attributionButton = domButton("", "cloudbase-map-attribution-button") {
             val detail = attributionDetail ?: return@domButton
             val expanded = detail.style.display == "block"
@@ -490,12 +495,6 @@ private class MapLibreBinding(
             className = "cloudbase-map-attribution-detail"
             style.display = "none"
         }
-        (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-attribution"
-            appendChild(requireNotNull(attributionButton))
-            appendChild(requireNotNull(attributionDetail))
-        }.also(host::appendChild)
-
         launchAttribution = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-launch-attribution"
             setAttribute("data-testid", "launch-attribution")
@@ -503,7 +502,13 @@ private class MapLibreBinding(
             appendChild(document.createTextNode(strings.launchSiteDataPrefix))
             appendChild(domLink("ParaglidingEarth", PARAGLIDING_EARTH_HOME))
             appendChild(document.createTextNode(strings.launchSiteLicenseSuffix))
-        }.also(host::appendChild)
+        }.also(credits::appendChild)
+
+        (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-attribution"
+            appendChild(requireNotNull(attributionButton))
+            appendChild(requireNotNull(attributionDetail))
+        }.also(credits::appendChild)
     }
 
     private fun buildManualAddForm(host: HTMLDivElement) {
