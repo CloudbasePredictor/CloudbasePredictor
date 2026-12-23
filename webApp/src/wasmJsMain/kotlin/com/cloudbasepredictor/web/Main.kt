@@ -3,10 +3,12 @@
 package com.cloudbasepredictor.web
 
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import kotlinx.browser.document
@@ -15,6 +17,7 @@ import org.w3c.dom.Element
 import org.w3c.dom.events.Event
 
 internal const val WEB_APP_ROOT_ID: String = "cloudbase-app"
+private const val STARTUP_SCREEN_ID = "cloudbase-startup"
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -50,6 +53,12 @@ fun main() {
             }
         }
 
+        LaunchedEffect(Unit) {
+            // The first frame composes the app; the second one follows once that one is on the screen.
+            repeat(2) { withFrameNanos {} }
+            removeStartupScreen()
+        }
+
         CloudbaseWebApp(
             environment = environment,
             routeState = routeState,
@@ -80,6 +89,11 @@ fun main() {
             },
         )
     }
+}
+
+/** Ends the loading screen of index.html, which from then on leaves the page alone. */
+private fun removeStartupScreen() {
+    document.getElementById(STARTUP_SCREEN_ID)?.remove()
 }
 
 /** Keeps the mark of an entry that the app itself has added. */
