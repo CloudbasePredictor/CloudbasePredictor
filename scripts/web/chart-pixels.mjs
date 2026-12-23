@@ -1,8 +1,11 @@
+/** The help and model buttons with their caption lie over the top of a chart and would pass for a drawing. */
+export const CHART_BUTTONS_HEIGHT = 80;
+
 /**
- * Measures the screenshot of a chart. Both browser gates run this function inside the page, which
+ * Measures the screenshot of a chart below its first [skippedTop] CSS pixels. Both browser gates run this function inside the page, which
  * decodes the PNG, so it must not use anything from outside its own body.
  */
-export async function measureChartPixels({ base64Png, cssWidth }) {
+export async function measureChartPixels({ base64Png, cssWidth, skippedTop }) {
   const binary = atob(base64Png);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
@@ -11,6 +14,8 @@ export async function measureChartPixels({ base64Png, cssWidth }) {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.drawImage(image, 0, 0);
   const imageData = context.getImageData(0, 0, image.width, image.height).data;
+  const pixelsPerCssPixel = image.width / cssWidth;
+  const firstRow = Math.round(skippedTop * pixelsPerCssPixel);
   const step = Math.max(1, Math.floor(Math.sqrt((image.width * image.height) / 30000)));
   const histogram = new Map();
   let sampledPixels = 0;
@@ -22,7 +27,7 @@ export async function measureChartPixels({ base64Png, cssWidth }) {
     Math.abs(imageData[first] - imageData[second]) +
     Math.abs(imageData[first + 1] - imageData[second + 1]) +
     Math.abs(imageData[first + 2] - imageData[second + 2]);
-  for (let y = 0; y < image.height; y += step) {
+  for (let y = firstRow; y < image.height; y += step) {
     for (let x = 0; x < image.width; x += step) {
       const offset = (y * image.width + x) * 4;
       const red = imageData[offset];
@@ -38,14 +43,13 @@ export async function measureChartPixels({ base64Png, cssWidth }) {
         edgePixels += colorDistance(offset, offset - step * 4) >= 36 ? 1 : 0;
         edgeComparisons++;
       }
-      if (y >= step) {
+      if (y >= firstRow + step) {
         edgePixels += colorDistance(offset, offset - step * image.width * 4) >= 36 ? 1 : 0;
         edgeComparisons++;
       }
     }
   }
   // Label column (60 px wide) of a first row that starts below the buttons over the chart.
-  const pixelsPerCssPixel = image.width / cssWidth;
   let topLeftSunPixels = 0;
   for (let y = 0; y < 104 * pixelsPerCssPixel; y++) {
     for (let x = 0; x < 58 * pixelsPerCssPixel; x++) {
@@ -60,7 +64,8 @@ export async function measureChartPixels({ base64Png, cssWidth }) {
   const fingerprintSize = 24;
   const fingerprintCanvas = new OffscreenCanvas(fingerprintSize, fingerprintSize);
   const fingerprintContext = fingerprintCanvas.getContext("2d", { willReadFrequently: true });
-  fingerprintContext.drawImage(image, 0, 0, fingerprintSize, fingerprintSize);
+  const measuredRows = image.height - firstRow;
+  fingerprintContext.drawImage(image, 0, firstRow, image.width, measuredRows, 0, 0, fingerprintSize, fingerprintSize);
   const fingerprintData = fingerprintContext.getImageData(
     0,
     0,

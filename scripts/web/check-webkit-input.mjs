@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
-import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -23,8 +23,6 @@ const forecastFixturePath = resolve(
 );
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;
-// The help and model buttons with their caption lie over the top of a chart and would pass for a drawing.
-const CHART_BUTTONS_HEIGHT = 80;
 const TEXT_INPUT_PROBE = "Brauneck";
 const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
@@ -322,10 +320,13 @@ async function readChart(page, mode, previousFingerprint) {
   }
   if (names.join() !== mode.controlName) return { isDrawn: false, detail: `charts on the page: ${names.join(", ") || "none"}` };
   const visualConfig = config.browser.chartVisual;
-  const chart = await findChart(page, mode).boundingBox();
-  const clip = { ...chart, y: chart.y + CHART_BUTTONS_HEIGHT, height: chart.height - CHART_BUTTONS_HEIGHT };
+  const clip = await findChart(page, mode).boundingBox();
   const base64Png = (await page.screenshot({ clip })).toString("base64");
-  const metrics = await page.evaluate(measureChartPixels, { base64Png, cssWidth: clip.width });
+  const metrics = await page.evaluate(measureChartPixels, {
+    base64Png,
+    cssWidth: clip.width,
+    skippedTop: CHART_BUTTONS_HEIGHT,
+  });
   const difference = previousFingerprint === null ? 1 : fingerprintDifferenceRatio(metrics.fingerprint, previousFingerprint);
   const percent = (ratio) => `${(ratio * 100).toFixed(1)}%`;
   return {

@@ -43,7 +43,7 @@ The browser gate verifies:
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
-  drawing region, nonblank screenshot pixels, and a visual fingerprint distinct
+  drawing region, nonblank screenshot pixels below the buttons over the chart, and a visual fingerprint distinct
   from the other three renderers;
 - the Cloud chart starting right below the model button and its caption with the
   sunshine row and its sun symbol;

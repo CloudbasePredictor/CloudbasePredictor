@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -2693,7 +2693,7 @@ async function exerciseTouchTap(client, appUrl, size) {
 }
 
 // 14 days are wider than the screen. A swipe moves them and selects none. A day beyond the edge has no
-// width in the accessibility tree.
+// width in the accessibility tree, and one that is cut ends exactly there.
 async function exerciseTouchSwipe(client, appUrl, size, apiMocks) {
   apiMocks.model = "gfs_seamless";
   apiMocks.forecastDays = 14;
@@ -2714,9 +2714,14 @@ async function exerciseTouchSwipe(client, appUrl, size, apiMocks) {
   await checkEventually(
     "a swipe over the days brings the sixth one on screen",
     async () => (after = await readDay()),
-    (day) => day?.width >= 60,
+    (day) => day?.width > 0 && day.x > 0 && day.x + day.width < size.width,
   );
-  const hashAfter = await readHash();
+  // The address may follow a choice late: watch it for a while.
+  let hashAfter = await readHash();
+  for (const end = performance.now() + 2_000; hashAfter === hash && performance.now() < end;) {
+    await delay(100);
+    hashAfter = await readHash();
+  }
   check("the swipe selects no other day", hashAfter === hash, hashAfter);
   apiMocks.model = "icon_seamless";
   apiMocks.forecastDays = 7;
@@ -3928,7 +3933,7 @@ async function captureRendererVisualMetrics(client, backendDOMNodeId) {
     captureBeyondViewport: false,
     clip: { x: left, y: top, width, height, scale: 1 },
   });
-  const measured = { base64Png: screenshot.data, cssWidth: width };
+  const measured = { base64Png: screenshot.data, cssWidth: width, skippedTop: CHART_BUTTONS_HEIGHT };
   const pixels = await evaluate(client, `(${measureChartPixels})(${JSON.stringify(measured)})`);
   return {
     bounds: { x: left, y: top, width, height },
