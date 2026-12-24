@@ -90,7 +90,7 @@ class HardcodedUiTextTest {
         val NOT_TRANSLATED = setOf(
             "CCL", "CAPE", "CIN", "PBL", "hPa", "- hPa",
             "EEE", "dMMM", "UTC", "dd.MM.yyyy h:mma",
-            "name", "placeId", "launchSiteId", "debug", "release",
+            "name", "placeId", "launchSiteId", "debug", "release", "package",
             "cursor", "idle", "pinned", "tracking",
             "Legacy forecast route restored without placeLocation",
             "Invalid forecast placeLocation route argument:",

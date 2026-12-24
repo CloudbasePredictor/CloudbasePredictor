@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -50,11 +51,9 @@ internal fun MapSelectionCards(
     onOpenForecast: (() -> Unit)?,
     onDismissSelection: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Stands above the card, or in its place without a selection. */
+    message: @Composable ColumnScope.() -> Unit = {},
 ) {
-    if (selectedFavoriteLaunchSite == null && selectedLaunchSite == null && selectedPlace == null) {
-        return
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -63,6 +62,7 @@ internal fun MapSelectionCards(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        message()
         when {
             selectedFavoriteLaunchSite != null -> {
                 LaunchSiteCard(

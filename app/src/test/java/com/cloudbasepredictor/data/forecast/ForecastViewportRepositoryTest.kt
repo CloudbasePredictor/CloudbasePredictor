@@ -40,6 +40,13 @@ class ForecastViewportRepositoryTest {
     }
 
     @Test
+    fun zoomBelowTheDefault_survivesARestart() {
+        val prefs = FakeSharedPreferences()
+        SharedPrefsForecastViewportRepository(prefs).setVisibleTopAltitudeKm(2.5f)
+        assertEquals(2.5f, SharedPrefsForecastViewportRepository(prefs).visibleTopAltitudeKm.value)
+    }
+
+    @Test
     fun setVisibleTopAltitudeKm_clampsAboveMax() {
         val prefs = FakeSharedPreferences()
         val repo = SharedPrefsForecastViewportRepository(prefs)

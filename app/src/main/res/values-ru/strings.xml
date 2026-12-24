@@ -10,6 +10,7 @@
     <string name="action_refresh">Обновить</string>
     <string name="action_share_link">Поделиться ссылкой</string>
     <string name="action_open">Открыть</string>
+    <string name="action_open_settings">Открыть настройки</string>
     <string name="action_add_manually">Добавить вручную</string>
     <string name="action_about">О приложении</string>
 
