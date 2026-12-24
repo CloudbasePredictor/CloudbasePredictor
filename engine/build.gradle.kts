@@ -16,9 +16,13 @@ detekt {
 }
 
 kotlin {
-    jvmToolchain(17)
-
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+            // Compile against the JDK 17 API whatever JDK runs Gradle (F-Droid's is 21).
+            freeCompilerArgs.add("-Xjdk-release=17")
+        }
+    }
 
     android {
         namespace = "com.cloudbasepredictor.engine"
