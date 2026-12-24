@@ -3078,14 +3078,13 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
 
     const good = { ...MOCK_FAVORITE, id: "place:good", name: "Good hill", latitude: 46.5 };
     await openWithFavorites(client, `${appUrl}#/forecast`, { width: 390, height: 844 }, [good, { id: "bad", latitude: "north" }]);
-    const openFavorites = (page) => clickControlWithMouse(page, "Favorite locations", timeout);
     await waitForAccessibility(client, (nodes) => hasText(nodes, "Favorites missing"), timeout, "notice of a bad favorite");
     await clickControlWithMouse(client, "OK", timeout);
     await reloadCurrentPage(client);
     await waitForAccessibleControl(client, "Favorite locations", timeout, "page after the notice");
     await delay(1_000);
     check("a favorite that cannot be read is told once", !hasText(await accessibilitySnapshot(client), "Favorites missing"));
-    await openFavorites(client);
+    await clickControlWithMouse(client, "Favorite locations", timeout);
     await waitForAccessibleControl(client, "Open forecast for Good hill", timeout, "good favorite beside a bad one");
     check("a favorite that cannot be read does not hide the others", true);
     await clickControlWithMouse(client, "Close", timeout);
@@ -3096,7 +3095,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await waitForForecastReady(otherTab, ready, "second tab");
     await saveShownPlace(otherTab, timeout);
     await client.send("Page.bringToFront");
-    await openFavorites(client);
+    // The list opens by itself here, as at every start with two favorites. The button lies behind it.
     await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorite of the other tab");
     const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
     check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
