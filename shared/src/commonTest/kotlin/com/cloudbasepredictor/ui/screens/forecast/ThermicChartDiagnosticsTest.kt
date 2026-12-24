@@ -81,7 +81,6 @@ class ThermicChartDiagnosticsTest {
         assertTrue(diag.topHighKm >= diag.topNominalKm, "Top range should contain nominal top")
         assertTrue(diag.updraftLowMps <= diag.updraftNominalMps, "Updraft range should contain nominal value")
         assertTrue(diag.updraftHighMps >= diag.updraftNominalMps, "Updraft range should contain nominal value")
-        assertTrue(diag.computedCapeJKg >= 0f, "Computed CAPE should be >= 0")
         assertTrue(diag.computedCinJKg >= 0f, "Computed CIN should be >= 0")
         assertTrue(
             chart.cells.all { it.visualDepthM <= it.effectiveDepthM + 1f },

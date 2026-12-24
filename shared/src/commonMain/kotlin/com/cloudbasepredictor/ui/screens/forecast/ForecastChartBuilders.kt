@@ -309,7 +309,6 @@ fun buildThermicChartFromData(
 
         diagnostics += ThermicSlotDiagnostics(
             startMinuteOfDayLocal = startMinute,
-            dryThermalTopKm = forecast.topNominalKm,
             topLowKm = forecast.topLowKm,
             topNominalKm = forecast.topNominalKm,
             topHighKm = forecast.topHighKm,
@@ -335,7 +334,6 @@ fun buildThermicChartFromData(
             elevationKm = forecast.elevationKm,
             parcelStartTemperatureC = forecast.parcelStartTemperatureC,
             dryTopAglM = forecast.dryTopAglM,
-            computedCapeJKg = forecast.thermalEnergyJKg,
             computedCinJKg = forecast.computedCinJKg,
             lclKm = forecast.lclKm,
             cclKm = forecast.cclKm,
