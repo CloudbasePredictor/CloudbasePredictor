@@ -37,6 +37,7 @@ class ForecastHelpStrings(
     val windTitle: String,
     val windSummary: String,
     val windModelLevelsInfo: String,
+    val windSurfaceRowInfo: String,
     val windMoistureTitle: String,
     val windCclLine: String,
     val cloudTitle: String,

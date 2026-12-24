@@ -196,6 +196,7 @@
     <string name="chart_cloud_low">Baixas</string>
     <string name="chart_rain">Chuva</string>
     <string name="chart_wind_no_data">Sem dados de vento a estas altitudes.</string>
+    <string name="chart_wind_calm">calma</string>
     <string name="chart_parcel">Parcela</string>
     <string name="chart_altitude">Alt.</string>
     <string name="chart_air_lift">Ascendente</string>
@@ -252,6 +253,7 @@
     <string name="help_wind_title">Ajuda da previsão de vento</string>
     <string name="help_wind_summary">As cores da velocidade do vento vão do azul ao verde e ao vermelho; o vermelho marca o máximo da escala ({unit}):</string>
     <string name="help_wind_model_levels_info">Os marcadores à direita indicam altitudes com dados de vento diretos do modelo. Os valores intermédios são interpolados para a hora selecionada.</string>
+    <string name="help_wind_surface_row">A linha «10 m» mostra o vento previsto a 10 m do solo na mesma escala de cores. Um traço indica sem dados; calma ou 0 indica ausência de vento. Toque na linha para ver o valor exato da hora.</string>
     <string name="help_wind_moisture_title">Indicações de humidade:</string>
     <string name="help_wind_ccl_line">Linha CCL laranja – base estimada dos cúmulos quando o aquecimento é suficiente.</string>
 

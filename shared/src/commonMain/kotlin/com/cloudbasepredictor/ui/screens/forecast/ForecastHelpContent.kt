@@ -97,6 +97,11 @@ fun ForecastHelpContent(
             ForecastMode.WIND -> {
                 WindSpeedLegend(strings = strings, displayUnits = uiState.displayUnits)
                 WindModelLevelLegendRow(strings)
+                Text(
+                    text = strings.windSurfaceRowInfo,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 WindMoistureLegend(strings)
             }

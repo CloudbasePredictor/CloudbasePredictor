@@ -197,6 +197,7 @@
     <string name="chart_cloud_low">Нижн.</string>
     <string name="chart_rain">Дождь</string>
     <string name="chart_wind_no_data">Нет данных о ветре на этих высотах.</string>
+    <string name="chart_wind_calm">штиль</string>
     <string name="chart_parcel">Частица</string>
     <string name="chart_altitude">Выс.</string>
     <string name="chart_air_lift">Подъём</string>
@@ -253,6 +254,7 @@
     <string name="help_wind_title">Справка по прогнозу ветра</string>
     <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы ({unit}):</string>
     <string name="help_wind_model_levels_info">Маркеры справа показывают высоты с прямыми данными ветра из модели. Значения между ними интерполируются для выбранного часа.</string>
+    <string name="help_wind_surface_row">Строка «10 m» показывает прогноз ветра на высоте 10 м над землёй в той же цветовой шкале. Прочерк — нет данных, штиль или 0 — безветрие. Нажмите на строку, чтобы увидеть точное значение за час.</string>
     <string name="help_wind_moisture_title">Признаки влажности:</string>
     <string name="help_wind_ccl_line">Оранжевая линия CCL — оценочная база кучевых облаков при достаточном прогреве.</string>
 

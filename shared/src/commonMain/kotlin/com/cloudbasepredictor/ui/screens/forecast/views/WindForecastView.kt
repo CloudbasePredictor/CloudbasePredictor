@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -65,6 +66,15 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.WindForecastChartUiModel
+import com.cloudbasepredictor.ui.screens.forecast.WindHourCluster
+import com.cloudbasepredictor.ui.screens.forecast.WindSurfaceSample
+import com.cloudbasepredictor.ui.screens.forecast.WIND_SURFACE_CALM_NUMBER
+import com.cloudbasepredictor.ui.screens.forecast.WindSurfaceRowSlot
+import com.cloudbasepredictor.ui.screens.forecast.isInWindSurfaceRow
+import com.cloudbasepredictor.ui.screens.forecast.placeWindSurfaceRowTexts
+import com.cloudbasepredictor.ui.screens.forecast.windHourClusterSize
+import com.cloudbasepredictor.ui.screens.forecast.windSurfaceRowCell
+import com.cloudbasepredictor.ui.screens.forecast.windSurfaceTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
 import com.cloudbasepredictor.ui.screens.forecast.buildWindProfiles
 import com.cloudbasepredictor.ui.screens.forecast.interpolateWind
@@ -98,6 +108,7 @@ fun WindForecastView(
             visibleTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm,
             elevationKm = uiState.elevationKm,
             displayUnits = uiState.displayUnits,
+            calmText = strings.windCalm,
             onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
             overlayBackHandler = overlayBackHandler,
             description = description,
@@ -123,6 +134,7 @@ private fun WindChartCanvas(
     visibleTopAltitudeKm: Float,
     elevationKm: Float,
     displayUnits: DisplayUnits,
+    calmText: String,
     onVisibleTopAltitudeChange: (Float) -> Unit,
     description: String,
     modifier: Modifier = Modifier,
@@ -158,6 +170,14 @@ private fun WindChartCanvas(
         TextStyle(
             color = onSurfaceColor,
             fontSize = 9.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    val surfaceValueStyle = remember(onSurfaceColor) {
+        TextStyle(
+            color = onSurfaceColor,
+            fontSize = 10.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -200,6 +220,13 @@ private fun WindChartCanvas(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
+    }
+    val surfaceByHour = remember(chart.surfaceWind) { chart.surfaceWind.associateBy { it.hour } }
+    // Row texts repeat from frame to frame (cursor moves); keep their layouts for this measurer, style and
+    // density (which carries the font scale).
+    val surfaceTextLayouts = remember(textMeasurer, surfaceValueStyle, density) { HashMap<String, TextLayoutResult>() }
+    val surfaceTextLayout: (String) -> TextLayoutResult = { text ->
+        surfaceTextLayouts.getOrPut(text) { textMeasurer.measureCanvasText(text, surfaceValueStyle) }
     }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
@@ -246,11 +273,19 @@ private fun WindChartCanvas(
         val axisWidth = with(density) { WIND_AXIS_WIDTH.toPx() }
         val bottomAxisHeight = with(density) { WIND_BOTTOM_AXIS_HEIGHT.toPx() }
         val arrowSizePx = with(density) { 48.dp.toPx() }
+        // The row keeps its dp height at the default font size and grows with a larger font scale.
+        val surfaceRowHeight = if (chart.surfaceWind.isEmpty()) {
+            0f
+        } else {
+            val valueHeight = surfaceTextLayout(WIND_SURFACE_CALM_NUMBER).size.height
+            max(WIND_SURFACE_ROW_HEIGHT.toPx(), valueHeight + 1.dp.toPx())
+        }
 
         val plotLeft = axisWidth
         val plotTop = 0f
         val plotRight = size.width
-        val plotBottom = size.height - bottomAxisHeight
+        val plotBottom = size.height - bottomAxisHeight - surfaceRowHeight
+        val surfaceRowBottom = plotBottom + surfaceRowHeight
         val plotWidth = plotRight - plotLeft
         val plotHeight = plotBottom - plotTop
 
@@ -286,7 +321,7 @@ private fun WindChartCanvas(
         }
 
         // Horizontal clustering: skip arrow columns if cells are too narrow.
-        val hourCluster = max(1, ceil(arrowSizePx * 1.1f / columnWidth).toInt())
+        val hourCluster = windHourClusterSize(columnWidth, arrowSizePx)
 
         // ── Interpolated wind-speed background ────────────────────
         // Sample every few display pixels with the same vector interpolation used by arrows and
@@ -488,6 +523,37 @@ private fun WindChartCanvas(
             }
         }
 
+        // ── 10 m row ───────────────────────────────────────────
+        // One row below the plot with the forecast 10 m wind of each glyph column above.
+        var surfaceRowTitleSpan: ClosedFloatingPointRange<Float>? = null
+        if (surfaceRowHeight > 0f) {
+            drawWindSurfaceRow(
+                hours = chart.hours,
+                surfaceByHour = surfaceByHour,
+                hourClusters = hourClusters,
+                plotLeft = plotLeft,
+                plotRight = plotRight,
+                rowTop = plotBottom,
+                rowHeight = surfaceRowHeight,
+                columnWidth = columnWidth,
+                displayUnits = displayUnits,
+                calmText = calmText,
+                textLayout = surfaceTextLayout,
+                foregroundColor = onSurfaceColor,
+                surfaceColor = surfaceColor,
+                noValueColor = gridBackgroundColor,
+                outlineColor = outlineColor,
+            )
+            val titleBaseline = plotBottom + surfaceRowHeight / 2f + with(density) { 11.sp.toPx() } * 0.35f
+            surfaceRowTitleSpan = drawCanvasText(
+                textMeasurer = textMeasurer,
+                text = WIND_SURFACE_ROW_TITLE,
+                x = 8.dp.toPx(),
+                baselineY = titleBaseline,
+                style = unitLabelStyle,
+            ).verticalSpanAt(titleBaseline)
+        }
+
         // Axis labels
         fun tickLabelBaseline(altKm: Float): Float = altitudeToY(
             altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
@@ -510,19 +576,33 @@ private fun WindChartCanvas(
             gap = 2.dp.toPx(),
         ) { altKm ->
             tickLabelSample.verticalSpanAt(tickLabelBaseline(altKm))
-        }.forEach { altKm ->
+        }.let { ticks ->
+            // A label near the plot bottom (the terrain height) rises above the "10 m" title, or goes
+            // where it would then meet the label above it.
+            val sampleSpan = tickLabelSample.verticalSpanAt(0f)
+            ticks.zip(
+                liftedTickBaselines(
+                    baselines = ticks.map(::tickLabelBaseline),
+                    ascent = -sampleSpan.start,
+                    descent = sampleSpan.endInclusive,
+                    reservedTop = surfaceRowTitleSpan?.start,
+                    gap = 2.dp.toPx(),
+                ),
+            )
+        }.forEach { (altKm, baseline) ->
+            if (baseline == null) return@forEach
             drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = formatAltitudeAxisValue(altKm, displayUnits),
                 x = 8.dp.toPx(),
-                baselineY = tickLabelBaseline(altKm),
+                baselineY = baseline,
                 style = axisLabelStyle,
             )
         }
 
         // Wind speed color legend and time axis at bottom.
         val legendSteps = listOf(0f, 5f, 10f, 15f, 20f, 30f, 40f, 50f, 60f)
-        val legendY = plotBottom + 4.dp.toPx()
+        val legendY = surfaceRowBottom + 4.dp.toPx()
         val swatchH = 6.dp.toPx()
         val legendItemWidth = (plotWidth) / legendSteps.size
         val legendBaseline = legendY + swatchH + with(density) { 9.sp.toPx() } + 1.dp.toPx()
@@ -582,7 +662,10 @@ private fun WindChartCanvas(
         )
 
         // Compact right-edge markers point to representative heights where the profile contains
-        // direct model data. Every value between these markers uses interpolation.
+        // direct model data. Every value between these markers uses interpolation. Above the 10 m row
+        // the lowest marker stays whole inside the plot.
+        val lowestMarkerY = plotBottom - 1.dp.toPx() -
+            if (surfaceRowHeight > 0f) MODEL_LEVEL_MARKER_HALF_HEIGHT.toPx() else 0f
         visibleModelLevels.forEach { altitudeKm ->
             val y = altitudeToY(
                 altitudeKm,
@@ -590,7 +673,7 @@ private fun WindChartCanvas(
                 effectiveTopAltitudeKm,
                 plotTop,
                 plotBottom,
-            ).coerceIn(plotTop + 1.dp.toPx(), plotBottom - 1.dp.toPx())
+            ).coerceIn(plotTop + 1.dp.toPx(), lowestMarkerY)
             drawModelLevelMarker(
                 rightEdgeX = plotRight - 1.dp.toPx(),
                 centerY = y,
@@ -601,26 +684,30 @@ private fun WindChartCanvas(
 
         // ── Crosshair overlay ──────────────────────────────────
         crosshairPos?.let { pos ->
+            // In the row the cursor reads the exact 10 m value of the hour; below it, as before, the plot bottom.
+            val inSurfaceRow = isInWindSurfaceRow(pos.y, plotBottom, surfaceRowBottom)
             val cx = pos.x.coerceIn(plotLeft, plotRight)
-            val cy = pos.y.coerceIn(plotTop, plotBottom)
+            val cy = if (inSurfaceRow) plotBottom + surfaceRowHeight / 2f else pos.y.coerceIn(plotTop, plotBottom)
 
             val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))
             drawLine(
                 color = onSurfaceColor.copy(alpha = 0.5f),
                 start = Offset(cx, plotTop),
-                end = Offset(cx, plotBottom),
+                end = Offset(cx, if (inSurfaceRow) surfaceRowBottom else plotBottom),
                 strokeWidth = 1.dp.toPx(),
                 pathEffect = dash,
             )
-            drawLine(
-                color = onSurfaceColor.copy(alpha = 0.5f),
-                start = Offset(plotLeft, cy),
-                end = Offset(plotRight, cy),
-                strokeWidth = 1.dp.toPx(),
-                pathEffect = dash,
-            )
+            if (!inSurfaceRow) {
+                drawLine(
+                    color = onSurfaceColor.copy(alpha = 0.5f),
+                    start = Offset(plotLeft, cy),
+                    end = Offset(plotRight, cy),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = dash,
+                )
+            }
 
-            val reticleR = with(density) { 18.dp.toPx() }
+            val reticleR = if (inSurfaceRow) surfaceRowHeight * 0.8f else with(density) { 18.dp.toPx() }
             drawCircle(
                 color = onSurfaceColor.copy(alpha = 0.7f),
                 radius = reticleR,
@@ -652,14 +739,18 @@ private fun WindChartCanvas(
                 hourCount = chart.hours.size,
             ) ?: return@let
             val hour = chart.hours[hourIdx]
-            val sample = profileByHour[hour]?.let { profile ->
-                interpolateWind(profile, altKm)
-            }
+            val hourText = "${formatPaddedInt(hour, minimumDigits = 2)}h"
 
             val tooltipLines = mutableListOf<String>()
-            tooltipLines += "${formatPaddedInt(hour, minimumDigits = 2)}h  ${formatAltitudeKm(altKm, displayUnits)}"
-            if (sample != null) {
-                tooltipLines += "${formatWindSpeed(sample.speedKmh, displayUnits)}  ${sample.directionDeg.toInt()}°"
+            if (inSurfaceRow) {
+                tooltipLines += "$hourText  $WIND_SURFACE_ROW_TITLE"
+                tooltipLines += windSurfaceTooltipValue(surfaceByHour[hour], displayUnits, calmText)
+            } else {
+                val sample = profileByHour[hour]?.let { profile -> interpolateWind(profile, altKm) }
+                tooltipLines += "$hourText  ${formatAltitudeKm(altKm, displayUnits)}"
+                if (sample != null) {
+                    tooltipLines += "${formatWindSpeed(sample.speedKmh, displayUnits)}  ${sample.directionDeg.toInt()}°"
+                }
             }
 
             val tooltipLayouts = tooltipLines.map { textMeasurer.measureCanvasText(it, tooltipStyle) }
@@ -673,7 +764,11 @@ private fun WindChartCanvas(
                 cx + reticleR + 8.dp.toPx()
             else
                 cx - reticleR - ttW - 8.dp.toPx()
-            val ttY = (cy - ttH / 2f).coerceIn(plotTop, plotBottom - ttH)
+            val ttY = if (inSurfaceRow) {
+                (plotBottom - ttH - 4.dp.toPx()).coerceAtLeast(plotTop)
+            } else {
+                (cy - ttH / 2f).coerceIn(plotTop, plotBottom - ttH)
+            }
 
             drawRoundRect(
                 color = gridBackgroundColor.copy(alpha = 0.92f),
@@ -760,6 +855,24 @@ internal fun levelLabelTops(
     return if (upperIndex == 0) listOf(upperTop, lowerTop) else listOf(lowerTop, upperTop)
 }
 
+/**
+ * Baselines of the altitude labels at [baselines], lowest label first. A label whose descent would reach
+ * [reservedTop] (the "10 m" title) rises to end [gap] above it; it is left out (null) where it would then
+ * come within [gap] of the label above it.
+ */
+internal fun liftedTickBaselines(
+    baselines: List<Float>,
+    ascent: Float,
+    descent: Float,
+    reservedTop: Float?,
+    gap: Float,
+): List<Float?> = baselines.mapIndexed { index, baseline ->
+    if (reservedTop == null || baseline + descent + gap <= reservedTop) return@mapIndexed baseline
+    val lifted = reservedTop - gap - descent
+    val above = baselines.getOrNull(index + 1)
+    lifted.takeUnless { above != null && lifted - ascent < above + descent + gap }
+}
+
 /** Drawn instead of a "❄" character, which the web font does not have. */
 private fun DrawScope.drawSnowflake(center: Offset, radius: Float, color: Color) {
     val strokeWidth = radius * 0.24f
@@ -780,7 +893,7 @@ private fun DrawScope.drawModelLevelMarker(
     outlineColor: Color,
 ) {
     val width = 8.dp.toPx()
-    val halfHeight = 4.dp.toPx()
+    val halfHeight = MODEL_LEVEL_MARKER_HALF_HEIGHT.toPx()
     val marker = Path().apply {
         moveTo(rightEdgeX - width, centerY)
         lineTo(rightEdgeX, centerY - halfHeight)
@@ -806,38 +919,11 @@ private fun DrawScope.drawWindGlyph(
     foregroundColor: Color,
     surfaceColor: Color,
 ) {
-    // Arrow points in the direction the wind is going TO (opposite of "from")
-    val goingToDeg = (directionDeg + 180f) % 360f
-    val angleRad = (goingToDeg - 90f) * PI.toFloat() / 180f
-    val directionX = cos(angleRad)
-    val directionY = sin(angleRad)
-    val halfLength = shaftLength / 2f
-
-    val tip = Offset(
-        x = centerX + directionX * halfLength,
-        y = centerY + directionY * halfLength,
-    )
-    val tail = Offset(
-        x = centerX - directionX * halfLength,
-        y = centerY - directionY * halfLength,
-    )
-    val arrowHeadLength = min(6.dp.toPx(), shaftLength * 0.28f)
-    val arrowAngle = PI.toFloat() / 6f
-    val headOne = Offset(
-        x = tip.x - cos(angleRad - arrowAngle) * arrowHeadLength,
-        y = tip.y - sin(angleRad - arrowAngle) * arrowHeadLength,
-    )
-    val headTwo = Offset(
-        x = tip.x - cos(angleRad + arrowAngle) * arrowHeadLength,
-        y = tip.y - sin(angleRad + arrowAngle) * arrowHeadLength,
-    )
-    val arrowPath = Path().apply {
-        moveTo(tail.x, tail.y)
-        lineTo(tip.x, tip.y)
-        moveTo(headOne.x, headOne.y)
-        lineTo(tip.x, tip.y)
-        lineTo(headTwo.x, headTwo.y)
-    }
+    val arrow = windArrowPath(Offset(centerX, centerY), directionDeg, shaftLength)
+    val directionX = arrow.directionX
+    val directionY = arrow.directionY
+    val tail = arrow.tail
+    val arrowPath = arrow.path
 
     val labelLayout = textMeasurer.measureCanvasText(speedText, textStyle)
     val labelHorizontalPadding = 3.dp.toPx()
@@ -881,8 +967,52 @@ private fun DrawScope.drawWindGlyph(
         ),
     )
 
+    drawWindArrowStroke(arrowPath, foregroundColor, surfaceColor)
+}
+
+/** A wind arrow centered on its shaft; it points where the wind goes TO, opposite of the meteorological direction. */
+private class WindArrow(val path: Path, val tail: Offset, val directionX: Float, val directionY: Float)
+
+private fun DrawScope.windArrowPath(center: Offset, directionDeg: Float, shaftLength: Float): WindArrow {
+    val centerX = center.x
+    val centerY = center.y
+    val goingToDeg = (directionDeg + 180f) % 360f
+    val angleRad = (goingToDeg - 90f) * PI.toFloat() / 180f
+    val directionX = cos(angleRad)
+    val directionY = sin(angleRad)
+    val halfLength = shaftLength / 2f
+
+    val tip = Offset(
+        x = centerX + directionX * halfLength,
+        y = centerY + directionY * halfLength,
+    )
+    val tail = Offset(
+        x = centerX - directionX * halfLength,
+        y = centerY - directionY * halfLength,
+    )
+    val arrowHeadLength = min(6.dp.toPx(), shaftLength * 0.28f)
+    val arrowAngle = PI.toFloat() / 6f
+    val headOne = Offset(
+        x = tip.x - cos(angleRad - arrowAngle) * arrowHeadLength,
+        y = tip.y - sin(angleRad - arrowAngle) * arrowHeadLength,
+    )
+    val headTwo = Offset(
+        x = tip.x - cos(angleRad + arrowAngle) * arrowHeadLength,
+        y = tip.y - sin(angleRad + arrowAngle) * arrowHeadLength,
+    )
+    val arrowPath = Path().apply {
+        moveTo(tail.x, tail.y)
+        lineTo(tip.x, tip.y)
+        moveTo(headOne.x, headOne.y)
+        lineTo(tip.x, tip.y)
+        lineTo(headTwo.x, headTwo.y)
+    }
+    return WindArrow(arrowPath, tail, directionX, directionY)
+}
+
+private fun DrawScope.drawWindArrowStroke(path: Path, foregroundColor: Color, surfaceColor: Color) {
     drawPath(
-        path = arrowPath,
+        path = path,
         color = surfaceColor.copy(alpha = 0.9f),
         style = Stroke(
             width = 3.75.dp.toPx(),
@@ -891,7 +1021,7 @@ private fun DrawScope.drawWindGlyph(
         ),
     )
     drawPath(
-        path = arrowPath,
+        path = path,
         color = foregroundColor,
         style = Stroke(
             width = 1.35.dp.toPx(),
@@ -899,6 +1029,77 @@ private fun DrawScope.drawWindGlyph(
             join = androidx.compose.ui.graphics.StrokeJoin.Round,
         ),
     )
+}
+
+/** A settled abbreviation, the same in every language. */
+private const val WIND_SURFACE_ROW_TITLE = "10 m"
+
+/**
+ * The row of the forecast 10 m wind under the plot. Each hour column is tinted by its 10 m speed on the
+ * scale of the chart; for each glyph column above, an arrow at the same x and the speed beside it, a dash
+ * without a value, and calm as a word, or "0" where the word does not fit; see [placeWindSurfaceRowTexts].
+ */
+private fun DrawScope.drawWindSurfaceRow(
+    hours: List<Int>,
+    surfaceByHour: Map<Int, WindSurfaceSample>,
+    hourClusters: List<WindHourCluster>,
+    plotLeft: Float,
+    plotRight: Float,
+    rowTop: Float,
+    rowHeight: Float,
+    columnWidth: Float,
+    displayUnits: DisplayUnits,
+    calmText: String,
+    textLayout: (String) -> TextLayoutResult,
+    foregroundColor: Color,
+    surfaceColor: Color,
+    noValueColor: Color,
+    outlineColor: Color,
+) {
+    // A 1 dp gap in the surface color parts the row from the plot without a drawn line.
+    val gap = 1.dp.toPx()
+    hours.forEachIndexed { index, hour ->
+        val speed = surfaceByHour[hour]?.speedKmh
+        val x = plotLeft + index * columnWidth
+        drawRect(
+            color = speed?.let(::windSpeedBgColor) ?: noValueColor,
+            topLeft = Offset(x, rowTop + gap),
+            size = Size(columnWidth, rowHeight - gap),
+        )
+        val alpha = if ((hour - hours.first()) % 3 == 0) 0.5f else 0.22f
+        drawLine(outlineColor.copy(alpha = alpha), Offset(x, rowTop), Offset(x, rowTop + rowHeight), 1.dp.toPx())
+    }
+
+    val rowCenterY = rowTop + rowHeight / 2f
+    val shaftLength = WIND_SURFACE_ARROW_LENGTH.toPx()
+    val cells = hourClusters.map { cluster ->
+        cluster to windSurfaceRowCell(surfaceByHour[hours[cluster.representativeIndex]], displayUnits, calmText)
+    }
+    val slots = cells.map { (cluster, cell) ->
+        WindSurfaceRowSlot(
+            centerX = plotLeft + cluster.centerColumn * columnWidth,
+            texts = cell.texts,
+            hasArrow = cell.arrowDirectionDeg != null,
+        )
+    }
+    val texts = placeWindSurfaceRowTexts(
+        slots = slots,
+        textWidth = { text -> textLayout(text).size.width.toFloat() },
+        arrowLength = shaftLength,
+        gap = 2.dp.toPx(),
+        plotLeft = plotLeft,
+        plotRight = plotRight,
+    )
+    cells.forEachIndexed { index, (_, cell) ->
+        val direction = cell.arrowDirectionDeg
+        if (direction != null) {
+            val arrow = windArrowPath(Offset(slots[index].centerX, rowCenterY), direction, shaftLength)
+            drawWindArrowStroke(arrow.path, foregroundColor, surfaceColor)
+        }
+        val text = texts[index].text ?: return@forEachIndexed
+        val layout = textLayout(text)
+        drawText(layout, topLeft = Offset(texts[index].left, rowCenterY - layout.size.height / 2f))
+    }
 }
 
 /** Background color for interpolated wind samples. */
@@ -934,6 +1135,9 @@ private val SNOWFLAKE_RADIUS = 4.5.sp
 private const val SNOWFLAKE_ARM_COUNT = 6
 private val WIND_BOTTOM_AXIS_HEIGHT = 48.dp
 private val WIND_TIME_AXIS_HEIGHT = 16.dp
+private val WIND_SURFACE_ROW_HEIGHT = 14.dp
+private val WIND_SURFACE_ARROW_LENGTH = 10.dp
+private val MODEL_LEVEL_MARKER_HALF_HEIGHT = 4.dp
 
 @Preview(name = "Wind Default", showBackground = true, widthDp = 420, heightDp = 720)
 @Composable
@@ -983,6 +1187,17 @@ private fun WindForecastViewNoDataPreview() {
         WindForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.windWithoutLevelsState,
+        )
+    }
+}
+
+@Preview(name = "Wind Narrow Phone", showBackground = true, widthDp = 320, heightDp = 640)
+@Composable
+private fun WindForecastViewNarrowPreview() {
+    CloudbasePredictorTheme {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
         )
     }
 }
