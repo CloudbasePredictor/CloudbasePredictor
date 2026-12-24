@@ -23,11 +23,13 @@ import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.domain.forecast.dryAdiabatTempC
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import kotlin.math.roundToInt
 
 internal fun DrawScope.drawCursorInlineLabels(
     textMeasurer: TextMeasurer,
     readout: CursorReadout,
+    strings: ForecastChartStrings,
     cursorY: Float,
     plotLeft: Float,
     plotRight: Float,
@@ -121,7 +123,7 @@ internal fun DrawScope.drawCursorInlineLabels(
         val pointX = temperatureToX(parcelTemperature, readout.pressureHpa)
         drawPointValue(
             textMeasurer = textMeasurer,
-            text = "Parcel ${formatFixedDecimal(parcelTemperature, fractionDigits = 1)}°",
+            text = "${strings.parcel} ${formatFixedDecimal(parcelTemperature, fractionDigits = 1)}°",
             x = pointX + with(density) { 6.dp.toPx() },
             y = cursorY + with(density) { 28.dp.toPx() },
             style = pointLabelStyle(Color(0xFF59A36A)),
@@ -155,7 +157,7 @@ internal fun DrawScope.drawCursorInlineLabels(
             val bottomTemp = readout.guideDryThetaK?.let { dryAdiabatTempC(it, bottomPressure) } ?: return@let
             add(
                 BottomAxisLabel(
-                    text = "Parcel ${formatFixedDecimal(parcelSurfaceTemperature, fractionDigits = 0)}°",
+                    text = "${strings.parcel} ${formatFixedDecimal(parcelSurfaceTemperature, fractionDigits = 0)}°",
                     preferredX = temperatureToX(bottomTemp, bottomPressure),
                     style = pointLabelStyle(Color(0xFF59A36A)),
                 ),

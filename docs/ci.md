@@ -139,8 +139,9 @@ when a job reads a secret without naming an environment.
   order (fixed upstream by maplibre-native#4625) and the `u_is_text ? text : icon` selects that give
   SDF icons wrong colours (not fixed upstream). On a bump, drop only the part whose fix the release
   contains, and the whole patch once both are fixed.
-- Dependabot cannot update `kotlin-js-store/wasm/yarn.lock`. After a Kotlin or Compose bump, run
-  `./gradlew kotlinWasmUpgradeYarnLock` and push the result to the Dependabot branch.
+- Dependabot cannot update `kotlin-js-store/wasm/yarn.lock`. After a Kotlin, Compose or
+  `webApp/npm/package.json` bump, run `./gradlew kotlinWasmUpgradeYarnLock` and push the result to
+  the Dependabot branch.
 - actionlint, zizmor, gitleaks and bundletool are pinned by version and SHA-256 in
   `scripts/ci/pinned-tool.sh`. To bump one, change the version and the checksum together, taking the
   checksum from the release's checksum file or, where there is none, from the `digest` of the asset

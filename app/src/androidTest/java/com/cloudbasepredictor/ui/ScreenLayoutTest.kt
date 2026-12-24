@@ -341,7 +341,7 @@ class ScreenLayoutTest {
         // Back, four menus, two switches, About.
         const val SETTINGS_CONTROL_COUNT = 8
 
-        // Back, three app links and ten source links.
-        const val ABOUT_CONTROL_COUNT = 14
+        // Back, three app links, ten source links, the license of the forecast data and the library licenses.
+        const val ABOUT_CONTROL_COUNT = 16
     }
 }

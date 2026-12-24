@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
@@ -63,16 +64,25 @@ object ForecastPreviewData {
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_752_220_800_000L,
         age = ForecastAge(1, ForecastAgeUnit.HOURS),
-        modelGeneratedAtMillis = 1_752_199_200_000L,
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
     )
 
     val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
+    val windWithoutLevelsState = readyState.copy(
+        selectedForecastMode = ForecastMode.WIND,
+        windChart = readyState.windChart.copy(
+            altitudeBandsKm = emptyList(),
+            altitudeBands = emptyList(),
+            modelLevelAltitudesKm = emptyList(),
+            cells = emptyList(),
+        ),
+    )
+
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",
-        thermicSummary = "Color shows estimated air updraft in m/s, not glider net climb. The scale runs from pale blue through green to red.",
+        thermicSummary = "Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.",
         thermicModelBlocksInfo = "Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.",
         thermicCursorInfo = "Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.",
         thermicDashedLinesTitle = "Lines, bands and diagnostics:",
@@ -94,7 +104,7 @@ object ForecastPreviewData {
         stuveControlCursor = "Tap or drag the chart - read temperature, dew point, parcel, wind, pressure, and altitude at a level.",
         stuveControlHeatingZoom = "Drag the green bottom handle to change parcel start temperature. Pinch to zoom altitude.",
         windTitle = "Wind forecast help",
-        windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum (km/h):",
+        windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):",
         windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
         windMoistureTitle = "Moisture cues:",
         windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",
@@ -107,10 +117,41 @@ object ForecastPreviewData {
         statusNoPlace = "No place is selected yet. Open a point from the map to load forecast context for this screen.",
         modelLabel = "Weather model",
         dataDownloadedLabel = "Data downloaded",
-        modelGeneratedLabel = "Model run",
         thermicScaleStart = "weak air lift",
         windScaleStart = "calm",
         scaleMaximum = "scale maximum",
+    )
+
+    val chartStrings = ForecastChartStrings(
+        cloudHigh = "High",
+        cloudMid = "Mid",
+        cloudLow = "Low",
+        rain = "Rain",
+        windNoData = "No wind data at these heights.",
+        parcel = "Parcel",
+        altitude = "Alt",
+        airLift = "Air lift",
+        top = "Top",
+        rawRange = "raw range",
+        rawLevels = "Raw levels",
+        confidence = "Conf",
+        confidenceHigh = "HIGH",
+        confidenceMedium = "MED",
+        confidenceLow = "LOW",
+        limit = "limit",
+        limitHeating = "heating",
+        limitInversion = "inversion",
+        limitCloudBase = "cloud base",
+        limitProfileTop = "profile top",
+        limitRain = "rain",
+        limitWeakSun = "weak sun",
+        limitWindShear = "wind shear",
+        limitMissingData = "missing data",
+        heatTrigger = "Heat trigger",
+        heatDry = "dry",
+        cloudLayer = "Cloud layer",
+        cloudBase = "Cloud base",
+        diagnostics = "Diag",
     )
 
     fun stateForMode(

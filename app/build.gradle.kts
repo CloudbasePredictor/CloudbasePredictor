@@ -267,6 +267,11 @@ afterEvaluate {
     }
 }
 
+// Some unit tests read the translations themselves.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 ksp {
     arg("room.generateKotlin", "true")
     arg("room.schemaLocation", "$projectDir/schemas")

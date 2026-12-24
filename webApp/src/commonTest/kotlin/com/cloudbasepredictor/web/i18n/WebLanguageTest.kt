@@ -2,8 +2,13 @@ package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.WeatherCondition
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
+import com.cloudbasepredictor.ui.screens.forecast.forecastHelpSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -98,15 +103,59 @@ class WebLanguageTest {
     }
 
     @Test
-    fun helpIsTranslatedAndNamesTheUnits() {
+    fun helpIsTranslated() {
         WebLanguage.selectable.forEach { language ->
             val help = webStringsFor(language).forecastHelp
             assertTrue(help.allTexts().all(String::isNotBlank), language.name)
-            assertTrue(listOf("m/s", "м/с").any { it in help.thermicSummary }, language.name)
-            assertTrue(listOf("km/h", "км/ч").any { it in help.windSummary }, language.name)
             if (language != WebLanguage.ENGLISH) {
                 assertNotEquals(englishForecastHelpStrings.thermicSummary, help.thermicSummary, language.name)
             }
+        }
+    }
+
+    @Test
+    fun helpNamesTheChosenUnitInEveryLanguage() {
+        val defaultUnits = listOf("km/h", "км/ч", "m/s", "м/с")
+        val units = UnitPreset.IMPERIAL.resolveDisplayUnits()
+        val shownUnits = mapOf(
+            ForecastMode.THERMIC to units.verticalSpeed.label,
+            ForecastMode.WIND to units.windSpeed.label,
+        )
+        WebLanguage.entries.forEach { language ->
+            shownUnits.forEach { (mode, unit) ->
+                val state = ForecastPreviewData.stateForMode(mode).copy(displayUnits = units)
+                val text = forecastHelpSummary(state, webStringsFor(language).forecastHelp)
+                assertTrue(unit in text, "${language.name}: $text")
+                assertTrue(defaultUnits.none { it in text }, "${language.name}: $text")
+            }
+        }
+    }
+
+    @Test
+    fun cloudHelpExplainsTheCaptionsOfTheChart() {
+        WebLanguage.entries.forEach { language ->
+            val strings = webStringsFor(language)
+            val chart = strings.forecastChart
+            val layers = "${chart.cloudHigh} / ${chart.cloudMid} / ${chart.cloudLow}"
+            assertTrue(strings.forecastHelp.cloudLegendLayers.startsWith(layers), language.name)
+            assertTrue(strings.forecastHelp.cloudLegendRain.startsWith(chart.rain), language.name)
+        }
+    }
+
+    /** On a screen of 320 dp the panel of the thermic chart holds 37 characters of its fixed-width font. */
+    @Test
+    fun limitOfTheThermalIsALabelWithItsReasonAndFitsThePanel() {
+        WebLanguage.entries.forEach { language ->
+            val chart = webStringsFor(language).forecastChart
+            val confidence = listOf(chart.confidenceHigh, chart.confidenceMedium, chart.confidenceLow)
+                .maxBy(String::length)
+            val reason = listOf(
+                chart.limitHeating, chart.limitInversion, chart.limitCloudBase, chart.limitProfileTop,
+                chart.limitRain, chart.limitWeakSun, chart.limitWindShear, chart.limitMissingData,
+            ).maxBy(String::length)
+            val longest = "${chart.confidence} $confidence  ${chart.limit} $reason"
+            assertTrue(chart.limit.endsWith(":"), "$language: ${chart.limit}")
+            assertTrue(longest.length <= 37, "$language: $longest")
         }
     }
 
@@ -256,7 +305,6 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     statusNoPlace,
     modelLabel,
     dataDownloadedLabel,
-    modelGeneratedLabel,
     thermicScaleStart,
     windScaleStart,
     scaleMaximum,

@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">Paramètres</string>
     <string name="settings_data_source">Source des données</string>
+    <string name="settings_data_source_real">Réelles</string>
+    <string name="settings_data_source_simulated">Simulées</string>
+    <string name="settings_data_source_fake">Fictives</string>
     <string name="settings_units">Unités</string>
+    <string name="settings_units_metric_kmh">Métrique (km/h)</string>
+    <string name="settings_units_metric_mps">Métrique (m/s)</string>
+    <string name="settings_units_imperial">Impérial (mph, ft)</string>
+    <string name="settings_units_aviation">Aviation (kt, ft)</string>
     <string name="settings_map">Carte</string>
     <string name="settings_show_launch_sites">Afficher les sites de décollage</string>
     <string name="settings_start_with_favorites">Démarrer avec les favoris</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Par défaut du système</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
 
     <!-- About -->
     <string name="title_about">À propos</string>
@@ -75,6 +86,7 @@
     <string name="about_data_sources">Sources des données</string>
     <string name="about_forecast_data_label">Données de prévision</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">L’application calcule ses graphiques à partir de ces données.</string>
     <string name="about_launch_sites_label">Sites de décollage</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Les données des sites de décollage sont fournies par ParaglidingEarth et sont sous licence Creative Commons Attribution-ShareAlike 3.0. L’application lit une copie hebdomadaire depuis le site de Cloudbase Predictor.</string>
@@ -90,6 +102,7 @@
     <string name="about_technology">Technologie</string>
     <string name="about_map_sdk_label">SDK cartographique</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">Licences open source</string>
 
     <!-- Forecast -->
     <string name="title_forecast">Prévisions</string>
@@ -173,13 +186,45 @@
     <string name="map_launch_site_original_name_format">Nom d\'origine : %1$s</string>
     <string name="map_launch_site_altitude_format">Altitude %1$d m</string>
     <string name="map_launch_site_wind_format">Vent : %1$s</string>
+    <string name="map_launch_site_wind_best_possible">idéal %1$s ; possible %2$s</string>
     <string name="map_launch_site_activity_format">Adapté à : %1$s</string>
     <string name="map_launch_site_landing_format">Atterrissage : %1$s</string>
     <string name="map_launch_site_data_attribution">Données : ParaglidingEarth (CC BY-SA 3.0)</string>
 
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">Haut</string>
+    <string name="chart_cloud_mid">Moyen</string>
+    <string name="chart_cloud_low">Bas</string>
+    <string name="chart_rain">Pluie</string>
+    <string name="chart_wind_no_data">Pas de données de vent à ces altitudes.</string>
+    <string name="chart_parcel">Parcelle</string>
+    <string name="chart_altitude">Alt.</string>
+    <string name="chart_air_lift">Ascendance</string>
+    <string name="chart_top">Sommet</string>
+    <string name="chart_raw_range">brut</string>
+    <string name="chart_raw_levels">Niveaux bruts</string>
+    <string name="chart_confidence">Conf.</string>
+    <string name="chart_confidence_high">HAUTE</string>
+    <string name="chart_confidence_medium">MOY.</string>
+    <string name="chart_confidence_low">BASSE</string>
+    <string name="chart_limit">limite :</string>
+    <string name="chart_limit_heating">réchauffement</string>
+    <string name="chart_limit_inversion">inversion</string>
+    <string name="chart_limit_cloud_base">base des nuages</string>
+    <string name="chart_limit_profile_top">haut du profil</string>
+    <string name="chart_limit_rain">pluie</string>
+    <string name="chart_limit_weak_sun">soleil faible</string>
+    <string name="chart_limit_wind_shear">cisaillement</string>
+    <string name="chart_limit_missing_data">sans données</string>
+    <string name="chart_heat_trigger">Déclenchement</string>
+    <string name="chart_heat_dry">sec</string>
+    <string name="chart_cloud_layer">Couche nuageuse</string>
+    <string name="chart_cloud_base">Base des nuages</string>
+    <string name="chart_diagnostics">Diagn.</string>
+
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Aide sur les prévisions thermiques</string>
-    <string name="help_thermic_summary">La couleur indique l\'ascendance d\'air estimée en m/s, et non le taux de montée net du parapente. L\'échelle va du bleu pâle au vert puis au rouge.</string>
+    <string name="help_thermic_summary">La couleur indique l\'ascendance d\'air estimée en {unit}, et non le taux de montée net du parapente. L\'échelle va du bleu pâle au vert puis au rouge.</string>
     <string name="help_thermic_model_blocks_info">Les carrés colorés sont des cases temps-altitude ; les couleurs rouges pleines marquent le bord supérieur de l\'échelle d\'ascendance.</string>
     <string name="help_thermic_cursor_info">Appuyez sur une cellule pour afficher l\'heure, l\'altitude, la plage d\'ascendance, la couche nuageuse, la confiance et les diagnostics du modèle.</string>
     <string name="help_thermic_dashed_lines_title">Lignes, bandes et diagnostics :</string>
@@ -205,7 +250,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Aide sur les prévisions de vent</string>
-    <string name="help_wind_summary">Les couleurs de la vitesse du vent vont du bleu au vert puis au rouge ; le rouge marque le maximum de l\'échelle (km/h) :</string>
+    <string name="help_wind_summary">Les couleurs de la vitesse du vent vont du bleu au vert puis au rouge ; le rouge marque le maximum de l\'échelle ({unit}) :</string>
     <string name="help_wind_model_levels_info">Les repères à droite indiquent les altitudes disposant de données de vent directes du modèle. Les valeurs intermédiaires sont interpolées pour l\'heure choisie.</string>
     <string name="help_wind_moisture_title">Indices d\'humidité :</string>
     <string name="help_wind_ccl_line">Ligne CCL orange – base estimée des cumulus lorsque le réchauffement est suffisant.</string>
@@ -215,8 +260,11 @@
     <string name="help_cloud_summary">Couverture nuageuse et énergie solaire au sol.</string>
     <string name="help_cloud_legend_sun">Heures de soleil – ensoleillement direct atteignant le sol.</string>
     <string name="help_cloud_legend_radiation">W/m² – énergie solaire au sol ; le principal déclencheur thermique.</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low – couverture du ciel par couche, pas l\'épaisseur des nuages.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain – probabilité et quantité.</string>
+    <string name="help_cloud_legend_layers" formatted="false">Haut / Moyen / Bas – couverture du ciel par couche, pas l\'épaisseur des nuages.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Pluie – probabilité et quantité.</string>
+    <string name="help_thermic_scale_start">ascendance faible</string>
+    <string name="help_wind_scale_start">calme</string>
+    <string name="help_scale_maximum">maximum de l’échelle</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">Aucun lieu n\'est encore sélectionné. Ouvrez un point depuis la carte pour charger le contexte de prévision de cet écran.</string>
@@ -224,7 +272,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modèle météo</string>
     <string name="help_data_downloaded_label">Données téléchargées</string>
-    <string name="help_model_generated_label">Exécution du modèle (estimée)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erreur de base de données</string>

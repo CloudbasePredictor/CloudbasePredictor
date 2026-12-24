@@ -94,6 +94,26 @@ class AboutScreenTest {
     }
 
     @Test
+    fun aboutScreen_showsTheNoticesOfTheLibraries() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                AboutScreen(onBack = {})
+            }
+        }
+
+        composeRule.onNodeWithText(context.getString(R.string.about_open_source_licenses))
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("Apache License 2.0", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(context.getString(R.string.action_close)).performClick()
+        composeRule.onAllNodesWithText("Apache License 2.0", substring = true).assertCountEquals(0)
+    }
+
+    @Test
     fun feedbackChatUrl_followsUiLanguage() {
         assertEquals(RUSSIAN_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("ru")))
         assertEquals(ENGLISH_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("en")))
@@ -108,6 +128,7 @@ class AboutScreenTest {
     }
 
     private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
         const val ENGLISH_CHAT_URL = "https://t.me/cloudbasepredictor_en"
         const val RUSSIAN_CHAT_URL = "https://t.me/cloudbasepredictor_ru"
     }

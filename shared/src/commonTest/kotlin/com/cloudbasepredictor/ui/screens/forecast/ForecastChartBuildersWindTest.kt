@@ -77,6 +77,51 @@ class ForecastChartBuildersWindTest {
     }
 
     @Test
+    fun hourWithoutASampleInViewStaysEmpty() {
+        val high = level(500, -20.0, -25.0, 90.0, 270.0, 5_600.0)
+        val complete = openMeteoFozaHour(12, 8.0, 90.0, listOf(level(850, 8.0, 5.0, 20.0, 90.0, 1_500.0), high))
+        val highOnly = openMeteoFozaHour(13, 8.0, 90.0, listOf(high))
+            .copy(windSpeed10mKmh = null, windDirection10mDeg = null)
+        val data = openMeteoFozaIconSeamlessWindData().copy(hourlyPoints = listOf(complete, highOnly))
+
+        val low = buildWindChartFromData(data, dayIndex = 0, maxAltitudeKm = 3f)
+
+        assertEquals(listOf(12, 13), low.hours)
+        assertEquals(setOf(12), buildWindProfiles(low.cells).keys)
+        assertEquals(3, low.cells.size, "the complete hour keeps its sample above the ceiling")
+        val raised = buildWindChartFromData(data, dayIndex = 0, maxAltitudeKm = 6f)
+        assertEquals(setOf(12, 13), buildWindProfiles(raised.cells).keys)
+    }
+
+    @Test
+    fun surfaceWindAloneIsNotPaintedUpToTheCeiling() {
+        val data = openMeteoFozaIconSeamlessWindData().copy(
+            hourlyPoints = listOf(openMeteoFozaHour(12, 8.0, 90.0, emptyList())),
+        )
+
+        val profile = buildWindProfiles(buildWindChartFromData(data, 0, maxAltitudeKm = 3f).cells).getValue(12)
+
+        assertEquals(8f, interpolateWind(profile, 0.735f)?.speedKmh)
+        assertEquals(8f, interpolateWind(profile, 0.9f)?.speedKmh)
+        assertEquals(null, interpolateWind(profile, 1f))
+        assertEquals(null, interpolateWind(profile, 3f))
+    }
+
+    @Test
+    fun completeHoursHaveAWindAtEveryAltitude() {
+        val data = openMeteoFozaIconSeamlessWindData()
+        listOf(1f, 3f, 4.5f, 8f).forEach { ceiling ->
+            val profiles = buildWindProfiles(buildWindChartFromData(data, 0, ceiling).cells)
+            assertEquals(5, profiles.size)
+            profiles.values.forEach { profile ->
+                (0..10).forEach { step ->
+                    assertTrue(interpolateWind(profile, 0.735f + ceiling * step / 10) != null)
+                }
+            }
+        }
+    }
+
+    @Test
     fun buildWindChartFromData_cclIgnoresPressureLevelsBelowTerrain() {
         val elevationM = 1500.0
         val chart = buildWindChartFromData(

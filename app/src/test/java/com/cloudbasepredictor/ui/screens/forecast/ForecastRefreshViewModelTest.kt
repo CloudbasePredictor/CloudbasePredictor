@@ -619,7 +619,7 @@ class ForecastRefreshViewModelTest {
                     )
                 },
             )
-            return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size, modelGeneratedAtMillis = now)
+            return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size)
         }
     }
 }

@@ -107,12 +107,14 @@ fun ForecastHelpContent(
     }
 }
 
-/** The texts name the default units; show the units selected in Settings instead. */
-internal fun forecastHelpSummary(uiState: ForecastReadyUiState, strings: ForecastHelpStrings): String =
+/** Names the units selected in Settings. */
+fun forecastHelpSummary(uiState: ForecastReadyUiState, strings: ForecastHelpStrings): String =
     when (uiState.selectedForecastMode) {
-        ForecastMode.THERMIC -> strings.thermicSummary.replace("m/s", uiState.displayUnits.verticalSpeed.label)
+        ForecastMode.THERMIC ->
+            strings.thermicSummary.replace(HELP_UNIT_PLACEHOLDER, uiState.displayUnits.verticalSpeed.label)
         ForecastMode.STUVE -> strings.stuveSummary
-        ForecastMode.WIND -> strings.windSummary.replace("km/h", uiState.displayUnits.windSpeed.label)
+        ForecastMode.WIND ->
+            strings.windSummary.replace(HELP_UNIT_PLACEHOLDER, uiState.displayUnits.windSpeed.label)
         ForecastMode.CLOUD -> strings.cloudSummary
     }
 
@@ -139,12 +141,6 @@ private fun ForecastHelpModelInfo(
             ForecastHelpInfoRow(
                 label = strings.dataDownloadedLabel,
                 value = formatDateTime(downloadedAtMillis),
-            )
-        }
-        uiState.modelGeneratedAtMillis?.let { modelRunAtMillis ->
-            ForecastHelpInfoRow(
-                label = strings.modelGeneratedLabel,
-                value = formatDateTime(modelRunAtMillis),
             )
         }
     }

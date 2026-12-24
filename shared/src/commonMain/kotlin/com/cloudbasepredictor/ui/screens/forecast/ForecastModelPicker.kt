@@ -3,13 +3,17 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -20,19 +24,33 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
@@ -100,29 +118,68 @@ private fun ForecastCaption(strings: ForecastScreenStrings, age: ForecastAge?, i
     val outdatedStyle = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
     val text = buildAnnotatedString {
         append(strings.dataAttribution)
+        val site = strings.dataAttribution.indexOf(OPEN_METEO_SITE)
+        if (site >= 0) {
+            addStyle(SpanStyle(textDecoration = TextDecoration.Underline), site, site + OPEN_METEO_SITE.length)
+        }
         if (age != null) {
             append(" · ")
             withStyle(if (isOutdated) outdatedStyle else SpanStyle()) { append(strings.age(age)) }
         }
     }
     val screenReaderName = strings.captionName(text.text, isOutdated)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.End,
-        // The charts below are colored, so the text brings its own background.
+    var siteBounds by remember { mutableStateOf<Rect?>(null) }
+    // The charts below are colored, so the text brings its own background.
+    Box(
         modifier = Modifier
-            .testTag(ForecastTestTags.FORECAST_CAPTION)
-            .semantics { screenReaderName?.let { contentDescription = it } }
             .background(
                 color = MaterialTheme.colorScheme.background.copy(alpha = CAPTION_BACKGROUND_ALPHA),
                 shape = MaterialTheme.shapes.extraSmall,
             )
             .padding(horizontal = 4.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            onTextLayout = { layout ->
+                siteBounds = text.indexOf(OPEN_METEO_SITE).takeIf { it >= 0 }
+                    ?.let { layout.getPathForRange(it, it + OPEN_METEO_SITE.length).getBounds() }
+            },
+            modifier = Modifier
+                .testTag(ForecastTestTags.FORECAST_CAPTION)
+                .semantics { screenReaderName?.let { contentDescription = it } },
+        )
+        siteBounds?.let { SiteLink(it) }
+    }
+}
+
+/**
+ * Open-Meteo asks for a link beside its data. It lies over its words in the caption, because a link inside
+ * the text would have no name on the web.
+ */
+@Composable
+private fun SiteLink(bounds: Rect) {
+    val uriHandler = LocalUriHandler.current
+    val size = with(LocalDensity.current) { bounds.size.toDpSize() }
+    // Screen readers on Android recognize a link by this annotation; there is no role for it.
+    val spokenLink = buildAnnotatedString {
+        withLink(LinkAnnotation.Url(OPEN_METEO_URL)) { append(OPEN_METEO_SITE) }
+    }
+    Box(
+        modifier = Modifier
+            .offset { bounds.topLeft.round() }
+            .size(size)
+            .testTag(ForecastTestTags.FORECAST_CAPTION_LINK)
+            .pointerHoverIcon(PointerIcon.Hand)
+            .clickable { uriHandler.openUri(OPEN_METEO_URL) }
+            .semantics { this.text = spokenLink },
     )
 }
 
+private const val OPEN_METEO_SITE = "open-meteo.com"
+private const val OPEN_METEO_URL = "https://$OPEN_METEO_SITE/"
 private const val CAPTION_BACKGROUND_ALPHA = 0.85f
 
 @Composable

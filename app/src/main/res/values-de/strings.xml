@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">Einstellungen</string>
     <string name="settings_data_source">Datenquelle</string>
+    <string name="settings_data_source_real">Echt</string>
+    <string name="settings_data_source_simulated">Simuliert</string>
+    <string name="settings_data_source_fake">Fiktiv</string>
     <string name="settings_units">Einheiten</string>
+    <string name="settings_units_metric_kmh">Metrisch (km/h)</string>
+    <string name="settings_units_metric_mps">Metrisch (m/s)</string>
+    <string name="settings_units_imperial">Imperial (mph, ft)</string>
+    <string name="settings_units_aviation">Luftfahrt (kt, ft)</string>
     <string name="settings_map">Karte</string>
     <string name="settings_show_launch_sites">Startplätze anzeigen</string>
     <string name="settings_start_with_favorites">Mit Favoriten starten</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_theme">Design</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
 
     <!-- About -->
     <string name="title_about">Über</string>
@@ -75,6 +86,7 @@
     <string name="about_data_sources">Datenquellen</string>
     <string name="about_forecast_data_label">Vorhersagedaten</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">Die App berechnet ihre Diagramme aus diesen Daten.</string>
     <string name="about_launch_sites_label">Startplätze</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Die Startplatzdaten werden von ParaglidingEarth bereitgestellt und sind unter Creative Commons Attribution-ShareAlike 3.0 lizenziert. Die App liest eine wöchentliche Kopie von der Cloudbase-Predictor-Website.</string>
@@ -90,6 +102,7 @@
     <string name="about_technology">Technologie</string>
     <string name="about_map_sdk_label">Karten-SDK</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">Open-Source-Lizenzen</string>
 
     <!-- Forecast -->
     <string name="title_forecast">Vorhersage</string>
@@ -172,13 +185,45 @@
     <string name="map_launch_site_original_name_format">Originalname: %1$s</string>
     <string name="map_launch_site_altitude_format">Höhe %1$d m</string>
     <string name="map_launch_site_wind_format">Wind: %1$s</string>
+    <string name="map_launch_site_wind_best_possible">am besten %1$s; möglich %2$s</string>
     <string name="map_launch_site_activity_format">Geeignet für: %1$s</string>
     <string name="map_launch_site_landing_format">Landung: %1$s</string>
     <string name="map_launch_site_data_attribution">Daten: ParaglidingEarth (CC BY-SA 3.0)</string>
 
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">Hoch</string>
+    <string name="chart_cloud_mid">Mittel</string>
+    <string name="chart_cloud_low">Tief</string>
+    <string name="chart_rain">Regen</string>
+    <string name="chart_wind_no_data">Keine Winddaten in diesen Höhen.</string>
+    <string name="chart_parcel">Paket</string>
+    <string name="chart_altitude">Höhe</string>
+    <string name="chart_air_lift">Steigen</string>
+    <string name="chart_top">Top</string>
+    <string name="chart_raw_range">Rohbereich</string>
+    <string name="chart_raw_levels">Rohniveaus</string>
+    <string name="chart_confidence">Konf.</string>
+    <string name="chart_confidence_high">HOCH</string>
+    <string name="chart_confidence_medium">MITTEL</string>
+    <string name="chart_confidence_low">GERING</string>
+    <string name="chart_limit">Grenze:</string>
+    <string name="chart_limit_heating">Erwärmung</string>
+    <string name="chart_limit_inversion">Inversion</string>
+    <string name="chart_limit_cloud_base">Wolkenbasis</string>
+    <string name="chart_limit_profile_top">Profilende</string>
+    <string name="chart_limit_rain">Regen</string>
+    <string name="chart_limit_weak_sun">schwache Sonne</string>
+    <string name="chart_limit_wind_shear">Windscherung</string>
+    <string name="chart_limit_missing_data">Daten fehlen</string>
+    <string name="chart_heat_trigger">Auslösung</string>
+    <string name="chart_heat_dry">trocken</string>
+    <string name="chart_cloud_layer">Wolkenschicht</string>
+    <string name="chart_cloud_base">Wolkenbasis</string>
+    <string name="chart_diagnostics">Diagnose</string>
+
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Hilfe zur Thermikvorhersage</string>
-    <string name="help_thermic_summary">Die Farbe zeigt das geschätzte Steigen der Luft in m/s, nicht das Netto-Steigen des Schirms. Die Skala reicht von blassblau über grün bis rot.</string>
+    <string name="help_thermic_summary">Die Farbe zeigt das geschätzte Steigen der Luft in {unit}, nicht das Netto-Steigen des Schirms. Die Skala reicht von blassblau über grün bis rot.</string>
     <string name="help_thermic_model_blocks_info">Farbige Quadrate sind Zeit-Höhen-Felder; rote Vollfarben markieren die Obergrenze der Steigskala.</string>
     <string name="help_thermic_cursor_info">Tippe auf eine Zelle für Zeit, Höhe, Steigbereich, Wolkenschicht, Konfidenz und Modelldiagnose.</string>
     <string name="help_thermic_dashed_lines_title">Linien, Bänder und Diagnose:</string>
@@ -204,7 +249,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Hilfe zur Windvorhersage</string>
-    <string name="help_wind_summary">Die Farben der Windgeschwindigkeit reichen von blau über grün bis rot; rot markiert das Skalenmaximum (km/h):</string>
+    <string name="help_wind_summary">Die Farben der Windgeschwindigkeit reichen von blau über grün bis rot; rot markiert das Skalenmaximum ({unit}):</string>
     <string name="help_wind_model_levels_info">Markierungen am rechten Rand zeigen Höhen mit direkten Winddaten des Modells. Werte dazwischen werden für die gewählte Stunde interpoliert.</string>
     <string name="help_wind_moisture_title">Feuchtigkeitshinweise:</string>
     <string name="help_wind_ccl_line">Orange CCL-Linie – geschätzte Cumulus-Basis bei ausreichender Erwärmung.</string>
@@ -214,8 +259,11 @@
     <string name="help_cloud_summary">Wolkenbedeckung und Sonnenenergie am Boden.</string>
     <string name="help_cloud_legend_sun">Sonnenstunden – direkte Sonneneinstrahlung, die den Boden erreicht.</string>
     <string name="help_cloud_legend_radiation">W/m² – Sonnenenergie am Boden; der wichtigste Thermikauslöser.</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low – Himmelsbedeckung nach Schicht, nicht Wolkendicke.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain – Wahrscheinlichkeit und Menge.</string>
+    <string name="help_cloud_legend_layers" formatted="false">Hoch / Mittel / Tief – Himmelsbedeckung nach Schicht, nicht Wolkendicke.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Regen – Wahrscheinlichkeit und Menge.</string>
+    <string name="help_thermic_scale_start">schwaches Steigen</string>
+    <string name="help_wind_scale_start">Windstille</string>
+    <string name="help_scale_maximum">Skalenmaximum</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">Es ist noch kein Ort ausgewählt. Öffne einen Punkt auf der Karte, um den Vorhersagekontext für diesen Bildschirm zu laden.</string>
@@ -223,7 +271,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Wettermodell</string>
     <string name="help_data_downloaded_label">Daten heruntergeladen</string>
-    <string name="help_model_generated_label">Modelllauf (geschätzt)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Datenbankfehler</string>

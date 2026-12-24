@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">Настройки</string>
     <string name="settings_data_source">Источник данных</string>
+    <string name="settings_data_source_real">Реальные</string>
+    <string name="settings_data_source_simulated">Смоделированные</string>
+    <string name="settings_data_source_fake">Вымышленные</string>
     <string name="settings_units">Единицы измерения</string>
+    <string name="settings_units_metric_kmh">Метрические (км/ч)</string>
+    <string name="settings_units_metric_mps">Метрические (м/с)</string>
+    <string name="settings_units_imperial">Имперские (мили/ч, футы)</string>
+    <string name="settings_units_aviation">Авиационные (узлы, футы)</string>
     <string name="settings_map">Карта</string>
     <string name="settings_show_launch_sites">Показывать места старта</string>
     <string name="settings_start_with_favorites">Начинать с избранного</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системный язык</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
 
     <!-- About -->
     <string name="title_about">О приложении</string>
@@ -75,6 +86,7 @@
     <string name="about_data_sources">Источники данных</string>
     <string name="about_forecast_data_label">Данные прогноза</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">Приложение рассчитывает графики на основе этих данных.</string>
     <string name="about_launch_sites_label">Места старта</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Данные о местах старта предоставлены ParaglidingEarth и распространяются по лицензии Creative Commons Attribution-ShareAlike 3.0. Приложение получает еженедельную копию с сайта Cloudbase Predictor.</string>
@@ -90,6 +102,7 @@
     <string name="about_technology">Технологии</string>
     <string name="about_map_sdk_label">SDK карт</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">Лицензии открытого ПО</string>
 
     <!-- Forecast -->
     <string name="title_forecast">Прогноз</string>
@@ -174,13 +187,45 @@
     <string name="map_launch_site_original_name_format">Исходное название: %1$s</string>
     <string name="map_launch_site_altitude_format">Высота %1$d м</string>
     <string name="map_launch_site_wind_format">Ветер: %1$s</string>
+    <string name="map_launch_site_wind_best_possible">лучше всего %1$s; возможно %2$s</string>
     <string name="map_launch_site_activity_format">Подходит для: %1$s</string>
     <string name="map_launch_site_landing_format">Посадка: %1$s</string>
     <string name="map_launch_site_data_attribution">Данные: ParaglidingEarth (CC BY-SA 3.0)</string>
 
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">Верхн.</string>
+    <string name="chart_cloud_mid">Средн.</string>
+    <string name="chart_cloud_low">Нижн.</string>
+    <string name="chart_rain">Дождь</string>
+    <string name="chart_wind_no_data">Нет данных о ветре на этих высотах.</string>
+    <string name="chart_parcel">Частица</string>
+    <string name="chart_altitude">Выс.</string>
+    <string name="chart_air_lift">Подъём</string>
+    <string name="chart_top">Верх</string>
+    <string name="chart_raw_range">исходно</string>
+    <string name="chart_raw_levels">Исх. уровни</string>
+    <string name="chart_confidence">Увер.</string>
+    <string name="chart_confidence_high">ВЫСОКАЯ</string>
+    <string name="chart_confidence_medium">СРЕДНЯЯ</string>
+    <string name="chart_confidence_low">НИЗКАЯ</string>
+    <string name="chart_limit">предел:</string>
+    <string name="chart_limit_heating">нагрев</string>
+    <string name="chart_limit_inversion">инверсия</string>
+    <string name="chart_limit_cloud_base">база облаков</string>
+    <string name="chart_limit_profile_top">верх профиля</string>
+    <string name="chart_limit_rain">дождь</string>
+    <string name="chart_limit_weak_sun">слабое солнце</string>
+    <string name="chart_limit_wind_shear">сдвиг ветра</string>
+    <string name="chart_limit_missing_data">нет данных</string>
+    <string name="chart_heat_trigger">Нагрев для отрыва</string>
+    <string name="chart_heat_dry">сухой</string>
+    <string name="chart_cloud_layer">Слой облаков</string>
+    <string name="chart_cloud_base">База облаков</string>
+    <string name="chart_diagnostics">Диагн.</string>
+
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Справка по прогнозу термичности</string>
-    <string name="help_thermic_summary">Цвет показывает оценочный восходящий поток воздуха в м/с, а не чистый набор высоты параплана. Шкала идёт от бледно-голубого через зелёный к красному.</string>
+    <string name="help_thermic_summary">Цвет показывает оценочный восходящий поток воздуха в {unit}, а не чистый набор высоты параплана. Шкала идёт от бледно-голубого через зелёный к красному.</string>
     <string name="help_thermic_model_blocks_info">Цветные квадраты — это ячейки «время — высота»; сплошной красный цвет отмечает верхнюю границу шкалы потока.</string>
     <string name="help_thermic_cursor_info">Нажмите на ячейку, чтобы увидеть время, высоту, диапазон подъёма, слой облаков, достоверность и диагностику модели.</string>
     <string name="help_thermic_dashed_lines_title">Линии, полосы и диагностика:</string>
@@ -206,7 +251,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">Справка по прогнозу ветра</string>
-    <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы (км/ч):</string>
+    <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы ({unit}):</string>
     <string name="help_wind_model_levels_info">Маркеры справа показывают высоты с прямыми данными ветра из модели. Значения между ними интерполируются для выбранного часа.</string>
     <string name="help_wind_moisture_title">Признаки влажности:</string>
     <string name="help_wind_ccl_line">Оранжевая линия CCL — оценочная база кучевых облаков при достаточном прогреве.</string>
@@ -216,8 +261,11 @@
     <string name="help_cloud_summary">Облачность и солнечная энергия у земли.</string>
     <string name="help_cloud_legend_sun">Часы солнца — прямой солнечный свет, достигающий земли.</string>
     <string name="help_cloud_legend_radiation">W/m² — солнечная энергия у земли; основной триггер термиков.</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low — покрытие неба по слоям, а не толщина облаков.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain — вероятность и количество.</string>
+    <string name="help_cloud_legend_layers" formatted="false">Верхн. / Средн. / Нижн. — покрытие неба по слоям, а не толщина облаков.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Дождь — вероятность и количество.</string>
+    <string name="help_thermic_scale_start">слабый подъём</string>
+    <string name="help_wind_scale_start">штиль</string>
+    <string name="help_scale_maximum">максимум шкалы</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">Место ещё не выбрано. Откройте точку на карте, чтобы загрузить контекст прогноза для этого экрана.</string>
@@ -225,7 +273,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Метеомодель</string>
     <string name="help_data_downloaded_label">Данные загружены</string>
-    <string name="help_model_generated_label">Прогон модели (оценка)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Ошибка базы данных</string>

@@ -3,6 +3,7 @@ package com.cloudbasepredictor.web.i18n
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 
 /** How old the shown forecast is; `{value}` is the number. */
@@ -124,9 +125,11 @@ class WebStrings(
     val aboutFeedbackUrl: String,
     val aboutDataSources: String,
     val aboutForecastData: String,
+    val aboutForecastDataDetail: String,
     val aboutLaunchSitesDetail: String,
     val aboutMapServices: String,
     val aboutMapRendering: String,
+    val aboutOpenSourceLicenses: String,
     // Favorites dialog
     val favoritesEmpty: String,
     val removeFavoriteContentDescription: String,
@@ -178,6 +181,7 @@ class WebStrings(
     val manualErrorLongitudeRange: String,
     val forecast: WebForecastStrings,
     val forecastHelp: ForecastHelpStrings,
+    val forecastChart: ForecastChartStrings,
 )
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -283,9 +287,11 @@ val englishWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "Data sources",
     aboutForecastData = "Forecast data",
+    aboutForecastDataDetail = "The app calculates its charts from this data.",
     aboutLaunchSitesDetail = "Community-maintained paragliding launch and landing database.",
     aboutMapServices = "Map services",
     aboutMapRendering = "Map rendering",
+    aboutOpenSourceLicenses = "Open-source licenses",
     favoritesEmpty = "No favorite locations yet. Choose a location on the map and save it " +
         "to keep forecasts one tap away.",
     removeFavoriteContentDescription = "Remove %s from favorites",
@@ -339,6 +345,7 @@ val englishWebStrings = WebStrings(
     manualErrorLongitudeRange = "Longitude must be between -180 and 180.",
     forecast = englishWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val germanWebStrings = WebStrings(
@@ -427,9 +434,11 @@ val germanWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "Datenquellen",
     aboutForecastData = "Vorhersagedaten",
+    aboutForecastDataDetail = "Die App berechnet ihre Diagramme aus diesen Daten.",
     aboutLaunchSitesDetail = "Von der Community gepflegte Datenbank für Gleitschirm-Start- und Landeplätze.",
     aboutMapServices = "Kartendienste",
     aboutMapRendering = "Kartendarstellung",
+    aboutOpenSourceLicenses = "Open-Source-Lizenzen",
     favoritesEmpty = "Noch keine Favoriten. Wähle einen Ort auf der Karte und speichere ihn, " +
         "damit Vorhersagen nur einen Tipp entfernt sind.",
     removeFavoriteContentDescription = "%s aus Favoriten entfernen",
@@ -483,6 +492,7 @@ val germanWebStrings = WebStrings(
     manualErrorLongitudeRange = "Der Längengrad muss zwischen -180 und 180 liegen.",
     forecast = germanWebForecastStrings,
     forecastHelp = germanForecastHelpStrings,
+    forecastChart = germanForecastChartStrings,
 )
 
 val spanishWebStrings = WebStrings(
@@ -571,9 +581,11 @@ val spanishWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "Fuentes de datos",
     aboutForecastData = "Datos del pronóstico",
+    aboutForecastDataDetail = "La app calcula sus gráficos a partir de estos datos.",
     aboutLaunchSitesDetail = "Base de datos de despegues y aterrizajes de parapente mantenida por la comunidad.",
     aboutMapServices = "Servicios de mapas",
     aboutMapRendering = "Representación del mapa",
+    aboutOpenSourceLicenses = "Licencias de código abierto",
     favoritesEmpty = "Aún no hay ubicaciones favoritas. Elige una ubicación en el mapa y guárdala " +
         "para tener los pronósticos a un toque.",
     removeFavoriteContentDescription = "Quitar %s de favoritos",
@@ -629,6 +641,7 @@ val spanishWebStrings = WebStrings(
     manualErrorLongitudeRange = "La longitud debe estar entre -180 y 180.",
     forecast = spanishWebForecastStrings,
     forecastHelp = spanishForecastHelpStrings,
+    forecastChart = spanishForecastChartStrings,
 )
 
 val frenchWebStrings = WebStrings(
@@ -717,10 +730,12 @@ val frenchWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "Sources des données",
     aboutForecastData = "Données de prévision",
+    aboutForecastDataDetail = "L’application calcule ses graphiques à partir de ces données.",
     aboutLaunchSitesDetail = "Base de données de décollages et d'atterrissages de parapente " +
         "maintenue par la communauté.",
     aboutMapServices = "Services cartographiques",
     aboutMapRendering = "Rendu de la carte",
+    aboutOpenSourceLicenses = "Licences open source",
     favoritesEmpty = "Aucun lieu favori pour le moment. Choisissez un lieu sur la carte et enregistrez-le " +
         "pour garder les prévisions à portée de main.",
     removeFavoriteContentDescription = "Retirer %s des favoris",
@@ -774,6 +789,7 @@ val frenchWebStrings = WebStrings(
     manualErrorLongitudeRange = "La longitude doit être comprise entre -180 et 180.",
     forecast = frenchWebForecastStrings,
     forecastHelp = frenchForecastHelpStrings,
+    forecastChart = frenchForecastChartStrings,
 )
 
 val portugueseWebStrings = WebStrings(
@@ -862,9 +878,11 @@ val portugueseWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "Fontes de dados",
     aboutForecastData = "Dados de previsão",
+    aboutForecastDataDetail = "O app calcula os gráficos a partir destes dados.",
     aboutLaunchSitesDetail = "Base de dados de descolagens e aterragens de parapente mantida pela comunidade.",
     aboutMapServices = "Serviços de mapas",
     aboutMapRendering = "Renderização do mapa",
+    aboutOpenSourceLicenses = "Licenças de código aberto",
     favoritesEmpty = "Ainda não há locais favoritos. Escolha um local no mapa e guarde-o " +
         "para ter as previsões a um toque de distância.",
     removeFavoriteContentDescription = "Remover %s dos favoritos",
@@ -918,6 +936,7 @@ val portugueseWebStrings = WebStrings(
     manualErrorLongitudeRange = "A longitude deve estar entre -180 e 180.",
     forecast = portugueseWebForecastStrings,
     forecastHelp = portugueseForecastHelpStrings,
+    forecastChart = portugueseForecastChartStrings,
 )
 
 val russianWebStrings = WebStrings(
@@ -1006,9 +1025,11 @@ val russianWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_RUSSIAN,
     aboutDataSources = "Источники данных",
     aboutForecastData = "Данные прогноза",
+    aboutForecastDataDetail = "Приложение рассчитывает графики на основе этих данных.",
     aboutLaunchSitesDetail = "Поддерживаемая сообществом база мест старта и посадки парапланов.",
     aboutMapServices = "Картографические сервисы",
     aboutMapRendering = "Отрисовка карты",
+    aboutOpenSourceLicenses = "Лицензии открытого ПО",
     favoritesEmpty = "Пока нет избранных мест. Выберите место на карте и сохраните его, " +
         "чтобы прогнозы были в одно касание.",
     removeFavoriteContentDescription = "Удалить %s из избранного",
@@ -1062,6 +1083,7 @@ val russianWebStrings = WebStrings(
     manualErrorLongitudeRange = "Долгота должна быть от -180 до 180.",
     forecast = russianWebForecastStrings,
     forecastHelp = russianForecastHelpStrings,
+    forecastChart = russianForecastChartStrings,
 )
 
 val georgianWebStrings = WebStrings(
@@ -1151,9 +1173,11 @@ val georgianWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "მონაცემთა წყაროები",
     aboutForecastData = "პროგნოზის მონაცემები",
+    aboutForecastDataDetail = "აპი დიაგრამებს ამ მონაცემებით ითვლის.",
     aboutLaunchSitesDetail = "საზოგადოების მიერ შენახული პარაპლანის ასაფრენი და დასაშვები ადგილების ბაზა.",
     aboutMapServices = "რუკის სერვისები",
     aboutMapRendering = "რუკის რენდერინგი",
+    aboutOpenSourceLicenses = "ღია კოდის ლიცენზიები",
     favoritesEmpty = "ჯერ არ არის რჩეული ადგილები. აირჩიე ადგილი რუკაზე და შეინახე, " +
         "რომ პროგნოზები ერთ შეხებაზე გქონდეს.",
     removeFavoriteContentDescription = "%s-ის რჩეულებიდან წაშლა",
@@ -1207,6 +1231,7 @@ val georgianWebStrings = WebStrings(
     manualErrorLongitudeRange = "გრძედი უნდა იყოს -180-სა და 180-ს შორის.",
     forecast = georgianWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val thaiWebStrings = WebStrings(
@@ -1295,9 +1320,11 @@ val thaiWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "แหล่งข้อมูล",
     aboutForecastData = "ข้อมูลพยากรณ์",
+    aboutForecastDataDetail = "แอปคำนวณแผนภูมิจากข้อมูลนี้",
     aboutLaunchSitesDetail = "ฐานข้อมูลจุดบินขึ้นและจุดลงจอดร่มร่อนที่ดูแลโดยชุมชน",
     aboutMapServices = "บริการแผนที่",
     aboutMapRendering = "การเรนเดอร์แผนที่",
+    aboutOpenSourceLicenses = "ใบอนุญาตโอเพนซอร์ส",
     favoritesEmpty = "ยังไม่มีสถานที่โปรด เลือกสถานที่บนแผนที่แล้วบันทึกไว้ " +
         "เพื่อให้เข้าถึงการพยากรณ์ได้ในแตะเดียว",
     removeFavoriteContentDescription = "ลบ %s ออกจากรายการโปรด",
@@ -1351,6 +1378,7 @@ val thaiWebStrings = WebStrings(
     manualErrorLongitudeRange = "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180",
     forecast = thaiWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )
 
 val chineseWebStrings = WebStrings(
@@ -1439,9 +1467,11 @@ val chineseWebStrings = WebStrings(
     aboutFeedbackUrl = FEEDBACK_CHAT_URL_ENGLISH,
     aboutDataSources = "数据来源",
     aboutForecastData = "预报数据",
+    aboutForecastDataDetail = "应用根据这些数据计算图表。",
     aboutLaunchSitesDetail = "由社区维护的滑翔伞起飞与降落场数据库。",
     aboutMapServices = "地图服务",
     aboutMapRendering = "地图渲染",
+    aboutOpenSourceLicenses = "开源许可",
     favoritesEmpty = "还没有收藏地点。在地图上选择一个地点并保存，即可一键查看预报。",
     removeFavoriteContentDescription = "将 %s 从收藏中移除",
     openForecastContentDescription = "打开 %s 的预报",
@@ -1494,4 +1524,5 @@ val chineseWebStrings = WebStrings(
     manualErrorLongitudeRange = "经度必须在 -180 到 180 之间。",
     forecast = chineseWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
+    forecastChart = englishForecastChartStrings,
 )

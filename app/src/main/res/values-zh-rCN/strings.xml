@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">设置</string>
     <string name="settings_data_source">数据源</string>
+    <string name="settings_data_source_real">真实</string>
+    <string name="settings_data_source_simulated">模拟</string>
+    <string name="settings_data_source_fake">虚构</string>
     <string name="settings_units">单位</string>
+    <string name="settings_units_metric_kmh">公制（km/h）</string>
+    <string name="settings_units_metric_mps">公制（m/s）</string>
+    <string name="settings_units_imperial">英制（mph、ft）</string>
+    <string name="settings_units_aviation">航空（kt、ft）</string>
     <string name="settings_map">地图</string>
     <string name="settings_show_launch_sites">显示起飞场</string>
     <string name="settings_start_with_favorites">启动时显示收藏</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_system">跟随系统</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_system">系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
 
     <!-- About -->
     <string name="title_about">关于</string>
@@ -75,6 +86,7 @@
     <string name="about_data_sources">数据来源</string>
     <string name="about_forecast_data_label">预报数据</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">应用根据这些数据计算图表。</string>
     <string name="about_launch_sites_label">起飞场</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">起飞场数据由 ParaglidingEarth 提供，依据 Creative Commons Attribution-ShareAlike 3.0 许可。应用从 Cloudbase Predictor 网站读取每周更新的副本。</string>
@@ -90,6 +102,7 @@
     <string name="about_technology">技术</string>
     <string name="about_map_sdk_label">地图 SDK</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">开源许可</string>
 
     <!-- Forecast -->
     <string name="title_forecast">预报</string>
@@ -171,13 +184,45 @@
     <string name="map_launch_site_original_name_format">原始名称：%1$s</string>
     <string name="map_launch_site_altitude_format">海拔 %1$d 米</string>
     <string name="map_launch_site_wind_format">风：%1$s</string>
+    <string name="map_launch_site_wind_best_possible">最佳 %1$s；可行 %2$s</string>
     <string name="map_launch_site_activity_format">适合：%1$s</string>
     <string name="map_launch_site_landing_format">着陆：%1$s</string>
     <string name="map_launch_site_data_attribution">数据：ParaglidingEarth (CC BY-SA 3.0)</string>
 
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">高</string>
+    <string name="chart_cloud_mid">中</string>
+    <string name="chart_cloud_low">低</string>
+    <string name="chart_rain">雨</string>
+    <string name="chart_wind_no_data">这些高度没有风的数据。</string>
+    <string name="chart_parcel">气块</string>
+    <string name="chart_altitude">海拔</string>
+    <string name="chart_air_lift">上升气流</string>
+    <string name="chart_top">顶部</string>
+    <string name="chart_raw_range">原始范围</string>
+    <string name="chart_raw_levels">原始层</string>
+    <string name="chart_confidence">置信度</string>
+    <string name="chart_confidence_high">高</string>
+    <string name="chart_confidence_medium">中</string>
+    <string name="chart_confidence_low">低</string>
+    <string name="chart_limit">限制：</string>
+    <string name="chart_limit_heating">加热</string>
+    <string name="chart_limit_inversion">逆温</string>
+    <string name="chart_limit_cloud_base">云底</string>
+    <string name="chart_limit_profile_top">廓线顶</string>
+    <string name="chart_limit_rain">降雨</string>
+    <string name="chart_limit_weak_sun">日照弱</string>
+    <string name="chart_limit_wind_shear">风切变</string>
+    <string name="chart_limit_missing_data">缺少数据</string>
+    <string name="chart_heat_trigger">触发加热</string>
+    <string name="chart_heat_dry">干</string>
+    <string name="chart_cloud_layer">云层</string>
+    <string name="chart_cloud_base">云底</string>
+    <string name="chart_diagnostics">诊断</string>
+
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">热气流预报帮助</string>
-    <string name="help_thermic_summary">颜色表示估算的空气上升速度（m/s），而非滑翔伞的净爬升。色阶从浅蓝经绿色到红色。</string>
+    <string name="help_thermic_summary">颜色表示估算的空气上升速度（{unit}），而非滑翔伞的净爬升。色阶从浅蓝经绿色到红色。</string>
     <string name="help_thermic_model_blocks_info">彩色方块为时间-高度分区；纯红色标记上升色阶的上边界。</string>
     <string name="help_thermic_cursor_info">点击单元格可查看时间、高度、升力范围、云层、置信度和模型诊断。</string>
     <string name="help_thermic_dashed_lines_title">线条、色带与诊断：</string>
@@ -203,7 +248,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">风预报帮助</string>
-    <string name="help_wind_summary">风速颜色从蓝色经绿色到红色；红色标记色阶最大值（km/h）：</string>
+    <string name="help_wind_summary">风速颜色从蓝色经绿色到红色；红色标记色阶最大值（{unit}）：</string>
     <string name="help_wind_model_levels_info">右侧标记表示具有模型直接风数据的高度。标记之间的数值按所选小时插值。</string>
     <string name="help_wind_moisture_title">湿度提示：</string>
     <string name="help_wind_ccl_line">橙色 CCL 线 — 加热充足时估算的积云底。</string>
@@ -213,8 +258,11 @@
     <string name="help_cloud_summary">云量与地面太阳能。</string>
     <string name="help_cloud_legend_sun">日照小时 — 到达地面的直接日照。</string>
     <string name="help_cloud_legend_radiation">W/m² — 地面太阳能；主要的热气流触发因素。</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low — 按层划分的天空覆盖，而非云的厚度。</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain — 概率和降水量。</string>
+    <string name="help_cloud_legend_layers" formatted="false">高 / 中 / 低 — 按层划分的天空覆盖，而非云的厚度。</string>
+    <string name="help_cloud_legend_rain" formatted="false">雨 — 概率和降水量。</string>
+    <string name="help_thermic_scale_start">弱上升</string>
+    <string name="help_wind_scale_start">无风</string>
+    <string name="help_scale_maximum">色阶最大值</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">尚未选择地点。从地图打开一个点，为此界面加载预报上下文。</string>
@@ -222,7 +270,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">天气模型</string>
     <string name="help_data_downloaded_label">数据已下载</string>
-    <string name="help_model_generated_label">模型运行（估计）</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">数据库错误</string>

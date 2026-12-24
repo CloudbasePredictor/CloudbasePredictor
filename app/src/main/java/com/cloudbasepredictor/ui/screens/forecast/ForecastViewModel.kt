@@ -694,7 +694,6 @@ private fun reduceReadyState(
             unitPreset = preferences.unitPreset,
             displayUnits = preferences.displayUnits,
             fetchedAtMillis = snapshot.updatedAtUtcMillis,
-            modelGeneratedAtMillis = snapshot.modelGeneratedAtMillis,
             favoritePlaces = favoritePlaces,
             mapLayer = preferences.mapLayer,
             isStale = inputs.nowMillis >=

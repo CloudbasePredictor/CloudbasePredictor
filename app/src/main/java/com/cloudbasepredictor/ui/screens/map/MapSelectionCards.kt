@@ -361,13 +361,18 @@ private fun SelectionCardActions(
     }
 }
 
+@Composable
 private fun ParaglidingLaunchSite.windSummary(): String? {
     if (orientations.isEmpty()) return null
     val best = orientations.filter { it.rating >= 2 }.map { it.direction }
     val possible = orientations.filter { it.rating == 1 }.map { it.direction }
     return when {
         best.isNotEmpty() && possible.isNotEmpty() -> {
-            "best ${best.joinToString(", ")}; possible ${possible.joinToString(", ")}"
+            stringResource(
+                R.string.map_launch_site_wind_best_possible,
+                best.joinToString(", "),
+                possible.joinToString(", "),
+            )
         }
         best.isNotEmpty() -> best.joinToString(", ")
         possible.isNotEmpty() -> possible.joinToString(", ")

@@ -56,12 +56,23 @@
     <!-- Settings -->
     <string name="title_settings">პარამეტრები</string>
     <string name="settings_data_source">მონაცემთა წყარო</string>
+    <string name="settings_data_source_real">რეალური</string>
+    <string name="settings_data_source_simulated">სიმულირებული</string>
+    <string name="settings_data_source_fake">გამოგონილი</string>
     <string name="settings_units">ერთეულები</string>
+    <string name="settings_units_metric_kmh">მეტრული (კმ/სთ)</string>
+    <string name="settings_units_metric_mps">მეტრული (მ/წმ)</string>
+    <string name="settings_units_imperial">იმპერიული (mph, ft)</string>
+    <string name="settings_units_aviation">საავიაციო (kt, ft)</string>
     <string name="settings_map">რუკა</string>
     <string name="settings_show_launch_sites">ასაფრენი ადგილების ჩვენება</string>
     <string name="settings_start_with_favorites">რჩეულებით დაწყება</string>
     <string name="settings_language">ენა</string>
     <string name="settings_language_system">სისტემის ნაგულისხმევი</string>
+    <string name="settings_theme">თემა</string>
+    <string name="settings_theme_system">სისტემა</string>
+    <string name="settings_theme_light">ღია</string>
+    <string name="settings_theme_dark">მუქი</string>
 
     <!-- About -->
     <string name="title_about">შესახებ</string>
@@ -75,6 +86,7 @@
     <string name="about_data_sources">მონაცემთა წყაროები</string>
     <string name="about_forecast_data_label">პროგნოზის მონაცემები</string>
     <string name="about_open_meteo">Open-Meteo</string>
+    <string name="about_open_meteo_detail">აპი დიაგრამებს ამ მონაცემებით ითვლის.</string>
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ასაფრენი ადგილების მონაცემებს გთავაზობთ ParaglidingEarth და ლიცენზირებულია Creative Commons Attribution-ShareAlike 3.0-ით. აპი კითხულობს ყოველკვირეულ ასლს Cloudbase Predictor-ის ვებსაიტიდან.</string>
@@ -90,6 +102,7 @@
     <string name="about_technology">ტექნოლოგია</string>
     <string name="about_map_sdk_label">რუკის SDK</string>
     <string name="about_maplibre">MapLibre</string>
+    <string name="about_open_source_licenses">ღია კოდის ლიცენზიები</string>
 
     <!-- Forecast -->
     <string name="title_forecast">პროგნოზი</string>
@@ -172,13 +185,45 @@
     <string name="map_launch_site_original_name_format">ორიგინალი სახელი: %1$s</string>
     <string name="map_launch_site_altitude_format">სიმაღლე %1$d მ</string>
     <string name="map_launch_site_wind_format">ქარი: %1$s</string>
+    <string name="map_launch_site_wind_best_possible">საუკეთესო %1$s; შესაძლო %2$s</string>
     <string name="map_launch_site_activity_format">შესაფერისია: %1$s</string>
     <string name="map_launch_site_landing_format">დაშვება: %1$s</string>
     <string name="map_launch_site_data_attribution">მონაცემები: ParaglidingEarth (CC BY-SA 3.0)</string>
 
+    <!-- Chart captions -->
+    <string name="chart_cloud_high">მაღალი</string>
+    <string name="chart_cloud_mid">საშუალო</string>
+    <string name="chart_cloud_low">დაბალი</string>
+    <string name="chart_rain">წვიმა</string>
+    <string name="chart_wind_no_data">ამ სიმაღლეებზე ქარის მონაცემები არ არის.</string>
+    <string name="chart_parcel">ნაწილაკი</string>
+    <string name="chart_altitude">სიმაღლე</string>
+    <string name="chart_air_lift">აწევა</string>
+    <string name="chart_top">ზედა</string>
+    <string name="chart_raw_range">საწყისი</string>
+    <string name="chart_raw_levels">საწყისი დონეები</string>
+    <string name="chart_confidence">სანდ.</string>
+    <string name="chart_confidence_high">მაღ.</string>
+    <string name="chart_confidence_medium">საშ.</string>
+    <string name="chart_confidence_low">დაბ.</string>
+    <string name="chart_limit">ზღვარი:</string>
+    <string name="chart_limit_heating">გათბობა</string>
+    <string name="chart_limit_inversion">ინვერსია</string>
+    <string name="chart_limit_cloud_base">ღრუბლის ფუძე</string>
+    <string name="chart_limit_profile_top">პროფ. ზედა</string>
+    <string name="chart_limit_rain">წვიმა</string>
+    <string name="chart_limit_weak_sun">სუსტი მზე</string>
+    <string name="chart_limit_wind_shear">ქარის ძვრა</string>
+    <string name="chart_limit_missing_data">უმონაცემო</string>
+    <string name="chart_heat_trigger">თერმიკის გაშვება</string>
+    <string name="chart_heat_dry">მშრალი</string>
+    <string name="chart_cloud_layer">ღრუბლის შრე</string>
+    <string name="chart_cloud_base">ღრუბლის ფუძე</string>
+    <string name="chart_diagnostics">დიაგნ.</string>
+
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">თერმიკის პროგნოზის დახმარება</string>
-    <string name="help_thermic_summary">ფერი აჩვენებს ჰაერის სავარაუდო აღმავალ ნაკადს m/s-ში და არა ფრთის წმინდა აწევას. სკალა გადადის ღია ცისფრიდან მწვანეზე და წითელზე.</string>
+    <string name="help_thermic_summary">ფერი აჩვენებს ჰაერის სავარაუდო აღმავალ ნაკადს {unit}-ში და არა ფრთის წმინდა აწევას. სკალა გადადის ღია ცისფრიდან მწვანეზე და წითელზე.</string>
     <string name="help_thermic_model_blocks_info">ფერადი კვადრატები არის დრო-სიმაღლის უჯრები; მკვეთრი წითელი ფერები აღნიშნავს აღმავალი ნაკადის სკალის ზედა კიდეს.</string>
     <string name="help_thermic_cursor_info">შეეხეთ უჯრას დროის, სიმაღლის, აწევის დიაპაზონის, ღრუბლის შრის, სანდოობისა და მოდელის დიაგნოსტიკის სანახავად.</string>
     <string name="help_thermic_dashed_lines_title">ხაზები, ზოლები და დიაგნოსტიკა:</string>
@@ -204,7 +249,7 @@
 
     <!-- Help dialog - Wind -->
     <string name="help_wind_title">ქარის პროგნოზის დახმარება</string>
-    <string name="help_wind_summary">ქარის სიჩქარის ფერები გადადის ლურჯიდან მწვანეზე და წითელზე; წითელი აღნიშნავს სკალის მაქსიმუმს (km/h):</string>
+    <string name="help_wind_summary">ქარის სიჩქარის ფერები გადადის ლურჯიდან მწვანეზე და წითელზე; წითელი აღნიშნავს სკალის მაქსიმუმს ({unit}):</string>
     <string name="help_wind_model_levels_info">მარჯვენა კიდის ნიშნები აჩვენებს სიმაღლეებს, სადაც მოდელის ქარის პირდაპირი მონაცემებია. შუალედური მნიშვნელობები არჩეული საათისთვის ინტერპოლირდება.</string>
     <string name="help_wind_moisture_title">ტენიანობის ნიშნები:</string>
     <string name="help_wind_ccl_line">ნარინჯისფერი CCL ხაზი – კუმულუსის სავარაუდო ფუძე, როდესაც გათბობა საკმარისია.</string>
@@ -214,8 +259,11 @@
     <string name="help_cloud_summary">ღრუბლის საფარი და მზის ენერგია მიწაზე.</string>
     <string name="help_cloud_legend_sun">მზის საათები – პირდაპირი მზის შუქი, რომელიც აღწევს მიწამდე.</string>
     <string name="help_cloud_legend_radiation">W/m² – მზის ენერგია მიწაზე; თერმიკის მთავარი გამშვები.</string>
-    <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low – ცის საფარი შრეების მიხედვით, არა ღრუბლის სისქე.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain – ალბათობა და რაოდენობა.</string>
+    <string name="help_cloud_legend_layers" formatted="false">მაღალი / საშუალო / დაბალი – ცის საფარი შრეების მიხედვით, არა ღრუბლის სისქე.</string>
+    <string name="help_cloud_legend_rain" formatted="false">წვიმა – ალბათობა და რაოდენობა.</string>
+    <string name="help_thermic_scale_start">სუსტი აწევა</string>
+    <string name="help_wind_scale_start">უქარო</string>
+    <string name="help_scale_maximum">სკალის მაქსიმუმი</string>
 
     <!-- Help dialog - Status messages -->
     <string name="help_status_no_place">ადგილი ჯერ არ არის არჩეული. გახსენით წერტილი რუკიდან ამ ეკრანისთვის პროგნოზის კონტექსტის ჩასატვირთად.</string>
@@ -223,7 +271,6 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">ამინდის მოდელი</string>
     <string name="help_data_downloaded_label">მონაცემები ჩამოტვირთულია</string>
-    <string name="help_model_generated_label">მოდელის გაშვება (სავარაუდო)</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">მონაცემთა ბაზის შეცდომა</string>

@@ -13,6 +13,4 @@ data class ForecastSnapshot(
     val resolvedModel: ForecastModel? = null,
     /** Number of forecast days currently cached for this place/model. */
     val forecastDays: Int = DEFAULT_FORECAST_DAYS,
-    /** Estimated UTC millis when the model run started, based on model update interval. */
-    val modelGeneratedAtMillis: Long? = null,
 )

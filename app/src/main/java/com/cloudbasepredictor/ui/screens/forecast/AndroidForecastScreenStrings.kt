@@ -38,6 +38,7 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
     override val noThermals = resources.getString(R.string.forecast_no_thermals)
     override val openHelp = resources.getString(R.string.cd_open_forecast_help)
     override val help by lazy { resources.forecastHelpStrings() }
+    override val chart = resources.forecastChartStrings()
     override val openPlaceDialog = resources.getString(R.string.cd_favorites)
 
     override fun placeDialogTitle(isFavorite: Boolean): String = resources.getString(
@@ -124,8 +125,39 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     statusNoPlace = getString(R.string.help_status_no_place),
     modelLabel = getString(R.string.help_model_label),
     dataDownloadedLabel = getString(R.string.help_data_downloaded_label),
-    modelGeneratedLabel = getString(R.string.help_model_generated_label),
-    thermicScaleStart = "weak air lift",
-    windScaleStart = "calm",
-    scaleMaximum = "scale maximum",
+    thermicScaleStart = getString(R.string.help_thermic_scale_start),
+    windScaleStart = getString(R.string.help_wind_scale_start),
+    scaleMaximum = getString(R.string.help_scale_maximum),
+)
+
+private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastChartStrings(
+    cloudHigh = getString(R.string.chart_cloud_high),
+    cloudMid = getString(R.string.chart_cloud_mid),
+    cloudLow = getString(R.string.chart_cloud_low),
+    rain = getString(R.string.chart_rain),
+    windNoData = getString(R.string.chart_wind_no_data),
+    parcel = getString(R.string.chart_parcel),
+    altitude = getString(R.string.chart_altitude),
+    airLift = getString(R.string.chart_air_lift),
+    top = getString(R.string.chart_top),
+    rawRange = getString(R.string.chart_raw_range),
+    rawLevels = getString(R.string.chart_raw_levels),
+    confidence = getString(R.string.chart_confidence),
+    confidenceHigh = getString(R.string.chart_confidence_high),
+    confidenceMedium = getString(R.string.chart_confidence_medium),
+    confidenceLow = getString(R.string.chart_confidence_low),
+    limit = getString(R.string.chart_limit),
+    limitHeating = getString(R.string.chart_limit_heating),
+    limitInversion = getString(R.string.chart_limit_inversion),
+    limitCloudBase = getString(R.string.chart_limit_cloud_base),
+    limitProfileTop = getString(R.string.chart_limit_profile_top),
+    limitRain = getString(R.string.chart_limit_rain),
+    limitWeakSun = getString(R.string.chart_limit_weak_sun),
+    limitWindShear = getString(R.string.chart_limit_wind_shear),
+    limitMissingData = getString(R.string.chart_limit_missing_data),
+    heatTrigger = getString(R.string.chart_heat_trigger),
+    heatDry = getString(R.string.chart_heat_dry),
+    cloudLayer = getString(R.string.chart_cloud_layer),
+    cloudBase = getString(R.string.chart_cloud_base),
+    diagnostics = getString(R.string.chart_diagnostics),
 )

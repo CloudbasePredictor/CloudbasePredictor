@@ -121,8 +121,6 @@ data class ForecastReadyUiState(
     override val resolvedModel: ForecastModel? = null,
     /** Timestamp (UTC millis) when the forecast data was last updated from the server. */
     val forecastUpdatedAtMillis: Long? = null,
-    /** Estimated UTC millis of the model run that produced this forecast. */
-    val modelGeneratedAtMillis: Long? = null,
     /** Terrain elevation in km ASL for the selected place. */
     val elevationKm: Float = 0f,
     override val favoritePlaces: List<SavedPlace> = emptyList(),

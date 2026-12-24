@@ -39,8 +39,8 @@ data class CloudLayerUiModel(
 data class CloudPrecipitationUiModel(
     /** Local hour of day (0–23). */
     val hour: Int,
-    /** Probability of precipitation (>0.1 mm) in preceding hour, percent (0–100). */
-    val probabilityPercent: Float,
+    /** Probability of precipitation (>0.1 mm) in preceding hour, percent (0–100). Null when the model has none. */
+    val probabilityPercent: Float?,
     /** Precipitation amount in preceding hour, mm (millimetres). */
     val amountMm: Float,
 )

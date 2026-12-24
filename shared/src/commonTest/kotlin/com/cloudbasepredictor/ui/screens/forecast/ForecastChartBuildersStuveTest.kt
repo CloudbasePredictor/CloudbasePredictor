@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
@@ -12,6 +13,7 @@ import com.cloudbasepredictor.domain.forecast.satMixingRatioGKg
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -133,26 +135,12 @@ class ForecastChartBuildersStuveTest {
     }
 
     @Test
-    fun buildStuveChartFromData_fallsBackToPlaceholderWhenSurfaceDataMissing() {
-        val chart = buildStuveChartFromData(
-            hourlyData = sampleHourlyForecastData(
-                points = listOf(
-                    sampleHourlyPoint(
-                        hour = 12,
-                        temperature2mC = null,
-                        dewPoint2mC = 7.0,
-                    ),
-                ),
-            ),
-            dayIndex = 0,
-            hour = 12,
+    fun buildStuveChartFromData_rejectsMissingSurfaceData() {
+        val data = sampleHourlyForecastData(
+            points = listOf(sampleHourlyPoint(hour = 12, temperature2mC = null, dewPoint2mC = 7.0)),
         )
 
-        assertEquals(12, chart.selectedHour)
-        assertTrue(
-            kotlin.math.abs(chart.surfacePressureHpa - 948f) > 0.01f,
-            "Placeholder chart should not reuse the 948 hPa sample surface pressure",
-        )
+        assertFailsWith<IncompleteForecastDataException> { buildStuveChartFromData(data, dayIndex = 0, hour = 12) }
     }
 
     private fun sampleHourlyForecastData(points: List<HourlyPoint>): HourlyForecastData {

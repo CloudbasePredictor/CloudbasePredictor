@@ -16,13 +16,19 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +46,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/CloudbasePredictor"
 private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
 private const val OPEN_METEO_URL = "https://open-meteo.com"
+private const val CC_BY_4_URL = "https://creativecommons.org/licenses/by/4.0/"
 private const val PARAGLIDINGEARTH_URL = "https://paragliding.earth"
 private const val OPENFREEMAP_URL = "https://openfreemap.org"
 private const val OPENTOPOMAP_URL = "https://opentopomap.org/about"
@@ -68,6 +75,23 @@ fun AboutScreen(
     val linkColor = MaterialTheme.colorScheme.primary
     fun openUrl(url: String) {
         uriHandler.openUri(url)
+    }
+
+    var showsLicenses by rememberSaveable { mutableStateOf(false) }
+    if (showsLicenses) {
+        AlertDialog(
+            onDismissRequest = { showsLicenses = false },
+            title = { Text(stringResource(R.string.about_open_source_licenses)) },
+            text = {
+                ThirdPartyLicenses(
+                    loadError = stringResource(R.string.forecast_refresh_failed),
+                    retry = stringResource(R.string.action_retry),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showsLicenses = false }) { Text(stringResource(R.string.action_close)) }
+            },
+        )
     }
 
     Column(
@@ -170,6 +194,8 @@ fun AboutScreen(
                                 title = stringResource(R.string.about_open_meteo),
                                 url = OPEN_METEO_URL,
                             ),
+                            detail = stringResource(R.string.about_open_meteo_detail),
+                            relatedLinks = listOf(DataSourceLink(title = "CC BY 4.0", url = CC_BY_4_URL)),
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )
@@ -270,6 +296,12 @@ fun AboutScreen(
                             onOpenUrl = ::openUrl,
                         )
                     },
+                )
+
+                LinkText(
+                    title = stringResource(R.string.about_open_source_licenses),
+                    linkColor = linkColor,
+                    onClick = { showsLicenses = true },
                 )
             }
         }
@@ -395,6 +427,13 @@ private fun LinkText(
     url: String,
     linkColor: Color,
     onOpenUrl: (String) -> Unit,
+) = LinkText(title = title, linkColor = linkColor, onClick = { onOpenUrl(url) })
+
+@Composable
+private fun LinkText(
+    title: String,
+    linkColor: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Text(
@@ -403,7 +442,7 @@ private fun LinkText(
             color = linkColor,
             textDecoration = TextDecoration.Underline,
         ),
-        modifier = modifier.clickable { onOpenUrl(url) },
+        modifier = modifier.clickable(onClick = onClick),
     )
 }
 

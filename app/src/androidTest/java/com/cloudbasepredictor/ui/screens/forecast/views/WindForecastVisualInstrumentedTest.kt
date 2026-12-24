@@ -2,12 +2,15 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 
 import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertTrue
@@ -29,6 +32,7 @@ class WindForecastVisualInstrumentedTest {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 WindForecastView(
+                    strings = ForecastPreviewData.chartStrings,
                     uiState = SimulatedTestData.forecastUiState(
                         context = composeRule.activity,
                         mode = ForecastMode.WIND,
@@ -53,6 +57,27 @@ class WindForecastVisualInstrumentedTest {
         assertTrue(
             "Wind forecast should keep the wind-speed cell colors visible behind overlays.",
             pixels.countWindSpeedBackgroundColors() > pixels.size / 20,
+        )
+    }
+
+    @Test
+    fun windView_withoutALevelInView_saysSoInsteadOfDrawingWind() {
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                WindForecastView(
+                    strings = ForecastPreviewData.chartStrings,
+                    uiState = ForecastPreviewData.windWithoutLevelsState,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(ForecastPreviewData.chartStrings.windNoData).assertIsDisplayed()
+        val image = composeRule.onNodeWithTag(WIND_VIEW).captureToImage()
+        val pixels = IntArray(image.width * image.height)
+        image.readPixels(pixels)
+        assertTrue(
+            "The plot should show no wind-speed colors.",
+            pixels.countWindSpeedBackgroundColors() < pixels.size / 100,
         )
     }
 }
