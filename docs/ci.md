@@ -34,6 +34,7 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact |
+| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. It covers what the bundled simulated forecast runs through, decoding included, not the network path of real data (Ktor, OkHttp). Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `webkit` | the whole `web-verify.yml`, with the mobile WebKit input gate on macOS |
 | `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
@@ -105,6 +106,7 @@ bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
 
 # With an emulator running:
 TESTS=com.cloudbasepredictor.ui.screens.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
+bash scripts/ci/emulator-check.sh release-smoke   # needs python3; output in app/build/reports/release-smoke/
 
 # Needs CPython 3.12 or 3.13 (PYTHON=python3.13 to choose one):
 bash scripts/ci/fdroid-scan.sh

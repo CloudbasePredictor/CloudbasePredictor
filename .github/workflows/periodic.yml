@@ -4,7 +4,8 @@ run-name: >-
   || 'Periodic checks' }}
 
 # Checks too slow or too dependent on the outside world for every pull request: the emulator
-# suites, both screenshot sets, the F-Droid scanner and the CodeQL Kotlin analysis. Live backend
+# suites, both screenshot sets, the release smoke test of the minified APK, the F-Droid scanner and
+# the CodeQL Kotlin analysis. Live backend
 # tests (real Open-Meteo API) are manual only: they run only when selected
 # (`-f checks=live-backend`), never on the schedule, in the default selection or on a ci-probe push,
 # because upstream slowness fails them. A scheduled run on master is skipped when that commit already
@@ -27,15 +28,15 @@ on:
       checks:
         description: >-
           Space-separated check ids to run; empty runs all except live-backend:
-          instrumented instrumented-16kb screenshots design-screenshots webkit fdroid codeql-kotlin,
-          and live-backend (manual only)
+          instrumented instrumented-16kb screenshots design-screenshots release-smoke webkit fdroid
+          codeql-kotlin, and live-backend (manual only)
         type: string
         default: ""
       tests:
         description: >-
           Instrumentation test filter for the emulator checks, passed as the runner's `class`
           argument (Class or Class#method, comma-separated) in place of the check's own selection;
-          empty runs each check's whole suite
+          empty runs each check's whole suite; release-smoke ignores it
         type: string
         default: ""
   push:
@@ -76,7 +77,7 @@ jobs:
           CHECKS: ${{ inputs.checks }}
         run: |
           # live-backend (real Open-Meteo API) is manual only: it runs only when named in CHECKS.
-          default="instrumented instrumented-16kb screenshots design-screenshots webkit fdroid codeql-kotlin"
+          default="instrumented instrumented-16kb screenshots design-screenshots release-smoke webkit fdroid codeql-kotlin"
           known="$default live-backend"
           selected="${CHECKS:-$default}"
           for id in $selected; do
@@ -100,7 +101,8 @@ jobs:
             {"id": "instrumented-16kb", "name": "Instrumented tests (API 36, 16 KB pages)", "api-level": 36, "target": "google_apis_ps16k"},
             {"id": "live-backend", "name": "Live backend tests (real Open-Meteo)", "api-level": 34, "target": "google_apis"},
             {"id": "screenshots", "name": "Screenshots", "api-level": 34, "target": "google_apis"},
-            {"id": "design-screenshots", "name": "Design system screenshots", "api-level": 34, "target": "google_apis"}
+            {"id": "design-screenshots", "name": "Design system screenshots", "api-level": 34, "target": "google_apis"},
+            {"id": "release-smoke", "name": "Release smoke test (minified APK)", "api-level": 34, "target": "google_apis"}
           ]
           JSON
           )"
@@ -112,7 +114,9 @@ jobs:
           echo "Checks: ${selected:-none}" >> "$GITHUB_STEP_SUMMARY"
 
   # The full instrumented suite on API 34 and on API 36 with 16 KB memory pages, live backend tests
-  # (real Open-Meteo API), and both screenshot sets (simulated data) kept as artifacts for review.
+  # (real Open-Meteo API), both screenshot sets (simulated data) kept as artifacts for review, and
+  # the minified release APK started and walked through (scripts/ci/release-smoke.sh), which finds
+  # an R8 break that the debug build of the instrumented suites cannot show.
   emulator:
     name: ${{ matrix.name }}
     needs: plan
@@ -167,13 +171,15 @@ jobs:
           if-no-files-found: error
 
       - name: Upload test reports
-        if: ${{ !cancelled() && (failure() || startsWith(matrix.id, 'instrumented')) }}
+        if: ${{ !cancelled() && (failure() || startsWith(matrix.id, 'instrumented') || matrix.id == 'release-smoke') }}
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.id }}-reports
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+            app/build/reports/release-smoke/
+            app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: ignore
 
   # The whole web verification, with the mobile WebKit input gate on macOS (Linux everywhere else).

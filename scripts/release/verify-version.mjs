@@ -3,8 +3,8 @@
 // Checks that every place a release version is written by hand agrees with the others.
 //
 // A release touches five things: `cloudbaseVersionName` in gradle.properties, `versionCode` and
-// `versionName` in app/build.gradle.kts, the F-Droid build entries, the store changelog,
-// and the git tag. Nothing tied them together: version 1.9.1 was committed with F-Droid entries that
+// `versionName` in app/build.gradle.kts, the F-Droid build entries, the store changelog with its
+// F-Droid copies, and the git tag. Nothing tied them together: version 1.9.1 was committed with F-Droid entries that
 // build from the tag `v1.9.1`, the tag was never pushed, and the metadata pointed at a commit that
 // did not exist for months.
 //
@@ -29,6 +29,7 @@ export const ABI_VERSION_CODE_OFFSETS = Object.freeze({
 // Google Play rejects release notes longer than this.
 const MAX_CHANGELOG_CHARACTERS = 500;
 const VERSION_NAME_PATTERN = /^\d+\.\d+\.\d+$/u;
+const CHANGELOG_DIRECTORY = "fastlane/metadata/android/en-US/changelogs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -87,16 +88,26 @@ export async function readReleaseFacts(root = repositoryRoot) {
   const versionCode = versionCodeText === undefined ? null : Number(versionCodeText);
   const appVersionName = appBuildFile.match(/^\s*versionName\s*=\s*"([^"$]*)"\s*$/mu)?.[1] ?? null;
 
-  const changelogPath =
-    versionCode === null ? null : `fastlane/metadata/android/en-US/changelogs/${versionCode * 10}.txt`;
-  const changelog = changelogPath === null ? null : await readOptional(path.join(root, ...changelogPath.split("/")));
+  const readChangelog = async (code) => {
+    const changelogFile = `${CHANGELOG_DIRECTORY}/${code}.txt`;
+    return { path: changelogFile, text: await readOptional(path.join(root, ...changelogFile.split("/"))) };
+  };
+  const store = versionCode === null ? null : await readChangelog(versionCode * 10);
+  // F-Droid shows only a changelog named after the versionCode of an APK it ships: the ABI APKs.
+  const abiChangelogs = [];
+  if (versionCode !== null) {
+    for (const [abi, offset] of Object.entries(ABI_VERSION_CODE_OFFSETS)) {
+      abiChangelogs.push({ abi, ...(await readChangelog(versionCode * 10 + offset)) });
+    }
+  }
 
   return {
     versionName,
     versionCode,
     appVersionName,
-    changelogPath,
-    changelog,
+    changelogPath: store?.path ?? null,
+    changelog: store?.text ?? null,
+    abiChangelogs,
     metadata: metadataText === null ? null : parseFdroidMetadata(metadataText),
   };
 }
@@ -111,7 +122,7 @@ export async function readReleaseFacts(root = repositoryRoot) {
  */
 export function findVersionProblems(facts, { tag = null, existingTags = null } = {}) {
   const problems = [];
-  const { versionName, versionCode, appVersionName, changelogPath, changelog, metadata } = facts;
+  const { versionName, versionCode, appVersionName, changelogPath, changelog, abiChangelogs, metadata } = facts;
 
   if (versionName === null) {
     problems.push("gradle.properties does not define cloudbaseVersionName");
@@ -146,6 +157,15 @@ export function findVersionProblems(facts, { tag = null, existingTags = null } =
     problems.push(
       `Store changelog ${changelogPath} has ${changelog.trim().length} characters; the limit is ${MAX_CHANGELOG_CHARACTERS}`,
     );
+  }
+  // F-Droid matches a changelog file to an APK by its exact versionCode, so it never shows the store
+  // changelog, which is named after the universal APK and the app bundle.
+  for (const { abi, path: abiChangelogPath, text } of abiChangelogs) {
+    if (text === null) {
+      problems.push(`Missing F-Droid changelog ${abiChangelogPath} (${abi}), a copy of the store changelog`);
+    } else if (changelog !== null && text !== changelog) {
+      problems.push(`F-Droid changelog ${abiChangelogPath} (${abi}) differs from the store changelog ${changelogPath}`);
+    }
   }
 
   if (metadata === null) {
@@ -237,6 +257,7 @@ async function main() {
   console.log(`versionName:  ${facts.versionName}`);
   console.log(`versionCode:  ${facts.versionCode} (AAB ${facts.versionCode * 10}, ABI APKs up to ${facts.versionCode * 10 + 4})`);
   console.log(`changelog:    ${facts.changelogPath}`);
+  console.log(`F-Droid:      ${facts.abiChangelogs.map((entry) => path.basename(entry.path)).join(", ")}`);
   if (args.tag) console.log(`tag:          ${args.tag}`);
   if (existingTags) {
     const released = existingTags.has(`v${facts.versionName}`);

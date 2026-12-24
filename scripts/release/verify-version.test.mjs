@@ -21,9 +21,21 @@ function buildsFor(versionName, versionCode) {
   }));
 }
 
-/** A consistent set of facts for version 1.9.1 (versionCode 18) with 1.9.0 released before it. */
+/** F-Droid copies of `changelog` for the ABI APKs of `versionCode`. */
+function abiChangelogsFor(versionCode, changelog) {
+  return Object.entries(ABI_VERSION_CODE_OFFSETS).map(([abi, offset]) => ({
+    abi,
+    path: `fastlane/metadata/android/en-US/changelogs/${versionCode * 10 + offset}.txt`,
+    text: changelog,
+  }));
+}
+
+/**
+ * A consistent set of facts for version 1.9.1 (versionCode 18) with 1.9.0 released before it. The
+ * F-Droid changelogs copy the store changelog of the overrides unless they are overridden as well.
+ */
 function consistentFacts(overrides = {}) {
-  return {
+  const facts = {
     versionName: "1.9.1",
     versionCode: 18,
     appVersionName: "1.9.1",
@@ -36,6 +48,8 @@ function consistentFacts(overrides = {}) {
     },
     ...overrides,
   };
+  facts.abiChangelogs ??= abiChangelogsFor(facts.versionCode, facts.changelog);
+  return facts;
 }
 
 function withMetadata(change) {
@@ -53,6 +67,7 @@ test("the files of this repository agree with each other", async () => {
   const facts = await readReleaseFacts(repositoryRoot);
 
   assert.match(facts.versionName ?? "", /^\d+\.\d+\.\d+$/u);
+  assert.equal(facts.abiChangelogs.length, Object.keys(ABI_VERSION_CODE_OFFSETS).length);
   assert.ok(facts.metadata.builds.length >= 4, "the F-Droid metadata must be parsed into build entries");
   assert.deepEqual(findVersionProblems(facts), []);
 });
@@ -123,6 +138,32 @@ test("changelog problems: empty and longer than the store limit", () => {
   assert.match(findVersionProblems(consistentFacts({ changelog: "x".repeat(501) }))[0], /501 characters; the limit is 500/u);
   assert.deepEqual(findVersionProblems(consistentFacts({ changelog: `${"я".repeat(500)}\n` })), []);
   assert.match(findVersionProblems(consistentFacts({ changelog: "🪂".repeat(251) }))[0], /502 characters/u);
+});
+
+test("F-Droid needs a copy of the store changelog for every ABI APK versionCode", () => {
+  const abiChangelogs = abiChangelogsFor(18, "Fixed wind interpolation.\n");
+  abiChangelogs.find((entry) => entry.abi === "x86").text = null;
+  abiChangelogs.find((entry) => entry.abi === "x86_64").text = "Fixed wind.\n";
+
+  assert.deepEqual(findVersionProblems(consistentFacts({ abiChangelogs })), [
+    "Missing F-Droid changelog fastlane/metadata/android/en-US/changelogs/183.txt (x86), a copy of the store changelog",
+    "F-Droid changelog fastlane/metadata/android/en-US/changelogs/184.txt (x86_64) differs from the store changelog " +
+      "fastlane/metadata/android/en-US/changelogs/180.txt",
+  ]);
+});
+
+test("a version code bumped without F-Droid changelogs names each missing file", () => {
+  const problems = findVersionProblems(
+    consistentFacts({
+      versionCode: 19,
+      changelogPath: "fastlane/metadata/android/en-US/changelogs/190.txt",
+      abiChangelogs: abiChangelogsFor(19, null),
+    }),
+  );
+
+  for (const code of [191, 192, 193, 194]) {
+    assert.ok(problems.some((problem) => problem.startsWith(`Missing F-Droid changelog fastlane/metadata/android/en-US/changelogs/${code}.txt `)));
+  }
 });
 
 test("F-Droid entry mistakes: wrong ABI, wrong commit, and a version code above the current one", () => {
