@@ -1,7 +1,9 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import android.view.KeyEvent
+import android.os.Build
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +15,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.filters.SdkSuppress
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -65,9 +67,16 @@ class PlaceDialogInstrumentedTest {
         assertBackInTheDialog()
     }
 
+    // A Back key sent right after the tap goes to the keyboard from typing or to the place dialog,
+    // whichever the system still routes keys to; a pilot's Back comes later. So it goes straight to
+    // the question, which is the window opened last.
     @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.Q)
     fun back_returnsToTheDialogWithTheTypedName() {
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        composeRule.runOnUiThread {
+            val question = WindowInspector.getGlobalWindowViews().last()
+            checkNotNull(question.findViewTreeOnBackPressedDispatcherOwner()).onBackPressedDispatcher.onBackPressed()
+        }
 
         assertBackInTheDialog()
     }
