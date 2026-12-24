@@ -165,14 +165,14 @@ internal data class WebOverlayStyle(
 /**
  * CSS `path()` (even-odd) that keeps the HTML view with bounds [view] visible everywhere except where
  * one of the [cards] lies over it; a card may lie on another. All rectangles are in CSS pixels; the
- * result is relative to the view.
+ * result is relative to the view. It is never empty: a browser ignores such a path and keeps the last one.
  */
 internal fun htmlViewCutoutPath(view: Rect, cards: List<Rect>, cornerRadius: Float): String {
     val wholeView = Path().apply { addRect(Rect(Offset.Zero, view.size)) }
     return cards.fold(wholeView) { visible, card ->
         val hole = roundedRectPath(card.translate(-view.left, -view.top), cornerRadius)
         Path.combine(PathOperation.Difference, visible, hole)
-    }.toSvg()
+    }.toSvg().ifBlank { NOTHING_VISIBLE_PATH }
 }
 
 /** Like `addRoundRect`, but with cubic corners: `toSvg()` leaves out the conic ones that it uses. */
@@ -199,6 +199,9 @@ internal fun brightnessBehindOverlays(count: Int): Float = (1f - SCRIM_ALPHA).po
 internal val WebOverlayCornerRadius = 28.dp
 private val OverlayElevation = 6.dp
 private const val SCRIM_ALPHA = 0.5f
+
+/** A valid path without any area. */
+private const val NOTHING_VISIBLE_PATH = "M0 0Z"
 
 /** The length of the Bézier handles of a quarter circle, relative to its radius. */
 private const val CIRCLE_HANDLE = 0.5523f

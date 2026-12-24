@@ -60,6 +60,13 @@ class WebOverlayTest {
     }
 
     @Test
+    fun viewBehindTheCardsCompletelyGetsAPathThatShowsNothing() {
+        val halves = listOf(Rect(0f, 0f, 300f, 800f), Rect(200f, 0f, 600f, 800f))
+
+        assertEquals("M0 0Z", htmlViewCutoutPath(view, halves, cornerRadius = 28f))
+    }
+
+    @Test
     fun everyOverlayDimsThePageBehindIt() {
         assertEquals(1f, brightnessBehindOverlays(0))
         assertEquals(0.5f, brightnessBehindOverlays(1))

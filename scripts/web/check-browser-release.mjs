@@ -1721,7 +1721,7 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} click outside the dialog does not reach the map`, !selected);
 
     await clickControlWithMouse(client, star, timeout);
-    const bin = `Remove ${removed} from favorites`;
+    const bin = `Delete ${removed} from favorites`;
     const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
     const asks = (snapshot) => asksToDelete(snapshot, removed);
     const before = await storedFavorites();

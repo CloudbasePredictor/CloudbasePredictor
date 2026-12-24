@@ -291,7 +291,7 @@ val englishWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Open-source licenses",
     favoritesEmpty = "No favorite locations yet. Choose a location on the map and save it " +
         "to keep forecasts one tap away.",
-    removeFavoriteContentDescription = "Remove %s from favorites",
+    removeFavoriteContentDescription = "Delete %s from favorites",
     deleteFavoriteQuestion = "Delete %s from favorites?",
     openForecastContentDescription = "Open forecast for %s",
     favoritesStorage = englishFavoritesStorageStrings,
@@ -437,7 +437,7 @@ val germanWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Open-Source-Lizenzen",
     favoritesEmpty = "Noch keine Favoriten. Wähle einen Ort auf der Karte und speichere ihn, " +
         "damit Vorhersagen nur einen Tipp entfernt sind.",
-    removeFavoriteContentDescription = "%s aus Favoriten entfernen",
+    removeFavoriteContentDescription = "%s aus den Favoriten löschen",
     deleteFavoriteQuestion = "%s aus den Favoriten löschen?",
     openForecastContentDescription = "Vorhersage für %s öffnen",
     favoritesStorage = germanFavoritesStorageStrings,
@@ -583,7 +583,7 @@ val spanishWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licencias de código abierto",
     favoritesEmpty = "Aún no hay ubicaciones favoritas. Elige una ubicación en el mapa y guárdala " +
         "para tener los pronósticos a un toque.",
-    removeFavoriteContentDescription = "Quitar %s de favoritos",
+    removeFavoriteContentDescription = "Eliminar %s de favoritos",
     deleteFavoriteQuestion = "¿Eliminar %s de favoritos?",
     openForecastContentDescription = "Abrir pronóstico de %s",
     favoritesStorage = spanishFavoritesStorageStrings,
@@ -732,7 +732,7 @@ val frenchWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licences open source",
     favoritesEmpty = "Aucun lieu favori pour le moment. Choisissez un lieu sur la carte et enregistrez-le " +
         "pour garder les prévisions à portée de main.",
-    removeFavoriteContentDescription = "Retirer %s des favoris",
+    removeFavoriteContentDescription = "Supprimer %s des favoris",
     deleteFavoriteQuestion = "Supprimer %s des favoris\u00A0?",
     openForecastContentDescription = "Ouvrir les prévisions pour %s",
     favoritesStorage = frenchFavoritesStorageStrings,
@@ -878,7 +878,7 @@ val portugueseWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licenças de código aberto",
     favoritesEmpty = "Ainda não há locais favoritos. Escolha um local no mapa e guarde-o " +
         "para ter as previsões a um toque de distância.",
-    removeFavoriteContentDescription = "Remover %s dos favoritos",
+    removeFavoriteContentDescription = "Eliminar %s dos favoritos",
     deleteFavoriteQuestion = "Eliminar %s dos favoritos?",
     openForecastContentDescription = "Abrir a previsão de %s",
     favoritesStorage = portugueseFavoritesStorageStrings,
@@ -1462,7 +1462,7 @@ val chineseWebStrings = WebStrings(
     aboutMapRendering = "地图渲染",
     aboutOpenSourceLicenses = "开源许可",
     favoritesEmpty = "还没有收藏地点。在地图上选择一个地点并保存，即可一键查看预报。",
-    removeFavoriteContentDescription = "将 %s 从收藏中移除",
+    removeFavoriteContentDescription = "将 %s 从收藏中删除",
     deleteFavoriteQuestion = "要将 %s 从收藏中删除吗？",
     openForecastContentDescription = "打开 %s 的预报",
     favoritesStorage = chineseFavoritesStorageStrings,

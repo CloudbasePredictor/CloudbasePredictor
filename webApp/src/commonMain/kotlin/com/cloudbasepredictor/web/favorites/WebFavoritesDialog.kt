@@ -148,7 +148,8 @@ private fun FavoriteDialogRow(
             onDismiss = {
                 asksToDelete = false
                 // Back to where the question came from; after a removal the list takes the focus.
-                binFocus.requestFocus()
+                // The row can have gone meanwhile.
+                runCatching { binFocus.requestFocus() }
             },
         )
     }
