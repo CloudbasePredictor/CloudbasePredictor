@@ -12,11 +12,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.backGesture
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,5 +98,41 @@ class ForecastOverlayBackDismissInstrumentedTest {
 
         composeRule.onNodeWithTag(WIND_CHART_CANVAS)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "idle"))
+    }
+
+    @Test
+    fun forecastScreen_overlayTakesTheBackGestureBeforeTheScreenBelow() {
+        var navigatedBack = 0
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                // Stands for the navigation, which gets back after the forecast lets it pass.
+                BackHandler { navigatedBack++ }
+                ForecastScreen(
+                    uiState = SimulatedTestData.forecastUiState(composeRule.activity, mode = ForecastMode.THERMIC),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(THERMIC_VIEW).performTouchInput { click(center) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(THERMIC_CURSOR_PANEL).assertExists()
+
+        gesture(commit = false)
+        composeRule.onNodeWithTag(THERMIC_CURSOR_PANEL).assertExists()
+        assertEquals(0, navigatedBack)
+
+        gesture(commit = true)
+        composeRule.onNodeWithTag(THERMIC_CURSOR_PANEL).assertDoesNotExist()
+        assertEquals(0, navigatedBack)
+
+        gesture(commit = true)
+        assertEquals(1, navigatedBack)
+    }
+
+    private fun gesture(commit: Boolean) {
+        composeRule.runOnUiThread { composeRule.activity.backGesture(commit) }
+        composeRule.waitForIdle()
     }
 }

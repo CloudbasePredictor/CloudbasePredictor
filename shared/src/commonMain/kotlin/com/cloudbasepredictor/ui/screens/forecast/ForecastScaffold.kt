@@ -23,11 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +43,7 @@ import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
 import com.cloudbasepredictor.ui.preview.previewForecastScreenActions
+import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandler
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
@@ -58,7 +61,7 @@ fun ForecastScaffold(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
-    mapPanel: (@Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit)?,
+    mapPanel: ForecastMapPanelSlot?,
     modifier: Modifier = Modifier,
     controls: ForecastControls = ForecastControls.AROUND_CHART,
     altitudeChartModifier: Modifier = Modifier,
@@ -110,7 +113,7 @@ fun ForecastScaffold(
                     mapPanel = mapPanel,
                     messages = messages,
                     altitudeChartModifier = altitudeChartModifier,
-                    // Beside the controls the chart reaches the top of the window.
+                    // Beside the controls nothing above the chart keeps it from under the status bar.
                     topInsets = if (controls == ForecastControls.BESIDE_CHART) {
                         WindowInsets.statusBars
                     } else {
@@ -183,6 +186,31 @@ private fun ForecastHeader(
     }
 }
 
+/**
+ * The map panel in the chart area. It reports in pixels how much of the bottom it covers; while an overlay
+ * on the chart is open, chartTakesBack says that the overlay closes first on Back.
+ */
+typealias ForecastMapPanelSlot =
+    @Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit, chartTakesBack: Boolean) -> Unit
+
+/** [handler], which also tells [onEnabledChanged] whether it wants the next Back. */
+@Composable
+private fun rememberTrackedBackHandler(
+    handler: ForecastOverlayBackHandler,
+    onEnabledChanged: (Boolean) -> Unit,
+): ForecastOverlayBackHandler {
+    val currentOnEnabledChanged by rememberUpdatedState(onEnabledChanged)
+    return remember(handler) {
+        { enabled, onBack ->
+            DisposableEffect(enabled) {
+                currentOnEnabledChanged(enabled)
+                onDispose { currentOnEnabledChanged(false) }
+            }
+            handler(enabled, onBack)
+        }
+    }
+}
+
 @Composable
 private fun ForecastChartArea(
     uiState: ForecastUiState,
@@ -190,18 +218,24 @@ private fun ForecastChartArea(
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
     onOpenDialog: (ForecastDialog) -> Unit,
-    mapPanel: (@Composable BoxWithConstraintsScope.(onHeightChanged: (Float) -> Unit) -> Unit)?,
+    mapPanel: ForecastMapPanelSlot?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
-    /** What the system draws over the top of the chart. */
+    /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     var mapPanelHeightPx by remember { mutableFloatStateOf(0f) }
     var modelButtonBottomPx by remember { mutableIntStateOf(0) }
+    // The overlay lies on top, so Back closes it before the map panel; the order of the handlers
+    // in the dispatcher would depend on which of them was composed last.
+    var isChartOverlayOpen by remember { mutableStateOf(false) }
+    val chartOverlayBackHandler = rememberTrackedBackHandler(platform.overlayBackHandler) { isChartOverlayOpen = it }
 
-    BoxWithConstraints(modifier = modifier.testTag(ForecastTestTags.FORECAST_CHART_AREA)) {
+    BoxWithConstraints(
+        modifier = modifier.windowInsetsPadding(topInsets).testTag(ForecastTestTags.FORECAST_CHART_AREA),
+    ) {
         val contentModifier = Modifier
             .fillMaxWidth()
             .height((maxHeight - with(density) { mapPanelHeightPx.toDp() }).coerceAtLeast(0.dp))
@@ -214,7 +248,7 @@ private fun ForecastChartArea(
                     uiState = uiState,
                     description = strings.chartDescription(uiState.forecastText),
                     strings = strings,
-                    overlayBackHandler = platform.overlayBackHandler,
+                    overlayBackHandler = chartOverlayBackHandler,
                     topOverlayClearance = with(density) { modelButtonBottomPx.toDp() },
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
@@ -224,7 +258,6 @@ private fun ForecastChartArea(
                     onClick = { onOpenDialog(ForecastDialog.HELP) },
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .windowInsetsPadding(topInsets)
                         .padding(start = HELP_BUTTON_START, top = 8.dp),
                 )
             }
@@ -233,7 +266,7 @@ private fun ForecastChartArea(
         if (mapPanel == null) {
             mapPanelHeightPx = 0f
         } else {
-            mapPanel { mapPanelHeightPx = it }
+            mapPanel({ mapPanelHeightPx = it }, isChartOverlayOpen)
         }
         Box(
             modifier = Modifier
@@ -251,7 +284,6 @@ private fun ForecastChartArea(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .onSizeChanged { modelButtonBottomPx = it.height }
-                .windowInsetsPadding(topInsets)
                 .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
         )
     }
@@ -355,7 +387,7 @@ private fun ForecastScaffoldPreview() {
             strings = PreviewForecastScreenStrings,
             actions = previewForecastScreenActions,
             platform = PreviewForecastScreenPlatform,
-            mapPanel = {},
+            mapPanel = { _, _ -> },
         )
     }
 }
@@ -369,7 +401,7 @@ private fun ForecastScaffoldLandscapePreview() {
             strings = PreviewForecastScreenStrings,
             actions = previewForecastScreenActions,
             platform = PreviewForecastScreenPlatform,
-            mapPanel = {},
+            mapPanel = { _, _ -> },
             controls = ForecastControls.BESIDE_CHART,
         )
     }

@@ -137,7 +137,7 @@ fun ForecastScreen(
         mapPanel = if (layout.hasNavigationRail) {
             null
         } else {
-            { onHeightChanged ->
+            { onHeightChanged, chartTakesBack ->
                 ForecastMapPanel(
                     currentPlace = uiState.selectedPlace,
                     favoritePlaces = uiState.favoritePlaces,
@@ -146,6 +146,7 @@ fun ForecastScreen(
                     initiallyExpanded = initiallyExpandedMap,
                     onExpandedChanged = onMapExpandedChanged,
                     onPanelHeightChanged = onHeightChanged,
+                    chartTakesBack = chartTakesBack,
                     modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
                 )
             }

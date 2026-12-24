@@ -187,7 +187,8 @@ fun WebForecastDestination(
         mapPanel = if (layout.hasNavigationRail) {
             null
         } else {
-            { onHeightChanged ->
+            // The web map panel does not take the back button, so the chart overlay needs no turn first.
+            { onHeightChanged, _ ->
                 WebForecastMapPanel(
                     currentLocation = location,
                     favoritePlaces = favoritePlaces,
@@ -444,7 +445,7 @@ private fun WebForecastDestinationPreview() {
             strings = WebForecastScreenStrings(LocalWebStrings.current),
             actions = WebPreviewData.forecastScreenActions,
             platform = WebForecastScreenPlatform,
-            mapPanel = {},
+            mapPanel = { _, _ -> },
         )
     }
 }
