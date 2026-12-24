@@ -75,7 +75,7 @@ class AtmosphericReferenceTest {
     fun moistAdiabatOfTheChartGrid_matchesIndependentSolutionOfItsEquation() {
         val cases = listOf(1000f to 20f, 850f to 7.512126f, 700f to -7.666025f, 500f to -32.462149f)
         cases.forEach { (pressureHpa, expectedTemperatureC) ->
-            assertEquals(expectedTemperatureC, moistAdiabatTempC(293.15f, pressureHpa), 0.05f, "$pressureHpa hPa")
+            assertEquals(expectedTemperatureC, moistAdiabatTempC(293.15f, pressureHpa), 0.002f, "$pressureHpa hPa")
         }
     }
 

@@ -49,7 +49,7 @@ that the forecast is meteorologically accurate to that precision.
 | --- | --- | --- | --- |
 | Published dry ascent | Four temperatures above | 0.03 °C | Engine `kappa = 0.286` versus reference `2/7`; maximum difference is about 0.027 °C |
 | Published moist ascent | Four temperatures above | 0.05 °C to 700 hPa, 0.15 °C at 500 hPa, 0.3 °C at 300 hPa | The engine's constants, temperature-dependent latent heat and virtual temperature; the difference grows with height to about 0.2 °C |
-| Moist adiabat of the chart grid | 20, 7.512126, -7.666025, -32.462149 °C at 1000, 850, 700, 500 hPa for 293.15 K | 0.05 °C | The engine stops after four iterations; the reference is the converged solution of the same equation, not of the physical moist ascent |
+| Moist adiabat of the chart grid | 20, 7.512126, -7.666025, -32.462149 °C at 1000, 850, 700, 500 hPa for 293.15 K | 0.002 °C | The engine's four iterations have converged to about 0.00001 °C, so the rest is Float arithmetic; one iteration already misses by more than the tolerance. The reference is the converged solution of the same equation, not of the physical moist ascent |
 | Relative humidity | 0.525116545 (20/10 °C), 0.192964046 (25/0 °C) | 0.000001 | Float arithmetic |
 | Standard-atmosphere surface pressure | 1013.25, 954.605969, 845.553532, 701.074448 hPa at 0, 500, 1500, 3000 m | 0.001 hPa | Rounded literals and Float result |
 | Published potential temperature | 290.972015 K | 0.02 K | Rounded kappa contributes about 0.019 K |

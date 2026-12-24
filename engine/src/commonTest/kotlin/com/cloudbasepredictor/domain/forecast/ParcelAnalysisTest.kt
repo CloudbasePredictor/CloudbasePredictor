@@ -90,12 +90,12 @@ class ParcelAnalysisTest {
 
     @Test
     fun interpolateHeight_isLinearInPressureBetweenLevels() {
-        // Unsorted on purpose: the levels are ordered by pressure inside.
-        val profile = listOf(level(850f, 1.5f), level(900f, 1.0f), level(700f, 3.0f))
+        // Unsorted on purpose, and not on one straight line: the levels are ordered by pressure inside.
+        val profile = listOf(level(850f, 1.5f), level(900f, 1.0f), level(700f, 3.6f))
 
         assertEquals(1.5f, interpolateHeightKmAtPressure(profile, 850f))
         assertEquals(1.2f, assertNotNull(interpolateHeightKmAtPressure(profile, 880f)), 0.0001f)
-        assertEquals(2.0f, assertNotNull(interpolateHeightKmAtPressure(profile, 800f)), 0.0001f)
+        assertEquals(2.2f, assertNotNull(interpolateHeightKmAtPressure(profile, 800f)), 0.0001f)
     }
 
     @Test
