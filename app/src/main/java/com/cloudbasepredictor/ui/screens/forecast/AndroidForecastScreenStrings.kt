@@ -96,6 +96,7 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     thermicSummary = getString(R.string.help_thermic_summary),
     thermicModelBlocksInfo = getString(R.string.help_thermic_model_blocks_info),
     thermicCursorInfo = getString(R.string.help_thermic_cursor_info),
+    thermicTypicalDeviation = getString(R.string.help_thermic_typical_deviation),
     thermicDashedLinesTitle = getString(R.string.help_thermic_dashed_lines_title),
     thermicDryTopLine = getString(R.string.help_thermic_dry_top_line),
     thermicCloudBaseLine = getString(R.string.help_thermic_cloud_base_line),

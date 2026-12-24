@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.ForecastMode
@@ -36,11 +37,17 @@ object SimulatedTestData {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun loadHourlyData(context: Context): HourlyForecastData {
-        val jsonString = context.assets.open(SimulatedForecastDataSource.ASSET_PATH)
-            .bufferedReader().use { it.readText() }
-        val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(jsonString)
-        return response.toHourlyForecastData()
+        val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(
+            context.readAsset(SimulatedForecastDataSource.ASSET_PATH),
+        )
+        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(
+            context.readAsset(SimulatedForecastDataSource.TERRAIN_ASSET_PATH),
+        )
+        return response.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull())
     }
+
+    private fun Context.readAsset(path: String): String =
+        assets.open(path).bufferedReader().use { it.readText() }
 
     fun forecastUiState(
         context: Context,

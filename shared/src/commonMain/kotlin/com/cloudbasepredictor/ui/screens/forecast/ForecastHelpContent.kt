@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
@@ -83,6 +84,11 @@ fun ForecastHelpContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    text = thermicTypicalDeviation(uiState.displayUnits, strings),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             ForecastMode.STUVE -> {
                 StuveDiagramLegend(strings)
@@ -117,6 +123,18 @@ fun forecastHelpSummary(uiState: ForecastReadyUiState, strings: ForecastHelpStri
             strings.windSummary.replace(HELP_UNIT_PLACEHOLDER, uiState.displayUnits.windSpeed.label)
         ForecastMode.CLOUD -> strings.cloudSummary
     }
+
+/** How the thermal top differs from measurements, in the altitude unit selected in Settings. */
+fun thermicTypicalDeviation(displayUnits: DisplayUnits, strings: ForecastHelpStrings): String {
+    val (typical, summit, winter) = when (displayUnits.altitude) {
+        AltitudeUnit.METERS -> listOf("300–400", "200–300", "150–200")
+        AltitudeUnit.FEET -> listOf("1000–1300", "650–1000", "500–650")
+    }.map { range -> "$range ${displayUnits.altitude.shortLabel}" }
+    return strings.thermicTypicalDeviation
+        .replace(HELP_TYPICAL_ERROR_PLACEHOLDER, typical)
+        .replace(HELP_SUMMIT_ERROR_PLACEHOLDER, summit)
+        .replace(HELP_WINTER_ERROR_PLACEHOLDER, winter)
+}
 
 @Composable
 private fun ForecastHelpModelInfo(

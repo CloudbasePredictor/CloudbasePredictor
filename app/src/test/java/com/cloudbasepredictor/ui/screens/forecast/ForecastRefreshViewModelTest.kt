@@ -522,7 +522,7 @@ class ForecastRefreshViewModelTest {
         var successfulRefreshes = 0
             private set
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
+        override fun observeForecast(place: SavedPlace, model: ForecastModel) = snapshots
         // The cached window stays usable throughout the test, including after the failed refresh.
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = true
 
@@ -550,7 +550,7 @@ class ForecastRefreshViewModelTest {
         var requests = 0
             private set
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
+        override fun observeForecast(place: SavedPlace, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = false
 
         override suspend fun loadForecast(
@@ -576,7 +576,7 @@ class ForecastRefreshViewModelTest {
         val requestedDays = mutableListOf<Int>()
         val requests get() = requestedDays.size
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
+        override fun observeForecast(place: SavedPlace, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
             snapshots.value?.let { clock.nowMillis() < it.refreshAtMillis(model, clock.nowMillis()) } ?: false
 

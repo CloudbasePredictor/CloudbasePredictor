@@ -53,7 +53,10 @@ data class SurfaceHeatingEstimate(
 private const val KAPPA = 0.286f
 
 /** Gravity, m/s². */
-private const val G = 9.81f
+internal const val GRAVITY_MPS2 = 9.81f
+
+/** 0 °C in kelvin. */
+internal const val KELVIN_OFFSET = 273.15f
 
 /** Specific gas constant for dry air, J/(kg·K). */
 private const val RD = 287f
@@ -97,11 +100,8 @@ private const val REFERENCE_RADIATION_WM2 = 900f
  * precipitation and local solar time. Returns °C offset.
  */
 fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
-    val hoursFromSolarNoon = abs(input.solarHour - SOLAR_NOON_HOUR)
     // Night time — no convective heating
-    if (input.isDay == false || hoursFromSolarNoon > HEATING_WINDOW_HALF_WIDTH_H) {
-        return 0f
-    }
+    if (!input.isInHeatingWindow()) return 0f
 
     // If we have shortwave radiation, use it as primary driver
     val radiationFraction = input.shortwaveRadiationWm2?.let {
@@ -109,13 +109,7 @@ fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
     }
 
     val cloudPenalty = if (radiationFraction != null) {
-        val low = input.cloudCoverLowPercent ?: 0f
-        when {
-            low >= 85f -> 0.60f
-            low >= 70f -> 0.40f
-            low >= 50f -> 0.20f
-            else -> 0f
-        }
+        lowCloudHeatingPenalty(input)
     } else {
         val low = (input.cloudCoverLowPercent ?: 0f) / 100f
         val mid = (input.cloudCoverMidPercent ?: 0f) / 100f
@@ -123,10 +117,9 @@ fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
         (low * 0.7f + mid * 0.4f + high * 0.15f).coerceIn(0f, 0.85f)
     }
 
-    // Precipitation suppresses thermals
-    val precipPenalty = if ((input.precipitationMm ?: 0f) > 0.1f) 0.6f else 0f
+    val precipPenalty = precipitationHeatingPenalty(input)
 
-    val solarFactor = solarElevationFactor(hoursFromSolarNoon)
+    val solarFactor = solarElevationFactor(input.hoursFromSolarNoon())
 
     val baseHeating = if (radiationFraction != null) {
         // Radiation-driven: up to ~MAX_SURFACE_HEATING_C at peak radiation
@@ -173,6 +166,38 @@ fun estimateThermalHeatingEstimate(input: SurfaceHeatingInput): SurfaceHeatingEs
     )
 }
 
+/**
+ * The part of [effectiveRadiationWm2] that heats the ground after the low cloud and rain penalties, W/m²; 0 at night,
+ * null without radiation data.
+ */
+internal fun heatingRadiationWm2(input: SurfaceHeatingInput, effectiveRadiationWm2: Float?): Float? = when {
+    effectiveRadiationWm2 == null -> null
+    !input.isInHeatingWindow() -> 0f
+    else -> effectiveRadiationWm2.coerceAtLeast(0f) *
+        (1f - lowCloudHeatingPenalty(input)) * (1f - precipitationHeatingPenalty(input))
+}
+
+private fun SurfaceHeatingInput.hoursFromSolarNoon(): Float = abs(solarHour - SOLAR_NOON_HOUR)
+
+private fun SurfaceHeatingInput.isInHeatingWindow(): Boolean =
+    isDay != false && hoursFromSolarNoon() <= HEATING_WINDOW_HALF_WIDTH_H
+
+/** Radiation data already hold most of the shade; this is the rest that thick low cloud takes away. */
+private fun lowCloudHeatingPenalty(input: SurfaceHeatingInput): Float {
+    val low = input.cloudCoverLowPercent ?: 0f
+    return LOW_CLOUD_HEATING_PENALTIES.firstOrNull { (coverPercent, _) -> low >= coverPercent }?.second ?: 0f
+}
+
+/** Low cloud cover from which a penalty applies, %, and the share of the heating it takes away. */
+private val LOW_CLOUD_HEATING_PENALTIES = listOf(85f to 0.60f, 70f to 0.40f, 50f to 0.20f)
+
+/** Precipitation suppresses thermals. */
+private fun precipitationHeatingPenalty(input: SurfaceHeatingInput): Float =
+    if ((input.precipitationMm ?: 0f) > MIN_PRECIPITATION_MM) PRECIPITATION_HEATING_PENALTY else 0f
+
+private const val MIN_PRECIPITATION_MM = 0.1f
+private const val PRECIPITATION_HEATING_PENALTY = 0.6f
+
 /** Simple solar elevation factor: 1 at solar noon, falling linearly to 0 eight hours away. */
 private fun solarElevationFactor(hoursFromSolarNoon: Float): Float =
     (1f - hoursFromSolarNoon / 8f).coerceIn(0f, 1f)
@@ -203,12 +228,12 @@ private fun wholeOffsetHours(utcOffsetSeconds: Int): Int = utcOffsetSeconds / SE
 
 /** Potential temperature θ (K) from temperature (°C) and pressure (hPa). */
 fun potentialTemperatureK(temperatureC: Float, pressureHpa: Float): Float {
-    return (temperatureC + 273.15f) * (1000f / pressureHpa).pow(KAPPA)
+    return (temperatureC + KELVIN_OFFSET) * (1000f / pressureHpa).pow(KAPPA)
 }
 
 /** Temperature (°C) from potential temperature θ (K) at a given pressure. */
 fun dryAdiabatTempC(thetaK: Float, pressureHpa: Float): Float {
-    return thetaK * (pressureHpa / 1000f).pow(KAPPA) - 273.15f
+    return thetaK * (pressureHpa / 1000f).pow(KAPPA) - KELVIN_OFFSET
 }
 
 /** Saturation mixing ratio (g/kg) at given temperature and pressure. */
@@ -235,7 +260,7 @@ fun moistAdiabatTempFromPointC(
 ): Float {
     if (abs(targetPressureHpa - startPressureHpa) < 0.01f) return startTemperatureC
 
-    var temperatureK = startTemperatureC + 273.15f
+    var temperatureK = startTemperatureC + KELVIN_OFFSET
     var pressureHpa = startPressureHpa
     val direction = if (targetPressureHpa < startPressureHpa) -1f else 1f
     val step = stepHpa * direction
@@ -250,25 +275,25 @@ fun moistAdiabatTempFromPointC(
             pressureHpa + step
         }
         val midpointPressureHpa = (pressureHpa + nextPressureHpa) / 2f
-        val temperatureC = temperatureK - 273.15f
+        val temperatureC = temperatureK - KELVIN_OFFSET
         val saturationVaporPressureHpa = satVaporPressureHpa(temperatureC)
         val saturationMixingRatioKgKg = EPSILON * saturationVaporPressureHpa /
             (midpointPressureHpa - saturationVaporPressureHpa).coerceAtLeast(0.01f)
         val latentHeatJKg = 2.501e6f - 2370f * temperatureC
-        val moistLapseRateKPerM = G * (
+        val moistLapseRateKPerM = GRAVITY_MPS2 * (
             1f + (latentHeatJKg * saturationMixingRatioKgKg) / (RD * temperatureK)
             ) / (
             CPD + (latentHeatJKg * latentHeatJKg * saturationMixingRatioKgKg * EPSILON) /
                 (RD * temperatureK * temperatureK)
             )
         val virtualTemperatureK = temperatureK * (1f + 0.61f * saturationMixingRatioKgKg)
-        val dTemperatureDpHpa = moistLapseRateKPerM * RD * virtualTemperatureK / (G * midpointPressureHpa)
+        val dTemperatureDpHpa = moistLapseRateKPerM * RD * virtualTemperatureK / (GRAVITY_MPS2 * midpointPressureHpa)
 
         temperatureK += dTemperatureDpHpa * (nextPressureHpa - pressureHpa)
         pressureHpa = nextPressureHpa
     }
 
-    return temperatureK - 273.15f
+    return temperatureK - KELVIN_OFFSET
 }
 
 /** Tetens formula: saturation vapor pressure (hPa) from temperature (°C). */

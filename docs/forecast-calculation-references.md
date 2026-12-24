@@ -100,6 +100,96 @@ pressure requested with `timezone=auto` and with `timezone=GMT` match with a shi
 The equation of time (at most 16 minutes) is left out. It changes the factor by at most 0.034; on the
 recorded Brauneck day the full 16 minutes move the tops of the drawn thermals by at most 25 m.
 
+## Thermal top and strength
+
+`ThermalForecastEngine` lifts a parcel from the place until it is as cold as the air around it. The heating at the
+ground (the trigger excess `H` of the section above) decides when thermals start; the parcel starts with less.
+
+### Start of the thermal
+
+| Line | Excess over the 2 m air |
+|---|---|
+| nominal | `min(1.0, 0.55 H)` °C |
+| low | nominal x 0.35 / 0.55 |
+| high | nominal x 0.80 / 0.55, or nominal when the hour is too stable |
+
+`ThermalTerrain` describes the place with 25 terrain heights: the place and 8 directions at 2, 5 and 10 km.
+
+- Valley depth is the 90th percentile of the 24 heights around minus the height of the place. The valley weight grows
+  from 0 at 500 m to 1 at 800 m.
+- Crest height is the height of the place minus the mean of the 16 heights within 5 km. The crest weight grows from 0
+  at 150 m to 1 at 450 m.
+
+With both weights 0 the table above is all. Otherwise (`ThermalStart`):
+
+- The start follows the free air at slope height plus `min(1.5, 0.55 H)` °C. At a valley floor it lies between the
+  excess of the table and that of the formula without terrain. On a crest it can be up to 3 °C colder than the 2 m
+  air. After that it is limited to 1 °C above a slope thermal in the free air, which can make it colder still when the
+  2 m air is very warm.
+- Above a valley floor a second thermal starts at slope height; the higher top counts. It needs `H >= 5` °C, or
+  `H >= 2` °C on a day whose largest `H` is at least 6 °C, and valley air at most 6 °C colder than the slope air.
+
+### Strength
+
+A column has one strength, `0.70 w*`, with 0.75 and 1.25 times that as the low and high value (`ColumnUpdraft`).
+`w* = (g / T * F * depth)^(1/3)` is the convective velocity scale of Deardorff. `F` is the radiation that heats the
+ground, after the penalties for low cloud and rain, divided by the density and heat capacity of the air. The factor
+0.70 also holds the share of the radiation that becomes heat in the air. The depth is the nominal top above the place;
+on a crest the crest height is added. Without radiation data the strength comes from the buoyancy in each layer.
+
+Thermals are drawn only in hours in which the formula without terrain would draw one below the new top.
+
+### Without terrain heights
+
+The older formula applies as a whole: excess `min(3, 0.55 H)` °C and strength from the buoyancy in each layer. The new
+rules without terrain would be worse at valley floors.
+
+The heights come from the Open-Meteo elevation API, in one request per place. The service counts its 25 points as 25
+calls, more than a whole forecast, so the app saves the heights on their own (`TerrainHeightsRepository`): under the
+coordinates rounded to four decimals, apart from the forecasts and without an end date. All models and refreshes of the
+place use them. The newest 200 places are kept, favorites before others.
+
+The forecast never waits for the heights. They are asked for when the forecast of a place has been shown for two
+seconds, so a map that is moved from place to place asks for none on the way. The chart of a new place therefore starts
+with the older formula and changes once when the heights come. After a failure the next refreshed forecast asks again.
+
+### Measured accuracy
+
+Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
+flight sites, from spring and summer of 2024 to 2026. The formula was fixed before they were looked at.
+
+| | Older formula | This formula |
+|---|---|---|
+| Top, airports | 492 m | 308 m |
+| Top, flight sites | 768 m | 374 m |
+| Top, valley floors among them | 728 m | 405 m |
+| Top, crests among them | 928 m | 318 m |
+| Strength, flight sites | 0.95 m/s | 0.51 m/s |
+| Strength, crests among them | 1.20 m/s | 0.77 m/s |
+
+On crests the top is mostly 200 to 300 m too high; at valley floors it can be off either way. The hours with thermals
+are practically the same and the cloud bases at the airports identical. On crests fewer cloud bases are drawn, and more
+of them are right: 19 of 28 instead of 17 of 63 are within 300 m of the flight ceiling.
+
+The largest known miss at valley floors is in October, on the earlier data: 79 cases at 5 places, on average about
+1,290 m too low. The older formula was about 1,360 m too low there.
+
+Limits: there are no unused winter data. On the earlier data the December top over European lowland got slightly worse,
+from 199 m to 232 m, mostly too low. Few stations are in the eastern USA, and no soundings come from Alpine airports.
+
+### Sources
+
+Consulted on 2026-12-24.
+
+- Deardorff, J. W., 1970: Convective Velocity and Temperature Scales for the Unstable Planetary Boundary Layer and for
+  Rayleigh Convection. J. Atmos. Sci., 27, 1211-1213,
+  [doi:10.1175/1520-0469(1970)027<1211:CVATSF>2.0.CO;2](https://doi.org/10.1175/1520-0469%281970%29027%3C1211%3ACVATSF%3E2.0.CO%3B2).
+- Flights: Korner, J., 2026: Paraglider flight logs as hypsometers: derived data and code,
+  [doi:10.5281/zenodo.23474337](https://doi.org/10.5281/zenodo.23474337), CC BY 4.0.
+- Terrain: [Open-Meteo elevation API](https://open-meteo.com/en/docs/elevation-api), Copernicus DEM GLO-90.
+
+`ThermalTerrainForecastTest` holds reference numbers from the implementation the formula was developed with.
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from

@@ -3,6 +3,11 @@ package com.cloudbasepredictor.ui.screens.forecast
 /** Stands for the selected unit in [ForecastHelpStrings.thermicSummary] and [ForecastHelpStrings.windSummary]. */
 const val HELP_UNIT_PLACEHOLDER = "{unit}"
 
+/** Stand for height ranges in the selected unit in [ForecastHelpStrings.thermicTypicalDeviation]. */
+const val HELP_TYPICAL_ERROR_PLACEHOLDER = "{typical}"
+const val HELP_SUMMIT_ERROR_PLACEHOLDER = "{summit}"
+const val HELP_WINTER_ERROR_PLACEHOLDER = "{winter}"
+
 /** Texts of [ForecastHelpContent], supplied by the platform's own localization. */
 @Suppress("LongParameterList")
 class ForecastHelpStrings(
@@ -10,6 +15,7 @@ class ForecastHelpStrings(
     val thermicSummary: String,
     val thermicModelBlocksInfo: String,
     val thermicCursorInfo: String,
+    val thermicTypicalDeviation: String,
     val thermicDashedLinesTitle: String,
     val thermicDryTopLine: String,
     val thermicCloudBaseLine: String,

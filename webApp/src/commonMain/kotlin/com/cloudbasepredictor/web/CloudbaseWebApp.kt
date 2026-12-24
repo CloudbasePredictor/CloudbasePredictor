@@ -270,6 +270,7 @@ private fun WebPanes(content: WebAppContent) {
             WebForecastDestination(
                 routeState = route,
                 repository = environment.forecastRepository,
+                terrainHeightsRepository = environment.terrainHeightsRepository,
                 preferences = content.preferences,
                 favoritePlaces = content.favoritePlaces,
                 onRouteChanged = navigation.onNavigate,

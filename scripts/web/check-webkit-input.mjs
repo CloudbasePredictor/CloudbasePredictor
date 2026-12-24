@@ -21,6 +21,10 @@ const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
 );
+const terrainHeightsBody = readFileSync(
+  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
+  "utf8",
+);
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;
 const TEXT_INPUT_PROBE = "Brauneck";
@@ -365,6 +369,10 @@ async function installDeterministicRoutes(browserContext) {
     const method = request.method();
     if (method !== "GET" && method !== "OPTIONS") {
       apiState.failures.push(`Unexpected forecast method: ${method}`);
+    }
+    if (url.pathname === "/v1/elevation") {
+      await fulfillJson(route, method === "OPTIONS" ? "{}" : terrainHeightsBody);
+      return;
     }
     if (url.pathname !== "/v1/forecast") {
       apiState.failures.push(`Unexpected forecast endpoint: ${url.pathname}`);

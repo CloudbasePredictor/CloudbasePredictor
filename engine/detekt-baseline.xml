@@ -27,7 +27,6 @@
     <ID>MagicNumber:ParcelAnalysis.kt:17.67f</ID>
     <ID>MagicNumber:ParcelAnalysis.kt:20</ID>
     <ID>MagicNumber:ParcelAnalysis.kt:243.5f</ID>
-    <ID>MagicNumber:ParcelAnalysis.kt:273.15f</ID>
     <ID>MagicNumber:ParcelAnalysis.kt:288.15</ID>
     <ID>MagicNumber:ParcelAnalysis.kt:3f</ID>
     <ID>MagicNumber:ParcelAnalysis.kt:4</ID>
@@ -87,7 +86,7 @@
     <ID>ReturnCount:CclAnalysis.kt:private fun analyzeCclMethod: CclHourlyResult</ID>
     <ID>ReturnCount:CclAnalysis.kt:private fun interpolatedMixingRatioAtPressure: PressureMixingRatio?</ID>
     <ID>ReturnCount:ParcelAnalysis.kt:fun interpolateHeightKmAtPressure: Float?</ID>
-    <ID>ReturnCount:ThermalForecastEngine.kt:ThermalForecastEngine$private fun analyzeTopScenario: ThermalTopScenarioResult</ID>
+    <ID>ReturnCount:ThermalForecastEngine.kt:ThermalForecastEngine$private fun analyzeTopScenario: ThermalTop</ID>
     <ID>ReturnCount:ThermalForecastEngine.kt:ThermalForecastEngine$private fun findMoistTop: Float?</ID>
     <ID>ReturnCount:ThermalForecastEngine.kt:ThermalForecastEngine$private fun findThermalLcl: PressureHeight</ID>
     <ID>ReturnCount:ThermalForecastEngine.kt:ThermalForecastEngine$private fun hasClearDryThermalSupport: Boolean</ID>

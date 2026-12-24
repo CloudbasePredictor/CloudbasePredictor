@@ -226,6 +226,7 @@
     <string name="help_thermic_summary">El color muestra la corriente ascendente estimada del aire en {unit}, no el ascenso neto del parapente. La escala va del azul pálido al rojo pasando por el verde.</string>
     <string name="help_thermic_model_blocks_info">Los cuadrados de color son intervalos de tiempo y altitud; los rojos sólidos marcan el límite superior de la escala de ascendencia.</string>
     <string name="help_thermic_cursor_info">Toca una celda para ver la hora, la altitud, el rango de ascendencia, la capa de nubes, la confianza y los diagnósticos del modelo.</string>
+    <string name="help_thermic_typical_deviation">En comparación con radiosondeos y vuelos, la cima térmica se desvía normalmente {typical}. Sobre las cumbres suele quedar {summit} demasiado alta. Sobre los fondos de valle puede desviarse en ambos sentidos. En terreno llano, en noviembre y diciembre suele quedar {winter} demasiado baja.</string>
     <string name="help_thermic_dashed_lines_title">Líneas, bandas y diagnósticos:</string>
     <string name="help_thermic_dry_top_line">Trama naranja: incertidumbre de la cima térmica</string>
     <string name="help_thermic_cloud_base_line">Área azul translúcida: posible capa de nubes, no ascendencia seca</string>

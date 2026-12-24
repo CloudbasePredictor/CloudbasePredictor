@@ -128,7 +128,7 @@ class SettingsViewModelTest {
         var clearAllCachesCallCount = 0
         var mapTileCacheCleared = false // Always false: map tiles are external
 
-        override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> =
+        override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> =
             flowOf(null)
 
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =

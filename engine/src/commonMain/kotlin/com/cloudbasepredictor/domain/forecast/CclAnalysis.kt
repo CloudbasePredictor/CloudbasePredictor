@@ -489,7 +489,6 @@ private data class CclIntersectionCandidate(
 
 private const val CCL_EPSILON = 0.622f
 private const val CCL_KAPPA = 0.2854f
-private const val KELVIN_OFFSET = 273.15f
 private const val MIN_CCL_PRESSURE_HPA = 500f
 private const val PRESSURE_LEVEL_BELOW_SURFACE_MARGIN_HPA = 1f
 private const val HEIGHT_ABOVE_SURFACE_MARGIN_M = 20f

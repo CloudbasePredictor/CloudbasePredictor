@@ -85,6 +85,7 @@ object ForecastPreviewData {
         thermicSummary = "Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.",
         thermicModelBlocksInfo = "Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.",
         thermicCursorInfo = "Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.",
+        thermicTypicalDeviation = "Compared with soundings and flights, the thermal top is typically off by {typical}. Over summits it is mostly {summit} too high. Over valley floors it can be off either way. On flat land in November and December it is mostly {winter} too low.",
         thermicDashedLinesTitle = "Lines, bands and diagnostics:",
         thermicDryTopLine = "Orange hatch - thermal-top uncertainty",
         thermicCloudBaseLine = "Blue translucent area - possible cloud layer, not dry lift",

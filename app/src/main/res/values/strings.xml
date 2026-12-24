@@ -225,6 +225,7 @@
     <string name="help_thermic_summary">Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.</string>
     <string name="help_thermic_model_blocks_info">Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.</string>
     <string name="help_thermic_cursor_info">Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.</string>
+    <string name="help_thermic_typical_deviation">Compared with soundings and flights, the thermal top is typically off by {typical}. Over summits it is mostly {summit} too high. Over valley floors it can be off either way. On flat land in November and December it is mostly {winter} too low.</string>
     <string name="help_thermic_dashed_lines_title">Lines, bands and diagnostics:</string>
     <string name="help_thermic_dry_top_line">Orange hatch - thermal-top uncertainty</string>
     <string name="help_thermic_cloud_base_line">Blue translucent area - possible cloud layer, not dry lift</string>

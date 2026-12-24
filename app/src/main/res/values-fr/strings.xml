@@ -226,6 +226,7 @@
     <string name="help_thermic_summary">La couleur indique l\'ascendance d\'air estimée en {unit}, et non le taux de montée net du parapente. L\'échelle va du bleu pâle au vert puis au rouge.</string>
     <string name="help_thermic_model_blocks_info">Les carrés colorés sont des cases temps-altitude ; les couleurs rouges pleines marquent le bord supérieur de l\'échelle d\'ascendance.</string>
     <string name="help_thermic_cursor_info">Appuyez sur une cellule pour afficher l\'heure, l\'altitude, la plage d\'ascendance, la couche nuageuse, la confiance et les diagnostics du modèle.</string>
+    <string name="help_thermic_typical_deviation">Par rapport aux radiosondages et aux vols, l\'écart du sommet thermique est typiquement de {typical}. Au-dessus des sommets, il est le plus souvent {summit} trop haut. Au-dessus des fonds de vallée, il peut s\'écarter dans les deux sens. En plaine, en novembre et décembre, il est le plus souvent {winter} trop bas.</string>
     <string name="help_thermic_dashed_lines_title">Lignes, bandes et diagnostics :</string>
     <string name="help_thermic_dry_top_line">Hachures orange – incertitude du sommet thermique</string>
     <string name="help_thermic_cloud_base_line">Zone bleue translucide – couche nuageuse possible, pas d\'ascendance sèche</string>
