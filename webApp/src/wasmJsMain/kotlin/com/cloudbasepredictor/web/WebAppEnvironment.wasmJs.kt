@@ -2,7 +2,9 @@
 
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
@@ -10,14 +12,13 @@ import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.isAppleDevice
-import com.cloudbasepredictor.web.forecast.WebChartViewportStore
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.forecast.WebForecastSource
+import com.cloudbasepredictor.web.i18n.WebLanguages
 import com.cloudbasepredictor.web.i18n.browserLanguageTag
 import com.cloudbasepredictor.web.launch.KtorLaunchSiteSnapshotSource
 import com.cloudbasepredictor.web.launch.browserLaunchSiteSnapshotBaseUrl
 import com.cloudbasepredictor.web.map.WebMapCameraStore
-import com.cloudbasepredictor.web.preferences.WebPreferences
 import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
@@ -70,11 +71,11 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             favoritePlaces = favoritePlaceStore::readAll,
             scope = terrainScope,
         ),
-        preferences = WebPreferences(keyValueStorage),
+        preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions),
         favoritePlaceStore = favoritePlaceStore,
         favoritesStorageNotice = favoritesStorageNotice,
         mapCameraStore = WebMapCameraStore(keyValueStorage),
-        chartViewportStore = WebChartViewportStore(keyValueStorage),
+        chartViewportStore = ForecastChartViewportStore(keyValueStorage),
         panePreferences = PanePreferences(keyValueStorage),
         launchSiteRepository = StaticLaunchSiteRepository(
             source = KtorLaunchSiteSnapshotSource(

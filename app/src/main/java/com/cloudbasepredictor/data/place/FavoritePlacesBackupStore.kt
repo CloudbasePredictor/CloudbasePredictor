@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.place
 
 import android.content.SharedPreferences
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.preferences.UserPreferencesBackup
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.di.FavoritePlacesBackupPreferences
@@ -29,7 +30,7 @@ object FavoritePlacesBackupContract {
 class FavoritePlacesBackupStore @Inject constructor(
     @param:FavoritePlacesBackupPreferences private val prefs: SharedPreferences,
     private val json: Json,
-) {
+) : UserPreferencesBackup {
     private val writeLock = Any()
 
     fun readFavoritePlaces(): List<SavedPlace> = readPayload()?.toFavoritePlaces().orEmpty()
@@ -43,25 +44,25 @@ class FavoritePlacesBackupStore @Inject constructor(
         updatePayload { it.withPlaces(transform(it.toFavoritePlaces())) }
     }
 
-    fun readUnitPreset(): UnitPreset? {
+    override fun readUnitPreset(): UnitPreset? {
         val unitPresetName = (readPayload()?.unitPreset as? JsonPrimitive)?.contentOrNull ?: return null
         return runCatching { UnitPreset.valueOf(unitPresetName) }.getOrNull()
     }
 
-    fun saveUnitPreset(unitPreset: UnitPreset) {
+    override fun saveUnitPreset(unitPreset: UnitPreset) {
         updatePayload { it.copy(unitPreset = JsonPrimitive(unitPreset.name)) }
     }
 
-    fun readMapLayer(): MapLayerPreference? {
+    override fun readMapLayer(): MapLayerPreference? {
         val mapLayerName = (readPayload()?.mapLayer as? JsonPrimitive)?.contentOrNull ?: return null
         return runCatching { MapLayerPreference.valueOf(mapLayerName) }.getOrNull()
     }
 
-    fun saveMapLayer(mapLayer: MapLayerPreference) {
+    override fun saveMapLayer(mapLayer: MapLayerPreference) {
         updatePayload { it.copy(mapLayer = JsonPrimitive(mapLayer.name)) }
     }
 
-    fun readThemePreference(): ThemePreference? {
+    override fun readThemePreference(): ThemePreference? {
         val themeName = (readPayload()?.themePreference as? JsonPrimitive)?.contentOrNull ?: return null
         return runCatching { ThemePreference.valueOf(themeName) }.getOrNull()
     }
@@ -70,18 +71,18 @@ class FavoritePlacesBackupStore @Inject constructor(
      * Mirrors the theme into the backup payload. [ThemePreference.AUTO] follows the
      * system, so it is cleared rather than stored: a restore then falls back to AUTO.
      */
-    fun saveThemePreference(themePreference: ThemePreference) {
+    override fun saveThemePreference(themePreference: ThemePreference) {
         val stored = themePreference
             .takeUnless { it == ThemePreference.AUTO }
             ?.let { JsonPrimitive(it.name) }
         updatePayload { it.copy(themePreference = stored) }
     }
 
-    fun readStartWithFavorites(): Boolean? {
+    override fun readStartWithFavorites(): Boolean? {
         return (readPayload()?.startWithFavorites as? JsonPrimitive)?.booleanOrNull
     }
 
-    fun saveStartWithFavorites(startWithFavorites: Boolean) {
+    override fun saveStartWithFavorites(startWithFavorites: Boolean) {
         updatePayload { it.copy(startWithFavorites = JsonPrimitive(startWithFavorites)) }
     }
 

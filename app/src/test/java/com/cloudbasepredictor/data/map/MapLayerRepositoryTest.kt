@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.map
 
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupStore
 import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -35,8 +36,7 @@ class MapLayerRepositoryTest {
         }
 
         val repo = SharedPrefsMapLayerRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         assertEquals(MapLayerPreference.OPENFREEMAP, repo.selectedLayer.value)
@@ -50,8 +50,7 @@ class MapLayerRepositoryTest {
         }
 
         val repo = SharedPrefsMapLayerRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         assertEquals(MapLayerPreference.NASA_GIBS, repo.selectedLayer.value)
@@ -75,8 +74,7 @@ class MapLayerRepositoryTest {
         }
 
         val repo = SharedPrefsMapLayerRepository(
-            prefs = FakeSharedPreferences(),
-            backupStore = FavoritePlacesBackupStore(backupPrefs, json),
+            preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json)),
         )
 
         assertEquals(MapLayerPreference.OPENFREEMAP, repo.selectedLayer.value)
@@ -87,8 +85,7 @@ class MapLayerRepositoryTest {
         val prefs = FakeSharedPreferences()
         val backupStore = FavoritePlacesBackupStore(FakeSharedPreferences(), json)
         val repo = SharedPrefsMapLayerRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         repo.selectLayer(MapLayerPreference.ESRI_WORLD_IMAGERY)

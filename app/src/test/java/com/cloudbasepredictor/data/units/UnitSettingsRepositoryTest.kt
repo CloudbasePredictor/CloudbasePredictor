@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.units
 
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupStore
 import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -23,8 +24,7 @@ class UnitSettingsRepositoryTest {
         }
 
         val repo = SharedPrefsUnitSettingsRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         assertEquals(UnitPreset.METRIC_MPS, repo.unitPreset.value)
@@ -39,8 +39,7 @@ class UnitSettingsRepositoryTest {
         }
 
         val repo = SharedPrefsUnitSettingsRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         assertEquals(UnitPreset.AVIATION, repo.unitPreset.value)
@@ -64,8 +63,7 @@ class UnitSettingsRepositoryTest {
         }
 
         val repo = SharedPrefsUnitSettingsRepository(
-            prefs = FakeSharedPreferences(),
-            backupStore = FavoritePlacesBackupStore(backupPrefs, json),
+            preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json)),
         )
 
         assertEquals(UnitPreset.METRIC_KMH, repo.unitPreset.value)
@@ -77,8 +75,7 @@ class UnitSettingsRepositoryTest {
         val prefs = FakeSharedPreferences()
         val backupStore = FavoritePlacesBackupStore(FakeSharedPreferences(), json)
         val repo = SharedPrefsUnitSettingsRepository(
-            prefs = prefs,
-            backupStore = backupStore,
+            preferences = userPreferences(prefs, backupStore),
         )
 
         repo.setUnitPreset(UnitPreset.IMPERIAL)

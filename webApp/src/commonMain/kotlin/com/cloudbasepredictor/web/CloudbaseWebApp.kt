@@ -33,11 +33,13 @@ import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
 import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.map.WebMapPane
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
+import com.cloudbasepredictor.web.preferences.collectAsWebState
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
 import com.cloudbasepredictor.web.settings.WebSettingsDestination
 import kotlinx.coroutines.launch
@@ -57,7 +59,7 @@ fun CloudbaseWebApp(
     onBack: (parent: WebRouteState) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val preferences by environment.preferences.state.collectAsState()
+    val preferences = environment.preferences.collectAsWebState()
     val favoritePlaces by environment.favoritePlaceStore
         .observeAll()
         .collectAsState(initial = emptyList())

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -40,7 +41,8 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.presentation.WebScreenTitle
-import com.cloudbasepredictor.web.i18n.WebLanguage
+import com.cloudbasepredictor.web.i18n.WebLanguages
+import com.cloudbasepredictor.web.i18n.displayName
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.destinationColumnCount
@@ -55,7 +57,7 @@ fun WebSettingsDestination(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
     onOpenAbout: () -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -120,7 +122,7 @@ private fun WideSettingsContent(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -156,7 +158,7 @@ private fun NarrowSettingsContent(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(SectionSpacing)) {
         UnitsSection(state.unitPreset, onUnitPresetSelected)
@@ -329,17 +331,17 @@ private fun StartupSection(
 
 @Composable
 private fun LanguageSection(
-    selected: WebLanguage,
-    onSelected: (WebLanguage) -> Unit,
+    selected: AppLanguage,
+    onSelected: (AppLanguage) -> Unit,
 ) {
     val strings = LocalWebStrings.current
     PreferenceOptionSection(
         title = strings.languageTitle,
         description = strings.languageDescription,
-        options = WebLanguage.menuOptions,
+        options = WebLanguages.menuOptions,
         selected = selected,
         onSelected = onSelected,
-        label = WebLanguage::displayName,
+        label = { it.displayName },
         supportingText = { "" },
     )
 }

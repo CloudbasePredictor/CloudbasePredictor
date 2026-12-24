@@ -86,7 +86,7 @@ fun main() {
 }
 
 private fun WebAppEnvironment.addressedRoute(): WebRouteState =
-    WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.state.value.forecastModel)
+    WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.forecastModel.value)
 
 /** Ends the loading screen of index.html, which from then on leaves the page alone. */
 private fun removeStartupScreen() {
