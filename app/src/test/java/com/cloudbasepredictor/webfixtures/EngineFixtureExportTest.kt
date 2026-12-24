@@ -36,10 +36,9 @@ import java.io.File
  * so the float32 engine outputs can be matched exactly.
  *
  * The test also asserts the committed fixture is up to date, doubling as a
- * regression guard: if the Kotlin engine changes, this test fails until the
- * fixture (and the ports consuming it) is regenerated. To regenerate after an
- * intentional change, delete the fixture file or run with
- * `-DupdateEngineFixtures=true`.
+ * regression guard: if the engine changes, this test fails until the fixture is
+ * regenerated. To regenerate after an intentional change, delete the fixture
+ * file or run with `-DupdateEngineFixtures=true`.
  */
 class EngineFixtureExportTest {
 
