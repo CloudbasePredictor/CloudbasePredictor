@@ -36,7 +36,7 @@ collect() {
 }
 
 # An adb command that failed under `set -e` ends the run here, with the same output kept.
-# shellcheck disable=SC2317 # invoked by the EXIT trap
+# shellcheck disable=SC2317,SC2329 # invoked by the EXIT trap
 on_exit() {
   local status=$?
   [ -z "$finished" ] || return 0
