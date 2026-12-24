@@ -5,12 +5,11 @@ run-name: >-
 
 # Checks too slow or too dependent on the outside world for every pull request: the emulator
 # suites, both screenshot sets, the release smoke test of the minified APK, the F-Droid scanner and
-# the CodeQL Kotlin analysis. Live backend
-# tests (real Open-Meteo API) are manual only: they run only when selected
-# (`-f checks=live-backend`), never on the schedule, in the default selection or on a ci-probe push,
-# because upstream slowness fails them. A scheduled run on master is skipped when that commit already
-# passed a scheduled run; a failed scheduled run opens an alert issue, and the next passing one
-# closes it.
+# build, and the CodeQL Kotlin analysis. Live backend tests (real Open-Meteo API) are manual only:
+# they run only when selected (`-f checks=live-backend`), never on the schedule, in the default
+# selection or on a ci-probe push, because upstream slowness fails them. A scheduled run on master
+# is skipped when that commit already passed a scheduled run; a failed scheduled run opens an alert
+# issue, and the next passing one closes it.
 #
 # Run a subset on any branch (docs/ci.md):
 #   gh workflow run periodic.yml --ref <branch> -f checks="instrumented" -f tests="<Class[#method]>"
@@ -218,6 +217,23 @@ jobs:
       - name: Scan the source as F-Droid would
         run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
 
+  # F-Droid's own build of the newest recipe entry for one ABI, pointed at this commit, in F-Droid's
+  # buildserver image: OpenJDK 21 only, no toolchain auto-provisioning, prebuild and source scanner.
+  fdroid-build:
+    name: F-Droid build
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' fdroid ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build as F-Droid would
+        run: bash scripts/ci/fdroid-build.sh "$RUNNER_TEMP/fdroid-build"
+
   # Needs a Gradle build, so it runs here rather than in codeql.yml. Results go to the Security tab.
   codeql-kotlin:
     name: CodeQL (java-kotlin)
@@ -267,6 +283,7 @@ jobs:
       - emulator
       - webkit
       - fdroid
+      - fdroid-build
       - codeql-kotlin
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
