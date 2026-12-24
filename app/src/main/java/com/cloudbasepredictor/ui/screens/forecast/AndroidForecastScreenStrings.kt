@@ -45,6 +45,9 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
         if (isFavorite) R.string.dialog_title_edit_favorite else R.string.dialog_title_save_favorite,
     )
 
+    override fun deleteFavoriteQuestion(placeName: String): String =
+        resources.getString(R.string.dialog_delete_favorite_question, placeName)
+
     override fun loading(placeName: String?): String = if (placeName != null) {
         resources.getString(R.string.loading_forecast_for_place, placeName)
     } else {

@@ -36,6 +36,7 @@
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Edit Favorite</string>
     <string name="dialog_title_save_favorite">Save Favorite</string>
+    <string name="dialog_delete_favorite_question">Delete %1$s from favorites?</string>
     <string name="label_name">Name</string>
 
     <!-- FavoritesListDialog -->

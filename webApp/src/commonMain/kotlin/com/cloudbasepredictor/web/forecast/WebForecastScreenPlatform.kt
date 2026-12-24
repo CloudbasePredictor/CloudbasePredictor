@@ -42,18 +42,20 @@ internal object WebForecastScreenPlatform : ForecastScreenPlatform {
 
     @Composable
     override fun Dialog(
-        title: String,
+        title: String?,
         onDismiss: () -> Unit,
         confirmActions: @Composable () -> Unit,
         dismissAction: (@Composable () -> Unit)?,
         content: @Composable () -> Unit,
     ) {
         WebOverlay(onDismiss = onDismiss) {
-            Text(
-                text = title,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            if (title != null) {
+                Text(
+                    text = title,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
             CompositionLocalProvider(LocalOverlayIsTopmost provides isTopmost) {
                 Box(modifier = Modifier.weight(1f, fill = false)) { content() }
             }

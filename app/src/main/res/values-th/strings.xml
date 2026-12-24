@@ -36,6 +36,7 @@
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">แก้ไขรายการโปรด</string>
     <string name="dialog_title_save_favorite">บันทึกรายการโปรด</string>
+    <string name="dialog_delete_favorite_question">ลบ %1$s ออกจากรายการโปรดหรือไม่</string>
     <string name="label_name">ชื่อ</string>
 
     <!-- FavoritesListDialog -->

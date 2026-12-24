@@ -36,6 +36,7 @@
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">编辑收藏</string>
     <string name="dialog_title_save_favorite">保存收藏</string>
+    <string name="dialog_delete_favorite_question">要将 %1$s 从收藏中删除吗？</string>
     <string name="label_name">名称</string>
 
     <!-- FavoritesListDialog -->

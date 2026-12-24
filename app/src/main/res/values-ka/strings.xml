@@ -36,6 +36,7 @@
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">რჩეულის რედაქტირება</string>
     <string name="dialog_title_save_favorite">რჩეულის შენახვა</string>
+    <string name="dialog_delete_favorite_question">წავშალოთ %1$s რჩეულებიდან?</string>
     <string name="label_name">სახელი</string>
 
     <!-- FavoritesListDialog -->

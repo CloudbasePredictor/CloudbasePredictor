@@ -37,7 +37,7 @@ internal object AndroidForecastScreenPlatform : ForecastScreenPlatform {
 
     @Composable
     override fun Dialog(
-        title: String,
+        title: String?,
         onDismiss: () -> Unit,
         confirmActions: @Composable () -> Unit,
         dismissAction: (@Composable () -> Unit)?,
@@ -45,7 +45,7 @@ internal object AndroidForecastScreenPlatform : ForecastScreenPlatform {
     ) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(text = title) },
+            title = title?.let { { Text(text = it) } },
             text = content,
             confirmButton = confirmActions,
             dismissButton = dismissAction,
