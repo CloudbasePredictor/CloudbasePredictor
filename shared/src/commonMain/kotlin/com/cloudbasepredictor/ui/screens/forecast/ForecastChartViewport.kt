@@ -2,7 +2,6 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 data class ForecastChartViewport(
     val visibleTopAltitudeKm: Float = DEFAULT_TOP_ALTITUDE_KM,
-    val defaultTopAltitudeKm: Float = DEFAULT_TOP_ALTITUDE_KM,
     val maxTopAltitudeKm: Float = MAX_TOP_ALTITUDE_KM,
 ) {
     fun withVisibleTopAltitudeKm(topAltitudeKm: Float): ForecastChartViewport {

@@ -27,8 +27,6 @@
     <string name="cd_resize_panes">Größe von Karte und Vorhersage ändern</string>
     <string name="cd_choose_day">Tag auswählen</string>
     <string name="cd_open_forecast_help">Vorhersagehilfe öffnen</string>
-    <string name="cd_favorite_marker">Favorit %1$s</string>
-    <string name="cd_launch_site_marker">Startplatz %1$s</string>
     <string name="cd_selected">Ausgewählt</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Wind</string>
@@ -122,7 +120,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Leider ist keine Thermik zu erwarten.</string>
-    <string name="forecast_loading_location">Vorhersage für einen neuen Standort wird geladen…</string>
     <string name="forecast_map_update_too_frequent">Vorhersage nicht aktualisiert: Warte %1$.1f Sekunden, bevor du die Karte erneut bewegst.</string>
     <string name="forecast_map_update_too_close">Vorhersage nicht aktualisiert: Bewege dich mindestens %1$d m vom aktuellen Vorhersagepunkt weg.</string>
 

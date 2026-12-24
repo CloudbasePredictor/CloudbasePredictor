@@ -1,22 +1,11 @@
 package com.cloudbasepredictor.data.remote
 
-import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
 import io.ktor.http.HttpStatusCode
 
 class OpenMeteoRemoteDataSource(
     private val openMeteoApi: OpenMeteoApi,
 ) {
-    suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-    ): List<DailyForecast> {
-        return openMeteoApi.getForecast(
-            latitude = latitude,
-            longitude = longitude,
-        ).toDomainModels()
-    }
-
     /**
      * Fetch hourly + pressure-level forecast for a specific weather model.
      *

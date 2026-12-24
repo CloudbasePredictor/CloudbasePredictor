@@ -27,8 +27,6 @@
     <string name="cd_resize_panes">Изменить размер карты и прогноза</string>
     <string name="cd_choose_day">Выбрать день</string>
     <string name="cd_open_forecast_help">Открыть справку по прогнозу</string>
-    <string name="cd_favorite_marker">Избранное %1$s</string>
-    <string name="cd_launch_site_marker">Место старта %1$s</string>
     <string name="cd_selected">Выбрано</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Ветер</string>
@@ -122,7 +120,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">К сожалению, термиков не ожидается.</string>
-    <string name="forecast_loading_location">Загрузка прогноза для нового местоположения…</string>
     <string name="forecast_map_update_too_frequent">Прогноз не обновлён: подождите %1$.1f с, прежде чем снова двигать карту.</string>
     <string name="forecast_map_update_too_close">Прогноз не обновлён: переместитесь не менее чем на %1$d м от текущей точки прогноза.</string>
 

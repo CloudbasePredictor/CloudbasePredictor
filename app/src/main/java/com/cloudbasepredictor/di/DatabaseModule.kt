@@ -10,13 +10,11 @@ import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.BeforeOpenHelperFactory
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.ForecastCacheDao
-import com.cloudbasepredictor.data.local.RoomFavoritePlaceStore
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.local.SavedPlaceDao
 import com.cloudbasepredictor.data.map.MapCameraPersistenceContract
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.SharedPreferencesMapCameraStore
-import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupContract
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
@@ -72,12 +70,6 @@ object DatabaseModule {
     fun provideForecastCacheStore(
         forecastCacheDao: ForecastCacheDao,
     ): ForecastCacheStore = RoomForecastCacheStore(forecastCacheDao)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideFavoritePlaceStore(
-        savedPlaceDao: SavedPlaceDao,
-    ): FavoritePlaceStore = RoomFavoritePlaceStore(savedPlaceDao)
 
     @Provides
     @SingleIn(AppScope::class)

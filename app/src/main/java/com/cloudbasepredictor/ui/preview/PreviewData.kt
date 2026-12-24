@@ -1,7 +1,5 @@
 package com.cloudbasepredictor.ui.preview
 
-import com.cloudbasepredictor.model.DailyForecast
-import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
@@ -95,20 +93,6 @@ object PreviewData {
         landingLongitude = 5.90612,
     )
 
-    val dailyForecasts: List<DailyForecast> = List(7) { index ->
-        DailyForecast(
-            date = dateOffsetByDays(index),
-            maxTemperatureCelsius = 18.0 + index,
-            minTemperatureCelsius = 9.0 + (index * 0.6),
-            weatherCode = if (index % 2 == 0) 1 else 3,
-        )
-    }
-
-    val forecastSnapshot = ForecastSnapshot(
-        days = dailyForecasts,
-        updatedAtUtcMillis = 1_715_777_600_000L,
-    )
-
     fun forecastDayChips(days: Int = 7): List<ForecastDayChipUiModel> {
         return List(days) { index ->
             ForecastDayChipUiModel(
@@ -145,11 +129,6 @@ object PreviewData {
     val forecastLoadingUiState = ForecastLoadingUiState(
         selectedPlace = savedPlace,
         selectedDayIndex = 0,
-    )
-
-    val forecastZoomedOutUiState = forecastReadyUiState.copy(
-        chartViewport = ForecastChartViewport(visibleTopAltitudeKm = 6.5f),
-        forecastText = "Zoomed-out layered forecast preview with extended altitude range.",
     )
 
     val forecastErrorUiState = ForecastErrorUiState(

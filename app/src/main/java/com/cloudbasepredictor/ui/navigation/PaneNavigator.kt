@@ -123,8 +123,6 @@ internal class PaneNavigator(
 
     fun closeMap() = panes.setMapOpen(layout, false)
 
-    fun openCleanMap() = navController.openCleanMapDestination()
-
     private fun askForPlace() =
         Toast.makeText(context.applicationContext, R.string.forecast_choose_location, Toast.LENGTH_SHORT).show()
 

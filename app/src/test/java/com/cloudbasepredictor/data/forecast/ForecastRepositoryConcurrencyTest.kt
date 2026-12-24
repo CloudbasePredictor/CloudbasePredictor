@@ -8,7 +8,6 @@ import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoDailyResponse
-import com.cloudbasepredictor.data.remote.OpenMeteoForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
@@ -531,14 +530,6 @@ class ForecastRepositoryConcurrencyTest {
         var nextResponse = response()
         var expectedForecastDays = 1
         var failure: Exception? = null
-
-        override suspend fun getForecast(
-            latitude: Double,
-            longitude: Double,
-            daily: String,
-            forecastDays: Int,
-            timezone: String,
-        ): OpenMeteoForecastResponse = error("Hourly forecast expected")
 
         override suspend fun getHourlyForecast(
             latitude: Double,

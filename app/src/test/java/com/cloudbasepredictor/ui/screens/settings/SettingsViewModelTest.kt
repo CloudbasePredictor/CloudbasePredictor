@@ -134,8 +134,6 @@ class SettingsViewModelTest {
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
             false
 
-        override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,

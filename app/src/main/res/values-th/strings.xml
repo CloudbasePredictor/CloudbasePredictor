@@ -27,8 +27,6 @@
     <string name="cd_resize_panes">ปรับขนาดแผนที่และการพยากรณ์</string>
     <string name="cd_choose_day">เลือกวัน</string>
     <string name="cd_open_forecast_help">เปิดวิธีใช้การพยากรณ์</string>
-    <string name="cd_favorite_marker">รายการโปรด %1$s</string>
-    <string name="cd_launch_site_marker">จุดบินขึ้น %1$s</string>
     <string name="cd_selected">เลือกแล้ว</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">ลม</string>
@@ -122,7 +120,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">ขออภัย คาดว่าจะไม่มีกระแสอากาศร้อน</string>
-    <string name="forecast_loading_location">กำลังโหลดการพยากรณ์สำหรับตำแหน่งใหม่…</string>
     <string name="forecast_map_update_too_frequent">ไม่ได้อัปเดตการพยากรณ์: รอ %1$.1f วินาทีก่อนเลื่อนแผนที่อีกครั้ง</string>
     <string name="forecast_map_update_too_close">ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %1$d ม.</string>
 

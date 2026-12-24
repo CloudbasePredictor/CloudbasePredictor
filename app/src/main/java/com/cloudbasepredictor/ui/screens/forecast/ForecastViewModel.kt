@@ -402,10 +402,6 @@ class ForecastViewModel(
         forecastViewportRepository.setVisibleTopAltitudeKm(topAltitudeKm)
     }
 
-    fun updateForecastLocation(latitude: Double, longitude: Double) {
-        setPlaceLocation(PlaceLocation(latitude = latitude, longitude = longitude))
-    }
-
     fun selectFavoritePlace(place: SavedPlace) {
         setPlaceLocation(PlaceLocation.fromSavedPlace(place))
     }

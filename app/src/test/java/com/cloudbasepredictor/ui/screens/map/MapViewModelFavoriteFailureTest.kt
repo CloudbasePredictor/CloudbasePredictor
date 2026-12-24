@@ -130,14 +130,9 @@ class MapViewModelFavoriteFailureTest {
         loadLaunchSites: () -> List<ParaglidingLaunchSite> = { emptyList() },
     ) = MapViewModel(
         placeRepository = object : PlaceRepository {
-            override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
-            override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
             override fun observeFavoritePlaces() = flowOf(favorites)
-            override suspend fun saveAndSelectPlace(place: SavedPlace) = Unit
-            override suspend fun saveFavorite(placeId: String, name: String) = saveSucceeds
             override suspend fun saveFavoritePlace(place: SavedPlace) = saveSucceeds
             override suspend fun deleteFavorite(placeId: String) = saveSucceeds
-            override suspend fun selectPlace(place: SavedPlace) = Unit
         },
         mapLayerRepository = object : MapLayerRepository {
             override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)

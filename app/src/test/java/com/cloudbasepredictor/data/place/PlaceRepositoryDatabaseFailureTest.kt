@@ -59,7 +59,6 @@ class PlaceRepositoryDatabaseFailureTest {
         val repository = repository(FailingSavedPlaceDao(), StandardTestDispatcher(testScheduler))
 
         assertFalse(repository.saveFavoritePlace(WANK))
-        assertFalse(repository.saveFavorite(WANK.id, "Wank"))
         assertFalse(repository.deleteFavorite(BRAUNECK.id))
 
         assertEquals(listOf(BRAUNECK), backupStore.readFavoritePlaces())
@@ -136,8 +135,6 @@ class PlaceRepositoryDatabaseFailureTest {
         var failingUpserts = 0
         var upsertGate: CompletableDeferred<Unit>? = null
 
-        override fun observeSavedPlaces(): Flow<List<SavedPlaceEntity>> = flow { emit(rows.values.toList()) }
-
         override fun observeFavoritePlaces(): Flow<List<SavedPlaceEntity>> =
             flow { emit(rows.values.filter { it.isFavorite }) }
 
@@ -157,16 +154,10 @@ class PlaceRepositoryDatabaseFailureTest {
             // Room commits before the caller resumes; a cancelled caller resumes with an exception.
             upsertGate?.await()
         }
-
-        override suspend fun deleteById(id: String) {
-            rows.remove(id)
-        }
     }
 
     private class FailingSavedPlaceDao : SavedPlaceDao {
         private fun failure() = IllegalStateException("database is locked")
-
-        override fun observeSavedPlaces(): Flow<List<SavedPlaceEntity>> = flow { throw failure() }
 
         override fun observeFavoritePlaces(): Flow<List<SavedPlaceEntity>> = flow { throw failure() }
 
@@ -175,8 +166,6 @@ class PlaceRepositoryDatabaseFailureTest {
         override suspend fun findById(id: String): SavedPlaceEntity? = throw failure()
 
         override suspend fun upsert(place: SavedPlaceEntity) = throw failure()
-
-        override suspend fun deleteById(id: String) = throw failure()
     }
 
     private companion object {
