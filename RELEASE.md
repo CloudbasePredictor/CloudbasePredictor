@@ -176,9 +176,15 @@ CurrentVersionCode: <highestAbiVersionCode>  # highest F-Droid ABI APK code
 
 Add new build entries under `Builds:` for each F-Droid ABI APK:
 `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. Do not include the universal
-APK in F-Droid metadata; it is only published with the GitHub release. Use
-F-Droid's `$$VERSION$$` placeholder in `output` paths instead of hardcoding
-`versionName`.
+APK in F-Droid metadata; it is only published with the GitHub release. Copy
+the build fields of the previous entries, which match F-Droid's own recipe in
+fdroiddata:
+
+- keep the `prebuild` line: F-Droid's scanner rejects the Kotlin/Wasm tool
+  repositories in `settings.gradle.kts` (Node.js, Yarn, Binaryen), which the
+  Android build does not need, and the line removes them first;
+- add no `output` line: F-Droid takes the one APK that
+  `build/outputs/apk/release/` holds, and fails when there are more.
 
 If a fdroiddata merge-request checkout is being maintained separately, mirror
 the same build entries, current version fields, and anti-feature text in that
@@ -199,12 +205,19 @@ before merging it, run the `release-smoke` periodic check on its branch and
 wait for it to pass; it starts the minified APK on an emulator, opens the map
 and loads every forecast view with the bundled simulated forecast. It does not
 reach the network path of real data (Ktor, OkHttp), so a release that changes
-it still needs a look at a real forecast. The run must be on the head commit
-you merge: a push after it, even a changelog fix, needs a new run. Link the
-run in the pull request:
+it still needs a look at a real forecast.
+
+In the same run, the `fdroid` check must pass too: it runs F-Droid's scanner
+and F-Droid's own `fdroid build` of the head commit with the newest recipe
+entry (`scripts/ci/fdroid-build.sh`), so a release that F-Droid cannot build
+is caught before the tag. F-Droid builds from the tag, so a failure found
+after tagging can only be fixed in the next release.
+
+The run must be on the head commit you merge: a push after it, even a
+changelog fix, needs a new run. Link the run in the pull request:
 
 ```bash
-gh workflow run periodic.yml --ref release-v<newVersion> -f checks=release-smoke
+gh workflow run periodic.yml --ref release-v<newVersion> -f checks="release-smoke fdroid"
 # headSha must be the head of the pull request, and conclusion success:
 gh run list --workflow periodic.yml --branch release-v<newVersion> \
   --json headSha,conclusion,displayTitle,url
@@ -265,7 +278,7 @@ git add -A
 git commit -m "Release v<newVersion>"
 git push -u origin release-v<newVersion>
 gh pr create --fill
-# after `Required checks` and the `release-smoke` run on this head (step 4) are green:
+# after `Required checks` and the `release-smoke fdroid` run on this head (step 4) are green:
 gh pr merge --squash --delete-branch
 git switch master
 git pull --ff-only

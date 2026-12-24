@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Repository rules for tracked and new files: no signing keys, local configuration or build
-# outputs, and no file larger than 1 MiB. Reports every violation.
+# outputs, no file larger than 1 MiB, and no JVM toolchain request in the Gradle build. Reports
+# every violation.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -19,5 +20,15 @@ for f in "${files[@]}"; do
   if [ "$(stat -c %s "$f")" -gt 1048576 ]; then
     fail "$f" "file is larger than 1 MiB"
   fi
+  # F-Droid builds with the one JDK that runs Gradle and no toolchain auto-provisioning. String
+  # literals and comments are left out of the match.
+  case "$f" in
+    *.gradle.kts|buildSrc/*.kt)
+      if sed -E -e 's/"([^"\\]|\\.)*"/""/g' -e 's:/\*.*\*/::g' -e 's://.*$::' \
+          -e '/^[[:space:]]*(\/\*|\*)/d' "$f" \
+          | grep -Eq 'jvmToolchain|toolchain *\{|JavaLanguageVersion'; then
+        fail "$f" "a JVM toolchain request breaks the F-Droid build; set jvmTarget and compileOptions instead"
+      fi ;;
+  esac
 done
 exit "$status"
