@@ -481,14 +481,9 @@ class ForecastRefreshViewModelTest {
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
-            override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
-            override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
             override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
-            override suspend fun saveAndSelectPlace(place: SavedPlace) { selectedPlace.value = place }
-            override suspend fun saveFavorite(placeId: String, name: String) = favoriteWritesSucceed
             override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
             override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
-            override suspend fun selectPlace(place: SavedPlace) { selectedPlace.value = place }
         },
         forecastModeRepository = InMemoryForecastModeRepository(),
         forecastModelRepository = object : ForecastModelRepository {
@@ -530,7 +525,6 @@ class ForecastRefreshViewModelTest {
         override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
         // The cached window stays usable throughout the test, including after the failed refresh.
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = true
-        override fun isFullyCached(placeId: String, model: ForecastModel) = true
 
         override suspend fun loadForecast(
             place: SavedPlace,
@@ -558,7 +552,6 @@ class ForecastRefreshViewModelTest {
 
         override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = false
-        override fun isFullyCached(placeId: String, model: ForecastModel) = false
 
         override suspend fun loadForecast(
             place: SavedPlace,
@@ -586,7 +579,6 @@ class ForecastRefreshViewModelTest {
         override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
             snapshots.value?.let { clock.nowMillis() < it.refreshAtMillis(model, clock.nowMillis()) } ?: false
-        override fun isFullyCached(placeId: String, model: ForecastModel) = false
 
         override suspend fun loadForecast(
             place: SavedPlace,
@@ -650,7 +642,7 @@ class ForecastRefreshViewModelTest {
                     )
                 },
             )
-            return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size)
+            return ForecastSnapshot(now, data, MODEL, forecastDays = days.size)
         }
     }
 }

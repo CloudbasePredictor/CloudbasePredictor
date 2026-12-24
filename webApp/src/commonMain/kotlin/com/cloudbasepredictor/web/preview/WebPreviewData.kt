@@ -21,10 +21,6 @@ object WebPreviewData {
         longitude = 11.5269,
         name = "Brauneck",
     )
-    val forecastRoute = WebRouteState(
-        destination = WebDestination.Forecast,
-        location = brauneck,
-    )
     val mapRoute = WebRouteState(
         destination = WebDestination.Map,
         location = brauneck,

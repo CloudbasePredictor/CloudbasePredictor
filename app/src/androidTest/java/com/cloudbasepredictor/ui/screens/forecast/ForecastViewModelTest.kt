@@ -34,7 +34,6 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
-import com.cloudbasepredictor.data.remote.OpenMeteoForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.units.DisplayUnits
@@ -161,7 +160,7 @@ class ForecastViewModelTest {
 
     private fun createForecastViewModel(
         forecastRepository: ForecastRepository,
-        placeRepository: PlaceRepository = FakePlaceRepository(SavedPlace.fromCoordinates(47.7181, 12.5497)),
+        placeRepository: PlaceRepository = FakePlaceRepository(),
     ): ForecastViewModel {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -284,7 +283,7 @@ class ForecastRouteInstrumentedTest {
 
     private fun viewModel(nowMillis: Long, answer: (String?) -> OpenMeteoHourlyForecastResponse) = ForecastViewModel(
         forecastRepository = repository(nowMillis, answer),
-        placeRepository = FakePlaceRepository(SimulatedTestData.brauneckPlace),
+        placeRepository = FakePlaceRepository(),
         forecastModeRepository = FakeForecastModeRepository(),
         forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
         forecastViewportRepository = FakeForecastViewportRepository(),
@@ -300,14 +299,6 @@ class ForecastRouteInstrumentedTest {
         InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
-                    override suspend fun getForecast(
-                        latitude: Double,
-                        longitude: Double,
-                        daily: String,
-                        forecastDays: Int,
-                        timezone: String,
-                    ): OpenMeteoForecastResponse = error("Unused")
-
                     override suspend fun getHourlyForecast(
                         latitude: Double,
                         longitude: Double,
@@ -357,8 +348,6 @@ private class BlockingForecastRepository : ForecastRepository {
         minimumForecastDays: Int,
     ): Boolean = false
 
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
@@ -398,8 +387,6 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
         minimumForecastDays: Int,
     ): Boolean = false
 
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
@@ -420,35 +407,17 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
     override suspend fun clearAllCaches() = Unit
 }
 
-private class FakePlaceRepository(initialPlace: SavedPlace = SavedPlace.fromCoordinates(47.7181, 12.5497)) : PlaceRepository {
-    private val mutableSelectedPlace = MutableStateFlow<SavedPlace?>(initialPlace)
+private class FakePlaceRepository : PlaceRepository {
     private val mutableFavoritePlaces = MutableStateFlow<List<SavedPlace>>(emptyList())
-
-    override val selectedPlace: StateFlow<SavedPlace?> = mutableSelectedPlace.asStateFlow()
-
-    override fun observeSavedPlaces(): Flow<List<SavedPlace>> = flowOf(emptyList())
 
     override fun observeFavoritePlaces(): Flow<List<SavedPlace>> = mutableFavoritePlaces.asStateFlow()
 
-    override suspend fun saveAndSelectPlace(place: SavedPlace) {
-        mutableSelectedPlace.value = place
-    }
-
-    override suspend fun saveFavorite(placeId: String, name: String) = true
-
     override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
         mutableFavoritePlaces.value = listOf(place)
-        if (mutableSelectedPlace.value?.id == place.id) {
-            mutableSelectedPlace.value = place
-        }
         return true
     }
 
     override suspend fun deleteFavorite(placeId: String) = true
-
-    override suspend fun selectPlace(place: SavedPlace) {
-        mutableSelectedPlace.value = place
-    }
 }
 
 private class FakeForecastModeRepository : ForecastModeRepository {

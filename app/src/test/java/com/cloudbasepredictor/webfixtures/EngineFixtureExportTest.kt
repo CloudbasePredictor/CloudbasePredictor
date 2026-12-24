@@ -4,13 +4,11 @@ import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
-import com.cloudbasepredictor.domain.forecast.ParcelAnalysisResult
 import com.cloudbasepredictor.domain.forecast.ProfileLevel
 import com.cloudbasepredictor.domain.forecast.SurfaceHeatingInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
 import com.cloudbasepredictor.domain.forecast.ThermalForecastInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastResult
-import com.cloudbasepredictor.domain.forecast.analyzeParcel
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
 import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import kotlinx.serialization.Serializable
@@ -28,18 +26,16 @@ import java.io.File
  * every target.
  *
  * The exported JSON contains:
- * - the converted [HourlyForecastData] (including synthesized pressure levels),
- * - the [ThermalForecastEngine] output for every daytime hour, and
- * - the [analyzeParcel] output for every daytime hour.
+ * - the converted [HourlyForecastData] (including synthesized pressure levels), and
+ * - the [ThermalForecastEngine] output for every daytime hour.
  *
  * All numeric values are widened to `Double` and serialized with full precision
  * so the float32 engine outputs can be matched exactly.
  *
  * The test also asserts the committed fixture is up to date, doubling as a
- * regression guard: if the Kotlin engine changes, this test fails until the
- * fixture (and the ports consuming it) is regenerated. To regenerate after an
- * intentional change, delete the fixture file or run with
- * `-DupdateEngineFixtures=true`.
+ * regression guard: if the engine changes, this test fails until the fixture is
+ * regenerated. To regenerate after an intentional change, delete the fixture
+ * file or run with `-DupdateEngineFixtures=true`.
  */
 class EngineFixtureExportTest {
 
@@ -62,16 +58,11 @@ class EngineFixtureExportTest {
             inputAsset = assetName,
             hourlyForecastData = hourlyData,
             thermalForecasts = buildThermalForecasts(hourlyData),
-            parcelAnalyses = buildParcelAnalyses(hourlyData),
         )
 
         assertTrue(
             "Expected at least one thermal forecast entry from the fixture",
             fixture.thermalForecasts.isNotEmpty(),
-        )
-        assertTrue(
-            "Expected at least one parcel analysis entry from the fixture",
-            fixture.parcelAnalyses.isNotEmpty(),
         )
 
         val actualJson = writerJson.encodeToString(fixture)
@@ -112,24 +103,6 @@ class EngineFixtureExportTest {
                 ),
             ) ?: return@forEachDaytimeHour
             entries += ThermalForecastEntry(hp.date, hp.hour, forecast.toDto())
-        }
-        return entries
-    }
-
-    private fun buildParcelAnalyses(hourlyData: HourlyForecastData): List<ParcelAnalysisEntry> {
-        val entries = mutableListOf<ParcelAnalysisEntry>()
-        forEachDaytimeHour(hourlyData) {
-            hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput ->
-            val parcel = analyzeParcel(
-                profile = profile,
-                surfaceTemperatureC = surfaceTemp,
-                surfaceDewPointC = surfaceDew,
-                surfacePressureHpa = surfacePressure,
-                elevationKm = elevationKm,
-                heatingInput = heatingInput,
-                modelCapeJKg = hp.capeJKg?.toFloat(),
-            ) ?: return@forEachDaytimeHour
-            entries += ParcelAnalysisEntry(hp.date, hp.hour, parcel.toDto())
         }
         return entries
     }
@@ -290,35 +263,11 @@ private fun ThermalForecastResult.toDto(): ThermalForecastResultDto = ThermalFor
     pressureLevelAltitudesKm = pressureLevelAltitudesKm.map { it.toDouble() },
 )
 
-private fun ParcelAnalysisResult.toDto(): ParcelAnalysisResultDto = ParcelAnalysisResultDto(
-    dryThermalTopKm = dryThermalTopKm.toDouble(),
-    lclKm = lclKm.toDouble(),
-    lclPressureHpa = lclPressureHpa.toDouble(),
-    cclKm = cclKm?.toDouble(),
-    cclPressureHpa = cclPressureHpa?.toDouble(),
-    tconC = tconC?.toDouble(),
-    cloudBaseKm = cloudBaseKm?.toDouble(),
-    moistEquilibriumTopKm = moistEquilibriumTopKm?.toDouble(),
-    computedCapeJKg = computedCapeJKg.toDouble(),
-    computedCinJKg = computedCinJKg.toDouble(),
-    modelCapeJKg = modelCapeJKg?.toDouble(),
-    thermalCells = thermalCells.map {
-        ThermalCellDto(
-            startAltitudeKm = it.startAltitudeKm.toDouble(),
-            endAltitudeKm = it.endAltitudeKm.toDouble(),
-            strengthMps = it.strengthMps.toDouble(),
-            buoyancyC = it.buoyancyC.toDouble(),
-        )
-    },
-    surfaceHeatingC = surfaceHeatingC.toDouble(),
-)
-
 @Serializable
 private data class EngineFixture(
     val inputAsset: String,
     val hourlyForecastData: HourlyForecastData,
     val thermalForecasts: List<ThermalForecastEntry>,
-    val parcelAnalyses: List<ParcelAnalysisEntry>,
 )
 
 @Serializable
@@ -326,13 +275,6 @@ private data class ThermalForecastEntry(
     val date: String,
     val hour: Int,
     val result: ThermalForecastResultDto,
-)
-
-@Serializable
-private data class ParcelAnalysisEntry(
-    val date: String,
-    val hour: Int,
-    val result: ParcelAnalysisResultDto,
 )
 
 @Serializable
@@ -394,29 +336,4 @@ private data class ThermalForecastResultDto(
     val usedPressureLevels: List<SourceLevelDto>,
     val layers: List<LayerDto>,
     val pressureLevelAltitudesKm: List<Double>,
-)
-
-@Serializable
-private data class ThermalCellDto(
-    val startAltitudeKm: Double,
-    val endAltitudeKm: Double,
-    val strengthMps: Double,
-    val buoyancyC: Double,
-)
-
-@Serializable
-private data class ParcelAnalysisResultDto(
-    val dryThermalTopKm: Double,
-    val lclKm: Double,
-    val lclPressureHpa: Double,
-    val cclKm: Double?,
-    val cclPressureHpa: Double?,
-    val tconC: Double?,
-    val cloudBaseKm: Double?,
-    val moistEquilibriumTopKm: Double?,
-    val computedCapeJKg: Double,
-    val computedCinJKg: Double,
-    val modelCapeJKg: Double?,
-    val thermalCells: List<ThermalCellDto>,
-    val surfaceHeatingC: Double,
 )

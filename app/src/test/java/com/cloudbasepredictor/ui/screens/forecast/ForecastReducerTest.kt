@@ -268,7 +268,6 @@ class ForecastReducerTest {
     )
 
     private fun snapshot(hourly: HourlyForecastData?): ForecastSnapshot = ForecastSnapshot(
-        days = dailyForecasts(),
         updatedAtUtcMillis = NOW,
         hourlyData = hourly,
         resolvedModel = ForecastModel.ICON_SEAMLESS,

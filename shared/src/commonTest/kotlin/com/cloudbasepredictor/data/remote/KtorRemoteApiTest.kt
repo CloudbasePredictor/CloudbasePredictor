@@ -28,11 +28,11 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class KtorRemoteApiTest {
     @Test
-    fun openMeteoApi_buildsDailyForecastRequestAndDecodesResponse() = runTest {
+    fun openMeteoApi_buildsForecastRequestAndDecodesResponse() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         val engine = MockEngine { request ->
             requests += request
-            respondJson(DAILY_FORECAST_RESPONSE)
+            respondJson(FORECAST_RESPONSE)
         }
         val client = createCloudbaseHttpClient(
             engine = engine,
@@ -44,17 +44,17 @@ class KtorRemoteApiTest {
             val response = KtorOpenMeteoApi(
                 httpClient = client,
                 baseUrl = TEST_OPEN_METEO_BASE_URL,
-            ).getForecast(
+            ).getHourlyForecast(
                 latitude = 46.5,
                 longitude = 7.8,
             )
 
-            assertEquals(listOf("2026-07-11"), response.daily.time)
+            assertEquals(listOf("2026-07-11"), response.daily?.time)
             val request = requests.single()
             assertEquals("/v1/forecast", request.url.encodedPath)
             assertEquals("46.5", request.url.parameters["latitude"])
             assertEquals("7.8", request.url.parameters["longitude"])
-            assertEquals("14", request.url.parameters["forecast_days"])
+            assertEquals("7", request.url.parameters["forecast_days"])
             assertEquals("auto", request.url.parameters["timezone"])
             assertEquals(TEST_USER_AGENT, request.headers[HttpHeaders.UserAgent])
         } finally {
@@ -342,8 +342,8 @@ class KtorRemoteApiTest {
 
         const val TEST_USER_AGENT = "CloudbasePredictor/test"
         const val TEST_OPEN_METEO_BASE_URL = "https://open-meteo.test"
-        const val DAILY_FORECAST_RESPONSE =
-            """{"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
+        const val FORECAST_RESPONSE =
+            """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]},"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
         const val HOURLY_FORECAST_RESPONSE =
             """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]}}"""
         const val ERROR_RESPONSE = """{"error":true}"""

@@ -35,9 +35,6 @@ interface ForecastRepository {
         minimumForecastDays: Int = 1,
     ): Boolean
 
-    /** Returns true if the cache already has the full visible forecast horizon. */
-    fun isFullyCached(placeId: String, model: ForecastModel): Boolean
-
     /**
      * Loads the forecast and publishes it to [observeForecast]. When the download fails or is slow
      * and nothing is shown yet, the last saved forecast is published instead; a failure is thrown
@@ -84,14 +81,6 @@ class InMemoryForecastRepository @Inject constructor(
     ): Boolean {
         val snapshot = cachedForecasts[cacheKey(placeId, model)] ?: return false
         return snapshot.isCurrent(model, minimumForecastDays, clock.nowMillis())
-    }
-
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean {
-        return isCached(
-            placeId = placeId,
-            model = model,
-            minimumForecastDays = MAX_FORECAST_DAYS,
-        )
     }
 
     override suspend fun loadForecast(
@@ -208,7 +197,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val now = clock.nowMillis()
                 val hourlyData = fakeForecastData(place, forecastDays, now)
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = model,
@@ -219,7 +207,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val hourlyData = simulatedForecastDataSource.loadForecastData(clock.nowMillis())
                 val now = clock.nowMillis()
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = ForecastModel.ICON_SEAMLESS,
@@ -239,7 +226,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val now = clock.nowMillis()
                 val loadedForecastDays = hourlyData.dailyForecasts.size.coerceAtMost(forecastDays)
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = resolvedModel,
@@ -319,7 +305,6 @@ private fun ForecastSnapshot.isCurrent(
 ): Boolean = forecastDays >= minimumForecastDays && nowMillis < refreshAtMillis(requestedModel, nowMillis)
 
 private fun SavedForecast.toSnapshot() = ForecastSnapshot(
-    days = hourlyData.dailyForecasts,
     updatedAtUtcMillis = fetchedAtMillis,
     hourlyData = hourlyData,
     resolvedModel = resolvedModel,

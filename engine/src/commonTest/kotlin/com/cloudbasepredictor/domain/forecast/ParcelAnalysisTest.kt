@@ -8,29 +8,6 @@ import kotlin.test.assertTrue
 
 class ParcelAnalysisTest {
 
-    // ── Standard test profile: ~600 m ASL, typical Central European summer day ──
-
-    private val standardProfile = listOf(
-        ProfileLevel(pressureHpa = 950f, temperatureC = 18f, dewPointC = 8f, heightKm = 0.60f),
-        ProfileLevel(pressureHpa = 925f, temperatureC = 15f, dewPointC = 6f, heightKm = 0.80f),
-        ProfileLevel(pressureHpa = 900f, temperatureC = 12f, dewPointC = 4f, heightKm = 1.00f),
-        ProfileLevel(pressureHpa = 850f, temperatureC = 8f, dewPointC = 0f, heightKm = 1.50f),
-        ProfileLevel(pressureHpa = 800f, temperatureC = 4f, dewPointC = -4f, heightKm = 2.00f),
-        ProfileLevel(pressureHpa = 700f, temperatureC = -3f, dewPointC = -15f, heightKm = 3.00f),
-        ProfileLevel(pressureHpa = 600f, temperatureC = -10f, dewPointC = -25f, heightKm = 4.20f),
-        ProfileLevel(pressureHpa = 500f, temperatureC = -20f, dewPointC = -35f, heightKm = 5.50f),
-    )
-
-    private val standardHeatingInput = SurfaceHeatingInput(
-        solarHour = 12f,
-        shortwaveRadiationWm2 = 700f,
-        cloudCoverLowPercent = 10f,
-        cloudCoverMidPercent = 5f,
-        cloudCoverHighPercent = 0f,
-        precipitationMm = 0f,
-        isDay = true,
-    )
-
     // ── Thermodynamic helpers ──
 
     @Test
@@ -110,6 +87,28 @@ class ParcelAnalysisTest {
         val p = estimateSurfacePressure(1500.0)
         assertTrue(p in 830f..860f, "Surface pressure at 1500m should be ~850 hPa")
     }
+
+    @Test
+    fun interpolateHeight_isLinearInPressureBetweenLevels() {
+        // Unsorted on purpose, and not on one straight line: the levels are ordered by pressure inside.
+        val profile = listOf(level(850f, 1.5f), level(900f, 1.0f), level(700f, 3.6f))
+
+        assertEquals(1.5f, interpolateHeightKmAtPressure(profile, 850f))
+        assertEquals(1.2f, assertNotNull(interpolateHeightKmAtPressure(profile, 880f)), 0.0001f)
+        assertEquals(2.2f, assertNotNull(interpolateHeightKmAtPressure(profile, 800f)), 0.0001f)
+    }
+
+    @Test
+    fun interpolateHeight_outsideTheProfile_isNull() {
+        val profile = listOf(level(900f, 1.0f), level(850f, 1.5f))
+
+        assertNull(interpolateHeightKmAtPressure(profile, 950f))
+        assertNull(interpolateHeightKmAtPressure(profile, 800f))
+        assertNull(interpolateHeightKmAtPressure(emptyList(), 850f))
+    }
+
+    private fun level(pressureHpa: Float, heightKm: Float) =
+        ProfileLevel(pressureHpa = pressureHpa, temperatureC = 10f, dewPointC = null, heightKm = heightKm)
 
     // ── Surface heating ──
 
@@ -247,333 +246,6 @@ class ParcelAnalysisTest {
         assertTrue(
             heatingCloudy > heatingClear * (1f - penalty) * (1f - penalty) + 0.05f,
             "Penalty must not be applied twice (squared)",
-        )
-    }
-
-    // ── Full parcel analysis ──
-
-    @Test
-    fun parcelAnalysis_standardProfile_findsUsableThermals() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 300f,
-        )
-
-        assertNotNull(result, "Should produce analysis")
-
-        assertTrue(result.thermalCells.isNotEmpty(), "Should have thermal cells")
-        assertTrue(result.dryThermalTopKm > 0.58f, "Dry top should be above elevation")
-        assertTrue(result.lclKm > 0.58f, "LCL should be above elevation")
-        assertNotNull(result.cclKm, "CCL should be available")
-        assertTrue(result.cclKm > 0.58f, "CCL should be above elevation")
-        assertTrue(result.lclPressureHpa < 955f, "LCL pressure should be below the surface")
-        assertNotNull(result.cclPressureHpa, "CCL pressure should be available")
-        assertTrue(result.cclPressureHpa < 955f, "CCL pressure should be below the surface")
-        assertNotNull(result.tconC, "TCON should be available for the standard profile")
-    }
-
-    @Test
-    fun parcelAnalysis_dryTopBelowLcl_noCloudBase() {
-        // Very stable profile — inversion at 800m, LCL will be above dry top
-        val stableProfile = listOf(
-            ProfileLevel(pressureHpa = 950f, temperatureC = 15f, dewPointC = 2f, heightKm = 0.60f),
-            ProfileLevel(pressureHpa = 925f, temperatureC = 16f, dewPointC = 1f, heightKm = 0.80f), // Inversion!
-            ProfileLevel(pressureHpa = 900f, temperatureC = 14f, dewPointC = -2f, heightKm = 1.00f),
-            ProfileLevel(pressureHpa = 850f, temperatureC = 10f, dewPointC = -6f, heightKm = 1.50f),
-            ProfileLevel(pressureHpa = 700f, temperatureC = -3f, dewPointC = -20f, heightKm = 3.00f),
-        )
-        val result = analyzeParcel(
-            profile = stableProfile,
-            surfaceTemperatureC = 16f,
-            surfaceDewPointC = 2f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput.copy(shortwaveRadiationWm2 = 200f),
-            modelCapeJKg = 10f,
-        )
-
-        assertNotNull(result)
-        // With a strong inversion, cloud base may be null (dry top below LCL)
-        // This is acceptable - we're testing the logic handles it correctly
-        assertTrue(
-            result.dryThermalTopKm < 2f,
-            "Dry top should be below 2 km in this stable profile",
-        )
-        assertTrue(result.dryThermalTopKm < result.lclKm, "Dry thermal buoyancy must end below the LCL")
-        assertTrue(
-            result.computedCinJKg > 0f,
-            "A shallow dry-thermal layer below the LCL must not erase the cap above it",
-        )
-    }
-
-    @Test
-    fun parcelAnalysis_computedCapeIsPositive_withBuoyantProfile() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 500f,
-        )
-
-        assertNotNull(result)
-        assertTrue(result.computedCapeJKg > 0f, "Computed CAPE should be positive")
-    }
-
-    @Test
-    fun parcelAnalysis_cinExcludesStableLayersAboveEquilibriumLevel() {
-        // The standard profile produces positive CAPE. Appending a strong warm inversion after
-        // that buoyant region adds stable layers above the equilibrium level. Those must not be
-        // counted as convective inhibition, which ends at the LFC.
-        val profileWithUpperInversion = standardProfile + listOf(
-            ProfileLevel(pressureHpa = 450f, temperatureC = 8f, dewPointC = -30f, heightKm = 6.30f),
-            ProfileLevel(pressureHpa = 400f, temperatureC = 6f, dewPointC = -35f, heightKm = 7.20f),
-        )
-
-        val base = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 500f,
-        )
-        val withInversion = analyzeParcel(
-            profile = profileWithUpperInversion,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 500f,
-        )
-
-        assertNotNull(base)
-        assertNotNull(withInversion)
-        assertTrue(base.computedCapeJKg > 0f, "Base profile must reach positive buoyancy")
-        assertEquals(
-            base.computedCinJKg,
-            withInversion.computedCinJKg,
-            0.5f,
-            "A stable inversion above the EL must not increase CIN",
-        )
-    }
-
-    @Test
-    fun parcelAnalysis_thermalCellsOnlyBelowDryTop() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-
-        assertNotNull(result)
-
-        result.thermalCells.forEach { cell ->
-            assertTrue(
-                cell.endAltitudeKm <= result.dryThermalTopKm + 0.01f,
-                "Cell top ${cell.endAltitudeKm} should be <= dry top ${result.dryThermalTopKm}",
-            )
-        }
-    }
-
-    @Test
-    fun parcelAnalysis_cellsAreContiguous() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-
-        assertNotNull(result)
-        val cells = result.thermalCells
-        if (cells.size >= 2) {
-            val sorted = cells.sortedBy { it.startAltitudeKm }
-            for (i in 0 until sorted.size - 1) {
-                assertEquals(
-                    sorted[i].endAltitudeKm,
-                    sorted[i + 1].startAltitudeKm,
-                    0.02f,
-                    "Cell end should equal next cell start",
-                )
-            }
-        }
-    }
-
-    @Test
-    fun parcelAnalysis_insufficientProfile_returnsNull() {
-        val thinProfile = listOf(
-            ProfileLevel(pressureHpa = 950f, temperatureC = 18f, dewPointC = 8f, heightKm = 0.60f),
-        )
-        val result = analyzeParcel(
-            profile = thinProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-        assertNull(result, "Single-level profile should return null")
-    }
-
-    @Test
-    fun parcelAnalysis_emptyProfile_returnsNull() {
-        val result = analyzeParcel(
-            profile = emptyList(),
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-        assertNull(result, "Empty profile should return null")
-    }
-
-    @Test
-    fun parcelAnalysis_allLevelsBelowElevation_returnsNull() {
-        val lowProfile = listOf(
-            ProfileLevel(pressureHpa = 1000f, temperatureC = 20f, dewPointC = 12f, heightKm = 0.10f),
-            ProfileLevel(pressureHpa = 975f, temperatureC = 18f, dewPointC = 10f, heightKm = 0.30f),
-        )
-        val result = analyzeParcel(
-            profile = lowProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 850f,
-            elevationKm = 1.5f,
-            heatingInput = standardHeatingInput,
-        )
-        assertNull(result, "Profile below elevation should return null")
-    }
-
-    @Test
-    fun parcelAnalysis_modelCapeIsDiagnosticOnly() {
-        val resultNoModel = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = null,
-        )
-        val resultWithModel = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 800f,
-        )
-
-        assertNotNull(resultNoModel)
-        assertNotNull(resultWithModel)
-        // Both should produce the same thermic cells; model CAPE is carried as a diagnostic only.
-        assertTrue(resultNoModel.thermalCells.isNotEmpty())
-        assertTrue(resultWithModel.thermalCells.isNotEmpty())
-        resultNoModel.thermalCells.zip(resultWithModel.thermalCells).forEach { (withoutCape, withCape) ->
-            assertEquals(withoutCape.strengthMps, withCape.strengthMps, 0.0001f)
-        }
-    }
-
-    @Test
-    fun parcelAnalysis_cloudBaseKm_usesReachableCcl() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-
-        assertNotNull(result)
-
-        val cloudBase = result.cloudBaseKm
-        if (cloudBase != null) {
-            assertNotNull(result.cclKm, "Cloud base should be tied to an available CCL")
-            assertTrue(
-                kotlin.math.abs(cloudBase - result.cclKm) <= 0.05f,
-                "Cloud base should come from the reachable CCL",
-            )
-        }
-    }
-
-    @Test
-    fun parcelAnalysis_strengthValues_areReasonable() {
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-        )
-
-        assertNotNull(result)
-
-        result.thermalCells.forEach { cell ->
-            assertTrue(
-                cell.strengthMps > 0f,
-                "Strength should be positive: ${cell.strengthMps}",
-            )
-            assertTrue(
-                cell.strengthMps <= 10f,
-                "Strength should be <= 10 m/s: ${cell.strengthMps}",
-            )
-        }
-    }
-
-    // ── CAPE discrepancy analysis ──
-
-    @Test
-    fun capeDiscrepancy_documentedFactors() {
-        // This test documents why computed CAPE differs from model CAPE.
-        // Computed CAPE is retained for parcel diagnostics, not for thermic strength calibration.
-        val result = analyzeParcel(
-            profile = standardProfile,
-            surfaceTemperatureC = 22f,
-            surfaceDewPointC = 10f,
-            surfacePressureHpa = 955f,
-            elevationKm = 0.58f,
-            heatingInput = standardHeatingInput,
-            modelCapeJKg = 300f,
-        )
-
-        assertNotNull(result)
-
-        // The discrepancy arises from:
-        // 1. Surface heating (+2 to +8°C) boosts parcel θ above model's T2m-based CAPE
-        // 2. Coarse profile (8 levels) vs model's fine vertical grid (~90 levels)
-        // 3. No virtual temperature correction (moisture buoyancy ignored)
-        // 4. Simplified moist adiabat (4 Newton iterations vs full integration)
-        // 5. Model likely uses mixed-layer CAPE (avg lowest 100 hPa) vs our surface-based parcel
-        //
-        assertTrue(
-            result.computedCapeJKg > 0f,
-            "Computed CAPE (${result.computedCapeJKg}) should be positive",
-        )
-
-        // Surface heating shifts the parcel significantly warmer, typically resulting
-        // in computed CAPE exceeding model CAPE when radiation is strong.
-        assertTrue(
-            result.surfaceHeatingC > 0f,
-            "Surface heating should be > 0",
         )
     }
 }

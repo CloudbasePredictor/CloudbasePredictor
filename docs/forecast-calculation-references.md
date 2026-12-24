@@ -14,6 +14,9 @@ equations stable; later MetPy releases can use different saturation/LCL formulat
 - [Unidata MetPy 1.6 dry lapse example](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.dry_lapse.html):
   a 15 °C parcel at 1000 hPa cools to 8.65249458, 1.92593808, and -12.91786723 °C at
   925, 850, and 700 hPa. These are published values, not newly generated engine snapshots.
+- [Unidata MetPy 1.6 moist lapse example](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.moist_lapse.html):
+  a saturated 5 °C parcel at 925 hPa cools to 0.99716773, -8.88545598, -28.37637988, and
+  -60.11086751 °C at 850, 700, 500, and 300 hPa.
 - [Unidata MetPy 1.6 potential temperature](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.potential_temperature.html):
   Poisson's equation is `theta = T * (p0 / p)^kappa`, with absolute temperature in K.
   The published 273 K, 800 hPa example gives 290.972015 K. Here `p0 = 1000 hPa`.
@@ -33,9 +36,9 @@ equations stable; later MetPy releases can use different saturation/LCL formulat
   buoyant energy integrates the parcel/environment temperature difference. Its virtual
   temperature formulation reduces in the dry approximation to
   `B = g * (Tparcel - Tenv) / Tenv` and energy `integral(B dz)`.
-  The engine uses actual temperature and reports CIN as a positive magnitude. For a wholly
-  inhibited column with no LFC it accumulates inhibition through the supplied profile top;
-  the stable-column case verifies that convention, not MetPy's no-LFC return convention.
+  The engine integrates the dry parcel with actual temperature and reports CIN as a positive
+  magnitude. A column without positive buoyancy accumulates inhibition through the supplied profile
+  top; the stable-column case verifies that convention, not MetPy's no-LFC return convention.
 
 ## Corpus and tolerances
 
@@ -45,15 +48,18 @@ that the forecast is meteorologically accurate to that precision.
 | Case | Reference | Tolerance | Reason |
 | --- | --- | --- | --- |
 | Published dry ascent | Four temperatures above | 0.03 °C | Engine `kappa = 0.286` versus reference `2/7`; maximum difference is about 0.027 °C |
+| Published moist ascent | Four temperatures above | 0.05 °C to 700 hPa, 0.15 °C at 500 hPa, 0.3 °C at 300 hPa | The engine's constants, temperature-dependent latent heat and virtual temperature; the difference grows with height to about 0.2 °C |
+| Moist adiabat of the chart grid | 20, 7.512126, -7.666025, -32.462149 °C at 1000, 850, 700, 500 hPa for 293.15 K | 0.002 °C | The engine's four iterations have converged to about 0.00001 °C, so the rest is Float arithmetic; one iteration already misses by more than the tolerance. The reference is the converged solution of the same equation, not of the physical moist ascent |
+| Relative humidity | 0.525116545 (20/10 °C), 0.192964046 (25/0 °C) | 0.000001 | Float arithmetic |
+| Standard-atmosphere surface pressure | 1013.25, 954.605969, 845.553532, 701.074448 hPa at 0, 500, 1500, 3000 m | 0.001 hPa | Rounded literals and Float result |
 | Published potential temperature | 290.972015 K | 0.02 K | Rounded kappa contributes about 0.019 K |
 | Identity at 1000 hPa | 20 °C = 293.15 K | 0.0001 K/°C | Float arithmetic only |
 | Vapor pressure | Humidity table below | 0.00002 hPa | Rounded literals and Float exponential |
 | Mixing ratio | Humidity table below | 0.00002 g/kg; 0.00000003 kg/kg | Unit conversion and Float arithmetic |
 | Inverse dew point | -20, 0, 10, 25 °C | 0.0001 °C | Rounded independent ratios and Float logarithm |
-| LCL pressure | 877.563323, 861.725118, 677.456602 hPa | 0.3 hPa | Rounded kappa shifts roots by 0.079–0.186 hPa; 2 hPa input spacing adds interpolation error |
-| LCL MSL height | `1.5 + (pSurface - pLcl)*0.01` km | 0.003 km | Same root tolerance mapped onto the prescribed geometry |
-| Neutral dry column | CAPE = CIN = 0 J/kg | CAPE 0.0001; CIN 0.01 J/kg | No saturation/free moist convection; pressure midpoint and Float roundoff |
-| Stable dry column | CAPE = 0; CIN = 194.257426 J/kg | CAPE 0.0001; CIN 0.1 J/kg | Pressure-midpoint quadrature differs from the analytic integral by about 0.072 J/kg |
+| LCL MSL height | `1.5 + (pSurface - pLcl)*0.01` km for `pLcl` = 877.563323, 861.725118, 677.456602 hPa | 0.003 km, which is 0.3 hPa | Rounded kappa shifts roots by 0.079–0.186 hPa; 2 hPa input spacing adds interpolation error |
+| Neutral dry column | CIN = 0 J/kg | 0.01 J/kg | Pressure midpoint and Float roundoff |
+| Stable dry column | CIN = 189.417045 J/kg | 0.1 J/kg | Pressure-midpoint quadrature differs from the analytic value by about 0.07 J/kg |
 
 | Dew point (°C) | Pressure (hPa) | Vapor pressure (hPa) | Mixing ratio (g/kg) |
 | --- | --- | --- | --- |
@@ -71,9 +77,11 @@ The dry-column input contains 21 levels at 100 m spacing, from 0 to 2000 m. Its 
 parcel has `Tparcel(z) = 293.15 - (9.81/1004)*z` K and
 `p(z) = 1000*(Tparcel(z)/293.15)^(1/0.286)` hPa. This is an idealized test column with
 the stated rounded constants. The neutral environment equals that parcel. The stable
-environment is `1.01*Tparcel` in K while the launch parcel remains 20 °C, so the negative
-buoyancy is constant: `B = -9.81*0.01/1.01 m/s²`. Its exact integrated magnitude is
-`9.81*0.01/1.01*2000 = 194.257425742574 J/kg`. Both use -60 °C dew point and no heating,
+environment is `1.01*Tparcel` in K while the launch parcel remains 20 °C. The engine puts the
+launch in place of the lowest level, so the buoyancy is constant only above 100 m,
+`B = -9.81*0.01/1.01 m/s²`, which gives `9.81*0.01/1.01*1900 J/kg`. In the lowest 100 m the
+environment is the mean of 293.15 K and the level above; that layer adds 4.872489 J/kg, and the sum
+is 189.417045 J/kg. Both use -60 °C dew point and no heating,
 so the parcel stays unsaturated over the supplied column. The stable environment is a
 prescribed perturbation, not an independently hydrostatically rebalanced sounding.
 
@@ -129,12 +137,28 @@ for z in range(0, 2001, 100):
     p = 1000 * (tk / 293.15) ** (1 / 0.286)
     print(f"DryLevel({p:.6f}f, {tk - 273.15:.6f}f, {z / 1000:.1f}f),")
 
-print("Stable CIN", 9.81 * 0.01 / 1.01 * 2000)
+t_100 = 293.15 - (9.81 / 1004) * 100
+parcel = (293.15 + t_100) / 2
+environment = (293.15 + 1.01 * t_100) / 2
+print("Stable CIN", 9.81 * 0.01 / 1.01 * 1900 + 9.81 * (environment - parcel) / environment * 100)
+
+for t, td in [(20, 10), (25, 0)]:
+    print("Relative humidity", t, td, vapor_pressure(td) / vapor_pressure(t))
+
+for z in [0, 500, 1500, 3000]:
+    print("Surface pressure", z, 1013.25 * (1 - 0.0065 * z / 288.15) ** 5.2561)
+
+for p in [1000, 850, 700, 500]:
+    tk = 293.15 * (p / 1000) ** 0.286
+    for _ in range(200):
+        t = tk - 273.15
+        latent = (2.501e6 - 2370 * t) * mixing_ratio(t, p) / (1004 * tk)
+        tk = 293.15 * (p / 1000) ** (0.286 / (1 + latent))
+    print("Chart grid moist adiabat", p, tk - 273.15)
 ```
 
 These cases detect temperature-offset, pressure-ratio/exponent, mixing-ratio unit,
 saturation-coefficient, LCL crossing/interpolation, altitude-unit, and negative-buoyancy
-sign/scaling regressions. They do not independently validate the saturated ascent integrator,
-positive CAPE/LFC/EL selection, CCL selection, thermal-strength calibration, or forecast skill
-against observed soundings. Differences in those model assumptions need separate review;
+sign/scaling regressions. They do not independently validate cloud-top selection, CCL
+selection, thermal-strength calibration, or forecast skill against observed soundings. Differences in those model assumptions need separate review;
 production equations must not be changed merely to force reference agreement.

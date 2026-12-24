@@ -27,8 +27,6 @@
     <string name="cd_resize_panes">Resize map and forecast</string>
     <string name="cd_choose_day">Choose day</string>
     <string name="cd_open_forecast_help">Open forecast help</string>
-    <string name="cd_favorite_marker">Favorite %1$s</string>
-    <string name="cd_launch_site_marker">Launch site %1$s</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Wind</string>
@@ -122,7 +120,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Unfortunately, no thermals are expected.</string>
-    <string name="forecast_loading_location">Loading forecast for a new location…</string>
     <string name="forecast_map_update_too_frequent">Forecast not updated: wait %1$.1f seconds before moving the map again.</string>
     <string name="forecast_map_update_too_close">Forecast not updated: move at least %1$d m from the current forecast point.</string>
 

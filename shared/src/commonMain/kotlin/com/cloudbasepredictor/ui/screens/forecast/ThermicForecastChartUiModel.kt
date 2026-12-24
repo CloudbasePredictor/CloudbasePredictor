@@ -41,14 +41,12 @@ data class ThermicForecastChartUiModel(
 data class ThermicSlotDiagnostics(
     /** Time slot, minute-of-day in local time. */
     val startMinuteOfDayLocal: Int,
-    /** Legacy dry thermal top altitude, km ASL. For the new thermic chart this equals [topNominalKm]. */
-    val dryThermalTopKm: Float,
     /** Conservative thermal top estimate, km ASL. */
-    val topLowKm: Float = dryThermalTopKm,
+    val topLowKm: Float,
     /** Nominal thermal top estimate, km ASL. */
-    val topNominalKm: Float = dryThermalTopKm,
+    val topNominalKm: Float,
     /** Optimistic thermal top estimate, km ASL. */
-    val topHighKm: Float = dryThermalTopKm,
+    val topHighKm: Float,
     /** Maximum conservative vertical air updraft, m/s. */
     val updraftLowMps: Float = 0f,
     /** Maximum nominal vertical air updraft, m/s. */
@@ -93,8 +91,6 @@ data class ThermicSlotDiagnostics(
     val parcelStartTemperatureC: Float? = null,
     /** Nominal dry thermal top above launch elevation, metres AGL. */
     val dryTopAglM: Float? = null,
-    /** Legacy computed-energy field retained for compatibility; not used as model CAPE or a strength multiplier. */
-    val computedCapeJKg: Float,
     /** Computed CIN from parcel analysis, J/kg. */
     val computedCinJKg: Float,
     /** LCL altitude, km ASL. */
@@ -249,7 +245,6 @@ fun buildPlaceholderThermicForecastChart(
         val cloudBase = if (dryTop > 1f) dryTop + 0.3f else null
         ThermicSlotDiagnostics(
             startMinuteOfDayLocal = startMinute,
-            dryThermalTopKm = dryTop,
             topLowKm = (dryTop - 0.25f).coerceAtLeast(0f),
             topNominalKm = dryTop,
             topHighKm = dryTop + 0.25f,
@@ -261,7 +256,6 @@ fun buildPlaceholderThermicForecastChart(
             cloudBaseKm = cloudBase,
             moistEquilibriumTopKm = cloudBase?.let { it + 1.5f },
             modelCapeJKg = 400f + dryTop * 100f,
-            computedCapeJKg = 350f + dryTop * 90f,
             computedCinJKg = 15f,
             lclKm = dryTop * 0.8f,
             cclKm = dryTop * 0.85f,
@@ -392,7 +386,6 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
         // Average numeric values, take first non-null for optional fields
         ThermicSlotDiagnostics(
             startMinuteOfDayLocal = groupStartMinute,
-            dryThermalTopKm = slotDiags.map { it.topNominalKm }.average().toFloat(),
             topLowKm = slotDiags.minOf { it.topLowKm },
             topNominalKm = slotDiags.map { it.topNominalKm }.average().toFloat(),
             topHighKm = slotDiags.maxOf { it.topHighKm },
@@ -445,7 +438,6 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
             dryTopAglM = slotDiags.mapNotNull { it.dryTopAglM }.let {
                 if (it.isEmpty()) null else it.average().toFloat()
             },
-            computedCapeJKg = slotDiags.map { it.computedCapeJKg }.average().toFloat(),
             computedCinJKg = slotDiags.map { it.computedCinJKg }.average().toFloat(),
             lclKm = slotDiags.map { it.lclKm }.average().toFloat(),
             cclKm = slotDiags.mapNotNull { it.cclKm }.takeIf { it.isNotEmpty() }?.average()?.toFloat(),

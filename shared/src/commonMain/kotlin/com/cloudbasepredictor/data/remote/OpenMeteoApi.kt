@@ -5,14 +5,6 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 
 interface OpenMeteoApi {
-    suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-        daily: String = "temperature_2m_max,temperature_2m_min,weather_code",
-        forecastDays: Int = 14,
-        timezone: String = "auto",
-    ): OpenMeteoForecastResponse
-
     /**
      * Fetch hourly forecast including surface and pressure-level variables.
      *
@@ -35,24 +27,6 @@ class KtorOpenMeteoApi(
     baseUrl: String = OPEN_METEO_BASE_URL,
 ) : OpenMeteoApi {
     private val forecastEndpoint = "${baseUrl.trimEnd('/')}/v1/forecast"
-
-    override suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-        daily: String,
-        forecastDays: Int,
-        timezone: String,
-    ): OpenMeteoForecastResponse {
-        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
-            httpClient.get(forecastEndpoint) {
-                parameter("latitude", latitude)
-                parameter("longitude", longitude)
-                parameter("daily", daily)
-                parameter("forecast_days", forecastDays)
-                parameter("timezone", timezone)
-            }
-        }
-    }
 
     override suspend fun getHourlyForecast(
         latitude: Double,

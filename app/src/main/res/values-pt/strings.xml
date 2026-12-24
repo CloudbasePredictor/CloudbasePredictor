@@ -27,8 +27,6 @@
     <string name="cd_resize_panes">Redimensionar mapa e previsão</string>
     <string name="cd_choose_day">Escolher dia</string>
     <string name="cd_open_forecast_help">Abrir a ajuda da previsão</string>
-    <string name="cd_favorite_marker">Favorito %1$s</string>
-    <string name="cd_launch_site_marker">Local de descolagem %1$s</string>
     <string name="cd_selected">Selecionado</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Vento</string>
@@ -122,7 +120,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Infelizmente, não se esperam térmicas.</string>
-    <string name="forecast_loading_location">A carregar a previsão para um novo local…</string>
     <string name="forecast_map_update_too_frequent">Previsão não atualizada: aguarde %1$.1f segundos antes de mover novamente o mapa.</string>
     <string name="forecast_map_update_too_close">Previsão não atualizada: afaste-se pelo menos %1$d m do ponto de previsão atual.</string>
 
