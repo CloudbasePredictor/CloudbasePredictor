@@ -506,7 +506,7 @@
     <ID>TooGenericExceptionCaught:MapViewModel.kt:MapViewModel$throwable: Exception</ID>
     <ID>TooManyFunctions:CclAnalysis.kt:com.cloudbasepredictor.domain.forecast.CclAnalysis.kt</ID>
     <ID>TooManyFunctions:CloudForecastView.kt:com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView.kt</ID>
-    <ID>TooManyFunctions:FavoritePlacesBackupStore.kt:FavoritePlacesBackupStore</ID>
+    <ID>TooManyFunctions:FavoritePlacesBackupStore.kt:FavoritePlacesBackupStore : UserPreferencesBackup</ID>
     <ID>TooManyFunctions:ForecastCachePolicy.kt:com.cloudbasepredictor.data.forecast.ForecastCachePolicy.kt</ID>
     <ID>TooManyFunctions:ForecastGridCard.kt:com.cloudbasepredictor.ui.screens.forecast.views.ForecastGridCard.kt</ID>
     <ID>TooManyFunctions:ForecastViewModel.kt:ForecastViewModel : ViewModel</ID>

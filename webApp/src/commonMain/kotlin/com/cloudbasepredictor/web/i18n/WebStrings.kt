@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
@@ -23,7 +24,7 @@ data class WebForecastAgeStrings(
 }
 
 /**
- * UI strings for the web app, selected by the current [WebLanguage] and provided through
+ * UI strings for the web app, selected by the current [AppLanguage] and provided through
  * [LocalWebStrings]. English values must stay identical to the previously hardcoded strings because
  * the browser release gate asserts several of them as control names (with English as its default).
  *
@@ -188,15 +189,15 @@ private const val FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_r
 
 val LocalWebStrings = staticCompositionLocalOf { englishWebStrings }
 
-fun webStringsFor(language: WebLanguage): WebStrings = when (language) {
-    WebLanguage.GERMAN -> germanWebStrings
-    WebLanguage.SPANISH -> spanishWebStrings
-    WebLanguage.FRENCH -> frenchWebStrings
-    WebLanguage.PORTUGUESE -> portugueseWebStrings
-    WebLanguage.RUSSIAN -> russianWebStrings
-    WebLanguage.GEORGIAN -> georgianWebStrings
-    WebLanguage.THAI -> thaiWebStrings
-    WebLanguage.CHINESE -> chineseWebStrings
+fun webStringsFor(language: AppLanguage): WebStrings = when (language) {
+    AppLanguage.GERMAN -> germanWebStrings
+    AppLanguage.SPANISH -> spanishWebStrings
+    AppLanguage.FRENCH -> frenchWebStrings
+    AppLanguage.PORTUGUESE -> portugueseWebStrings
+    AppLanguage.RUSSIAN -> russianWebStrings
+    AppLanguage.GEORGIAN -> georgianWebStrings
+    AppLanguage.THAI -> thaiWebStrings
+    AppLanguage.CHINESE -> chineseWebStrings
     else -> englishWebStrings
 }
 

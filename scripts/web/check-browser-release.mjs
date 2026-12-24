@@ -65,7 +65,7 @@ const ANDROID_APP_BUTTON = "Get the Android app";
 const LONGEST_RUN_MILLIS = 6 * 60_000;
 const DAY_CHIP = /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u;
 const TOP_ALTITUDE_EXPRESSION =
-  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
+  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.forecast_visible_top_altitude_km ?? 0)`;
 // The modifier bit of the DevTools protocol.
 const SHIFT_KEY = 8;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);

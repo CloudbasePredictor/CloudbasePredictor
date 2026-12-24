@@ -19,6 +19,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.language.apply
+import com.cloudbasepredictor.data.language.current
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags

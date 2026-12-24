@@ -16,6 +16,8 @@ import com.cloudbasepredictor.data.map.MapCameraPersistenceContract
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.SharedPreferencesMapCameraStore
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupContract
+import com.cloudbasepredictor.data.place.FavoritePlacesBackupStore
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
 import com.cloudbasepredictor.ui.panes.PanePreferences
@@ -87,6 +89,13 @@ object DatabaseModule {
     @Provides
     @SingleIn(AppScope::class)
     fun providePanePreferences(storage: KeyValueStorage): PanePreferences = PanePreferences(storage)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideUserPreferences(
+        storage: KeyValueStorage,
+        backupStore: FavoritePlacesBackupStore,
+    ): UserPreferences = UserPreferences(storage, backupStore)
 
     @Provides
     @SingleIn(AppScope::class)

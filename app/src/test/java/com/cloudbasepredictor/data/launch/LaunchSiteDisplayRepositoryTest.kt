@@ -1,13 +1,14 @@
 package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LaunchSiteDisplayRepositoryTest {
     @Test
     fun defaultShowsLaunchSites() {
-        val repository = SharedPrefsLaunchSiteDisplayRepository(FakeSharedPreferences())
+        val repository = SharedPrefsLaunchSiteDisplayRepository(userPreferences(FakeSharedPreferences()))
 
         assertEquals(true, repository.showLaunchSites.value)
     }
@@ -15,7 +16,7 @@ class LaunchSiteDisplayRepositoryTest {
     @Test
     fun setShowLaunchSites_persistsToPreferences() {
         val prefs = FakeSharedPreferences()
-        val repository = SharedPrefsLaunchSiteDisplayRepository(prefs)
+        val repository = SharedPrefsLaunchSiteDisplayRepository(userPreferences(prefs))
 
         repository.setShowLaunchSites(false)
 
@@ -29,7 +30,7 @@ class LaunchSiteDisplayRepositoryTest {
             edit().putBoolean("show_launch_sites", false).apply()
         }
 
-        val repository = SharedPrefsLaunchSiteDisplayRepository(prefs)
+        val repository = SharedPrefsLaunchSiteDisplayRepository(userPreferences(prefs))
 
         assertEquals(false, repository.showLaunchSites.value)
     }
