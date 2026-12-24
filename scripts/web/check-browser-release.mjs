@@ -1618,6 +1618,7 @@ async function exerciseDialogsOverMap(client, appUrl) {
   const places = [
     { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
     { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true },
+    { id: "place:47.9000:11.8000", name: "Third", latitude: 47.9, longitude: 11.8, isFavorite: true },
   ];
   await evaluate(client, `(() => {
     localStorage.clear();
@@ -1629,9 +1630,9 @@ async function exerciseDialogsOverMap(client, appUrl) {
   const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
   const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
   const results = [];
-  for (const { star, ...size } of [
-    { star: "Favorite locations", width: 390, height: 844, mobile: true },
-    { star: "Favorites", width: 1280, height: 800, mobile: false },
+  for (const { star, removed, ...size } of [
+    { star: "Favorite locations", removed: "Second", width: 390, height: 844, mobile: true },
+    { star: "Favorites", removed: "Third", width: 1280, height: 800, mobile: false },
   ]) {
     const label = `${size.width}x${size.height}`;
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
@@ -1667,6 +1668,21 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} click outside the dialog does not reach the map`, !selected);
 
     await clickControlWithMouse(client, star, timeout);
+    await clickControlWithMouse(client, `Remove ${removed} from favorites`, timeout);
+    const withoutRemoved = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleControl(snapshot, `Open forecast for ${removed}`) === undefined,
+      timeout,
+      `${label} favorite removed`,
+    );
+    const stored = await evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+    check(
+      `${label} the bin removes only its favorite and leaves the list open`,
+      isDialogOpen(withoutRemoved) && !stored.includes(removed) && stored.includes(MOCK_LOCATION.name),
+      stored,
+    );
+
+    // The middle of the row, left of the "Forecast" label: the whole row opens the forecast.
     await clickControlWithMouse(client, openForecast, timeout);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast from favorites`);
     const hash = await evaluate(client, "location.hash");

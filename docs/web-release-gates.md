@@ -65,8 +65,9 @@ The browser gate verifies:
   the crosshair is visible in screenshot pixels, favorites are labeled, the
   attribution is shown, and an ignored short move is explained;
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
-  1280x800: it changes the pixels above the map, `Close` and `Open forecast`
-  take real mouse clicks, and a click outside does not reach the map;
+  1280x800: it changes the pixels above the map, `Close`, the bin and the row
+  take real mouse clicks, the bin removes only its own favorite, and a click
+  outside does not reach the map;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
