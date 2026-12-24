@@ -11,7 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +30,11 @@ import org.junit.Test
 /** The user denied the location for good and grants it in the settings after all. */
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.TIRAMISU)
 class MapLocationPermissionTest {
+    /**
+     * The v2 rule queues coroutine resumptions instead of running them where they are resumed.
+     * The location provider resumes from its own thread, and the v1 rule then ran the map's
+     * composition there, which MapLibre rejects. The app composes on the main thread.
+     */
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
