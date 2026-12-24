@@ -8,14 +8,16 @@ class SolarTimeHeatingTest {
 
     @Test
     fun solarHour_followsLongitudeAndUtcOffset() {
-        // Expected solar noon by the clock: 12 h + UTC offset - longitude / 15.
+        // Expected label of solar noon: 12 h + whole hours of the UTC offset - longitude / 15.
         val places = listOf(
             Place("Brauneck, summer time", 11.5, offsetHours = 2.0, solarNoonClock = 13.2333),
             Place("Brauneck, winter time", 11.5, offsetHours = 1.0, solarNoonClock = 12.2333),
             Place("Kashgar, late noon", 75.99, offsetHours = 8.0, solarNoonClock = 14.934),
             Place("Vladivostok in UTC+8, early noon", 131.9, offsetHours = 8.0, solarNoonClock = 11.2067),
-            Place("Bir, half-hour zone", 76.72, offsetHours = 5.5, solarNoonClock = 12.3853),
-            Place("Nepal, 45-minute zone", 83.95, offsetHours = 5.75, solarNoonClock = 12.1533),
+            Place("Bir, half-hour zone", 76.72, offsetHours = 5.5, solarNoonClock = 11.8853),
+            Place("Nepal, 45-minute zone", 83.95, offsetHours = 5.75, solarNoonClock = 11.4033),
+            Place("St John's, UTC-3:30", -52.71, offsetHours = -3.5, solarNoonClock = 12.514),
+            Place("Marquesas, UTC-9:30", -140.1, offsetHours = -9.5, solarNoonClock = 12.34),
             Place("Fiji, west of the date line", 178.0, offsetHours = 12.0, solarNoonClock = 12.1333),
             Place("Samoa, east of the date line", -171.8, offsetHours = 13.0, solarNoonClock = 12.4533),
             Place("Kiritimati, UTC+14", -157.4, offsetHours = 14.0, solarNoonClock = 12.4933),

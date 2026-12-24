@@ -15,8 +15,8 @@ class SolarTimeChartBuildersTest {
         assertEquals(12, thermicPeakHour(longitude = 0.0, offsetHours = 0.0))
         assertEquals(15, thermicPeakHour(longitude = 75.0, offsetHours = 8.0))
         assertEquals(10, thermicPeakHour(longitude = 30.0, offsetHours = 0.0))
-        // Half-hour zone and both sides of the date line.
-        assertEquals(12, thermicPeakHour(longitude = 82.5, offsetHours = 5.5))
+        // Half-hour zone, where the values belong to UTC+5, and both sides of the date line.
+        assertEquals(11, thermicPeakHour(longitude = 86.0, offsetHours = 5.5))
         assertEquals(12, thermicPeakHour(longitude = 180.0, offsetHours = 12.0))
         assertEquals(13, thermicPeakHour(longitude = -165.0, offsetHours = 14.0))
     }

@@ -80,8 +80,15 @@ prescribed perturbation, not an independently hydrostatically rebalanced soundin
 ## Surface heating and solar time
 
 `estimateSurfaceHeating` scales the heating with a triangle: 1 at solar noon, 0 eight hours away, and no
-heating more than seven hours from solar noon. The hour is mean local solar time,
-`clock hour - UTC offset + longitude / 15`, so the same sun gives the same heating whatever the clocks say.
+heating more than seven hours from solar noon. That window holds 15 forecast hours when solar noon falls
+on a whole hour and 14 otherwise. The hour is mean local solar time,
+`clock hour - whole hours of the UTC offset + longitude / 15`, so the same sun gives the same heating
+whatever the clocks say.
+
+The fraction of the UTC offset is dropped (truncated toward zero) because Open-Meteo labels the hours with
+the full offset but fills them with the values of whole UTC hours. Three days of temperature, radiation and
+pressure requested with `timezone=auto` and with `timezone=GMT` match with a shift of exactly 5 h for Bir
+(+5:30) and Pokhara (+5:45), -3 h for St John's (-3:30) and -9 h for the Marquesas (-9:30).
 
 The equation of time (at most 16 minutes) is left out. It changes the factor by at most 0.034; on the
 recorded Brauneck day the full 16 minutes move the tops of the drawn thermals by at most 25 m.
