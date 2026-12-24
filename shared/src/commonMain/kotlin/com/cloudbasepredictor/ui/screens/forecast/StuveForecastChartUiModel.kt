@@ -117,10 +117,6 @@ val STUVE_DRY_ADIABAT_THETAS_K: List<Float> = listOf(
     253f, 263f, 273f, 283f, 293f, 303f, 313f, 323f, 333f, 343f, 353f, 363f, 373f,
 )
 
-val STUVE_MOIST_ADIABAT_THETAS_K: List<Float> = listOf(
-    263f, 273f, 278f, 283f, 288f, 293f, 298f, 303f, 313f, 323f,
-)
-
 val STUVE_MIXING_RATIO_VALUES_GKG: List<Float> = listOf(
     0.4f, 1f, 2f, 3f, 5f, 8f, 12f, 16f, 20f, 28f,
 )

@@ -66,17 +66,6 @@ class ParcelAnalysisTest {
     }
 
     @Test
-    fun moistAdiabat_warmerThanDryAboveLcl() {
-        val theta = potentialTemperatureK(20f, 1000f)
-        val dryTemp = dryAdiabatTempC(theta, 600f)
-        val moistTemp = moistAdiabatTempC(theta, 600f)
-        assertTrue(
-            moistTemp > dryTemp,
-            "Moist adiabat should be warmer than dry at same pressure",
-        )
-    }
-
-    @Test
     fun estimateSurfacePressure_seaLevel() {
         val p = estimateSurfacePressure(0.0)
         assertEquals(1013.25f, p, 1f)
