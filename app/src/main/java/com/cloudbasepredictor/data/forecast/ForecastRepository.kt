@@ -3,21 +3,18 @@ package com.cloudbasepredictor.data.forecast
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
+import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.di.IoDispatcher
-import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
@@ -208,12 +205,14 @@ class InMemoryForecastRepository @Inject constructor(
     ): ForecastSnapshot {
         return when (source) {
             DataSourcePreference.FAKE -> {
-                val fakeDays = generateFakeDays(forecastDays)
+                val now = clock.nowMillis()
+                val hourlyData = fakeForecastData(place, forecastDays, now)
                 ForecastSnapshot(
-                    days = fakeDays,
-                    updatedAtUtcMillis = clock.nowMillis(),
+                    days = hourlyData.dailyForecasts,
+                    updatedAtUtcMillis = now,
+                    hourlyData = hourlyData,
                     resolvedModel = model,
-                    forecastDays = fakeDays.size,
+                    forecastDays = forecastDays,
                 )
             }
             DataSourcePreference.SIMULATED -> {
@@ -326,18 +325,3 @@ private fun SavedForecast.toSnapshot() = ForecastSnapshot(
     resolvedModel = resolvedModel,
     forecastDays = forecastDays,
 )
-
-private fun generateFakeDays(count: Int): List<DailyForecast> {
-    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    val calendar = Calendar.getInstance(Locale.US)
-    return List(count) { index ->
-        calendar.timeInMillis = System.currentTimeMillis()
-        calendar.add(Calendar.DAY_OF_YEAR, index)
-        DailyForecast(
-            date = dateFormat.format(calendar.time),
-            maxTemperatureCelsius = 18.0 + index,
-            minTemperatureCelsius = 9.0 + (index * 0.6),
-            weatherCode = if (index % 2 == 0) 1 else 3,
-        )
-    }
-}

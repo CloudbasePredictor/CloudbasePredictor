@@ -200,6 +200,20 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
+    fun fakeSourceHasEveryRequestedDayWithTheDataForTheCharts() = runBlocking {
+        val fixture = Fixture()
+        fixture.sources.setPreference(DataSourcePreference.FAKE)
+
+        fixture.load(forecastDays = 6)
+
+        val data = requireNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first()?.hourlyData)
+        assertEquals(6, data.dailyForecasts.size)
+        assertEquals(data.localDateAt(NOW), data.dailyForecasts.first().date)
+        assertTrue(data.hasRequiredForecastWindow(forecastDays = 6))
+        assertTrue(data.dailyForecasts.indices.all { data.hasRequiredForecastInputs(it, stuveHour = 12) })
+    }
+
+    @Test
     fun newSourceRequestDoesNotReuseThePreviousSourcesMemoryCache() = runBlocking {
         val fixture = Fixture()
         fixture.sources.setPreference(DataSourcePreference.FAKE)
