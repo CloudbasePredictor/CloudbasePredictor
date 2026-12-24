@@ -49,7 +49,6 @@ that the forecast is meteorologically accurate to that precision.
 | --- | --- | --- | --- |
 | Published dry ascent | Four temperatures above | 0.03 °C | Engine `kappa = 0.286` versus reference `2/7`; maximum difference is about 0.027 °C |
 | Published moist ascent | Four temperatures above | 0.05 °C to 700 hPa, 0.15 °C at 500 hPa, 0.3 °C at 300 hPa | The engine's constants, temperature-dependent latent heat and virtual temperature; the difference grows with height to about 0.2 °C |
-| Moist adiabat of the chart grid | 20, 7.512126, -7.666025, -32.462149 °C at 1000, 850, 700, 500 hPa for 293.15 K | 0.002 °C | The engine's four iterations have converged to about 0.00001 °C, so the rest is Float arithmetic; one iteration already misses by more than the tolerance. The reference is the converged solution of the same equation, not of the physical moist ascent |
 | Relative humidity | 0.525116545 (20/10 °C), 0.192964046 (25/0 °C) | 0.000001 | Float arithmetic |
 | Standard-atmosphere surface pressure | 1013.25, 954.605969, 845.553532, 701.074448 hPa at 0, 500, 1500, 3000 m | 0.001 hPa | Rounded literals and Float result |
 | Published potential temperature | 290.972015 K | 0.02 K | Rounded kappa contributes about 0.019 K |
@@ -101,6 +100,23 @@ pressure requested with `timezone=auto` and with `timezone=GMT` match with a shi
 The equation of time (at most 16 minutes) is left out. It changes the factor by at most 0.034; on the
 recorded Brauneck day the full 16 minutes move the tops of the drawn thermals by at most 25 m.
 
+## Moist adiabats of the Stüve grid
+
+The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from
+round temperatures at 1000 hPa. `StuveMoistAdiabatTest` compares them with table 4 of the U.S. Weather
+Bureau's [Technical Paper No. 14](https://www.weather.gov/media/owp/oh/hdsc/docs/TP14.pdf) (1951), the
+temperature on pseudo-adiabats by pressure and 1000 hPa temperature. The table is in 0.1 °F; its columns
+32, 50, 68 and 77 °F are exactly 0, 10, 20 and 25 °C.
+
+| Pressure (hPa) | Largest difference (°C) | Tolerance (°C) |
+| --- | --- | --- |
+| 850 | 0.08 | 0.1 |
+| 700 | 0.20 | 0.25 |
+| 500 | 0.33 | 0.4 |
+| 300 | 0.49 | 0.6 |
+
+The table rests on vapor pressure data of 1934 and 1939 and is rounded to 0.1 °F.
+
 ## Independent reproduction
 
 The additional values and profile inputs were calculated with Python standard-library
@@ -147,14 +163,6 @@ for t, td in [(20, 10), (25, 0)]:
 
 for z in [0, 500, 1500, 3000]:
     print("Surface pressure", z, 1013.25 * (1 - 0.0065 * z / 288.15) ** 5.2561)
-
-for p in [1000, 850, 700, 500]:
-    tk = 293.15 * (p / 1000) ** 0.286
-    for _ in range(200):
-        t = tk - 273.15
-        latent = (2.501e6 - 2370 * t) * mixing_ratio(t, p) / (1004 * tk)
-        tk = 293.15 * (p / 1000) ** (0.286 / (1 + latent))
-    print("Chart grid moist adiabat", p, tk - 273.15)
 ```
 
 These cases detect temperature-offset, pressure-ratio/exponent, mixing-ratio unit,

@@ -218,19 +218,6 @@ fun satMixingRatioGKg(temperatureC: Float, pressureHpa: Float): Float {
     return if (denom > 0.01f) 622f * es / denom else 622f * es / 0.01f
 }
 
-/** Moist (pseudo-adiabatic) temperature at given pressure, starting from θ at LCL. */
-fun moistAdiabatTempC(thetaWK: Float, pressureHpa: Float): Float {
-    var tempK = thetaWK * (pressureHpa / 1000f).pow(KAPPA)
-    repeat(4) {
-        val es = satVaporPressureHpa(tempK - 273.15f)
-        val ws = 0.622f * es / (pressureHpa - es).coerceAtLeast(0.01f)
-        val lv = 2.501e6f - 2370f * (tempK - 273.15f)
-        val correction = (lv * ws) / (1004f * tempK)
-        tempK = thetaWK * (pressureHpa / 1000f).pow(KAPPA / (1f + correction))
-    }
-    return tempK - 273.15f
-}
-
 /**
  * Integrates a saturated parcel from one known point to another pressure level.
  *
