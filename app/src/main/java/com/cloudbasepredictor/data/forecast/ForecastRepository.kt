@@ -197,7 +197,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val now = clock.nowMillis()
                 val hourlyData = fakeForecastData(place, forecastDays, now)
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = model,
@@ -208,7 +207,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val hourlyData = simulatedForecastDataSource.loadForecastData(clock.nowMillis())
                 val now = clock.nowMillis()
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = ForecastModel.ICON_SEAMLESS,
@@ -228,7 +226,6 @@ class InMemoryForecastRepository @Inject constructor(
                 val now = clock.nowMillis()
                 val loadedForecastDays = hourlyData.dailyForecasts.size.coerceAtMost(forecastDays)
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = resolvedModel,
@@ -308,7 +305,6 @@ private fun ForecastSnapshot.isCurrent(
 ): Boolean = forecastDays >= minimumForecastDays && nowMillis < refreshAtMillis(requestedModel, nowMillis)
 
 private fun SavedForecast.toSnapshot() = ForecastSnapshot(
-    days = hourlyData.dailyForecasts,
     updatedAtUtcMillis = fetchedAtMillis,
     hourlyData = hourlyData,
     resolvedModel = resolvedModel,

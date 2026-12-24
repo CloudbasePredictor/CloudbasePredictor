@@ -642,7 +642,7 @@ class ForecastRefreshViewModelTest {
                     )
                 },
             )
-            return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size)
+            return ForecastSnapshot(now, data, MODEL, forecastDays = days.size)
         }
     }
 }
