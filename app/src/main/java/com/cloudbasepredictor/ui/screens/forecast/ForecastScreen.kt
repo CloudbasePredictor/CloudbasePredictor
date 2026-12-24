@@ -23,7 +23,7 @@ import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -40,9 +40,10 @@ fun ForecastRoute(
     onMapLocationChanged: (PlaceLocation) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
-    viewModel: ForecastViewModel = metroViewModel(),
+    viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isMapPanelExpanded by viewModel.isMapPanelExpanded.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel, placeLocation) {
@@ -84,6 +85,8 @@ fun ForecastRoute(
         onMapLocationChanged = { latitude, longitude ->
             onMapLocationChanged(PlaceLocation(latitude = latitude, longitude = longitude))
         },
+        initiallyExpandedMap = isMapPanelExpanded,
+        onMapExpandedChanged = viewModel::setMapPanelExpanded,
         layout = layout,
         onClose = onClose,
     )
@@ -107,6 +110,7 @@ fun ForecastScreen(
     onOpenMap: () -> Unit,
     onMapLocationChanged: (Double, Double) -> Unit = { _, _ -> },
     initiallyExpandedMap: Boolean = false,
+    onMapExpandedChanged: (Boolean) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -140,6 +144,7 @@ fun ForecastScreen(
                     mapLayer = uiState.mapLayer,
                     onLocationChanged = onMapLocationChanged,
                     initiallyExpanded = initiallyExpandedMap,
+                    onExpandedChanged = onMapExpandedChanged,
                     onPanelHeightChanged = onHeightChanged,
                     modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
                 )

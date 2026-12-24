@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -175,6 +176,7 @@ class ForecastViewModelTest {
                     unitSettingsRepository = FakeUnitSettingsRepository(),
                     stringResources = FakeAppStringResources(),
                     clock = System::currentTimeMillis,
+                    savedState = SavedStateHandle(),
                 ) as T
             }
         }
@@ -290,6 +292,7 @@ class ForecastRouteInstrumentedTest {
         unitSettingsRepository = FakeUnitSettingsRepository(),
         stringResources = FakeAppStringResources(),
         clock = { nowMillis },
+        savedState = SavedStateHandle(),
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */

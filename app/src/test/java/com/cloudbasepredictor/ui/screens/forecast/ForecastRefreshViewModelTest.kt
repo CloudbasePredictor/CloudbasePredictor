@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.forecast.ForecastAge
@@ -436,6 +437,34 @@ class ForecastRefreshViewModelTest {
         assertEquals(2, repository.requests)
     }
 
+    @Test
+    fun restoredDay_isInTheFirstDownload() = runTest {
+        val savedState = SavedStateHandle()
+        val repository = ScriptedRepository(clock()) { snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW) }
+        createViewModel(repository, savedState = savedState).selectDay("2026-07-17")
+
+        // A first download has six days, and the restored one is the seventh and last of the model.
+        createViewModel(repository, savedState = savedState).setPlaceLocation(LOCATION)
+        runCurrent()
+
+        assertEquals(listOf(7), repository.requestedDays)
+    }
+
+    @Test
+    fun restoredDayThatIsOver_becomesToday() = runTest {
+        val savedState = SavedStateHandle()
+        val repository = ScriptedRepository(clock()) { snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW) }
+        createViewModel(repository, savedState = savedState).selectDay("2026-07-10")
+
+        val restored = createViewModel(repository, savedState = savedState)
+        backgroundScope.launch { restored.uiState.collect {} }
+        restored.setPlaceLocation(LOCATION)
+        runCurrent()
+
+        val state = restored.uiState.value as ForecastReadyUiState
+        assertEquals("2026-07-11", state.dayChips[state.selectedDayIndex].date)
+    }
+
     private fun TestScope.clock(): AppClock = MovedClock(this)
 
     /** A wall clock that can be set while the time since the start goes on evenly. */
@@ -448,6 +477,7 @@ class ForecastRefreshViewModelTest {
         repository: ForecastRepository,
         favoriteWritesSucceed: Boolean = true,
         clock: AppClock = clock(),
+        savedState: SavedStateHandle = SavedStateHandle(),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -488,6 +518,7 @@ class ForecastRefreshViewModelTest {
             override fun formatDayMonth(isoDate: String) = "date:$isoDate"
         },
         clock = clock,
+        savedState = savedState,
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {
@@ -549,8 +580,8 @@ class ForecastRefreshViewModelTest {
         private val onLoad: suspend ScriptedRepository.() -> Unit,
     ) : ForecastRepository {
         val snapshots = MutableStateFlow<ForecastSnapshot?>(null)
-        var requests = 0
-            private set
+        val requestedDays = mutableListOf<Int>()
+        val requests get() = requestedDays.size
 
         override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
         override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
@@ -563,7 +594,7 @@ class ForecastRefreshViewModelTest {
             model: ForecastModel,
             forecastDays: Int,
         ) {
-            requests++
+            requestedDays += forecastDays
             onLoad()
         }
 

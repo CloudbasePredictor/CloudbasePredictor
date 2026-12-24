@@ -1,0 +1,185 @@
+package com.cloudbasepredictor
+
+import android.content.pm.ActivityInfo
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.di.AppGraph
+import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import dev.zacsweers.metro.createGraphFactory
+import kotlin.math.roundToInt
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+
+/** The forecast as the user left it, after the app comes back from the background or the device turns. */
+@RunWith(AndroidJUnit4::class)
+class ForecastRestoreInstrumentedTest {
+    private val application = ApplicationProvider.getApplicationContext<CloudbasePredictorApplication>()
+
+    /** Around the activity: the graph remembers the chosen chart and data source, and other tests need their own. */
+    @get:Rule(order = 0)
+    val ownGraph = object : ExternalResource() {
+        private val sharedGraph = application.appGraph
+
+        override fun before() {
+            application.appGraph = createGraphFactory<AppGraph.Factory>().create(application)
+        }
+
+        override fun after() {
+            application.appGraph = sharedGraph
+        }
+    }
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun setUp() {
+        setFakeSource(application.appGraph)
+        runBlocking { check(application.appGraph.placeRepository.saveFavoritePlace(PLACE)) }
+    }
+
+    @After
+    fun tearDown() {
+        runBlocking { application.appGraph.placeRepository.deleteFavorite(PLACE.id) }
+    }
+
+    @Test
+    fun dayHourAndMapPanel_surviveTheEndOfTheProcess() {
+        leaveForecastChanged()
+
+        restartFromSavedState()
+
+        // The app starts with the thermic chart.
+        waitForTag(ForecastTestTags.THERMIC_VIEW)
+        composeRule.onNodeWithTag(ForecastTestTags.STUVE_MODE_TAB).performClick()
+        assertForecastIsAsLeft()
+        assertMapWaitsForTheUser()
+    }
+
+    @Test
+    fun dayHourAndMapPanel_surviveRotation() {
+        leaveForecastChanged()
+
+        rotateTo(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        waitForTag(ForecastTestTags.STUVE_VIEW)
+        composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).assertDoesNotExist()
+        rotateTo(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+
+        assertForecastIsAsLeft()
+        assertMapWaitsForTheUser()
+    }
+
+    private fun leaveForecastChanged() {
+        val favorite = hasText(PLACE.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodes(favorite).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNode(favorite).performClick()
+        waitForTag(DAY_CHIP)
+
+        composeRule.onNodeWithTag(DAY_CHIP).performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.STUVE_MODE_TAB).performClick()
+        waitForTag(ForecastTestTags.STUVE_VIEW)
+        composeRule.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress) and
+                hasAnyAncestor(hasTestTag(ForecastTestTags.STUVE_TIME_SLIDER)),
+        ).performSemanticsAction(SemanticsActions.SetProgress) { it(HOUR) }
+        composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).performTouchInput {
+            down(Offset(centerX, 12.dp.toPx()))
+            repeat(DRAG_STEPS) { moveBy(Offset(0f, -20.dp.toPx())) }
+            up()
+        }
+
+        assertForecastIsAsLeft()
+    }
+
+    private fun assertForecastIsAsLeft() {
+        waitForTag(ForecastTestTags.STUVE_VIEW)
+        composeRule.onNodeWithTag(DAY_CHIP).assertIsSelected()
+        composeRule.onNodeWithTag(ForecastTestTags.STUVE_SELECTED_HOUR).assertTextEquals("15:00")
+        composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).assertHeightIsAtLeast(120.dp)
+        composeRule.onNodeWithText(PLACE.name).assertIsDisplayed()
+    }
+
+    /** The map moves to the place by itself, which must not count as choosing another one. */
+    private fun assertMapWaitsForTheUser() {
+        Thread.sleep(MAP_START_MILLIS)
+        val tooClose = composeRule.activity.getString(
+            R.string.forecast_map_update_too_close,
+            FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS.roundToInt(),
+        )
+        composeRule.onNodeWithText(tooClose).assertDoesNotExist()
+        composeRule.onNodeWithText(PLACE.name).assertIsDisplayed()
+    }
+
+    /**
+     * What is left when Android stops the app in the background: the saved state. A test cannot end
+     * its own process, so the view models and the application graph are dropped instead.
+     */
+    private fun restartFromSavedState() {
+        val scenario = composeRule.activityRule.scenario
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.onActivity { it.viewModelStore.clear() }
+        application.appGraph = createGraphFactory<AppGraph.Factory>().create(application).also(::setFakeSource)
+        scenario.recreate()
+        scenario.moveToState(Lifecycle.State.RESUMED)
+    }
+
+    private fun rotateTo(orientation: Int) {
+        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = orientation }
+        val isPortrait = orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            with(composeRule.activity.window.decorView) { (height > width) == isPortrait }
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun setFakeSource(graph: AppGraph) = composeRule.runOnUiThread {
+        graph.dataSourceRepository.setPreference(DataSourcePreference.FAKE)
+    }
+
+    private fun waitForTag(tag: String) {
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private companion object {
+        // Open Atlantic: no launch site nearby that could be merged with the favorite.
+        val PLACE = SavedPlace.fromCoordinates(latitude = 45.0, longitude = -30.0)
+            .copy(name = "Restore Test Site", isFavorite = true)
+        const val DAY_CHIP = ForecastTestTags.DAY_CHIP_PREFIX + "2"
+        const val HOUR = 15f
+        const val DRAG_STEPS = 15
+        const val MAP_START_MILLIS = 5_000L
+        const val TIMEOUT_MILLIS = 20_000L
+    }
+}

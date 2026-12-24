@@ -6,8 +6,11 @@ import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.MAX_FORECAST_DAYS
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
@@ -47,9 +50,12 @@ import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.text.AppStringResources
 import com.cloudbasepredictor.util.toFixedDecimalString
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -58,6 +64,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -75,9 +82,8 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@ContributesIntoMap(AppScope::class)
-@ViewModelKey
-class ForecastViewModel @Inject constructor(
+@AssistedInject
+class ForecastViewModel(
     private val forecastRepository: ForecastRepository,
     private val placeRepository: PlaceRepository,
     private val forecastModeRepository: ForecastModeRepository,
@@ -87,15 +93,22 @@ class ForecastViewModel @Inject constructor(
     private val unitSettingsRepository: UnitSettingsRepository,
     private val stringResources: AppStringResources,
     private val clock: AppClock,
+    /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
+    @Assisted savedState: SavedStateHandle,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
-    private val selectedDate = MutableStateFlow<String?>(null)
+    private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
     private val chartViewport = MutableStateFlow(
         ForecastChartViewport(
             visibleTopAltitudeKm = forecastViewportRepository.visibleTopAltitudeKm.value,
         ),
     )
-    private val stuveHour = MutableStateFlow(12)
+    private val stuveHour = savedState.getMutableStateFlow("stuve_hour", 12)
+    private val mapPanelExpanded = savedState.getMutableStateFlow("map_panel_expanded", false)
+
+    /** True when the user left the map below the charts open. */
+    val isMapPanelExpanded: StateFlow<Boolean> = mapPanelExpanded.asStateFlow()
+
     private val isLoading = MutableStateFlow(false)
     private val loadError = MutableStateFlow<ForecastLoadError?>(null)
     private var forecastLoadJob: Job? = null
@@ -346,9 +359,11 @@ class ForecastViewModel @Inject constructor(
     /** How many days a download needs from the first shown day to reach the selected one. */
     private fun requiredForecastDays(place: SavedPlace, model: ForecastModel): Int {
         val latest = latestForecast
-        val dayIndex = latest.dated?.hourlyData?.firstShownDateAt(clock.nowMillis())
-            ?.let { firstDate -> selectedDayIndex(selectedDate.value, firstDate) } ?: 0
-        // The date is known from the last place shown; another place can still be on the day before.
+        val now = clock.nowMillis()
+        // After a restart no place has been shown yet, and the date in UTC stands in.
+        val firstDate = latest.dated?.hourlyData?.firstShownDateAt(now) ?: isoDateOfEpochDay(now.floorDiv(DAY_MILLIS))
+        val dayIndex = selectedDayIndex(selectedDate.value, firstDate)
+        // The date is not from this place, which can still be on the day before.
         val margin = if (dayIndex > 0 && latest.dated?.placeId != place.id) 1 else 0
         val resolvedModel = latest.snapshot?.resolvedModel
             ?.takeIf { latest.target.place?.id == place.id && latest.target.model == model }
@@ -417,6 +432,10 @@ class ForecastViewModel @Inject constructor(
 
     fun updateStuveHour(hour: Int) {
         stuveHour.value = hour.coerceIn(6, 22)
+    }
+
+    fun setMapPanelExpanded(isExpanded: Boolean) {
+        mapPanelExpanded.value = isExpanded
     }
 
     fun selectModel(model: ForecastModel) {
@@ -576,9 +595,19 @@ class ForecastViewModel @Inject constructor(
             !loadJob.isCancelled && loadError.value == null
         }
     }
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(ForecastViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): ForecastViewModel = create(extras.createSavedStateHandle())
+
+        fun create(savedState: SavedStateHandle): ForecastViewModel
+    }
 }
 
 private const val AGE_UPDATE_MILLIS = 60_000L
+private const val DAY_MILLIS = 86_400_000L
 
 internal data class ForecastChartContext(
     val selectedForecastMode: ForecastMode,
