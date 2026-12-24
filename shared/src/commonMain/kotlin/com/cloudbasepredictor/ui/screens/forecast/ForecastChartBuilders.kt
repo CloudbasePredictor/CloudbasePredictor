@@ -12,9 +12,11 @@ import com.cloudbasepredictor.domain.forecast.ProfileLevel
 import com.cloudbasepredictor.domain.forecast.SurfaceHeatingInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
 import com.cloudbasepredictor.domain.forecast.ThermalForecastInput
+import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import com.cloudbasepredictor.domain.forecast.analyzeCclHourly
 import com.cloudbasepredictor.domain.forecast.estimateSurfaceHeating
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
+import com.cloudbasepredictor.domain.forecast.estimateThermalHeatingEstimate
 import com.cloudbasepredictor.domain.forecast.primaryCclResult
 import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import com.cloudbasepredictor.util.toFixedDecimalString
@@ -191,6 +193,28 @@ fun buildStuveChartFromData(
 
 // --- Thermic chart from real data ---
 
+private fun HourlyPoint.surfaceHeatingInput(
+    hourlyData: HourlyForecastData,
+    dayPointsByHour: Map<Int, HourlyPoint>,
+) = SurfaceHeatingInput(
+    solarHour = solarHourOfDay(hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
+    shortwaveRadiationWm2 = shortwaveRadiationWm2?.toFloat(),
+    previousShortwaveRadiationWm2 = dayPointsByHour[hour - 1]?.shortwaveRadiationWm2?.toFloat(),
+    cloudCoverLowPercent = cloudCoverLowPercent?.toFloat(),
+    cloudCoverMidPercent = cloudCoverMidPercent?.toFloat(),
+    cloudCoverHighPercent = cloudCoverHighPercent?.toFloat(),
+    precipitationMm = precipitationMm?.toFloat(),
+    isDay = isDay?.let { it > 0.5 },
+)
+
+/** The terrain around the place, or null when its heights are unknown. */
+private fun HourlyForecastData.thermalTerrain(): ThermalTerrain? = terrainHeightsM?.let { heights ->
+    ThermalTerrain.fromHeights(
+        pointHeightM = (elevation ?: heights.first()).toFloat(),
+        heightsM = heights.map(Double::toFloat),
+    )
+}
+
 fun buildThermicChartFromData(
     hourlyData: HourlyForecastData,
     dayIndex: Int,
@@ -209,6 +233,11 @@ fun buildThermicChartFromData(
     val diagnostics = mutableListOf<ThermicSlotDiagnostics>()
     val pressureLevelAltitudesKm = mutableSetOf<Float>()
     val dayPointsByHour = dayPoints.associateBy { it.hour }
+
+    val terrain = hourlyData.thermalTerrain()
+    val dayMaxTriggerExcessC = dayPoints.maxOf { hp ->
+        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour)).triggerExcessC
+    }
 
     daytimePoints.forEach { hp ->
         val startMinute = hp.hour * 60
@@ -255,19 +284,6 @@ fun buildThermicChartFromData(
             .filter { it.heightKm >= elevationKm - 0.01f && !it.isSynthetic }
             .forEach { pressureLevelAltitudesKm += it.heightKm }
 
-        val heatingInput = SurfaceHeatingInput(
-            solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
-            shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
-            previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
-                ?.shortwaveRadiationWm2
-                ?.toFloat(),
-            cloudCoverLowPercent = hp.cloudCoverLowPercent?.toFloat(),
-            cloudCoverMidPercent = hp.cloudCoverMidPercent?.toFloat(),
-            cloudCoverHighPercent = hp.cloudCoverHighPercent?.toFloat(),
-            precipitationMm = hp.precipitationMm?.toFloat(),
-            isDay = hp.isDay?.let { it > 0.5 },
-        )
-
         val forecast = ThermalForecastEngine.analyze(
             ThermalForecastInput(
                 profile = profile,
@@ -275,11 +291,13 @@ fun buildThermicChartFromData(
                 surfaceDewPointC = surfaceDew,
                 surfacePressureHpa = surfacePressure,
                 elevationKm = elevationKm,
-                heatingInput = heatingInput,
+                heatingInput = hp.surfaceHeatingInput(hourlyData, dayPointsByHour),
                 modelCapeJKg = hp.capeJKg?.toFloat(),
                 modelCinJKg = hp.convectiveInhibitionJKg?.toFloat(),
                 liftedIndexC = hp.liftedIndexC?.toFloat(),
                 boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
+                terrain = terrain,
+                dayMaxTriggerExcessC = dayMaxTriggerExcessC,
             ),
         ) ?: return@forEach
 

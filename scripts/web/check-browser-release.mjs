@@ -24,6 +24,10 @@ const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
 );
+const terrainHeightsBody = readFileSync(
+  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
+  "utf8",
+);
 const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
   latitude: 47.6631,
@@ -51,6 +55,7 @@ const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
 const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
+const TERRAIN_STORAGE_KEY = "cbp.kmp.terrain-heights";
 const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
@@ -1194,19 +1199,26 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   const isPreflight = method === "OPTIONS";
   let body;
   if (url.hostname === "api.open-meteo.com") {
-    validateForecastMockRequest(url, method, state);
-    if (!isPreflight) await state.forecastGate;
+    const isElevation = url.pathname === "/v1/elevation";
+    if (!isElevation) validateForecastMockRequest(url, method, state);
+    if (!isPreflight && !isElevation) await state.forecastGate;
     if (state.offline) {
-      if (!isPreflight) state.offlineRequests++;
+      if (!isPreflight && !isElevation) state.offlineRequests++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody();
-    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
+    if (isPreflight) {
+      body = "{}";
+    } else if (isElevation) {
+      body = terrainHeightsBody;
+    } else {
+      body = forecastBody();
+    }
+    if (!isPreflight && !isElevation && (state.forecastDays > 7 || state.repeatsDay)) {
       body = repeatForecastDay(body, state.forecastDays, state.warmDay);
     }
     const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
-    if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
+    if (!isPreflight && !isElevation && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -2531,6 +2543,10 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   const openDay = async (day, size) => {
     await openWithFavorites(client, link(day), size);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `day ${day}`);
+    // The Thermic chart of a new place changes once when its terrain heights come, about two seconds later.
+    await waitForExpression(
+      client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
+    );
     await delay(1_000);
     return accessibilitySnapshot(client);
   };

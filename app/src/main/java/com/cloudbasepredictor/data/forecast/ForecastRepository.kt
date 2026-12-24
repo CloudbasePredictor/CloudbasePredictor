@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.di.IoDispatcher
 import com.cloudbasepredictor.model.ForecastModel
@@ -17,9 +18,13 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -27,7 +32,7 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 interface ForecastRepository {
-    fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?>
+    fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?>
 
     fun isCached(
         placeId: String,
@@ -60,6 +65,7 @@ class InMemoryForecastRepository @Inject constructor(
     private val dataSourceRepository: DataSourceRepository,
     private val simulatedForecastDataSource: SimulatedForecastDataSource,
     private val forecastCacheStore: ForecastCacheStore,
+    private val terrainHeightsRepository: TerrainHeightsRepository,
     private val databaseErrorManager: DatabaseErrorManager,
     private val json: Json,
     private val clock: AppClock,
@@ -71,8 +77,16 @@ class InMemoryForecastRepository @Inject constructor(
     private var cacheGeneration = 0L
     private var cacheDataSource: DataSourcePreference? = null
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> =
-        cachedForecasts.observe(cacheKey(placeId, model))
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> =
+        cachedForecasts.observe(cacheKey(place.id, model)).flatMapLatest { snapshot ->
+            if (snapshot == null || dataSourceRepository.preference.value != DataSourcePreference.REAL) {
+                flowOf(snapshot)
+            } else {
+                terrainHeightsRepository.observe(place.latitude, place.longitude, snapshot.updatedAtUtcMillis)
+                    .map { snapshot.copy(hourlyData = snapshot.hourlyData?.copy(terrainHeightsM = it)) }
+            }
+        }
 
     override fun isCached(
         placeId: String,

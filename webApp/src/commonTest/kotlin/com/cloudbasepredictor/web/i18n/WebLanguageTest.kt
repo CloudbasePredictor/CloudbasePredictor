@@ -9,6 +9,7 @@ import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.forecastHelpSummary
+import com.cloudbasepredictor.ui.screens.forecast.thermicTypicalDeviation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,6 +128,10 @@ class WebLanguageTest {
                 val text = forecastHelpSummary(state, webStringsFor(language).forecastHelp)
                 assertTrue(unit in text, "${language.name}: $text")
                 assertTrue(defaultUnits.none { it in text }, "${language.name}: $text")
+            }
+            val deviation = thermicTypicalDeviation(units, webStringsFor(language).forecastHelp)
+            listOf("1000–1300 ft", "650–1000 ft", "500–650 ft").forEach { range ->
+                assertTrue(range in deviation, "${language.name}: $deviation")
             }
         }
     }
@@ -273,6 +278,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     thermicSummary,
     thermicModelBlocksInfo,
     thermicCursorInfo,
+    thermicTypicalDeviation,
     thermicDashedLinesTitle,
     thermicDryTopLine,
     thermicCloudBaseLine,

@@ -33,9 +33,13 @@ import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -299,6 +303,9 @@ class ForecastRouteInstrumentedTest {
         InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
+                    override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse =
+                        throw IOException("Unused")
+
                     override suspend fun getHourlyForecast(
                         latitude: Double,
                         longitude: Double,
@@ -313,6 +320,12 @@ class ForecastRouteInstrumentedTest {
             dataSourceRepository = InMemoryDataSourceRepository(),
             simulatedForecastDataSource = SimulatedForecastDataSource(context, json),
             forecastCacheStore = RoomForecastCacheStore(database.forecastCacheDao()),
+            terrainHeightsRepository = TerrainHeightsRepository(
+                storage = InMemoryKeyValueStorage(),
+                fetch = { _, _ -> null },
+                favoritePlaces = { emptyList() },
+                scope = CoroutineScope(Dispatchers.IO),
+            ),
             databaseErrorManager = DatabaseErrorManager(context, healthPrefs),
             json = json,
             clock = { nowMillis },
@@ -338,7 +351,7 @@ private class BlockingForecastRepository : ForecastRepository {
     val nextRequestStarted = CountDownLatch(1)
     val requestedModels = CopyOnWriteArrayList<ForecastModel>()
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> {
+    override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> {
         return flowOf(null)
     }
 
@@ -377,7 +390,7 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
     val secondRequestStarted = CountDownLatch(1)
     val requestCount = AtomicInteger(0)
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> {
+    override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> {
         return flowOf(null)
     }
 

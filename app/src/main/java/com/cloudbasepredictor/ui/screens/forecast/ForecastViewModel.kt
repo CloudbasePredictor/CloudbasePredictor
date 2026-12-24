@@ -174,7 +174,7 @@ class ForecastViewModel(
         if (place == null) {
             flowOf(ObservedForecast(target, snapshot = null))
         } else {
-            forecastRepository.observeForecast(place.id, target.model)
+            forecastRepository.observeForecast(place, target.model)
                 .map { snapshot -> ObservedForecast(target, snapshot) }
         }
     }.runningReduce { previous, current ->

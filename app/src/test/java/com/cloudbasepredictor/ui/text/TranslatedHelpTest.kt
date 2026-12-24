@@ -1,7 +1,10 @@
 package com.cloudbasepredictor.ui.text
 
 import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.ui.screens.forecast.HELP_SUMMIT_ERROR_PLACEHOLDER
+import com.cloudbasepredictor.ui.screens.forecast.HELP_TYPICAL_ERROR_PLACEHOLDER
 import com.cloudbasepredictor.ui.screens.forecast.HELP_UNIT_PLACEHOLDER
+import com.cloudbasepredictor.ui.screens.forecast.HELP_WINTER_ERROR_PLACEHOLDER
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -21,6 +24,9 @@ class TranslatedHelpTest {
                 assertEquals(message, 1, text.split(HELP_UNIT_PLACEHOLDER).size - 1)
                 assertFalse(message, FIXED_UNIT.containsMatchIn(text))
             }
+            val deviation = file.string("help_thermic_typical_deviation")
+            listOf(HELP_TYPICAL_ERROR_PLACEHOLDER, HELP_SUMMIT_ERROR_PLACEHOLDER, HELP_WINTER_ERROR_PLACEHOLDER)
+                .forEach { assertEquals(deviation, 1, deviation.split(it).size - 1) }
         }
     }
 

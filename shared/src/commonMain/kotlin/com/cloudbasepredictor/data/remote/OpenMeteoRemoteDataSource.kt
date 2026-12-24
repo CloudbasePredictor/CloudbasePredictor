@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.remote
 
 import com.cloudbasepredictor.model.ForecastModel
 import io.ktor.http.HttpStatusCode
+import kotlinx.io.IOException
 
 class OpenMeteoRemoteDataSource(
     private val openMeteoApi: OpenMeteoApi,
@@ -43,6 +44,21 @@ class OpenMeteoRemoteDataSource(
         } catch (exception: IllegalArgumentException) {
             throw InvalidRemoteDataException(exception)
         }
+    }
+
+    /** The heights at the [terrainSamplePoints], or null when the service does not give all of them. */
+    suspend fun getTerrainHeights(latitude: Double, longitude: Double): List<Double>? {
+        val points = terrainSamplePoints(latitude, longitude)
+        val answer = try {
+            openMeteoApi.getElevations(points).elevation
+        } catch (_: RemoteApiException) {
+            emptyList()
+        } catch (_: InvalidRemoteDataException) {
+            emptyList()
+        } catch (_: IOException) {
+            emptyList()
+        }
+        return answer.filterNotNull().filter(Double::isFinite).takeIf { it.size == points.size }
     }
 
     /**

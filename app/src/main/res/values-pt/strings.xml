@@ -226,6 +226,7 @@
     <string name="help_thermic_summary">A cor mostra a ascendência de ar estimada em {unit}, não a subida líquida do parapente. A escala vai do azul claro ao verde e ao vermelho.</string>
     <string name="help_thermic_model_blocks_info">Os quadrados coloridos são células de tempo-altitude; as cores vermelhas sólidas marcam o limite superior da escala de ascendência.</string>
     <string name="help_thermic_cursor_info">Toque numa célula para ver a hora, a altitude, o intervalo de ascendência, a camada de nuvens, a confiança e os diagnósticos do modelo.</string>
+    <string name="help_thermic_typical_deviation">Em comparação com radiossondagens e voos, o topo térmico desvia-se normalmente {typical}. Sobre os cumes fica, na maioria das vezes, {summit} alto demais. Sobre os fundos de vale pode desviar-se nos dois sentidos. Em terreno plano, em novembro e dezembro, fica na maioria das vezes {winter} baixo demais.</string>
     <string name="help_thermic_dashed_lines_title">Linhas, faixas e diagnósticos:</string>
     <string name="help_thermic_dry_top_line">Tracejado laranja – incerteza do topo térmico</string>
     <string name="help_thermic_cloud_base_line">Área azul translúcida – possível camada de nuvens, não ascendência seca</string>

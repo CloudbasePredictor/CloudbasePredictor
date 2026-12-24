@@ -60,6 +60,7 @@ import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
@@ -73,6 +74,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun WebForecastDestination(
     routeState: WebRouteState,
     repository: WebForecastRepository,
+    terrainHeightsRepository: TerrainHeightsRepository,
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onRouteChanged: (WebRouteState) -> Unit,
@@ -115,7 +117,8 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
-    val readyState = loadState.value?.let { result ->
+    val readyState = loadState.value?.let { loaded ->
+        val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
         rememberReadyState(
             routeState = routeState,
             result = result,
@@ -246,6 +249,19 @@ private fun rememberForecastController(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
     }
     return controller
+}
+
+/** [result] with the terrain heights around [point]; the first ones of a new place follow a moment later. */
+@Composable
+private fun rememberWithTerrain(
+    result: WebForecastResult,
+    point: PlaceLocation,
+    repository: TerrainHeightsRepository,
+): WebForecastResult {
+    val heights by remember(result, point, repository) {
+        repository.observe(point.latitude, point.longitude, result.fetchedAtMillis)
+    }.collectAsState(repository.saved(point.latitude, point.longitude))
+    return remember(result, heights) { result.copy(hourlyData = result.hourlyData.copy(terrainHeightsM = heights)) }
 }
 
 /** What the screen shows of [result] now, or null when it has a gap or is too old. */

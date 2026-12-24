@@ -225,6 +225,7 @@
     <string name="help_thermic_summary">Die Farbe zeigt das geschätzte Steigen der Luft in {unit}, nicht das Netto-Steigen des Schirms. Die Skala reicht von blassblau über grün bis rot.</string>
     <string name="help_thermic_model_blocks_info">Farbige Quadrate sind Zeit-Höhen-Felder; rote Vollfarben markieren die Obergrenze der Steigskala.</string>
     <string name="help_thermic_cursor_info">Tippe auf eine Zelle für Zeit, Höhe, Steigbereich, Wolkenschicht, Konfidenz und Modelldiagnose.</string>
+    <string name="help_thermic_typical_deviation">Im Vergleich mit Radiosonden und Flügen weicht die Thermikobergrenze typischerweise um {typical} ab. Über Gipfeln liegt sie meist {summit} zu hoch. Über Talböden kann sie in beide Richtungen abweichen. Im Flachland liegt sie im November und Dezember meist {winter} zu tief.</string>
     <string name="help_thermic_dashed_lines_title">Linien, Bänder und Diagnose:</string>
     <string name="help_thermic_dry_top_line">Orange Schraffur – Unsicherheit der Thermikobergrenze</string>
     <string name="help_thermic_cloud_base_line">Blaue durchscheinende Fläche – mögliche Wolkenschicht, kein trockenes Steigen</string>

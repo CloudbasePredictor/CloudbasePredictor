@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.domain.forecast.THERMAL_CLOUD_BASE_CLEARANCE_KM
+import com.cloudbasepredictor.domain.forecast.THERMAL_MIN_VISIBLE_DEPTH_KM
 import com.cloudbasepredictor.domain.forecast.ThermalForecastConfidence
 import com.cloudbasepredictor.domain.forecast.ThermalCloudBaseStatus
 import com.cloudbasepredictor.domain.forecast.ThermalForecastWarning
@@ -77,7 +79,7 @@ data class ThermicSlotDiagnostics(
     val boundaryLayerHeightM: Float? = null,
     /** Local thermal-bubble trigger excess above T2m, °C. */
     val triggerExcessC: Float = 0f,
-    /** Nominal mixed-layer excess used for dry thermal top, °C. */
+    /** Excess over the 2 m air of the thermal that gives the nominal top, °C; negative on some crests. */
     val dryTopExcessC: Float = 0f,
     /** Time-smoothed shortwave radiation used for heating, W/m². */
     val effectiveRadiationWm2: Float? = null,
@@ -154,7 +156,7 @@ fun ThermicForecastCellUiModel.visibleSegment(
     cloudBaseKm: Float?,
 ): ThermicVisibleCellSegment? {
     val visibleStartAltitudeKm = startAltitudeKm.coerceAtLeast(minAltitudeKm)
-    val cloudLimitedTopKm = cloudBaseKm?.minus(THERMIC_CLOUD_BASE_CLEARANCE_KM)
+    val cloudLimitedTopKm = cloudBaseKm?.minus(THERMAL_CLOUD_BASE_CLEARANCE_KM)
     val visibleEndAltitudeKm = minOf(
         endAltitudeKm,
         maxAltitudeKm,
@@ -523,9 +525,8 @@ private const val FORECAST_TIME_SLOT_STEP_MINUTES = 15
 private const val MINUTES_PER_HOUR = 60
 private const val THERMIC_ALTITUDE_STEP_KM = 0.05f
 private const val THERMIC_DISPLAY_MIN_FULL_BIN_KM = 0.10f
-private const val THERMIC_CLOUD_BASE_CLEARANCE_KM = 0.05f
 private const val MAX_THERMIC_STRENGTH_MPS = 10f
-private const val THERMIC_EPSILON = 0.0001f
+private const val THERMIC_EPSILON = THERMAL_MIN_VISIBLE_DEPTH_KM
 private val THERMIC_FORECAST_TIME_SLOTS = buildList {
     var currentMinute = 6 * MINUTES_PER_HOUR
     val lastMinute = (22 * MINUTES_PER_HOUR) + 45

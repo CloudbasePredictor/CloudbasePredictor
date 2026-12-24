@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.isAppleDevice
@@ -21,6 +22,10 @@ import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
 import kotlinx.browser.window
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.serialization.json.Json
 import org.w3c.dom.StorageEvent
 import org.w3c.dom.events.Event
@@ -41,6 +46,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val favoritePlaceStore = BrowserLocalStorageFavoritePlaceStore(
         onUnreadable = favoritesStorageNotice::onFavoritesUnreadable,
     )
+    val terrainScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
     return WebAppEnvironment(
@@ -57,6 +63,13 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             json = json,
             nowMillis = ::browserCurrentTimeMillis,
         ),
+        terrainHeightsRepository = TerrainHeightsRepository(
+            // A document of its own keeps the preferences small, which are read as a whole each time.
+            storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
+            fetch = remoteDataSource::getTerrainHeights,
+            favoritePlaces = favoritePlaceStore::readAll,
+            scope = terrainScope,
+        ),
         preferences = WebPreferences(keyValueStorage),
         favoritePlaceStore = favoritePlaceStore,
         favoritesStorageNotice = favoritesStorageNotice,
@@ -72,10 +85,13 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         systemLanguageTag = browserLanguageTag(),
         closeAction = {
             window.removeEventListener("storage", onStorageEvent)
+            terrainScope.cancel()
             httpClient.close()
         },
     )
 }
+
+private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()
 

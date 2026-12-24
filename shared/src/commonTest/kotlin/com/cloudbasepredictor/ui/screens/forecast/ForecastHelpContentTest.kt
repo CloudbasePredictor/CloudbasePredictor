@@ -30,4 +30,18 @@ class ForecastHelpContentTest {
             assertTrue(units.windSpeed.label in forecastHelpSummary(wind, strings), preset.name)
         }
     }
+
+    @Test
+    fun typicalDeviationOfTheThermalTopUsesTheSelectedAltitudeUnit() {
+        val metric = UnitPreset.METRIC_KMH.resolveDisplayUnits()
+        val imperial = UnitPreset.IMPERIAL.resolveDisplayUnits()
+
+        val inMeters = thermicTypicalDeviation(metric, strings)
+        val inFeet = thermicTypicalDeviation(imperial, strings)
+
+        listOf("off by 300–400 m.", "200–300 m too high", "150–200 m too low")
+            .forEach { assertTrue(it in inMeters, it) }
+        listOf("off by 1000–1300 ft.", "650–1000 ft too high", "500–650 ft too low")
+            .forEach { assertTrue(it in inFeet, it) }
+    }
 }
