@@ -22,7 +22,7 @@ class ParcelAnalysisTest {
     )
 
     private val standardHeatingInput = SurfaceHeatingInput(
-        hourOfDay = 13,
+        solarHour = 12f,
         shortwaveRadiationWm2 = 700f,
         cloudCoverLowPercent = 10f,
         cloudCoverMidPercent = 5f,
@@ -116,7 +116,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_peakMidday_sunny() {
         val input = SurfaceHeatingInput(
-            hourOfDay = 13,
+            solarHour = 12f,
             shortwaveRadiationWm2 = 800f,
             cloudCoverLowPercent = 0f,
             cloudCoverMidPercent = 0f,
@@ -132,7 +132,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_nightTime_zero() {
         val input = SurfaceHeatingInput(
-            hourOfDay = 3,
+            solarHour = 2f,
             shortwaveRadiationWm2 = 0f,
             cloudCoverLowPercent = 0f,
             cloudCoverMidPercent = 0f,
@@ -147,7 +147,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_heavyLowCloud_reduced() {
         val clear = SurfaceHeatingInput(
-            hourOfDay = 13,
+            solarHour = 12f,
             shortwaveRadiationWm2 = 700f,
             cloudCoverLowPercent = 0f,
             cloudCoverMidPercent = 0f,
@@ -164,7 +164,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_knownStrongRadiation_ignoresHighAndMidCloudCoverage() {
         val clear = SurfaceHeatingInput(
-            hourOfDay = 13,
+            solarHour = 12f,
             shortwaveRadiationWm2 = 744f,
             cloudCoverLowPercent = 0f,
             cloudCoverMidPercent = 0f,
@@ -187,7 +187,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_precipitation_reduces() {
         val dry = SurfaceHeatingInput(
-            hourOfDay = 13,
+            solarHour = 12f,
             shortwaveRadiationWm2 = 500f,
             cloudCoverLowPercent = 30f,
             cloudCoverMidPercent = 10f,
@@ -204,7 +204,7 @@ class ParcelAnalysisTest {
     @Test
     fun surfaceHeating_noRadiationData_usesConservativeDefault() {
         val input = SurfaceHeatingInput(
-            hourOfDay = 12,
+            solarHour = 11f,
             shortwaveRadiationWm2 = null,
             cloudCoverLowPercent = null,
             cloudCoverMidPercent = null,
@@ -222,7 +222,7 @@ class ParcelAnalysisTest {
         // No radiation data exercises the conservative-default branch. The low-cloud
         // penalty must be applied once (shared with the final penalty step), not twice.
         val clear = SurfaceHeatingInput(
-            hourOfDay = 12,
+            solarHour = 11f,
             shortwaveRadiationWm2 = null,
             cloudCoverLowPercent = 0f,
             cloudCoverMidPercent = 0f,
@@ -537,24 +537,6 @@ class ParcelAnalysisTest {
                 "Strength should be <= 10 m/s: ${cell.strengthMps}",
             )
         }
-    }
-
-    // ── Solar elevation factor ──
-
-    @Test
-    fun solarElevationFactor_peaksAtMidday() {
-        val f13 = solarElevationFactor(13)
-        val f8 = solarElevationFactor(8)
-        val f18 = solarElevationFactor(18)
-        assertTrue(f13 >= f8, "Peak should be at 13")
-        assertTrue(f13 >= f18, "Peak should be at 13")
-        assertEquals(1f, f13, 0.01f)
-    }
-
-    @Test
-    fun solarElevationFactor_zeroAtNight() {
-        val f21 = solarElevationFactor(21)
-        assertEquals(0f, f21, 0.01f)
     }
 
     // ── CAPE discrepancy analysis ──

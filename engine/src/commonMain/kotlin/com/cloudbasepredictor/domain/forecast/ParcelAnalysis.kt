@@ -75,7 +75,8 @@ data class ProfileLevel(
  * Input parameters for surface heating estimation.
  */
 data class SurfaceHeatingInput(
-    val hourOfDay: Int,
+    /** Local solar time, hours: 12 when the sun is highest. See [solarHourOfDay]. */
+    val solarHour: Float,
     val shortwaveRadiationWm2: Float?,
     val previousShortwaveRadiationWm2: Float? = null,
     val cloudCoverLowPercent: Float?,
@@ -126,6 +127,15 @@ private const val DEFAULT_SURFACE_HEATING_C = 2f
 
 /** Minimum surface heating during daytime, °C. */
 private const val MIN_DAYTIME_SURFACE_HEATING_C = 0.5f
+
+private const val SOLAR_NOON_HOUR = 12f
+
+/** The surface heats only within this many hours of solar noon: 15 forecast hours at most, usually 14. */
+private const val HEATING_WINDOW_HALF_WIDTH_H = 7f
+
+private const val SECONDS_PER_HOUR = 3600
+private const val DEGREES_PER_HOUR = 15.0
+private const val HOURS_PER_DAY = 24.0
 
 /**
  * Maximum reference shortwave radiation for scaling, W/m².
@@ -276,11 +286,12 @@ fun analyzeParcel(
 
 /**
  * Estimates convective surface heating above T2m based on radiation, clouds,
- * precipitation and time of day. Returns °C offset.
+ * precipitation and local solar time. Returns °C offset.
  */
 fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
+    val hoursFromSolarNoon = abs(input.solarHour - SOLAR_NOON_HOUR)
     // Night time — no convective heating
-    if (input.isDay == false || input.hourOfDay < 6 || input.hourOfDay > 20) {
+    if (input.isDay == false || hoursFromSolarNoon > HEATING_WINDOW_HALF_WIDTH_H) {
         return 0f
     }
 
@@ -307,8 +318,7 @@ fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
     // Precipitation suppresses thermals
     val precipPenalty = if ((input.precipitationMm ?: 0f) > 0.1f) 0.6f else 0f
 
-    // Solar elevation proxy from hour of day
-    val solarFactor = solarElevationFactor(input.hourOfDay)
+    val solarFactor = solarElevationFactor(hoursFromSolarNoon)
 
     val baseHeating = if (radiationFraction != null) {
         // Radiation-driven: up to ~MAX_SURFACE_HEATING_C at peak radiation
@@ -355,11 +365,29 @@ fun estimateThermalHeatingEstimate(input: SurfaceHeatingInput): SurfaceHeatingEs
     )
 }
 
-/** Simple solar elevation factor peaking at 13:00 local. */
-internal fun solarElevationFactor(hourOfDay: Int): Float {
-    val dist = kotlin.math.abs(hourOfDay - 13f)
-    return (1f - dist / 8f).coerceIn(0f, 1f)
-}
+/** Simple solar elevation factor: 1 at solar noon, falling linearly to 0 eight hours away. */
+private fun solarElevationFactor(hoursFromSolarNoon: Float): Float =
+    (1f - hoursFromSolarNoon / 8f).coerceIn(0f, 1f)
+
+/**
+ * Mean local solar time of the values an Open-Meteo forecast gives for [clockHour], in hours from 0 to 24.
+ *
+ * [utcOffsetSeconds] is the offset of the forecast answer, which includes daylight saving time. Its fraction
+ * of an hour is dropped on purpose: Open-Meteo labels the hours with the full offset, but the values are those
+ * of whole UTC hours, shifted by the offset truncated toward zero. Answers for timezone=auto and timezone=GMT
+ * match with a shift of exactly 5 h at +5:30 and +5:45, -3 h at -3:30 and -9 h at -9:30.
+ *
+ * The result wraps around the day because clocks near the date line
+ * can be a whole day away from the longitude.
+ *
+ * The equation of time is left out: it moves solar noon by at most 16 minutes, which changes the solar
+ * factor by at most 0.034, far less than the triangle itself differs from the real sun.
+ */
+fun solarHourOfDay(clockHour: Int, longitudeDeg: Double, utcOffsetSeconds: Int): Float =
+    (clockHour - wholeOffsetHours(utcOffsetSeconds) + longitudeDeg / DEGREES_PER_HOUR).mod(HOURS_PER_DAY).toFloat()
+
+/** Integer division truncates toward zero, as the forecast service does for negative offsets too. */
+private fun wholeOffsetHours(utcOffsetSeconds: Int): Int = utcOffsetSeconds / SECONDS_PER_HOUR
 
 // ────────────────────────────────────────────────────────────────────
 // Thermodynamic helpers (pure functions)

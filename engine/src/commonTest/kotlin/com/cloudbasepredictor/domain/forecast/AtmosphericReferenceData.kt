@@ -34,7 +34,7 @@ internal object AtmosphericReferenceData {
     )
 
     val noHeating = SurfaceHeatingInput(
-        hourOfDay = 0,
+        solarHour = 23f,
         shortwaveRadiationWm2 = 0f,
         cloudCoverLowPercent = 0f,
         cloudCoverMidPercent = 0f,
