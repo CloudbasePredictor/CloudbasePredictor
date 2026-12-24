@@ -1,0 +1,9 @@
+New in 1.10.3:
+
+- The wind chart shows the wind at 10 m in a row under the chart.
+- Thermal tops and strength follow measurements, terrain and the sun.
+- Stüve: the parcel line turns at the condensation level, and the moist adiabats are drawn correctly.
+- Without a signal, the last saved forecast is shown with its age.
+- On wide screens the map stays beside the forecast.
+- Deleting a favorite asks first.
+- Fixes in units, translations and missing wind data.
