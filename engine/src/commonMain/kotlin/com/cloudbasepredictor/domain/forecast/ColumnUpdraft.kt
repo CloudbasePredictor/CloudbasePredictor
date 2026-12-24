@@ -40,8 +40,6 @@ private const val LOW_SHARE = 0.75f
 private const val HIGH_SHARE = 1.25f
 
 private const val CUBE_ROOT = 1f / 3f
-private const val GRAVITY_MPS2 = 9.81f
-private const val KELVIN_OFFSET = 273.15f
 private const val PA_PER_HPA = 100f
 
 /** J/(kg K). */

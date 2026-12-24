@@ -35,6 +35,50 @@ class ThermalTerrainForecastTest {
     }
 
     @Test
+    fun lowCrestFollowsTheFreeAirInPart() {
+        val result = analyze(crestNoon, LOW_CREST)
+
+        assertTops(result, lowM = 2466.0f, nominalM = 2804.8f, highM = 3012.0f)
+        assertUpdraft(result, low = 1.5f, nominal = 2.0f, high = 2.5f)
+    }
+
+    @Test
+    fun warmAirOnACrestDoesNotWarmTheThermal() {
+        listOf(9f, 11f).forEach { warmC ->
+            val warmNoon = crestNoon.copy(surfaceTemperatureC = warmC, surfaceDewPointC = warmC - 14f)
+
+            assertTops(analyze(warmNoon, CREST), lowM = 2466.0f, nominalM = 2722.3f, highM = 3012.0f)
+            assertTops(analyze(warmNoon, LOW_CREST), lowM = 2466.0f, nominalM = 2928.9f, highM = 3067.4f)
+        }
+    }
+
+    @Test
+    fun lowCloudAndRainWeakenTheColumn() {
+        fun noon(lowCloudPercent: Float, rainMm: Float) = flatNoon.copy(
+            heatingInput = flatNoon.heatingInput.copy(cloudCoverLowPercent = lowCloudPercent, precipitationMm = rainMm),
+        )
+
+        assertUpdraft(analyze(noon(lowCloudPercent = 60f, rainMm = 0f), FLAT), low = 1.3f, nominal = 1.8f, high = 2.2f)
+        assertUpdraft(analyze(noon(lowCloudPercent = 75f, rainMm = 0f), FLAT), low = 1.2f, nominal = 1.6f, high = 2.0f)
+        assertUpdraft(analyze(noon(lowCloudPercent = 90f, rainMm = 0f), FLAT), low = 1.0f, nominal = 1.4f, high = 1.8f)
+        assertUpdraft(analyze(noon(lowCloudPercent = 0f, rainMm = 0.5f), FLAT), low = 1.0f, nominal = 1.4f, high = 1.8f)
+    }
+
+    @Test
+    fun withoutRadiationTheStrengthComesFromTheBuoyancyOfTheNewStart() {
+        fun ThermalForecastInput.withoutRadiation() = copy(
+            heatingInput = heatingInput.copy(shortwaveRadiationWm2 = null, previousShortwaveRadiationWm2 = null),
+        )
+
+        val flat = analyze(flatNoon.withoutRadiation(), FLAT)
+        assertTops(flat, lowM = 988.0f, nominalM = 1191.6f, highM = 1351.7f)
+        assertEquals(listOf(1.7f, 2.0f, 1.9f, 1.4f, 0.6f), flat.layers.map { it.updraftNominalMps }.distinct())
+        val valley = analyze(valleyNoon.withoutRadiation(), VALLEY)
+        assertTops(valley, lowM = 1416.7f, nominalM = 1544.7f, highM = 1949.0f)
+        assertUpdraft(valley, low = 1.9f, nominal = 2.1f, high = 2.3f)
+    }
+
+    @Test
     fun slopesOfAValleyStartEarlierInTheMorningOfASunnyDay() {
         val sunny = analyze(valleyMorning.copy(dayMaxTriggerExcessC = 6.5f), VALLEY)
         val dull = analyze(valleyMorning.copy(dayMaxTriggerExcessC = 5.5f), VALLEY)
@@ -98,6 +142,15 @@ class ThermalTerrainForecastTest {
         assertNull(ThermalTerrain.fromHeights(pointHeightM = 600f, heightsM = around))
     }
 
+    @Test
+    fun slopeHeightIsThe90thPercentileOfTheHeightsAround() {
+        val around = List(16) { 700f } + List(8) { 1100f + 100f * it }
+
+        val terrain = assertNotNull(ThermalTerrain.fromHeights(pointHeightM = 600f, heightsM = listOf(610f) + around))
+
+        assertEquals(970f, terrain.valleyDepthM, 0.01f)
+    }
+
     private fun analyze(input: ThermalForecastInput, terrain: ThermalTerrain?): ThermalForecastResult =
         assertNotNull(ThermalForecastEngine.analyze(input.copy(terrain = terrain)))
 
@@ -118,6 +171,9 @@ class ThermalTerrainForecastTest {
         val VALLEY = ThermalTerrain(valleyDepthM = 1200f, crestHeightM = -700f)
         val HALF_VALLEY = ThermalTerrain(valleyDepthM = 650f, crestHeightM = -300f)
         val CREST = ThermalTerrain(valleyDepthM = 0f, crestHeightM = 700f)
+
+        /** Counts half as a crest. */
+        val LOW_CREST = ThermalTerrain(valleyDepthM = 0f, crestHeightM = 300f)
 
         /** Pressure, hPa, height, m, and temperature, °C. */
         val SOUNDING = listOf(

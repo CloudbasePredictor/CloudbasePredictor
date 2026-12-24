@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -258,9 +259,11 @@ private fun rememberWithTerrain(
     point: PlaceLocation,
     repository: TerrainHeightsRepository,
 ): WebForecastResult {
-    val heights by remember(result, point, repository) {
-        repository.observe(point.latitude, point.longitude, result.fetchedAtMillis)
-    }.collectAsState(repository.saved(point.latitude, point.longitude))
+    // The key drops the heights of the place before at once, not one composition later.
+    val heights = key(result, point, repository) {
+        remember { repository.observe(point.latitude, point.longitude, result.fetchedAtMillis) }
+            .collectAsState(repository.saved(point.latitude, point.longitude)).value
+    }
     return remember(result, heights) { result.copy(hourlyData = result.hourlyData.copy(terrainHeightsM = heights)) }
 }
 

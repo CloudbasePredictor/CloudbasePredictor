@@ -70,6 +70,8 @@ The browser gate verifies:
   take real mouse clicks, a click outside does not reach the map, the bin asks
   before it removes only its own favorite, and Cancel, Escape and a click outside
   the question keep the favorite and the list;
+- the terrain heights: a request has 25 points, a place asks once and not again
+  after a reload, and a place left after 1.5 seconds does not ask;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite

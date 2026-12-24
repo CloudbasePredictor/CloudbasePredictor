@@ -53,7 +53,10 @@ data class SurfaceHeatingEstimate(
 private const val KAPPA = 0.286f
 
 /** Gravity, m/s². */
-private const val G = 9.81f
+internal const val GRAVITY_MPS2 = 9.81f
+
+/** 0 °C in kelvin. */
+internal const val KELVIN_OFFSET = 273.15f
 
 /** Specific gas constant for dry air, J/(kg·K). */
 private const val RD = 287f
@@ -225,12 +228,12 @@ private fun wholeOffsetHours(utcOffsetSeconds: Int): Int = utcOffsetSeconds / SE
 
 /** Potential temperature θ (K) from temperature (°C) and pressure (hPa). */
 fun potentialTemperatureK(temperatureC: Float, pressureHpa: Float): Float {
-    return (temperatureC + 273.15f) * (1000f / pressureHpa).pow(KAPPA)
+    return (temperatureC + KELVIN_OFFSET) * (1000f / pressureHpa).pow(KAPPA)
 }
 
 /** Temperature (°C) from potential temperature θ (K) at a given pressure. */
 fun dryAdiabatTempC(thetaK: Float, pressureHpa: Float): Float {
-    return thetaK * (pressureHpa / 1000f).pow(KAPPA) - 273.15f
+    return thetaK * (pressureHpa / 1000f).pow(KAPPA) - KELVIN_OFFSET
 }
 
 /** Saturation mixing ratio (g/kg) at given temperature and pressure. */
@@ -257,7 +260,7 @@ fun moistAdiabatTempFromPointC(
 ): Float {
     if (abs(targetPressureHpa - startPressureHpa) < 0.01f) return startTemperatureC
 
-    var temperatureK = startTemperatureC + 273.15f
+    var temperatureK = startTemperatureC + KELVIN_OFFSET
     var pressureHpa = startPressureHpa
     val direction = if (targetPressureHpa < startPressureHpa) -1f else 1f
     val step = stepHpa * direction
@@ -272,25 +275,25 @@ fun moistAdiabatTempFromPointC(
             pressureHpa + step
         }
         val midpointPressureHpa = (pressureHpa + nextPressureHpa) / 2f
-        val temperatureC = temperatureK - 273.15f
+        val temperatureC = temperatureK - KELVIN_OFFSET
         val saturationVaporPressureHpa = satVaporPressureHpa(temperatureC)
         val saturationMixingRatioKgKg = EPSILON * saturationVaporPressureHpa /
             (midpointPressureHpa - saturationVaporPressureHpa).coerceAtLeast(0.01f)
         val latentHeatJKg = 2.501e6f - 2370f * temperatureC
-        val moistLapseRateKPerM = G * (
+        val moistLapseRateKPerM = GRAVITY_MPS2 * (
             1f + (latentHeatJKg * saturationMixingRatioKgKg) / (RD * temperatureK)
             ) / (
             CPD + (latentHeatJKg * latentHeatJKg * saturationMixingRatioKgKg * EPSILON) /
                 (RD * temperatureK * temperatureK)
             )
         val virtualTemperatureK = temperatureK * (1f + 0.61f * saturationMixingRatioKgKg)
-        val dTemperatureDpHpa = moistLapseRateKPerM * RD * virtualTemperatureK / (G * midpointPressureHpa)
+        val dTemperatureDpHpa = moistLapseRateKPerM * RD * virtualTemperatureK / (GRAVITY_MPS2 * midpointPressureHpa)
 
         temperatureK += dTemperatureDpHpa * (nextPressureHpa - pressureHpa)
         pressureHpa = nextPressureHpa
     }
 
-    return temperatureK - 273.15f
+    return temperatureK - KELVIN_OFFSET
 }
 
 /** Tetens formula: saturation vapor pressure (hPa) from temperature (°C). */

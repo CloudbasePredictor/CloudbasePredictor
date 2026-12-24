@@ -56,6 +56,7 @@ const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const TERRAIN_STORAGE_KEY = "cbp.kmp.terrain-heights";
+const TERRAIN_POINTS = 25;
 const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
@@ -940,6 +941,7 @@ try {
   // After the day row: the swipe loads the same model, and its saved forecast has no warmer day.
   const touch = await exerciseTouch(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
+  const terrainRequests = await exerciseTerrainRequests(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
@@ -1008,6 +1010,7 @@ try {
       touch,
       dayRow,
       modelChoice,
+      terrainRequests,
       aboutLinks,
       history,
       panes,
@@ -1146,6 +1149,8 @@ function installDeterministicApiMocks(client) {
   const state = {
     forecastRequests: 0,
     forecastRequestParams: [],
+    // The place of each request for terrain heights: { latitude, longitude }.
+    terrainRequests: [],
     failures: [],
     offline: false,
     offlineRequests: 0,
@@ -1200,7 +1205,8 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   let body;
   if (url.hostname === "api.open-meteo.com") {
     const isElevation = url.pathname === "/v1/elevation";
-    if (!isElevation) validateForecastMockRequest(url, method, state);
+    if (isElevation) recordTerrainRequest(url, method, state);
+    else validateForecastMockRequest(url, method, state);
     if (!isPreflight && !isElevation) await state.forecastGate;
     if (state.offline) {
       if (!isPreflight && !isElevation) state.offlineRequests++;
@@ -1256,6 +1262,16 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     ],
     body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
+}
+
+function recordTerrainRequest(url, method, state) {
+  if (method === "OPTIONS") return;
+  const [latitudes, longitudes] = ["latitude", "longitude"]
+    .map((name) => (url.searchParams.get(name) ?? "").split(",").map(Number));
+  if (latitudes.length !== TERRAIN_POINTS || longitudes.length !== TERRAIN_POINTS) {
+    state.failures.push(`Unexpected number of terrain points: ${latitudes.length}, ${longitudes.length}`);
+  }
+  state.terrainRequests.push({ latitude: latitudes[0], longitude: longitudes[0] });
 }
 
 function validateForecastMockRequest(url, method, state) {
@@ -2664,6 +2680,46 @@ async function exerciseModelChoice(client, appUrl, apiMocks) {
   apiMocks.forecastDays = 7;
   apiMocks.dailyHighs = {};
   return { requested, chartBefore, chartAfter };
+}
+
+// The service counts the heights of one place like more than a whole forecast: a place asks for them once, and
+// one that is left within two seconds, as while the map moves, does not ask at all.
+async function exerciseTerrainRequests(client, appUrl, apiMocks) {
+  const at = (latitude) => forecastUrl(appUrl, { ...MOCK_LOCATION, latitude }, "thermic");
+  const [kept, left, last] = [48.11, 48.22, 48.33];
+  const requestsFor = (latitude) => apiMocks.terrainRequests.filter((place) => place.latitude === latitude).length;
+  const { forecastReadyTimeoutMillis: timeout } = config.browser;
+  const reopen = async (label) => {
+    await client.send("Page.reload");
+    await waitForForecastReady(client, timeout, label);
+    // Longer than a place has to stay before it asks.
+    await delay(3_000);
+  };
+  apiMocks.location = null;
+
+  await openWithFavorites(client, at(kept), { width: 360, height: 740 });
+  await waitForForecastReady(client, timeout, "place with new terrain heights");
+  await waitForExpression(
+    client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
+  );
+  await reopen("place with saved terrain heights");
+  check("a place asks for its terrain heights once", requestsFor(kept) === 1, `${requestsFor(kept)} requests`);
+
+  // The page leaves the place by its own clock, so a slow test machine cannot make the stay longer.
+  await evaluate(client, `(() => {
+    location.hash = ${JSON.stringify(new URL(at(left)).hash)};
+    setTimeout(() => { location.hash = ${JSON.stringify(new URL(at(last)).hash)}; }, 1_500);
+  })()`);
+  await checkEventually("the place after it asks for its terrain heights", () => requestsFor(last), (count) => count === 1);
+  await reopen("last place with saved terrain heights");
+  check(
+    "a place left early loads its forecast but no terrain heights",
+    apiMocks.forecastRequestParams.some(({ latitude }) => Number(latitude) === left) && requestsFor(left) === 0,
+    `${requestsFor(left)} requests`,
+  );
+  check("the place after it asks once", requestsFor(last) === 1, `${requestsFor(last)} requests`);
+  apiMocks.location = MOCK_LOCATION;
+  return { kept: requestsFor(kept), left: requestsFor(left), last: requestsFor(last) };
 }
 
 // The slider of Stüve and a link with an hour must both draw the diagram of that hour. The slider

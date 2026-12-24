@@ -1191,8 +1191,6 @@ object ThermalForecastEngine {
     private const val HEATING_CONSERVATIVE = "conservative"
     private const val HEATING_NOMINAL = "nominal"
     private const val HEATING_OPTIMISTIC = "optimistic"
-    private const val GRAVITY_MPS2 = 9.81f
-    private const val KELVIN_OFFSET = 273.15f
     private const val UPDRAFT_SCALE = 0.56f
     private const val MAX_UPDRAFT_MPS = 10f
     private const val MAX_EFFECTIVE_UPDRAFT_LAYER_DEPTH_M = 230f

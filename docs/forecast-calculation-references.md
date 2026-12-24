@@ -124,7 +124,8 @@ With both weights 0 the table above is all. Otherwise (`ThermalStart`):
 
 - The start follows the free air at slope height plus `min(1.5, 0.55 H)` °C. At a valley floor it lies between the
   excess of the table and that of the formula without terrain. On a crest it can be up to 3 °C colder than the 2 m
-  air, and it is at most 1 °C warmer than a slope thermal in the free air.
+  air. After that it is limited to 1 °C above a slope thermal in the free air, which can make it colder still when the
+  2 m air is very warm.
 - Above a valley floor a second thermal starts at slope height; the higher top counts. It needs `H >= 5` °C, or
   `H >= 2` °C on a day whose largest `H` is at least 6 °C, and valley air at most 6 °C colder than the slope air.
 
@@ -169,6 +170,9 @@ flight sites, from spring and summer of 2024 to 2026. The formula was fixed befo
 On crests the top is mostly 200 to 300 m too high; at valley floors it can be off either way. The hours with thermals
 are practically the same and the cloud bases at the airports identical. On crests fewer cloud bases are drawn, and more
 of them are right: 19 of 28 instead of 17 of 63 are within 300 m of the flight ceiling.
+
+The largest known miss at valley floors is in October, on the earlier data: 79 cases at 5 places, on average about
+1,290 m too low. The older formula was about 1,360 m too low there.
 
 Limits: there are no unused winter data. On the earlier data the December top over European lowland got slightly worse,
 from 199 m to 232 m, mostly too low. Few stations are in the eastern USA, and no soundings come from Alpine airports.

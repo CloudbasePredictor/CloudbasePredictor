@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.terrain
 
 import com.cloudbasepredictor.data.storage.KeyValueStorage
+import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -84,8 +85,9 @@ class TerrainHeightsRepository(
 
     private fun readStorage(): Map<String, List<Double>> = try {
         storage.getString(STORAGE_KEY)?.let { Json.decodeFromString(HEIGHTS_BY_PLACE, it) }.orEmpty()
+            .filterValues { it.size == ThermalTerrain.HEIGHT_COUNT }
     } catch (_: IllegalArgumentException) {
-        // Unreadable heights are asked for again.
+        // Unreadable heights are asked for again, like incomplete ones.
         emptyMap()
     }
 

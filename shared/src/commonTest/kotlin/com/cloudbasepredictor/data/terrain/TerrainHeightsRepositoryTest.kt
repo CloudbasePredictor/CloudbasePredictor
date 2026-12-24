@@ -138,6 +138,20 @@ class TerrainHeightsRepositoryTest {
         assertEquals(HEIGHTS, repository().saved(LATITUDE, LONGITUDE))
     }
 
+    @Test
+    fun incompleteHeightsAreAskedForAgain() = runTest {
+        show(repository())
+        val stored = assertNotNull(storage.getString("terrain_heights"))
+        storage.putString("terrain_heights", stored.replace("[100.0,", "["))
+        val repository = repository()
+        assertNull(repository.saved(LATITUDE, LONGITUDE))
+
+        show(repository)
+
+        assertEquals(2, requests)
+        assertEquals(HEIGHTS, repository.saved(LATITUDE, LONGITUDE))
+    }
+
     private fun placeLatitude(index: Int) = index / 10.0
 
     private fun TestScope.repository() = TerrainHeightsRepository(
