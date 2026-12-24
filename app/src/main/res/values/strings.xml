@@ -10,6 +10,7 @@
     <string name="action_refresh">Refresh</string>
     <string name="action_share_link">Share link</string>
     <string name="action_open">Open</string>
+    <string name="action_open_settings">Open settings</string>
     <string name="action_add_manually">Add manually</string>
     <string name="action_about">About the App</string>
 

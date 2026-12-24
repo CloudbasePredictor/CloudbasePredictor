@@ -10,6 +10,7 @@
     <string name="action_refresh">รีเฟรช</string>
     <string name="action_share_link">แชร์ลิงก์</string>
     <string name="action_open">เปิด</string>
+    <string name="action_open_settings">เปิดการตั้งค่า</string>
     <string name="action_add_manually">เพิ่มด้วยตนเอง</string>
     <string name="action_about">เกี่ยวกับแอป</string>
 

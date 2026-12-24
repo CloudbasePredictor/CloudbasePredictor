@@ -10,6 +10,7 @@
     <string name="action_refresh">刷新</string>
     <string name="action_share_link">分享链接</string>
     <string name="action_open">打开</string>
+    <string name="action_open_settings">打开设置</string>
     <string name="action_add_manually">手动添加</string>
     <string name="action_about">关于应用</string>
 

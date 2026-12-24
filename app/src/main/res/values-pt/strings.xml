@@ -10,6 +10,7 @@
     <string name="action_refresh">Atualizar</string>
     <string name="action_share_link">Partilhar ligação</string>
     <string name="action_open">Abrir</string>
+    <string name="action_open_settings">Abrir definições</string>
     <string name="action_add_manually">Adicionar manualmente</string>
     <string name="action_about">Acerca da aplicação</string>
 
