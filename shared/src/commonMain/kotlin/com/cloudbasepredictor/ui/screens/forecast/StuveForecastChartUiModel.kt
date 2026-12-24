@@ -282,6 +282,11 @@ fun buildRenderableParcelPressures(
         .sortedDescending()
 }
 
+/**
+ * Ascent of a parcel from the surface: along the dry adiabat up to its condensation pressure, along the
+ * moist adiabat above it. The condensation pressure is a point of the path, so the line turns exactly there
+ * and not at the next of the drawn [pressures], which must be sorted from the surface upward.
+ */
 internal fun buildParcelAscentPath(
     pressures: List<Float>,
     profile: List<ProfileLevel>,
@@ -292,37 +297,58 @@ internal fun buildParcelAscentPath(
 ): List<StuveProfilePoint> {
     val parcelThetaK = potentialTemperatureK(surfaceTemperatureC + surfaceHeatingC, surfacePressureHpa)
     val surfaceMixingRatio = satMixingRatioGKg(surfaceDewPointC, surfacePressureHpa)
+    val condensationPressureHpa = findCondensationPressureHpa(pressures, parcelThetaK, surfaceMixingRatio)
 
-    var reachedLcl = false
-    var lclTemperatureC: Float? = null
-    var lclPressureHpa: Float? = null
-
-    return pressures.map { pressure ->
-        val heightMeters = interpolateHeightKmAtPressure(profile, pressure)?.times(1000f)
-            ?: pressureToApproxHeightMeters(pressure).toFloat()
-        val temperatureC = if (!reachedLcl) {
-            val dryTemp = dryAdiabatTempC(parcelThetaK, pressure)
-            val satMixingRatio = satMixingRatioGKg(dryTemp, pressure)
-            if (satMixingRatio <= surfaceMixingRatio) {
-                reachedLcl = true
-                lclTemperatureC = dryTemp
-                lclPressureHpa = pressure
-            }
-            dryTemp
+    return (pressures + listOfNotNull(condensationPressureHpa)).distinct().sortedDescending().map { pressure ->
+        val temperatureC = if (condensationPressureHpa == null || pressure >= condensationPressureHpa) {
+            dryAdiabatTempC(parcelThetaK, pressure)
         } else {
             moistAdiabatTempFromPointC(
-                startTemperatureC = lclTemperatureC ?: dryAdiabatTempC(parcelThetaK, pressure),
-                startPressureHpa = lclPressureHpa ?: pressure,
+                startTemperatureC = dryAdiabatTempC(parcelThetaK, condensationPressureHpa),
+                startPressureHpa = condensationPressureHpa,
                 targetPressureHpa = pressure,
             )
         }
         StuveProfilePoint(
             pressureHpa = pressure,
             temperatureC = temperatureC,
-            heightMeters = heightMeters,
+            heightMeters = interpolateHeightKmAtPressure(profile, pressure)?.times(1000f)
+                ?: pressureToApproxHeightMeters(pressure).toFloat(),
         )
     }
 }
+
+/**
+ * Pressure where the dry-lifted parcel becomes saturated, or null when it stays dry up to the top of
+ * [pressures]. A result next to one of the [pressures] is that pressure, so the path gets no double point.
+ */
+private fun findCondensationPressureHpa(
+    pressures: List<Float>,
+    parcelThetaK: Float,
+    mixingRatioGKg: Float,
+): Float? {
+    fun isSaturatedAt(pressureHpa: Float): Boolean =
+        satMixingRatioGKg(dryAdiabatTempC(parcelThetaK, pressureHpa), pressureHpa) <= mixingRatioGKg
+
+    val firstSaturated = pressures.indexOfFirst(::isSaturatedAt)
+    if (firstSaturated <= 0) return pressures.getOrNull(firstSaturated)
+
+    val dryLevel = pressures[firstSaturated - 1]
+    val saturatedLevel = pressures[firstSaturated]
+    var dryPressure = dryLevel
+    var saturatedPressure = saturatedLevel
+    repeat(CONDENSATION_BISECTION_STEPS) {
+        val middle = (dryPressure + saturatedPressure) / 2f
+        if (isSaturatedAt(middle)) saturatedPressure = middle else dryPressure = middle
+    }
+    return listOf(dryLevel, saturatedLevel)
+        .firstOrNull { abs(it - saturatedPressure) < SAME_PRESSURE_HPA }
+        ?: saturatedPressure
+}
+
+/** Halves the largest gap between levels, 50 hPa, to less than 0.001 hPa. */
+private const val CONDENSATION_BISECTION_STEPS = 16
+private const val SAME_PRESSURE_HPA = 0.01f
 
 internal fun buildMoistureBands(
     temperatureProfile: List<StuveProfilePoint>,
