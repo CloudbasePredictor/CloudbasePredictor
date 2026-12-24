@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.ui
 
+import android.content.res.Configuration
+import android.os.LocaleList
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -9,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -37,8 +41,10 @@ import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.testutil.TOUCH_TARGET
 import com.cloudbasepredictor.testutil.checkLayouts
 import com.cloudbasepredictor.testutil.layoutCases
+import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
@@ -50,6 +56,7 @@ import com.cloudbasepredictor.ui.screens.map.MapUiState
 import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 
 /** Main controls on the narrowest and widest screens and at large font scales. */
 class ScreenLayoutTest {
@@ -225,7 +232,7 @@ class ScreenLayoutTest {
     fun mapScreen_keepsControlsApart() {
         val longNamePlace = PreviewData.savedPlace.copy(name = LONG_NAME)
         composeRule.checkLayouts(
-            cases = layoutCases(*LANGUAGES),
+            cases = layoutCasesWithRail(*LANGUAGES),
             variants = listOf(
                 MapUiState(selectedPlace = longNamePlace),
                 MapUiState(selectedLaunchSite = PreviewData.paraglidingLaunchSite),
@@ -253,22 +260,24 @@ class ScreenLayoutTest {
                 ).map { node(hasTestTag(it)) },
             )
             // A tall card may cover the map buttons until it is dismissed, so it is checked apart.
-            checkControls(
-                listOf(
-                    MapTestTags.SELECTION_CARD_DISMISS_ICON,
-                    MapTestTags.SELECTION_CARD_CLOSE_BUTTON,
-                    MapTestTags.SELECTION_CARD_OPEN_BUTTON,
-                ).map { node(hasTestTag(it)) },
-            )
+            val cardControls = listOf(
+                MapTestTags.SELECTION_CARD_DISMISS_ICON,
+                MapTestTags.SELECTION_CARD_CLOSE_BUTTON,
+                MapTestTags.SELECTION_CARD_OPEN_BUTTON,
+            ).map { node(hasTestTag(it)) }
+            checkControls(cardControls)
+            // The buttons sit at the edges of the card, not always at the same distance from them.
+            checkReadableWidth(cardControls, isCentred = false)
         }
     }
 
     @Test
     fun settingsScreen_keepsControlsApart() {
         composeRule.checkLayouts(
-            cases = layoutCases(*LANGUAGES),
-            variants = listOf(Unit),
-            content = {
+            cases = layoutCasesWithRail(*LANGUAGES),
+            // Beside the navigation rail the settings have no back button.
+            variants = listOf(true, false),
+            content = { hasBack ->
                 SettingsScreen(
                     dataSource = PreviewData.settingsRealDataSource,
                     onDataSourceChanged = {},
@@ -282,32 +291,64 @@ class ScreenLayoutTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = false,
                     onStartWithFavoritesChanged = {},
-                    onBack = {},
+                    onBack = if (hasBack) ({}) else null,
                     onOpenAbout = {},
                 )
             },
-        ) {
+        ) { hasBack ->
             val controls = nodes(hasClickAction())
-            require(controls.size == SETTINGS_CONTROL_COUNT) { "${controls.size} controls" }
+            val expectedControls = if (hasBack) SETTINGS_CONTROL_COUNT else SETTINGS_CONTROL_COUNT - 1
+            require(controls.size == expectedControls) { "${controls.size} controls" }
             checkControls(controls, scrolling = true)
+            // The menus fill the content width, so they show where it starts and ends.
+            val back = nodes(hasContentDescription(string(R.string.cd_back))).map { it.id }
+            checkReadableWidth(controls.filterNot { it.id in back }, isCentred = true)
         }
     }
 
     @Test
     fun aboutScreen_keepsTextApart() {
         composeRule.checkLayouts(
-            cases = layoutCases(*LANGUAGES),
+            cases = layoutCasesWithRail(*LANGUAGES),
             variants = listOf(Unit),
             content = { AboutScreen(onBack = {}) },
         ) {
             val controls = nodes(hasClickAction())
             require(controls.size == ABOUT_CONTROL_COUNT) { "${controls.size} controls" }
             // Links in running text need no 48 dp target (WCAG 2.5.8), so only the drawn text counts.
-            checkControls(
-                nodes(hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)),
-                scrolling = true,
-                minTarget = DpSize.Zero,
-            )
+            val content = nodes(hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            checkControls(content, scrolling = true, minTarget = DpSize.Zero)
+            // Most of the text is shorter than a line and starts on the left, so only the band is checked.
+            val back = node(hasContentDescription(string(R.string.cd_back)))
+            val title = node(hasText(string(R.string.title_about)))
+            checkReadableWidth(content.filterNot { it.id == back.id || it.id == title.id }, isCentred = false)
+        }
+    }
+
+    /** The text that the screen shows in the language of the case. */
+    private fun LayoutCheck.string(@StringRes id: Int): String {
+        val configuration = Configuration(context.resources.configuration)
+        configuration.setLocales(LocaleList.forLanguageTags(case.language))
+        return context.createConfigurationContext(configuration).getString(id)
+    }
+
+    /**
+     * On a window wider than [ReadableContentMaxWidth], [content] stays in a band of that width in the
+     * middle; [isCentred] content also keeps the same margin on both sides.
+     */
+    private fun LayoutCheck.checkReadableWidth(content: List<SemanticsNode>, isCentred: Boolean) {
+        val width = case.size.width.value
+        val maxWidth = ReadableContentMaxWidth.value
+        if (width <= maxWidth) return
+        val bounds = content.map { it.boundsDp() }
+        val left = bounds.minOf { it.left }
+        val right = bounds.maxOf { it.right }
+        val bandLeft = (width - maxWidth) / 2
+        require(left >= bandLeft - 1 && right <= bandLeft + maxWidth + 1) {
+            "content spans $left..$right dp, wider than the $bandLeft..${bandLeft + maxWidth} dp band"
+        }
+        require(!isCentred || abs(left - (width - right)) <= 1) {
+            "content is not centred: $left dp on the left, ${width - right} dp on the right"
         }
     }
 

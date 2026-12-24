@@ -38,6 +38,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.readableContentWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.util.Locale
@@ -56,7 +57,7 @@ internal fun MapSelectionCards(
 ) {
     Column(
         modifier = modifier
-            .fillMaxWidth()
+            .readableContentWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.End,

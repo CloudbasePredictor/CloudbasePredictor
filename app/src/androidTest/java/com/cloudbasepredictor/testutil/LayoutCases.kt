@@ -49,9 +49,25 @@ private val LayoutSizes = listOf(
 )
 private val FontScales = listOf(1f, 1.3f, 2f)
 
+/**
+ * Panes beside the navigation rail that are wider than the readable width: a phone on its side
+ * (800 x 360 dp less the 80 dp rail) and a tablet on its side (1280 x 800 dp less the rail).
+ */
+private val PaneBesideRailSizes = listOf(
+    DpSize(720.dp, 360.dp),
+    DpSize(1200.dp, 800.dp),
+)
+
 internal fun layoutCases(vararg languages: String = arrayOf("en")): List<LayoutCase> =
+    cases(LayoutSizes, languages)
+
+/** [layoutCases] and the panes of a page that stands beside the navigation rail. */
+internal fun layoutCasesWithRail(vararg languages: String = arrayOf("en")): List<LayoutCase> =
+    cases(LayoutSizes + PaneBesideRailSizes, languages)
+
+private fun cases(sizes: List<DpSize>, languages: Array<out String>): List<LayoutCase> =
     languages.flatMap { language ->
-        LayoutSizes.flatMap { size -> FontScales.map { LayoutCase(size, it, language) } }
+        sizes.flatMap { size -> FontScales.map { LayoutCase(size, it, language) } }
     }
 
 /**

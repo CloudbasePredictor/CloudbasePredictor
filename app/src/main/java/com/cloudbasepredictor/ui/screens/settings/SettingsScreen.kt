@@ -49,6 +49,7 @@ import com.cloudbasepredictor.data.language.apply
 import com.cloudbasepredictor.data.language.current
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.ui.components.readableContentWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -148,6 +149,7 @@ fun SettingsScreen(
                     .weight(1f)
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .verticalScroll(rememberScrollState())
+                    .readableContentWidth()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {

@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -101,6 +102,8 @@ fun ForecastMapPanel(
     /** Tells where the panel came to rest after the user let it go. */
     onExpandedChanged: (Boolean) -> Unit = {},
     onPanelHeightChanged: (Float) -> Unit = {},
+    /** An overlay on the chart above is open and closes first on Back. */
+    chartTakesBack: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -126,6 +129,14 @@ fun ForecastMapPanel(
     LaunchedEffect(initiallyExpanded, maxPanelHeightPx) {
         if (initiallyExpanded && maxPanelHeightPx > 0f) {
             panelHeightAnim.snapTo(maxPanelHeightPx)
+        }
+    }
+
+    // Like the chart overlay, an open map closes before Back leaves the forecast.
+    BackHandler(enabled = panelHeightAnim.targetValue > 0f && !chartTakesBack) {
+        scope.launch {
+            panelHeightAnim.animateTo(0f, animationSpec = tween(200))
+            currentOnExpandedChanged(false)
         }
     }
 
