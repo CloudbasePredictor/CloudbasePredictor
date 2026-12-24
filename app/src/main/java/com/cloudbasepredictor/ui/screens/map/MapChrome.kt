@@ -1,6 +1,10 @@
 package com.cloudbasepredictor.ui.screens.map
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,15 +23,17 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
@@ -46,6 +53,11 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.min
 
 private const val NORTH_BUTTON_VISIBILITY_THRESHOLD_DEGREES = 1.0
+private val BUTTON_SIZE = 40.dp
+private val TOUCH_SIZE = 48.dp
+
+/** What the touch area adds on each side of a button. */
+private val TOUCH_MARGIN = (TOUCH_SIZE - BUTTON_SIZE) / 2
 
 @Composable
 internal fun MapChrome(
@@ -64,7 +76,7 @@ internal fun MapChrome(
 ) {
     var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
     val normalizedCameraBearing = normalizedBearingDegrees(bearing)
-    val top = if (showsNavigation) 42.dp else 12.dp
+    val top = (if (showsNavigation) 42.dp else 12.dp) - TOUCH_MARGIN
 
     Box(modifier = modifier.fillMaxSize()) {
         if (showsNavigation) {
@@ -72,8 +84,7 @@ internal fun MapChrome(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 12.dp, top = top),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(start = 12.dp - TOUCH_MARGIN, top = top),
             ) {
                 MapChromeIconButton(
                     onClick = onFavoritesClick,
@@ -89,8 +100,7 @@ internal fun MapChrome(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(end = 12.dp, top = top),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(end = 12.dp - TOUCH_MARGIN, top = top),
             horizontalAlignment = Alignment.End,
         ) {
             if (showsNavigation) {
@@ -144,24 +154,27 @@ internal fun MapChrome(
                     },
                 )
 
-                DropdownMenu(
-                    expanded = showMapLayerMenu,
-                    onDismissRequest = { showMapLayerMenu = false },
-                ) {
-                    MapLayerPreference.entries.forEach { layer ->
-                        DropdownMenuItem(
-                            text = { Text(text = stringResource(layer.labelRes())) },
-                            leadingIcon = {
-                                RadioButton(
-                                    selected = layer == mapLayer,
-                                    onClick = null,
-                                )
-                            },
-                            onClick = {
-                                onMapLayerSelected(layer)
-                                showMapLayerMenu = false
-                            },
-                        )
+                // The menu opens at the visible button.
+                Box(Modifier.matchParentSize().padding(TOUCH_MARGIN)) {
+                    DropdownMenu(
+                        expanded = showMapLayerMenu,
+                        onDismissRequest = { showMapLayerMenu = false },
+                    ) {
+                        MapLayerPreference.entries.forEach { layer ->
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(layer.labelRes())) },
+                                leadingIcon = {
+                                    RadioButton(
+                                        selected = layer == mapLayer,
+                                        onClick = null,
+                                    )
+                                },
+                                onClick = {
+                                    onMapLayerSelected(layer)
+                                    showMapLayerMenu = false
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -169,6 +182,7 @@ internal fun MapChrome(
     }
 }
 
+/** Takes touches on 48 dp and looks 40 dp large. Neighbors touch each other, so the looks stay 8 dp apart. */
 @Composable
 private fun MapChromeIconButton(
     imageVector: ImageVector,
@@ -178,18 +192,33 @@ private fun MapChromeIconButton(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     iconModifier: Modifier = Modifier,
 ) {
-    FloatingActionButton(
-        onClick = onClick,
-        modifier = modifier.size(40.dp),
-        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-        contentColor = contentColor,
-        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val elevation by animateDpAsState(if (isPressed) 6.dp else 2.dp)
+    Box(
+        modifier = modifier
+            .size(TOUCH_SIZE)
+            .clickable(interactionSource, indication = null, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            modifier = iconModifier,
-        )
+        Surface(
+            modifier = Modifier.size(BUTTON_SIZE),
+            shape = FloatingActionButtonDefaults.shape,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+            contentColor = contentColor,
+            shadowElevation = elevation,
+        ) {
+            Box(
+                modifier = Modifier.indication(interactionSource, ripple()),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = imageVector,
+                    contentDescription = contentDescription,
+                    modifier = iconModifier,
+                )
+            }
+        }
     }
 }
 
