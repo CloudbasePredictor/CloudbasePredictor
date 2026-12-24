@@ -53,6 +53,7 @@ fun PlaceDialog(
     onDismiss: () -> Unit,
 ) {
     var name by rememberSaveable(placeId) { mutableStateOf(currentName) }
+    var asksToDelete by rememberSaveable(placeId) { mutableStateOf(false) }
     val save = {
         if (name.isNotBlank()) {
             onSave(name.trim())
@@ -64,19 +65,12 @@ fun PlaceDialog(
         title = strings.placeDialogTitle(isFavorite),
         onDismiss = onDismiss,
         confirmActions = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isFavorite) {
-                    TextButton(
-                        onClick = {
-                            onDelete()
-                            onDismiss()
-                        },
-                    ) {
-                        Text(text = strings.delete, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                TextButton(onClick = save, enabled = name.isNotBlank()) { Text(text = strings.save) }
-            }
+            PlaceDialogActions(
+                strings = strings,
+                onDelete = { asksToDelete = true }.takeIf { isFavorite },
+                onSave = save,
+                canSave = name.isNotBlank(),
+            )
         },
         dismissAction = {
             TextButton(onClick = onDismiss) { Text(text = strings.cancel) }
@@ -103,6 +97,37 @@ fun PlaceDialog(
                 onDismiss()
             },
         )
+    }
+
+    if (asksToDelete) {
+        DeleteFavoriteDialog(
+            strings = strings,
+            platform = platform,
+            // The saved name, also when another one is typed above.
+            placeName = currentName,
+            onDelete = {
+                onDelete()
+                onDismiss()
+            },
+            onDismiss = { asksToDelete = false },
+        )
+    }
+}
+
+@Composable
+private fun PlaceDialogActions(
+    strings: ForecastScreenStrings,
+    onDelete: (() -> Unit)?,
+    onSave: () -> Unit,
+    canSave: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (onDelete != null) {
+            TextButton(onClick = onDelete) {
+                Text(text = strings.delete, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        TextButton(onClick = onSave, enabled = canSave) { Text(text = strings.save) }
     }
 }
 

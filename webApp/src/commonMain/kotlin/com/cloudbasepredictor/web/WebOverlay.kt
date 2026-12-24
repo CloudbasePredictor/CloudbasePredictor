@@ -29,8 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.toSvg
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import kotlin.math.pow
 
 /** One open [WebOverlay]; [cardBounds] is in dp (CSS pixels) relative to the app root. */
 internal class WebOverlayEntry {
@@ -115,11 +120,12 @@ private fun WebOverlayCard(
     val cardInteraction = remember { MutableInteractionSource() }
     val density = LocalDensity.current.density
     val overlayState = LocalWebOverlayState.current
+    val isTopmost = overlayState.top.let { it == null || it === entry }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
-            .dismissibleOverlay(onDismiss)
+            .dismissibleOverlay(onDismiss, isTopmost)
             .clickable(interactionSource = scrimInteraction, indication = null, onClick = onDismiss),
         contentAlignment = style.alignment,
     ) {
@@ -142,7 +148,7 @@ private fun WebOverlayCard(
                 modifier = Modifier.padding(style.padding),
                 verticalArrangement = Arrangement.spacedBy(style.spacing),
             ) {
-                WebOverlayScope(this, isTopmost = overlayState.top.let { it == null || it === entry }).content()
+                WebOverlayScope(this, isTopmost).content()
             }
         }
     }
@@ -157,26 +163,45 @@ internal data class WebOverlayStyle(
 )
 
 /**
- * CSS `path()` that keeps the HTML view with bounds [view] visible everywhere except where [card]
- * lies over it. Both rectangles are in CSS pixels; the result is relative to the view.
+ * CSS `path()` (even-odd) that keeps the HTML view with bounds [view] visible everywhere except where
+ * one of the [cards] lies over it; a card may lie on another. All rectangles are in CSS pixels; the
+ * result is relative to the view.
  */
-internal fun htmlViewCutoutPath(view: Rect, card: Rect, cornerRadius: Float): String {
-    val outline = "M0 0H${view.width}V${view.height}H0Z"
-    if (!view.overlaps(card)) return outline
-    val hole = card.translate(-view.left, -view.top)
-    val radius = minOf(cornerRadius, hole.width / 2f, hole.height / 2f)
-    val arc = "A$radius $radius 0 0 1"
-    return outline +
-        "M${hole.left + radius} ${hole.top}" +
-        "H${hole.right - radius}$arc ${hole.right} ${hole.top + radius}" +
-        "V${hole.bottom - radius}$arc ${hole.right - radius} ${hole.bottom}" +
-        "H${hole.left + radius}$arc ${hole.left} ${hole.bottom - radius}" +
-        "V${hole.top + radius}$arc ${hole.left + radius} ${hole.top}Z"
+internal fun htmlViewCutoutPath(view: Rect, cards: List<Rect>, cornerRadius: Float): String {
+    val wholeView = Path().apply { addRect(Rect(Offset.Zero, view.size)) }
+    return cards.fold(wholeView) { visible, card ->
+        val hole = roundedRectPath(card.translate(-view.left, -view.top), cornerRadius)
+        Path.combine(PathOperation.Difference, visible, hole)
+    }.toSvg()
 }
+
+/** Like `addRoundRect`, but with cubic corners: `toSvg()` leaves out the conic ones that it uses. */
+private fun roundedRectPath(rect: Rect, cornerRadius: Float): Path = Path().apply {
+    val radius = minOf(cornerRadius, rect.width / 2f, rect.height / 2f)
+    val inset = radius * (1f - CIRCLE_HANDLE)
+    with(rect) {
+        moveTo(left + radius, top)
+        lineTo(right - radius, top)
+        cubicTo(right - inset, top, right, top + inset, right, top + radius)
+        lineTo(right, bottom - radius)
+        cubicTo(right, bottom - inset, right - inset, bottom, right - radius, bottom)
+        lineTo(left + radius, bottom)
+        cubicTo(left + inset, bottom, left, bottom - inset, left, bottom - radius)
+        lineTo(left, top + radius)
+        cubicTo(left, top + inset, left + inset, top, left + radius, top)
+        close()
+    }
+}
+
+/** How bright the page stays behind [count] open overlays: each one draws its own scrim. */
+internal fun brightnessBehindOverlays(count: Int): Float = (1f - SCRIM_ALPHA).pow(count)
 
 internal val WebOverlayCornerRadius = 28.dp
 private val OverlayElevation = 6.dp
 private const val SCRIM_ALPHA = 0.5f
+
+/** The length of the Bézier handles of a quarter circle, relative to its radius. */
+private const val CIRCLE_HANDLE = 0.5523f
 
 @Preview(name = "Web overlay", showBackground = true, widthDp = 360, heightDp = 320)
 @Composable

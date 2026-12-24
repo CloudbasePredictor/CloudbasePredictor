@@ -33,6 +33,7 @@ interface ForecastScreenStrings {
     val openPlaceDialog: String
 
     fun placeDialogTitle(isFavorite: Boolean): String
+    fun deleteFavoriteQuestion(placeName: String): String
     fun loading(placeName: String?): String
     fun loadError(error: ForecastLoadError): String
     fun fellBackTo(modelName: String): String

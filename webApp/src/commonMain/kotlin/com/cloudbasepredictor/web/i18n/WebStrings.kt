@@ -131,6 +131,7 @@ class WebStrings(
     // Favorites dialog
     val favoritesEmpty: String,
     val removeFavoriteContentDescription: String,
+    val deleteFavoriteQuestion: String,
     val openForecastContentDescription: String,
     val favoritesStorage: WebFavoritesStorageStrings,
     // Save-favorite dialog
@@ -291,6 +292,7 @@ val englishWebStrings = WebStrings(
     favoritesEmpty = "No favorite locations yet. Choose a location on the map and save it " +
         "to keep forecasts one tap away.",
     removeFavoriteContentDescription = "Remove %s from favorites",
+    deleteFavoriteQuestion = "Delete %s from favorites?",
     openForecastContentDescription = "Open forecast for %s",
     favoritesStorage = englishFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Jump to %s",
@@ -436,6 +438,7 @@ val germanWebStrings = WebStrings(
     favoritesEmpty = "Noch keine Favoriten. Wähle einen Ort auf der Karte und speichere ihn, " +
         "damit Vorhersagen nur einen Tipp entfernt sind.",
     removeFavoriteContentDescription = "%s aus Favoriten entfernen",
+    deleteFavoriteQuestion = "%s aus den Favoriten löschen?",
     openForecastContentDescription = "Vorhersage für %s öffnen",
     favoritesStorage = germanFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Zu %s springen",
@@ -581,6 +584,7 @@ val spanishWebStrings = WebStrings(
     favoritesEmpty = "Aún no hay ubicaciones favoritas. Elige una ubicación en el mapa y guárdala " +
         "para tener los pronósticos a un toque.",
     removeFavoriteContentDescription = "Quitar %s de favoritos",
+    deleteFavoriteQuestion = "¿Eliminar %s de favoritos?",
     openForecastContentDescription = "Abrir pronóstico de %s",
     favoritesStorage = spanishFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Ir a %s",
@@ -729,6 +733,7 @@ val frenchWebStrings = WebStrings(
     favoritesEmpty = "Aucun lieu favori pour le moment. Choisissez un lieu sur la carte et enregistrez-le " +
         "pour garder les prévisions à portée de main.",
     removeFavoriteContentDescription = "Retirer %s des favoris",
+    deleteFavoriteQuestion = "Supprimer %s des favoris\u00A0?",
     openForecastContentDescription = "Ouvrir les prévisions pour %s",
     favoritesStorage = frenchFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Aller à %s",
@@ -874,6 +879,7 @@ val portugueseWebStrings = WebStrings(
     favoritesEmpty = "Ainda não há locais favoritos. Escolha um local no mapa e guarde-o " +
         "para ter as previsões a um toque de distância.",
     removeFavoriteContentDescription = "Remover %s dos favoritos",
+    deleteFavoriteQuestion = "Eliminar %s dos favoritos?",
     openForecastContentDescription = "Abrir a previsão de %s",
     favoritesStorage = portugueseFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Ir para %s",
@@ -1019,6 +1025,7 @@ val russianWebStrings = WebStrings(
     favoritesEmpty = "Пока нет избранных мест. Выберите место на карте и сохраните его, " +
         "чтобы прогнозы были в одно касание.",
     removeFavoriteContentDescription = "Удалить %s из избранного",
+    deleteFavoriteQuestion = "Удалить %s из избранного?",
     openForecastContentDescription = "Открыть прогноз для %s",
     favoritesStorage = russianFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "Перейти к %s",
@@ -1165,6 +1172,7 @@ val georgianWebStrings = WebStrings(
     favoritesEmpty = "ჯერ არ არის რჩეული ადგილები. აირჩიე ადგილი რუკაზე და შეინახე, " +
         "რომ პროგნოზები ერთ შეხებაზე გქონდეს.",
     removeFavoriteContentDescription = "%s-ის რჩეულებიდან წაშლა",
+    deleteFavoriteQuestion = "წავშალოთ %s რჩეულებიდან?",
     openForecastContentDescription = "%s-ის პროგნოზის გახსნა",
     favoritesStorage = georgianFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "%s-ზე გადასვლა",
@@ -1310,6 +1318,7 @@ val thaiWebStrings = WebStrings(
     favoritesEmpty = "ยังไม่มีสถานที่โปรด เลือกสถานที่บนแผนที่แล้วบันทึกไว้ " +
         "เพื่อให้เข้าถึงการพยากรณ์ได้ในแตะเดียว",
     removeFavoriteContentDescription = "ลบ %s ออกจากรายการโปรด",
+    deleteFavoriteQuestion = "ลบ %s ออกจากรายการโปรดหรือไม่",
     openForecastContentDescription = "เปิดการพยากรณ์สำหรับ %s",
     favoritesStorage = thaiFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "ไปยัง %s",
@@ -1454,6 +1463,7 @@ val chineseWebStrings = WebStrings(
     aboutOpenSourceLicenses = "开源许可",
     favoritesEmpty = "还没有收藏地点。在地图上选择一个地点并保存，即可一键查看预报。",
     removeFavoriteContentDescription = "将 %s 从收藏中移除",
+    deleteFavoriteQuestion = "要将 %s 从收藏中删除吗？",
     openForecastContentDescription = "打开 %s 的预报",
     favoritesStorage = chineseFavoritesStorageStrings,
     jumpToFavoriteContentDescription = "跳转到 %s",

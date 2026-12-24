@@ -36,6 +36,7 @@
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Изменить избранное</string>
     <string name="dialog_title_save_favorite">Сохранить в избранное</string>
+    <string name="dialog_delete_favorite_question">Удалить %1$s из избранного?</string>
     <string name="label_name">Название</string>
 
     <!-- FavoritesListDialog -->

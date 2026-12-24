@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -82,6 +83,9 @@ class MainUserJourneyInstrumentedTest {
         composeRule.onNodeWithContentDescription(string(R.string.cd_favorites)).performClick()
         composeRule.onNodeWithText(string(R.string.dialog_title_edit_favorite)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.action_delete)).performClick()
+        val question = composeRule.activity.getString(R.string.dialog_delete_favorite_question, PLACE_NAME)
+        composeRule.onNodeWithText(question).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(R.string.action_delete)).onLast().performClick()
 
         composeRule.onNodeWithContentDescription(string(R.string.cd_open_map)).performClick()
         waitForTag(MapTestTags.FAVORITES_BUTTON)

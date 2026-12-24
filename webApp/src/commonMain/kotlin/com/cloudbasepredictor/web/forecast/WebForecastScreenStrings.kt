@@ -37,6 +37,9 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
 
     override fun placeDialogTitle(isFavorite: Boolean): String = favoriteButtonName(isFavorite)
 
+    override fun deleteFavoriteQuestion(placeName: String): String =
+        strings.deleteFavoriteQuestion.replace("%s", placeName)
+
     override fun loading(placeName: String?): String =
         strings.loadingForecastFor.replace("%s", placeName ?: strings.selectedLocationFallback)
 

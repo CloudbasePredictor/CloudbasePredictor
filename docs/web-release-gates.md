@@ -60,14 +60,16 @@ The browser gate verifies:
   leaving it alone on Cloud, which scrolls instead;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
-  deleting and saving again;
+  deleting only after a question, whose Cancel keeps the favorite and the typed
+  name, and saving again;
 - the map panel under the chart: the chart shrinks and ends above the open map,
   the crosshair is visible in screenshot pixels, favorites are labeled, the
   attribution is shown, and an ignored short move is explained;
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
   1280x800: it changes the pixels above the map, `Close`, the bin and the row
-  take real mouse clicks, the bin removes only its own favorite, and a click
-  outside does not reach the map;
+  take real mouse clicks, a click outside does not reach the map, the bin asks
+  before it removes only its own favorite, and Cancel, Escape and a click outside
+  the question keep the favorite and the list;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite

@@ -4,19 +4,13 @@ package com.cloudbasepredictor.web.favorites
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -29,14 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -46,13 +42,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.DeleteFavoriteDialog
 import com.cloudbasepredictor.util.toFixedDecimalString
 import com.cloudbasepredictor.web.WebOverlay
 import com.cloudbasepredictor.web.WebOverlayStyle
+import com.cloudbasepredictor.web.forecast.WebForecastScreenPlatform
+import com.cloudbasepredictor.web.forecast.WebForecastScreenStrings
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
 
 /**
  * Favorite locations dialog, opened from the app-shell star in the mobile top bar or desktop rail.
@@ -106,11 +103,13 @@ fun WebFavoritesDialog(
                     ) {
                         savedPlaces.forEachIndexed { index, place ->
                             if (index > 0) HorizontalDivider()
-                            FavoriteDialogRow(
-                                place = place,
-                                onPlaceSelected = onPlaceSelected,
-                                onPlaceDeleted = onPlaceDeleted,
-                            )
+                            key(place.id) {
+                                FavoriteDialogRow(
+                                    place = place,
+                                    onPlaceSelected = onPlaceSelected,
+                                    onPlaceDeleted = onPlaceDeleted,
+                                )
+                            }
                         }
                     }
                 }
@@ -134,8 +133,25 @@ private fun FavoriteDialogRow(
     onPlaceSelected: (SavedPlace) -> Unit,
     onPlaceDeleted: (SavedPlace) -> Unit,
 ) {
-    val removeLabel = LocalWebStrings.current.removeFavoriteContentDescription.replace("%s", place.name)
-    val removeInteraction = remember { MutableInteractionSource() }
+    val strings = LocalWebStrings.current
+    val binFocus = remember { FocusRequester() }
+    var asksToDelete by remember { mutableStateOf(false) }
+    if (asksToDelete) {
+        DeleteFavoriteDialog(
+            strings = remember(strings) { WebForecastScreenStrings(strings) },
+            platform = WebForecastScreenPlatform,
+            placeName = place.name,
+            onDelete = {
+                asksToDelete = false
+                onPlaceDeleted(place)
+            },
+            onDismiss = {
+                asksToDelete = false
+                // Back to where the question came from; after a removal the list takes the focus.
+                binFocus.requestFocus()
+            },
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -143,51 +159,20 @@ private fun FavoriteDialogRow(
         horizontalArrangement = Arrangement.spacedBy(ActionSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { onPlaceDeleted(place) }, interactionSource = removeInteraction) {
+        IconButton(
+            onClick = { asksToDelete = true },
+            modifier = Modifier.focusRequester(binFocus),
+        ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
-                contentDescription = removeLabel,
+                contentDescription = strings.removeFavoriteContentDescription.replace("%s", place.name),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            OpenForecastTarget(
-                place = place,
-                onClick = { onPlaceSelected(place) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            IconTooltip(text = removeLabel, iconInteraction = removeInteraction)
-        }
-    }
-}
-
-/**
- * Names the icon under the mouse or the keyboard focus. Not a Material `TooltipBox`: once its row
- * is removed, the accessibility tree of the page stops following the app, and the HTML map would hide
- * the part of the popup outside the card.
- */
-@Composable
-private fun IconTooltip(text: String, iconInteraction: InteractionSource) {
-    val isHovered by iconInteraction.collectIsHoveredAsState()
-    val isFocused by iconInteraction.collectIsFocusedAsState()
-    var isShown by remember { mutableStateOf(false) }
-    LaunchedEffect(isHovered, isFocused) {
-        if (isHovered || isFocused) delay(TooltipDelay)
-        isShown = isHovered || isFocused
-    }
-    if (isShown) {
-        Text(
-            text = text,
-            modifier = Modifier
-                .clearAndSetSemantics {}
-                .background(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.shapes.extraSmall)
-                .heightIn(min = MinTargetHeight)
-                .wrapContentHeight()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            color = MaterialTheme.colorScheme.inverseOnSurface,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = NAME_MAX_LINES,
-            overflow = TextOverflow.Ellipsis,
+        OpenForecastTarget(
+            place = place,
+            onClick = { onPlaceSelected(place) },
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -239,7 +224,6 @@ internal fun favoriteCoordinatesLabel(place: SavedPlace): String {
 
 private const val COORDINATE_DECIMAL_PLACES = 4
 private const val NAME_MAX_LINES = 2
-private val TooltipDelay = 500.milliseconds
 private val ShortScreenHeight = 360.dp
 private val NarrowScreenWidth = 440.dp
 private val RegularStyle = WebOverlayStyle(margin = 24.dp, padding = 24.dp, spacing = 16.dp)
