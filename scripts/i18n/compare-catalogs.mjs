@@ -17,10 +17,20 @@ export const WEB_I18N_DIR = join(root, "webApp/src/commonMain/kotlin/com/cloudba
 
 const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
+/** Removes every match of the pattern, again until none is left, so removals cannot join into a new match. */
+function removeUntilStable(text, pattern) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(pattern, "");
+  } while (text !== previous);
+  return text;
+}
+
 /** Unescapes the text of an Android string resource. */
 export function androidText(raw) {
   let text = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-  text = text.replace(/<[^>]+>/g, ""); // xliff:g and styling tags
+  text = removeUntilStable(text, /<[^>]+>/g); // xliff:g and styling tags
   text = text.replace(/&(amp|lt|gt|quot|apos);/g, (_, name) => XML_ENTITIES[name]);
   text = text.replace(/&#(x?[0-9a-fA-F]+);/g, (_, code) =>
     String.fromCodePoint(code.startsWith("x") ? parseInt(code.slice(1), 16) : parseInt(code, 10)),
@@ -36,7 +46,7 @@ export function androidText(raw) {
 /** The translatable texts of an Android resource file, `{ key, text }`, plural forms and array items included. */
 export function parseAndroidResources(xml) {
   const texts = [];
-  const body = xml.replace(/<!--[\s\S]*?-->/g, "");
+  const body = removeUntilStable(xml, /<!--[\s\S]*?-->/g);
   const translatable = (attributes) => !/translatable\s*=\s*"false"/.test(attributes);
   for (const match of body.matchAll(/<string\s+([^>]*?)name="([^"]+)"([^>]*)>([\s\S]*?)<\/string>/g)) {
     if (translatable(match[1] + match[3])) texts.push({ key: match[2], text: androidText(match[4]) });
