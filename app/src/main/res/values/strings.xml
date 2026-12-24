@@ -195,6 +195,7 @@
     <string name="chart_cloud_low">Low</string>
     <string name="chart_rain">Rain</string>
     <string name="chart_wind_no_data">No wind data at these heights.</string>
+    <string name="chart_wind_calm">calm</string>
     <string name="chart_parcel">Parcel</string>
     <string name="chart_altitude">Alt</string>
     <string name="chart_air_lift">Air lift</string>
@@ -251,6 +252,7 @@
     <string name="help_wind_title">Wind forecast help</string>
     <string name="help_wind_summary">Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):</string>
     <string name="help_wind_model_levels_info">Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.</string>
+    <string name="help_wind_surface_row">The “10 m” row shows the forecast wind 10 m above the ground on the same color scale. A dash means no data; calm or 0 means no wind. Tap the row for the exact value of the hour.</string>
     <string name="help_wind_moisture_title">Moisture cues:</string>
     <string name="help_wind_ccl_line">Orange CCL line - estimated cumulus base when heating is sufficient.</string>
 

@@ -194,6 +194,7 @@
     <string name="chart_cloud_low">低</string>
     <string name="chart_rain">雨</string>
     <string name="chart_wind_no_data">这些高度没有风的数据。</string>
+    <string name="chart_wind_calm">无风</string>
     <string name="chart_parcel">气块</string>
     <string name="chart_altitude">海拔</string>
     <string name="chart_air_lift">上升气流</string>
@@ -250,6 +251,7 @@
     <string name="help_wind_title">风预报帮助</string>
     <string name="help_wind_summary">风速颜色从蓝色经绿色到红色；红色标记色阶最大值（{unit}）：</string>
     <string name="help_wind_model_levels_info">右侧标记表示具有模型直接风数据的高度。标记之间的数值按所选小时插值。</string>
+    <string name="help_wind_surface_row">“10 m”行显示距地面 10 米处的预报风，使用相同的颜色刻度。短横表示无数据，无风或 0 表示没有风。点按该行可查看该小时的精确值。</string>
     <string name="help_wind_moisture_title">湿度提示：</string>
     <string name="help_wind_ccl_line">橙色 CCL 线 — 加热充足时估算的积云底。</string>
 

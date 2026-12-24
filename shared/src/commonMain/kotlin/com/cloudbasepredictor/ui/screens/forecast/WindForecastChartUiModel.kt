@@ -31,6 +31,17 @@ data class WindForecastChartUiModel(
     val cclKm: List<WindLevelMarker> = emptyList(),
     /** Hourly CCL results for all available methods and hours. */
     val cclResults: List<CclHourlyResult> = emptyList(),
+    /** The forecast wind 10 m above the terrain, one entry per hour of [hours]. */
+    val surfaceWind: List<WindSurfaceSample> = emptyList(),
+)
+
+/** The forecast wind 10 m above the terrain at [hour]; null values when the model gives none. */
+data class WindSurfaceSample(
+    val hour: Int,
+    /** Wind speed, km/h. */
+    val speedKmh: Float?,
+    /** Wind direction, degrees (meteorological: the direction the wind comes FROM). */
+    val directionDeg: Float?,
 )
 
 /** Band boundaries around a data level for wind chart display. */
@@ -118,5 +129,24 @@ fun buildPlaceholderWindForecastChart(
         altitudeBands = bands,
         modelLevelAltitudesKm = altitudes,
         cells = cells,
+        surfaceWind = placeholderSurfaceWind(hours, dayPhase),
     )
+}
+
+/**
+ * 10 m wind for the row under the placeholder chart. Hours without a value and calm hours span a few
+ * hours so that a glyph column shows them at every column width.
+ */
+@Suppress("MagicNumber")
+private fun placeholderSurfaceWind(hours: List<Int>, dayPhase: Float): List<WindSurfaceSample> = hours.map { hour ->
+    val timeNorm = (hour - 6f) / 16f
+    when (hour) {
+        in 9..10 -> WindSurfaceSample(hour = hour, speedKmh = null, directionDeg = null)
+        in 15..20 -> WindSurfaceSample(hour = hour, speedKmh = 0.4f, directionDeg = 90f)
+        else -> WindSurfaceSample(
+            hour = hour,
+            speedKmh = (4f + sin(timeNorm * PI.toFloat() + dayPhase) * 9f).coerceAtLeast(1.5f),
+            directionDeg = (200f + timeNorm * 120f) % 360f,
+        )
+    }
 }

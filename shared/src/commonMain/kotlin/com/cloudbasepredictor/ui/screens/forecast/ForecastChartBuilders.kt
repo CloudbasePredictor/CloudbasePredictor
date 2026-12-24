@@ -507,6 +507,13 @@ fun buildWindChartFromData(
         freezingLevelKm = freezingLevelMarkers,
         cclKm = cclMarkers,
         cclResults = cclResultsByHour.values.flatten(),
+        surfaceWind = daytimePoints.map { hp ->
+            WindSurfaceSample(
+                hour = hp.hour,
+                speedKmh = hp.windSpeed10mKmh?.toFloat(),
+                directionDeg = hp.windDirection10mDeg?.toFloat(),
+            )
+        },
     )
 }
 

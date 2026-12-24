@@ -210,6 +210,37 @@ class ForecastChartBuildersWindTest {
         assertTrue(chart.cells.none { it.altitudeKm == 3f })
     }
 
+    @Test
+    fun buildWindChartFromData_keepsThe10mWindOfEveryHourForTheRowBelowTheChart() {
+        val levels = listOf(level(500, -20.0, -25.0, 20.0, 90.0, 5_600.0))
+        val chart = buildWindChartFromData(
+            hourlyData = HourlyForecastData(
+                latitude = 45.9,
+                longitude = 6.13,
+                elevation = 500.0,
+                hourlyPoints = listOf(
+                    openMeteoFozaHour(10, surfaceWindSpeed = 12.5, surfaceWindDirection = 270.0, levels),
+                    openMeteoFozaHour(12, surfaceWindSpeed = null, surfaceWindDirection = null, levels),
+                    openMeteoFozaHour(14, surfaceWindSpeed = 0.4, surfaceWindDirection = 180.0, levels),
+                ),
+                dailyForecasts = emptyList(),
+            ),
+            dayIndex = 0,
+            maxAltitudeKm = 6.5f,
+        )
+
+        assertEquals(
+            listOf(
+                WindSurfaceSample(hour = 10, speedKmh = 12.5f, directionDeg = 270f),
+                // The hour without a 10 m value keeps its entry, so the row shows a dash there.
+                WindSurfaceSample(hour = 12, speedKmh = null, directionDeg = null),
+                WindSurfaceSample(hour = 14, speedKmh = 0.4f, directionDeg = 180f),
+            ),
+            chart.surfaceWind,
+        )
+        assertEquals(chart.hours, chart.surfaceWind.map { it.hour })
+    }
+
     private fun openMeteoFozaIconSeamlessWindData(): HourlyForecastData {
         return HourlyForecastData(
             latitude = 45.82,
@@ -288,8 +319,8 @@ class ForecastChartBuildersWindTest {
 
     private fun openMeteoFozaHour(
         hour: Int,
-        surfaceWindSpeed: Double,
-        surfaceWindDirection: Double,
+        surfaceWindSpeed: Double?,
+        surfaceWindDirection: Double?,
         pressureLevels: List<PressureLevelPoint>,
     ): HourlyPoint {
         return HourlyPoint(

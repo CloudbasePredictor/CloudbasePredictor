@@ -77,6 +77,7 @@ object ForecastPreviewData {
             altitudeBands = emptyList(),
             modelLevelAltitudesKm = emptyList(),
             cells = emptyList(),
+            surfaceWind = emptyList(),
         ),
     )
 
@@ -107,6 +108,7 @@ object ForecastPreviewData {
         windTitle = "Wind forecast help",
         windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):",
         windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
+        windSurfaceRowInfo = "The “10 m” row shows the forecast wind 10 m above the ground on the same color scale. A dash means no data; calm or 0 means no wind. Tap the row for the exact value of the hour.",
         windMoistureTitle = "Moisture cues:",
         windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",
         cloudTitle = "Cloud forecast help",
@@ -129,6 +131,7 @@ object ForecastPreviewData {
         cloudLow = "Low",
         rain = "Rain",
         windNoData = "No wind data at these heights.",
+        windCalm = "calm",
         parcel = "Parcel",
         altitude = "Alt",
         airLift = "Air lift",

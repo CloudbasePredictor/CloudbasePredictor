@@ -301,6 +301,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     windTitle,
     windSummary,
     windModelLevelsInfo,
+    windSurfaceRowInfo,
     windMoistureTitle,
     windCclLine,
     cloudTitle,

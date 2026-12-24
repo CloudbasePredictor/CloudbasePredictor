@@ -194,6 +194,7 @@
     <string name="chart_cloud_low">ต่ำ</string>
     <string name="chart_rain">ฝน</string>
     <string name="chart_wind_no_data">ไม่มีข้อมูลลมที่ระดับความสูงเหล่านี้</string>
+    <string name="chart_wind_calm">สงบ</string>
     <string name="chart_parcel">ก้อนอากาศ</string>
     <string name="chart_altitude">สูง</string>
     <string name="chart_air_lift">อากาศยกตัว</string>
@@ -250,6 +251,7 @@
     <string name="help_wind_title">วิธีใช้การพยากรณ์ลม</string>
     <string name="help_wind_summary">สีของความเร็วลมไล่จากสีน้ำเงินผ่านสีเขียวไปจนถึงสีแดง สีแดงแสดงค่าสูงสุดของสเกล ({unit}):</string>
     <string name="help_wind_model_levels_info">เครื่องหมายด้านขวาแสดงระดับความสูงที่มีข้อมูลลมโดยตรงจากแบบจำลอง ค่าระหว่างระดับจะถูกประมาณแบบแทรกสำหรับชั่วโมงที่เลือก</string>
+    <string name="help_wind_surface_row">แถว “10 m” แสดงลมพยากรณ์ที่ความสูง 10 ม. เหนือพื้นดินด้วยสเกลสีเดียวกัน ขีดหมายถึงไม่มีข้อมูล สงบหรือ 0 หมายถึงไม่มีลม แตะแถวเพื่อดูค่าที่แน่นอนของชั่วโมงนั้น</string>
     <string name="help_wind_moisture_title">สัญญาณความชื้น:</string>
     <string name="help_wind_ccl_line">เส้น CCL สีส้ม – ฐานเมฆคิวมูลัสโดยประมาณเมื่อมีการให้ความร้อนเพียงพอ</string>
 
