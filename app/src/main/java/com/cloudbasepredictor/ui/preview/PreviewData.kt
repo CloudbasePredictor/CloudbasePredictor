@@ -41,6 +41,8 @@ object PreviewData {
 
     const val ABOUT_FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
     const val ABOUT_FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_ru"
+    const val ABOUT_WEBSITE_URL_ENGLISH = "https://cloudbasepredictor.github.io/landing/?lang=en"
+    const val ABOUT_WEBSITE_URL_RUSSIAN = "https://cloudbasepredictor.github.io/landing/?lang=ru"
 
     val savedPlace = SavedPlace(
         id = "place:46.5582:7.8354",

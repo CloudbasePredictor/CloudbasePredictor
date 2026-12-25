@@ -71,6 +71,7 @@ fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     feedbackChatUrl: String = stringResource(R.string.about_feedback_chat_url),
+    websiteUrl: String = stringResource(R.string.about_website_url),
 ) {
     val uriHandler = LocalUriHandler.current
     val linkColor = MaterialTheme.colorScheme.primary
@@ -156,6 +157,13 @@ fun AboutScreen(
                         text = stringResource(R.string.about_foss_label),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    LinkText(
+                        title = stringResource(R.string.about_website),
+                        url = websiteUrl,
+                        linkColor = linkColor,
+                        onOpenUrl = ::openUrl,
                     )
 
                     LinkText(
@@ -460,6 +468,7 @@ private fun AboutScreenPreview() {
         AboutScreen(
             onBack = {},
             feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_ENGLISH,
+            websiteUrl = PreviewData.ABOUT_WEBSITE_URL_ENGLISH,
         )
     }
 }
@@ -472,6 +481,7 @@ private fun AboutScreenRussianPreview() {
         AboutScreen(
             onBack = {},
             feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_RUSSIAN,
+            websiteUrl = PreviewData.ABOUT_WEBSITE_URL_RUSSIAN,
         )
     }
 }

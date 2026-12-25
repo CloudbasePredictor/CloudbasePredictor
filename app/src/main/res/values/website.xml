@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Project website linked from About: the landing page in the UI language where it exists
+         (values-ru, values-de), the English page for every other UI language. -->
+    <string name="about_website_url" tools:ignore="MissingTranslation">https://cloudbasepredictor.github.io/landing/?lang=en</string>
+</resources>

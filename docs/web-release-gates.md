@@ -132,7 +132,7 @@ The browser gate verifies:
   and in the diagram, and a link with that hour draws the same diagram;
 - units and theme on the forecast itself: imperial units change the altitude axis and metric
   units bring it back, and the dark theme makes a light forecast dark from the header to the days, also after a reload;
-- the source code, privacy policy and feedback links of About opening their pages in a
+- the project website, source code, privacy policy and feedback links of About opening their pages in a
   new tab, with the Russian chat for the Russian interface, and the privacy policy being
   part of the site;
 - the license dialog of About: a blocked file of notices shows an error with Retry, and Retry
