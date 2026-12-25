@@ -710,7 +710,6 @@ object ThermalForecastEngine {
             heavyLowCloud = (input.heatingInput.cloudCoverLowPercent ?: 0f) >= HEAVY_LOW_CLOUD_PERCENT,
             shallowBoundaryLayer = input.boundaryLayerHeightM != null &&
                 input.boundaryLayerHeightM < SHALLOW_BOUNDARY_LAYER_M,
-            missingBoundaryLayer = input.boundaryLayerHeightM == null,
         )
     }
 
@@ -741,15 +740,16 @@ object ThermalForecastEngine {
         }
     }
 
+    /** A boundary-layer height the model does not deliver is not checked. */
     private fun hasClearDryThermalSupport(input: ThermalForecastInput): Boolean {
         val radiation = input.heatingInput.shortwaveRadiationWm2 ?: return false
         val lowCloud = input.heatingInput.cloudCoverLowPercent ?: 100f
         val precipitation = input.heatingInput.precipitationMm ?: 0f
-        val boundaryLayer = input.boundaryLayerHeightM ?: return false
+        val boundaryLayer = input.boundaryLayerHeightM
         return radiation >= DRY_THERMAL_SUPPORT_RADIATION_WM2 &&
             lowCloud <= DRY_THERMAL_SUPPORT_LOW_CLOUD_PERCENT &&
             precipitation <= 0.1f &&
-            boundaryLayer >= DRY_THERMAL_SUPPORT_BOUNDARY_LAYER_M
+            (boundaryLayer == null || boundaryLayer >= DRY_THERMAL_SUPPORT_BOUNDARY_LAYER_M)
     }
 
     private fun modelCinStrengthFactor(modelCinJKg: Float?): Float {
@@ -775,7 +775,7 @@ object ThermalForecastEngine {
     }
 
     private fun boundaryLayerStrengthFactor(boundaryLayerHeightM: Float?): Float {
-        val boundaryLayer = boundaryLayerHeightM ?: return 0.95f
+        val boundaryLayer = boundaryLayerHeightM ?: return 1f
         return when {
             boundaryLayer < 300f -> 0.60f
             boundaryLayer < SHALLOW_BOUNDARY_LAYER_M -> 0.85f
@@ -837,30 +837,37 @@ object ThermalForecastEngine {
         damping: ThermalDamping,
         input: ThermalForecastInput,
     ): ThermalForecastConfidence {
-        var score = 4
+        // Counted in half points: every finding costs a whole point, missing model values half a point.
+        var halfPoints = CONFIDENCE_START_HALF_POINTS
         val bracketDepthKm = nominalTop.bracketDepthKm
         val hasTopMoistureContext = hasHumidityOrCloudNearTop(profile, nominalTop.topKm)
-        if (bracketDepthKm > 0.5f) score -= 1
-        if (bracketDepthKm > 1.0f) score -= 1
-        if (nominalTop.profileTopLimited) score -= 1
-        if (nominalTop.bracketLower?.isSynthetic == true || nominalTop.bracketUpper?.isSynthetic == true) score -= 1
-        if (!hasTopMoistureContext) score -= 1
-        if (damping.precipitation) score -= 1
-        if (damping.weakRadiation) score -= 1
-        if (damping.strongWindShear) score -= 1
-        if (damping.zeroCape && !hasClearDryThermalSupport(input)) score -= 1
-        if (damping.strongCin) score -= 1
-        if (damping.heavyLowCloud) score -= 1
-        if (damping.shallowBoundaryLayer) score -= 1
-        if (damping.missingBoundaryLayer) score -= 1
-        if (input.modelCinJKg == null || input.liftedIndexC == null) score -= 1
+        val findings = listOf(
+            bracketDepthKm > 0.5f,
+            bracketDepthKm > 1.0f,
+            nominalTop.profileTopLimited,
+            nominalTop.bracketLower?.isSynthetic == true || nominalTop.bracketUpper?.isSynthetic == true,
+            !hasTopMoistureContext,
+            damping.precipitation,
+            damping.weakRadiation,
+            damping.strongWindShear,
+            damping.zeroCape && !hasClearDryThermalSupport(input),
+            damping.strongCin,
+            damping.heavyLowCloud,
+            damping.shallowBoundaryLayer,
+        )
+        halfPoints -= 2 * findings.count { it }
+        // Values the model does not deliver cost half a point together and cap nothing.
+        if (input.modelCinJKg == null || input.liftedIndexC == null || input.boundaryLayerHeightM == null) {
+            halfPoints -= 1
+        }
 
+        // Without a missing value the score is a whole number, and 2.5 and 3 points give the same class.
         var confidence = when {
-            score >= 3 -> ThermalForecastConfidence.HIGH
-            score >= 1 -> ThermalForecastConfidence.MEDIUM
+            halfPoints >= HIGH_CONFIDENCE_HALF_POINTS -> ThermalForecastConfidence.HIGH
+            halfPoints >= MEDIUM_CONFIDENCE_HALF_POINTS -> ThermalForecastConfidence.MEDIUM
             else -> ThermalForecastConfidence.LOW
         }
-        if (!hasTopMoistureContext || damping.missingBoundaryLayer) {
+        if (!hasTopMoistureContext) {
             confidence = confidence.capAt(ThermalForecastConfidence.MEDIUM)
         }
         return confidence
@@ -969,17 +976,15 @@ object ThermalForecastEngine {
         return if (foundBuoyancy) aboveCloud.last().heightKm else null
     }
 
+    /** Inhibition and lifted index the model does not deliver are not checked. */
     private fun optimisticDryTopAllowed(input: ThermalForecastInput, normalizedCinJKg: Float?): Boolean {
         val lowCloud = input.heatingInput.cloudCoverLowPercent ?: return false
         val precipitation = input.heatingInput.precipitationMm ?: 0f
-        val liftedIndex = input.liftedIndexC ?: return false
+        val liftedIndex = input.liftedIndexC
         return precipitation <= 0.1f &&
             lowCloud < 40f &&
-            input.boundaryLayerHeightM != null &&
-            input.modelCinJKg != null &&
-            normalizedCinJKg != null &&
-            normalizedCinJKg < STRONG_CIN_JKG &&
-            liftedIndex < 6f
+            (normalizedCinJKg == null || normalizedCinJKg < STRONG_CIN_JKG) &&
+            (liftedIndex == null || liftedIndex < 6f)
     }
 
     private fun resolveCloudBaseStatus(
@@ -1042,12 +1047,14 @@ object ThermalForecastEngine {
         cloudBaseStatus: ThermalCloudBaseStatus,
         pblSanity: PblSanity,
     ): Float {
-        if (cloudBaseStatus != ThermalCloudBaseStatus.UNKNOWN || pblSanity.mountainOrographicOverride) {
+        // A boundary-layer height the model does not deliver is not checked.
+        val boundaryLayer = input.boundaryLayerHeightM
+        if (cloudBaseStatus != ThermalCloudBaseStatus.UNKNOWN || pblSanity.mountainOrographicOverride ||
+            boundaryLayer == null
+        ) {
             return nominalTopKm
         }
-        val pblSanityTopKm = input.boundaryLayerHeightM?.let { boundaryLayer ->
-            input.elevationKm + ((boundaryLayer * PBL_EXCEED_FACTOR) + PBL_EXCEED_MARGIN_M) / 1000f
-        } ?: (input.elevationKm + MISSING_CCL_FALLBACK_DISPLAY_DEPTH_KM)
+        val pblSanityTopKm = input.elevationKm + ((boundaryLayer * PBL_EXCEED_FACTOR) + PBL_EXCEED_MARGIN_M) / 1000f
         return min(nominalTopKm, pblSanityTopKm)
     }
 
@@ -1201,7 +1208,6 @@ object ThermalForecastEngine {
         val strongCin: Boolean,
         val heavyLowCloud: Boolean,
         val shallowBoundaryLayer: Boolean,
-        val missingBoundaryLayer: Boolean,
     )
 
     private data class ValidatedThermalProfile(
@@ -1265,7 +1271,9 @@ object ThermalForecastEngine {
     private const val MOUNTAIN_OVERRIDE_MIN_ELEVATION_KM = 0.8f
     private const val MOUNTAIN_OVERRIDE_MIN_PBL_M = 700f
     private const val MOUNTAIN_OVERRIDE_MIN_POSITIVE_INTERVALS = 2
-    private const val MISSING_CCL_FALLBACK_DISPLAY_DEPTH_KM = 1.2f
+    private const val CONFIDENCE_START_HALF_POINTS = 8
+    private const val HIGH_CONFIDENCE_HALF_POINTS = 5
+    private const val MEDIUM_CONFIDENCE_HALF_POINTS = 2
 }
 
 /** The chart ends the thermals this far below the cloud base, km. */
