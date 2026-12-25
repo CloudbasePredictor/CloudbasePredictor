@@ -132,6 +132,35 @@ class PlacesOverviewControllerTest {
     }
 
     @Test
+    fun aForecastScreenOpenedAgainSharesTheSixOfTheUpdateWithTheOneBefore() = runTest {
+        val alps = (1..25).map { place("alp$it", distanceKm = it * 6.0) }
+        val source = FakeSource(saved = outdated(alps))
+
+        // Each forecast screen has a controller of its own; the source, and its budget, is the app's.
+        listOf(alps[0], alps[8], alps[16], alps[24]).forEach { shown ->
+            PlacesOverviewController(source, nowMillis = { now }).show(shown, alps, model)
+            now += MINUTE_MILLIS
+        }
+
+        assertEquals(MAX_PLACES_LOADED_BY_THEMSELVES, source.loads.size)
+        assertEquals(source.loads.toSet().size, source.loads.size)
+    }
+
+    @Test
+    fun anAnswer429OnOneForecastScreenHoldsTheNextOneToo() = runTest {
+        val places = near.take(2)
+        val source = FakeSource(saved = outdated(places), failWith = RemoteApiException(429, "Too many requests"))
+        PlacesOverviewController(source, nowMillis = { now }).show(current, places, model)
+        assertEquals(1, source.loads.size)
+
+        val next = PlacesOverviewController(source, nowMillis = { now })
+        next.load(places.last(), model)
+
+        assertEquals(1, source.loads.size)
+        assertTrue(next.state.value.entries.getValue(places.last().id).error is ForecastLoadError.RateLimited)
+    }
+
+    @Test
     fun aPlaceExactly200KmAwayIsNearAndOneJustFartherIsNot() = runTest {
         val origin = SavedPlace("origin", "origin", latitude = 47.0, longitude = 11.0, isFavorite = true)
         val atLimit = placeAtMeters("atLimit", origin, NEAR_PLACE_DISTANCE_METERS - 1.0)
@@ -244,6 +273,8 @@ class PlacesOverviewControllerTest {
         }
 
         override fun mayLoadByItself() = mayLoad
+
+        override val loadBudget = PlacesLoadBudget()
     }
 
     private fun summary(fetchedAt: Long, expiresAt: Long) = PlaceForecastSummary(

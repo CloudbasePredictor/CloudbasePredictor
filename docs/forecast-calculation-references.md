@@ -441,6 +441,9 @@ background or in a hidden browser tab), the places load by themselves only in th
 (`PlacesOverviewController`): within one model update, a window of the model's update interval,
 at most six places, each once, and only of the six nearest near ones that have an outdated saved
 forecast; one after another, not on data saver and not after an answer 429 until its wait is over.
+The six and the wait count for the whole app (`PlacesLoadBudget`, one per process on Android and
+one per browser page), whichever forecast screen shows the list, also after the map was opened in
+between. A tap on "Load forecast" is not counted: it is one request the user asked for.
 With a run every three hours that is at most 48 forecasts a day, about 739 weighted Open-Meteo calls
 at 15.4 calls a forecast. A place loaded from the list also asks once for its terrain heights, as its
 chart would; that request is not in the 739 and is made once per place, stored for later. Android

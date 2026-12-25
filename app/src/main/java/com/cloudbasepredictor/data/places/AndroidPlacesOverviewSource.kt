@@ -55,6 +55,9 @@ class AppPlacesOverviewSource(
     json: Json,
     private val allowsBackgroundData: () -> Boolean,
 ) : PlacesOverviewSource {
+    /** Kept as long as the source: one per page or per process. */
+    override val loadBudget = PlacesLoadBudget()
+
     private val summaries = ForecastSummaryStore(
         store = cacheStore,
         json = json,

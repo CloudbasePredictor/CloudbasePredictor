@@ -190,6 +190,9 @@ class SavedPlacesOverviewSource(
     private val inMemory: (SavedPlace, ForecastModel) -> LoadedForecast? = { _, _ -> null },
     private val mayLoad: () -> Boolean = { true },
 ) : PlacesOverviewSource {
+    /** Kept as long as the source: one per page or per process. */
+    override val loadBudget = PlacesLoadBudget()
+
     override suspend fun saved(places: List<SavedPlace>, model: ForecastModel): Map<String, PlaceForecastSummary> =
         summaries.saved(places, model) { inMemory(it, model) }
 

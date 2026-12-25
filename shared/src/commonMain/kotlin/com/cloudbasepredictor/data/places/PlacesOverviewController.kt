@@ -35,6 +35,9 @@ interface PlacesOverviewSource {
 
     /** False where the near places must not load by themselves, such as on data saver. */
     fun mayLoadByItself(): Boolean = true
+
+    /** The loads by themselves of the whole app: the source lives as long as the app or the page. */
+    val loadBudget: PlacesLoadBudget
 }
 
 /** No forecasts at all, for screens without the list of places. */
@@ -46,6 +49,8 @@ object NoPlacesOverviewSource : PlacesOverviewSource {
         throw UnsupportedOperationException("No forecasts for the list of places here.")
 
     override fun mayLoadByItself() = false
+
+    override val loadBudget = PlacesLoadBudget()
 }
 
 /** What the list of places knows of one place. */
@@ -75,7 +80,8 @@ data class PlacesOverviewState(
  * themselves: of the [MAX_PLACES_LOADED_BY_THEMSELVES] nearest those that are out of date, the nearest first, one
  * after another. A model update is a window of [ForecastModel.updateIntervalMillis]: in one window each place loads
  * by itself at most once and at most [MAX_PLACES_LOADED_BY_THEMSELVES] places do, also when the place on screen
- * changes or a late model run leaves a download out of date at once. None loads where
+ * changes, the forecast screen is opened again or a late model run leaves a download out of date at once; the
+ * [PlacesLoadBudget] of the source counts them for the whole app. None loads where
  * [PlacesOverviewSource.mayLoadByItself] says no, and none after an answer 429 until its wait is over. The others
  * load by a tap, [load].
  *
@@ -90,10 +96,7 @@ class PlacesOverviewController(
 
     /** One download at a time, also when a tap comes while the near places load. */
     private val downloads = Mutex()
-    private var window: UpdateWindow? = null
-    /** The places that loaded by themselves in [window]. */
-    private val loadedInWindow = mutableSetOf<String>()
-    private var rateLimitedUntilMillis = Long.MIN_VALUE
+    private val budget get() = source.loadBudget
 
     /**
      * Reads the saved forecasts of [current] and [favorites], then loads the near places that are out of date.
@@ -124,22 +127,18 @@ class PlacesOverviewController(
     }
 
     private suspend fun loadNearPlaces(current: SavedPlace, favorites: List<SavedPlace>, model: ForecastModel) {
-        val now = UpdateWindow(model, nowMillis().floorDiv(model.updateIntervalMillis))
-        if (now != window) {
-            window = now
-            loadedInWindow.clear()
-        }
-        val places = nearPlacesToLoad(current, favorites, model).filter { it.id !in loadedInWindow }
+        val places = nearPlacesToLoad(current, favorites, model)
+            .filterNot { budget.hasLoaded(it.id, model, nowMillis()) }
         for (place in places) {
-            // An answer 429 sets the wait, which ends the loop.
-            val mustWait = nowMillis() < rateLimitedUntilMillis || !source.mayLoadByItself()
-            if (mustWait || loadedInWindow.size >= MAX_PLACES_LOADED_BY_THEMSELVES) break
-            loadedInWindow += place.id
+            // An answer 429 sets the wait, which ends the loop; so does the end of the six of the update.
+            val takenAt = nowMillis()
+            val mayLoad = !budget.mustWait(takenAt) && source.mayLoadByItself()
+            if (!mayLoad || !budget.take(place.id, model, takenAt)) break
             try {
                 download(place, model)
             } catch (exception: CancellationException) {
                 // Closed or shown again before it ended: the place may load the next time.
-                loadedInWindow.remove(place.id)
+                budget.giveBack(place.id, model, takenAt)
                 throw exception
             }
         }
@@ -147,7 +146,7 @@ class PlacesOverviewController(
 
     /** A tap on the place: loads it unless the service asked to wait. */
     suspend fun load(place: SavedPlace, model: ForecastModel) {
-        if (nowMillis() < rateLimitedUntilMillis) {
+        if (budget.mustWait(nowMillis())) {
             setEntry(place) { it.copy(error = ForecastLoadError.RateLimited()) }
             return
         }
@@ -156,9 +155,8 @@ class PlacesOverviewController(
 
     /** Forgets every forecast, such as after the data source changed or the caches were cleared. */
     fun clear() {
+        // The budget stays: the loads already made count against the update all the same.
         mutableState.value = PlacesOverviewState.EMPTY
-        window = null
-        loadedInWindow.clear()
     }
 
     /** Of the six near places nearest to [current], those with a saved forecast that is out of date, nearest first. */
@@ -195,7 +193,7 @@ class PlacesOverviewController(
             val error = failure.toForecastLoadError()
             if (error is ForecastLoadError.RateLimited) {
                 val wait = error.retryAfterMillis?.takeIf { it > 0 } ?: RATE_LIMIT_PAUSE_MILLIS
-                rateLimitedUntilMillis = nowMillis() + wait
+                budget.waitUntil(nowMillis() + wait)
             }
             if (mutableState.value.model == model) setEntry(place) { it.copy(isLoading = false, error = error) }
             error
@@ -209,9 +207,6 @@ class PlacesOverviewController(
             state.copy(entries = state.entries + (place.id to change(state.entries[place.id] ?: PlaceOverviewEntry())))
         }
     }
-
-    /** One model update of one model: the time between two runs, counted from the epoch. */
-    private data class UpdateWindow(val model: ForecastModel, val index: Long)
 }
 
 private fun newest(a: PlaceForecastSummary?, b: PlaceForecastSummary?): PlaceForecastSummary? = when {

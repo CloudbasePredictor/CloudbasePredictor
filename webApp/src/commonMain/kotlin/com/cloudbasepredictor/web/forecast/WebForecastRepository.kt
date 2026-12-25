@@ -199,6 +199,8 @@ private class CachePlaceIdSource(private val source: PlacesOverviewSource) : Pla
         source.load(place.copy(id = place.toLocation().cachePlaceId()), model)
 
     override fun mayLoadByItself(): Boolean = source.mayLoadByItself()
+
+    override val loadBudget get() = source.loadBudget
 }
 
 private fun PlaceLocation.cachePlaceId(): String {
