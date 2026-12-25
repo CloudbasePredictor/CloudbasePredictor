@@ -36,7 +36,8 @@ const MOCK_LOCATION = Object.freeze({
 const TYPED_COORDINATES = `${MOCK_LOCATION.latitude}, ${MOCK_LOCATION.longitude}`;
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
-const MODEL_RUN_ROW = /^Model run - .+ \(ICON D2\)$/u;
+// WebKit exposes the help as one text, so the row is found inside it: the label, a time and the member.
+const MODEL_RUN_ROW = /Model run - [^()]+ \(ICON D2\)/u;
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
