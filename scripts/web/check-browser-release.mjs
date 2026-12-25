@@ -2172,10 +2172,15 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   };
 
   const wind = await boundsOf("wind");
-  // The altitude axis column, 60 px wide, where the orange and the cyan label stand.
-  const axis = await readPixels(client, { x: wind.x, y: wind.y, width: 59, height: wind.height });
-  const ccl = inkRows(axis, ([red, , blue]) => red - blue > 110);
-  const freezingLevel = inkRows(axis, ([red, , blue]) => blue - red > 110);
+  // The altitude axis column, 60 px wide, where the orange and the cyan label stand. The chart is
+  // drawn in its own time, later on a busy machine, so the reading counts once it has settled.
+  const { ccl, freezingLevel } = await settledReading(client, async () => {
+    const axis = await readPixels(client, { x: wind.x, y: wind.y, width: 59, height: wind.height });
+    return {
+      ccl: inkRows(axis, ([red, , blue]) => red - blue > 110),
+      freezingLevel: inkRows(axis, ([red, , blue]) => blue - red > 110),
+    };
+  });
   check(
     "CCL and 0 °C labels do not overlap",
     ccl !== null && freezingLevel !== null && (ccl.bottom < freezingLevel.top || freezingLevel.bottom < ccl.top),
@@ -2185,18 +2190,22 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   const stuveControl = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve").controlName;
   await clickAccessibleControl(client, stuveControl, timeout);
   const stuve = await boundsOf("stuve");
-  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds.
-  const column = await readPixels(client, {
-    x: stuve.x + stuve.width - 58,
-    y: stuve.y,
-    width: 58,
-    height: stuve.height,
+  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds, once drawn.
+  const { barbInk, gapInk, speedInk } = await settledReading(client, async () => {
+    const column = await readPixels(client, {
+      x: stuve.x + stuve.width - 58,
+      y: stuve.y,
+      width: 58,
+      height: stuve.height,
+    });
+    const inkPerColumn = Array.from({ length: column.width }, (_, x) =>
+      column.pixels.filter((pixel, index) => index % column.width === x && Math.max(...pixel) < 160).length);
+    return {
+      barbInk: sum(inkPerColumn.slice(0, 27)),
+      gapInk: sum(inkPerColumn.slice(27, 30)),
+      speedInk: sum(inkPerColumn.slice(30)),
+    };
   });
-  const inkPerColumn = Array.from({ length: column.width }, (_, x) =>
-    column.pixels.filter((pixel, index) => index % column.width === x && Math.max(...pixel) < 160).length);
-  const barbInk = sum(inkPerColumn.slice(0, 27));
-  const gapInk = sum(inkPerColumn.slice(27, 30));
-  const speedInk = sum(inkPerColumn.slice(30));
   check(
     "Stüve wind speeds stand clear of the barbs",
     barbInk > 50 && speedInk > 20 && gapInk === 0,
