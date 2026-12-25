@@ -11,10 +11,14 @@ import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.SharedFavoritesInbox
+import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.nearestWithinReach
+import com.cloudbasepredictor.model.planFavoritesImport
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -65,6 +69,7 @@ class MapViewModel @Inject constructor(
     private val launchSiteRepository: LaunchSiteRepository,
     private val launchSiteDisplayRepository: LaunchSiteDisplayRepository,
     private val mapCameraStore: MapCameraStore,
+    private val sharedFavoritesInbox: SharedFavoritesInbox,
 ) : ViewModel() {
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)
     private val selectedLaunchSiteDraft = MutableStateFlow<ParaglidingLaunchSite?>(null)
@@ -122,6 +127,30 @@ class MapViewModel @Inject constructor(
             startWithFavorites = mapStartupRepository.startWithFavorites.value,
         ),
     )
+
+    /** What a received link of favorites adds, once the saved favorites are known; null without a link. */
+    val sharedFavoritesImport: StateFlow<FavoritesImportPlan?> = combine(
+        sharedFavoritesInbox.pending,
+        placeRepository.observeFavoritePlaces(),
+    ) { incoming, favorites ->
+        incoming?.let { planFavoritesImport(saved = favorites, incoming = it) }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
+    )
+
+    /** Adds [places] of a received link; the saved favorites stay as they are. */
+    fun addSharedFavorites(places: List<SharedFavorite>) {
+        sharedFavoritesInbox.clear()
+        viewModelScope.launch {
+            var allSaved = true
+            places.forEach { place -> allSaved = placeRepository.saveFavoritePlace(place.toSavedPlace()) && allSaved }
+            if (!allSaved) mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
+        }
+    }
+
+    fun dismissSharedFavorites() = sharedFavoritesInbox.clear()
 
     init {
         viewModelScope.launch {

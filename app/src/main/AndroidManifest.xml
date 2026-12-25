@@ -21,11 +21,27 @@
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!--
+                Links of shared favorites (FavoritesShareLink). The app opens them directly when
+                https://cloudbasepredictor.github.io/.well-known/assetlinks.json names the key it is signed
+                with (docs/app-links.md); otherwise the web app offers to open them here.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="cloudbasepredictor.github.io" />
+                <data android:pathPrefix="/CloudbasePredictor/favorites" />
             </intent-filter>
         </activity>
 

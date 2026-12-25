@@ -52,6 +52,19 @@
     <string name="manual_favorite_error_coordinates_format">Gib zwei Koordinaten ein, zum Beispiel 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">Der Breitengrad muss zwischen -90 und 90 liegen.</string>
     <string name="manual_favorite_error_longitude_range">Der Längengrad muss zwischen -180 und 180 liegen.</string>
+    <string name="favorites_share_title">Favoriten teilen</string>
+    <string name="favorites_share_note">Schick den Link an dein anderes Gerät oder an einen anderen Piloten. Er enthält die Namen und Koordinaten deiner Favoriten.</string>
+    <string name="favorites_show_qr_code">QR-Code zeigen</string>
+    <string name="favorites_hide_qr_code">QR-Code ausblenden</string>
+    <string name="favorites_qr_code_note">Scanne ihn mit der Kamera eines anderen Handys.</string>
+    <string name="favorites_qr_code_too_large">Zu viele Orte für einen QR-Code. Teile stattdessen den Link.</string>
+    <string name="cd_favorites_qr_code">QR-Code des Links</string>
+    <string name="dialog_title_add_shared_favorites">Favoriten hinzufügen</string>
+    <string name="favorites_from_link">Orte aus einem Link</string>
+    <string name="action_add_shared_favorites" formatted="false">%s hinzufügen</string>
+    <string name="favorites_already_saved" formatted="false">Schon gespeichert: %s</string>
+    <string name="favorites_all_already_saved">Alle Orte dieses Links sind schon gespeichert.</string>
+    <string name="favorites_link_incomplete">Dieser Link ist unvollständig, daher wurde nichts hinzugefügt. Lass dir den Link noch einmal schicken.</string>
 
     <!-- Settings -->
     <string name="title_settings">Einstellungen</string>

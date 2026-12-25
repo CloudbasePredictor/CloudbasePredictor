@@ -5,6 +5,8 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
@@ -62,6 +64,16 @@ object PreviewData {
             latitude = 46.9480,
             longitude = 7.4474,
             isFavorite = true,
+        ),
+    )
+
+    /** A link with Interlaken, saved here already, and two places that are new. */
+    val sharedFavoritesImport = planFavoritesImport(
+        saved = favoritePlaces,
+        incoming = listOf(
+            SharedFavorite("Interlaken", 46.5582, 7.8354),
+            SharedFavorite("Pilatus Kulm", 46.9792, 8.2555),
+            SharedFavorite("Brauneck", 47.6634, 11.5233),
         ),
     )
 

@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
+import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
@@ -22,6 +23,10 @@ class WebAppEnvironment(
     val chartViewportStore: ForecastChartViewportStore,
     val panePreferences: PanePreferences,
     val systemLanguageTag: String? = null,
+    /** The places of the link of shared favorites that opened the page, if one did. */
+    val incomingFavorites: List<SharedFavorite>? = null,
+    /** On an Android phone a received link can go on to the app. */
+    val offersAndroidAppForLinks: Boolean = false,
     private val closeAction: () -> Unit = {},
 ) {
     fun close() = closeAction()

@@ -30,7 +30,10 @@ fun main() {
                 layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
                 panes = environment.panePreferences,
             )
-            if (started != opened) history.replace(started)
+            // A link of favorites is read once: Back or a reload must not offer its places again.
+            if (started != opened || SharedFavoritesRoute.isIn(window.location.hash)) {
+                history.replace(started)
+            }
             mutableStateOf(started)
         }
 

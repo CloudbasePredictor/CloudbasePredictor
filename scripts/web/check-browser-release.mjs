@@ -984,6 +984,7 @@ try {
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
+  const sharedFavorites = await exerciseSharedFavorites(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
@@ -1039,6 +1040,7 @@ try {
       confirmedHash,
       shareControlName: "Copy link",
       copiedShareUrl,
+      sharedFavorites,
       mapSelection: selectionState,
       favorite: {
         name: MOCK_LOCATION.name,
@@ -1833,8 +1835,10 @@ async function exerciseDialogsOverMap(client, appUrl) {
     const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
     await delay(500);
     const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
-    // Empty part of the card, left of its Close button.
-    const cardArea = { x: close.x - 60, y: close.y + 8, width: 24, height: 24 };
+    // Empty part of the card, left of its buttons: Share favorites stands before Close.
+    const firstAction = findAccessibleControl(nodes, "Share favorites");
+    const actions = firstAction ? await nodeBounds(client, firstAction.backendDOMNodeId) : close;
+    const cardArea = { x: actions.x - 60, y: close.y + 8, width: 24, height: 24 };
     const withDialog = await capturePixels(client, cardArea);
     await clickPoint(client, { x: close.x + close.width / 2, y: close.y + close.height / 2 });
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Close takes the click`);
@@ -2522,6 +2526,81 @@ async function exerciseSoftwareCompositing(appUrl) {
 
 // A phone in portrait has no navigation bars: the forecast leads to the map, and the map to the
 // favorites and the settings. The other favorites are in reach from the star on every forecast.
+// "Share favorites" copies a link with the places after #, and the page of such a link asks before it adds them.
+async function exerciseSharedFavorites(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 390, height: 844 };
+  await openWithFavorites(client, `${appUrl}#/map`, size);
+  await clickAccessibleControl(client, "Favorite locations", timeout);
+  await clickAccessibleControl(client, "Share favorites", timeout);
+  // With the pointer: a click that the accessibility tree delivers reaches the scrim of a web dialog too.
+  await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
+  await clickControlWithMouse(client, "Copy link", timeout);
+  await waitForExpression(client, "globalThis.__cloudbaseCopiedText !== null", timeout, "favorites link clipboard write");
+  const copiedLink = await evaluate(client, "globalThis.__cloudbaseCopiedText");
+  const expectedLink = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
+    `#1~${MOCK_FAVORITE.latitude},${MOCK_FAVORITE.longitude},Brauneck%2C+Bavaria%2C+Germany~n1`;
+  check("Copy link writes the link of the favorites", copiedLink === expectedLink, copiedLink);
+  await clickControlWithMouse(client, "Show QR code", timeout);
+  const qrCode = await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleControl(nodes, "Hide QR code") !== undefined &&
+      findAccessibleNode(nodes, "Scan it with the camera of another phone.") !== undefined,
+    timeout,
+    "QR code of the favorites link",
+  ).then(() => true, () => false);
+  check("Show QR code shows the QR code of the link in the same window", qrCode);
+  await clickControlWithMouse(client, "Close", timeout);
+
+  // The saved favorite and a new place, opened through the page that the link names.
+  // The last field counts the places, so the new one goes before it and the count becomes 2.
+  const fragment = copiedLink.split("#")[1].replace(/~n1$/, "") + "~46.9792,8.2555,Pilatus+Kulm~n2";
+  await client.send("Page.navigate", { url: `${appUrl}favorites/#${fragment}` });
+  await waitForAccessibleControl(client, "Add 1", config.browser.forecastReadyTimeoutMillis, "shared favorites dialog");
+  const nodes = await accessibilitySnapshot(client);
+  const asked = {
+    newPlace: findAccessibleNode(nodes, "Pilatus Kulm") !== undefined,
+    alreadySaved: findAccessibleNode(nodes, `Already saved: ${MOCK_LOCATION.name}`) !== undefined,
+    hash: await evaluate(client, "location.hash"),
+  };
+  check("a link of favorites lists its new place", asked.newPlace, JSON.stringify(asked));
+  check("a link of favorites names the place that is saved already", asked.alreadySaved, JSON.stringify(asked));
+  check("a link of favorites leaves the address", asked.hash === "#/map", asked.hash);
+  await clickAccessibleControl(client, "Add 1", timeout);
+  await waitForExpression(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length === 2`,
+    timeout,
+    "shared favorite saved",
+  );
+  const names = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((place) => place.name).sort()`,
+  );
+  check(
+    "Add keeps the saved favorite and adds the new place",
+    JSON.stringify(names) === JSON.stringify([MOCK_LOCATION.name, "Pilatus Kulm"].sort()),
+    JSON.stringify(names),
+  );
+  await reloadCurrentPage(client);
+  await delay(1000);
+  const askedAgain = findAccessibleControl(await accessibilitySnapshot(client), "Add 1") !== undefined;
+  check("a reload does not ask about the link again", !askedAgain);
+
+  // A messenger that cuts the link short: nothing of it is offered.
+  await client.send("Page.navigate", { url: `${appUrl}favorites/#${fragment.slice(0, -12)}` });
+  const incompleteText = "This link is incomplete, so nothing was added. Ask for the link again.";
+  const cutShort = await waitForAccessibility(
+    client,
+    (cutNodes) => findAccessibleNode(cutNodes, incompleteText) !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "incomplete favorites link",
+  ).then(async () => findAccessibleControl(await accessibilitySnapshot(client), "Add 1") === undefined, () => false);
+  check("a link cut short says so and offers nothing to add", cutShort);
+  await clickControlWithMouse(client, "Close", timeout);
+  return { copiedLink, qrCode, asked, names, cutShort };
+}
+
 async function exercisePhonePortrait(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
