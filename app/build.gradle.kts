@@ -7,6 +7,7 @@ import org.gradle.api.attributes.Attribute
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -159,6 +160,19 @@ android {
     }
 }
 
+// The profile that :baselineprofile generates is committed in src/main/generated/baselineProfiles
+// (docs/baseline-profile.md). Builds only read it, so F-Droid and release builds need no device.
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
+    // AndroidX and Compose ship their own profiles, which AGP merges; keeping only these packages
+    // holds the committed file under the repository's 1 MiB file limit.
+    filter {
+        include("com.cloudbasepredictor.**")
+        include("kotlinx.**")
+    }
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
@@ -308,6 +322,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.timber)
+    // Compiles the Baseline Profile on installs that do not come from Google Play (F-Droid, APKs).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
