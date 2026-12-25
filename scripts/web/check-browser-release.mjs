@@ -878,13 +878,13 @@ try {
     source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
   });
   apiMocks.modelRunClockOffsetMillis = -3 * 3_600_000;
-  // A week, so that the saved forecast has a day after tomorrow.
+  // A week, so that the saved forecast has a day after tomorrow; the refresh below answers a week too,
+  // or it would be refused for having fewer days than the saved one.
   apiMocks.repeatsDay = true;
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast to save");
   await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
   apiMocks.modelRunClockOffsetMillis = 0;
-  apiMocks.repeatsDay = false;
   await leaveApp();
   // Its run is due for today and tomorrow, but not a day old: while the refresh is on its way, the
   // day after tomorrow is current and today outdated. A download time alone would age both.
@@ -941,6 +941,12 @@ try {
     config.browser.forecastReadyTimeoutMillis,
     "refresh after the network is back",
   );
+  // The checks below expect the recorded day alone again, which a shorter download cannot replace.
+  apiMocks.repeatsDay = false;
+  await leaveApp();
+  await browser.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast of the recorded day again");
 
   // --- Interface language ---
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
