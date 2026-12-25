@@ -9,7 +9,11 @@ import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -23,10 +27,23 @@ data class PlaceForecastSummary(
     val modelRun: ModelRun?,
     val summary: ForecastSummary,
 ) {
-    /** True when a newer forecast is due at [nowMillis]; see [isForecastOutdated]. */
-    fun isOutdated(nowMillis: Long): Boolean =
-        isForecastOutdated(nowMillis, fetchedAtMillis, expiresAtMillis, modelRun, dayIndex = 0)
+    /**
+     * True when a newer forecast is due at [nowMillis] for the day [dayIndex] days after today, by the rule of the
+     * chart; see [isForecastOutdated].
+     */
+    fun isOutdated(nowMillis: Long, dayIndex: Int = 0): Boolean =
+        isForecastOutdated(nowMillis, fetchedAtMillis, expiresAtMillis, modelRun, dayIndex)
 }
+
+/**
+ * The summary of a download as it is saved with it, so that the list of places does not decode the download again.
+ * [terrainHeights] are the heights known at the place, as the chart draws it.
+ */
+suspend fun encodeForecastSummary(json: Json, hourlyData: HourlyForecastData, terrainHeights: List<Double>?): String =
+    withContext(Dispatchers.Default) {
+        val summary = summarizeForecast(hourlyData.copy(terrainHeightsM = terrainHeights))
+        json.encodeToString(ForecastSummary.serializer(), summary)
+    }
 
 /** A forecast just downloaded or taken from memory, for [ForecastSummaryStore.summarize]. */
 data class LoadedForecast(
@@ -49,7 +66,9 @@ class ForecastSummaryStore(
 ) {
     /**
      * The saved forecast of each place of [places] that has one. [inMemory] can give a forecast that is decoded
-     * already; it is used when it is the saved one.
+     * already; it is used when it is the saved one. A saved forecast without a current summary, such as one saved
+     * before the list of places, is decoded off the main thread, the places side by side; one that cannot be read
+     * is left out.
      */
     suspend fun saved(
         places: List<SavedPlace>,
@@ -58,10 +77,16 @@ class ForecastSummaryStore(
     ): Map<String, PlaceForecastSummary> {
         val records = store.readSummaries(places.map(SavedPlace::id).distinct(), model.apiName)
             .associateBy(ForecastSummaryRecord::placeId)
-        return places.mapNotNull { place ->
-            val record = records[place.id] ?: return@mapNotNull null
-            savedSummary(place, model, record, inMemory)?.let { place.id to it }
-        }.toMap()
+        // Asked here, on the caller's thread: the memory of the forecasts belongs to it.
+        val decoded = places.filter { it.id in records }.associate { it.id to inMemory(it) }
+        return coroutineScope {
+            places.mapNotNull { place ->
+                val record = records[place.id] ?: return@mapNotNull null
+                async(Dispatchers.Default) {
+                    guarded { savedSummary(place, model, record, decoded[place.id]) }?.let { place.id to it }
+                }
+            }.awaitAll().filterNotNull().toMap()
+        }
     }
 
     /**
@@ -92,7 +117,7 @@ class ForecastSummaryStore(
         place: SavedPlace,
         model: ForecastModel,
         record: ForecastSummaryRecord,
-        inMemory: (SavedPlace) -> LoadedForecast?,
+        inMemory: LoadedForecast?,
     ): PlaceForecastSummary? {
         val resolvedModel = ForecastModel.fromApiName(record.resolvedModelApiName) ?: model
         val kept = record.summaryJson?.let(::decodeSummary)?.takeIf { it.isCurrentFor(place) }
@@ -100,7 +125,7 @@ class ForecastSummaryStore(
             return LoadedForecastHeader(resolvedModel, record.fetchedAtMillis, record.modelRun)
                 .toPlaceSummary(kept, record.nextExpectedUpdateMillis)
         }
-        val forecast = inMemory(place)?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
+        val forecast = inMemory?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
             ?: store.read(place.id, model.apiName)
                 ?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
                 ?.toSavedForecast(json)
@@ -108,6 +133,16 @@ class ForecastSummaryStore(
         return forecast?.let {
             summarize(place, model, it, keep = true, nextExpectedUpdateMillis = record.nextExpectedUpdateMillis)
         }
+    }
+
+    // One saved forecast that cannot be read must not hide the others.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun <T> guarded(block: suspend () -> T): T? = try {
+        block()
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (_: Exception) {
+        null
     }
 
     private fun ForecastSummary.isCurrentFor(place: SavedPlace): Boolean =

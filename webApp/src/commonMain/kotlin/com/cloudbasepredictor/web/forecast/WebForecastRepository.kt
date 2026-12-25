@@ -19,6 +19,7 @@ import com.cloudbasepredictor.data.places.LoadedForecast
 import com.cloudbasepredictor.data.places.PlaceForecastSummary
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.SavedPlacesOverviewSource
+import com.cloudbasepredictor.data.places.encodeForecastSummary
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.ForecastModel
@@ -67,6 +68,8 @@ class WebForecastRepository(
     private val json: Json,
     private val nowMillis: () -> Long,
     private val modelRuns: ModelRunLookup = ModelRunLookup.NONE,
+    /** The terrain heights known at a place, for the summary that is saved with a download. */
+    private val terrainHeights: (latitude: Double, longitude: Double) -> List<Double>? = { _, _ -> null },
 ) {
     fun now(): Long = nowMillis()
 
@@ -100,6 +103,7 @@ class WebForecastRepository(
                 fetchedAtMillis = fetchedAtMillis,
                 nextExpectedUpdateMillis = nextExpectedRunMillis(fetchedAtMillis, resolvedModel, modelRun),
                 modelRun = modelRun,
+                summaryJson = summaryJsonOf(location, hourlyData),
             ),
         )
         runCatchingPreservingCancellation {
@@ -142,6 +146,16 @@ class WebForecastRepository(
             mayLoad = mayLoadByItself,
         )
         return CachePlaceIdSource(saved)
+    }
+
+    /** The summary of the list of places, or null: a failure there must not cost the forecast. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun summaryJsonOf(location: PlaceLocation, hourlyData: HourlyForecastData): String? = try {
+        encodeForecastSummary(json, hourlyData, terrainHeights(location.latitude, location.longitude))
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (_: Exception) {
+        null
     }
 
     /** The days from today on of the saved forecast that a download would replace. */
