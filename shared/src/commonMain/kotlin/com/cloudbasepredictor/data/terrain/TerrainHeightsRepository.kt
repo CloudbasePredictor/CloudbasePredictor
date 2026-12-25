@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -77,7 +78,7 @@ class TerrainHeightsRepository(
         timeoutMillis: Long = AWAIT_MILLIS,
     ): List<Double>? = saved(latitude, longitude) ?: run {
         val key = placeKey(latitude, longitude)
-        rateLimited.value = rateLimited.value - key
+        rateLimited.update { it - key }
         val answer = withTimeoutOrNull(timeoutMillis) {
             combine(observe(latitude, longitude, forecastFetchedAtMillis), rateLimited) { heights, failures ->
                 heights to failures[key]
@@ -96,7 +97,7 @@ class TerrainHeightsRepository(
                     try {
                         fetchHeights()?.let { heights -> save(key, heights) }
                     } catch (exception: RemoteApiException) {
-                        rateLimited.value = rateLimited.value + (key to exception)
+                        rateLimited.update { it + (key to exception) }
                     }
                 }
                 requests[key] = TerrainRequest(fetchedAtMillis, job)

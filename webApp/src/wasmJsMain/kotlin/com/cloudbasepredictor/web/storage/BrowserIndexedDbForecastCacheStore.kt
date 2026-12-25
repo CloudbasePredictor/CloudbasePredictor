@@ -142,9 +142,25 @@ private class DurableBrowserIndexedDbForecastCacheStore(
             ?: read(placeId, requestedModelApiName)?.toSummaryRecord()
             ?: return
         if (header.fetchedAtMillis != fetchedAtMillis) return
-        val key = summaryKey(forecastCacheKey(placeId, requestedModelApiName))
+        val forecastKey = forecastCacheKey(placeId, requestedModelApiName)
         val encoded = encodeSummaryEntry(header.copy(summaryJson = summaryJson))
-        storageOperation { withDatabase { database -> awaitWrite(database, key, encoded) } }
+        // Checked again in the transaction of the write: a download saved since keeps its own header.
+        storageOperation {
+            withDatabase { database ->
+                awaitUnitOperation { success, failure ->
+                    writeIndexedDbValueIfFetchedAt(
+                        database = database,
+                        storeName = FORECAST_CACHE_STORE_NAME,
+                        guardKey = forecastKey,
+                        fetchedAtMillis = fetchedAtMillis.toDouble(),
+                        key = summaryKey(forecastKey),
+                        valueJson = encoded,
+                        onSuccess = success,
+                        onFailure = failure,
+                    )
+                }
+            }
+        }
     }
 
     private suspend fun readSummaryEntry(placeId: String, requestedModelApiName: String): ForecastSummaryRecord? {
@@ -243,12 +259,6 @@ private suspend fun awaitRead(database: JsAny, key: String): String? = suspendCa
             }
         },
     )
-}
-
-private suspend fun awaitWrite(database: JsAny, key: String, valueJson: String) {
-    awaitUnitOperation { success, failure ->
-        writeIndexedDbValue(database, FORECAST_CACHE_STORE_NAME, key, valueJson, success, failure)
-    }
 }
 
 private suspend fun awaitWriteBoth(
