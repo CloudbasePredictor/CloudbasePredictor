@@ -20,8 +20,8 @@ import kotlin.math.sin
  * UI model for the thermic forecast chart.
  *
  * Shows thermal strength grid for each time slot × altitude band,
- * diagnostic lines for dry thermal top / cloud base / moist top,
- * and cloud markers where cumulus formation is expected.
+ * the thermal top, and the cumulus from the cloud base to the moist top
+ * or, where they are only possible, from the height of the mark.
  */
 data class ThermicForecastChartUiModel(
     /** Local time slots as minute-of-day (e.g. 360 = 06:00, 1320 = 22:00). */
@@ -38,7 +38,7 @@ data class ThermicForecastChartUiModel(
 
 /**
  * Per-time-slot diagnostic data from the soaring thermal forecast.
- * Used for drawing top-range / cloud-base / moist-top lines and tooltip info.
+ * Used for drawing the top range, the top line and the cumulus, and for the tap panel.
  */
 data class ThermicSlotDiagnostics(
     /** Time slot, minute-of-day in local time. */
@@ -67,6 +67,8 @@ data class ThermicSlotDiagnostics(
     val cloudBaseKm: Float?,
     /** Moist/cloud equilibrium top, km ASL. Null if no moist convection. */
     val moistEquilibriumTopKm: Float?,
+    /** Height from which cumulus are possible, km ASL, in an hour without [cloudBaseKm]; its cloud top is unknown. */
+    val cumulusPossibleKm: Float? = null,
     /** Model-supplied CAPE, J/kg. */
     val modelCapeJKg: Float?,
     /** Model-supplied convective inhibition, J/kg. */
@@ -245,6 +247,7 @@ fun buildPlaceholderThermicForecastChart(
         val topCell = slotCells.maxByOrNull(ThermicForecastCellUiModel::endAltitudeKm)
         val dryTop = topCell?.endAltitudeKm ?: 0f
         val cloudBase = if (dryTop > 1f) dryTop + 0.3f else null
+        val cumulusPossible = if (cloudBase == null && dryTop > 0.7f) dryTop + 0.2f else null
         ThermicSlotDiagnostics(
             startMinuteOfDayLocal = startMinute,
             topLowKm = (dryTop - 0.25f).coerceAtLeast(0f),
@@ -257,6 +260,7 @@ fun buildPlaceholderThermicForecastChart(
             limitingReason = ThermalLimitingReason.SURFACE_HEATING,
             cloudBaseKm = cloudBase,
             moistEquilibriumTopKm = cloudBase?.let { it + 1.5f },
+            cumulusPossibleKm = cumulusPossible,
             modelCapeJKg = 400f + dryTop * 100f,
             computedCinJKg = 15f,
             lclKm = dryTop * 0.8f,
@@ -404,6 +408,10 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
             },
             moistEquilibriumTopKm = slotDiags.mapNotNull { it.moistEquilibriumTopKm }.let {
                 if (it.isEmpty()) null else it.average().toFloat()
+            },
+            // A drawn cloud in any hour of the bucket stands for the whole bucket.
+            cumulusPossibleKm = slotDiags.mapNotNull { it.cumulusPossibleKm }.let {
+                if (it.isEmpty() || slotDiags.any { diag -> diag.cloudBaseKm != null }) null else it.average().toFloat()
             },
             modelCapeJKg = slotDiags.mapNotNull { it.modelCapeJKg }.let {
                 if (it.isEmpty()) null else it.average().toFloat()

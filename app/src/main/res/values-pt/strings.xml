@@ -220,6 +220,7 @@
     <string name="chart_heat_dry">seco</string>
     <string name="chart_cloud_layer">Camada de nuvens</string>
     <string name="chart_cloud_base">Base das nuvens</string>
+    <string name="chart_cumulus_possible_from">Cúmulos possíveis a partir de</string>
     <string name="chart_diagnostics">Diagn.</string>
 
     <!-- Help dialog - Thermic -->
@@ -230,8 +231,8 @@
     <string name="help_thermic_typical_deviation">Em comparação com radiossondagens e voos, o topo térmico desvia-se normalmente {typical}. Sobre os cumes fica, na maioria das vezes, {summit} alto demais. Sobre os fundos de vale pode desviar-se nos dois sentidos. Em terreno plano, em novembro e dezembro, fica na maioria das vezes {winter} baixo demais.</string>
     <string name="help_thermic_dashed_lines_title">Linhas, faixas e diagnósticos:</string>
     <string name="help_thermic_dry_top_line">Tracejado laranja – incerteza do topo térmico</string>
-    <string name="help_thermic_cloud_base_line">Área azul translúcida – possível camada de nuvens, não ascendência seca</string>
-    <string name="help_thermic_moist_top_line">Roxo – topo húmido/de nuvens</string>
+    <string name="help_thermic_cumulus">Nuvem cinzenta – cúmulos da base ao topo da nuvem, pelo cálculo de térmicas da app</string>
+    <string name="help_thermic_cumulus_possible">Nuvem tracejada – cúmulos possíveis a partir desta altura; a base não é certa e a altura desenhada não é uma previsão</string>
     <string name="help_thermic_pressure_levels_line">Tracejado cinzento – níveis de pressão brutos</string>
 
     <!-- Help dialog - Skew-T -->

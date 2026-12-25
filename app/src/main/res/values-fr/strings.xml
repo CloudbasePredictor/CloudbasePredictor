@@ -220,6 +220,7 @@
     <string name="chart_heat_dry">sec</string>
     <string name="chart_cloud_layer">Couche nuageuse</string>
     <string name="chart_cloud_base">Base des nuages</string>
+    <string name="chart_cumulus_possible_from">Cumulus possibles à partir de</string>
     <string name="chart_diagnostics">Diagn.</string>
 
     <!-- Help dialog - Thermic -->
@@ -230,8 +231,8 @@
     <string name="help_thermic_typical_deviation">Par rapport aux radiosondages et aux vols, l\'écart du sommet thermique est typiquement de {typical}. Au-dessus des sommets, il est le plus souvent {summit} trop haut. Au-dessus des fonds de vallée, il peut s\'écarter dans les deux sens. En plaine, en novembre et décembre, il est le plus souvent {winter} trop bas.</string>
     <string name="help_thermic_dashed_lines_title">Lignes, bandes et diagnostics :</string>
     <string name="help_thermic_dry_top_line">Hachures orange – incertitude du sommet thermique</string>
-    <string name="help_thermic_cloud_base_line">Zone bleue translucide – couche nuageuse possible, pas d\'ascendance sèche</string>
-    <string name="help_thermic_moist_top_line">Violet – sommet humide/nuageux</string>
+    <string name="help_thermic_cumulus">Nuage gris – cumulus de la base au sommet du nuage, selon le calcul des thermiques de l\'app</string>
+    <string name="help_thermic_cumulus_possible">Nuage en pointillés – cumulus possibles à partir de cette hauteur ; la base n\'est pas certaine et la hauteur dessinée n\'est pas une prévision</string>
     <string name="help_thermic_pressure_levels_line">Pointillés gris – niveaux de pression bruts</string>
 
     <!-- Help dialog - Skew-T -->

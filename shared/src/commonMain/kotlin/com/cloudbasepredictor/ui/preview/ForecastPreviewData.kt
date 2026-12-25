@@ -4,6 +4,7 @@ package com.cloudbasepredictor.ui.preview
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.model.ForecastMode
@@ -14,6 +15,9 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
+import com.cloudbasepredictor.ui.screens.forecast.ThermicForecastCellUiModel
+import com.cloudbasepredictor.ui.screens.forecast.ThermicForecastChartUiModel
+import com.cloudbasepredictor.ui.screens.forecast.ThermicSlotDiagnostics
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderCloudForecastChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderStuveChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderThermicForecastChart
@@ -89,8 +93,8 @@ object ForecastPreviewData {
         thermicTypicalDeviation = "Compared with soundings and flights, the thermal top is typically off by {typical}. Over summits it is mostly {summit} too high. Over valley floors it can be off either way. On flat land in November and December it is mostly {winter} too low.",
         thermicDashedLinesTitle = "Lines, bands and diagnostics:",
         thermicDryTopLine = "Orange hatch - thermal-top uncertainty",
-        thermicCloudBaseLine = "Blue translucent area - possible cloud layer, not dry lift",
-        thermicMoistTopLine = "Purple - moist/cloud top",
+        thermicCumulusLegend = "Grey cloud - cumulus from the cloud base to the cloud top, by the app's thermal calculation",
+        thermicCumulusPossibleLegend = "Dashed cloud - cumulus possible from this height; the base is not certain and the drawn height is not a forecast",
         thermicPressureLevelsLine = "Grey dashed - raw pressure levels",
         stuveTitle = "Skew-T log-P diagram",
         stuveSummary = "Vertical sounding for one forecast hour. Higher altitude is upward; pressure decreases upward.",
@@ -155,8 +159,83 @@ object ForecastPreviewData {
         heatDry = "dry",
         cloudLayer = "Cloud layer",
         cloudBase = "Cloud base",
+        cumulusPossibleFrom = "Cumulus possible from",
         diagnostics = "Diag",
     )
+
+    /**
+     * Thermic chart with the cases of the cloud drawing side by side: the mark "cumulus possible" above and inside
+     * the cells, a cumulus of a single hour, a very thin cloud, a base that jumps between hours and a very deep cloud
+     * cut by the chart top.
+     */
+    val thermicCloudEdgeCasesState: ForecastReadyUiState by lazy {
+        readyState.copy(
+            selectedForecastMode = ForecastMode.THERMIC,
+            thermicChart = thermicCloudEdgeCasesChart(elevationKm = readyState.elevationKm),
+            forecastText = "Cumulus cases of the thermic chart.",
+        )
+    }
+
+    private fun thermicCloudEdgeCasesChart(elevationKm: Float): ThermicForecastChartUiModel {
+        // Hour, thermal top, cloud base, cloud top and the height of the mark "cumulus possible", km ASL.
+        data class Hour(val hour: Int, val topKm: Float, val baseKm: Float?, val cloudTopKm: Float?, val markKm: Float?)
+        val hours = listOf(
+            Hour(7, 0.9f, null, null, null),
+            Hour(8, 1.1f, null, null, 1.3f),
+            Hour(9, 1.7f, null, null, 1.2f),
+            Hour(10, 2.0f, 1.85f, 2.6f, null),
+            Hour(11, 2.1f, null, null, null),
+            Hour(12, 2.3f, 2.2f, 2.25f, null),
+            Hour(13, 2.35f, 2.25f, 2.3f, null),
+            Hour(14, 2.4f, 2.0f, 3.0f, null),
+            Hour(15, 2.8f, 2.6f, 3.4f, null),
+            Hour(16, 2.6f, 2.4f, 6.5f, null),
+            Hour(17, 2.5f, 2.3f, 6.0f, null),
+            Hour(18, 1.6f, null, null, 1.1f),
+            Hour(19, 1.0f, null, null, null),
+        )
+        val cells = hours.flatMap { hour ->
+            val visibleTopKm = hour.baseKm?.let { minOf(hour.topKm, it) } ?: hour.topKm
+            val bandCount = ((visibleTopKm - elevationKm) / 0.2f).toInt().coerceAtLeast(1)
+            val bandDepthKm = (visibleTopKm - elevationKm) / bandCount
+            List(bandCount) { band ->
+                val strength = (2.6f - 1.4f * band / bandCount) * (hour.topKm - elevationKm) / 2f
+                ThermicForecastCellUiModel(
+                    startMinuteOfDayLocal = hour.hour * 60,
+                    startAltitudeKm = elevationKm + band * bandDepthKm,
+                    endAltitudeKm = elevationKm + (band + 1) * bandDepthKm,
+                    strengthMps = (strength * 10f).toInt() / 10f,
+                )
+            }
+        }
+        val diagnostics = hours.map { hour ->
+            ThermicSlotDiagnostics(
+                startMinuteOfDayLocal = hour.hour * 60,
+                topLowKm = hour.topKm - 0.2f,
+                topNominalKm = hour.topKm,
+                topHighKm = hour.topKm + 0.25f,
+                limitingReason = if (hour.baseKm != null) {
+                    ThermalLimitingReason.CLOUD_BASE
+                } else {
+                    ThermalLimitingReason.INVERSION
+                },
+                cloudBaseKm = hour.baseKm,
+                moistEquilibriumTopKm = hour.cloudTopKm,
+                cumulusPossibleKm = hour.markKm,
+                modelCapeJKg = 300f,
+                computedCinJKg = 10f,
+                lclKm = hour.baseKm ?: hour.markKm ?: (hour.topKm + 0.5f),
+                cclKm = hour.baseKm,
+            )
+        }
+        return ThermicForecastChartUiModel(
+            timeSlots = hours.map { it.hour * 60 },
+            cells = cells,
+            cloudMarkers = emptyList(),
+            slotDiagnostics = diagnostics,
+            pressureLevelAltitudesKm = listOf(0.75f, 1.45f, 3.0f, 4.2f),
+        )
+    }
 
     fun stateForMode(
         mode: ForecastMode,

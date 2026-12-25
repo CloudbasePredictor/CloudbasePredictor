@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -49,15 +50,58 @@ class GoldenFixtureTest {
         }
     }
 
+    /**
+     * J1: the mark "cumulus possible" changes nothing else. Base, cells, top and hours of every hour of the fixture,
+     * also with the terrain of a flat place, a valley floor and a crest, are identical with and without the mark.
+     */
+    @Test
+    fun j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre() {
+        val terrains = listOf(
+            null,
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f),
+            ThermalTerrain(valleyDepthM = 1200f, crestHeightM = -700f),
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 700f),
+        )
+        var markedHours = 0
+        terrains.forEach { terrain ->
+            forEachDaytimeInput { date, hour, input ->
+                val placeInput = input.copy(terrain = terrain)
+                val withMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = true)
+                val withoutMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = false)
+                val label = "$date@$hour terrain=$terrain"
+
+                assertEquals(withoutMark, withMark?.copy(cumulusPossibleKm = null), label)
+                val markKm = withMark?.cumulusPossibleKm ?: return@forEachDaytimeInput
+                markedHours++
+                assertNull(withMark.cloudBaseKm, "$label: a drawn base and the mark exclude each other")
+                assertTrue(withMark.layers.isNotEmpty(), "$label: the mark needs thermals")
+                assertTrue(markKm >= withMark.elevationKm, "$label: the mark is not below the place")
+            }
+        }
+        assertTrue(markedHours > 0, "The fixture must mark some hours, or J1 proves nothing")
+    }
+
     // ── Pipeline driver: mirrors the app-side EngineFixtureExportTest /
     // ForecastChartBuilders.buildThermicChartFromData mapping ──
 
     private fun runPipeline(): List<ThermalForecastEntry> {
         val thermalForecasts = mutableListOf<ThermalForecastEntry>()
 
+        forEachDaytimeInput { date, hour, input ->
+            ThermalForecastEngine.analyze(input)?.let { forecast ->
+                thermalForecasts += ThermalForecastEntry(date, hour, forecast.toDto())
+            }
+        }
+
+        return thermalForecasts
+    }
+
+    private fun forEachDaytimeInput(block: (date: String, hour: Int, input: ThermalForecastInput) -> Unit) {
         forEachDaytimeHour(fixture.hourlyForecastData) {
             hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput ->
-            ThermalForecastEngine.analyze(
+            block(
+                hp.date,
+                hp.hour,
                 ThermalForecastInput(
                     profile = profile,
                     surfaceTemperatureC = surfaceTemp,
@@ -70,12 +114,8 @@ class GoldenFixtureTest {
                     liftedIndexC = hp.liftedIndexC?.toFloat(),
                     boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
                 ),
-            )?.let { forecast ->
-                thermalForecasts += ThermalForecastEntry(hp.date, hp.hour, forecast.toDto())
-            }
+            )
         }
-
-        return thermalForecasts
     }
 
     private inline fun forEachDaytimeHour(

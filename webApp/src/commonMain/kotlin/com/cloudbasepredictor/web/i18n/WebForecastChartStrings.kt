@@ -33,6 +33,7 @@ val englishForecastChartStrings = ForecastChartStrings(
     heatDry = "dry",
     cloudLayer = "Cloud layer",
     cloudBase = "Cloud base",
+    cumulusPossibleFrom = "Cumulus possible from",
     diagnostics = "Diag",
 )
 
@@ -66,6 +67,7 @@ val germanForecastChartStrings = ForecastChartStrings(
     heatDry = "trocken",
     cloudLayer = "Wolkenschicht",
     cloudBase = "Wolkenbasis",
+    cumulusPossibleFrom = "Cumulus möglich ab",
     diagnostics = "Diagnose",
 )
 
@@ -99,6 +101,7 @@ val spanishForecastChartStrings = ForecastChartStrings(
     heatDry = "seco",
     cloudLayer = "Capa de nubes",
     cloudBase = "Base de nubes",
+    cumulusPossibleFrom = "Cúmulos posibles desde",
     diagnostics = "Diagn.",
 )
 
@@ -132,6 +135,7 @@ val frenchForecastChartStrings = ForecastChartStrings(
     heatDry = "sec",
     cloudLayer = "Couche nuageuse",
     cloudBase = "Base des nuages",
+    cumulusPossibleFrom = "Cumulus possibles à partir de",
     diagnostics = "Diagn.",
 )
 
@@ -165,6 +169,7 @@ val portugueseForecastChartStrings = ForecastChartStrings(
     heatDry = "seco",
     cloudLayer = "Camada de nuvens",
     cloudBase = "Base das nuvens",
+    cumulusPossibleFrom = "Cúmulos possíveis a partir de",
     diagnostics = "Diagn.",
 )
 
@@ -198,5 +203,6 @@ val russianForecastChartStrings = ForecastChartStrings(
     heatDry = "сухой",
     cloudLayer = "Слой облаков",
     cloudBase = "База облаков",
+    cumulusPossibleFrom = "Возможны кучевые от",
     diagnostics = "Диагн.",
 )

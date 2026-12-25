@@ -142,6 +142,7 @@ private fun ThermicForecastGrid(
         fraction = 0.035f,
     )
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val cloudColors = thermicCloudColors(halo = gridBackgroundColor)
     val axisWidthPx = with(density) { THERMIC_AXIS_WIDTH.toPx() }
     val bottomAxisHeightPx = with(density) { THERMIC_BOTTOM_AXIS_HEIGHT.toPx() }
 
@@ -297,6 +298,15 @@ private fun ThermicForecastGrid(
             )
 
             val columnWidth = plotWidth / displayChart.timeSlots.size
+            val geometry = ThermicChartGeometry(
+                plotLeft = plotLeft,
+                plotTop = plotTop,
+                plotRight = plotRight,
+                plotBottom = plotBottom,
+                columnWidth = columnWidth,
+                minAltitudeKm = elevationKm,
+                maxAltitudeKm = effectiveTopAltitudeKm,
+            )
             val timeIndexLookup = displayChart.timeSlots.withIndex().associate { (index, minute) ->
                 minute to index
             }
@@ -384,8 +394,6 @@ private fun ThermicForecastGrid(
                 }
 
             val thermalTopColor = Color(0xFFE07020)
-            val cloudBaseColor = Color(0xFF2088E0)
-            val moistTopColor = Color(0xFFA040C0)
 
             displayChart.timeSlots.forEachIndexed { index, minute ->
                 val diag = diagnosticsBySlot[minute] ?: return@forEachIndexed
@@ -406,33 +414,6 @@ private fun ThermicForecastGrid(
                         fillColor = thermalTopColor.copy(alpha = 0.12f),
                         hatchColor = thermalTopColor.copy(alpha = 0.30f),
                     )
-                }
-
-                val cloudBaseKm = diag.cloudBaseKm
-                val cloudTopKm = diag.moistEquilibriumTopKm?.coerceAtLeast(cloudBaseKm ?: 0f)
-                if (cloudBaseKm != null && cloudBaseKm <= effectiveTopAltitudeKm) {
-                    val baseY = altitudeToY(
-                        altitudeKm = cloudBaseKm.coerceIn(elevationKm, effectiveTopAltitudeKm),
-                        minAltitudeKm = elevationKm,
-                        maxAltitudeKm = effectiveTopAltitudeKm,
-                        plotTop = plotTop,
-                        plotBottom = plotBottom,
-                    )
-                    val topY = altitudeToY(
-                        altitudeKm = (cloudTopKm ?: cloudBaseKm).coerceIn(elevationKm, effectiveTopAltitudeKm),
-                        minAltitudeKm = elevationKm,
-                        maxAltitudeKm = effectiveTopAltitudeKm,
-                        plotTop = plotTop,
-                        plotBottom = plotBottom,
-                    )
-                    if (baseY - topY > 2.dp.toPx()) {
-                        drawRoundRect(
-                            color = cloudBaseColor.copy(alpha = 0.10f),
-                            topLeft = Offset(bandLeft, topY),
-                            size = Size(bandRight - bandLeft, baseY - topY),
-                            cornerRadius = CornerRadius(2.dp.toPx()),
-                        )
-                    }
                 }
             }
 
@@ -511,9 +492,18 @@ private fun ThermicForecastGrid(
                 style = Stroke(width = 1.dp.toPx()),
             )
 
-            // ── Diagnostic lines: nominal top, cloud base, moist top ──────
-            val cloudBaseDash = PathEffect.dashPathEffect(floatArrayOf(10f, 4f))
-            val moistTopDash = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))
+            // ── Cumulus over the cells and the grid, under the top line ──────
+            drawThermicClouds(
+                shapes = buildThermicCloudShapes(
+                    diagnostics = displayChart.timeSlots.map(diagnosticsBySlot::get),
+                    geometry = geometry,
+                    metrics = thermicCloudMetrics(),
+                ),
+                geometry = geometry,
+                colors = cloudColors,
+            )
+
+            // ── Diagnostic line: nominal top ──────
             val diagLineWidth = 2.dp.toPx()
 
             fun drawDiagnosticLine(
@@ -547,10 +537,6 @@ private fun ThermicForecastGrid(
                 }
             }
 
-            // Moist/cloud top (draw first, behind others)
-            drawDiagnosticLine(moistTopColor, moistTopDash) { it.moistEquilibriumTopKm }
-            // Cloud base line
-            drawDiagnosticLine(cloudBaseColor, cloudBaseDash) { it.cloudBaseKm }
             // Nominal dry thermal top line
             drawDiagnosticLine(thermalTopColor, pathEffect = null, strokeWidth = diagLineWidth * 1.2f) { it.topNominalKm }
 
@@ -791,6 +777,9 @@ private fun buildThermicCursorInfo(
             } else {
                 "${strings.cloudBase} ${formatAltitudeKm(cloudBaseKm, displayUnits)}"
             }
+        }
+        diag.cumulusPossibleKm?.let { cumulusPossibleKm ->
+            lines += "${strings.cumulusPossibleFrom} ${formatAltitudeKm(cumulusPossibleKm, displayUnits)}"
         }
         val convectionDiagnostics = buildList {
             diag.modelCapeJKg?.let { add("CAPE ${it.toInt()}") }
@@ -1091,6 +1080,30 @@ private fun ThermicForecastViewDarkPreview() {
             strings = ForecastPreviewData.chartStrings,
             noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
+        )
+    }
+}
+
+@Preview(name = "Thermic Cloud Cases", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun ThermicForecastViewCloudCasesPreview() {
+    CloudbasePredictorTheme {
+        ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
+        )
+    }
+}
+
+@Preview(name = "Thermic Cloud Cases Dark", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun ThermicForecastViewCloudCasesDarkPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
         )
     }
 }

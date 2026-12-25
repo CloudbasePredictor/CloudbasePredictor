@@ -219,6 +219,7 @@
     <string name="chart_heat_dry">dry</string>
     <string name="chart_cloud_layer">Cloud layer</string>
     <string name="chart_cloud_base">Cloud base</string>
+    <string name="chart_cumulus_possible_from">Cumulus possible from</string>
     <string name="chart_diagnostics">Diag</string>
 
     <!-- Help dialog - Thermic -->
@@ -229,8 +230,8 @@
     <string name="help_thermic_typical_deviation">Compared with soundings and flights, the thermal top is typically off by {typical}. Over summits it is mostly {summit} too high. Over valley floors it can be off either way. On flat land in November and December it is mostly {winter} too low.</string>
     <string name="help_thermic_dashed_lines_title">Lines, bands and diagnostics:</string>
     <string name="help_thermic_dry_top_line">Orange hatch - thermal-top uncertainty</string>
-    <string name="help_thermic_cloud_base_line">Blue translucent area - possible cloud layer, not dry lift</string>
-    <string name="help_thermic_moist_top_line">Purple - moist/cloud top</string>
+    <string name="help_thermic_cumulus">Grey cloud - cumulus from the cloud base to the cloud top, by the app\'s thermal calculation</string>
+    <string name="help_thermic_cumulus_possible">Dashed cloud - cumulus possible from this height; the base is not certain and the drawn height is not a forecast</string>
     <string name="help_thermic_pressure_levels_line">Grey dashed - raw pressure levels</string>
 
     <!-- Help dialog - Skew-T -->

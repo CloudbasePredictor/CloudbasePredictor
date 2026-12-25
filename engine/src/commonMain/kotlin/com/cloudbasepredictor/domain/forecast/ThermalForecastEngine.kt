@@ -104,6 +104,11 @@ data class ThermalForecastResult(
     val usedPressureLevels: List<ThermalSourceLevel>,
     val layers: List<ThermalForecastLayer>,
     val pressureLevelAltitudesKm: List<Float>,
+    /**
+     * Height from which cumulus are possible, km ASL, in an hour with thermals and without [cloudBaseKm]. A mark
+     * only: it changes nothing else of the result.
+     */
+    val cumulusPossibleKm: Float? = null,
 )
 
 data class ThermalForecastLayer(
@@ -129,7 +134,10 @@ data class ThermalForecastLayer(
  * one is worse at valley floors when it does not know the terrain.
  */
 object ThermalForecastEngine {
-    fun analyze(input: ThermalForecastInput): ThermalForecastResult? {
+    fun analyze(input: ThermalForecastInput): ThermalForecastResult? = analyze(input, markCumulusPossible = true)
+
+    /** [markCumulusPossible] false leaves out [ThermalForecastResult.cumulusPossibleKm], to compare the rest. */
+    internal fun analyze(input: ThermalForecastInput, markCumulusPossible: Boolean): ThermalForecastResult? {
         val validatedProfile = buildValidatedProfileWithSurface(input)
         val profile = validatedProfile.levels
         if (profile.size < 2) return null
@@ -285,6 +293,18 @@ object ThermalForecastEngine {
             damping = damping,
         )
         val dryCapeCin = computeDryCapeCin(nominalThetaK, profile)
+        val marksCumulus = markCumulusPossible && cloudBaseKm == null && layers.any { it.isVisibleBelow(null) }
+        val cumulusPossibleKm = if (marksCumulus) {
+            cumulusPossibleKm(
+                input = input,
+                profile = profile,
+                surfaceMixingRatio = surfaceMixingRatio,
+                topHighKm = topHighKm,
+                cclKm = primaryCcl?.cclHeightMslM?.div(1000f),
+            )
+        } else {
+            null
+        }
 
         return ThermalForecastResult(
             topLowKm = topLowKm,
@@ -325,7 +345,31 @@ object ThermalForecastEngine {
                 .map { it.heightKm }
                 .distinctBy { (it * 1000f).toInt() }
                 .sorted(),
+            cumulusPossibleKm = cumulusPossibleKm,
         )
+    }
+
+    /**
+     * The mark "cumulus possible": when the upper edge of the top range comes within
+     * [CUMULUS_POSSIBLE_REACH_KM] of the condensation level of the 2 m air, the lower of that level and the
+     * convective condensation level.
+     */
+    private fun cumulusPossibleKm(
+        input: ThermalForecastInput,
+        profile: List<ProfileLevel>,
+        surfaceMixingRatio: Float,
+        topHighKm: Float,
+        cclKm: Float?,
+    ): Float? {
+        val surfaceThetaK = potentialTemperatureK(input.surfaceTemperatureC, input.surfacePressureHpa)
+        val surfaceLcl = findThermalLcl(surfaceThetaK, surfaceMixingRatio, profile, input.elevationKm)
+        // Without condensation inside the profile the search ends at its top level.
+        val condenses = surfaceLcl.pressureHpa > profile.last().pressureHpa
+        return if (condenses && topHighKm >= surfaceLcl.heightKm - CUMULUS_POSSIBLE_REACH_KM) {
+            min(surfaceLcl.heightKm, cclKm ?: surfaceLcl.heightKm).coerceAtLeast(input.elevationKm)
+        } else {
+            null
+        }
     }
 
     private fun buildValidatedProfileWithSurface(input: ThermalForecastInput): ValidatedThermalProfile {
@@ -1205,6 +1249,7 @@ object ThermalForecastEngine {
     private const val NEAR_SURFACE_PROFILE_CHECK_M = 80f
     private const val NEAR_SURFACE_MAX_T2M_DIFFERENCE_C = 2.5f
     private const val CLOUD_BASE_REACH_TOLERANCE_KM = 0.05f
+    private const val CUMULUS_POSSIBLE_REACH_KM = 0.3f
     private const val SHALLOW_THERMAL_DEPTH_KM = 0.2f
     private const val TOP_MOISTURE_CONTEXT_KM = 0.75f
     private const val DRY_THERMAL_SUPPORT_RADIATION_WM2 = 500f

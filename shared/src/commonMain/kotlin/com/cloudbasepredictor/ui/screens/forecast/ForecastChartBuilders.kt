@@ -339,6 +339,7 @@ fun buildThermicChartFromData(
             topUpperPressureHpa = forecast.upperSourceLevel?.pressureHpa,
             cloudBaseKm = forecast.cloudBaseKm,
             moistEquilibriumTopKm = forecast.moistEquilibriumTopKm,
+            cumulusPossibleKm = forecast.cumulusPossibleKm,
             modelCapeJKg = forecast.modelCapeJKg,
             modelCinJKg = forecast.modelCinJKg,
             normalizedCinJKg = forecast.normalizedCinJKg,

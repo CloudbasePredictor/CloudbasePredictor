@@ -190,6 +190,26 @@ Consulted on 2026-12-24.
 
 `ThermalTerrainForecastTest` holds reference numbers from the implementation the formula was developed with.
 
+## Cumulus possible
+
+The thermic chart draws a cumulus where the nominal thermal reaches the convective condensation level (CCL): from that
+cloud base up to the moist top. In about half of the hours in which airports report cumulus no base is drawn, so the
+engine adds a mark, `ThermalForecastResult.cumulusPossibleKm`:
+
+- only in an hour with drawn thermals and without a drawn cloud base;
+- when the upper edge of the top range (`topHighKm`) comes within 300 m of the condensation level of the 2 m air (its
+  LCL without the heating excess);
+- at the lower of that level and the CCL.
+
+The chart draws the mark as the dashed outline of a small cloud of fixed height, because the top of such a cloud is not
+known. It can lie inside the thermal cells.
+
+The mark changes nothing else. Test J1 (`GoldenFixtureTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`)
+runs every hour of the golden fixture without terrain and with the terrain of a flat place, a valley floor and a crest,
+with and without the mark: base, cells, top and hours are identical, and the mark comes only in hours with thermals
+and without a drawn base. `ThermalTerrainForecastTest` checks the 300 m rule on a made-up sounding against the
+condensation height of the 2 m air by Espy's rule of 125 m per degree of dew point spread.
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from
