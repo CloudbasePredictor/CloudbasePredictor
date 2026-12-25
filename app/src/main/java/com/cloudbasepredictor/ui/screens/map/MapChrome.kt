@@ -27,9 +27,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Settings
@@ -92,6 +94,9 @@ internal fun MapChrome(
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
+    onRecentClick: () -> Unit = {},
+    /** Opens the launch sites around the map; null while the map shows none. */
+    onLaunchSitesClick: (() -> Unit)? = null,
     /** Without the navigation rail the map itself leads to the settings. */
     showsNavigation: Boolean = true,
     /** Closes the map beside the forecast; null where it is the only pane. */
@@ -110,6 +115,8 @@ internal fun MapChrome(
     Box(modifier = modifier.fillMaxSize()) {
         MapTopBar(
             onFavoritesClick = onFavoritesClick,
+            onRecentClick = onRecentClick,
+            onLaunchSitesClick = onLaunchSitesClick,
             onSettingsClick = onSettingsClick.takeIf { showsNavigation },
             onClose = onClose,
             modifier = Modifier
@@ -151,6 +158,8 @@ internal fun MapChrome(
 @Composable
 private fun MapTopBar(
     onFavoritesClick: () -> Unit,
+    onRecentClick: () -> Unit,
+    onLaunchSitesClick: (() -> Unit)?,
     onSettingsClick: (() -> Unit)?,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -173,6 +182,20 @@ private fun MapTopBar(
                 onClick = onFavoritesClick,
                 modifier = Modifier.testTag(MapTestTags.FAVORITES_CHIP),
             )
+            MapChip(
+                label = stringResource(R.string.map_chip_recent),
+                imageVector = Icons.Outlined.History,
+                onClick = onRecentClick,
+                modifier = Modifier.testTag(MapTestTags.RECENT_CHIP),
+            )
+            if (onLaunchSitesClick != null) {
+                MapChip(
+                    label = stringResource(R.string.map_chip_launch_sites),
+                    imageVector = Icons.Filled.Flag,
+                    onClick = onLaunchSitesClick,
+                    modifier = Modifier.testTag(MapTestTags.LAUNCH_SITES_CHIP),
+                )
+            }
         }
         if (onSettingsClick != null) {
             MapChromeIconButton(
@@ -447,6 +470,7 @@ private fun MapChromePreview() {
             onCurrentLocationClick = {},
             onResetNorthClick = {},
             onMapLayerSelected = {},
+            onLaunchSitesClick = {},
             card = {
                 MapSelectionCards(
                     selectedPlace = PreviewData.savedPlace,

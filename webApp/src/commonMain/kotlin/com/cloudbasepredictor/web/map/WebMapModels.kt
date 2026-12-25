@@ -5,9 +5,11 @@ import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
@@ -19,6 +21,17 @@ data class WebMapMarker(
     val title: String,
     val kind: WebMapMarkerKind,
     val launchSite: ParaglidingLaunchSite? = null,
+    /** The number of the row of the open Launch sites sheet, shown on the flag. */
+    val number: Int? = null,
+)
+
+/** What the Recent and Launch sites sheets of the map need from the app. */
+class WebMapPlaces(
+    val recent: RecentPlacesStore,
+    val timeFormat: LocalTimeFormat,
+    val nowMillis: () -> Long,
+    /** The device location as the map learns it; null while it is unknown. */
+    val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
 )
 
 enum class WebMapMarkerKind {
@@ -65,6 +78,7 @@ internal expect fun WebMapDestination(
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    places: WebMapPlaces,
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
@@ -86,5 +100,6 @@ private fun WebMapModelsPreview() {
         onAddFavorite = {},
         onFavoritesClick = {},
         onSettingsClick = {},
+        places = WebPreviewData.mapPlaces,
     )
 }

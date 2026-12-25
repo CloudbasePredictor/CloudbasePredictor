@@ -10,8 +10,14 @@ import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.MapStartupRepository
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlace
+import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
+import com.cloudbasepredictor.data.units.DisplayUnits
+import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
@@ -20,6 +26,7 @@ import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.planFavoritesImport
+import com.cloudbasepredictor.ui.places.launchSiteSheetBounds
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -71,6 +78,9 @@ class MapViewModel @Inject constructor(
     private val launchSiteDisplayRepository: LaunchSiteDisplayRepository,
     private val mapCameraStore: MapCameraStore,
     private val sharedFavoritesInbox: SharedFavoritesInbox,
+    private val recentPlacesStore: RecentPlacesStore,
+    private val deviceLocationState: DeviceLocationState,
+    private val unitSettingsRepository: UnitSettingsRepository,
 ) : ViewModel() {
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)
     private val selectedLaunchSiteDraft = MutableStateFlow<ParaglidingLaunchSite?>(null)
@@ -88,6 +98,21 @@ class MapViewModel @Inject constructor(
         private set
 
     val events = mutableEvents.asSharedFlow()
+
+    private val sheetLaunchSitesState = MutableStateFlow<List<ParaglidingLaunchSite>>(emptyList())
+    private var sheetLaunchSiteJob: Job? = null
+
+    /** The launch sites of the Launch sites sheet, around the place it was opened for. */
+    val sheetLaunchSites: StateFlow<List<ParaglidingLaunchSite>> = sheetLaunchSitesState
+
+    /** The places whose forecast was opened, newest first. */
+    val recentPlaces: StateFlow<List<RecentPlace>> = recentPlacesStore.places
+
+    /** The distances in the sheets follow the units of the heights. */
+    val displayUnits: StateFlow<DisplayUnits> = unitSettingsRepository.displayUnits
+
+    /** Where the device was when the map last saw it; null while unknown. */
+    val deviceLocation: StateFlow<PlaceLocation?> = deviceLocationState.location
 
     private val mapPreferences = combine(
         mapLayerRepository.selectedLayer,
@@ -203,16 +228,86 @@ class MapViewModel @Inject constructor(
         val launchSite = selectedLaunchSiteDraft.value
             ?: selectedPlace?.matchingLaunchSite(visibleLaunchSites.value)
         if (launchSite != null) {
+            val location = launchSite.toPlaceLocation()
+            recentPlacesStore.record(location, RecentPlaceKind.LAUNCH_SITE)
             viewModelScope.launch {
-                mutableEvents.emit(MapEvent.OpenForecast(launchSite.toPlaceLocation()))
+                mutableEvents.emit(MapEvent.OpenForecast(location))
             }
             return
         }
 
         val place = selectedPlace ?: return
+        val location = PlaceLocation.fromSavedPlace(place)
+        recentPlacesStore.record(location, if (place.isFavorite) RecentPlaceKind.FAVORITE else RecentPlaceKind.POINT)
 
         viewModelScope.launch {
-            mutableEvents.emit(MapEvent.OpenForecast(PlaceLocation.fromSavedPlace(place)))
+            mutableEvents.emit(MapEvent.OpenForecast(location))
+        }
+    }
+
+    /** A favorite of the list opens its forecast directly. */
+    fun recordFavoriteOpened(place: SavedPlace) {
+        recentPlacesStore.record(PlaceLocation.fromSavedPlace(place), RecentPlaceKind.FAVORITE)
+    }
+
+    fun clearRecentPlaces() = recentPlacesStore.clear()
+
+    fun updateDeviceLocation(location: PlaceLocation?) = deviceLocationState.update(location)
+
+    /** Where the map was last centered: the reference of the distances while the device location is unknown. */
+    fun mapCenter(): PlaceLocation? {
+        val camera = lastCamera ?: loadCameraPosition() ?: return null
+        return PlaceLocation(latitude = camera.latitude, longitude = camera.longitude)
+    }
+
+    /** Loads the launch sites of the sheet around [reference]; the sheet sorts and numbers them. */
+    fun loadSheetLaunchSites(reference: PlaceLocation) {
+        sheetLaunchSiteJob?.cancel()
+        if (!launchSiteDisplayRepository.showLaunchSites.value) {
+            sheetLaunchSitesState.value = emptyList()
+            return
+        }
+        sheetLaunchSiteJob = viewModelScope.launch {
+            try {
+                sheetLaunchSitesState.value = launchSiteRepository.getLaunchSites(launchSiteSheetBounds(reference))
+            } catch (throwable: CancellationException) {
+                throw throwable
+            } catch (throwable: Exception) {
+                Timber.w(throwable, "Unable to load the launch sites of the sheet")
+                sheetLaunchSitesState.value = emptyList()
+            }
+        }
+    }
+
+    /**
+     * Selects a place of a sheet like a tap on the map: its launch site where one is loaded, else the
+     * favorite, else the point under its name.
+     */
+    fun selectSheetPlace(location: PlaceLocation, launchSite: ParaglidingLaunchSite?, favorite: SavedPlace?) {
+        val site = launchSite ?: (sheetLaunchSitesState.value + visibleLaunchSites.value).firstOrNull { site ->
+            site.name == location.name &&
+                SavedPlace.fromCoordinates(site.latitude, site.longitude).isNearby(
+                    lat = location.latitude,
+                    lon = location.longitude,
+                    thresholdMeters = COLOCATED_SELECTED_LAUNCH_SITE_THRESHOLD_METERS,
+                )
+        }
+        when {
+            favorite != null -> selectFavoritePlace(favorite)
+            site != null -> selectLaunchSite(site)
+            else -> {
+                val point = SavedPlace.fromCoordinates(location.latitude, location.longitude)
+                selectFavoritePlace(location.name?.let { point.copy(name = it) } ?: point)
+            }
+        }
+    }
+
+    /** The star of a sheet: saves the place as a favorite under its name. */
+    fun addFavorite(location: PlaceLocation) {
+        val point = SavedPlace.fromCoordinates(location.latitude, location.longitude)
+        val place = point.copy(name = location.name ?: point.name, isFavorite = true)
+        viewModelScope.launch {
+            if (!placeRepository.saveFavoritePlace(place)) mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
         }
     }
 

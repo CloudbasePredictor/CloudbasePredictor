@@ -18,7 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.theme.ThemePreference
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
@@ -33,6 +36,7 @@ import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesState
 import com.cloudbasepredictor.web.favorites.addShared
+import com.cloudbasepredictor.web.favorites.FavoriteDistances
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
@@ -43,6 +47,7 @@ import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
 import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.map.WebMapPane
+import com.cloudbasepredictor.web.map.WebMapPlaces
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preferences.collectAsWebState
@@ -91,6 +96,7 @@ fun CloudbaseWebApp(
         ThemePreference.DARK -> true
     }
     val overlayState = remember { WebOverlayState() }
+    var deviceLocation by remember { mutableStateOf<PlaceLocation?>(null) }
     var showFavorites by remember { mutableStateOf(false) }
     var showShareFavorites by remember { mutableStateOf(false) }
     val incoming = remember { IncomingFavoritesState(environment.incomingFavorites) }
@@ -121,7 +127,9 @@ fun CloudbaseWebApp(
         }
     }
 
-    val strings = webStringsFor(preferences.language.resolve(environment.systemLanguageTag))
+    val language = preferences.language.resolve(environment.systemLanguageTag)
+    val strings = webStringsFor(language)
+    val mapPlaces = rememberMapPlaces(environment, language) { deviceLocation = it }
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
@@ -155,6 +163,7 @@ fun CloudbaseWebApp(
                         },
                         onAddFavorite = saveFavorite,
                         onDeleteFavoritePlace = deleteFavorite,
+                        mapPlaces = mapPlaces,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
@@ -184,8 +193,11 @@ fun CloudbaseWebApp(
                             onDismiss = { showShareFavorites = false },
                         )
                     } else if (showFavorites) {
-                        WebFavoritesDialog(
-                            savedPlaces = favoritePlaces,
+                        FavoritesList(
+                            environment = environment,
+                            favoritePlaces = favoritePlaces,
+                            deviceLocation = deviceLocation,
+                            preferences = preferences,
                             onPlaceSelected = { place ->
                                 showFavorites = false
                                 navigation.openForecast(place.toLocation())
@@ -206,6 +218,55 @@ fun CloudbaseWebApp(
     }
 }
 
+@Composable
+private fun rememberMapPlaces(
+    environment: WebAppEnvironment,
+    language: AppLanguage,
+    onDeviceLocationChanged: (PlaceLocation?) -> Unit,
+): WebMapPlaces {
+    val languageTag = language.languageTag ?: AppLanguage.ENGLISH.languageTag.orEmpty()
+    return remember(environment, languageTag) {
+        WebMapPlaces(
+            recent = environment.recentPlaces,
+            timeFormat = environment.localTimeFormat(languageTag),
+            nowMillis = environment.nowMillis,
+            onDeviceLocationChanged = onDeviceLocationChanged,
+        )
+    }
+}
+
+/** The favorites with their distances from the device, else from where the map was when the list opened. */
+@Composable
+private fun FavoritesList(
+    environment: WebAppEnvironment,
+    favoritePlaces: List<SavedPlace>,
+    deviceLocation: PlaceLocation?,
+    preferences: WebPreferencesState,
+    onPlaceSelected: (SavedPlace) -> Unit,
+    onPlaceDeleted: (SavedPlace) -> Unit,
+    onDismiss: () -> Unit,
+    onShareClick: () -> Unit,
+) {
+    val mapCenter = remember {
+        environment.mapCameraStore.read()?.let { PlaceLocation(latitude = it.latitude, longitude = it.longitude) }
+    }
+    WebFavoritesDialog(
+        savedPlaces = favoritePlaces,
+        distances = FavoriteDistances(
+            reference = deviceLocation ?: mapCenter,
+            isFromDevice = deviceLocation != null,
+            altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
+        ),
+        onPlaceSelected = { place ->
+            environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
+            onPlaceSelected(place)
+        },
+        onPlaceDeleted = onPlaceDeleted,
+        onDismiss = onDismiss,
+        onShareClick = onShareClick,
+    )
+}
+
 /** What the screens show and what they can do. */
 private class WebAppContent(
     val environment: WebAppEnvironment,
@@ -220,6 +281,7 @@ private class WebAppContent(
     val onDeleteFavorite: (PlaceLocation) -> Unit,
     val onAddFavorite: (SavedPlace) -> Unit,
     val onDeleteFavoritePlace: (SavedPlace) -> Unit,
+    val mapPlaces: WebMapPlaces,
 )
 
 /** What a link or the browser's Back opened counts like what the user opened here. */
@@ -362,6 +424,7 @@ private fun WebPanes(content: WebAppContent) {
                 onMapMoved = navigation::followMap,
                 onFavoritesClick = content.onFavoritesClick,
                 onSettingsClick = { navigation.open(WebDestination.Settings) },
+                places = content.mapPlaces,
                 modifier = Modifier.fillMaxSize(),
                 pane = arrangement?.let {
                     WebMapPane(

@@ -202,6 +202,11 @@ The browser gate verifies:
 - launch sites shown by default: no launch-site requests on the map once they
   are turned off, and same-origin snapshot tiles and markers once they are
   turned on again;
+- the Launch sites and Recent chips of the map: the Launch sites sheet lists the
+  nearest sites with an add star, their flags on the map carry the numbers of the
+  rows, a row closes the sheet and shows the site with its card, and closing that
+  card opens the sheet again; Recent lists the place whose forecast was opened,
+  and Clear empties it;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;

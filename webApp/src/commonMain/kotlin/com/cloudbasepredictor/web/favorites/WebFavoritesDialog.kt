@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,9 +42,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.places.favoriteSheetRows
+import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DeleteFavoriteDialog
-import com.cloudbasepredictor.util.toFixedDecimalString
 import com.cloudbasepredictor.web.WebOverlay
 import com.cloudbasepredictor.web.WebOverlayStyle
 import com.cloudbasepredictor.web.forecast.WebForecastScreenPlatform
@@ -66,8 +70,19 @@ fun WebFavoritesDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     onShareClick: (() -> Unit)? = null,
+    distances: FavoriteDistances? = null,
 ) {
     val strings = LocalWebStrings.current
+    val sheetStrings = strings.placeSheets.sheet
+    // The owner's choice: nearest first is an option of the list once the device location is known.
+    var nearestFirst by remember { mutableStateOf(false) }
+    val canSortByDistance = distances?.isFromDevice == true && savedPlaces.size > 1
+    val rows = favoriteSheetRows(
+        favorites = savedPlaces,
+        reference = distances?.reference,
+        sortByDistance = canSortByDistance && nearestFirst,
+        altitudeUnit = distances?.altitudeUnit ?: AltitudeUnit.METERS,
+    )
     BoxWithConstraints(modifier = modifier) {
         // On a phone in landscape the usual spacing would leave no room for the first favorite.
         // On a narrow one it would leave none for the name beside the forecast button.
@@ -89,6 +104,31 @@ fun WebFavoritesDialog(
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
                 )
+                if (savedPlaces.isNotEmpty() && distances?.reference != null) {
+                    Text(
+                        text = if (distances.isFromDevice) {
+                            sheetStrings.distancesFromYou
+                        } else {
+                            sheetStrings.distancesFromMapCenter
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (canSortByDistance) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(ActionSpacing)) {
+                        FilterChip(
+                            selected = !nearestFirst,
+                            onClick = { nearestFirst = false },
+                            label = { Text(sheetStrings.savedOrder) },
+                        )
+                        FilterChip(
+                            selected = nearestFirst,
+                            onClick = { nearestFirst = true },
+                            label = { Text(sheetStrings.nearestFirst) },
+                        )
+                    }
+                }
                 if (savedPlaces.isEmpty()) {
                     Text(
                         text = strings.favoritesEmpty,
@@ -102,11 +142,13 @@ fun WebFavoritesDialog(
                             .heightIn(max = ListMaxHeight)
                             .verticalScroll(rememberScrollState()),
                     ) {
-                        savedPlaces.forEachIndexed { index, place ->
+                        rows.forEachIndexed { index, row ->
+                            val place = requireNotNull(row.favorite)
                             if (index > 0) HorizontalDivider()
                             key(place.id) {
                                 FavoriteDialogRow(
                                     place = place,
+                                    detail = row.detail,
                                     onPlaceSelected = onPlaceSelected,
                                     onPlaceDeleted = onPlaceDeleted,
                                 )
@@ -136,6 +178,7 @@ fun WebFavoritesDialog(
 @Composable
 private fun FavoriteDialogRow(
     place: SavedPlace,
+    detail: String,
     onPlaceSelected: (SavedPlace) -> Unit,
     onPlaceDeleted: (SavedPlace) -> Unit,
 ) {
@@ -178,6 +221,7 @@ private fun FavoriteDialogRow(
         }
         OpenForecastTarget(
             place = place,
+            detail = detail,
             onClick = { onPlaceSelected(place) },
             modifier = Modifier.weight(1f),
         )
@@ -186,7 +230,7 @@ private fun FavoriteDialogRow(
 
 /** The "Forecast" pill only shows where to tap: the whole target is a single button. */
 @Composable
-private fun OpenForecastTarget(place: SavedPlace, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun OpenForecastTarget(place: SavedPlace, detail: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val strings = LocalWebStrings.current
     Row(
         modifier = modifier
@@ -206,7 +250,7 @@ private fun OpenForecastTarget(place: SavedPlace, onClick: () -> Unit, modifier:
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = favoriteCoordinatesLabel(place),
+                text = detail,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -224,12 +268,13 @@ private fun OpenForecastTarget(place: SavedPlace, onClick: () -> Unit, modifier:
     }
 }
 
-internal fun favoriteCoordinatesLabel(place: SavedPlace): String {
-    return "${place.latitude.toFixedDecimalString(COORDINATE_DECIMAL_PLACES)}, " +
-        place.longitude.toFixedDecimalString(COORDINATE_DECIMAL_PLACES)
-}
+/** Where the distances of the list are measured from; [reference] is null where nothing is known. */
+data class FavoriteDistances(
+    val reference: PlaceLocation?,
+    val isFromDevice: Boolean,
+    val altitudeUnit: AltitudeUnit,
+)
 
-private const val COORDINATE_DECIMAL_PLACES = 4
 private const val NAME_MAX_LINES = 2
 private val ShortScreenHeight = 360.dp
 private val NarrowScreenWidth = 440.dp
@@ -247,6 +292,7 @@ private fun WebFavoritesDialogPreview() {
     MaterialTheme {
         WebFavoritesDialog(
             savedPlaces = WebDestinationPreviewData.favoritePlaces,
+            distances = FavoriteDistances(PlacesSheetPreviewData.mapCenter, isFromDevice = true, AltitudeUnit.METERS),
             onPlaceSelected = {},
             onPlaceDeleted = {},
             onDismiss = {},

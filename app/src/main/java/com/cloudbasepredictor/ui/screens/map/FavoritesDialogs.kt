@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -13,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -37,10 +39,15 @@ internal fun FavoritesDialogsRoute(
     val sharedFavoritesImport by viewModel.sharedFavoritesImport.collectAsStateWithLifecycle()
     val sharedFavoritesSelection by viewModel.sharedFavoritesSelection.collectAsStateWithLifecycle()
     val receivedSharedLinks by viewModel.receivedSharedFavoritesLinks.collectAsStateWithLifecycle()
+    val deviceLocation by viewModel.deviceLocation.collectAsStateWithLifecycle()
+    val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
     ReportFavoriteFailures(viewModel)
     FavoritesDialogs(
         state = state,
         favorites = uiState.favoritePlaces,
+        reference = deviceLocation?.let { DistanceReference(it, isDevice = true) }
+            ?: remember(state.isListOpen) { viewModel.mapCenter() }?.let { DistanceReference(it, isDevice = false) },
+        altitudeUnit = displayUnits.altitude,
         opensAtStart = uiState.startWithFavorites,
         sharedFavoritesImport = sharedFavoritesImport,
         sharedFavoritesSelection = sharedFavoritesSelection,
@@ -49,7 +56,10 @@ internal fun FavoritesDialogsRoute(
         onSharedFavoritesSelectionChange = viewModel::selectSharedFavorites,
         onAddSharedFavorites = viewModel::addSharedFavorites,
         onDismissSharedFavorites = viewModel::dismissSharedFavorites,
-        onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
+        onPlaceClick = { place ->
+            viewModel.recordFavoriteOpened(place)
+            onOpenForecast(PlaceLocation.fromSavedPlace(place))
+        },
         onManualFavoriteSave = { place ->
             viewModel.addManualFavorite(place)
             if (opensAddedFavorite) onOpenForecast(PlaceLocation.fromSavedPlace(place))
@@ -80,6 +90,8 @@ internal fun FavoritesDialogs(
     opensAtStart: Boolean,
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
+    reference: DistanceReference? = null,
+    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     sharedFavoritesImport: FavoritesImportPlan? = null,
     sharedFavoritesSelection: SharedFavoritesSelection = SharedFavoritesSelection(),
     receivedSharedLinks: Int = 0,
@@ -102,8 +114,10 @@ internal fun FavoritesDialogs(
     }
 
     if (state.isListOpen) {
-        FavoritesListDialog(
+        FavoritesSheet(
             favorites = favorites,
+            reference = reference,
+            altitudeUnit = altitudeUnit,
             onPlaceClick = onPlaceClick,
             onAddManualClick = {
                 state.isListOpen = false
@@ -186,6 +200,7 @@ private fun FavoritesDialogsPreview() {
         FavoritesDialogs(
             state = FavoritesDialogsState(isListOpen = true),
             favorites = PreviewData.favoritePlaces,
+            reference = DistanceReference(PreviewData.mapCenter, isDevice = false),
             opensAtStart = false,
             onPlaceClick = {},
             onManualFavoriteSave = {},

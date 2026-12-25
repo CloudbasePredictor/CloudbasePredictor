@@ -9,9 +9,17 @@ import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.map.MapStartupRepository
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.UnitSettingsRepository
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import java.io.IOException
@@ -35,6 +43,7 @@ import org.junit.Test
 class MapViewModelFavoriteFailureTest {
     private val viewModelStore = ViewModelStore()
     private val inbox = SharedFavoritesInbox()
+    private val recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L }
 
     @Before
     fun setUp() {
@@ -185,6 +194,61 @@ class MapViewModelFavoriteFailureTest {
         assertEquals(listOf(MapEvent.FavoriteUpdateFailed), events)
     }
 
+    @Test
+    fun openedForecast_isRecordedAsRecentWithItsKind() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true)
+        backgroundScope.launch { viewModel.events.collect {} }
+
+        viewModel.selectLaunchSite(LAUNCH_SITE)
+        viewModel.openSelectedForecast()
+        viewModel.selectPoint(46.0, 10.0)
+        viewModel.openSelectedForecast()
+        runCurrent()
+
+        assertEquals(
+            listOf(RecentPlaceKind.POINT, RecentPlaceKind.LAUNCH_SITE),
+            viewModel.recentPlaces.value.map { it.kind },
+        )
+        assertEquals("Brauneck Süd", viewModel.recentPlaces.value.last().name)
+    }
+
+    @Test
+    fun starOfASheet_savesTheFavoriteUnderItsName() = runTest {
+        val saved = mutableListOf<SavedPlace>()
+        val viewModel = createViewModel(saveSucceeds = true, savedPlaces = saved)
+
+        viewModel.addFavorite(LAUNCH_SITE.toPlaceLocation())
+        runCurrent()
+
+        assertEquals(listOf("Brauneck Süd"), saved.map { it.name })
+        assertEquals(true, saved.single().isFavorite)
+    }
+
+    @Test
+    fun recentLaunchSite_isSelectedAsItsLaunchSiteOnceLoaded() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true, loadLaunchSites = { listOf(LAUNCH_SITE) })
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.loadSheetLaunchSites(LAUNCH_SITE.toPlaceLocation())
+        runCurrent()
+
+        viewModel.selectSheetPlace(LAUNCH_SITE.toPlaceLocation(), launchSite = null, favorite = null)
+        runCurrent()
+
+        assertEquals(listOf(LAUNCH_SITE), viewModel.sheetLaunchSites.value)
+        assertEquals(LAUNCH_SITE, viewModel.uiState.value.selectedLaunchSite)
+    }
+
+    @Test
+    fun recentPoint_isSelectedUnderItsName() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+
+        viewModel.selectSheetPlace(PlaceLocation(46.0, 10.0, "Somewhere"), launchSite = null, favorite = null)
+        runCurrent()
+
+        assertEquals("Somewhere", viewModel.uiState.value.selectedPlace?.name)
+    }
+
     private fun MapViewModel.loadBrauneckLaunchSites() =
         loadLaunchSitesForVisibleBounds(north = 47.7, south = 47.6, west = 11.4, east = 11.6, zoom = 12.0)
 
@@ -223,6 +287,13 @@ class MapViewModelFavoriteFailureTest {
             override fun clear() = Unit
         },
         sharedFavoritesInbox = inbox,
+        recentPlacesStore = recentPlaces,
+        deviceLocationState = DeviceLocationState(),
+        unitSettingsRepository = object : UnitSettingsRepository {
+            override val unitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
+            override val displayUnits = MutableStateFlow(UnitPreset.METRIC_KMH.resolveDisplayUnits())
+            override fun setUnitPreset(unitPreset: UnitPreset) = Unit
+        },
     ).also { viewModelStore.put("map", it) }
 
     private companion object {

@@ -193,10 +193,10 @@ type_into Name Smoke
 type_into Coordinates "45.0,-30.0"
 step tap text Save
 
-# Picking the favorite opens its forecast; visit every view. It is found by its coordinates, which
-# Favorites lists under the name.
+# Picking the favorite opens its forecast; visit every view. The Favorites sheet lists it by its
+# name; the coordinates follow the distance below it.
 step tap text Favorites
-step tap text "45.0000, -30.0000"
+step tap text Smoke
 step see content-desc Stuve 60
 for mode in Stuve Wind Cloud Thermic; do
   step tap content-desc "$mode"

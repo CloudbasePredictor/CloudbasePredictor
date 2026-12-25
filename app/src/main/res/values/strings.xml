@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">Delete %1$s from favorites?</string>
     <string name="label_name">Name</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favorites</string>
     <string name="favorites_empty_message">No favorites yet. Tap the star on the forecast screen to save a place.</string>
     <string name="dialog_title_add_manual_favorite">Add Favorite Manually</string>
@@ -378,4 +378,26 @@
     <string name="places_action_rename">Rename</string>
     <string name="places_rename_title">Rename place</string>
     <string name="places_share_all">Share all</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">Recent</string>
+    <string name="map_chip_launch_sites">Launch sites</string>
+    <string name="places_near_map_center">Near the map center</string>
+    <string name="places_near_you">Near you</string>
+    <string name="places_map_area">Map area</string>
+    <string name="places_near_me">Near me</string>
+    <string name="places_launch_sites_empty">No launch sites near here. Move the map to another area.</string>
+    <string name="places_recent_empty">The places whose forecast you open appear here.</string>
+    <string name="places_clear">Clear</string>
+    <string name="places_saved_order">Saved order</string>
+    <string name="places_nearest_first">Nearest first</string>
+    <string name="places_distances_from_you">Distances from your location</string>
+    <string name="places_distances_from_map_center">Distances from the map center</string>
+    <string name="places_add_favorite">Add %1$s to favorites</string>
+    <string name="places_is_favorite">%1$s is a favorite</string>
+    <string name="places_kind_launch_site">Launch site</string>
+    <string name="places_kind_point">Point</string>
+    <string name="places_kind_favorite">Favorite</string>
+    <string name="places_today">today, %1$s</string>
+    <string name="places_yesterday">yesterday, %1$s</string>
+    <string name="places_best_directions">best %1$s</string>
 </resources>

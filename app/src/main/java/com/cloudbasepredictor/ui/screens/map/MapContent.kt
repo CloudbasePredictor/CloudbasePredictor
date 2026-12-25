@@ -66,6 +66,8 @@ internal fun MapContent(
     onFavoriteTapped: (SavedPlace) -> Unit,
     onLaunchSiteTapped: (ParaglidingLaunchSite) -> Unit,
     modifier: Modifier = Modifier,
+    /** The launch sites of the open Launch sites sheet with the numbers of their rows. */
+    launchSiteNumbers: List<NumberedLaunchSite> = emptyList(),
     locationLayer: @Composable @MaplibreComposable () -> Unit = {},
 ) {
     val featureCollections = remember(showLaunchSites, markerLayerData) {
@@ -157,6 +159,7 @@ internal fun MapContent(
             MapMarkerLayers(
                 featureCollections = featureCollections,
                 favoriteLabelPlaces = markerLayerData.favoriteLabelPlaces,
+                launchSiteNumbers = if (showLaunchSites) launchSiteNumbers else emptyList(),
             )
             locationLayer()
         }
@@ -308,6 +311,7 @@ private fun View.findMapView(): MapView? {
 private fun MapMarkerLayers(
     featureCollections: MapFeatureCollections,
     favoriteLabelPlaces: List<SavedPlace>,
+    launchSiteNumbers: List<NumberedLaunchSite>,
 ) {
     val launchSitesSource = rememberGeoJsonSource(
         data = GeoJsonData.JsonString(featureCollections.launchSites),
@@ -424,6 +428,8 @@ private fun MapMarkerLayers(
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),
     )
+
+    LaunchSiteNumbersLayer(launchSiteNumbers)
 
     val markerSource = rememberGeoJsonSource(
         data = GeoJsonData.JsonString(featureCollections.selectedCoordinate),

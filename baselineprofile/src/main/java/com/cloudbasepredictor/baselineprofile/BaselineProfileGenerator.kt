@@ -31,6 +31,7 @@ class BaselineProfileGenerator {
         useSimulatedForecast()
         pressHome()
         startActivityAndWait()
+        openPlaceSheets()
         openForecastFromMap()
     }
 }
@@ -57,6 +58,18 @@ private fun MacrobenchmarkScope.useSimulatedForecast() {
     device.pressBack()
 }
 
+/** Opens the Launch sites and the Recent sheets from the chips of the map and closes them again. */
+private fun MacrobenchmarkScope.openPlaceSheets() {
+    device.waitFor(By.text(LAUNCH_SITES)).click()
+    device.waitFor(By.text(NEAR_MAP_CENTER))
+    device.pressBack()
+    device.wait(Until.gone(By.text(NEAR_MAP_CENTER)), TIMEOUT_MILLIS)
+    device.waitFor(By.text(RECENT)).click()
+    device.waitFor(By.text(Pattern.compile("$CLEAR|$RECENT_EMPTY")))
+    device.pressBack()
+    device.wait(Until.gone(By.text(Pattern.compile("$CLEAR|$RECENT_EMPTY"))), TIMEOUT_MILLIS)
+}
+
 /** Opens the forecast of the point in the middle of the map and waits until its chart shows. */
 private fun MacrobenchmarkScope.openForecastFromMap() {
     device.waitFor(By.descStartsWith(MAP_DESCRIPTION)).click()
@@ -75,5 +88,10 @@ private const val DATA_SOURCE_SIMULATED = "Simulated"
 // MapLibre's description of its map view.
 private const val MAP_DESCRIPTION = "Showing a Map"
 private const val SHOW_FORECAST = "Show forecast"
+private const val LAUNCH_SITES = "Launch sites"
+private const val NEAR_MAP_CENTER = "Near the map center"
+private const val RECENT = "Recent"
+private const val CLEAR = "Clear"
+private const val RECENT_EMPTY = "The places whose forecast you open appear here."
 private const val TIMEOUT_MILLIS = 10_000L
 private const val SHORT_WAIT_MILLIS = 2_000L

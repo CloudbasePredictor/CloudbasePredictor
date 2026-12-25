@@ -439,7 +439,9 @@ function captureFavourites() {
   findNode(BRAUNECK.name);
   sleep(1500);
   capture("favourites");
-  tapLabel("Cancel");
+  // The favorites are a sheet without a Cancel button; Back closes it.
+  shell("input keyevent KEYCODE_BACK");
+  sleep(700);
 }
 
 // Starts from a clean installation, so both themes show the same altitude range.

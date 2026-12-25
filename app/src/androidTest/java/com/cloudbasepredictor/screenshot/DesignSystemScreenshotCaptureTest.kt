@@ -35,6 +35,7 @@ import com.cloudbasepredictor.testutil.copyAsShell
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
+import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnPresentation
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
@@ -53,6 +54,8 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_C
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.screens.map.FavoritesDialogs
+import com.cloudbasepredictor.ui.screens.map.MapCameraData
+import com.cloudbasepredictor.ui.screens.map.MapPlacesState
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.screens.map.MapUiState
 import com.cloudbasepredictor.ui.screens.map.rememberFavoritesDialogsState
@@ -753,6 +756,26 @@ class DesignSystemScreenshotCaptureTest {
     }
 
     @Test
+    fun captureLaunchSitesSheetLight() {
+        capturePlacesSheet("sheet_launch_sites_light", MapTestTags.LAUNCH_SITES_CHIP, darkTheme = false)
+    }
+
+    @Test
+    fun captureLaunchSitesSheetDark() {
+        capturePlacesSheet("sheet_launch_sites_dark", MapTestTags.LAUNCH_SITES_CHIP, darkTheme = true)
+    }
+
+    @Test
+    fun captureRecentSheetLight() {
+        capturePlacesSheet("sheet_recent_light", MapTestTags.RECENT_CHIP, darkTheme = false)
+    }
+
+    @Test
+    fun captureRecentSheetDark() {
+        capturePlacesSheet("sheet_recent_dark", MapTestTags.RECENT_CHIP, darkTheme = true)
+    }
+
+    @Test
     fun captureFavoritesDialogEmptyLight() {
         captureFavoritesDialogEmpty("dialog_favorites_empty_light", darkTheme = false)
     }
@@ -1282,6 +1305,39 @@ class DesignSystemScreenshotCaptureTest {
         showMapWithFavorites(PreviewData.mapUiState, darkTheme)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
+        composeRule.waitForIdle()
+        captureCurrentWindow(name)
+    }
+
+    /** The sheet that [chip] opens over the map around the Brauneck, with the sites and places of the previews. */
+    private fun capturePlacesSheet(name: String, chip: String, darkTheme: Boolean) {
+        val center = PreviewData.mapCenter
+        composeRule.setContent {
+            CloudbasePredictorTheme(darkTheme = darkTheme) {
+                MapScreen(
+                    uiState = PreviewData.mapUiState.copy(
+                        selectedPlace = null,
+                        initialCamera = MapCameraData(center.latitude, center.longitude, zoom = 11.0),
+                        launchSites = PlacesSheetPreviewData.launchSites,
+                    ),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    places = MapPlacesState(
+                        // As long ago as in the previews, so that the times read "today" and "yesterday".
+                        recentPlaces = PlacesSheetPreviewData.recentPlaces.map { place ->
+                            val age = PlacesSheetPreviewData.NOW_MILLIS - place.openedAtMillis
+                            place.copy(openedAtMillis = System.currentTimeMillis() - age)
+                        },
+                        sheetLaunchSites = PlacesSheetPreviewData.launchSites,
+                    ),
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(chip).performClick()
         composeRule.waitForIdle()
         captureCurrentWindow(name)
     }

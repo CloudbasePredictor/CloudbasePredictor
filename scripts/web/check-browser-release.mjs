@@ -831,6 +831,8 @@ try {
     `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
   );
 
+  await exercisePlacesSheets(browser);
+
   // The browser must never contact ParaglidingEarth directly — the snapshot is same-origin only.
   const paraglidingRequests = requestedUrls.filter((url) => /paragliding\.?earth|paraglidingearth\.com/iu.test(url));
   check(
@@ -5178,6 +5180,70 @@ function describeAccessibleState(node) {
   if (exposed.length > 0) return exposed.join(", ");
   const fallback = accessibleToggleValue(node);
   return fallback === undefined ? "selection state not exposed" : `accessible-name state=${fallback}`;
+}
+
+// The Recent and Launch sites chips of the map open their sheets over the map. The launch sites are the
+// nearest around the map center, numbered like their flags; a row shows the site with its card, and
+// closing that card goes back to the sheet. Recent lists the place whose forecast was opened, and Clear
+// empties it.
+async function exercisePlacesSheets(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const sheetOpen = (title) => (nodes) => nodes.some((node) => node.name.trim() === title && !INTERACTIVE_ROLES.has(node.role));
+  await clickAccessibleControl(client, "Launch sites", timeout);
+  const sitesNodes = await waitForAccessibility(
+    client,
+    (nodes) => sheetOpen("Launch sites")(nodes) && nodes.some((node) => /^Add .+ to favorites$/u.test(node.name.trim())),
+    timeout,
+    "Launch sites sheet with rows",
+  );
+  const firstStar = sitesNodes.find((node) => /^Add .+ to favorites$/u.test(node.name.trim()));
+  const firstSite = firstStar.name.trim().replace(/^Add /u, "").replace(/ to favorites$/u, "");
+  const numbers = await evaluate(
+    client,
+    `[...document.querySelectorAll(".cloudbase-map-flag-number")].map((badge) => badge.textContent)`,
+  );
+  check("launch-site flags show the numbers of the sheet", numbers.includes("1"), numbers.join(","));
+  const row = sitesNodes.find(
+    (node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(firstSite) && !node.name.includes("favorite"),
+  );
+  check("the nearest launch site is a row of the sheet", row?.backendDOMNodeId !== undefined, firstSite);
+  await clickBackendNode(client, row.backendDOMNodeId);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-selection-label")?.textContent === ${JSON.stringify(firstSite)} &&
+      document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
+    timeout,
+    "card of the launch site of the sheet",
+  );
+  check("a row of the sheet closes it", !sheetOpen("Launch sites")(await accessibilitySnapshot(client)));
+  await evaluate(client, `document.querySelector(".cloudbase-map-selection-close").click()`);
+  await waitForAccessibility(client, sheetOpen("Launch sites"), timeout, "Launch sites sheet back after the card");
+  check("closing the card of a row opens the sheet again", true);
+  await pressKey(client, "Escape", 27);
+  await waitForAccessibility(client, (nodes) => !sheetOpen("Launch sites")(nodes), timeout, "Launch sites sheet closes");
+
+  await clickAccessibleControl(client, "Recent", timeout);
+  const recentNodes = await waitForAccessibility(
+    client,
+    (nodes) => sheetOpen("Recent")(nodes) && findAccessibleControl(nodes, "Clear") !== undefined,
+    timeout,
+    "Recent sheet with places",
+  );
+  check(
+    "Recent lists the place whose forecast was opened",
+    recentNodes.some((node) => node.name.trim().startsWith(MOCK_LOCATION.name)),
+    MOCK_LOCATION.name,
+  );
+  await clickAccessibleControl(client, "Clear", timeout);
+  await waitForAccessibility(
+    client,
+    (nodes) => nodes.some((node) => node.name.trim() === "The places whose forecast you open appear here."),
+    timeout,
+    "Recent after Clear",
+  );
+  check("Clear empties the recent places", true);
+  await pressKey(client, "Escape", 27);
+  await waitForAccessibility(client, (nodes) => !sheetOpen("Recent")(nodes), timeout, "Recent sheet closes");
 }
 
 async function waitForAccessibleControl(client, name, timeoutMillis, label = name) {

@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">Eliminar %1$s dos favoritos?</string>
     <string name="label_name">Nome</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favoritos</string>
     <string name="favorites_empty_message">Ainda não há favoritos. Toque na estrela no ecrã de previsão para guardar um local.</string>
     <string name="dialog_title_add_manual_favorite">Adicionar favorito manualmente</string>
@@ -379,4 +379,26 @@
     <string name="places_action_rename">Renomear</string>
     <string name="places_rename_title">Renomear local</string>
     <string name="places_share_all">Partilhar todos</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">Recentes</string>
+    <string name="map_chip_launch_sites">Locais de descolagem</string>
+    <string name="places_near_map_center">Perto do centro do mapa</string>
+    <string name="places_near_you">Perto de si</string>
+    <string name="places_map_area">Área do mapa</string>
+    <string name="places_near_me">Perto de mim</string>
+    <string name="places_launch_sites_empty">Não há locais de descolagem por perto. Mova o mapa para outra zona.</string>
+    <string name="places_recent_empty">Aqui aparecem os lugares cuja previsão abre.</string>
+    <string name="places_clear">Limpar</string>
+    <string name="places_saved_order">Ordem guardada</string>
+    <string name="places_nearest_first">Mais próximos primeiro</string>
+    <string name="places_distances_from_you">Distâncias a partir da sua localização</string>
+    <string name="places_distances_from_map_center">Distâncias a partir do centro do mapa</string>
+    <string name="places_add_favorite">Adicionar %1$s aos favoritos</string>
+    <string name="places_is_favorite">%1$s é um favorito</string>
+    <string name="places_kind_launch_site">Local de descolagem</string>
+    <string name="places_kind_point">Ponto</string>
+    <string name="places_kind_favorite">Favorito</string>
+    <string name="places_today">hoje, %1$s</string>
+    <string name="places_yesterday">ontem, %1$s</string>
+    <string name="places_best_directions">melhor %1$s</string>
 </resources>

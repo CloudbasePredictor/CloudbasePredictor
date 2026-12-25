@@ -33,6 +33,7 @@ import kotlin.reflect.KClass
         DispatcherModule::class,
         ForecastModule::class,
         NetworkModule::class,
+        PlacesModule::class,
         RepositoryModule::class,
     ],
 )

@@ -9,10 +9,12 @@ import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
@@ -33,6 +35,11 @@ class WebAppEnvironment(
     val placeSearch: PlaceSearch,
     val chartViewportStore: ForecastChartViewportStore,
     val panePreferences: PanePreferences,
+    /** The places whose forecast was opened, for the Recent sheet of the map. */
+    val recentPlaces: RecentPlacesStore,
+    /** Local days and times for the Recent sheet, in the language of this BCP-47 tag. */
+    val localTimeFormat: (languageTag: String) -> LocalTimeFormat,
+    val nowMillis: () -> Long,
     val systemLanguageTag: String? = null,
     /** The places of the link of shared favorites that opened the page, if one did. */
     val incomingFavorites: List<SharedFavorite>? = null,

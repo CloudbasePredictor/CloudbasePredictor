@@ -1,0 +1,131 @@
+@file:Suppress("FunctionNaming", "MagicNumber")
+
+package com.cloudbasepredictor.ui.preview
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.cloudbasepredictor.data.place.RecentPlace
+import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.model.LaunchSiteOrientation
+import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.PlaceRowTexts
+import com.cloudbasepredictor.ui.places.PlacesSheetStrings
+import com.cloudbasepredictor.ui.places.favoriteSheetRows
+import com.cloudbasepredictor.ui.places.launchSiteSheetRows
+import com.cloudbasepredictor.ui.places.recentSheetRows
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+
+/** Launch sites around the Brauneck and the places a pilot opened there, for the previews of the sheets. */
+object PlacesSheetPreviewData {
+    val rowTexts = PlaceRowTexts(
+        launchSite = "Launch site",
+        point = "Point",
+        favorite = "Favorite",
+        today = "today, %s",
+        yesterday = "yesterday, %s",
+        bestDirections = "best %s",
+    )
+
+    val strings = PlacesSheetStrings(
+        launchSites = "Launch sites",
+        recent = "Recent",
+        favorites = "Favorites",
+        nearMapCenter = "Near the map center",
+        nearYou = "Near you",
+        mapArea = "Map area",
+        nearMe = "Near me",
+        launchSitesEmpty = "No launch sites near here. Move the map to another area.",
+        recentEmpty = "The places whose forecast you open appear here.",
+        clear = "Clear",
+        savedOrder = "Saved order",
+        nearestFirst = "Nearest first",
+        distancesFromYou = "Distances from your location",
+        distancesFromMapCenter = "Distances from the map center",
+        addFavorite = "Add %s to favorites",
+        isFavorite = "%s is a favorite",
+        rows = rowTexts,
+    )
+
+    val mapCenter = PlaceLocation(latitude = 47.6650, longitude = 11.5300)
+
+    val launchSites = listOf(
+        site("brauneck-sw", "Brauneck SW", 47.6650, 11.5180, 1520, "S" to 2, "SW" to 2, "W" to 1),
+        site("brauneck-n", "Brauneck Nord", 47.6680, 11.5230, 1500, "N" to 2, "NE" to 1),
+        site("blomberg", "Blomberg", 47.7330, 11.4930, 1200, "NE" to 2, "E" to 1),
+        site("wallberg", "Wallberg", 47.6640, 11.7920, 1620, "S" to 2, "SE" to 2),
+        site("jochberg", "Jochberg", 47.6200, 11.3830, 1565, "W" to 2),
+    )
+
+    val launchSiteRows = launchSiteSheetRows(
+        sites = launchSites,
+        reference = mapCenter,
+        favorites = ForecastPreviewData.favoritePlaces,
+        altitudeUnit = AltitudeUnit.METERS,
+        texts = rowTexts,
+    )
+
+    /** Tuesday, 16 December 2025, 18:00 UTC. */
+    const val NOW_MILLIS = 1_765_908_000_000L
+
+    val recentPlaces = listOf(
+        RecentPlace("Brauneck SW", 47.6650, 11.5180, RecentPlaceKind.LAUNCH_SITE, NOW_MILLIS - 3_600_000L * 9),
+        RecentPlace(null, 47.6803, 11.5741, RecentPlaceKind.POINT, NOW_MILLIS - 3_600_000L * 30),
+        RecentPlace("Wallberg", 47.6640, 11.7920, RecentPlaceKind.LAUNCH_SITE, NOW_MILLIS - 3_600_000L * 24 * 4),
+    )
+
+    private val WEEKDAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+    /** Days and times in UTC, so that the previews look the same everywhere. */
+    val timeFormat = object : LocalTimeFormat {
+        override fun localDay(epochMillis: Long): Long = epochMillis / DAY_MILLIS
+        override fun timeOfDay(epochMillis: Long): String {
+            val minutes = (epochMillis % DAY_MILLIS) / 60_000L
+            return "${(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}"
+        }
+        override fun weekday(epochMillis: Long): String = WEEKDAYS[((epochMillis / DAY_MILLIS + 3) % 7).toInt()]
+        override fun date(epochMillis: Long): String = "${(epochMillis / DAY_MILLIS)}"
+    }
+
+    val recentRows = recentSheetRows(
+        recent = recentPlaces,
+        favorites = ForecastPreviewData.favoritePlaces,
+        nowMillis = NOW_MILLIS,
+        timeFormat = timeFormat,
+        texts = rowTexts,
+    )
+
+    val favoriteRows = favoriteSheetRows(
+        favorites = ForecastPreviewData.favoritePlaces,
+        reference = mapCenter,
+        sortByDistance = true,
+        altitudeUnit = AltitudeUnit.METERS,
+    )
+
+    private fun site(
+        id: String,
+        name: String,
+        latitude: Double,
+        longitude: Double,
+        altitudeMeters: Int,
+        vararg orientations: Pair<String, Int>,
+    ) = ParaglidingLaunchSite(
+        id = id,
+        name = name,
+        latitude = latitude,
+        longitude = longitude,
+        altitudeMeters = altitudeMeters,
+        orientations = orientations.map { (direction, rating) -> LaunchSiteOrientation(direction, rating) },
+    )
+
+    private const val DAY_MILLIS = 86_400_000L
+}
+
+@Preview
+@Composable
+private fun PlacesSheetPreviewDataPreview() {
+    CloudbasePredictorTheme { Text(PlacesSheetPreviewData.launchSiteRows.first().detail) }
+}

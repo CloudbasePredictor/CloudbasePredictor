@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">要将 %1$s 从收藏中删除吗？</string>
     <string name="label_name">名称</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">收藏</string>
     <string name="favorites_empty_message">还没有收藏。点击预报界面上的星标即可保存地点。</string>
     <string name="dialog_title_add_manual_favorite">手动添加收藏</string>
@@ -377,4 +377,26 @@
     <string name="places_action_rename">重命名</string>
     <string name="places_rename_title">重命名地点</string>
     <string name="places_share_all">全部分享</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">最近</string>
+    <string name="map_chip_launch_sites">起飞场</string>
+    <string name="places_near_map_center">地图中心附近</string>
+    <string name="places_near_you">你附近</string>
+    <string name="places_map_area">地图区域</string>
+    <string name="places_near_me">我附近</string>
+    <string name="places_launch_sites_empty">附近没有起飞场。请把地图移到其他区域。</string>
+    <string name="places_recent_empty">你打开过预报的地点会显示在这里。</string>
+    <string name="places_clear">清除</string>
+    <string name="places_saved_order">保存顺序</string>
+    <string name="places_nearest_first">最近的在前</string>
+    <string name="places_distances_from_you">与你所在位置的距离</string>
+    <string name="places_distances_from_map_center">与地图中心的距离</string>
+    <string name="places_add_favorite">将 %1$s 加入收藏</string>
+    <string name="places_is_favorite">%1$s 已在收藏中</string>
+    <string name="places_kind_launch_site">起飞场</string>
+    <string name="places_kind_point">地点</string>
+    <string name="places_kind_favorite">收藏</string>
+    <string name="places_today">今天 %1$s</string>
+    <string name="places_yesterday">昨天 %1$s</string>
+    <string name="places_best_directions">最佳 %1$s</string>
 </resources>

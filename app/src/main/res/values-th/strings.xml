@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">ลบ %1$s ออกจากรายการโปรดหรือไม่</string>
     <string name="label_name">ชื่อ</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">รายการโปรด</string>
     <string name="favorites_empty_message">ยังไม่มีรายการโปรด แตะที่ดาวบนหน้าจอพยากรณ์เพื่อบันทึกสถานที่</string>
     <string name="dialog_title_add_manual_favorite">เพิ่มรายการโปรดด้วยตนเอง</string>
@@ -377,4 +377,26 @@
     <string name="places_action_rename">เปลี่ยนชื่อ</string>
     <string name="places_rename_title">เปลี่ยนชื่อสถานที่</string>
     <string name="places_share_all">แชร์ทั้งหมด</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">ล่าสุด</string>
+    <string name="map_chip_launch_sites">จุดบินขึ้น</string>
+    <string name="places_near_map_center">ใกล้กลางแผนที่</string>
+    <string name="places_near_you">ใกล้คุณ</string>
+    <string name="places_map_area">พื้นที่แผนที่</string>
+    <string name="places_near_me">ใกล้ฉัน</string>
+    <string name="places_launch_sites_empty">ไม่มีจุดบินขึ้นใกล้ที่นี่ เลื่อนแผนที่ไปยังพื้นที่อื่น</string>
+    <string name="places_recent_empty">สถานที่ที่คุณเปิดดูพยากรณ์จะแสดงที่นี่</string>
+    <string name="places_clear">ล้าง</string>
+    <string name="places_saved_order">ตามลำดับที่บันทึก</string>
+    <string name="places_nearest_first">ใกล้ที่สุดก่อน</string>
+    <string name="places_distances_from_you">ระยะทางจากตำแหน่งของคุณ</string>
+    <string name="places_distances_from_map_center">ระยะทางจากกลางแผนที่</string>
+    <string name="places_add_favorite">เพิ่ม %1$s ในรายการโปรด</string>
+    <string name="places_is_favorite">%1$s อยู่ในรายการโปรด</string>
+    <string name="places_kind_launch_site">จุดบินขึ้น</string>
+    <string name="places_kind_point">จุด</string>
+    <string name="places_kind_favorite">รายการโปรด</string>
+    <string name="places_today">วันนี้ %1$s</string>
+    <string name="places_yesterday">เมื่อวาน %1$s</string>
+    <string name="places_best_directions">ดีที่สุด %1$s</string>
 </resources>

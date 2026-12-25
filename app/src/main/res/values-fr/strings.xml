@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">Supprimer %1$s des favoris\u00A0?</string>
     <string name="label_name">Nom</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favoris</string>
     <string name="favorites_empty_message">Aucun favori pour le moment. Appuyez sur l\'étoile de l\'écran de prévisions pour enregistrer un lieu.</string>
     <string name="dialog_title_add_manual_favorite">Ajouter un favori manuellement</string>
@@ -379,4 +379,26 @@
     <string name="places_action_rename">Renommer</string>
     <string name="places_rename_title">Renommer le lieu</string>
     <string name="places_share_all">Tout partager</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">Récents</string>
+    <string name="map_chip_launch_sites">Sites de décollage</string>
+    <string name="places_near_map_center">Près du centre de la carte</string>
+    <string name="places_near_you">Près de vous</string>
+    <string name="places_map_area">Zone de la carte</string>
+    <string name="places_near_me">Près de moi</string>
+    <string name="places_launch_sites_empty">Aucun site de décollage à proximité. Déplacez la carte vers une autre zone.</string>
+    <string name="places_recent_empty">Les lieux dont vous ouvrez la prévision apparaissent ici.</string>
+    <string name="places_clear">Effacer</string>
+    <string name="places_saved_order">Ordre enregistré</string>
+    <string name="places_nearest_first">Les plus proches d’abord</string>
+    <string name="places_distances_from_you">Distances depuis votre position</string>
+    <string name="places_distances_from_map_center">Distances depuis le centre de la carte</string>
+    <string name="places_add_favorite">Ajouter %1$s aux favoris</string>
+    <string name="places_is_favorite">%1$s est un favori</string>
+    <string name="places_kind_launch_site">Site de décollage</string>
+    <string name="places_kind_point">Point</string>
+    <string name="places_kind_favorite">Favori</string>
+    <string name="places_today">aujourd’hui, %1$s</string>
+    <string name="places_yesterday">hier, %1$s</string>
+    <string name="places_best_directions">idéal %1$s</string>
 </resources>
