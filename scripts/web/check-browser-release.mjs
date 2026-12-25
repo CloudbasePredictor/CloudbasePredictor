@@ -1006,11 +1006,12 @@ try {
   const placeName = await exercisePlaceName(browser, baseUrl);
   const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
-  const foehn = await exerciseFoehn(browser, baseUrl, apiMocks);
   // After the day row: the swipe loads the same model, and its saved forecast has no warmer day.
   const touch = await exerciseTouch(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
   const terrainRequests = await exerciseTerrainRequests(browser, baseUrl, apiMocks);
+  // Drops the saved forecasts at the end; the checks before it rely on theirs.
+  const foehn = await exerciseFoehn(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
@@ -3053,6 +3054,19 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `foehn ${view} day ${day}`);
   };
 
+  // The recorded forecast has one day; the marks need the next days too. A saved forecast of one day
+  // would be shown instead, so the forecasts saved before are dropped, here and again at the end.
+  const clearSavedForecasts = async () => {
+    await client.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+    const { origin } = new URL(appUrl);
+    await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+    // A page of the origin, whose storage the next opening prepares.
+    await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
+    await waitForExpression(client, `location.origin === ${JSON.stringify(origin)}`, timeout, "origin");
+  };
+  await clearSavedForecasts();
+  apiMocks.repeatsDay = true;
   for (const view of ["thermic", "wind"]) {
     await open(MOCK_LOCATION, view, 0);
     await checkEventually(
@@ -3113,6 +3127,8 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
     `${apiMocks.foehnRequests.length - requestsBefore} requests`,
   );
   apiMocks.location = MOCK_LOCATION;
+  apiMocks.repeatsDay = false;
+  await clearSavedForecasts();
   return { foehnRequests: apiMocks.foehnRequests.length };
 }
 
