@@ -80,6 +80,9 @@
     <string name="settings_map">Map</string>
     <string name="settings_show_launch_sites">Show launch sites</string>
     <string name="settings_start_with_favorites">Start with favorites</string>
+    <string name="settings_forecast">Forecast</string>
+    <string name="settings_show_foehn">Show foehn in the Alps</string>
+    <string name="settings_show_foehn_description">Pressure difference across the main ridge</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_theme">Theme</string>

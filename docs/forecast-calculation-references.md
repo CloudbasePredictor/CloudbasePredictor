@@ -210,6 +210,130 @@ with and without the mark: base, cells, top and hours are identical, and the mar
 and without a drawn base. `ThermalTerrainForecastTest` checks the 300 m rule on a made-up sounding against the
 condensation height of the 2 m air by Espy's rule of 125 m per degree of dew point spread.
 
+## Foehn in the Alps
+
+No open foehn forecast for the Alps was found, so the app estimates foehn itself from the sea-level pressure on both
+sides of the main ridge. The code is `engine/.../domain/foehn` (rule, ridge, region) and `shared/.../data/foehn`
+(request and storage). The rule describes the flow over the Alps, not whether foehn reaches a given valley: no signal
+does not mean that a place is safe, and the levels do not say "dangerous".
+
+### Rule
+
+`D` = sea-level pressure (`pressure_msl`, model `icon_seamless`) at the south point minus the north point of the
+sector, hPa, hour by hour. North of the ridge a positive `D` means south foehn; south of it a negative `D` means north
+foehn. A level holds from the limit on, on the size of `D` towards the place:
+
+| Distance from the main ridge | possible | likely | likely, November to February | strong |
+|---|---|---|---|---|
+| North, 0 to 65 km | none | 2 | 2 | 6 |
+| North, over 65 km | 2 | 4 | 4 | 8 |
+| South, 0 to 15 km | 2 | 3 | 3.5 | 6 |
+| South, 15 to 50 km | 3 | 4 | 7 | 10 |
+| South, over 50 km | 4 | 5 | 6 | 12 |
+
+- A missing value of either point gives "no data" for that hour, never an empty hour.
+- Levels exist for today and the next 4 days. At 5 to 6 days most zones found only 58 to 79 % of the foehn days.
+- The month is that of the local hour.
+
+### Region
+
+| Longitude | North of the ridge | South of the ridge | Pair, south - north |
+|---|---|---|---|
+| 6.8 to 9.8 E | up to 85 km | up to 85 km | Lugano 46.00 N 8.96 E - Zurich-Kloten 47.48 N 8.54 E |
+| 9.8 to 12.8 E | up to 85 km | not shown | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+
+- 85 km holds the Bavarian mountains (Brauneck 72, Tegelberg 76, Kampenwand 75, Hochfelln 76 km) and the Saentis
+  (82 km), and leaves out Munich (123), Kempten (101) and Zurich (91 km).
+- West of 7.0 E only north of 46.15 N: around Chamonix and Mont Blanc the rule does not work. West of 6.8 E and east
+  of 12.8 E nothing is shown; south of the ridge between 9.8 and 12.8 E (South Tyrol) neither, for now.
+- Outside the region nothing about foehn is asked for or shown.
+
+The main ridge is an own line, latitude and longitude from west to east: 45.83 6.86, 45.87 7.17, 45.98 7.66,
+45.94 7.87, 46.25 8.03, 46.48 8.39, 46.56 8.56, 46.56 8.80, 46.50 9.17, 46.51 9.33, 46.40 9.70, 46.41 10.02,
+46.83 10.51, 46.90 11.10, 47.00 11.51, 47.08 12.19, 47.07 12.69, 47.12 13.10, 47.25 13.56, 47.27 14.07, 47.45 14.67,
+47.60 15.50. The distance is to the nearest segment, on a plane through the place (111.195 km per degree of latitude,
+the degree of longitude shortened by the cosine of the latitude); the side is the side of that segment. The limits
+were scored with this line.
+
+### Western exception
+
+In the west of the Swiss sector foehn rarely reaches the valley floors. North of the ridge two boxes take the limits
+of "North, over 65 km" at any distance:
+
+| Box | South | North | West | East |
+|---|---|---|---|---|
+| Lower Valais from Sion down, Chablais | - | 46.45 N | 6.8 E | 7.42 E |
+| Lowland valleys of the Bernese Oberland, lakes of Thun and Brienz | 46.65 N | - | 6.8 E | 8.10 E |
+
+`FoehnRegionTest` checks them with these places (coordinates of the centre from Wikipedia, rounded):
+
+| Place | Latitude, longitude | Distance | Limits |
+|---|---|---|---|
+| Visp | 46.293 N 7.882 E | 12 km | North, 0 to 65 km |
+| Crans-Montana | 46.313 N 7.488 E | 39 km | North, 0 to 65 km |
+| Adelboden | 46.492 N 7.560 E | 45 km | North, 0 to 65 km |
+| Sion | 46.231 N 7.359 E | 34 km | North, over 65 km |
+| Evionnaz | 46.182 N 7.023 E | 36 km | North, over 65 km |
+| Aigle | 46.318 N 6.971 E | 52 km | North, over 65 km |
+| Interlaken | 46.686 N 7.863 E | 44 km | North, over 65 km |
+
+Grindelwald, Lauterbrunnen and Meiringen, valleys with frequent foehn, stay outside. The far-zone limits for Sion,
+Evionnaz, Aigle and Interlaken were chosen because foehn is rare there; this choice has no unseen test.
+
+### Request and storage
+
+One request per sector asks Open-Meteo for `pressure_msl` of `icon_seamless` at its two fixed points, 5 days in the
+time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2 weighted calls. It holds no
+coordinate of the user and is not sent with the setting off, outside the region or with simulated data. All places of
+a sector share the answer. It is saved with the forecasts (Room on Android, IndexedDB in the browser), one small row
+per sector that does not count against the limit of saved forecasts. While a place is shown it is asked for again at
+the next expected model run (3 hours for ICON) or at the end of the local day, and after a failed download with the
+backoff of the forecast; meanwhile a saved answer up to 72 hours old is shown, marked as old. A current saved answer
+is shown at once, without a loading state.
+
+### Checks
+
+Limits tuned on 2024 and 2026, scored once on 2025 (351 days) against the foehn index of MeteoSwiss:
+
+| Zone | Foehn days found | False alarms, days without foehn | False alarms, winter |
+|---|---|---|---|
+| North, 0 to 40 km | 81 % (99 % with gusts of 50 km/h or more) | 14 % | 27 % |
+| North, 40 to 65 km | 90 % | 15 % | 27 % |
+| North, over 65 km | 87 % | 12 % | 20 % |
+| South, 0 to 15 km (scored on 2023) | 90 % | 24 % | 22 % |
+| South, 15 to 50 km | 96 % | 22 % | 9 % |
+| South, over 50 km | 94 % | 18 % | 15 % |
+
+- South within 15 km a level is shown on 49 % of all days, because north foehn is measured there on 39 % of the days;
+  70 % of the shown days are foehn days. "Strong" is shown on 24 % of the days, 81 of 88 of them foehn days.
+- Far from the ridge only 35 to 42 % of the "likely" days are foehn days at the stations.
+- Western Switzerland, 2023: Lugano - Zurich works there too, no other pair is clearly better. Visp, Crans-Montana and
+  Adelboden: 87 to 93 % found, 27 to 34 % false alarms.
+- Bolzano - Innsbruck on 2025 against the Innsbruck foehn diagnosis (325 days, 43 foehn days): from 2 hPa all 43 found,
+  false alarms on 20 % of the other days (winter 40 %, spring and summer 9 %, autumn 25 %). Ten Tyrolean stations with
+  derived foehn days: 83 to 100 % found, 12 to 29 % false alarms.
+- Bavarian edge from 4 hPa, from Reutte and Tannheim only: 16 of 18 derived days found, a level on 21 % of the days,
+  about one in ten of them with foehn in the valley. Launch heights and stations in Bavaria are not checked.
+- Not checked: night hours, places between the stations, other models.
+
+East of 12.8 E the pair Klagenfurt - Salzburg has no measured check and would show south foehn on 64 % of the winter
+days. At the French and Slovenian edges of the Alps the Swiss rule is on for 65 to 89 % of the foehn days and for 30 %
+of the others; no pair found there reaches 80 %. Crest wind and cold-air measures improved the rule too little and are
+not used.
+
+### Sources
+
+Consulted on 2026-12-24.
+
+- Forecasts and archived forecasts: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0, model `icon_seamless`
+  of DWD.
+- Foehn index of the Swiss automatic stations: [MeteoSwiss open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
+- Innsbruck foehn diagnosis: [ACINN, University of Innsbruck](https://acinn-data.uibk.ac.at/station/1/FOEHN/),
+  CC BY 4.0.
+- Foehn days at stations without a foehn index are derived from wind, gust, humidity and temperature after Dürr, B.,
+  2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. At
+  Swiss stations this finds 97 % of the measured foehn days, and 90 % of the days it finds are right.
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from

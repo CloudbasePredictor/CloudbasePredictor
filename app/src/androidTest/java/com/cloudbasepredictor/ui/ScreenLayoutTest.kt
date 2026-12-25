@@ -291,6 +291,8 @@ class ScreenLayoutTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = false,
                     onStartWithFavoritesChanged = {},
+                    showFoehn = true,
+                    onShowFoehnChanged = {},
                     onBack = if (hasBack) ({}) else null,
                     onOpenAbout = {},
                 )

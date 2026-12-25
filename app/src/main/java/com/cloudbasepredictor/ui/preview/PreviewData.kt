@@ -36,6 +36,7 @@ object PreviewData {
     val settingsImperialUnits = UnitPreset.IMPERIAL
     val settingsAviationUnits = UnitPreset.AVIATION
     val settingsShowLaunchSites = true
+    const val settingsShowFoehn = true
     val settingsStartWithFavorites = true
 
     const val ABOUT_FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"

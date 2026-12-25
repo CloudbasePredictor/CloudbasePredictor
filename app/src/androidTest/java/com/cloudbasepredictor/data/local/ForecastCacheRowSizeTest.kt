@@ -137,6 +137,27 @@ class ForecastCacheRowSizeTest {
         }
     }
 
+    @Test
+    fun foehnAnswers_neitherTakeAPlaceOfTheForecastsNorGiveWayToThem() = runBlocking {
+        val database = openDatabase()
+        try {
+            val store = RoomForecastCacheStore(database.forecastCacheDao())
+            store.upsert(record("foehn:lugano-zurich", "icon_seamless", "{}", fetchedAtMillis = 1))
+            store.upsert(record("foehn:bolzano-innsbruck", "icon_seamless", "{}", fetchedAtMillis = 2))
+            repeat(MAX_CACHED_FORECASTS + 5) { index ->
+                store.upsert(record("move$index", "icon_eu", "{}", fetchedAtMillis = 10L + index))
+            }
+
+            assertNotNull(store.read("foehn:lugano-zurich", "icon_seamless"))
+            assertNotNull(store.read("foehn:bolzano-innsbruck", "icon_seamless"))
+            assertNull(store.read("move4", "icon_eu"))
+            assertNotNull(store.read("move5", "icon_eu"))
+            assertEquals(MAX_CACHED_FORECASTS + 2, database.forecastCacheDao().count())
+        } finally {
+            database.close()
+        }
+    }
+
     private fun openDatabase() = DatabaseModule.provideAppDatabase(
         isolatedContext,
         DatabaseErrorManager(isolatedContext, context.getSharedPreferences(TEST_HEALTH_PREFS, 0)),

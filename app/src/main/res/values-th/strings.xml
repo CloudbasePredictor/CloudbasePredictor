@@ -80,6 +80,9 @@
     <string name="settings_map">แผนที่</string>
     <string name="settings_show_launch_sites">แสดงจุดบินขึ้น</string>
     <string name="settings_start_with_favorites">เริ่มต้นด้วยรายการโปรด</string>
+    <string name="settings_forecast">การพยากรณ์</string>
+    <string name="settings_show_foehn">แสดงลมเฟินในเทือกเขาแอลป์</string>
+    <string name="settings_show_foehn_description">ความต่างของความกดอากาศสองฝั่งสันเขาหลัก</string>
     <string name="settings_language">ภาษา</string>
     <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
     <string name="settings_theme">ธีม</string>

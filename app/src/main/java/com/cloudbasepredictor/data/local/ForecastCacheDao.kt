@@ -22,13 +22,15 @@ interface ForecastCacheDao {
     /**
      * Keeps the latest forecast of each favorite and the [maxRows] newest of the others, always with
      * the row just written. A download time after [latestMillis] comes from a wrong device clock and
-     * ranks below all others.
+     * ranks below all others. The foehn answers, one small row per sector of the Alps, are kept like
+     * favorites: they neither take a place of the others nor give way to them.
      */
     @Query(
         """
         DELETE FROM forecast_cache WHERE rowid IN (
             SELECT rowid FROM forecast_cache AS entry
-            WHERE placeId NOT IN (SELECT id FROM saved_places WHERE isFavorite = 1)
+            WHERE (placeId NOT IN (SELECT id FROM saved_places WHERE isFavorite = 1)
+                    AND placeId NOT LIKE 'foehn:%')
                 OR EXISTS (
                     SELECT 1 FROM forecast_cache AS newer
                     WHERE newer.placeId = entry.placeId

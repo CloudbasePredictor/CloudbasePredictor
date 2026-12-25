@@ -80,6 +80,9 @@
     <string name="settings_map">რუკა</string>
     <string name="settings_show_launch_sites">ასაფრენი ადგილების ჩვენება</string>
     <string name="settings_start_with_favorites">რჩეულებით დაწყება</string>
+    <string name="settings_forecast">პროგნოზი</string>
+    <string name="settings_show_foehn">ფიონის ჩვენება ალპებში</string>
+    <string name="settings_show_foehn_description">წნევის სხვაობა მთავარი ქედის ორივე მხარეს</string>
     <string name="settings_language">ენა</string>
     <string name="settings_language_system">სისტემის ნაგულისხმევი</string>
     <string name="settings_theme">თემა</string>

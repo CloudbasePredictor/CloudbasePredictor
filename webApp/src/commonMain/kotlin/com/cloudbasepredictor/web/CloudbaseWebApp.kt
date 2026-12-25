@@ -269,6 +269,7 @@ private fun DestinationContent(content: WebAppContent) {
                 navigation.onNavigate(route.copy(model = model, dayIndex = 0, selectedDate = null))
             },
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
+            onShowFoehnChanged = environment.preferences::setShowFoehn,
             onLanguageSelected = environment.preferences::selectLanguage,
             onOpenAbout = { navigation.open(WebDestination.About) },
             onBack = { content.onBack(route.copy(destination = WebDestination.Map)) }

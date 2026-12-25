@@ -65,6 +65,7 @@ fun SettingsRoute(
     val unitPreset by viewModel.unitPreset.collectAsStateWithLifecycle()
     val showLaunchSites by viewModel.showLaunchSites.collectAsStateWithLifecycle()
     val startWithFavorites by viewModel.startWithFavorites.collectAsStateWithLifecycle()
+    val showFoehn by viewModel.showFoehn.collectAsStateWithLifecycle()
 
     SettingsScreen(
         dataSource = dataSource,
@@ -79,6 +80,8 @@ fun SettingsRoute(
         onShowLaunchSitesChanged = viewModel::setShowLaunchSites,
         startWithFavorites = startWithFavorites,
         onStartWithFavoritesChanged = viewModel::setStartWithFavorites,
+        showFoehn = showFoehn,
+        onShowFoehnChanged = viewModel::setShowFoehn,
         onBack = onBack,
         onOpenAbout = onOpenAbout,
     )
@@ -99,6 +102,8 @@ fun SettingsScreen(
     onShowLaunchSitesChanged: (Boolean) -> Unit,
     startWithFavorites: Boolean,
     onStartWithFavoritesChanged: (Boolean) -> Unit,
+    showFoehn: Boolean,
+    onShowFoehnChanged: (Boolean) -> Unit,
     onBack: (() -> Unit)?,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -358,6 +363,34 @@ fun SettingsScreen(
                     }
                 }
 
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_forecast),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_show_foehn),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_show_foehn_description),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = showFoehn,
+                            onCheckedChange = onShowFoehnChanged,
+                        )
+                    }
+                }
+
                 // About button
                 OutlinedButton(onClick = onOpenAbout) {
                     Icon(
@@ -389,6 +422,8 @@ private fun SettingsScreenPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = PreviewData.settingsStartWithFavorites,
             onStartWithFavoritesChanged = {},
+            showFoehn = PreviewData.settingsShowFoehn,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )
@@ -412,6 +447,8 @@ private fun SettingsScreenRealPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = PreviewData.settingsStartWithFavorites,
             onStartWithFavoritesChanged = {},
+            showFoehn = PreviewData.settingsShowFoehn,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )
@@ -438,6 +475,8 @@ private fun SettingsScreenDarkPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = false,
             onStartWithFavoritesChanged = {},
+            showFoehn = false,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )

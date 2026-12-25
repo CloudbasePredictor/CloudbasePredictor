@@ -2,6 +2,8 @@ package com.cloudbasepredictor.di
 
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
+import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
+import com.cloudbasepredictor.data.foehn.SharedPrefsFoehnDisplayRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
@@ -70,6 +72,9 @@ abstract class RepositoryModule {
     @Binds
     abstract val SharedPrefsLaunchSiteDisplayRepository.bindLaunchSiteDisplayRepository:
         LaunchSiteDisplayRepository
+
+    @Binds
+    abstract val SharedPrefsFoehnDisplayRepository.bindFoehnDisplayRepository: FoehnDisplayRepository
 
     @Binds
     abstract val SystemAppClock.bindAppClock: AppClock

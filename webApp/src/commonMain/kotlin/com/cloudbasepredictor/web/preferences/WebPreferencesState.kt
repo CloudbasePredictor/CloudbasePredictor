@@ -18,6 +18,7 @@ data class WebPreferencesState(
     val startWithFavorites: Boolean = true,
     val forecastModel: ForecastModel = ForecastModel.ICON_SEAMLESS,
     val showLaunchSites: Boolean = true,
+    val showFoehn: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,
 )
 
@@ -30,6 +31,7 @@ fun UserPreferences.collectAsWebState(): WebPreferencesState {
     val startWithFavorites by startWithFavorites.collectAsState()
     val forecastModel by forecastModel.collectAsState()
     val showLaunchSites by showLaunchSites.collectAsState()
+    val showFoehn by showFoehn.collectAsState()
     val language by language.collectAsState()
     return WebPreferencesState(
         unitPreset = unitPreset,
@@ -38,6 +40,7 @@ fun UserPreferences.collectAsWebState(): WebPreferencesState {
         startWithFavorites = startWithFavorites,
         forecastModel = forecastModel,
         showLaunchSites = showLaunchSites,
+        showFoehn = showFoehn,
         language = language,
     )
 }

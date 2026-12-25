@@ -4,6 +4,7 @@ import com.cloudbasepredictor.util.toFixedDecimalString
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 interface OpenMeteoApi {
@@ -28,6 +29,17 @@ interface OpenMeteoApi {
      * call, so a failed request is not repeated here.
      */
     suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse
+
+    /**
+     * Hourly sea-level pressure at a few fixed points, one answer per point in the order of [points]. The service
+     * counts each point as a call.
+     */
+    suspend fun getSeaLevelPressure(
+        points: List<GeoPoint>,
+        model: String,
+        forecastDays: Int,
+        timezone: String,
+    ): List<OpenMeteoPressureResponse>
 }
 
 class KtorOpenMeteoApi(
@@ -61,6 +73,24 @@ class KtorOpenMeteoApi(
         }
     }
 
+    override suspend fun getSeaLevelPressure(
+        points: List<GeoPoint>,
+        model: String,
+        forecastDays: Int,
+        timezone: String,
+    ): List<OpenMeteoPressureResponse> {
+        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
+            httpClient.get(forecastEndpoint) {
+                parameter("latitude", points.joinToString(",") { it.latitude.toCoordinateText() })
+                parameter("longitude", points.joinToString(",") { it.longitude.toCoordinateText() })
+                parameter("hourly", PRESSURE_MSL)
+                parameter("models", model)
+                parameter("forecast_days", forecastDays)
+                parameter("timezone", timezone)
+            }
+        }
+    }
+
     override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse {
         return executeJsonRequest {
             httpClient.get(elevationEndpoint) {
@@ -73,6 +103,20 @@ class KtorOpenMeteoApi(
 
 @Serializable
 data class OpenMeteoElevationResponse(val elevation: List<Double?>)
+
+/** The answer for one point of [OpenMeteoApi.getSeaLevelPressure]. */
+@Serializable
+data class OpenMeteoPressureResponse(val hourly: OpenMeteoPressureHourly)
+
+/** Local times as yyyy-MM-ddTHH:mm and the sea-level pressure at them, hPa. */
+@Serializable
+data class OpenMeteoPressureHourly(
+    val time: List<String>,
+    @SerialName(PRESSURE_MSL)
+    val pressureMsl: List<Double?>,
+)
+
+internal const val PRESSURE_MSL = "pressure_msl"
 
 data class GeoPoint(val latitude: Double, val longitude: Double)
 
