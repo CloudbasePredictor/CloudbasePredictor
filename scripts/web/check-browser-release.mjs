@@ -3978,14 +3978,19 @@ async function exerciseMapLayers(client) {
     const isWhole = isList || toolbar.scrollWidth <= toolbar.clientWidth;
     const layers = [];
     for (let index = isWhole ? list.options.length - 1 : -1; index >= 0; index--) {
+      const chosen = (isList ? list.options[index] : toolbar.children[index]).textContent;
       if (isList) {
         list.selectedIndex = index;
         list.dispatchEvent(new Event("change", { bubbles: true }));
       } else {
         toolbar.children[index].click();
       }
-      await new Promise((done) => setTimeout(done, 300));
-      layers.push(document.querySelector(".cloudbase-map-layer-button.active").textContent);
+      // The map switches its layer in its own time, later on a busy machine: up to 3 seconds.
+      const active = () => document.querySelector(".cloudbase-map-layer-button.active").textContent;
+      for (let waited = 0; waited < 3000 && active() !== chosen; waited += 50) {
+        await new Promise((done) => setTimeout(done, 50));
+      }
+      layers.push(active());
     }
     return { isList, width: root.width, outside: outside.map(({ name }) => name), covered, layers };
   })()`);
