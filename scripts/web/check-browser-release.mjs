@@ -4063,6 +4063,7 @@ async function exerciseMapLayers(client) {
     const isMenuClosed = getComputedStyle(document.querySelector(".cloudbase-map-layer-menu")).display === "none";
     return {
       isMenu, isMenuClosed, menuOutside, width: root.width, outside: outside.map(({ name }) => name), covered, layers,
+      names,
     };
   })()`);
   check(

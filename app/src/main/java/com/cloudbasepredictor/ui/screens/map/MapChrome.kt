@@ -262,8 +262,11 @@ private fun MapBottomLayout(
         val isBesideCard = (width - cardWidth) / 2 >= buttonsWidth
         val lowest = aboveAttribution - buttonsHeight
         val aboveCard = aboveAttribution - cardHeight - buttonsHeight
+        // Without a selection the card slot keeps only its padding, which takes no taps.
+        val hasCard = cardHeight >= BUTTON_SIZE.roundToPx()
         val buttonsY = when {
-            isBesideCard || cardHeight == 0 -> lowest
+            isBesideCard -> lowest
+            !hasCard -> aboveCard.coerceIn(minOf(groupTop.roundToPx(), lowest), lowest)
             aboveCard >= groupTop.roundToPx() -> minOf(aboveCard, lowest)
             else -> null
         }
