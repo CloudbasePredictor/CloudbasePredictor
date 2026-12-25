@@ -89,6 +89,8 @@ fun ForecastTopBar(
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
     onHelpPlacementChanged: (isInHeader: Boolean) -> Unit = {},
+    /** Opens the list of places; the star keeps the place dialog. */
+    onPlaceNameClick: () -> Unit = onFavoriteClick,
 ) {
     val name = placeName ?: strings.title
     val rowNameStyle = MaterialTheme.typography.titleLarge
@@ -127,7 +129,7 @@ fun ForecastTopBar(
                     strings = strings,
                     name = name,
                     style = rowNameStyle,
-                    onClick = onFavoriteClick,
+                    onClick = onPlaceNameClick,
                     contentPadding = PaddingValues(start = NAME_START_PADDING, end = NAME_END_PADDING),
                     modifier = nameModifier.height(CONTROL_SIZE),
                 )
@@ -188,7 +190,7 @@ fun ForecastTopBar(
                             strings = strings,
                             name = name,
                             style = MaterialTheme.typography.titleMedium.copy(lineHeight = NAME_STRIP_LINE_HEIGHT),
-                            onClick = onFavoriteClick,
+                            onClick = onPlaceNameClick,
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -309,8 +311,9 @@ internal fun ForecastPlaceName(
     ) {
         Box(
             modifier = Modifier
+                .testTag(ForecastTestTags.PLACE_NAME_BUTTON)
                 .clickable(
-                    onClickLabel = strings.openPlaceDialog,
+                    onClickLabel = strings.places.openList,
                     role = Role.Button,
                     onClick = onClick,
                 )

@@ -2300,10 +2300,14 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   await openWithFavorites(client, named, { width: 360, height: 740 });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "named place near a favorite");
   const isSeparate = findAccessibleControl(await accessibilitySnapshot(client), "Save favorite") !== undefined;
+  // The place name opens the list of places, which leads to the favorites.
+  await clickControlWithMouse(client, "Places: Garland launch", timeout);
+  const hasOthers = await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "list of the named place")
+    .then(() => true, () => false);
+  check("the list of places of an unsaved place leads to the favorites", isSeparate && hasOthers);
+  await pressKey(client, "Escape", 27);
   await clickControlWithMouse(client, isSeparate ? "Save favorite" : "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the named place");
-  const hasOthers = findAccessibleControl(await accessibilitySnapshot(client), `Jump to ${MOCK_LOCATION.name}`);
-  check("the editor of an unsaved place leads to the other favorites", isSeparate && hasOthers !== undefined);
   await clickControlWithMouse(client, "Save", timeout);
   await waitForExpression(
     client,
@@ -2828,12 +2832,18 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   check("favorites are in reach without a place", true);
 
   // A place that is not in the cache, first without an answer, then with a failed one.
+  // The place name opens the list of places: the favorite stands there beside the place on screen.
   const checkFavorites = async (label) => {
-    await clickControlWithMouse(client, "Save favorite", timeout);
-    const isInReach = await waitForAccessibleControl(client, `Jump to ${MOCK_LOCATION.name}`, timeout, label)
-      .then(() => true, () => false);
+    await clickControlWithMouse(client, "Places:", timeout);
+    const startsWithName = (node) => node.name.trim().startsWith(MOCK_LOCATION.name);
+    const isInReach = await waitForAccessibility(
+      client,
+      (nodes) => nodes.filter((node) => INTERACTIVE_ROLES.has(node.role) && startsWithName(node)).length >= 2,
+      timeout,
+      label,
+    ).then(() => true, () => false);
     check(`favorites are in reach ${label}`, isInReach);
-    await clickControlWithMouse(client, "Cancel", timeout);
+    await pressKey(client, "Escape", 27);
   };
   apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
   let answer;
@@ -2859,7 +2869,7 @@ async function exercisePlaceName(client, appUrl) {
     await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
     const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
     await delay(500);
-    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Edit favorite: ${MOCK_LOCATION.name}`);
+    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Places: ${MOCK_LOCATION.name}`);
     const bounds = button && await requiredBounds(client, button.name.trim(), findAccessibleNode, "border");
     const ending = bounds && await textEnding(client, bounds);
     check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
@@ -3524,13 +3534,14 @@ async function exerciseHistory(client, appUrl, apiMocks) {
 
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
   const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "first favorite");
-  const name = `Edit favorite: ${MOCK_LOCATION.name}`;
+  const name = `Places: ${MOCK_LOCATION.name}`;
   const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
   check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
-  await clickControlWithMouse(client, "Edit favorite", timeout);
+  // The place name opens the list of places, where a tap on another place opens it.
+  await clickControlWithMouse(client, name, timeout);
   apiMocks.location = second;
-  await clickControlWithMouse(client, "Jump to Second", timeout);
-  await waitForAccessibleControl(client, "Edit favorite: Second", timeout, "second favorite");
+  await clickControlWithMouse(client, "Second", timeout);
+  await waitForAccessibleControl(client, "Places: Second", timeout, "second favorite");
   await clickControlWithMouse(client, "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");
   apiMocks.location = MOCK_LOCATION;

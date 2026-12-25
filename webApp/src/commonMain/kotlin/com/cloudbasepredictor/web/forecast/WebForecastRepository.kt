@@ -14,11 +14,18 @@ import com.cloudbasepredictor.data.forecast.isForecastOutdated
 import com.cloudbasepredictor.data.forecast.nextExpectedRunMillis
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.forecast.withoutPastDays
+import com.cloudbasepredictor.data.places.ForecastSummaryStore
+import com.cloudbasepredictor.data.places.LoadedForecast
+import com.cloudbasepredictor.data.places.PlaceForecastSummary
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.data.places.SavedPlacesOverviewSource
 import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastDaysAsked
+import com.cloudbasepredictor.model.forecastHorizonDays
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
@@ -115,6 +122,28 @@ class WebForecastRepository(
             ?.takeIf { it.isUsableOffline(nowMillis()) }
             ?.toResult()
 
+    /**
+     * The forecasts of the list of places: the saved ones with their summaries, and a download as the forecast
+     * screen makes it, with the terrain heights of the place. [mayLoadByItself] is false on data saver.
+     */
+    fun placesOverviewSource(
+        terrainHeights: TerrainHeightsRepository,
+        mayLoadByItself: () -> Boolean,
+    ): PlacesOverviewSource {
+        val saved = SavedPlacesOverviewSource(
+            summaries = ForecastSummaryStore(cacheStore, json, terrainHeights::saved),
+            download = { place, model ->
+                val result = load(place.toLocation(), model, model.forecastHorizonDays)
+                LoadedForecast(result.hourlyData, result.resolvedModel, result.fetchedAtMillis, result.modelRun)
+            },
+            awaitTerrain = { place, fetchedAtMillis ->
+                terrainHeights.awaitHeights(place.latitude, place.longitude, fetchedAtMillis)
+            },
+            mayLoad = mayLoadByItself,
+        )
+        return CachePlaceIdSource(saved)
+    }
+
     /** The days from today on of the saved forecast that a download would replace. */
     private suspend fun shownDays(placeId: String, requestedModel: ForecastModel): Int =
         cacheStore.read(placeId, requestedModel.apiName)
@@ -141,6 +170,22 @@ private fun SavedForecast.toResult() = WebForecastResult(
     expiresAtMillis = expiresAtMillis,
     modelRun = modelRun,
 )
+
+private fun SavedPlace.toLocation() = PlaceLocation(latitude, longitude, name)
+
+/** The forecasts are saved by their point; a favorite keeps the id it was saved with. */
+private class CachePlaceIdSource(private val source: PlacesOverviewSource) : PlacesOverviewSource {
+    override suspend fun saved(places: List<SavedPlace>, model: ForecastModel): Map<String, PlaceForecastSummary> {
+        val byPoint = places.map { it to it.copy(id = it.toLocation().cachePlaceId()) }
+        val saved = source.saved(byPoint.map { it.second }, model)
+        return byPoint.mapNotNull { (place, point) -> saved[point.id]?.let { place.id to it } }.toMap()
+    }
+
+    override suspend fun load(place: SavedPlace, model: ForecastModel): PlaceForecastSummary =
+        source.load(place.copy(id = place.toLocation().cachePlaceId()), model)
+
+    override fun mayLoadByItself(): Boolean = source.mayLoadByItself()
+}
 
 private fun PlaceLocation.cachePlaceId(): String {
     return SavedPlace.fromCoordinates(latitude, longitude).id

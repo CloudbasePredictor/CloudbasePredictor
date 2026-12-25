@@ -342,4 +342,25 @@
     <string name="forecast_foehn_help_thermals">Avec un foehn probable ou fort, les thermiques sont hachurés aussi : le foehn peut les déchirer.</string>
     <string name="forecast_foehn_help_days">Les barres d\'un jour montrent son niveau le plus fort, de un à trois ; un point d\'interrogation signifie que des valeurs manquent.</string>
     <string name="forecast_foehn_help_rule">L\'application compare la pression au niveau de la mer de {south} et {north} selon ICON. Elle décrit l\'écoulement au-dessus des Alpes, pas si le foehn atteint une vallée donnée, et l\'absence de marque ne veut pas dire que c\'est sûr.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">Lieux</string>
+    <string name="cd_open_places">Ouvrir la liste des lieux</string>
+    <string name="places_near">Près de %1$s</string>
+    <string name="places_farther">Plus loin</string>
+    <string name="places_shown_now">affiché</string>
+    <string name="places_distance_km">%1$s km</string>
+    <string name="places_distance_miles">%1$s mi</string>
+    <string name="places_load_forecast">Charger les prévisions</string>
+    <string name="places_reason_rain">pluie</string>
+    <string name="places_reason_wind">vent %1$s</string>
+    <string name="places_reason_low">bas</string>
+    <string name="places_reason_weak">faible</string>
+    <string name="places_legend_thermals">thermiques exploitables, 8–20 h</string>
+    <string name="places_legend_height">%1$s au-dessus du lieu</string>
+    <string name="places_legend_saved_earlier">enregistré plus tôt</string>
+    <string name="cd_places_full_day">3 heures de thermiques exploitables d\'affilée ou plus</string>
+    <string name="cd_places_short_day">1 ou 2 heures de thermiques exploitables</string>
+    <string name="cd_places_no_forecast">pas de prévisions</string>
+    <string name="places_no_favorites">Enregistrez des lieux avec l\'étoile pour les voir ici côte à côte.</string>
 </resources>

@@ -59,15 +59,20 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
     val preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions)
+    val forecastRepository = webForecastRepository(httpClient, remoteDataSource, cacheStore, json)
+    val terrainHeightsRepository = TerrainHeightsRepository(
+        // A document of its own keeps the preferences small, which are read as a whole each time.
+        storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
+        fetch = remoteDataSource::getTerrainHeights,
+        favoritePlaces = favoritePlaceStore::readAll,
+        scope = terrainScope,
+    )
     return WebAppEnvironment(
-        forecastRepository = webForecastRepository(httpClient, remoteDataSource, cacheStore, json),
-        terrainHeightsRepository = TerrainHeightsRepository(
-            // A document of its own keeps the preferences small, which are read as a whole each time.
-            storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
-            fetch = remoteDataSource::getTerrainHeights,
-            favoritePlaces = favoritePlaceStore::readAll,
-            scope = terrainScope,
-        ),
+        forecastRepository = forecastRepository,
+        terrainHeightsRepository = terrainHeightsRepository,
+        placesOverviewSource = forecastRepository.placesOverviewSource(terrainHeightsRepository) {
+            !browserAsksToSaveData()
+        },
         foehnRepository = foehnRepository(cacheStore, remoteDataSource, preferences, json),
         preferences = preferences,
         favoritePlaceStore = favoritePlaceStore,
@@ -134,3 +139,6 @@ private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()
 
 private fun browserCurrentTimeMillisAsDouble(): Double = js("Date.now()")
+
+/** Data saver of the browser, where it tells it (Chromium); the near places then load only by a tap. */
+private fun browserAsksToSaveData(): Boolean = js("globalThis.navigator?.connection?.saveData === true")

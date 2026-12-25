@@ -308,6 +308,7 @@ private fun WebPanes(content: WebAppContent) {
                 routeState = route,
                 repository = environment.forecastRepository,
                 terrainHeightsRepository = environment.terrainHeightsRepository,
+                placesOverviewSource = environment.placesOverviewSource,
                 preferences = content.preferences,
                 favoritePlaces = content.favoritePlaces,
                 onRouteChanged = navigation.onNavigate,

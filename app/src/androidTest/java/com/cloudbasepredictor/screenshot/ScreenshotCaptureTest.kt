@@ -42,6 +42,12 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Rule
+import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.places.PlacesOverviewList
+import com.cloudbasepredictor.model.ForecastModel
+import androidx.compose.material3.Surface
 import org.junit.Test
 
 /**
@@ -537,6 +543,31 @@ class ScreenshotCaptureTest {
                 DeviceConfigurationOverride.Locales(LocaleList(language)),
         ) {
             CloudbasePredictorTheme { content() }
+        }
+    }
+
+    /** The list of places around Brauneck in a varied week, from the preview data; the showcase of the list. */
+    @Test
+    fun capturePlacesList() {
+        captureScreen("places_list") {
+            CloudbasePredictorTheme {
+                Surface {
+                    val data = PlacesOverviewPreviewData
+                    PlacesOverviewList(
+                        strings = forecastScreenStrings().places,
+                        formatAge = PlacesOverviewPreviewData::age,
+                        rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
+                        days = data.dayChips,
+                        selectedDate = data.dayChips.first().date,
+                        modelName = ForecastModel.ICON_SEAMLESS.displayName,
+                        units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+                        nowMillis = data.nowMillis,
+                        onDaySelected = { _, _ -> },
+                        onPlaceSelected = {},
+                        onLoad = {},
+                    )
+                }
+            }
         }
     }
 

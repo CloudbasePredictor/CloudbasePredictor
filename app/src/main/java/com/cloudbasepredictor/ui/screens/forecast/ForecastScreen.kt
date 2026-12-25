@@ -20,6 +20,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.panes.VisiblePanes
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -46,6 +47,7 @@ fun ForecastRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isMapPanelExpanded by viewModel.isMapPanelExpanded.collectAsStateWithLifecycle()
+    val placesOverview by viewModel.placesOverview.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel, placeLocation) {
@@ -92,6 +94,13 @@ fun ForecastRoute(
         layout = layout,
         onClose = onClose,
         isBesideMap = isBesideMap,
+        placesOverview = placesOverview,
+        onPlacesShown = viewModel::setPlacesListShown,
+        onPlaceDaySelected = { place, date ->
+            viewModel.selectDay(date)
+            onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
+        },
+        onLoadPlaceForecast = viewModel::loadPlaceForecast,
     )
 }
 
@@ -119,6 +128,11 @@ fun ForecastScreen(
     /** The map stands beside the forecast as a pane of its own. */
     isBesideMap: Boolean = onClose != null,
     modifier: Modifier = Modifier,
+    /** The list of places that the place name opens; without it the name opens the place dialog. */
+    placesOverview: ForecastPlacesOverview? = null,
+    onPlacesShown: (Boolean) -> Unit = {},
+    onPlaceDaySelected: (SavedPlace, String) -> Unit = { _, _ -> },
+    onLoadPlaceForecast: (SavedPlace) -> Unit = {},
 ) {
     val screenStrings = forecastScreenStrings()
     CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
@@ -138,6 +152,9 @@ fun ForecastScreen(
                 onModelSelected = onModelSelected,
                 onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
                 onClose = onClose,
+                onPlacesShown = onPlacesShown,
+                onPlaceDaySelected = onPlaceDaySelected,
+                onLoadPlaceForecast = onLoadPlaceForecast,
             ),
             platform = AndroidForecastScreenPlatform,
             // Beside the rail the map is a pane of its own.
@@ -160,6 +177,7 @@ fun ForecastScreen(
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
             modifier = modifier,
+            placesOverview = placesOverview,
         )
     }
 }

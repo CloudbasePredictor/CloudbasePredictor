@@ -72,6 +72,9 @@ The browser gate verifies:
   click;
 - one mouse-wheel notch zooming the altitude range of Thermic by one step, and
   leaving it alone on Cloud, which scrolls instead;
+- the list of places that the place name opens: it leads to the favorites from a
+  place that is not saved, while a forecast loads and after a failed one, and a click
+  on another place there opens its forecast, which Back of the browser leaves again;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
   deleting only after a question, whose Cancel keeps the favorite and the typed

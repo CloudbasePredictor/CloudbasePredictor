@@ -1,0 +1,580 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "TooManyFunctions")
+
+package com.cloudbasepredictor.ui.places
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.forecastAge
+import com.cloudbasepredictor.data.places.DayKind
+import com.cloudbasepredictor.data.places.DaySummary
+import com.cloudbasepredictor.data.places.NoFlyingReason
+import com.cloudbasepredictor.data.places.SUMMARY_FIRST_HOUR
+import com.cloudbasepredictor.data.places.SUMMARY_LAST_HOUR
+import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.data.units.DisplayUnits
+import com.cloudbasepredictor.data.units.convertWindSpeedKmh
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.formatAltitudeMeters
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import com.cloudbasepredictor.ui.screens.forecast.thermicStrengthColor
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlin.math.roundToInt
+
+/**
+ * The list of places: a row per place, a column per day. A cell shows the hours of usable thermals from
+ * [SUMMARY_FIRST_HOUR] to [SUMMARY_LAST_HOUR] in the colours of the thermic chart, and how high they reach above
+ * the place, or why the day has none; a solid frame marks a full day, a dashed one a short day. A forecast that is
+ * out of date is drawn in outlines. A tap on a cell opens the place on that day, a tap on the name the place.
+ */
+@Composable
+fun PlacesOverviewList(
+    strings: PlacesOverviewStrings,
+    formatAge: (ForecastAge) -> String,
+    rows: PlacesOverviewRows,
+    days: List<ForecastDayChipUiModel>,
+    selectedDate: String?,
+    modelName: String,
+    units: DisplayUnits,
+    nowMillis: Long,
+    onDaySelected: (SavedPlace, String) -> Unit,
+    onPlaceSelected: (SavedPlace) -> Unit,
+    onLoad: (SavedPlace) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth().testTag(ForecastTestTags.PLACES_LIST)) {
+        val columns = ((maxWidth - SIDE_PADDING * 2 - MIN_NAME_WIDTH) / (CELL_WIDTH + CELL_GAP)).toInt()
+            .coerceIn(1, MAX_DAY_COLUMNS)
+        val shownDays = days.take(columns)
+        val context = CellContext(strings, units, nowMillis, formatAge)
+        Column(modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(bottom = 12.dp)) {
+            PlacesTitle(strings.title, modelName)
+            DayHeader(shownDays, selectedDate)
+            val currentName = rows.near.firstOrNull { it.isCurrent }?.place?.name
+            if (rows.near.isNotEmpty() && currentName != null) {
+                SectionTitle(strings.nearSection.replace("%s", currentName))
+                rows.near.forEach {
+                    PlaceRow(it, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                }
+            }
+            if (rows.farther.isNotEmpty()) {
+                SectionTitle(strings.fartherSection)
+                rows.farther.forEach {
+                    PlaceRow(it, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                }
+            }
+            if (rows.near.size + rows.farther.size <= 1) {
+                Text(
+                    text = strings.noFavorites,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                )
+            }
+            Legend(strings, units)
+        }
+    }
+}
+
+/** What every cell needs to say what it shows. */
+private class CellContext(
+    val strings: PlacesOverviewStrings,
+    val units: DisplayUnits,
+    val nowMillis: Long,
+    val formatAge: (ForecastAge) -> String,
+)
+
+@Composable
+private fun PlacesTitle(title: String, modelName: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        Text(
+            text = modelName,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun DayHeader(days: List<ForecastDayChipUiModel>, selectedDate: String?) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(34.dp),
+        horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.weight(1f))
+        days.forEach { day ->
+            val selected = day.date == selectedDate
+            val colors = MaterialTheme.colorScheme
+            Column(
+                modifier = Modifier
+                    .width(CELL_WIDTH)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) colors.secondaryContainer else Color.Transparent)
+                    .padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val color = if (selected) colors.onSecondaryContainer else colors.onSurface
+                Text(day.title, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
+                Text(
+                    text = day.date.takeLast(2).trimStart('0'),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 3.dp).semantics { heading() },
+    )
+}
+
+@Composable
+private fun PlaceRow(
+    row: PlacesOverviewRow,
+    days: List<ForecastDayChipUiModel>,
+    selectedDate: String?,
+    context: CellContext,
+    onDaySelected: (SavedPlace, String) -> Unit,
+    onPlaceSelected: (SavedPlace) -> Unit,
+    onLoad: (SavedPlace) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val forecast = row.entry.forecast
+    val isOld = forecast?.isOutdated(context.nowMillis) == true
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ROW_HEIGHT)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (row.isCurrent) colors.primaryContainer else Color.Transparent)
+            .padding(horizontal = 4.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PlaceName(row, context, onPlaceSelected, modifier = Modifier.weight(1f))
+        if (forecast == null) {
+            LoadButton(
+                label = context.strings.loadForecast,
+                isLoading = row.entry.isLoading,
+                onClick = { onLoad(row.place) },
+                modifier = Modifier
+                    .width(CELL_WIDTH * days.size + CELL_GAP * (days.size - 1).coerceAtLeast(0))
+                    .testTag("${ForecastTestTags.PLACES_LOAD_PREFIX}${row.place.id}"),
+            )
+        } else {
+            val byDate = forecast.summary.days.associateBy(DaySummary::date)
+            days.forEach { day ->
+                DayCell(
+                    place = row.place,
+                    dayTitle = day.title,
+                    summary = byDate[day.date],
+                    isOld = isOld,
+                    isSelected = day.date == selectedDate,
+                    context = context,
+                    onClick = { onDaySelected(row.place, day.date) },
+                    modifier = Modifier.testTag("${ForecastTestTags.PLACES_CELL_PREFIX}${row.place.id}:${day.date}"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceName(
+    row: PlacesOverviewRow,
+    context: CellContext,
+    onPlaceSelected: (SavedPlace) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val contentColor = if (row.isCurrent) colors.onPrimaryContainer else colors.onSurface
+    val forecast = row.entry.forecast
+    val details = when {
+        row.isCurrent -> context.strings.shownNow
+        else -> listOfNotNull(
+            row.distanceMeters?.let { formatDistance(it, context.units, context.strings) },
+            forecast?.takeIf { it.isOutdated(context.nowMillis) }
+                ?.let { context.formatAge(forecastAge(it.fetchedAtMillis, context.nowMillis)) },
+        ).joinToString(" · ")
+    }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(role = Role.Button) { onPlaceSelected(row.place) }
+            .padding(vertical = 4.dp),
+    ) {
+        Text(
+            text = row.place.name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (row.isCurrent) contentColor else colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
+            if (row.entry.isLoading && forecast != null) {
+                CircularProgressIndicator(modifier = Modifier.padding(start = 4.dp).size(10.dp), strokeWidth = 1.5.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadButton(label: String, isLoading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .dashedBorder(colors.outline, 8.dp)
+            .clickable(enabled = !isLoading, role = Role.Button, onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                imageVector = Icons.Outlined.Refresh,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DayCell(
+    place: SavedPlace,
+    dayTitle: String,
+    summary: DaySummary?,
+    isOld: Boolean,
+    isSelected: Boolean,
+    context: CellContext,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val kind = summary?.kind ?: DayKind.NONE
+    val shape = RoundedCornerShape(8.dp)
+    val value = summary?.let { cellValue(it, context) }
+    val description = cellDescription(place.name, dayTitle, value, kind, isOld, context.strings)
+    val frame = when (kind) {
+        DayKind.FULL -> Modifier
+            .background(colors.surface)
+            .border(BorderStroke(1.dp, if (isSelected) colors.outline else colors.outlineVariant), shape)
+        DayKind.SHORT -> Modifier.dashedBorder(colors.outline, 8.dp)
+        DayKind.NONE -> Modifier
+    }
+    Column(
+        modifier = modifier
+            .width(CELL_WIDTH)
+            .height(CELL_HEIGHT)
+            .clip(shape)
+            .then(frame)
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+            },
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (summary == null) {
+            Text("·", color = colors.outline, style = MaterialTheme.typography.titleMedium)
+            return@Column
+        }
+        HoursBar(summary, isOld)
+        Text(
+            text = value.orEmpty(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (kind == DayKind.FULL && !isOld) FontWeight.Bold else FontWeight.Normal,
+            color = if (summary.goodHours.isEmpty() || isOld) colors.onSurfaceVariant else colors.onSurface,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+/** What a screen reader says of a cell: the place, the day, its value and its frame. */
+private fun cellDescription(
+    placeName: String,
+    dayTitle: String,
+    value: String?,
+    kind: DayKind,
+    isOld: Boolean,
+    strings: PlacesOverviewStrings,
+): String = listOfNotNull(
+    placeName,
+    dayTitle,
+    value ?: strings.noForecast,
+    when (kind) {
+        DayKind.FULL -> strings.fullDay
+        DayKind.SHORT -> strings.shortDay
+        DayKind.NONE -> null
+    },
+    strings.legendSavedEarlier.takeIf { isOld },
+).joinToString(", ")
+
+/** The height above the place, or the reason without good hours. */
+private fun cellValue(summary: DaySummary, context: CellContext): String {
+    val height = summary.bestHeightM
+    if (height != null) return formatAltitudeMeters(height.toFloat(), context.units)
+    val strings = context.strings
+    return when (summary.reason) {
+        NoFlyingReason.RAIN -> strings.reasonRain
+        NoFlyingReason.WIND -> strings.reasonWind.replace(
+            "%s",
+            summary.windKmh?.let { convertWindSpeedKmh(it.toFloat(), context.units.windSpeed).roundToInt().toString() }
+                .orEmpty(),
+        ).trim()
+        NoFlyingReason.LOW, null -> strings.reasonLow
+        NoFlyingReason.WEAK -> strings.reasonWeak
+    }
+}
+
+/** The hours from [SUMMARY_FIRST_HOUR] to [SUMMARY_LAST_HOUR] on a track, the good ones in their colour. */
+@Composable
+private fun HoursBar(summary: DaySummary, isOld: Boolean, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.outline.copy(alpha = TRACK_ALPHA)
+    val hollow = MaterialTheme.colorScheme.surfaceContainerLow
+    Canvas(modifier = modifier.size(width = BAR_WIDTH, height = BAR_HEIGHT)) {
+        val trackHeight = size.height * TRACK_SHARE
+        drawRoundRect(
+            color = track,
+            topLeft = Offset(0f, (size.height - trackHeight) / 2f),
+            size = Size(size.width, trackHeight),
+            cornerRadius = CornerRadius(trackHeight / 2f),
+        )
+        val hourWidth = size.width / HOURS
+        summary.goodHours.forEach { good ->
+            val left = (good.hour - SUMMARY_FIRST_HOUR) * hourWidth
+            drawHour(left, hourWidth, thermicStrengthColor(good.climbMps), hollow.takeIf { isOld })
+        }
+    }
+}
+
+private fun DrawScope.drawHour(left: Float, width: Float, color: Color, hollow: Color?) {
+    val radius = CornerRadius(2.dp.toPx())
+    if (hollow == null) {
+        drawRoundRect(color, Offset(left, 0f), Size(width, size.height), radius)
+    } else {
+        val stroke = 1.4.dp.toPx()
+        drawRoundRect(hollow, Offset(left, 0f), Size(width, size.height), radius)
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left + stroke / 2f, stroke / 2f),
+            size = Size(width - stroke, size.height - stroke),
+            cornerRadius = radius,
+            style = Stroke(stroke),
+        )
+    }
+}
+
+@Composable
+private fun Legend(strings: PlacesOverviewStrings, units: DisplayUnits) {
+    val colors = MaterialTheme.colorScheme
+    val good = thermicStrengthColor(LEGEND_CLIMB_MPS)
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        LegendItem(strings.legendThermals) {
+            Canvas(Modifier.size(width = 26.dp, height = BAR_HEIGHT)) {
+                val trackHeight = size.height * TRACK_SHARE
+                drawRoundRect(
+                    colors.outline.copy(alpha = TRACK_ALPHA),
+                    Offset(0f, (size.height - trackHeight) / 2f),
+                    Size(size.width, trackHeight),
+                    CornerRadius(trackHeight / 2f),
+                )
+                drawHour(size.width * LEGEND_HOURS_START, size.width / 2f, good, hollow = null)
+            }
+        }
+        LegendItem(strings.legendHeight.replace("%s", formatAltitudeMeters(LEGEND_HEIGHT_M, units))) {}
+        LegendItem(strings.legendSavedEarlier) {
+            Canvas(Modifier.size(width = 20.dp, height = BAR_HEIGHT)) {
+                drawHour(size.width * LEGEND_HOURS_START, size.width / 2f, good, hollow = colors.surfaceContainerLow)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegendItem(text: String, sample: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        sample()
+        Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = drawBehind {
+    val stroke = 1.dp.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(stroke / 2f, stroke / 2f),
+        size = Size(size.width - stroke, size.height - stroke),
+        cornerRadius = CornerRadius(radius.toPx()),
+        style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+    )
+}
+
+/** Whole kilometres, or miles where heights are in feet. */
+private fun formatDistance(meters: Double, units: DisplayUnits, strings: PlacesOverviewStrings): String =
+    if (units.altitude == AltitudeUnit.FEET) {
+        strings.distanceMiles.replace("%s", (meters / METERS_PER_MILE).roundToInt().toString())
+    } else {
+        strings.distanceKm.replace("%s", (meters / METERS_PER_KM).roundToInt().toString())
+    }
+
+/** At most a week fits beside the names. */
+private const val MAX_DAY_COLUMNS = 7
+private const val HOURS = SUMMARY_LAST_HOUR - SUMMARY_FIRST_HOUR + 1
+private const val TRACK_SHARE = 0.55f
+private const val TRACK_ALPHA = 0.42f
+private const val LEGEND_CLIMB_MPS = 2.2f
+
+/** Where the coloured hours of a legend sample start, as a share of its width. */
+private const val LEGEND_HOURS_START = 0.25f
+private const val LEGEND_HEIGHT_M = 1300f
+private const val METERS_PER_KM = 1000.0
+private const val METERS_PER_MILE = 1609.344
+private val SIDE_PADDING = 12.dp
+private val MIN_NAME_WIDTH = 92.dp
+private val CELL_WIDTH = 48.dp
+private val CELL_HEIGHT = 40.dp
+private val CELL_GAP = 4.dp
+private val ROW_HEIGHT = 46.dp
+private val BAR_WIDTH = 40.dp
+private val BAR_HEIGHT = 9.dp
+
+@Composable
+private fun PreviewList() {
+    val data = PlacesOverviewPreviewData
+    PlacesOverviewList(
+        strings = data.strings,
+        formatAge = data::age,
+        rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
+        days = data.dayChips,
+        selectedDate = data.dayChips[1].date,
+        modelName = data.state.model?.displayName.orEmpty(),
+        units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+        nowMillis = data.nowMillis,
+        onDaySelected = { _, _ -> },
+        onPlaceSelected = {},
+        onLoad = {},
+    )
+}
+
+@Preview(name = "Places, phone", showBackground = true, widthDp = 400)
+@Composable
+private fun PlacesOverviewListPreview() {
+    CloudbasePredictorTheme {
+        PreviewList()
+    }
+}
+
+@Preview(name = "Places, phone, dark", showBackground = true, widthDp = 400)
+@Composable
+private fun PlacesOverviewListDarkPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        Box(Modifier.background(MaterialTheme.colorScheme.surface)) { PreviewList() }
+    }
+}
+
+@Preview(name = "Places, wide", showBackground = true, widthDp = 560)
+@Composable
+private fun PlacesOverviewListWidePreview() {
+    CloudbasePredictorTheme {
+        PreviewList()
+    }
+}

@@ -53,6 +53,14 @@ import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
+import com.cloudbasepredictor.ui.places.PlacesOverviewList
+import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import java.io.File
 
 /**
@@ -884,15 +892,9 @@ class DesignSystemScreenshotCaptureTest {
             placeId = null,
             currentName = if (isFavorite) PreviewData.savedPlace.name else "",
             isFavorite = isFavorite,
-            otherFavorites = if (isFavorite) {
-                PreviewData.favoritePlaces - PreviewData.savedPlace
-            } else {
-                PreviewData.favoritePlaces
-            },
             onSave = {},
             onDelete = {},
             onShareLink = {},
-            onFavoriteSelected = {},
             onDismiss = {},
         )
     }
@@ -1017,6 +1019,79 @@ class DesignSystemScreenshotCaptureTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
+        composeRule.waitForIdle()
+        captureCurrentWindow(name)
+    }
+
+    @Test
+    fun capturePlacesListLight() = capturePlacesList("places_list_light", darkTheme = false)
+
+    @Test
+    fun capturePlacesListDark() = capturePlacesList("places_list_dark", darkTheme = true)
+
+    /** A phone on its side: the place name stands in the column beside the chart. */
+    @Test
+    fun capturePlacesListBesideChart() = capturePlacesList(
+        name = "places_list_beside_chart",
+        darkTheme = false,
+        layout = WindowLayout(hasNavigationRail = false, isShort = true, arrangement = null),
+    )
+
+    /** The width of the sheet on a tablet and in a wide browser window: a whole week beside the names. */
+    @Test
+    fun capturePlacesListWide() {
+        captureScreen("places_list_wide") {
+            CloudbasePredictorTheme {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Surface(modifier = Modifier.width(560.dp)) {
+                        val data = PlacesOverviewPreviewData
+                        PlacesOverviewList(
+                            strings = forecastScreenStrings().places,
+                            formatAge = PlacesOverviewPreviewData::age,
+                            rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
+                            days = data.dayChips,
+                            selectedDate = data.dayChips[1].date,
+                            modelName = ForecastModel.ICON_SEAMLESS.displayName,
+                            units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+                            nowMillis = data.nowMillis,
+                            onDaySelected = { _, _ -> },
+                            onPlaceSelected = {},
+                            onLoad = {},
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The list of places over the forecast, with the varied week of the preview data around Brauneck: the
+     * showcase picture of the list.
+     */
+    private fun capturePlacesList(
+        name: String,
+        darkTheme: Boolean,
+        layout: WindowLayout = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null),
+    ) {
+        val data = PlacesOverviewPreviewData
+        composeRule.setContent {
+            CloudbasePredictorTheme(darkTheme = darkTheme) {
+                ForecastScreen(
+                    uiState = simulatedState(mode = ForecastMode.THERMIC).copy(
+                        selectedPlace = data.brauneck,
+                        favoritePlaces = data.favoritePlaces,
+                        dayChips = data.dayChips,
+                        selectedDayIndex = 0,
+                    ),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = layout,
+                    placesOverview = ForecastPlacesOverview(data.state, data.nowMillis),
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
         composeRule.waitForIdle()
         captureCurrentWindow(name)
     }

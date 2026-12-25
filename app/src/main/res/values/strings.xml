@@ -341,4 +341,25 @@
     <string name="forecast_foehn_help_thermals">At likely and strong foehn the thermals are hatched too: the foehn can tear them apart.</string>
     <string name="forecast_foehn_help_days">The bars on a day show its strongest level, one to three; a question mark means that values are missing.</string>
     <string name="forecast_foehn_help_rule">The app compares the sea-level pressure of {south} and {north} from ICON. It describes the flow over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">Places</string>
+    <string name="cd_open_places">Open the list of places</string>
+    <string name="places_near">Near %1$s</string>
+    <string name="places_farther">Farther</string>
+    <string name="places_shown_now">shown now</string>
+    <string name="places_distance_km">%1$s km</string>
+    <string name="places_distance_miles">%1$s mi</string>
+    <string name="places_load_forecast">Load forecast</string>
+    <string name="places_reason_rain">rain</string>
+    <string name="places_reason_wind">wind %1$s</string>
+    <string name="places_reason_low">low</string>
+    <string name="places_reason_weak">weak</string>
+    <string name="places_legend_thermals">usable thermals, 8–20 h</string>
+    <string name="places_legend_height">%1$s above the place</string>
+    <string name="places_legend_saved_earlier">saved earlier</string>
+    <string name="cd_places_full_day">3 or more hours of usable thermals in a row</string>
+    <string name="cd_places_short_day">1 or 2 hours of usable thermals</string>
+    <string name="cd_places_no_forecast">no forecast</string>
+    <string name="places_no_favorites">Save places with the star to see them here side by side.</string>
 </resources>

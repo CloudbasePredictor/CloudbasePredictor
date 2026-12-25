@@ -87,5 +87,12 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** Adds the days of a saved forecast for the list of places; they are calculated again for older rows. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `forecast_cache` ADD COLUMN `summaryJson` TEXT")
+    }
+}
+
 /** Every migration, in order; the database builder and the migration test both use this list. */
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)

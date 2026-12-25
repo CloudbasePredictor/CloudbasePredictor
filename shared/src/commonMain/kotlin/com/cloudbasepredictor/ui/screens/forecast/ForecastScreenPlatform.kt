@@ -57,4 +57,10 @@ class ForecastScreenActions(
     val onOpenMap: (() -> Unit)?,
     /** Closes the forecast beside the map; null where it is the only pane. */
     val onClose: (() -> Unit)? = null,
+    /** The list of places opened (true) or closed; while it is open it may load the near places. */
+    val onPlacesShown: (Boolean) -> Unit = {},
+    /** Another place on one of its days, the date as yyyy-MM-dd. */
+    val onPlaceDaySelected: (SavedPlace, String) -> Unit = { _, _ -> },
+    /** A tap on Load forecast in the list of places. */
+    val onLoadPlaceForecast: (SavedPlace) -> Unit = {},
 )

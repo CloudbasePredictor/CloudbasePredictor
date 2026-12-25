@@ -10,11 +10,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -58,6 +61,19 @@ class TerrainHeightsRepository(
         }
     }
 
+    /**
+     * The heights of a place whose forecast is not on the screen, such as one the list of places loads: asked for
+     * like in [observe], waited for at most [timeoutMillis]; null when they did not come.
+     */
+    suspend fun awaitHeights(
+        latitude: Double,
+        longitude: Double,
+        forecastFetchedAtMillis: Long,
+        timeoutMillis: Long = AWAIT_MILLIS,
+    ): List<Double>? = saved(latitude, longitude) ?: withTimeoutOrNull(timeoutMillis) {
+        observe(latitude, longitude, forecastFetchedAtMillis).filterNotNull().first()
+    }
+
     private suspend fun request(key: String, fetchedAtMillis: Long, fetchHeights: suspend () -> List<Double>?) =
         mutex.withLock {
             val last = requests[key]
@@ -96,6 +112,9 @@ class TerrainHeightsRepository(
     companion object {
         /** Longer than the pause between two forecasts that follow a moving map. */
         const val SETTLE_MILLIS = 2_000L
+
+        /** [SETTLE_MILLIS] and a slow answer. */
+        const val AWAIT_MILLIS = 12_000L
 
         /** About 40 kB of text. */
         const val MAX_PLACES = 200

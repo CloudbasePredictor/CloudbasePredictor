@@ -340,4 +340,25 @@
     <string name="forecast_foehn_help_thermals">เมื่อลมเฟินน่าจะเกิดหรือรุนแรง เทอร์มอลจะมีลายเส้นด้วย เพราะลมเฟินอาจทำให้เทอร์มอลแตกกระจาย</string>
     <string name="forecast_foehn_help_days">แท่งบนวันแสดงระดับที่แรงที่สุดของวันนั้น หนึ่งถึงสามแท่ง เครื่องหมายคำถามหมายถึงข้อมูลขาดหาย</string>
     <string name="forecast_foehn_help_rule">แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON ซึ่งอธิบายกระแสลมเหนือเทือกเขาแอลป์ ไม่ได้บอกว่าลมเฟินจะลงถึงหุบเขาใด และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย</string>
+
+    <!-- The list of places -->
+    <string name="places_title">สถานที่</string>
+    <string name="cd_open_places">เปิดรายการสถานที่</string>
+    <string name="places_near">ใกล้ %1$s</string>
+    <string name="places_farther">ไกลออกไป</string>
+    <string name="places_shown_now">แสดงอยู่</string>
+    <string name="places_distance_km">%1$s กม.</string>
+    <string name="places_distance_miles">%1$s ไมล์</string>
+    <string name="places_load_forecast">โหลดการพยากรณ์</string>
+    <string name="places_reason_rain">ฝน</string>
+    <string name="places_reason_wind">ลม %1$s</string>
+    <string name="places_reason_low">ต่ำ</string>
+    <string name="places_reason_weak">อ่อน</string>
+    <string name="places_legend_thermals">กระแสอากาศร้อนที่ใช้ได้ 8–20 น.</string>
+    <string name="places_legend_height">%1$s เหนือสถานที่</string>
+    <string name="places_legend_saved_earlier">บันทึกไว้ก่อนหน้า</string>
+    <string name="cd_places_full_day">กระแสอากาศร้อนที่ใช้ได้ติดต่อกัน 3 ชั่วโมงขึ้นไป</string>
+    <string name="cd_places_short_day">กระแสอากาศร้อนที่ใช้ได้ 1 หรือ 2 ชั่วโมง</string>
+    <string name="cd_places_no_forecast">ไม่มีการพยากรณ์</string>
+    <string name="places_no_favorites">บันทึกสถานที่ด้วยดาวเพื่อดูเทียบกันที่นี่</string>
 </resources>

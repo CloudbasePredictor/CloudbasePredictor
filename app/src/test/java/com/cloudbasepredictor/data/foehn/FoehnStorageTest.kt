@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.foehn
 
 import com.cloudbasepredictor.data.local.CachedForecastEntity
+import com.cloudbasepredictor.data.local.CachedForecastSummary
 import com.cloudbasepredictor.data.local.ForecastCacheDao
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.di.NetworkModule
@@ -100,6 +101,35 @@ class FoehnStorageTest {
         ): Int = 0
 
         override suspend fun deleteAll() = rows.clear()
+
+        override suspend fun getSummaries(placeIds: List<String>, modelApiName: String): List<CachedForecastSummary> =
+            rows.filter { it.placeId in placeIds && it.modelApiName == modelApiName }.map { row ->
+                CachedForecastSummary(
+                    placeId = row.placeId,
+                    modelApiName = row.modelApiName,
+                    resolvedModelApiName = row.resolvedModelApiName,
+                    fetchedAtMillis = row.fetchedAtMillis,
+                    nextExpectedUpdateMillis = row.nextExpectedUpdateMillis,
+                    modelRunModel = row.modelRunModel,
+                    modelRunInitialisedAtMillis = row.modelRunInitialisedAtMillis,
+                    modelRunAvailableAtMillis = row.modelRunAvailableAtMillis,
+                    modelRunUpdateIntervalMillis = row.modelRunUpdateIntervalMillis,
+                    summaryJson = row.summaryJson,
+                )
+            }
+
+        override suspend fun updateSummary(
+            placeId: String,
+            modelApiName: String,
+            fetchedAtMillis: Long,
+            summaryJson: String,
+        ) {
+            rows.replaceAll { row ->
+                val matches = row.placeId == placeId && row.modelApiName == modelApiName &&
+                    row.fetchedAtMillis == fetchedAtMillis
+                if (matches) row.copy(summaryJson = summaryJson) else row
+            }
+        }
     }
 
     private companion object {

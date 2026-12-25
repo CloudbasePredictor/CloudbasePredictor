@@ -341,4 +341,25 @@
     <string name="forecast_foehn_help_thermals">Bei wahrscheinlichem und starkem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie zerreißen.</string>
     <string name="forecast_foehn_help_days">Die Balken an einem Tag zeigen seine stärkste Stufe, eins bis drei; ein Fragezeichen heißt, dass Werte fehlen.</string>
     <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Das beschreibt die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine Markierung heißt nicht, dass es sicher ist.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">Orte</string>
+    <string name="cd_open_places">Liste der Orte öffnen</string>
+    <string name="places_near">Nahe %1$s</string>
+    <string name="places_farther">Weiter weg</string>
+    <string name="places_shown_now">jetzt angezeigt</string>
+    <string name="places_distance_km">%1$s km</string>
+    <string name="places_distance_miles">%1$s mi</string>
+    <string name="places_load_forecast">Vorhersage laden</string>
+    <string name="places_reason_rain">Regen</string>
+    <string name="places_reason_wind">Wind %1$s</string>
+    <string name="places_reason_low">niedrig</string>
+    <string name="places_reason_weak">schwach</string>
+    <string name="places_legend_thermals">nutzbare Thermik, 8–20 Uhr</string>
+    <string name="places_legend_height">%1$s über dem Ort</string>
+    <string name="places_legend_saved_earlier">früher gespeichert</string>
+    <string name="cd_places_full_day">3 oder mehr Stunden nutzbare Thermik am Stück</string>
+    <string name="cd_places_short_day">1 oder 2 Stunden nutzbare Thermik</string>
+    <string name="cd_places_no_forecast">keine Vorhersage</string>
+    <string name="places_no_favorites">Speichere Orte mit dem Stern, um sie hier nebeneinander zu sehen.</string>
 </resources>

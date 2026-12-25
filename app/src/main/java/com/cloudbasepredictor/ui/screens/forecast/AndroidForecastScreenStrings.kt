@@ -10,6 +10,7 @@ import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
 
 @Composable
 internal fun forecastScreenStrings(): ForecastScreenStrings {
@@ -40,7 +41,8 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
     override val help by lazy { resources.forecastHelpStrings() }
     override val chart = resources.forecastChartStrings()
     override val foehn by lazy { resources.forecastFoehnStrings() }
-    override val openPlaceDialog = resources.getString(R.string.cd_favorites)
+    override val places = resources.placesOverviewStrings()
+    private val openPlaceDialog = resources.getString(R.string.cd_favorites)
 
     override fun placeDialogTitle(isFavorite: Boolean): String = resources.getString(
         if (isFavorite) R.string.dialog_title_edit_favorite else R.string.dialog_title_save_favorite,
@@ -92,7 +94,6 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
 
     override fun modelOptionName(modelName: String, selected: Boolean): String? = null
 
-    override fun otherFavoriteName(name: String): String? = null
 
     override fun chartDescription(summary: String): String? = null
 
@@ -216,4 +217,27 @@ private fun Resources.forecastFoehnStrings(): ForecastFoehnStrings = ForecastFoe
     helpThermals = getString(R.string.forecast_foehn_help_thermals),
     helpDays = getString(R.string.forecast_foehn_help_days),
     helpRule = getString(R.string.forecast_foehn_help_rule),
+)
+
+/** The list of places. A `%s` stays for the value the shared list puts in. */
+internal fun Resources.placesOverviewStrings() = PlacesOverviewStrings(
+    title = getString(R.string.places_title),
+    openList = getString(R.string.cd_open_places),
+    nearSection = getString(R.string.places_near, "%s"),
+    fartherSection = getString(R.string.places_farther),
+    shownNow = getString(R.string.places_shown_now),
+    distanceKm = getString(R.string.places_distance_km, "%s"),
+    distanceMiles = getString(R.string.places_distance_miles, "%s"),
+    loadForecast = getString(R.string.places_load_forecast),
+    reasonRain = getString(R.string.places_reason_rain),
+    reasonWind = getString(R.string.places_reason_wind, "%s"),
+    reasonLow = getString(R.string.places_reason_low),
+    reasonWeak = getString(R.string.places_reason_weak),
+    legendThermals = getString(R.string.places_legend_thermals),
+    legendHeight = getString(R.string.places_legend_height, "%s"),
+    legendSavedEarlier = getString(R.string.places_legend_saved_earlier),
+    fullDay = getString(R.string.cd_places_full_day),
+    shortDay = getString(R.string.cd_places_short_day),
+    noForecast = getString(R.string.cd_places_no_forecast),
+    noFavorites = getString(R.string.places_no_favorites),
 )

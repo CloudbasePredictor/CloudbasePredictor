@@ -411,6 +411,26 @@ Consulted on 2026-12-24.
   2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. At
   Swiss stations this finds 97 % of the measured foehn days, and 90 % of the days it finds are right.
 
+## List of places
+
+The list of places (`summarizeForecast` in `shared/.../data/places/ForecastDaySummary.kt`) sums each
+day up from the same thermic chart the forecast screen draws (`buildThermicChartFromData`, with the
+terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
+hold:
+
+- the thermal height above the place, the lower of the thermal top and the cloud base less its
+  clearance, is at least 600 m;
+- the strongest climb of the hour is at least 1.8 m/s;
+- the 10 m wind (`wind_speed_10m`, the wind row of the wind chart) is at most 20 km/h and the gusts
+  (`wind_gusts_10m`) at most 30 km/h;
+- the rain is at most 0.1 mm.
+
+A missing value does not count against an hour. Three usable hours in a row make a full day,
+one or two a short day. A day without one names the reason of the most hours, in the order rain,
+wind, low, weak. The summary is saved with its forecast, with a calculation version
+(`PLACES_SUMMARY_VERSION`) and whether the terrain was known; either changing makes it calculated
+again. One recorded day takes about 10 ms on a desktop JVM (`ForecastSummaryFixtureTest`).
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from

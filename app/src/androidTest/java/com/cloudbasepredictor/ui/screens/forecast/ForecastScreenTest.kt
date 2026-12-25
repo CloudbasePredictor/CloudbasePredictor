@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
+import com.cloudbasepredictor.data.places.PlacesOverviewState
 import android.content.Intent
 import androidx.core.content.IntentCompat
 import androidx.compose.foundation.layout.height
@@ -196,9 +198,8 @@ class ForecastScreenTest {
     }
 
     @Test
-    fun forecastScreen_favoriteDialogSelectsFavoritePlace() {
+    fun forecastScreen_placeNameOpensTheListOfPlaces() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val favoritesContentDescription = context.getString(R.string.cd_favorites)
         val zurichPlace = SavedPlace(
             id = "favorite-zurich",
             name = "Zurich",
@@ -208,6 +209,8 @@ class ForecastScreenTest {
         )
         val favoritePlaces = listOf(SimulatedTestData.brauneckPlace, zurichPlace)
         var selectedPlace: SavedPlace? = null
+        var loadedPlace: SavedPlace? = null
+        var isListShown = false
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -218,19 +221,26 @@ class ForecastScreenTest {
                     onDateSelected = {},
                     onFavoriteSelected = { selectedPlace = it },
                     onOpenMap = {},
+                    placesOverview = ForecastPlacesOverview(PlacesOverviewState.EMPTY, nowMillis = 0L),
+                    onPlacesShown = { isListShown = it },
+                    onLoadPlaceForecast = { loadedPlace = it },
                 )
             }
         }
 
-        composeRule.onNodeWithContentDescription(favoritesContentDescription)
-            .assertIsDisplayed()
-            .performClick()
-        composeRule.onNodeWithText(zurichPlace.name)
-            .assertIsDisplayed()
-            .performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(true, isListShown) }
+        // Zurich has no forecast yet: the list offers to load it.
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LOAD_PREFIX + zurichPlace.id).performClick()
+        composeRule.runOnIdle { assertEquals(zurichPlace, loadedPlace) }
 
+        composeRule.onNodeWithText(zurichPlace.name).assertIsDisplayed().performClick()
+
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertDoesNotExist()
         composeRule.runOnIdle {
             assertEquals(zurichPlace, selectedPlace)
+            assertEquals(false, isListShown)
         }
     }
 

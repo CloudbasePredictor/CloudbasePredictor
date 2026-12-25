@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
 
 /** Texts of the forecast screen, supplied by the platform's own localization. */
 @Suppress("TooManyFunctions")
@@ -30,8 +31,8 @@ interface ForecastScreenStrings {
     val chart: ForecastChartStrings
     val foehn: ForecastFoehnStrings
 
-    /** What a tap on the place name does. */
-    val openPlaceDialog: String
+    /** The list of places, which a tap on the place name opens. */
+    val places: PlacesOverviewStrings
 
     fun placeDialogTitle(isFavorite: Boolean): String
     fun deleteFavoriteQuestion(placeName: String): String
@@ -53,7 +54,6 @@ interface ForecastScreenStrings {
     fun placeName(name: String): String?
     fun modelButtonName(label: String): String?
     fun modelOptionName(modelName: String, selected: Boolean): String?
-    fun otherFavoriteName(name: String): String?
     /** Of the chart; [summary] is the text of the shown day. */
     fun chartDescription(summary: String): String?
     fun captionName(caption: String, isOutdated: Boolean): String?

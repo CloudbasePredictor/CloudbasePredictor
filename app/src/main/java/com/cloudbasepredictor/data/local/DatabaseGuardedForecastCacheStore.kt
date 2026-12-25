@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.local
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ForecastSummaryRecord
 import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
@@ -22,6 +23,24 @@ class DatabaseGuardedForecastCacheStore(
     override suspend fun upsert(record: ForecastCacheRecord) {
         if (!databaseErrorManager.isCacheAvailable) return
         guarded("write") { delegate.upsert(record) }?.let { databaseErrorManager.reportSuccess() }
+    }
+
+    override suspend fun readSummaries(
+        placeIds: List<String>,
+        requestedModelApiName: String,
+    ): List<ForecastSummaryRecord> {
+        if (!databaseErrorManager.isCacheAvailable) return emptyList()
+        return guarded("read") { delegate.readSummaries(placeIds, requestedModelApiName) }.orEmpty()
+    }
+
+    override suspend fun writeSummary(
+        placeId: String,
+        requestedModelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) {
+        if (!databaseErrorManager.isCacheAvailable) return
+        guarded("write") { delegate.writeSummary(placeId, requestedModelApiName, fetchedAtMillis, summaryJson) }
     }
 
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {

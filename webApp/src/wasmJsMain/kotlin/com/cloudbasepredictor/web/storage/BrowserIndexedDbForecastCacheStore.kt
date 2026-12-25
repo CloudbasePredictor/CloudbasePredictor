@@ -333,6 +333,7 @@ private fun encodeForecastCacheRecord(record: ForecastCacheRecord): String {
                 },
             )
         }
+        record.summaryJson?.let { put("summaryJson", JsonPrimitive(it)) }
     }.toString()
 }
 
@@ -361,6 +362,8 @@ private fun decodeForecastCacheRecordOrNull(raw: String): ForecastCacheRecord? {
             fetchedAtMillis = root["fetchedAtMillis"]?.jsonPrimitive?.longOrNull ?: return null,
             nextExpectedUpdateMillis = root["nextExpectedUpdateMillis"]?.jsonPrimitive?.longOrNull ?: return null,
             modelRun = root.optionalModelRun(),
+            // Saved before the list of places, or not calculated yet.
+            summaryJson = (root["summaryJson"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.contentOrNull,
         )
     } catch (_: IllegalArgumentException) {
         null
