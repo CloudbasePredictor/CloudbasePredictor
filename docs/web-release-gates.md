@@ -267,10 +267,14 @@ The same holds for the layout. After a window resize, a dragged border or a new 
 the app lays out again in its own time, so `check-browser-release.mjs` waits for the
 page to report the new window size and then for readings that three times in a row,
 a quarter of a second apart, agree (`resizeWindow`, `settledReading`), for at most
-8 seconds, instead of sleeping a fixed time; the check that follows still decides.
-Compose also replaces the DOM node of a control when it lays out again, so a bounds
-read looks the control up again when its node is gone (`findBounds`). The gate prints
-how many such waits it made, the longest one, and how many still saw the layout move.
+8 seconds, and never less than the 700 ms it used to sleep; the check that follows
+still decides. The reading is the DOM layout (window size and element boxes, the
+accessibility nodes of Compose included), not the pixels on the canvas. Compose also
+replaces the DOM node of a control when it lays out again, so a bounds read looks the
+control up again, by its exact role and name, when its node is gone (`findBounds`); a
+control that is not there at all counts as missing after 2 seconds. The gate prints
+how many such waits it made, their total and longest time, and how many still saw the
+layout move.
 
 The focused WebKit input gate runs the same production distribution with
 Playwright's `iPhone 15` Mobile Safari device profile. It opens a forecast link with the

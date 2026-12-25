@@ -128,7 +128,7 @@ let profileDirectory;
 let manualInputValues = null;
 let selectionState = null;
 // How long the waits for a settled reading took; a wait that ran out shows a layout that kept moving.
-const settledReadings = { count: 0, longestMillis: 0, unsettled: 0 };
+const settledReadings = { count: 0, totalMillis: 0, longestMillis: 0, unsettled: 0 };
 
 class CdpClient {
   static async connect(url) {
@@ -1114,7 +1114,8 @@ try {
   console.log(`Forecast ready: ${forecastReadyMillis} ms`);
   if (cpuThrottleRate > 1) console.log(`CPU throttled ${cpuThrottleRate}x in the window resize checks`);
   console.log(
-    `Settled readings: ${settledReadings.count}, longest ${settledReadings.longestMillis} ms, ` +
+    `Settled readings: ${settledReadings.count}, ${settledReadings.totalMillis} ms in all, ` +
+      `longest ${settledReadings.longestMillis} ms, ` +
       `${settledReadings.unsettled} still moving after 8 s`,
   );
   console.log(
@@ -3676,9 +3677,10 @@ function firstShownDay(nodes, today) {
 
 /** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
 async function cutControls(client, names, { width, height }) {
+  const nodes = await accessibilitySnapshot(client);
   const cut = [];
   for (const name of names) {
-    const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), "border");
+    const bounds = await findBounds(client, (snapshot) => findAccessibleControl(snapshot, name), { box: "border", nodes });
     const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
       bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
     if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
@@ -4227,22 +4229,40 @@ async function nodeBounds(client, backendDOMNodeId, box = "content") {
 const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
 
 /**
- * The bounds of the node that [find] picks from a fresh snapshot. A node that is missing or that
- * Compose replaces before its box is read is looked up again; null when none is there by the deadline.
+ * The bounds of the node that [find] picks from [nodes] or a fresh snapshot. A node that is not there
+ * is looked for again for [absentMillis], then the result is null. A node that Compose replaces before
+ * its box is read is looked up again, by its exact role and name, for [timeoutMillis]; a box that still
+ * cannot be read then stops the gate.
  */
-async function findBounds(client, find, box = "content", timeoutMillis = config.browser.interactionTimeoutMillis) {
-  const deadline = performance.now() + timeoutMillis;
+async function findBounds(client, find, {
+  box = "content",
+  nodes,
+  absentMillis = 2_000,
+  timeoutMillis = config.browser.interactionTimeoutMillis,
+} = {}) {
+  const start = performance.now();
+  let snapshot = nodes ?? await accessibilitySnapshot(client);
+  let pick = find;
+  let goneError;
   for (;;) {
-    const node = find(await accessibilitySnapshot(client));
+    const node = pick(snapshot);
     if (node?.backendDOMNodeId !== undefined) {
       try {
         return await nodeBounds(client, node.backendDOMNodeId, box);
       } catch (error) {
-        if (!GONE_NODE.test(error?.message ?? "") || performance.now() > deadline) throw error;
+        if (!GONE_NODE.test(error?.message ?? "")) throw error;
+        goneError = error;
+        const { role, name } = node;
+        pick = (candidates) => candidates.find((candidate) => candidate.role === role && candidate.name === name);
       }
     }
-    if (performance.now() > deadline) return null;
+    const waited = performance.now() - start;
+    if (goneError === undefined ? waited > absentMillis : waited > timeoutMillis) {
+      if (goneError !== undefined) throw goneError;
+      return null;
+    }
     await delay(100);
+    snapshot = await accessibilitySnapshot(client);
   }
 }
 
@@ -4264,8 +4284,10 @@ async function settledReading(client, read, timeoutMillis = 8_000) {
     agreeing = current === previous ? agreeing + 1 : 1;
     previous = current;
   }
+  const waited = Math.round(performance.now() - start);
   settledReadings.count++;
-  settledReadings.longestMillis = Math.max(settledReadings.longestMillis, Math.round(performance.now() - start));
+  settledReadings.totalMillis += waited;
+  settledReadings.longestMillis = Math.max(settledReadings.longestMillis, waited);
   if (agreeing < 3) settledReadings.unsettled++;
   return previous === undefined ? undefined : JSON.parse(previous);
 }
@@ -4293,6 +4315,8 @@ function settleLayout(client) {
 
 /** Gives the page a new window size and waits until it has seen it and laid out again. */
 async function resizeWindow(client, { width, height, mobile }) {
+  // Never shorter than the 700 ms the checks slept before.
+  const earliest = performance.now() + 700;
   await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
   await waitForExpression(
     client,
@@ -4301,6 +4325,7 @@ async function resizeWindow(client, { width, height, mobile }) {
     `window of ${width}x${height}`,
   );
   await settleLayout(client);
+  await delay(Math.max(0, earliest - performance.now()));
 }
 
 /** Waits until the control, for example in a sheet that slides in, has stopped moving. */
@@ -4308,9 +4333,15 @@ async function waitForStillControl(client, name, timeoutMillis) {
   const deadline = performance.now() + timeoutMillis;
   let previous;
   while (performance.now() < deadline) {
-    await waitForAccessibleControl(client, name, timeoutMillis);
-    const place = JSON.stringify(await findBounds(client, (nodes) => findAccessibleControl(nodes, name)));
-    if (place === previous) return;
+    const remaining = () => Math.max(0, deadline - performance.now());
+    await waitForAccessibleControl(client, name, remaining());
+    const bounds = await findBounds(client, (snapshot) => findAccessibleControl(snapshot, name), {
+      absentMillis: Math.min(2_000, remaining()),
+      timeoutMillis: remaining(),
+    });
+    // A control that is gone is not still.
+    const place = bounds === null ? undefined : JSON.stringify(bounds);
+    if (place !== undefined && place === previous) return;
     previous = place;
     await delay(100);
   }
@@ -4321,7 +4352,7 @@ async function waitForStillControl(client, name, timeoutMillis) {
 async function clickControlWithMouse(client, name, timeoutMillis) {
   await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
   await waitForBrowserPaint(client);
-  const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), "content", timeoutMillis);
+  const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), { timeoutMillis });
   if (bounds === null) throw new Error(`${name} control did not complete within ${timeoutMillis} ms`);
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
 }
