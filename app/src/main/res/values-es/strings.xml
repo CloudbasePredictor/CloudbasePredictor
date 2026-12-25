@@ -363,4 +363,7 @@
     <string name="cd_places_short_day">1 o 2 horas de térmicas aprovechables</string>
     <string name="cd_places_no_forecast">sin pronóstico</string>
     <string name="places_no_favorites">Guarda lugares con la estrella para verlos aquí uno junto a otro.</string>
+    <string name="places_error_offline">sin conexión</string>
+    <string name="places_error_rate_limited">servicio saturado, espera</string>
+    <string name="places_error_failed">no cargado</string>
 </resources>

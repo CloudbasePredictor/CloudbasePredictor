@@ -364,4 +364,7 @@
     <string name="cd_places_short_day">1 или 2 часа пригодных термиков</string>
     <string name="cd_places_no_forecast">нет прогноза</string>
     <string name="places_no_favorites">Сохраняйте места звёздочкой, чтобы видеть их здесь рядом.</string>
+    <string name="places_error_offline">нет связи</string>
+    <string name="places_error_rate_limited">сервис занят, подождите</string>
+    <string name="places_error_failed">не загружено</string>
 </resources>

@@ -362,4 +362,7 @@
     <string name="cd_places_short_day">1 or 2 hours of usable thermals</string>
     <string name="cd_places_no_forecast">no forecast</string>
     <string name="places_no_favorites">Save places with the star to see them here side by side.</string>
+    <string name="places_error_offline">no connection</string>
+    <string name="places_error_rate_limited">service busy, wait</string>
+    <string name="places_error_failed">not loaded</string>
 </resources>

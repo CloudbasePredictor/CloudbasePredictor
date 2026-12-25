@@ -361,4 +361,7 @@
     <string name="cd_places_short_day">กระแสอากาศร้อนที่ใช้ได้ 1 หรือ 2 ชั่วโมง</string>
     <string name="cd_places_no_forecast">ไม่มีการพยากรณ์</string>
     <string name="places_no_favorites">บันทึกสถานที่ด้วยดาวเพื่อดูเทียบกันที่นี่</string>
+    <string name="places_error_offline">ไม่มีการเชื่อมต่อ</string>
+    <string name="places_error_rate_limited">บริการไม่ว่าง โปรดรอ</string>
+    <string name="places_error_failed">ยังไม่ได้โหลด</string>
 </resources>

@@ -24,6 +24,9 @@ internal val englishPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 or 2 hours of usable thermals",
     noForecast = "no forecast",
     noFavorites = "Save places with the star to see them here side by side.",
+    errorOffline = "no connection",
+    errorRateLimited = "service busy, wait",
+    errorFailed = "not loaded",
 )
 
 internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
@@ -46,6 +49,9 @@ internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 oder 2 Stunden nutzbare Thermik",
     noForecast = "keine Vorhersage",
     noFavorites = "Speichere Orte mit dem Stern, um sie hier nebeneinander zu sehen.",
+    errorOffline = "keine Verbindung",
+    errorRateLimited = "Dienst ausgelastet, warten",
+    errorFailed = "nicht geladen",
 )
 
 internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
@@ -68,6 +74,9 @@ internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 o 2 horas de térmicas aprovechables",
     noForecast = "sin pronóstico",
     noFavorites = "Guarda lugares con la estrella para verlos aquí uno junto a otro.",
+    errorOffline = "sin conexión",
+    errorRateLimited = "servicio saturado, espera",
+    errorFailed = "no cargado",
 )
 
 internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
@@ -90,6 +99,9 @@ internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 ou 2 heures de thermiques exploitables",
     noForecast = "pas de prévisions",
     noFavorites = "Enregistrez des lieux avec l'étoile pour les voir ici côte à côte.",
+    errorOffline = "pas de connexion",
+    errorRateLimited = "service saturé, patientez",
+    errorFailed = "non chargé",
 )
 
 internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -112,6 +124,9 @@ internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "გამოსადეგი თერმიკის 1 ან 2 საათი",
     noForecast = "პროგნოზი არ არის",
     noFavorites = "შეინახეთ ადგილები ვარსკვლავით, რომ აქ გვერდიგვერდ ნახოთ.",
+    errorOffline = "კავშირი არ არის",
+    errorRateLimited = "სერვისი დაკავებულია, მოიცადეთ",
+    errorFailed = "არ ჩაიტვირთა",
 )
 
 internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -134,6 +149,9 @@ internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 ou 2 horas de térmicas aproveitáveis",
     noForecast = "sem previsão",
     noFavorites = "Guarde locais com a estrela para os ver aqui lado a lado.",
+    errorOffline = "sem conexão",
+    errorRateLimited = "serviço ocupado, aguarde",
+    errorFailed = "não carregado",
 )
 
 internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -156,6 +174,9 @@ internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 или 2 часа пригодных термиков",
     noForecast = "нет прогноза",
     noFavorites = "Сохраняйте места звёздочкой, чтобы видеть их здесь рядом.",
+    errorOffline = "нет связи",
+    errorRateLimited = "сервис занят, подождите",
+    errorFailed = "не загружено",
 )
 
 internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
@@ -178,6 +199,9 @@ internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "กระแสอากาศร้อนที่ใช้ได้ 1 หรือ 2 ชั่วโมง",
     noForecast = "ไม่มีการพยากรณ์",
     noFavorites = "บันทึกสถานที่ด้วยดาวเพื่อดูเทียบกันที่นี่",
+    errorOffline = "ไม่มีการเชื่อมต่อ",
+    errorRateLimited = "บริการไม่ว่าง โปรดรอ",
+    errorFailed = "ยังไม่ได้โหลด",
 )
 
 internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -200,4 +224,7 @@ internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
     shortDay = "1 或 2 小时的可用热气流",
     noForecast = "无预报",
     noFavorites = "用星标保存地点，即可在这里并排查看。",
+    errorOffline = "无网络连接",
+    errorRateLimited = "服务繁忙，请稍候",
+    errorFailed = "未加载",
 )

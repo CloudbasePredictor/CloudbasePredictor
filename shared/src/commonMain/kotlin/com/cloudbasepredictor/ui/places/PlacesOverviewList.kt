@@ -316,16 +316,26 @@ private fun PlaceName(
             }
         }
         if (error != null && !row.entry.isLoading) {
-            // Also the wait that Open-Meteo asked for: a tap changes nothing until it is over.
+            // A short reason, the same in every language; screen readers get the whole text of the forecast
+            // screen. Also the wait that Open-Meteo asked for: a tap changes nothing until it is over.
+            val full = context.errorText(error)
             Text(
-                text = context.errorText(error),
+                text = shortErrorText(error, context.strings),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.error,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { contentDescription = full },
             )
         }
     }
+}
+
+/** What a row says of a failed download, kept short for the column of the names. */
+internal fun shortErrorText(error: ForecastLoadError, strings: PlacesOverviewStrings): String = when (error) {
+    ForecastLoadError.Offline, ForecastLoadError.Timeout -> strings.errorOffline
+    is ForecastLoadError.RateLimited -> strings.errorRateLimited
+    else -> strings.errorFailed
 }
 
 @Composable

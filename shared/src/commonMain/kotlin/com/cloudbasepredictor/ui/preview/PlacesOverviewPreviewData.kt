@@ -51,6 +51,9 @@ object PlacesOverviewPreviewData {
         shortDay = "1 or 2 hours of usable thermals",
         noForecast = "no forecast",
         noFavorites = "Save places with the star to see them here side by side.",
+        errorOffline = "no connection",
+        errorRateLimited = "service busy, wait",
+        errorFailed = "not loaded",
     )
 
     val dayChips = listOf(
@@ -150,12 +153,13 @@ object PlacesOverviewPreviewData {
             ),
             // A tap on Load forecast while offline.
             bischling.id to PlaceOverviewEntry(error = ForecastLoadError.Offline),
+            // Out of date, and the service asked to wait when it was to load again.
             greifenburg.id to old(
                 full(10..16, 3.1f, 2000),
                 full(10..16, 3.4f, 2200),
                 full(11..15, 2.4f, 1600),
                 short(11..12, 2.0f, 1000),
-            ),
+            ).copy(error = ForecastLoadError.RateLimited()),
             bassano.id to old(full(11..16, 2.8f, 1300), rain(), rain(), full(11..16, 2.4f, 1200)),
             annecy.id to old(full(10..17, 2.7f, 1700), full(11..16, 2.5f, 1500), weak(), short(14..15, 1.9f, 1100)),
         ),

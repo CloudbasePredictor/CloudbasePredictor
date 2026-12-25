@@ -240,4 +240,7 @@ internal fun Resources.placesOverviewStrings() = PlacesOverviewStrings(
     shortDay = getString(R.string.cd_places_short_day),
     noForecast = getString(R.string.cd_places_no_forecast),
     noFavorites = getString(R.string.places_no_favorites),
+    errorOffline = getString(R.string.places_error_offline),
+    errorRateLimited = getString(R.string.places_error_rate_limited),
+    errorFailed = getString(R.string.places_error_failed),
 )

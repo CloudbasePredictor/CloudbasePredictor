@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.screenshot
 
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.DeviceConfigurationOverride
 import android.graphics.Bitmap
 import android.os.Environment
 import androidx.compose.foundation.layout.Box
@@ -1029,6 +1032,10 @@ class DesignSystemScreenshotCaptureTest {
     @Test
     fun capturePlacesListDark() = capturePlacesList("places_list_dark", darkTheme = true)
 
+    /** In Russian, with a row whose download failed offline and one the service asked to wait. */
+    @Test
+    fun capturePlacesListRussian() = capturePlacesList("places_list_ru", darkTheme = false, language = "ru")
+
     /** A phone on its side: the place name stands in the column beside the chart. */
     @Test
     fun capturePlacesListBesideChart() = capturePlacesList(
@@ -1073,10 +1080,12 @@ class DesignSystemScreenshotCaptureTest {
         name: String,
         darkTheme: Boolean,
         layout: WindowLayout = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null),
+        language: String = "en",
     ) {
         val data = PlacesOverviewPreviewData
         composeRule.setContent {
-            CloudbasePredictorTheme(darkTheme = darkTheme) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(language))) {
+                CloudbasePredictorTheme(darkTheme = darkTheme) {
                 ForecastScreen(
                     uiState = simulatedState(mode = ForecastMode.THERMIC).copy(
                         selectedPlace = data.brauneck,
@@ -1089,6 +1098,7 @@ class DesignSystemScreenshotCaptureTest {
                     layout = layout,
                     placesOverview = ForecastPlacesOverview(data.state, data.nowMillis),
                 )
+                }
             }
         }
         composeRule.waitForIdle()

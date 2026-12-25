@@ -38,4 +38,10 @@ data class PlacesOverviewStrings(
     val noForecast: String,
     /** Shown while there is no favorite. */
     val noFavorites: String,
+    /** Under the name when a download failed for want of a connection; the whole text is for screen readers. */
+    val errorOffline: String,
+    /** Under the name after an answer 429: the service asks to wait. */
+    val errorRateLimited: String,
+    /** Under the name after any other failed download. */
+    val errorFailed: String,
 )

@@ -361,4 +361,7 @@
     <string name="cd_places_short_day">1 或 2 小时的可用热气流</string>
     <string name="cd_places_no_forecast">无预报</string>
     <string name="places_no_favorites">用星标保存地点，即可在这里并排查看。</string>
+    <string name="places_error_offline">无网络连接</string>
+    <string name="places_error_rate_limited">服务繁忙，请稍候</string>
+    <string name="places_error_failed">未加载</string>
 </resources>

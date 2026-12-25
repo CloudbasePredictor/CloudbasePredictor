@@ -362,4 +362,7 @@
     <string name="cd_places_short_day">გამოსადეგი თერმიკის 1 ან 2 საათი</string>
     <string name="cd_places_no_forecast">პროგნოზი არ არის</string>
     <string name="places_no_favorites">შეინახეთ ადგილები ვარსკვლავით, რომ აქ გვერდიგვერდ ნახოთ.</string>
+    <string name="places_error_offline">კავშირი არ არის</string>
+    <string name="places_error_rate_limited">სერვისი დაკავებულია, მოიცადეთ</string>
+    <string name="places_error_failed">არ ჩაიტვირთა</string>
 </resources>
