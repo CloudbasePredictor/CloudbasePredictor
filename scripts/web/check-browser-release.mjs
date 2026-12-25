@@ -2635,15 +2635,15 @@ async function exerciseSharedFavorites(client, appUrl) {
   await openWithFavorites(client, `${appUrl}#/map`, size);
   await clickAccessibleControl(client, "Favorite locations", timeout);
   await clickAccessibleControl(client, "Share favorites", timeout);
-  // With the pointer: a click that the accessibility tree delivers reaches the scrim of a web dialog too.
+  // Through the accessibility tree, as a screen reader clicks: the dialog must stay open.
   await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
-  await clickControlWithMouse(client, "Copy link", timeout);
+  await clickAccessibleControl(client, "Copy link", timeout);
   await waitForExpression(client, "globalThis.__cloudbaseCopiedText !== null", timeout, "favorites link clipboard write");
   const copiedLink = await evaluate(client, "globalThis.__cloudbaseCopiedText");
   const expectedLink = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
     `#1~${MOCK_FAVORITE.latitude},${MOCK_FAVORITE.longitude},Brauneck%2C+Bavaria%2C+Germany~n1`;
   check("Copy link writes the link of the favorites", copiedLink === expectedLink, copiedLink);
-  await clickControlWithMouse(client, "Show QR code", timeout);
+  await clickAccessibleControl(client, "Show QR code", timeout);
   const qrCode = await waitForAccessibility(
     client,
     (nodes) => findAccessibleControl(nodes, "Hide QR code") !== undefined &&
