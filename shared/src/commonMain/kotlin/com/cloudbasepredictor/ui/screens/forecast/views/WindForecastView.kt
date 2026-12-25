@@ -138,7 +138,9 @@ fun WindForecastView(
                 strings = foehnStrings,
                 plotStart = WIND_AXIS_WIDTH,
                 onClick = onOpenFoehn,
-                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = WIND_TIME_AXIS_HEIGHT),
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_MARGIN),
             )
         }
         if (uiState.windChart.cells.isEmpty()) {

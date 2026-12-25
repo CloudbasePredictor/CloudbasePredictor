@@ -54,6 +54,7 @@ internal fun ForecastFoehnMarkedChip(
     mark: FoehnSignal?,
     index: Int,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     chip: @Composable () -> Unit,
 ) {
     val name = LocalForecastFoehnStrings.current.dayMark(mark)
@@ -68,11 +69,20 @@ internal fun ForecastFoehnMarkedChip(
             name = name,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = 4.dp, y = (-6).dp)
+                .offset(x = 4.dp, y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG))
                 .testTag("${ForecastTestTags.FOEHN_DAY_MARK_PREFIX}$index"),
         )
     }
 }
+
+/**
+ * How far a day mark reaches above a compact chip, which has no touch margin of its own. Its lower edge stays clear
+ * of the chip's text; a row of compact chips with marks keeps this much room above it.
+ */
+val FOEHN_DAY_MARK_OVERHANG = 11.dp
+
+/** A filter chip has a touch margin above it, so its mark reaches less far beyond its bounds. */
+private val FILTER_CHIP_MARK_OVERHANG = 6.dp
 
 /** The badge: the foehn sign with one to three bars, or with "?" when values are missing. */
 @Composable

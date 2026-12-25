@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnDay
+import com.cloudbasepredictor.data.foehn.FoehnHour
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
@@ -84,7 +86,7 @@ class ForecastFoehnTest {
         // Brauneck lies far north of the ridge, where the foehn often stays above the valley.
         assertEquals(RidgeSide.NORTH, foehn.side)
         assertTrue(foehn.oftenMissesValley)
-        assertEquals(listOf(2.0, 4.0, 8.0), listOf(foehn.possibleHpa, foehn.likelyHpa, foehn.strongHpa))
+        assertEquals(listOf(2.0, 4.0, 8.0), listOf(foehn.possibleHpa, foehn.days.first().likelyHpa, foehn.strongHpa))
         assertEquals("Bolzano", foehn.southPointName)
         assertEquals(FOEHN_FORECAST_DAYS, foehn.days.size)
         assertEquals(week.take(FOEHN_FORECAST_DAYS).map { it.title }, foehn.days.map { it.label })
@@ -127,7 +129,48 @@ class ForecastFoehnTest {
             presentation.dayChips.map { it.foehnMark },
         )
         assertTrue(assertNotNull(presentation.foehn.selectedDayHours).values.all { it == FoehnSignal.NO_DATA })
-        assertTrue(presentation.foehn.days.isEmpty())
+        // The sheet shows the days of the levels, every hour missing, and says why.
+        assertTrue(presentation.foehn.isUnavailable)
+        assertEquals(week.take(FOEHN_FORECAST_DAYS).map { it.date }, presentation.foehn.days.map { it.date })
+        assertTrue(presentation.foehn.days.all { day -> (0 until 24).all { day.differencesHpa[it] == null } })
+        val strings = englishForecastFoehnStrings
+        assertEquals(
+            strings.noFoehnData,
+            strings.sheetTitle(presentation.foehn.side, presentation.foehn.selectedDayMark),
+        )
+    }
+
+    @Test
+    fun theSheetTitleNamesTheStrongestLevelOfTheDay() {
+        val strings = englishForecastFoehnStrings
+
+        assertEquals("Strong south foehn", strings.sheetTitle(RidgeSide.NORTH, FoehnSignal.STRONG))
+        assertEquals("Likely north foehn", strings.sheetTitle(RidgeSide.SOUTH, FoehnSignal.LIKELY))
+        assertEquals("Possible south foehn", strings.sheetTitle(RidgeSide.NORTH, FoehnSignal.POSSIBLE))
+        assertEquals("South foehn", strings.sheetTitle(RidgeSide.NORTH, null))
+        // A day with likely and strong hours is marked, and so titled, by the strong ones.
+        assertEquals(FoehnSignal.STRONG, foehnDayMark(listOf(FoehnSignal.LIKELY, FoehnSignal.STRONG)))
+    }
+
+    @Test
+    fun eachDayOfTheSheetHasTheLikelyLimitOfItsMonth() {
+        // Locarno, south of the ridge, where winter needs a larger difference for likely foehn.
+        val place = requireNotNull(FoehnRegion.locate(46.17, 8.80))
+        val limits = place.zone.limits
+        val days = listOf("2026-10-31", "2026-11-01").map { date ->
+            FoehnDay(date, (0 until 24).map { FoehnHour(it, 1.0, FoehnSignal.NONE) })
+        }
+        val chips = days.map { ForecastDayChipUiModel(title = it.date, subtitle = it.date, date = it.date) }
+
+        val presentation = assertNotNull(
+            buildForecastFoehn(FoehnState.Ready(place, days, fetchedAtMillis = 0, isStale = false), chips, 0),
+        )
+
+        assertEquals(
+            listOf(limits.likelyHpa, limits.likelyWinterHpa),
+            presentation.foehn.days.map { it.likelyHpa },
+        )
+        assertTrue(limits.likelyWinterHpa != limits.likelyHpa)
     }
 
     @Test

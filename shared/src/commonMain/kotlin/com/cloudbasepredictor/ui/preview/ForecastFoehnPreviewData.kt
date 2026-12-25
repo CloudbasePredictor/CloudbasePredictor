@@ -68,6 +68,21 @@ object ForecastFoehnPreviewData {
     /** The last day: no foehn in the morning, no values in the afternoon. */
     val missingDayHours: Map<Int, FoehnSignal> by lazy { requireNotNull(presentation(4).foehn.selectedDayHours) }
 
+    /** A failed download with nothing saved: the days of the levels without values. */
+    val unavailable: ForecastFoehnUiModel by lazy {
+        requireNotNull(buildForecastFoehn(FoehnState.Unavailable(place), dayChipsWithoutMarks, 0)).foehn
+    }
+
+    /** The first day after a failed download with nothing saved, in [mode]. */
+    fun unavailableState(mode: ForecastMode): ForecastReadyUiState {
+        val shown = requireNotNull(buildForecastFoehn(FoehnState.Unavailable(place), dayChipsWithoutMarks, 0))
+        return ForecastPreviewData.stateForMode(mode).copy(
+            selectedDayIndex = 0,
+            dayChips = shown.dayChips,
+            foehn = shown.foehn,
+        )
+    }
+
     /** The forecast of the first day with its foehn in [mode]. */
     fun readyState(mode: ForecastMode, selectedDayIndex: Int = 0): ForecastReadyUiState {
         val shown = presentation(selectedDayIndex)

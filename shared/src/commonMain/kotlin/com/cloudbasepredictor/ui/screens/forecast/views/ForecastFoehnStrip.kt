@@ -4,6 +4,7 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -51,6 +53,12 @@ import kotlin.math.sqrt
 /** The height the strip takes from a chart, only on a day that has one. */
 val FOEHN_STRIP_HEIGHT: Dp = 22.dp
 
+/**
+ * The strip's touch area reaches this far above and below the drawn strip, for a target of 48 dp. A chart places
+ * the strip this much lower than its drawn place, over its time axis.
+ */
+val FOEHN_STRIP_TOUCH_MARGIN: Dp = 13.dp
+
 /** The colours of the levels; shape and count carry the level, the colour repeats it. */
 data class FoehnColors(
     val possible: Color,
@@ -76,9 +84,11 @@ fun foehnColors(): FoehnColors {
     val isDark = scheme.surface.luminance() < 0.5f
     return remember(scheme, isDark) {
         FoehnColors(
-            possible = Color(0xFFF5C04A),
+            // Darker than the mockup's yellow on light surfaces, for 3:1 of the dots against them.
+            possible = if (isDark) Color(0xFFF5C04A) else Color(0xFFB07D00),
             likely = if (isDark) Color(0xFFF0803C) else Color(0xFFEC6A1B),
-            strong = if (isDark) Color(0xFFE5484D) else Color(0xFFB3261E),
+            // Dark enough in both themes for 4.5:1 of the white word.
+            strong = if (isDark) Color(0xFFD1373C) else Color(0xFFB3261E),
             onStrong = Color.White,
             noData = scheme.outline,
             background = scheme.surface,
@@ -151,7 +161,6 @@ fun ForecastFoehnStrip(
     modifier: Modifier = Modifier,
 ) {
     val colors = foehnColors()
-    val textMeasurer = rememberTextMeasurer()
     val wordStyle = remember(colors) {
         TextStyle(color = colors.onBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
@@ -161,14 +170,31 @@ fun ForecastFoehnStrip(
         val text = foehnRunsText(foehnStripRuns(hourColumns, signals), hourColumns, strings)
         "${strings.title}: $text"
     }
-    Canvas(
+    // The touch area is taller than the drawn strip, by FOEHN_STRIP_TOUCH_MARGIN above and below.
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(FOEHN_STRIP_HEIGHT)
+            .height(FOEHN_STRIP_HEIGHT + FOEHN_STRIP_TOUCH_MARGIN * 2)
             .testTag(ForecastTestTags.FOEHN_STRIP)
             .clickable(onClickLabel = strings.openDetails, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
     ) {
+        FoehnStripCanvas(signals, columnsForWidth, strings, plotStart, colors, wordStyle)
+    }
+}
+
+@Composable
+private fun FoehnStripCanvas(
+    signals: Map<Int, FoehnSignal>,
+    columnsForWidth: (Float) -> List<List<Int>>,
+    strings: ForecastFoehnStrings,
+    plotStart: Dp,
+    colors: FoehnColors,
+    wordStyle: TextStyle,
+) {
+    val textMeasurer = rememberTextMeasurer()
+    Canvas(modifier = Modifier.fillMaxWidth().height(FOEHN_STRIP_HEIGHT)) {
         val plotLeft = plotStart.toPx()
         val plotWidth = size.width - plotLeft
         if (plotWidth <= 0f) return@Canvas

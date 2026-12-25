@@ -20,7 +20,8 @@ val FOEHN_SHOWN_HOURS: IntRange = 6..22
  *   day has neither a level nor a missing value: the charts then keep their height
  * @property selectedDayMark the strongest level of the selected day, [FoehnSignal.NO_DATA] without one but with a
  *   missing value, or null
- * @property days the pressure difference of the days with levels, for the curve of the sheet
+ * @property days the pressure difference of the days with levels, for the curve of the sheet; after a failed
+ *   download with nothing saved, the days of the levels without values
  */
 data class ForecastFoehnUiModel(
     val side: RidgeSide,
@@ -29,22 +30,27 @@ data class ForecastFoehnUiModel(
     val oftenMissesValley: Boolean,
     val southPointName: String,
     val northPointName: String,
-    /** The limits of the place's zone in the month of the first day, hPa towards the place. */
+    /** The limits of the place's zone, hPa towards the place; the likely limit is per day, see [ForecastFoehnDay]. */
     val possibleHpa: Double?,
-    val likelyHpa: Double,
     val strongHpa: Double,
     val selectedDayHours: Map<Int, FoehnSignal>?,
     val selectedDayMark: FoehnSignal?,
     val days: List<ForecastFoehnDay>,
     /** A newer download failed; the values are the last saved ones. */
     val isStale: Boolean,
+    /** The download failed and nothing is saved: no values at all. */
+    val isUnavailable: Boolean = false,
 )
 
-/** One day of the curve: its date and name, and the difference south minus north, hPa, by local hour. */
+/**
+ * One day of the curve: its date and name, the difference south minus north, hPa, by local hour, and the likely
+ * limit of the place's zone in the month of that day, hPa towards the place.
+ */
 data class ForecastFoehnDay(
     val date: String,
     val label: String,
     val differencesHpa: Map<Int, Double?>,
+    val likelyHpa: Double,
 )
 
 /** The day chips with the foehn mark of each day, and the foehn of the place; see [buildForecastFoehn]. */
@@ -79,23 +85,34 @@ fun buildForecastFoehn(
     val marks = signalsByDay.map { it?.values?.let(::foehnDayMark) }
     val selectedHours = signalsByDay.getOrNull(selectedDayIndex)
     val selectedMark = marks.getOrNull(selectedDayIndex)
-    val readyDays = (state as? FoehnState.Ready)?.days.orEmpty()
     val chipTitles = dayChips.associate { it.date to it.title }
+    val limits = state.place.zone.limits
+    fun curveDay(date: String, differences: Map<Int, Double?>) = ForecastFoehnDay(
+        date = date,
+        // A day after the last day of the forecast has no chip: its day of the month stands for it.
+        label = chipTitles[date] ?: date.dayOfMonthLabel(),
+        differencesHpa = differences,
+        likelyHpa = if (date.monthOfIsoDate() in PressureDifferenceFoehnRule.WINTER_MONTHS) {
+            limits.likelyWinterHpa
+        } else {
+            limits.likelyHpa
+        },
+    )
+    val days = when (state) {
+        is FoehnState.Ready -> state.days.map { day ->
+            curveDay(day.date, day.hours.associate { it.hour to it.pressureDifferenceHpa })
+        }
+        // The days of the levels stand without values, so the sheet shows them as missing.
+        is FoehnState.Unavailable -> dayChips.take(FOEHN_FORECAST_DAYS).map { curveDay(it.date, emptyMap()) }
+    }
     return ForecastFoehnPresentation(
         dayChips = dayChips.mapIndexed { index, chip -> chip.copy(foehnMark = marks[index]) },
         foehn = state.place.toUiModel(
-            firstMonth = (readyDays.firstOrNull()?.date ?: dayChips.firstOrNull()?.date)?.monthOfIsoDate(),
             selectedDayHours = selectedHours.takeIf { selectedMark != null },
             selectedDayMark = selectedMark,
-            days = readyDays.map { day ->
-                ForecastFoehnDay(
-                    date = day.date,
-                    // A day after the last day of the forecast has no chip: its day of the month stands for it.
-                    label = chipTitles[day.date] ?: day.date.dayOfMonthLabel(),
-                    differencesHpa = day.hours.associate { it.hour to it.pressureDifferenceHpa },
-                )
-            },
+            days = days,
             isStale = (state as? FoehnState.Ready)?.isStale == true,
+            isUnavailable = state is FoehnState.Unavailable,
         ),
     )
 }
@@ -113,14 +130,13 @@ val FoehnSignal.isLevel: Boolean
     get() = this == FoehnSignal.POSSIBLE || this == FoehnSignal.LIKELY || this == FoehnSignal.STRONG
 
 private fun FoehnPlace.toUiModel(
-    firstMonth: Int?,
     selectedDayHours: Map<Int, FoehnSignal>?,
     selectedDayMark: FoehnSignal?,
     days: List<ForecastFoehnDay>,
     isStale: Boolean,
+    isUnavailable: Boolean,
 ): ForecastFoehnUiModel {
     val limits = zone.limits
-    val isWinter = firstMonth != null && firstMonth in PressureDifferenceFoehnRule.WINTER_MONTHS
     return ForecastFoehnUiModel(
         side = ridge.side,
         distanceKm = ridge.distanceKm.roundToInt(),
@@ -128,12 +144,12 @@ private fun FoehnPlace.toUiModel(
         southPointName = sector.south.name,
         northPointName = sector.north.name,
         possibleHpa = limits.possibleHpa,
-        likelyHpa = if (isWinter) limits.likelyWinterHpa else limits.likelyHpa,
         strongHpa = limits.strongHpa,
         selectedDayHours = selectedDayHours,
         selectedDayMark = selectedDayMark,
         days = days,
         isStale = isStale,
+        isUnavailable = isUnavailable,
     )
 }
 

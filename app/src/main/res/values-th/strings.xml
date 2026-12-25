@@ -319,6 +319,14 @@
     <string name="forecast_foehn_day_mark_no_data">ไม่มีข้อมูลลมเฟิน</string>
     <string name="forecast_foehn_south_foehn">ลมเฟินจากทิศใต้</string>
     <string name="forecast_foehn_north_foehn">ลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_possible_south_foehn">อาจมีลมเฟินจากทิศใต้</string>
+    <string name="forecast_foehn_likely_south_foehn">น่าจะมีลมเฟินจากทิศใต้</string>
+    <string name="forecast_foehn_strong_south_foehn">ลมเฟินจากทิศใต้แรง</string>
+    <string name="forecast_foehn_possible_north_foehn">อาจมีลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_likely_north_foehn">น่าจะมีลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_strong_north_foehn">ลมเฟินจากทิศเหนือแรง</string>
+    <string name="forecast_foehn_no_foehn_data">ไม่มีข้อมูลลมเฟิน</string>
+    <string name="forecast_foehn_download_failed">ดาวน์โหลดความกดอากาศไม่สำเร็จ ลองอีกครั้งภายหลัง</string>
     <string name="forecast_foehn_pressure_difference">ความกดอากาศ ใต้ − เหนือ, hPa</string>
     <string name="forecast_foehn_side_label">ฝั่งของสันเขาหลัก</string>
     <string name="forecast_foehn_side_north">เหนือ</string>

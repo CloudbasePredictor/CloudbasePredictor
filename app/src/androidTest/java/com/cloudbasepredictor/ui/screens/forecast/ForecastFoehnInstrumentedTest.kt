@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.cloudbasepredictor.model.ForecastMode
@@ -86,6 +87,43 @@ class ForecastFoehnInstrumentedTest {
         composeRule.waitForIdle()
         assertEquals(0, count(FOEHN_STRIP))
     }
+
+    @Test
+    fun afterAFailedDownload_theSheetSaysNoDataAndWhy_withoutALevel() {
+        uiState = ForecastFoehnPreviewData.unavailableState(ForecastMode.THERMIC)
+        show()
+
+        composeRule.onNodeWithTag(FOEHN_STRIP).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { count(FOEHN_SHEET) == 1 }
+        val strings = englishForecastFoehnStrings
+        assertEquals(1, countText(strings.noFoehnData))
+        assertEquals(1, countText(strings.downloadFailed, substring = true))
+        listOf(strings.southFoehn, strings.strongSouthFoehn, strings.likelySouthFoehn, strings.possibleSouthFoehn)
+            .forEach { assertEquals(0, countText(it)) }
+    }
+
+    @Test
+    fun theHelpHasTheFoehnOnlyAtPlacesOfTheRegion() {
+        var helpState: ForecastReadyUiState by mutableStateOf(ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC))
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastHelpContent(
+                    uiState = helpState,
+                    strings = ForecastPreviewData.helpStrings,
+                    formatDateTime = { "" },
+                    foehnStrings = englishForecastFoehnStrings,
+                )
+            }
+        }
+        assertEquals(1, countText(englishForecastFoehnStrings.helpStrip))
+
+        helpState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC)
+        composeRule.waitForIdle()
+        assertEquals(0, countText(englishForecastFoehnStrings.helpStrip))
+    }
+
+    private fun countText(text: String, substring: Boolean = false): Int =
+        composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().size
 
     private companion object {
         const val TIMEOUT_MILLIS = 5_000L

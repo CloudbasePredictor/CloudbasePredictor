@@ -320,6 +320,14 @@
     <string name="forecast_foehn_day_mark_no_data">Keine Föhndaten</string>
     <string name="forecast_foehn_south_foehn">Südföhn</string>
     <string name="forecast_foehn_north_foehn">Nordföhn</string>
+    <string name="forecast_foehn_possible_south_foehn">Südföhn möglich</string>
+    <string name="forecast_foehn_likely_south_foehn">Südföhn wahrscheinlich</string>
+    <string name="forecast_foehn_strong_south_foehn">Starker Südföhn</string>
+    <string name="forecast_foehn_possible_north_foehn">Nordföhn möglich</string>
+    <string name="forecast_foehn_likely_north_foehn">Nordföhn wahrscheinlich</string>
+    <string name="forecast_foehn_strong_north_foehn">Starker Nordföhn</string>
+    <string name="forecast_foehn_no_foehn_data">Keine Föhndaten</string>
+    <string name="forecast_foehn_download_failed">Der Luftdruck konnte nicht geladen werden. Versuche es später erneut.</string>
     <string name="forecast_foehn_pressure_difference">Druck Süd − Nord, hPa</string>
     <string name="forecast_foehn_side_label">Seite des Hauptkamms</string>
     <string name="forecast_foehn_side_north">Nord</string>
@@ -332,5 +340,5 @@
     <string name="forecast_foehn_help_strip">Der Streifen über der Zeitachse markiert die Föhnstunden: Punkte für möglich, Schraffur für wahrscheinlich, voll für stark. Tippe darauf für die Druckkurve der nächsten Tage.</string>
     <string name="forecast_foehn_help_thermals">Bei wahrscheinlichem und starkem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie zerreißen.</string>
     <string name="forecast_foehn_help_days">Die Balken an einem Tag zeigen seine stärkste Stufe, eins bis drei; ein Fragezeichen heißt, dass Werte fehlen.</string>
-    <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Er beschreibt die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine Markierung heißt nicht, dass es sicher ist.</string>
+    <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Das beschreibt die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine Markierung heißt nicht, dass es sicher ist.</string>
 </resources>

@@ -130,7 +130,7 @@ fun ThermicForecastView(
                     strings = foehnStrings,
                     plotStart = THERMIC_AXIS_WIDTH,
                     onClick = onOpenFoehn,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT),
+                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_MARGIN),
                 )
             }
             if (uiState.thermicChart.cells.isEmpty()) {
@@ -577,13 +577,19 @@ private fun ThermicForecastGrid(
             // Nominal dry thermal top line
             drawDiagnosticLine(thermalTopColor, pathEffect = null, strokeWidth = diagLineWidth * 1.2f) { it.topNominalKm }
 
-            fun tickLabelBaseline(altitudeKm: Float): Float = altitudeToY(
-                altitudeKm = altitudeKm,
-                minAltitudeKm = elevationKm,
-                maxAltitudeKm = effectiveTopAltitudeKm,
-                plotTop = plotTop,
-                plotBottom = plotBottom,
-            ) + with(density) { 12.sp.toPx() } * 0.35f
+            // Above the foehn strip, the lowest label stays inside the plot.
+            val lowestTickBaseline = if (foehnHours == null) Float.MAX_VALUE else plotBottom - 3.dp.toPx()
+
+            fun tickLabelBaseline(altitudeKm: Float): Float = min(
+                altitudeToY(
+                    altitudeKm = altitudeKm,
+                    minAltitudeKm = elevationKm,
+                    maxAltitudeKm = effectiveTopAltitudeKm,
+                    plotTop = plotTop,
+                    plotBottom = plotBottom,
+                ) + with(density) { 12.sp.toPx() } * 0.35f,
+                lowestTickBaseline,
+            )
 
             val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
             val unitLabelSpan = drawCanvasText(

@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
+import com.cloudbasepredictor.domain.foehn.RidgeSide
 
 /** Stand for the two pressure points in [ForecastFoehnStrings.helpRule]. */
 const val FOEHN_SOUTH_POINT_PLACEHOLDER = "{south}"
@@ -26,6 +27,17 @@ class ForecastFoehnStrings(
     // Title of the sheet: north of the ridge the app looks for south foehn, south of it for north foehn.
     val southFoehn: String,
     val northFoehn: String,
+    // Titles of the sheet with the strongest level of the day.
+    val possibleSouthFoehn: String,
+    val likelySouthFoehn: String,
+    val strongSouthFoehn: String,
+    val possibleNorthFoehn: String,
+    val likelyNorthFoehn: String,
+    val strongNorthFoehn: String,
+    /** Title of the sheet on a day without a level whose values are missing. */
+    val noFoehnData: String,
+    /** Under that title when the pressure could not be downloaded and nothing is saved. */
+    val downloadFailed: String,
     /** Over the curve of the sheet. */
     val pressureDifference: String,
     val sideLabel: String,
@@ -51,6 +63,21 @@ class ForecastFoehnStrings(
         FoehnSignal.STRONG -> strong
         FoehnSignal.NO_DATA -> noData
         FoehnSignal.NONE -> ""
+    }
+
+    /**
+     * The title of the sheet for a place on [side] of the ridge on a day with [mark]: the strongest level with the
+     * foehn the place gets, "no foehn data" without a level but with missing values, else the foehn alone.
+     */
+    fun sheetTitle(side: RidgeSide, mark: FoehnSignal?): String {
+        val north = side == RidgeSide.NORTH
+        return when (mark) {
+            FoehnSignal.POSSIBLE -> if (north) possibleSouthFoehn else possibleNorthFoehn
+            FoehnSignal.LIKELY -> if (north) likelySouthFoehn else likelyNorthFoehn
+            FoehnSignal.STRONG -> if (north) strongSouthFoehn else strongNorthFoehn
+            FoehnSignal.NO_DATA -> noFoehnData
+            FoehnSignal.NONE, null -> if (north) southFoehn else northFoehn
+        }
     }
 
     /** The name of the mark of a day, or null for a day without one. */

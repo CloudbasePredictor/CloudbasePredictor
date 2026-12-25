@@ -319,6 +319,14 @@
     <string name="forecast_foehn_day_mark_no_data">无焚风数据</string>
     <string name="forecast_foehn_south_foehn">南焚风</string>
     <string name="forecast_foehn_north_foehn">北焚风</string>
+    <string name="forecast_foehn_possible_south_foehn">可能有南焚风</string>
+    <string name="forecast_foehn_likely_south_foehn">很可能有南焚风</string>
+    <string name="forecast_foehn_strong_south_foehn">强南焚风</string>
+    <string name="forecast_foehn_possible_north_foehn">可能有北焚风</string>
+    <string name="forecast_foehn_likely_north_foehn">很可能有北焚风</string>
+    <string name="forecast_foehn_strong_north_foehn">强北焚风</string>
+    <string name="forecast_foehn_no_foehn_data">无焚风数据</string>
+    <string name="forecast_foehn_download_failed">无法下载气压，请稍后重试。</string>
     <string name="forecast_foehn_pressure_difference">气压 南 − 北，hPa</string>
     <string name="forecast_foehn_side_label">位于主山脊的</string>
     <string name="forecast_foehn_side_north">北侧</string>

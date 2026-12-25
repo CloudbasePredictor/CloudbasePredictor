@@ -95,7 +95,12 @@ internal fun ForecastFoehnSheet(
     val colors = foehnColors()
     val mark = foehn.selectedDayMark
     val hourColumns = foehn.selectedDayHours?.keys?.sorted()?.map(::listOf).orEmpty()
-    val runsText = foehn.selectedDayHours?.let { foehnRunsText(foehnStripRuns(hourColumns, it), hourColumns, strings) }
+    // Without any value the reason stands in place of the hours, which all lack data.
+    val runsText = if (foehn.isUnavailable) {
+        strings.downloadFailed
+    } else {
+        foehn.selectedDayHours?.let { foehnRunsText(foehnStripRuns(hourColumns, it), hourColumns, strings) }
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -124,7 +129,7 @@ internal fun ForecastFoehnSheet(
             }
             Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(
-                    text = if (foehn.side == RidgeSide.NORTH) strings.southFoehn else strings.northFoehn,
+                    text = strings.sheetTitle(foehn.side, mark),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -152,6 +157,9 @@ internal fun ForecastFoehnSheet(
             )
         }
         ForecastFoehnPressureChart(foehn = foehn, strings = strings, colors = colors)
+        if (foehn.days.any { day -> (0 until HOURS_PER_DAY).any { day.differencesHpa[it] == null } }) {
+            FoehnNoDataLegend(strings.noData, colors)
+        }
         FoehnFact(strings.sideLabel, if (foehn.side == RidgeSide.NORTH) strings.sideNorth else strings.sideSouth)
         FoehnFact(strings.distanceLabel, "${foehn.distanceKm} km")
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
@@ -174,6 +182,22 @@ private fun FoehnFact(label: String, value: String) {
             )
             Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+/** The grey stripes with "no data": the chart has room for the word only over a long run of missing hours. */
+@Composable
+private fun FoehnNoDataLegend(text: String, colors: FoehnColors) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(modifier = Modifier.size(width = 22.dp, height = 12.dp)) {
+            drawFoehnFill(FoehnSignal.NO_DATA, Rect(Offset.Zero, size), colors)
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 6.dp),
+        )
     }
 }
 
@@ -253,7 +277,10 @@ private class PressurePlot(val area: Rect, val range: Pair<Double, Double>, val 
     fun x(slot: Double): Float = (area.left + slot / slots * area.width).toFloat()
 }
 
-/** Bands of the levels towards the place, each named at its edge nearest to zero. */
+/**
+ * Bands of the levels towards the place, day by day: the likely limit is lower in winter months. Each band is
+ * named on the first day at its edge nearest to zero.
+ */
 private fun DrawScope.drawLevelBands(
     foehn: ForecastFoehnUiModel,
     sign: Double,
@@ -262,31 +289,49 @@ private fun DrawScope.drawLevelBands(
     textMeasurer: TextMeasurer,
     style: PressureChartStyle,
 ) {
-    val bands = listOfNotNull(
-        foehn.possibleHpa?.let { Triple(it, foehn.likelyHpa, FoehnSignal.POSSIBLE) },
-        Triple(foehn.likelyHpa, foehn.strongHpa, FoehnSignal.LIKELY),
+    val (low, high) = plot.range
+    foehn.days.forEachIndexed { index, day ->
+        val left = plot.x(index * HOURS_PER_DAY.toDouble())
+        val right = plot.x((index + 1) * HOURS_PER_DAY.toDouble())
+        levelBands(foehn, day.likelyHpa).forEach { (from, to, level) ->
+            val a = plot.y((from * sign).coerceIn(low, high))
+            val b = plot.y((to * sign).coerceIn(low, high))
+            if (a == b) return@forEach
+            drawRect(
+                color = style.colors.of(level).copy(alpha = 0.16f),
+                topLeft = Offset(left, min(a, b)),
+                size = Size(right - left, abs(a - b)),
+            )
+            if (index == 0) drawBandName(strings.level(level), a, sign, plot, textMeasurer, style)
+        }
+    }
+}
+
+/** The bands from the lower to the upper limit of each level, hPa towards the place. */
+private fun levelBands(foehn: ForecastFoehnUiModel, likelyHpa: Double): List<Triple<Double, Double, FoehnSignal>> =
+    listOfNotNull(
+        foehn.possibleHpa?.let { Triple(it, likelyHpa, FoehnSignal.POSSIBLE) },
+        Triple(likelyHpa, foehn.strongHpa, FoehnSignal.LIKELY),
         Triple(foehn.strongHpa, Double.MAX_VALUE, FoehnSignal.STRONG),
     )
-    val (low, high) = plot.range
-    bands.forEach { (from, to, level) ->
-        val a = plot.y((from * sign).coerceIn(low, high))
-        val b = plot.y((to * sign).coerceIn(low, high))
-        if (a == b) return@forEach
-        drawRect(
-            color = style.colors.of(level).copy(alpha = 0.16f),
-            topLeft = Offset(plot.area.left, min(a, b)),
-            size = Size(plot.area.width, abs(a - b)),
-        )
-        drawCanvasText(
-            textMeasurer = textMeasurer,
-            text = strings.level(level),
-            // At the start, where today is: the hours without values lie at the end.
-            x = plot.area.left + 4.dp.toPx(),
-            baselineY = if (sign > 0) a - 3.dp.toPx() else a + 11.dp.toPx(),
-            style = style.word,
-            anchor = CanvasTextAnchor.START,
-        )
-    }
+
+private fun DrawScope.drawBandName(
+    name: String,
+    edgeY: Float,
+    sign: Double,
+    plot: PressurePlot,
+    textMeasurer: TextMeasurer,
+    style: PressureChartStyle,
+) {
+    drawCanvasText(
+        textMeasurer = textMeasurer,
+        text = name,
+        // At the start, where today is: the hours without values lie at the end.
+        x = plot.area.left + 4.dp.toPx(),
+        baselineY = if (sign > 0) edgeY - 3.dp.toPx() else edgeY + 11.dp.toPx(),
+        style = style.word,
+        anchor = CanvasTextAnchor.START,
+    )
 }
 
 /** Grid lines every 4 hPa with their values; zero stronger. */
@@ -334,7 +379,10 @@ private fun DrawScope.drawDayLabels(
     }
 }
 
-/** Hours without a value, hatched; a long run says "no data". */
+/**
+ * Hours without a value, hatched; a run says "no data" where the word fits and "?" where it does not, as the marks
+ * of the days do. The legend under the chart names the hatch.
+ */
 private fun DrawScope.drawMissingHours(
     foehn: ForecastFoehnUiModel,
     plot: PressurePlot,
@@ -346,17 +394,33 @@ private fun DrawScope.drawMissingHours(
     missingSlotRuns(foehn).forEach { (first, count) ->
         val rect = Rect(plot.x(first.toDouble()), plot.area.top, plot.x((first + count).toDouble()), plot.area.bottom)
         drawFoehnFill(FoehnSignal.NO_DATA, rect, colors)
-        val fits = textMeasurer.measureCanvasText(strings.noData, style.noData).size.width + 4.dp.toPx() <= rect.width
-        if (count >= NO_DATA_LABEL_MIN_HOURS && fits) {
+        val word = noDataLabel(strings.noData, rect.width, count, textMeasurer, style)
+        if (word != null) {
             drawCanvasText(
                 textMeasurer = textMeasurer,
-                text = strings.noData,
+                text = word,
                 x = rect.center.x,
                 baselineY = plot.y(0.0) - 6.dp.toPx(),
                 style = style.noData,
                 anchor = CanvasTextAnchor.CENTER,
             )
         }
+    }
+}
+
+private fun DrawScope.noDataLabel(
+    word: String,
+    width: Float,
+    hours: Int,
+    textMeasurer: TextMeasurer,
+    style: PressureChartStyle,
+): String? {
+    val margin = 4.dp.toPx()
+    return when {
+        hours >= NO_DATA_LABEL_MIN_HOURS &&
+            textMeasurer.measureCanvasText(word, style.noData).size.width + margin <= width -> word
+        textMeasurer.measureCanvasText(NO_DATA_SHORT, style.noData).size.width + margin <= width -> NO_DATA_SHORT
+        else -> null
     }
 }
 
@@ -409,6 +473,13 @@ private fun missingSlotRuns(foehn: ForecastFoehnUiModel): List<Pair<Int, Int>> {
 }
 
 private fun pressureChartDescription(foehn: ForecastFoehnUiModel, strings: ForecastFoehnStrings): String =
+    if (foehn.isUnavailable) {
+        "${strings.pressureDifference}: ${strings.noFoehnData}. ${strings.downloadFailed}"
+    } else {
+        pressureDaysDescription(foehn, strings)
+    }
+
+private fun pressureDaysDescription(foehn: ForecastFoehnUiModel, strings: ForecastFoehnStrings): String =
     foehn.days.joinToString(". ", prefix = "${strings.pressureDifference}: ") { day ->
         val values = day.differencesHpa.values.filterNotNull()
         if (values.isEmpty()) {
@@ -429,6 +500,9 @@ private const val HOURS_PER_DAY = 24
 private const val GRID_STEP_HPA = 4.0
 private const val NO_DATA_LABEL_MIN_HOURS = 6
 
+/** Missing values where "no data" does not fit, as on the marks of the days; a sign, not translated. */
+private const val NO_DATA_SHORT = "?"
+
 /** The foehn part of the help of the thermic and the wind chart, only at places of the region. */
 @Composable
 internal fun ForecastFoehnHelp(
@@ -448,6 +522,18 @@ internal fun ForecastFoehnHelp(
             style = MaterialTheme.typography.bodyMedium,
         )
         if (foehn.oftenMissesValley) Text(text = strings.valleyNote, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Preview(name = "Foehn sheet after a failed download", showBackground = true, widthDp = 360)
+@Composable
+private fun ForecastFoehnSheetUnavailablePreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnSheet(
+            foehn = ForecastFoehnPreviewData.unavailable,
+            dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            strings = englishForecastFoehnStrings,
+        )
     }
 }
 

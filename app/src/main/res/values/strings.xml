@@ -320,6 +320,14 @@
     <string name="forecast_foehn_day_mark_no_data">No foehn data</string>
     <string name="forecast_foehn_south_foehn">South foehn</string>
     <string name="forecast_foehn_north_foehn">North foehn</string>
+    <string name="forecast_foehn_possible_south_foehn">Possible south foehn</string>
+    <string name="forecast_foehn_likely_south_foehn">Likely south foehn</string>
+    <string name="forecast_foehn_strong_south_foehn">Strong south foehn</string>
+    <string name="forecast_foehn_possible_north_foehn">Possible north foehn</string>
+    <string name="forecast_foehn_likely_north_foehn">Likely north foehn</string>
+    <string name="forecast_foehn_strong_north_foehn">Strong north foehn</string>
+    <string name="forecast_foehn_no_foehn_data">No foehn data</string>
+    <string name="forecast_foehn_download_failed">The pressure could not be downloaded. Try again later.</string>
     <string name="forecast_foehn_pressure_difference">Pressure south − north, hPa</string>
     <string name="forecast_foehn_side_label">Side of the main ridge</string>
     <string name="forecast_foehn_side_north">north</string>

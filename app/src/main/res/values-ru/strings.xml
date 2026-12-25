@@ -322,6 +322,14 @@
     <string name="forecast_foehn_day_mark_no_data">Нет данных о фёне</string>
     <string name="forecast_foehn_south_foehn">Южный фён</string>
     <string name="forecast_foehn_north_foehn">Северный фён</string>
+    <string name="forecast_foehn_possible_south_foehn">Возможен южный фён</string>
+    <string name="forecast_foehn_likely_south_foehn">Вероятен южный фён</string>
+    <string name="forecast_foehn_strong_south_foehn">Сильный южный фён</string>
+    <string name="forecast_foehn_possible_north_foehn">Возможен северный фён</string>
+    <string name="forecast_foehn_likely_north_foehn">Вероятен северный фён</string>
+    <string name="forecast_foehn_strong_north_foehn">Сильный северный фён</string>
+    <string name="forecast_foehn_no_foehn_data">Нет данных о фёне</string>
+    <string name="forecast_foehn_download_failed">Не удалось загрузить давление. Повторите попытку позже.</string>
     <string name="forecast_foehn_pressure_difference">Давление юг − север, гПа</string>
     <string name="forecast_foehn_side_label">Сторона главного хребта</string>
     <string name="forecast_foehn_side_north">север</string>
@@ -333,6 +341,6 @@
     <string name="forecast_foehn_stale_note">Новая загрузка не удалась; это последние сохранённые значения.</string>
     <string name="forecast_foehn_help_strip">Полоса над осью времени отмечает часы фёна: точки — возможен, штриховка — вероятен, сплошная — сильный. Нажмите на неё, чтобы увидеть кривую давления на ближайшие дни.</string>
     <string name="forecast_foehn_help_thermals">При вероятном и сильном фёне термики тоже заштрихованы: фён может их разорвать.</string>
-    <string name="forecast_foehn_help_days">Столбики на дне показывают его самый сильный уровень, от одного до трёх; знак вопроса значит, что данных не хватает.</string>
+    <string name="forecast_foehn_help_days">Столбики на вкладке дня показывают его самый сильный уровень, от одного до трёх; знак вопроса значит, что данных не хватает.</string>
     <string name="forecast_foehn_help_rule">Приложение сравнивает давление на уровне моря в {south} и {north} по ICON. Оно описывает поток над Альпами, а не то, дойдёт ли фён до конкретной долины, и отсутствие отметки не значит, что безопасно.</string>
 </resources>

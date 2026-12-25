@@ -335,12 +335,15 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
 
 - A strip of about 22 dp between the plot and the time axis, only on a day with a level or with "no data" in the
   hours 06 to 22; other days keep their height. Dots mean possible, stripes likely, a solid bar strong; grey stripes
-  "no data". A narrow column of Thermic shows the strongest hour in it.
-- Over the thermals light stripes at likely and strong.
+  "no data". A narrow column of Thermic shows the strongest hour in it. Its touch area is 48 dp high.
+- Light thin stripes over the drawn thermals at likely and strong, up to the thermal top or the cloud base; the
+  strip stays the main signal.
 - Each day of the 5 gets a mark on its chip: 1 to 3 bars for the strongest level, "?" for "no data".
-- A tap on the strip opens a sheet with `D` over the 5 days, the bands of the levels on the side of the place, the
-  hours without values, the side, the distance from the ridge and the source.
-- While the pressure loads nothing is shown; after a failed download without a saved answer the 5 days show "no data".
+- A tap on the strip opens a sheet titled with the strongest level of the selected day ("Strong south foehn"), with
+  `D` over the 5 days, the bands of the levels on the side of the place in the month of each day, the hours without
+  values, the side, the distance from the ridge and the source.
+- While the pressure loads nothing is shown; after a failed download without a saved answer the 5 days show "no data"
+  and the sheet says "No foehn data" with the reason.
 - Simulated and fake data use an invented pressure series (`SimulatedFoehnPressure.kt`) with every level, a day
   without foehn and missing hours, and send no request; the browser gates answer with the same series.
 

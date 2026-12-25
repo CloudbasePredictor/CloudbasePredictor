@@ -320,6 +320,14 @@
     <string name="forecast_foehn_day_mark_no_data">ფიონის მონაცემები არ არის</string>
     <string name="forecast_foehn_south_foehn">სამხრეთის ფიონი</string>
     <string name="forecast_foehn_north_foehn">ჩრდილოეთის ფიონი</string>
+    <string name="forecast_foehn_possible_south_foehn">შესაძლო სამხრეთის ფიონი</string>
+    <string name="forecast_foehn_likely_south_foehn">სავარაუდო სამხრეთის ფიონი</string>
+    <string name="forecast_foehn_strong_south_foehn">ძლიერი სამხრეთის ფიონი</string>
+    <string name="forecast_foehn_possible_north_foehn">შესაძლო ჩრდილოეთის ფიონი</string>
+    <string name="forecast_foehn_likely_north_foehn">სავარაუდო ჩრდილოეთის ფიონი</string>
+    <string name="forecast_foehn_strong_north_foehn">ძლიერი ჩრდილოეთის ფიონი</string>
+    <string name="forecast_foehn_no_foehn_data">ფიონის მონაცემები არ არის</string>
+    <string name="forecast_foehn_download_failed">წნევის ჩამოტვირთვა ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
     <string name="forecast_foehn_pressure_difference">წნევა სამხრეთი − ჩრდილოეთი, ჰპა</string>
     <string name="forecast_foehn_side_label">მთავარი ქედის მხარე</string>
     <string name="forecast_foehn_side_north">ჩრდილოეთი</string>

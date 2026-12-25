@@ -113,7 +113,7 @@
     ],
     "foehn": {
       "stripNamePrefix": "Foehn: ",
-      "sheetTitle": "South foehn",
+      "sheetTitle": "Strong south foehn",
       "sheetChartNamePrefix": "Pressure south − north, hPa: ",
       "dayMarkNames": [
         "Foehn possible",

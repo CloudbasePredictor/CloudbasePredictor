@@ -321,6 +321,14 @@
     <string name="forecast_foehn_day_mark_no_data">Pas de données de foehn</string>
     <string name="forecast_foehn_south_foehn">Foehn du sud</string>
     <string name="forecast_foehn_north_foehn">Foehn du nord</string>
+    <string name="forecast_foehn_possible_south_foehn">Foehn du sud possible</string>
+    <string name="forecast_foehn_likely_south_foehn">Foehn du sud probable</string>
+    <string name="forecast_foehn_strong_south_foehn">Fort foehn du sud</string>
+    <string name="forecast_foehn_possible_north_foehn">Foehn du nord possible</string>
+    <string name="forecast_foehn_likely_north_foehn">Foehn du nord probable</string>
+    <string name="forecast_foehn_strong_north_foehn">Fort foehn du nord</string>
+    <string name="forecast_foehn_no_foehn_data">Pas de données de foehn</string>
+    <string name="forecast_foehn_download_failed">Impossible de télécharger la pression. Réessayez plus tard.</string>
     <string name="forecast_foehn_pressure_difference">Pression sud − nord, hPa</string>
     <string name="forecast_foehn_side_label">Côté de la crête principale</string>
     <string name="forecast_foehn_side_north">nord</string>

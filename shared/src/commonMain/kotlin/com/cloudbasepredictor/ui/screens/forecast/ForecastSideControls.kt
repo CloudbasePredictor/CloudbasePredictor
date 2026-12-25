@@ -122,9 +122,12 @@ internal fun ForecastSideControls(
             }
             // Compact days fit three to a row here; the chosen one is scrolled into sight when the column
             // opens, for example after the phone was turned, and whenever another one is chosen.
+            // Foehn marks reach above their chips: room for them under the model credit and between rows.
+            val markRoom = if (dayChips.any { it.foehnMark != null }) FOEHN_DAY_MARK_OVERHANG else 0.dp
             FlowRow(
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = markRoom),
                 horizontalArrangement = Arrangement.spacedBy(DAY_CHIP_GAP),
+                verticalArrangement = Arrangement.spacedBy(markRoom),
             ) {
                 dayChips.forEachIndexed { index, dayChip ->
                     val isSelected = index == uiState.selectedDayIndex
