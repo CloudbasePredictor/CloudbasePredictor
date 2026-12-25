@@ -137,6 +137,36 @@ class WebForecastRepositoryTest {
     }
 
     @Test
+    fun aGapInALaterDayKeepsTheDaysBeforeItUnlessMoreDaysAreShown() = kotlinx.coroutines.test.runTest {
+        val complete = sampleHourlyData(dayCount = 3)
+        val withGap = complete.copy(
+            hourlyPoints = complete.hourlyPoints.map { if (it.date == "2026-07-13") it.copy(dewPoint2mC = null) else it },
+        )
+        var response = withGap
+        val cache = InMemoryForecastCacheStore()
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, model, _ -> model to response },
+            cacheStore = cache,
+            json = Json,
+            nowMillis = { NOW_MILLIS },
+        )
+
+        val first = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 3)
+        assertEquals(listOf("2026-07-11", "2026-07-12"), first.hourlyData.dailyForecasts.map { it.date })
+        val placeId = SavedPlace.fromCoordinates(TEST_LOCATION.latitude, TEST_LOCATION.longitude).id
+        assertEquals(3, cache.read(placeId, ForecastModel.ICON_SEAMLESS.apiName)?.forecastDays)
+        assertTrue(repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 3).fromCache)
+
+        response = complete
+        repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 3, forceRefresh = true)
+        response = withGap
+        assertFailsWith<IncompleteForecastDataException> {
+            repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 3, forceRefresh = true)
+        }
+        assertEquals(complete, repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 3).hourlyData)
+    }
+
+    @Test
     fun legacyPartialHourCacheIsRefetchedAndReplaced() = kotlinx.coroutines.test.runTest {
         val valid = sampleHourlyData(dayCount = 2)
         val cache = InMemoryForecastCacheStore()

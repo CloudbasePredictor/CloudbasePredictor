@@ -2,12 +2,17 @@
 
 package com.cloudbasepredictor.web.i18n
 
+import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.model.WeatherCondition
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDate
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTexts
+
 class WebForecastStrings(
     weekdayShort: String,
     monthShort: String,
     text: String,
     weather: String,
-) {
+) : ForecastTexts {
     val weekdayShort = weekdayShort.split(FIELD_SEPARATOR)
     val monthShort = monthShort.split(FIELD_SEPARATOR)
 
@@ -18,7 +23,42 @@ class WebForecastStrings(
 
     /** The index is [com.cloudbasepredictor.model.WeatherCondition.ordinal]. */
     internal fun weatherLabel(index: Int): String = weatherLabels[index]
+
+    override val today: String get() = text[FORECAST_TODAY]
+
+    override fun weekday(date: ForecastDate): String? = weekdayShort.getOrNull(date.dayOfWeek)
+
+    override fun dayMonth(date: ForecastDate): String =
+        text[FORECAST_DAY_MONTH].render("day" to date.day.toString(), "month" to monthShort[date.month - 1])
+
+    override fun weather(condition: WeatherCondition): String = weatherLabel(condition.ordinal)
+
+    override fun celsius(value: String): String = text[FORECAST_TEMPERATURE_CELSIUS].render("value" to value)
+
+    override fun pending(mode: ForecastMode, place: String): String = when (mode) {
+        ForecastMode.THERMIC -> text[FORECAST_PENDING_THERMIC]
+        ForecastMode.STUVE -> text[FORECAST_PENDING_STUVE]
+        ForecastMode.WIND -> text[FORECAST_PENDING_WIND]
+        ForecastMode.CLOUD -> text[FORECAST_PENDING_CLOUD]
+    }.render("place" to place)
+
+    override fun summary(
+        mode: ForecastMode,
+        day: String,
+        place: String,
+        weather: String,
+        high: String,
+        low: String,
+    ): String = when (mode) {
+        ForecastMode.THERMIC -> text[FORECAST_SUMMARY_THERMIC]
+        ForecastMode.STUVE -> text[FORECAST_SUMMARY_STUVE]
+        ForecastMode.WIND -> text[FORECAST_SUMMARY_WIND]
+        ForecastMode.CLOUD -> text[FORECAST_SUMMARY_CLOUD]
+    }.render("day" to day, "place" to place, "weather" to weather, "high" to high, "low" to low)
 }
+
+private fun String.render(vararg replacements: Pair<String, String>): String =
+    replacements.fold(this) { result, (key, value) -> result.replace("{$key}", value) }
 
 internal const val FORECAST_TODAY = 0
 internal const val FORECAST_DAY_MONTH = 1

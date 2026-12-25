@@ -13,6 +13,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.text.AndroidForecastTexts
 import com.cloudbasepredictor.ui.text.AppStringResources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +24,7 @@ import org.junit.Test
 
 /**
  * Fast JVM coverage for the extracted [reduceForecastUiState] reducer and the localized
- * [buildForecastText] summary. Neither touches Android/coroutine machinery, so the state
+ * [buildForecastSummary] summary. Neither touches Android/coroutine machinery, so the state
  * reduction can be exercised without constructing [ForecastViewModel].
  */
 class ForecastReducerTest {
@@ -128,7 +129,7 @@ class ForecastReducerTest {
     }
 
     @Test
-    fun dayThatIsNotLoadedYetIsLoadingAndThenShowsWhyItFailed() {
+    fun chipsAreTheLoadedDaysAndADateAfterThemShowsTheLastOne() {
         val twoDays = forecastData().let { data ->
             val dates = FORECAST_DATES.take(2)
             data.copy(
@@ -138,13 +139,10 @@ class ForecastReducerTest {
         }
         val snapshot = snapshot(hourly = twoDays)
 
-        val loading = reduce(inputs(place, snapshot, isLoading = true, selectedDate = "2026-07-14"))
-        val failed = reduce(inputs(place, snapshot, error = ForecastLoadError.Offline, selectedDate = "2026-07-14"))
+        val state = reduce(inputs(place, snapshot, selectedDate = "2026-07-14")) as ForecastReadyUiState
 
-        assertTrue(loading is ForecastLoadingUiState)
-        assertEquals(3, loading.selectedDayIndex)
-        assertEquals(listOf("2026-07-14", "2026-07-14"), listOf(loading.selectedDate, failed.selectedDate))
-        assertEquals(ForecastLoadError.Offline, (failed as ForecastErrorUiState).error)
+        assertEquals(FORECAST_DATES.take(2), state.dayChips.map { it.date })
+        assertEquals(1, state.selectedDayIndex)
     }
 
     @Test
@@ -154,7 +152,7 @@ class ForecastReducerTest {
         val nextMorning = reduce(inputs(place, snapshot, nowMillis = NOW + DAY)) as ForecastReadyUiState
 
         assertEquals(ForecastDayChipUiModel("today", "2026-07-12", "2026-07-12"), nextMorning.dayChips.first())
-        assertEquals("an unloaded day follows the loaded ones", "2026-07-18", nextMorning.dayChips.last().subtitle)
+        assertEquals("only the loaded days", "2026-07-17", nextMorning.dayChips.last().subtitle)
         assertEquals(1, nextMorning.dayChips.count { it.title == "today" })
         assertTrue(nextMorning.isStale)
         assertEquals(NOW, nextMorning.forecastUpdatedAtMillis)
@@ -211,8 +209,8 @@ class ForecastReducerTest {
         val days = dailyForecasts()
         val today = FORECAST_DATES[0]
 
-        val thermic = buildForecastText(resources, ForecastMode.THERMIC, place, days, 0, today)
-        val stuve = buildForecastText(resources, ForecastMode.STUVE, place, days, 0, today)
+        val thermic = buildForecastSummary(AndroidForecastTexts(resources), ForecastMode.THERMIC, place, days, 0, today)
+        val stuve = buildForecastSummary(AndroidForecastTexts(resources), ForecastMode.STUVE, place, days, 0, today)
 
         // Each mode resolves a different string resource rather than a hardcoded English literal.
         assertNotEquals(thermic, stuve)
@@ -227,7 +225,8 @@ class ForecastReducerTest {
     @Test
     fun summaryFallsBackToPendingStringWhenDayMissing() {
         val resources = FakeStringResources()
-        val text = buildForecastText(resources, ForecastMode.WIND, place, emptyList(), 0, FORECAST_DATES[0])
+        val texts = AndroidForecastTexts(resources)
+        val text = buildForecastSummary(texts, ForecastMode.WIND, place, emptyList(), 0, FORECAST_DATES[0])
 
         assertTrue(text.contains(place.name))
     }
@@ -361,7 +360,7 @@ private class FakeStringResources : AppStringResources {
     override fun getString(resId: Int, vararg formatArgs: Any): String =
         "res:$resId${formatArgs.joinToString(prefix = "(", postfix = ")")}"
 
-    override fun formatWeekday(isoDate: String): String = "weekday:$isoDate"
+    override fun formatWeekday(date: ForecastDate): String = "weekday:${date.toIsoString()}"
 
-    override fun formatDayMonth(isoDate: String): String = "date:$isoDate"
+    override fun formatDayMonth(date: ForecastDate): String = "date:${date.toIsoString()}"
 }

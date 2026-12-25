@@ -8,11 +8,12 @@ import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDate
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import java.text.ParsePosition
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
@@ -28,11 +29,11 @@ interface AppStringResources {
 
     fun getString(@StringRes resId: Int, vararg formatArgs: Any): String
 
-    /** Short weekday of a yyyy-MM-dd date, for example "Tue". */
-    fun formatWeekday(isoDate: String): String
+    /** Short weekday of [date], for example "Tue". */
+    fun formatWeekday(date: ForecastDate): String
 
-    /** Day and short month of a yyyy-MM-dd date in the order of the language, for example "23 Dec". */
-    fun formatDayMonth(isoDate: String): String
+    /** Day and short month of [date] in the order of the language, for example "23 Dec". */
+    fun formatDayMonth(date: ForecastDate): String
 }
 
 @SingleIn(AppScope::class)
@@ -44,18 +45,19 @@ class AndroidStringResources @Inject constructor(
     override fun getString(resId: Int, vararg formatArgs: Any): String =
         localizedContext().getString(resId, *formatArgs)
 
-    override fun formatWeekday(isoDate: String): String = format(isoDate, textLocale()) { "EEE" }
+    override fun formatWeekday(date: ForecastDate): String = format(date, textLocale()) { "EEE" }
 
-    override fun formatDayMonth(isoDate: String): String =
-        format(isoDate, textLocale()) { locale -> DateFormat.getBestDateTimePattern(locale, "dMMM") }
+    override fun formatDayMonth(date: ForecastDate): String =
+        format(date, textLocale()) { locale -> DateFormat.getBestDateTimePattern(locale, "dMMM") }
 
-    /** Dates carry no time zone here; both steps use UTC so the date cannot shift. */
-    private fun format(isoDate: String, locale: Locale, pattern: (Locale) -> String): String {
+    /** Dates carry no time zone here; the calendar and the format use UTC so the date cannot shift. */
+    private fun format(date: ForecastDate, locale: Locale, pattern: (Locale) -> String): String {
         val utc = TimeZone.getTimeZone("UTC")
-        val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
-            .parse(isoDate, ParsePosition(0))
-            ?: return isoDate
-        return SimpleDateFormat(pattern(locale), locale).apply { timeZone = utc }.format(date)
+        val calendar = Calendar.getInstance(utc, Locale.US).apply {
+            clear()
+            set(date.year, date.month - 1, date.day)
+        }
+        return SimpleDateFormat(pattern(locale), locale).apply { timeZone = utc }.format(calendar.time)
     }
 
     /** The locale whose translation is shown: the device can prefer a language the app does not have. */

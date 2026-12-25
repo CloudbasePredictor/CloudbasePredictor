@@ -3182,6 +3182,9 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     // A page of this origin, to prepare its storage from.
     await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
+    // A saved forecast counts the days it asked for. One from the checks before, which got a single
+    // recorded day, would still be current and leave the links below without their days.
+    await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
     // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
     for (const { link, shown, message } of [
       { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
@@ -3555,8 +3558,9 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await evaluate(client, `for (const name of ["pushState", "replaceState"]) {
     history[name] = () => { throw new DOMException("more than 100 times per 10 seconds", "SecurityError"); };
   }`);
-  const refused = [await moveMap(80)];
-  for (const distance of [-60, 70]) {
+  // Places the moves above did not reach: the forecast of one of those is still current and asks nothing.
+  const refused = [await moveMap(40)];
+  for (const distance of [-30, 50]) {
     const requestsBefore = apiMocks.forecastRequests;
     const { x, y, width, height } = await mapBounds(client);
     const from = { x: x + width / 2, y: y + height / 2 + 100 };

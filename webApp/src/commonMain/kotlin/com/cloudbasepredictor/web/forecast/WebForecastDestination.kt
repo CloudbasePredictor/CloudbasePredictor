@@ -27,8 +27,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.forecastHorizonDays
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastErrorUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastLoadingUiState
@@ -36,6 +38,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScaffold
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
+import com.cloudbasepredictor.ui.screens.forecast.formatForecastDayMonth
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebRouteState
@@ -112,7 +115,7 @@ fun WebForecastDestination(
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
     var visibleTopAltitudeKm by remember(point, routeState.model) {
-        mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
+        mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_TOP_ALTITUDE_KM)
     }
     val showTopAltitude: (Float) -> Unit = {
         visibleTopAltitudeKm = it
@@ -225,7 +228,7 @@ private fun rememberForecastController(
                 val result = repository.load(
                     location = location,
                     requestedModel = model,
-                    forecastDays = model.availableForecastDays.coerceIn(1, MAX_WEB_FORECAST_DAYS),
+                    forecastDays = model.forecastHorizonDays,
                     forceRefresh = forceRefresh,
                 )
                 val now = repository.now()
@@ -428,11 +431,9 @@ private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
 private fun WebStrings.unavailableDayMessage(day: UnavailableDay): String = when (day) {
     is UnavailableDay.Over -> dayIsOver
     is UnavailableDay.TooFar -> dayIsTooFar
-}.replace("%s", localizedDate(day.date, forecast))
+}.replace("%s", formatForecastDayMonth(day.date, forecast))
 
-private const val MAX_WEB_FORECAST_DAYS = 14
 private const val AGE_UPDATE_MILLIS = 60_000L
-private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
 
 private const val MAP_SHARE = 3
 

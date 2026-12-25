@@ -80,7 +80,8 @@ class ForecastCachePolicyTest {
 
         assertTrue(saved.isCurrent(minimumForecastDays = 7, nowMillis = utc("2026-06-04", 8, 59)))
         assertFalse(saved.isCurrent(minimumForecastDays = 7, nowMillis = utc("2026-06-04", 9)))
-        assertFalse(saved.isCurrent(minimumForecastDays = 8, nowMillis = fetched))
+        // Asked for one day only, it does not serve a request for the two days of ICON D2.
+        assertFalse(saved.copy(forecastDays = 1).isCurrent(minimumForecastDays = 2, nowMillis = fetched))
         assertFalse(saved.isCurrent(minimumForecastDays = 1, nowMillis = utc("2026-06-04", 7)))
         assertTrue(saved.isUsableOffline(utc("2026-06-07", 8, 50)))
         assertFalse(saved.isUsableOffline(utc("2026-06-07", 8, 51)))

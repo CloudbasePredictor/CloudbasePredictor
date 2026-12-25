@@ -127,7 +127,7 @@ class ForecastReadyUiStateFactoryTest {
 
         assertEquals(1, state.selectedDayIndex)
         assertEquals(31f, state.stuveChart.temperatureProfile.first().temperatureC)
-        assertTrue(state.forecastText.contains("2026-07-12"))
+        assertTrue(state.forecastText.contains("12 Jul"))
     }
 
     @Test
@@ -218,13 +218,13 @@ class ForecastReadyUiStateFactoryTest {
 
         assertEquals(listOf("Sat", "Today"), yesterdayFirst.dayChips.map { it.title })
         assertEquals(listOf("11 Jul", "12 Jul"), yesterdayFirst.dayChips.map { it.subtitle })
-        assertTrue(yesterdayFirst.forecastText.startsWith("2026-07-11 in "))
+        assertTrue(yesterdayFirst.forecastText.startsWith("11 Jul in "))
     }
 
     @Test
     fun progressiveChipsRemainVisibleButAnUnloadedSelectionIsRejected() {
         val data = forecastData()
-        val chips = buildForecastDayChips(data.dailyForecasts, today = "2026-07-11") +
+        val chips = buildForecastDayChips(data.dailyForecasts, today = "2026-07-11", EnglishForecastTexts) +
             ForecastDayChipUiModel("Mon", "13 Jul", "2026-07-13")
         val input = renderInput(data).copy(dayChips = chips)
 

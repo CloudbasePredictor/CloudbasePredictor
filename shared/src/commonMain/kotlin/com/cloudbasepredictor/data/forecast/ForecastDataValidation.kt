@@ -17,13 +17,48 @@ class IncompleteForecastDataException : IllegalArgumentException("Forecast data 
 fun HourlyForecastData.hasRequiredForecastWindow(forecastDays: Int): Boolean {
     if (forecastDays <= 0 || dailyForecasts.isEmpty()) return false
     val pointsByDate = pointsByDate()
-    return dailyForecasts.take(forecastDays).all { day ->
-        val daytimePoints = pointsByDate[day.date].orEmpty()
-            .filter { it.hour in FIRST_FORECAST_HOUR..LAST_FORECAST_HOUR }
-        daytimePoints.isNotEmpty() &&
-            daytimePoints.all { it.temperature2mC != null && it.dewPoint2mC != null } &&
-            daytimePoints.any { it.hasRenderableWindInputs() }
+    return dailyForecasts.take(forecastDays).all { day -> pointsByDate.isCompleteDay(day.date) }
+}
+
+/**
+ * The downloaded forecast as far as the charts can draw it: the requested days up to, not including,
+ * the first day with a gap. A gap in a later day of a model run so costs only the days from that one on.
+ *
+ * Throws [IncompleteForecastDataException] when the first day has a gap, or when the forecast ends, with a
+ * gap or without one, before the [shownDays] that the forecast it would replace still has from today on:
+ * that one is kept then.
+ */
+fun HourlyForecastData.acceptedForecastWindow(forecastDays: Int, shownDays: Int = 0): HourlyForecastData {
+    val pointsByDate = pointsByDate()
+    val requested = dailyForecasts.take(forecastDays.coerceAtLeast(0))
+    val complete = requested.takeWhile { day -> pointsByDate.isCompleteDay(day.date) }
+    // An answer that ends early without a gap counts like one with a gap after its last day.
+    val endsEarly = complete.size < forecastDays
+    if (complete.isEmpty() || (endsEarly && complete.size < shownDays)) throw IncompleteForecastDataException()
+    if (complete.size == requested.size) return this
+    val firstGap = requested[complete.size].date
+    return copy(
+        dailyForecasts = complete,
+        hourlyPoints = hourlyPoints.filter { it.date < firstGap },
+    )
+}
+
+/** [acceptedForecastWindow] that asks for the days of the shown forecast only when this one ends early. */
+suspend fun HourlyForecastData.acceptedForecastWindow(
+    forecastDays: Int,
+    shownDays: suspend () -> Int,
+): HourlyForecastData =
+    if (dailyForecasts.size >= forecastDays && hasRequiredForecastWindow(forecastDays)) {
+        this
+    } else {
+        acceptedForecastWindow(forecastDays, shownDays())
     }
+
+private fun Map<String, List<HourlyPoint>>.isCompleteDay(date: String): Boolean {
+    val daytimePoints = this[date].orEmpty().filter { it.hour in FIRST_FORECAST_HOUR..LAST_FORECAST_HOUR }
+    return daytimePoints.isNotEmpty() &&
+        daytimePoints.all { it.temperature2mC != null && it.dewPoint2mC != null } &&
+        daytimePoints.any { it.hasRenderableWindInputs() }
 }
 
 /** Checks the same selected-date and hourly requirements used by ready-state creation. */
