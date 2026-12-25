@@ -112,42 +112,8 @@ fun PlacesSheetContent(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = SheetPadding, end = SheetPadding / 2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
-                Text(
-                    text = title,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            headerActions()
-        }
-        if (choices.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = SheetPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                choices.forEach { choice ->
-                    FilterChip(
-                        selected = choice.isSelected,
-                        onClick = choice.onClick,
-                        label = { Text(choice.label, maxLines = 1) },
-                    )
-                }
-            }
-        }
+        PlacesSheetHeader(title = title, subtitle = subtitle, actions = headerActions)
+        PlacesSheetChoices(choices)
         if (rows.isEmpty()) {
             Text(
                 text = emptyText,
@@ -180,6 +146,54 @@ fun PlacesSheetContent(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = SheetPadding, vertical = 4.dp),
                 content = footer,
             )
+        }
+    }
+}
+
+@Composable
+private fun PlacesSheetHeader(
+    title: String,
+    subtitle: String?,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = SheetPadding, end = SheetPadding / 2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        actions()
+    }
+}
+
+@Composable
+private fun PlacesSheetChoices(choices: List<PlacesSheetChoice>) {
+    if (choices.isNotEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SheetPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            choices.forEach { choice ->
+                FilterChip(
+                    selected = choice.isSelected,
+                    onClick = choice.onClick,
+                    label = { Text(choice.label, maxLines = 1) },
+                )
+            }
         }
     }
 }
