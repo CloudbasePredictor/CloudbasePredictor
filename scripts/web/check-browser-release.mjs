@@ -51,10 +51,9 @@ const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const PANE_BORDER_WIDTH = 24;
 const PANE_BORDER_NAME = "Resize map and forecast";
-const PANE_CONTROL_NAMES = ["Refresh", "Open forecast help", "Forecast model: ICON Seamless"];
+const PANE_CONTROL_NAMES = ["Close forecast", "Refresh", "Open forecast help", "Forecast model: ICON Seamless"];
 const NAVIGATION_NAMES = ["Favorites", "Map", "Forecast", "Settings"];
-// Pixels of the rail indicator beside the icon of a highlighted item: about 8 columns by 30 rows.
-const RAIL_HIGHLIGHT_PIXELS = 120;
+const STATE_SUFFIXES = ["selected", "not selected"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
@@ -3732,8 +3731,8 @@ async function exercisePanes(client, appUrl, apiMocks) {
   check("1280x800 controls of the forecast are whole beside the map", cut.length === 0, cut.join("; "));
   const page = await railPage(client);
   check(
-    "beside the map the forecast is the page: the rail highlights it alone and only the map closes",
-    page.forecast && !page.map && !page.closesForecast && page.closesMap,
+    "beside the map the forecast is the page, which the rail highlights alone, and both panes close",
+    page.forecast && !page.map && page.closesForecast && page.closesMap,
     JSON.stringify(page),
   );
 
@@ -3809,21 +3808,21 @@ async function exercisePanes(client, appUrl, apiMocks) {
     JSON.stringify(mapAgain),
   );
 
-  await showMapAlone(client);
+  await clickControlWithMouse(client, "Close forecast", timeout);
   await waitForPage("map");
   await delay(700);
   const mapAlone = await mapBounds(client);
   const closeDisplay = await evaluate(client, `getComputedStyle(document.querySelector(".cloudbase-map-close")).display`);
   check(
-    "the map alone at its address cannot be closed",
+    "closing the forecast leaves the map, which cannot be closed",
     mapAlone.x === 80 && mapAlone.width === 1_200 && closeDisplay === "none",
     JSON.stringify({ mapAlone, closeDisplay }),
   );
   await evaluate(client, "history.back()");
   await waitForPage("forecast");
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after going back");
-  check("the browser goes back to the forecast beside the map", await hasMap(client));
-  await showMapAlone(client);
+  check("the browser goes back to the closed forecast", await hasMap(client));
+  await clickControlWithMouse(client, "Close forecast", timeout);
   await waitForPage("map");
   await clickControlWithMouse(client, "Forecast", timeout);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast from the rail");
@@ -4041,53 +4040,21 @@ async function exerciseMapLayers(client) {
   return state;
 }
 
-/**
- * What the rail highlights and which pane has a close button. The rail items carry no selected state for
- * assistive technology on the web, so the highlight is read from the screen: the indicator behind the icon
- * of a highlighted item differs from the rail beside it.
- */
+/** What the rail highlights, by the state in the names of its items, and which pane has a close button. */
 async function railPage(client) {
-  // A pointer over a rail item would light it up as well.
-  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 400, y: 400 });
-  await delay(400);
   const nodes = await accessibilitySnapshot(client);
-  const highlight = async (name) => {
-    const node = nodes.find((candidate) => candidate.role === "button" && candidate.name.trim() === name);
-    if (node === undefined) return null;
-    const bounds = await nodeBounds(client, node.backendDOMNodeId);
-    const clip = { x: Math.round(bounds.x), y: Math.round(bounds.y), width: 24, height: Math.round(bounds.height / 2) };
-    const { width, pixels } = await readPixels(client, clip);
-    // Columns 0..5 lie beside the indicator, 14..21 on it but beside the icon.
-    let lit = 0;
-    for (let row = 0; row < pixels.length / width; row += 1) {
-      const rail = pixels[row * width + 2];
-      for (let column = 14; column < 22; column += 1) {
-        const pixel = pixels[row * width + column];
-        if (pixel.some((channel, index) => Math.abs(channel - rail[index]) > 6)) lit += 1;
-      }
-    }
-    return lit;
-  };
-  const forecastLit = await highlight("Forecast");
-  const mapLit = await highlight("Map");
+  const isSelected = (name) => findAccessibleControl(nodes, `${name} selected`)?.name.trim() === `${name} selected`;
   const closesMap = await evaluate(
     client,
     `(() => { const close = document.querySelector(".cloudbase-map-close");
       return close !== null && getComputedStyle(close).display !== "none"; })()`,
   );
   return {
-    forecast: forecastLit >= RAIL_HIGHLIGHT_PIXELS,
-    map: mapLit >= RAIL_HIGHLIGHT_PIXELS,
-    forecastLit,
-    mapLit,
+    forecast: isSelected("Forecast"),
+    map: isSelected("Map"),
     closesForecast: findAccessibleControl(nodes, "Close forecast") !== undefined,
     closesMap,
   };
-}
-
-/** The forecast has no close button beside the map; its address with `#/map` shows the map alone. */
-function showMapAlone(client) {
-  return evaluate(client, `location.hash = location.hash.replace(/^#[^?]*/u, "#/map")`);
 }
 
 function hasMap(client) {
@@ -4237,7 +4204,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     beside.covered.length === 0 && beside.left >= beside.map && beside.height >= 60,
     JSON.stringify(beside),
   );
-  await showMapAlone(client);
+  await clickControlWithMouse(client, "Close forecast", timeout);
   await waitForExpression(
     client,
     `document.querySelector(".cloudbase-map-root")?.getBoundingClientRect().x === 80`,
@@ -4652,7 +4619,9 @@ async function clickAccessibleControl(client, name, timeoutMillis) {
 
 function findAccessibleControl(nodes, name) {
   const controls = nodes.filter((node) => INTERACTIVE_ROLES.has(node.role));
+  // A name with its state, such as "Forecast selected" in the rail, before others that only begin alike.
   return controls.find((node) => node.name.trim() === name) ??
+    controls.find((node) => STATE_SUFFIXES.some((state) => node.name.trim() === `${name} ${state}`)) ??
     controls.find((node) => node.name.trim().startsWith(`${name} `));
 }
 

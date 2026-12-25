@@ -279,7 +279,15 @@ class ScreenLayoutTest {
             cases = LANGUAGES.flatMap { language -> LANDSCAPE_CASES.map { it.copy(language = language) } },
             variants = listOf(Unit),
             content = {
-                ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}, layout = short, onClose = {})
+                // Beside the map, as the app shows it: the forecast is the page and has no close button.
+                ForecastScreen(
+                    uiState = state,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = short,
+                    onClose = null,
+                    isBesideMap = true,
+                )
             },
         ) {
             val row = node(hasTestTag(ForecastTestTags.DAY_BUTTON)).boundsDp()
@@ -652,8 +660,8 @@ class ScreenLayoutTest {
 
         const val HEADER_TAG = "header"
 
-        // Star, place and day, model, refresh, close.
-        const val COMPACT_BAR_MIN_CONTROLS = 5
+        // Star, place and day, model, refresh.
+        const val COMPACT_BAR_MIN_CONTROLS = 4
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

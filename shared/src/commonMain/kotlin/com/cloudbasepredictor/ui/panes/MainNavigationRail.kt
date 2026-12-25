@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,8 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * The icons on the left of a wide window. [selected] holds the page alone (see [page]): beside the map
  * the forecast is the page and the map only a panel. The rail keeps [NAVIGATION_RAIL_WIDTH_DP] in every
  * language and at every font size, so the panes beside it get the room that [windowLayout] gives them;
- * a label too long for it shrinks.
+ * a label too long for it shrinks. Every item is a selectable tab; where assistive technology does not
+ * hear of that state, as on the web, [accessibleName] names the item with its state instead.
  */
 @Composable
 fun MainNavigationRail(
@@ -40,6 +42,7 @@ fun MainNavigationRail(
     selected: Set<MainNavigationItem>,
     onClick: (MainNavigationItem) -> Unit,
     modifier: Modifier = Modifier,
+    accessibleName: ((label: String, selected: Boolean) -> String)? = null,
 ) {
     NavigationRail(
         modifier = modifier.fillMaxHeight().width(NAVIGATION_RAIL_WIDTH_DP.dp),
@@ -52,11 +55,19 @@ fun MainNavigationRail(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             MainNavigationItem.entries.forEach { item ->
+                val isSelected = item in selected
+                val name = accessibleName?.invoke(label(item), isSelected)
                 NavigationRailItem(
-                    selected = item in selected,
+                    selected = isSelected,
                     onClick = { onClick(item) },
-                    icon = { Icon(imageVector = item.icon, contentDescription = null) },
-                    label = { RailLabel(label(item)) },
+                    // A name of its own replaces the label for assistive technology.
+                    icon = { Icon(imageVector = item.icon, contentDescription = name) },
+                    label = {
+                        RailLabel(
+                            text = label(item),
+                            modifier = if (name == null) Modifier else Modifier.clearAndSetSemantics {},
+                        )
+                    },
                     modifier = Modifier.testTag(item.testTag),
                     colors = NavigationRailItemDefaults.colors(
                         selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -74,7 +85,7 @@ fun MainNavigationRail(
  * font scale, so a long word at a large font stays whole.
  */
 @Composable
-private fun RailLabel(text: String) {
+private fun RailLabel(text: String, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelMedium
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -89,7 +100,7 @@ private fun RailLabel(text: String) {
             maxOf(line.size.width.toFloat(), line.getLineRight(0)) <= maxWidth
         }.sp
     }
-    Text(text = text, style = style.copy(fontSize = fontSize), maxLines = 1, softWrap = false)
+    Text(text = text, style = style.copy(fontSize = fontSize), maxLines = 1, softWrap = false, modifier = modifier)
 }
 
 // The rail less the margins of an item.

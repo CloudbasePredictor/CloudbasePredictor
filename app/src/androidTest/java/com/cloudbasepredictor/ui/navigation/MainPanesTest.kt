@@ -161,6 +161,21 @@ class MainPanesTest {
         composeRule.onNodeWithTag(ForecastTestTags.CLOSE_BUTTON).assertIsDisplayed()
     }
 
+    /** A forecast left closed, as by an earlier version of the app, comes back with Back before Back leaves it. */
+    @Test
+    fun back_bringsAClosedForecastBack() {
+        show()
+        openForecast()
+        composeRule.runOnUiThread { preferences.isForecastOpen = false }
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag(FORECAST).assertCountEquals(0)
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertBeside()
+        composeRule.onNodeWithText(PLACE).assertIsDisplayed()
+    }
+
     @Test
     fun rotation_keepsScreens_andMapClosedOnPhones() {
         window = PhoneInPortrait

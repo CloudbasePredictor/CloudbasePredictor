@@ -450,6 +450,16 @@ class ScreenshotCaptureTest {
         }
     }
 
+    /** The same tablet at font scale 2: the grown hour labels keep to their strip. */
+    @Test
+    fun captureCloudForecastTabletPortraitFont200() {
+        captureScreen("large_cloud_tablet_portrait_font200") {
+            Sized(DpSize(720.dp, 816.dp), fontScale = 2f) {
+                ForecastScreen(uiState = simulatedState(ForecastMode.CLOUD), onDateSelected = {}, onOpenMap = {})
+            }
+        }
+    }
+
     /** The rail of a phone on its side in German at font scale 1.3, beside the forecast. */
     @Test
     fun captureRailGermanLargeFont() {

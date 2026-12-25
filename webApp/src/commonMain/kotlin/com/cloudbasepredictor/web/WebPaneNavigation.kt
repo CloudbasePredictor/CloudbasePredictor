@@ -40,8 +40,12 @@ internal class WebPaneNavigation(
             WebDestination.Settings, WebDestination.About -> setOf(MainNavigationItem.SETTINGS)
         }
 
-    /** Whether [pane] has a close button. */
-    fun canClose(pane: MainNavigationItem): Boolean = visiblePanes.canClose(pane, hasPlace = route.location != null)
+    /**
+     * Whether [pane] has a close button. Unlike on Android, the forecast beside the map closes too, as Back
+     * does: a browser window has no other way to the map alone.
+     */
+    fun canClose(pane: MainNavigationItem): Boolean = visiblePanes.canClose(pane, hasPlace = route.location != null) ||
+        (pane == MainNavigationItem.FORECAST && visiblePanes.areBoth)
 
     fun open(destination: WebDestination) {
         if (destination != route.destination) onNavigate(route.copy(destination = destination))

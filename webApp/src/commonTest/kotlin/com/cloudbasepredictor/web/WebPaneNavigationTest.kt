@@ -38,12 +38,15 @@ class WebPaneNavigationTest {
         assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
     }
 
-    /** Beside the map the forecast is the page: the rail highlights it alone, and only the map closes. */
+    /**
+     * Beside the map the forecast is the page: the rail highlights it alone. Both close, the forecast too, unlike
+     * on Android: a browser window has no other way to the map alone.
+     */
     @Test
     fun forecastIsThePageBesideTheMap() {
         assertEquals(setOf(MainNavigationItem.FORECAST), navigation().selectedItems)
         assertEquals(true, navigation().canClose(MainNavigationItem.MAP))
-        assertEquals(false, navigation().canClose(MainNavigationItem.FORECAST))
+        assertEquals(true, navigation().canClose(MainNavigationItem.FORECAST))
 
         // The map is there already, so the rail leaves it as it is.
         navigation().openMap()
