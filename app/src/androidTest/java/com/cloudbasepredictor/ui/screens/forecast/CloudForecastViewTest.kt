@@ -1,19 +1,15 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
-import androidx.compose.ui.test.then
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
@@ -54,19 +50,26 @@ class CloudForecastViewTest {
     @Test
     fun cloudForecastView_keepsTheGrownHourLabelsInsideTheTimeAxisAtFontScale2() {
         show(DpSize(720.dp, 660.dp), fontScale = 2f)
+        assertTrue("Grown text", nodeDensity(CLOUD_TIME_AXIS_ROW).fontScale > 2f)
 
-        val density = nodeDensity(CLOUD_TIME_AXIS_ROW)
-        val axisHeight = with(density) { bounds(CLOUD_TIME_AXIS_ROW).height.toDp() }
-        // The labels stand on a baseline at their size and 4 dp below the top of the axis.
-        val baseline = with(density) { HOUR_LABEL_SIZE.toDp() } + HOUR_LABEL_TOP
-        assertTrue("Grown text, font ${density.fontScale}", density.fontScale > 2f)
-        assertTrue("Hour labels on $baseline should fit the axis of $axisHeight", baseline <= axisHeight)
+        // The labels as drawn: ink in the strip, none in its first and last rows, where a cut label would touch.
+        val pixels = composeRule.onNodeWithTag(CLOUD_TIME_AXIS_ROW).captureToImage().toPixelMap()
+        val background = pixels[0, 0]
+        fun isInk(x: Int, y: Int) = with(pixels[x, y]) {
+            maxOf(abs(red - background.red), abs(green - background.green), abs(blue - background.blue)) > INK
+        }
+        val inkRows = (0 until pixels.height).filter { y -> (0 until pixels.width).any { x -> isInk(x, y) } }
+        assertTrue("The hour labels should be drawn", inkRows.isNotEmpty())
+        assertTrue(
+            "Hour labels from row ${inkRows.first()} to ${inkRows.last()} of ${pixels.height} should not touch an edge",
+            inkRows.first() > 0 && inkRows.last() < pixels.height - 1,
+        )
     }
 
     /** A wide phone on its side with the map closed is as wide as a tablet pane; its rows stay as they are. */
     @Test
     fun cloudForecastView_keepsThePhoneRowsOnAWidePhoneOnItsSide() {
-        show(DpSize(664.dp, 380.dp), window = DpSize(960.dp, 411.dp))
+        show(DpSize(664.dp, 380.dp), isShortWindow = true)
 
         val rows = rowBounds()
         rows.zipWithNext().forEach { (upper, lower) ->
@@ -77,29 +80,19 @@ class CloudForecastViewTest {
         assertEquals(1f, nodeDensity(CLOUD_LAYERS_ROW).fontScale, 0.001f)
     }
 
-    private fun show(size: DpSize, fontScale: Float = 1f, window: DpSize? = null) {
+    private fun show(size: DpSize, fontScale: Float = 1f, isShortWindow: Boolean = false) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
             // Larger than the phone that runs the test.
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale),
             ) {
-                val density = LocalDensity.current
-                val windowInfo = LocalWindowInfo.current
-                val shownWindow = window?.let {
-                    val pixels = with(density) { IntSize(it.width.roundToPx(), it.height.roundToPx()) }
-                    object : WindowInfo {
-                        override val isWindowFocused = windowInfo.isWindowFocused
-                        override val containerSize = pixels
-                    }
-                } ?: windowInfo
-                CompositionLocalProvider(LocalWindowInfo provides shownWindow) {
-                    CloudbasePredictorTheme {
-                        CloudForecastView(
-                            strings = ForecastPreviewData.chartStrings,
-                            uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
-                        )
-                    }
+                CloudbasePredictorTheme {
+                    CloudForecastView(
+                        strings = ForecastPreviewData.chartStrings,
+                        uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
+                        isShortWindow = isShortWindow,
+                    )
                 }
             }
         }
@@ -117,7 +110,7 @@ class CloudForecastViewTest {
         // The phone's 144 dp, grown by more than half.
         val MIN_GROWN_LAYERS_HEIGHT = 220.dp
         val PHONE_LAYERS_HEIGHT = 144.dp
-        val HOUR_LABEL_SIZE = 12.sp
-        val HOUR_LABEL_TOP = 4.dp
+        // A channel this far from the background is a label, not a grid line.
+        const val INK = 0.25f
     }
 }

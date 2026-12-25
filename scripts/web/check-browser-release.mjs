@@ -975,7 +975,7 @@ try {
   languageState.germanAfterSelection = hasGermanNavigation(await waitForAccessibility(
     browser,
     (nodes) => hasGermanNavigation(nodes) &&
-      findAccessibleControl(nodes, "Sprache option: Deutsch selected") !== undefined,
+      findAccessibleControl(nodes, "Sprache option: Deutsch ausgewählt") !== undefined,
     config.browser.interactionTimeoutMillis,
     "German interface",
   ));
@@ -3800,8 +3800,7 @@ async function exercisePanes(client, appUrl, apiMocks) {
   const reopened = await mapBounds(client);
   check("the border is remembered after a reload", Math.abs(reopened.x - stepped.x) <= 1, JSON.stringify(reopened));
   await clickControlWithMouse(client, "Map", timeout);
-  await delay(700);
-  const mapAgain = await mapBounds(client);
+  const mapAgain = await settledReading(client, () => mapBounds(client));
   check(
     "Map in the rail leaves the map beside the forecast as it is",
     Math.abs(mapAgain.x - reopened.x) <= 1 && await evaluate(client, `location.hash.startsWith("#/forecast")`),

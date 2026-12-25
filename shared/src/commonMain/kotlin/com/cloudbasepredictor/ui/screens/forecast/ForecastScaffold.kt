@@ -133,6 +133,8 @@ fun ForecastScaffold(
                         mapPanel = mapPanel,
                         messages = messages,
                         altitudeChartModifier = altitudeChartModifier,
+                        // The window of a phone on its side: the cloud rows keep the phone's look there.
+                        isShortWindow = controls != ForecastControls.AROUND_CHART,
                         // Beside the controls nothing above the chart keeps it from under the status bar.
                         topInsets = if (controls == ForecastControls.BESIDE_CHART) {
                             WindowInsets.statusBars
@@ -266,6 +268,7 @@ private fun ForecastChartArea(
     mapPanel: ForecastMapPanelSlot?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
+    isShortWindow: Boolean,
     /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
     modifier: Modifier = Modifier,
@@ -295,6 +298,7 @@ private fun ForecastChartArea(
                     overlayBackHandler = chartOverlayBackHandler,
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
+                    isShortWindow = isShortWindow,
                 )
             }
         }

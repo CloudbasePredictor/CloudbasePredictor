@@ -389,6 +389,7 @@ private fun PreferenceOption(
     selected: Boolean,
     onSelected: () -> Unit,
 ) {
+    val state = if (selected) LocalWebStrings.current.stateSelected else LocalWebStrings.current.stateNotSelected
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -398,11 +399,7 @@ private fun PreferenceOption(
                 onClick = onSelected,
             )
             .semantics(mergeDescendants = true) {
-                contentDescription = if (selected) {
-                    "$groupTitle option: $label selected"
-                } else {
-                    "$groupTitle option: $label not selected"
-                }
+                contentDescription = "$groupTitle option: $label $state"
             }
             .padding(vertical = OptionVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(OptionSpacing),

@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +46,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.model.ForecastMode
-import com.cloudbasepredictor.ui.panes.windowLayout
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.CloudForecastChartUiModel
@@ -80,6 +78,8 @@ fun CloudForecastView(
     modifier: Modifier = Modifier,
     description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
+    /** The window is a phone on its side ([com.cloudbasepredictor.ui.panes.WindowLayout.isShort]). */
+    isShortWindow: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -98,10 +98,6 @@ fun CloudForecastView(
             RAIN_ROW_HEIGHT
         val minimumChartHeight = minimumRowsHeight + TIME_AXIS_HEIGHT
         val viewportHeight = if (maxHeight == Dp.Infinity) minimumChartHeight else maxHeight
-        val window = LocalWindowInfo.current.containerSize
-        val isShortWindow = with(density) {
-            windowLayout(window.width.toDp().value, window.height.toDp().value).isShort
-        }
         val rows = cloudRowsLayout(
             paneWidth = maxWidth,
             chartHeight = viewportHeight,

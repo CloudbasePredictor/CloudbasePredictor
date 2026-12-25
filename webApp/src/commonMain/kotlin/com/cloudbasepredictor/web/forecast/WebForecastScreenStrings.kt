@@ -90,7 +90,7 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     override fun captionName(caption: String, isOutdated: Boolean): String =
         if (isOutdated) "${strings.forecastAge.outdated}. $caption" else caption
 
-    private fun selectionState(selected: Boolean) = if (selected) "selected" else "not selected"
+    private fun selectionState(selected: Boolean) = if (selected) strings.stateSelected else strings.stateNotSelected
 }
 
 /** The order of [WebStrings.forecastViewLabels]. */
