@@ -39,6 +39,7 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
     override val openHelp = resources.getString(R.string.cd_open_forecast_help)
     override val help by lazy { resources.forecastHelpStrings() }
     override val chart = resources.forecastChartStrings()
+    override val foehn by lazy { resources.forecastFoehnStrings() }
     override val openPlaceDialog = resources.getString(R.string.cd_favorites)
 
     override fun placeDialogTitle(isFavorite: Boolean): String = resources.getString(
@@ -179,4 +180,32 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     cloudBase = getString(R.string.chart_cloud_base),
     cumulusPossibleFrom = getString(R.string.chart_cumulus_possible_from),
     diagnostics = getString(R.string.chart_diagnostics),
+)
+
+private fun Resources.forecastFoehnStrings(): ForecastFoehnStrings = ForecastFoehnStrings(
+    title = getString(R.string.forecast_foehn_title),
+    possible = getString(R.string.forecast_foehn_possible),
+    likely = getString(R.string.forecast_foehn_likely),
+    strong = getString(R.string.forecast_foehn_strong),
+    noData = getString(R.string.forecast_foehn_no_data),
+    openDetails = getString(R.string.forecast_foehn_open_details),
+    dayMarkPossible = getString(R.string.forecast_foehn_day_mark_possible),
+    dayMarkLikely = getString(R.string.forecast_foehn_day_mark_likely),
+    dayMarkStrong = getString(R.string.forecast_foehn_day_mark_strong),
+    dayMarkNoData = getString(R.string.forecast_foehn_day_mark_no_data),
+    southFoehn = getString(R.string.forecast_foehn_south_foehn),
+    northFoehn = getString(R.string.forecast_foehn_north_foehn),
+    pressureDifference = getString(R.string.forecast_foehn_pressure_difference),
+    sideLabel = getString(R.string.forecast_foehn_side_label),
+    sideNorth = getString(R.string.forecast_foehn_side_north),
+    sideSouth = getString(R.string.forecast_foehn_side_south),
+    distanceLabel = getString(R.string.forecast_foehn_distance_label),
+    sourceLabel = getString(R.string.forecast_foehn_source_label),
+    valleyNote = getString(R.string.forecast_foehn_valley_note),
+    notSafeNote = getString(R.string.forecast_foehn_not_safe_note),
+    staleNote = getString(R.string.forecast_foehn_stale_note),
+    helpStrip = getString(R.string.forecast_foehn_help_strip),
+    helpThermals = getString(R.string.forecast_foehn_help_thermals),
+    helpDays = getString(R.string.forecast_foehn_help_days),
+    helpRule = getString(R.string.forecast_foehn_help_rule),
 )

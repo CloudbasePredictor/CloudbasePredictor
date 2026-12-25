@@ -28,6 +28,7 @@ interface ForecastScreenStrings {
     val openHelp: String
     val help: ForecastHelpStrings
     val chart: ForecastChartStrings
+    val foehn: ForecastFoehnStrings
 
     /** What a tap on the place name does. */
     val openPlaceDialog: String

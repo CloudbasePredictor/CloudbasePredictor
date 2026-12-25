@@ -42,6 +42,7 @@ internal fun ForecastChart(
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
     isShortWindow: Boolean = false,
+    onOpenFoehn: () -> Unit = {},
 ) {
     AnimatedContent(
         targetState = uiState.selectedForecastMode,
@@ -62,6 +63,8 @@ internal fun ForecastChart(
                     strings = strings.chart,
                     noThermalsMessage = strings.noThermals,
                     overlayBackHandler = overlayBackHandler,
+                    foehnStrings = strings.foehn,
+                    onOpenFoehn = onOpenFoehn,
                     modifier = altitudeModifier.semantics {
                         chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
                     },
@@ -82,6 +85,8 @@ internal fun ForecastChart(
                 description = ownDescription ?: ForecastTestTags.WIND_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
                 overlayBackHandler = overlayBackHandler,
+                foehnStrings = strings.foehn,
+                onOpenFoehn = onOpenFoehn,
                 modifier = altitudeModifier,
             )
             ForecastMode.CLOUD -> CloudForecastView(

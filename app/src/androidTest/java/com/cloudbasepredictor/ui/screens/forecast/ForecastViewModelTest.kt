@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
@@ -183,6 +184,7 @@ class ForecastViewModelTest {
                     forecastViewportRepository = FakeForecastViewportRepository(),
                     mapLayerRepository = FakeMapLayerRepository(),
                     unitSettingsRepository = FakeUnitSettingsRepository(),
+                    foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
                     stringResources = FakeAppStringResources(),
                     clock = System::currentTimeMillis,
                     savedState = SavedStateHandle(),
@@ -301,6 +303,7 @@ class ForecastRouteInstrumentedTest {
         forecastViewportRepository = FakeForecastViewportRepository(),
         mapLayerRepository = FakeMapLayerRepository(),
         unitSettingsRepository = FakeUnitSettingsRepository(),
+        foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
         stringResources = FakeAppStringResources(),
         clock = { nowMillis },
         savedState = SavedStateHandle(),

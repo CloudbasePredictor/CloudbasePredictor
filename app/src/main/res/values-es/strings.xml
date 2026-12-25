@@ -307,4 +307,31 @@
     <string name="db_error_clear">Borrar base de datos</string>
     <string name="db_error_close_app">Cerrar la app</string>
     <string name="favorite_update_failed">No se pudieron actualizar los lugares guardados. Inténtalo de nuevo.</string>
+
+    <!-- Foehn in the forecast -->
+    <string name="forecast_foehn_title">Foehn</string>
+    <string name="forecast_foehn_possible">posible</string>
+    <string name="forecast_foehn_likely">probable</string>
+    <string name="forecast_foehn_strong">fuerte</string>
+    <string name="forecast_foehn_no_data">sin datos</string>
+    <string name="forecast_foehn_open_details">Detalles del foehn</string>
+    <string name="forecast_foehn_day_mark_possible">Foehn posible</string>
+    <string name="forecast_foehn_day_mark_likely">Foehn probable</string>
+    <string name="forecast_foehn_day_mark_strong">Foehn fuerte</string>
+    <string name="forecast_foehn_day_mark_no_data">Sin datos de foehn</string>
+    <string name="forecast_foehn_south_foehn">Foehn del sur</string>
+    <string name="forecast_foehn_north_foehn">Foehn del norte</string>
+    <string name="forecast_foehn_pressure_difference">Presión sur − norte, hPa</string>
+    <string name="forecast_foehn_side_label">Lado de la cresta principal</string>
+    <string name="forecast_foehn_side_north">norte</string>
+    <string name="forecast_foehn_side_south">sur</string>
+    <string name="forecast_foehn_distance_label">Distancia a la cresta principal</string>
+    <string name="forecast_foehn_source_label">Estimación con</string>
+    <string name="forecast_foehn_valley_note">Aquí el foehn a menudo sopla por encima de las montañas sin llegar al valle.</string>
+    <string name="forecast_foehn_not_safe_note">La estimación describe el flujo sobre los Alpes, no el viento en un despegue. Sin marca no significa que sea seguro volar.</string>
+    <string name="forecast_foehn_stale_note">Falló una descarga más reciente; estos son los últimos valores guardados.</string>
+    <string name="forecast_foehn_help_strip">La franja sobre el eje del tiempo marca las horas de foehn: puntos para posible, rayado para probable, relleno para fuerte. Tócala para ver la curva de presión de los próximos días.</string>
+    <string name="forecast_foehn_help_thermals">Con foehn probable y fuerte también se rayan las térmicas: el foehn puede destrozarlas.</string>
+    <string name="forecast_foehn_help_days">Las barras de un día muestran su nivel más fuerte, de una a tres; un signo de interrogación indica que faltan valores.</string>
+    <string name="forecast_foehn_help_rule">La app compara la presión a nivel del mar de {south} y {north} según ICON. Describe el flujo sobre los Alpes, no si el foehn llega a un valle concreto, y sin marca no significa que sea seguro.</string>
 </resources>

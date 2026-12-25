@@ -305,4 +305,31 @@
     <string name="db_error_clear">清除数据库</string>
     <string name="db_error_close_app">关闭应用</string>
     <string name="favorite_update_failed">无法更新已保存的地点。请重试。</string>
+
+    <!-- Foehn in the forecast -->
+    <string name="forecast_foehn_title">焚风</string>
+    <string name="forecast_foehn_possible">可能</string>
+    <string name="forecast_foehn_likely">较可能</string>
+    <string name="forecast_foehn_strong">强</string>
+    <string name="forecast_foehn_no_data">无数据</string>
+    <string name="forecast_foehn_open_details">焚风详情</string>
+    <string name="forecast_foehn_day_mark_possible">可能有焚风</string>
+    <string name="forecast_foehn_day_mark_likely">较可能有焚风</string>
+    <string name="forecast_foehn_day_mark_strong">强焚风</string>
+    <string name="forecast_foehn_day_mark_no_data">无焚风数据</string>
+    <string name="forecast_foehn_south_foehn">南焚风</string>
+    <string name="forecast_foehn_north_foehn">北焚风</string>
+    <string name="forecast_foehn_pressure_difference">气压 南 − 北，hPa</string>
+    <string name="forecast_foehn_side_label">位于主山脊的</string>
+    <string name="forecast_foehn_side_north">北侧</string>
+    <string name="forecast_foehn_side_south">南侧</string>
+    <string name="forecast_foehn_distance_label">距主山脊</string>
+    <string name="forecast_foehn_source_label">估算依据</string>
+    <string name="forecast_foehn_valley_note">这里的焚风常常从山上吹过，而不下到山谷。</string>
+    <string name="forecast_foehn_not_safe_note">该估算描述的是越过阿尔卑斯山的气流，而不是某个起飞场的风。没有标记并不意味着可以安全飞行。</string>
+    <string name="forecast_foehn_stale_note">较新的下载失败；这些是最后保存的数值。</string>
+    <string name="forecast_foehn_help_strip">时间轴上方的条带标出焚风时段：圆点表示可能，斜线表示较可能，实心表示强。点按条带可查看未来几天的气压曲线。</string>
+    <string name="forecast_foehn_help_thermals">焚风较可能或强时，热气流也会画上斜线：焚风可能把热气流吹散。</string>
+    <string name="forecast_foehn_help_days">日期上的竖条表示当天最强的等级，一到三条；问号表示缺少数值。</string>
+    <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压。它描述越过阿尔卑斯山的气流，而不是焚风是否到达某个山谷；没有标记并不意味着安全。</string>
 </resources>

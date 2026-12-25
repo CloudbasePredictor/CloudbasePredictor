@@ -328,6 +328,22 @@ the next expected model run (3 hours for ICON) or at the end of the local day, a
 backoff of the forecast; meanwhile a saved answer up to 72 hours old is shown, marked as old. A current saved answer
 is shown at once, without a loading state.
 
+### Display
+
+The forecast screen shows the levels on Thermic and Wind, Android and the web alike
+(`shared/.../ui/screens/forecast/ForecastFoehn*.kt`, `views/ForecastFoehnStrip.kt`):
+
+- A strip of about 22 dp between the plot and the time axis, only on a day with a level or with "no data" in the
+  hours 06 to 22; other days keep their height. Dots mean possible, stripes likely, a solid bar strong; grey stripes
+  "no data". A narrow column of Thermic shows the strongest hour in it.
+- Over the thermals light stripes at likely and strong.
+- Each day of the 5 gets a mark on its chip: 1 to 3 bars for the strongest level, "?" for "no data".
+- A tap on the strip opens a sheet with `D` over the 5 days, the bands of the levels on the side of the place, the
+  hours without values, the side, the distance from the ridge and the source.
+- While the pressure loads nothing is shown; after a failed download without a saved answer the 5 days show "no data".
+- Simulated and fake data use an invented pressure series (`SimulatedFoehnPressure.kt`) with every level, a day
+  without foehn and missing hours, and send no request; the browser gates answer with the same series.
+
 ### Checks
 
 Limits tuned on 2024 and 2026, scored once on 2025 (351 days) against the foehn index of MeteoSwiss:

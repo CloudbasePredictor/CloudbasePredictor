@@ -1,0 +1,93 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_DAY_MARK_PREFIX
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_SHEET
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_STRIP
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+/** The foehn on the forecast screen: the strip of a day with foehn, the marks of the days and the sheet. */
+class ForecastFoehnInstrumentedTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private var uiState: ForecastUiState by mutableStateOf(ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC))
+
+    private fun show() {
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(uiState = uiState, onDateSelected = {}, onOpenMap = {})
+            }
+        }
+    }
+
+    private fun count(tag: String): Int = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size
+
+    private fun markedDays(): List<Int> =
+        (0 until ForecastFoehnPreviewData.dayChips.size).filter { count(FOEHN_DAY_MARK_PREFIX + it) == 1 }
+
+    @Test
+    fun aDayWithFoehn_hasTheStripOnThermicAndWind_andItOpensTheSheet() {
+        show()
+
+        composeRule.onNodeWithTag(FOEHN_STRIP).assertIsDisplayed()
+        // Strong, likely, none, none (north foehn counts only south of the ridge), missing values.
+        assertEquals(listOf(0, 1, 4), markedDays())
+
+        uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(FOEHN_STRIP).assertIsDisplayed()
+
+        assertEquals(0, count(FOEHN_SHEET))
+        composeRule.onNodeWithTag(FOEHN_STRIP).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { count(FOEHN_SHEET) == 1 }
+    }
+
+    @Test
+    fun aDayWithoutFoehn_hasNoStrip_butTheOtherDaysKeepTheirMarks() {
+        uiState = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC, selectedDayIndex = 2)
+        show()
+
+        assertEquals(0, count(FOEHN_STRIP))
+        assertEquals(listOf(0, 1, 4), markedDays())
+    }
+
+    @Test
+    fun aDayWithMissingValues_hasTheStrip() {
+        uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND, selectedDayIndex = 4)
+        show()
+
+        composeRule.onNodeWithTag(FOEHN_STRIP).assertIsDisplayed()
+    }
+
+    @Test
+    fun outsideTheRegion_thereIsNoFoehnAtAll() {
+        uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC)
+        show()
+
+        assertEquals(0, count(FOEHN_STRIP))
+        assertEquals(emptyList<Int>(), markedDays())
+
+        uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND)
+        composeRule.waitForIdle()
+        assertEquals(0, count(FOEHN_STRIP))
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 5_000L
+    }
+}

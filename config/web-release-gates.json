@@ -110,6 +110,27 @@
         "controlName": "Show foehn in the Alps",
         "expectedState": "unchecked"
       }
-    ]
+    ],
+    "foehn": {
+      "stripNamePrefix": "Foehn: ",
+      "sheetTitle": "South foehn",
+      "sheetChartNamePrefix": "Pressure south − north, hPa: ",
+      "dayMarkNames": [
+        "Foehn possible",
+        "Foehn likely",
+        "Strong foehn",
+        "No foehn data"
+      ],
+      "expectedDayMarks": [
+        "Strong foehn",
+        "Foehn likely",
+        "No foehn data"
+      ],
+      "outsideLocation": {
+        "name": "Munich",
+        "latitude": 48.137,
+        "longitude": 11.575
+      }
+    }
   }
 }

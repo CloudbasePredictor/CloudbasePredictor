@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.FIRST_LATER_DAY_INDEX
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
@@ -81,6 +82,7 @@ class ForecastViewModel(
     private val forecastViewportRepository: ForecastViewportRepository,
     private val mapLayerRepository: MapLayerRepository,
     private val unitSettingsRepository: UnitSettingsRepository,
+    foehnStates: FoehnStateSource,
     stringResources: AppStringResources,
     private val clock: AppClock,
     /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
@@ -268,14 +270,23 @@ class ForecastViewModel(
         .onStart { isObserved.value = true }
         .onCompletion { isObserved.value = false }
 
+    /** Foehn at the point of the forecast; nothing is asked for outside the region. */
+    private val foehn = placeLocation
+        .map { location -> location?.let { it.latitude to it.longitude } }
+        .distinctUntilChanged()
+        .flatMapLatest { point ->
+            point?.let { (latitude, longitude) -> foehnStates.observe(latitude, longitude) } ?: flowOf(null)
+        }
+
     private val reducedUiState = combine(
         uiInputs,
         favoritePlaces,
         mapAndUnitPreferences,
         textLocales,
-    ) { (currentModel, inputs), favorites, preferences, _ ->
+        foehn,
+    ) { (currentModel, inputs), favorites, preferences, _, foehnState ->
         reduceForecastUiState(
-            inputs = inputs,
+            inputs = inputs.copy(foehn = foehnState),
             selectedModel = currentModel,
             favoritePlaces = favorites,
             preferences = preferences,

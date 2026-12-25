@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -68,8 +69,12 @@ import com.cloudbasepredictor.domain.forecast.ThermalForecastConfidence
 import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
+import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
+import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_RENDERER_DESCRIPTION
@@ -95,7 +100,10 @@ fun ThermicForecastView(
     description: String = THERMIC_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
+    foehnStrings: ForecastFoehnStrings = englishForecastFoehnStrings,
+    onOpenFoehn: () -> Unit = {},
 ) {
+    val foehnHours = uiState.foehn?.selectedDayHours
     ForecastChartCard(
         modifier = modifier.testTag(THERMIC_VIEW),
     ) { chartModifier ->
@@ -111,8 +119,19 @@ fun ThermicForecastView(
                 onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
                 overlayBackHandler = overlayBackHandler,
                 description = description,
+                foehnHours = foehnHours,
                 modifier = Modifier.fillMaxSize(),
             )
+            foehnHours?.let { hours ->
+                ForecastFoehnStrip(
+                    signals = hours,
+                    columnsForWidth = { plotWidth -> thermicFoehnColumns(uiState.thermicChart, plotWidth) },
+                    strings = foehnStrings,
+                    plotStart = THERMIC_AXIS_WIDTH,
+                    onClick = onOpenFoehn,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT),
+                )
+            }
             if (uiState.thermicChart.cells.isEmpty()) {
                 ForecastInformationView(
                     message = noThermalsMessage,
@@ -133,6 +152,7 @@ private fun ThermicForecastGrid(
     description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
+    foehnHours: Map<Int, FoehnSignal>? = null,
 ) {
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -144,7 +164,10 @@ private fun ThermicForecastGrid(
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
     val cloudColors = thermicCloudColors(halo = gridBackgroundColor)
     val axisWidthPx = with(density) { THERMIC_AXIS_WIDTH.toPx() }
-    val bottomAxisHeightPx = with(density) { THERMIC_BOTTOM_AXIS_HEIGHT.toPx() }
+    // The foehn strip lies between the plot and the time axis, only on a day that has one.
+    val foehnStripHeightPx = if (foehnHours == null) 0f else with(density) { FOEHN_STRIP_HEIGHT.toPx() }
+    val foehnColors = foehnColors()
+    val bottomAxisHeightPx = with(density) { THERMIC_BOTTOM_AXIS_HEIGHT.toPx() } + foehnStripHeightPx
 
     val textMeasurer = rememberTextMeasurer()
     val axisLabelStyle = remember(axisLabelColor) {
@@ -347,8 +370,8 @@ private fun ThermicForecastGrid(
 
                 drawLine(
                     color = outlineColor.copy(alpha = 0.4f),
-                    start = Offset(x + (columnWidth / 2f), plotBottom + 4.dp.toPx()),
-                    end = Offset(x + (columnWidth / 2f), plotBottom + 10.dp.toPx()),
+                    start = Offset(x + (columnWidth / 2f), plotBottom + foehnStripHeightPx + 4.dp.toPx()),
+                    end = Offset(x + (columnWidth / 2f), plotBottom + foehnStripHeightPx + 10.dp.toPx()),
                     strokeWidth = 1.dp.toPx(),
                 )
             }
@@ -503,6 +526,15 @@ private fun ThermicForecastGrid(
                 colors = cloudColors,
             )
 
+            foehnHours?.let { hours ->
+                drawFoehnThermalHatch(
+                    columns = thermicFoehnColumns(chart, plotWidth),
+                    signals = hours,
+                    plot = Rect(plotLeft, plotTop, plotRight, plotBottom),
+                    colors = foehnColors,
+                )
+            }
+
             // ── Diagnostic line: nominal top ──────
             val diagLineWidth = 2.dp.toPx()
 
@@ -590,7 +622,7 @@ private fun ThermicForecastGrid(
                     textMeasurer = textMeasurer,
                     text = formatTimeLabel(startMinute),
                     x = plotLeft + (index * columnWidth) + (columnWidth / 2f),
-                    baselineY = plotBottom + with(density) { 12.sp.toPx() } + 14.dp.toPx(),
+                    baselineY = plotBottom + foehnStripHeightPx + with(density) { 12.sp.toPx() } + 14.dp.toPx(),
                     style = hourLabelStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -927,6 +959,13 @@ private fun resolveAltitudeBucketStepKm(
     return rawAltitudeStepKm * bucketRowCount
 }
 
+/** The local hours of each column of the plot, as wide as [plotWidth]: several where the columns are narrow. */
+internal fun thermicFoehnColumns(chart: ThermicForecastChartUiModel, plotWidth: Float): List<List<Int>> =
+    chart.timeSlots.map { it / MINUTES_PER_HOUR }
+        .chunked(resolveTimeBucketSlotCount(plotWidth = plotWidth, rawTimeSlotCount = chart.timeSlots.size))
+
+private const val MINUTES_PER_HOUR = 60
+
 private fun thermicMajorAltitudeStepKm(maxAltitudeKm: Float): Float {
     return if (maxAltitudeKm <= 3.5f) 0.5f else 1f
 }
@@ -1096,6 +1135,30 @@ private fun ThermicForecastViewCloudCasesDarkPreview() {
             strings = ForecastPreviewData.chartStrings,
             noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
+        )
+    }
+}
+
+@Preview(name = "Thermic with strong foehn", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun ThermicForecastViewFoehnPreview() {
+    CloudbasePredictorTheme {
+        ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            uiState = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC),
+        )
+    }
+}
+
+@Preview(name = "Thermic with strong foehn dark", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun ThermicForecastViewFoehnDarkPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            uiState = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC),
         )
     }
 }

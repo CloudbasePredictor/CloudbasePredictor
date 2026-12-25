@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.isoDateAfter
@@ -35,6 +36,8 @@ internal data class ForecastUiInputs(
     /** The first day shown, or that of the last forecast known while another one is loading. */
     val firstDate: String? = snapshot?.hourlyData?.firstShownDateAt(nowMillis),
     val chartRequestedModel: ForecastModel? = null,
+    /** Foehn at the place; null outside the region or with the setting off. */
+    val foehn: FoehnState? = null,
 ) {
     val selectedDayIndex: Int
         get() = firstDate?.let { selectedDayIndex(chartContext.selectedDate, it) } ?: 0
@@ -131,6 +134,7 @@ private fun reduceReadyState(
             refreshError = inputs.error,
             dayChips = dayChips,
             forecastText = buildSummary(chartContext.selectedForecastMode, place, days, dayIndex, today),
+            foehn = inputs.foehn,
         ),
     )?.copy(
         isRefreshing = inputs.isLoading,

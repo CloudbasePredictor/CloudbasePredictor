@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
@@ -35,6 +36,7 @@ data class WebForecastPresentationInput(
     val forecastStrings: WebForecastStrings,
     val nowMillis: Long,
     val refreshError: ForecastLoadError? = null,
+    val foehn: FoehnState? = null,
 )
 
 /** Throws [IncompleteForecastDataException] when the forecast has a gap or is too old to be shown. */
@@ -75,6 +77,7 @@ fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastRea
             modelRun = input.result.modelRun,
             isStale = input.result.isOutdatedFor(safeDayIndex, input.nowMillis),
             refreshError = input.refreshError,
+            foehn = input.foehn,
         ),
     )
 }

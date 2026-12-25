@@ -120,31 +120,35 @@ internal fun ForecastDayChip(
             )
         }
     }
-    val chipModifier = modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index")
-    if (!compact) {
-        FilterChip(
-            selected = selected,
-            onClick = { onDateSelected(dayChip.date) },
-            modifier = chipModifier,
-            label = label,
-        )
-        return
-    }
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        selected = selected,
-        onClick = { onDateSelected(dayChip.date) },
-        modifier = chipModifier.semantics { role = Role.Checkbox },
-        shape = FilterChipDefaults.shape,
-        color = if (selected) colors.secondaryContainer else Color.Transparent,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
-    ) {
-        ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-            Box(
-                modifier = Modifier.defaultMinSize(minHeight = FilterChipDefaults.Height).padding(horizontal = 8.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) { label() }
+    val chipModifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index")
+    ForecastFoehnMarkedChip(mark = dayChip.foehnMark, index = index, modifier = modifier) {
+        if (!compact) {
+            FilterChip(
+                selected = selected,
+                onClick = { onDateSelected(dayChip.date) },
+                modifier = chipModifier,
+                label = label,
+            )
+        } else {
+            val colors = MaterialTheme.colorScheme
+            Surface(
+                selected = selected,
+                onClick = { onDateSelected(dayChip.date) },
+                modifier = chipModifier.semantics { role = Role.Checkbox },
+                shape = FilterChipDefaults.shape,
+                color = if (selected) colors.secondaryContainer else Color.Transparent,
+                contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+            ) {
+                ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                    Box(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = FilterChipDefaults.Height)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) { label() }
+                }
+            }
         }
     }
 }

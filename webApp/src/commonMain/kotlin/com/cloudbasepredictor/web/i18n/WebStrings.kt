@@ -5,6 +5,8 @@ import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
+import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
+import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 
 /** How old the shown forecast is; `{value}` is the number. */
@@ -195,6 +197,7 @@ class WebStrings(
     val forecast: WebForecastStrings,
     val forecastHelp: ForecastHelpStrings,
     val forecastChart: ForecastChartStrings,
+    val forecastFoehn: ForecastFoehnStrings,
 )
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -371,6 +374,7 @@ val englishWebStrings = WebStrings(
     forecast = englishWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
     forecastChart = englishForecastChartStrings,
+    forecastFoehn = englishForecastFoehnStrings,
 )
 
 val germanWebStrings = WebStrings(
@@ -527,6 +531,7 @@ val germanWebStrings = WebStrings(
     forecast = germanWebForecastStrings,
     forecastHelp = germanForecastHelpStrings,
     forecastChart = germanForecastChartStrings,
+    forecastFoehn = germanForecastFoehnStrings,
 )
 
 val spanishWebStrings = WebStrings(
@@ -686,6 +691,7 @@ val spanishWebStrings = WebStrings(
     forecast = spanishWebForecastStrings,
     forecastHelp = spanishForecastHelpStrings,
     forecastChart = spanishForecastChartStrings,
+    forecastFoehn = spanishForecastFoehnStrings,
 )
 
 val frenchWebStrings = WebStrings(
@@ -844,6 +850,7 @@ val frenchWebStrings = WebStrings(
     forecast = frenchWebForecastStrings,
     forecastHelp = frenchForecastHelpStrings,
     forecastChart = frenchForecastChartStrings,
+    forecastFoehn = frenchForecastFoehnStrings,
 )
 
 val portugueseWebStrings = WebStrings(
@@ -1000,6 +1007,7 @@ val portugueseWebStrings = WebStrings(
     forecast = portugueseWebForecastStrings,
     forecastHelp = portugueseForecastHelpStrings,
     forecastChart = portugueseForecastChartStrings,
+    forecastFoehn = portugueseForecastFoehnStrings,
 )
 
 val russianWebStrings = WebStrings(
@@ -1156,6 +1164,7 @@ val russianWebStrings = WebStrings(
     forecast = russianWebForecastStrings,
     forecastHelp = russianForecastHelpStrings,
     forecastChart = russianForecastChartStrings,
+    forecastFoehn = russianForecastFoehnStrings,
 )
 
 val georgianWebStrings = WebStrings(
@@ -1313,6 +1322,7 @@ val georgianWebStrings = WebStrings(
     forecast = georgianWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
     forecastChart = englishForecastChartStrings,
+    forecastFoehn = georgianForecastFoehnStrings,
 )
 
 val thaiWebStrings = WebStrings(
@@ -1469,6 +1479,7 @@ val thaiWebStrings = WebStrings(
     forecast = thaiWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
     forecastChart = englishForecastChartStrings,
+    forecastFoehn = thaiForecastFoehnStrings,
 )
 
 val chineseWebStrings = WebStrings(
@@ -1624,4 +1635,5 @@ val chineseWebStrings = WebStrings(
     forecast = chineseWebForecastStrings,
     forecastHelp = englishForecastHelpStrings,
     forecastChart = englishForecastChartStrings,
+    forecastFoehn = chineseForecastFoehnStrings,
 )

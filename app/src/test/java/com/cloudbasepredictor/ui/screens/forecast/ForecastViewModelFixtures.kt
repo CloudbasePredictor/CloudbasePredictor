@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import androidx.lifecycle.SavedStateHandle
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
@@ -85,6 +86,7 @@ internal object ForecastViewModelFixtures {
                 displayUnits.value = unitPreset.resolveDisplayUnits()
             }
         },
+        foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
         stringResources = object : AppStringResources {
             override fun getString(resId: Int) = "res:$resId"
             override fun getString(resId: Int, vararg formatArgs: Any) = "res:$resId ${formatArgs.joinToString()}"

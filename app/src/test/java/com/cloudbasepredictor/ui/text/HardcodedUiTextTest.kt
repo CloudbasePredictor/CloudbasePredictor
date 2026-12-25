@@ -84,6 +84,7 @@ class HardcodedUiTextTest {
             "ForecastTestTags.kt",
             "MapLayerStyle.kt",
             "EnglishForecastTexts.kt",
+            "EnglishForecastFoehnStrings.kt",
         )
 
         /** Settled abbreviations, formats, data keys and the chart states that screen readers speak in English. */
@@ -96,6 +97,7 @@ class HardcodedUiTextTest {
             "Invalid forecast placeLocation route argument:",
             "Both panes are closed",
             "placeholderT:00",
+            "ICON · open-meteo.com",
         )
 
         val RAW_STRING = Regex("\"\"\".*?\"\"\"", RegexOption.DOT_MATCHES_ALL)

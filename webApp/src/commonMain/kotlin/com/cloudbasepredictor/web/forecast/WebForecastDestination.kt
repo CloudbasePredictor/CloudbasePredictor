@@ -8,6 +8,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -38,6 +39,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScaffold
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
+import com.cloudbasepredictor.ui.screens.forecast.LocalForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.formatForecastDayMonth
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.UnavailableDay
@@ -51,6 +53,8 @@ import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
+import com.cloudbasepredictor.data.foehn.FoehnState
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
@@ -67,6 +71,7 @@ import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
@@ -96,6 +101,8 @@ fun WebForecastDestination(
     onClose: (() -> Unit)? = null,
     /** The map stands beside the forecast as a pane of its own. */
     isBesideMap: Boolean = onClose != null,
+    /** Foehn at the point; asks for nothing outside the region. */
+    foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
 ) {
     val location = routeState.location
     if (location == null) {
@@ -124,11 +131,14 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
+    val foehn by remember(point, foehnStates) { foehnStates.observe(point.latitude, point.longitude) }
+        .collectAsState(null)
     val readyState = loadState.value?.let { loaded ->
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
         rememberReadyState(
             routeState = routeState,
             result = result,
+            foehn = foehn,
             isLoading = loadState.isLoading,
             refreshError = loadState.error,
             repository = repository,
@@ -152,67 +162,70 @@ fun WebForecastDestination(
     )
     val dayRowScrollState = rememberScrollState()
 
-    ForecastScaffold(
-        uiState = uiState,
-        strings = remember(strings) { WebForecastScreenStrings(strings) },
-        actions = ForecastScreenActions(
-            onDateSelected = { date ->
-                val index = lastDays.indexOfFirst { it.date == date }
-                if (index >= 0) {
-                    onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date.takeIf { index > 0 }))
-                }
-            },
-            onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
-            onVisibleTopAltitudeChanged = showTopAltitude,
-            onStuveHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
-            onSaveFavorite = { name -> onSaveFavorite(location, name) },
-            onDeleteFavorite = { onDeleteFavorite(location) },
-            onFavoriteSelected = { place ->
-                onRouteChanged(
-                    routeState.copy(location = PlaceLocation(place.latitude, place.longitude, place.name)),
-                )
-            },
-            onShareLink = { onShareRequested(uiState.selectedDate) },
-            onRefresh = {
-                scope.launch {
-                    val error = controller.refresh()
-                    // Without a forecast the screen itself names the error.
-                    if (error != null && controller.state.value.value != null) {
-                        snackbarHostState.showLatest(strings.refreshMessageFor(error))
+    val screenStrings = remember(strings) { WebForecastScreenStrings(strings) }
+    CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
+        ForecastScaffold(
+            uiState = uiState,
+            strings = screenStrings,
+            actions = ForecastScreenActions(
+                onDateSelected = { date ->
+                    val index = lastDays.indexOfFirst { it.date == date }
+                    if (index >= 0) {
+                        onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date.takeIf { index > 0 }))
                     }
+                },
+                onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
+                onVisibleTopAltitudeChanged = showTopAltitude,
+                onStuveHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+                onSaveFavorite = { name -> onSaveFavorite(location, name) },
+                onDeleteFavorite = { onDeleteFavorite(location) },
+                onFavoriteSelected = { place ->
+                    onRouteChanged(
+                        routeState.copy(location = PlaceLocation(place.latitude, place.longitude, place.name)),
+                    )
+                },
+                onShareLink = { onShareRequested(uiState.selectedDate) },
+                onRefresh = {
+                    scope.launch {
+                        val error = controller.refresh()
+                        // Without a forecast the screen itself names the error.
+                        if (error != null && controller.state.value.value != null) {
+                            snackbarHostState.showLatest(strings.refreshMessageFor(error))
+                        }
+                    }
+                },
+                onModelSelected = { model ->
+                    onForecastModelSelected(model)
+                    onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
+                },
+                onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
+                onClose = onClose,
+            ),
+            platform = WebForecastScreenPlatform,
+            mapPanel = if (layout.hasNavigationRail) {
+                null
+            } else {
+                // The web map panel does not take the back button, so the chart overlay needs no turn first.
+                { onHeightChanged, _ ->
+                    WebForecastMapPanel(
+                        currentLocation = location,
+                        favoritePlaces = favoritePlaces,
+                        mapLayer = preferences.mapLayer,
+                        maxMapHeight = maxHeight / MAP_SHARE,
+                        onHeightChanged = onHeightChanged,
+                        onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             },
-            onModelSelected = { model ->
-                onForecastModelSelected(model)
-                onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
-            },
-            onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
-            onClose = onClose,
-        ),
-        platform = WebForecastScreenPlatform,
-        mapPanel = if (layout.hasNavigationRail) {
-            null
-        } else {
-            // The web map panel does not take the back button, so the chart overlay needs no turn first.
-            { onHeightChanged, _ ->
-                WebForecastMapPanel(
-                    currentLocation = location,
-                    favoritePlaces = favoritePlaces,
-                    mapLayer = preferences.mapLayer,
-                    maxMapHeight = maxHeight / MAP_SHARE,
-                    onHeightChanged = onHeightChanged,
-                    onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        },
-        controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-        altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
-        dayRowScrollState = dayRowScrollState,
-        dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
-        messages = { SnackbarHost(snackbarHostState) },
-        modifier = modifier,
-    )
+            controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
+            altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
+            dayRowScrollState = dayRowScrollState,
+            dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
+            messages = { SnackbarHost(snackbarHostState) },
+            modifier = modifier,
+        )
+    }
 }
 
 /** Loads the forecast of [point] with the model of [routeState], and again when it is due. */
@@ -279,6 +292,7 @@ private fun rememberWithTerrain(
 private fun rememberReadyState(
     routeState: WebRouteState,
     result: WebForecastResult,
+    foehn: FoehnState?,
     isLoading: Boolean,
     refreshError: ForecastLoadError?,
     repository: WebForecastRepository,
@@ -310,6 +324,7 @@ private fun rememberReadyState(
         preferences.mapLayer,
         favoritePlaces,
         forecastStrings,
+        foehn,
     ) {
         try {
             buildWebForecastReadyState(
@@ -327,6 +342,7 @@ private fun rememberReadyState(
                     forecastStrings = forecastStrings,
                     nowMillis = nowMillis,
                     refreshError = refreshError,
+                    foehn = foehn,
                 ),
             )
         } catch (_: IncompleteForecastDataException) {

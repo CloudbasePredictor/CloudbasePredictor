@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
@@ -135,6 +137,7 @@ fun ForecastScaffold(
                         altitudeChartModifier = altitudeChartModifier,
                         // The window of a phone on its side: the cloud rows keep the phone's look there.
                         isShortWindow = controls != ForecastControls.AROUND_CHART,
+                        onOpenFoehn = { openDialog = ForecastDialog.FOEHN },
                         // Beside the controls nothing above the chart keeps it from under the status bar.
                         topInsets = if (controls == ForecastControls.BESIDE_CHART) {
                             WindowInsets.statusBars
@@ -185,7 +188,7 @@ enum class ForecastControls {
     ONE_ROW,
 }
 
-internal enum class ForecastDialog { PLACE, MODEL, HELP, DAYS }
+internal enum class ForecastDialog { PLACE, MODEL, HELP, DAYS, FOEHN }
 
 /** What stands above the chart. */
 @Composable
@@ -269,6 +272,7 @@ private fun ForecastChartArea(
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
     isShortWindow: Boolean,
+    onOpenFoehn: () -> Unit,
     /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
     modifier: Modifier = Modifier,
@@ -299,6 +303,7 @@ private fun ForecastChartArea(
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
                     isShortWindow = isShortWindow,
+                    onOpenFoehn = onOpenFoehn,
                 )
             }
         }
@@ -396,6 +401,9 @@ private fun ForecastDialogs(
                 },
             )
         }
+        ForecastDialog.FOEHN -> if (uiState is ForecastReadyUiState) {
+            ForecastFoehnDialog(uiState, strings.foehn, platform, onDismiss)
+        }
         null -> Unit
     }
 }
@@ -446,6 +454,21 @@ private fun ForecastScaffoldOneRowPreview() {
             platform = PreviewForecastScreenPlatform,
             mapPanel = null,
             controls = ForecastControls.ONE_ROW,
+        )
+    }
+}
+
+@Preview(name = "Forecast with foehn on a phone", showBackground = true, widthDp = 400, heightDp = 800)
+@Composable
+private fun ForecastScaffoldFoehnPreview() {
+    CloudbasePredictorTheme {
+        ForecastScaffold(
+            uiState = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC),
+            strings = PreviewForecastScreenStrings,
+            actions = previewForecastScreenActions,
+            platform = PreviewForecastScreenPlatform,
+            mapPanel = null,
+            controls = ForecastControls.AROUND_CHART,
         )
     }
 }

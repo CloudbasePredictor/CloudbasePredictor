@@ -306,4 +306,31 @@
     <string name="db_error_clear">Clear Database</string>
     <string name="db_error_close_app">Close App</string>
     <string name="favorite_update_failed">Could not update saved places. Try again.</string>
+
+    <!-- Foehn in the forecast -->
+    <string name="forecast_foehn_title">Foehn</string>
+    <string name="forecast_foehn_possible">possible</string>
+    <string name="forecast_foehn_likely">likely</string>
+    <string name="forecast_foehn_strong">strong</string>
+    <string name="forecast_foehn_no_data">no data</string>
+    <string name="forecast_foehn_open_details">Foehn details</string>
+    <string name="forecast_foehn_day_mark_possible">Foehn possible</string>
+    <string name="forecast_foehn_day_mark_likely">Foehn likely</string>
+    <string name="forecast_foehn_day_mark_strong">Strong foehn</string>
+    <string name="forecast_foehn_day_mark_no_data">No foehn data</string>
+    <string name="forecast_foehn_south_foehn">South foehn</string>
+    <string name="forecast_foehn_north_foehn">North foehn</string>
+    <string name="forecast_foehn_pressure_difference">Pressure south − north, hPa</string>
+    <string name="forecast_foehn_side_label">Side of the main ridge</string>
+    <string name="forecast_foehn_side_north">north</string>
+    <string name="forecast_foehn_side_south">south</string>
+    <string name="forecast_foehn_distance_label">Distance from the main ridge</string>
+    <string name="forecast_foehn_source_label">Estimate from</string>
+    <string name="forecast_foehn_valley_note">Here the foehn often blows over the mountains without reaching the valley.</string>
+    <string name="forecast_foehn_not_safe_note">The estimate describes the flow over the Alps, not the wind at one launch. No mark does not mean that it is safe to fly.</string>
+    <string name="forecast_foehn_stale_note">A newer download failed; these are the last saved values.</string>
+    <string name="forecast_foehn_help_strip">The strip above the time axis marks the hours of foehn: dots for possible, hatching for likely, solid for strong. Tap it for the pressure curve of the next days.</string>
+    <string name="forecast_foehn_help_thermals">At likely and strong foehn the thermals are hatched too: the foehn can tear them apart.</string>
+    <string name="forecast_foehn_help_days">The bars on a day show its strongest level, one to three; a question mark means that values are missing.</string>
+    <string name="forecast_foehn_help_rule">The app compares the sea-level pressure of {south} and {north} from ICON. It describes the flow over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.</string>
 </resources>

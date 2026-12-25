@@ -1,0 +1,34 @@
+package com.cloudbasepredictor.ui.screens.forecast
+
+/** The English foehn texts, for previews, tests and the English web catalog; Android takes its resources. */
+val englishForecastFoehnStrings = ForecastFoehnStrings(
+    title = "Foehn",
+    possible = "possible",
+    likely = "likely",
+    strong = "strong",
+    noData = "no data",
+    openDetails = "Foehn details",
+    dayMarkPossible = "Foehn possible",
+    dayMarkLikely = "Foehn likely",
+    dayMarkStrong = "Strong foehn",
+    dayMarkNoData = "No foehn data",
+    southFoehn = "South foehn",
+    northFoehn = "North foehn",
+    pressureDifference = "Pressure south − north, hPa",
+    sideLabel = "Side of the main ridge",
+    sideNorth = "north",
+    sideSouth = "south",
+    distanceLabel = "Distance from the main ridge",
+    sourceLabel = "Estimate from",
+    valleyNote = "Here the foehn often blows over the mountains without reaching the valley.",
+    notSafeNote = "The estimate describes the flow over the Alps, not the wind at one launch. " +
+        "No mark does not mean that it is safe to fly.",
+    staleNote = "A newer download failed; these are the last saved values.",
+    helpStrip = "The strip above the time axis marks the hours of foehn: dots for possible, hatching for likely, " +
+        "solid for strong. Tap it for the pressure curve of the next days.",
+    helpThermals = "At likely and strong foehn the thermals are hatched too: the foehn can tear them apart.",
+    helpDays = "The bars on a day show its strongest level, one to three; a question mark means that values " +
+        "are missing.",
+    helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON. It describes the flow " +
+        "over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.",
+)

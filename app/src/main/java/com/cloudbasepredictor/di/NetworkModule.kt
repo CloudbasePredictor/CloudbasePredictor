@@ -4,7 +4,10 @@ import android.content.Context
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.foehn.FoehnRepository
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
+import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.launch.BundledLaunchSiteSnapshot
@@ -28,7 +31,11 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -139,4 +146,33 @@ object NetworkModule {
         nowMillis = clock::nowMillis,
         json = json,
     )
+
+    /**
+     * The real foehn with real data. The simulated and fake sources get an invented pressure series instead, kept
+     * in memory only, so screenshots and tests show foehn without a request.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideFoehnStateSource(
+        foehnRepository: FoehnRepository,
+        preferences: UserPreferences,
+        dataSourceRepository: DataSourceRepository,
+        clock: AppClock,
+        json: Json,
+    ): FoehnStateSource {
+        val isReal = dataSourceRepository.preference.map { it == DataSourcePreference.REAL }.distinctUntilChanged()
+        val simulated = FoehnRepository(
+            store = InMemoryForecastCacheStore(),
+            fetch = { sector -> simulatedFoehnPressureSeries(sector, clock.nowMillis()) },
+            enabled = combine(preferences.showFoehn, isReal) { showFoehn, real -> showFoehn && !real },
+            nowMillis = clock::nowMillis,
+            json = json,
+        )
+        return FoehnStateSource { latitude, longitude ->
+            isReal.flatMapLatest { real ->
+                (if (real) foehnRepository else simulated).observe(latitude, longitude)
+            }
+        }
+    }
 }
