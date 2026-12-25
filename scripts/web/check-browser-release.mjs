@@ -3873,10 +3873,25 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     results.push({ label, chart, cut });
   }
 
+  // After a resize the app lays out again in its own time, later on a busy machine; a reading counts
+  // once three in a row, a quarter of a second apart, agree.
+  const settled = async (read) => {
+    const deadline = performance.now() + 8_000;
+    let previous = JSON.stringify(await read());
+    let agreeing = 1;
+    while (performance.now() < deadline && agreeing < 3) {
+      await delay(250);
+      await waitForBrowserPaint(client);
+      const current = JSON.stringify(await read());
+      agreeing = current === previous ? agreeing + 1 : 1;
+      previous = current;
+    }
+    return JSON.parse(previous);
+  };
   await resize(740, 480);
-  const chartBelowHeader = await boundsOf(rendererName, findChart);
+  const chartBelowHeader = await settled(() => boundsOf(rendererName, findChart));
   await resize(740, 479);
-  const chartBesideControls = await boundsOf(rendererName, findChart);
+  const chartBesideControls = await settled(() => boundsOf(rendererName, findChart));
   check(
     "the controls stand beside the chart below 480 px of height only",
     chartBelowHeader?.x < 100 && chartBelowHeader.y > 40 && chartBesideControls?.x > 280 && chartBesideControls.y < 20,
@@ -3884,8 +3899,10 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   );
   const navigationAt = async (width) => {
     await resize(width, 740);
-    const nodes = await accessibilitySnapshot(client);
-    return ["Map", "Open map"].filter((name) => findAccessibleControl(nodes, name) !== undefined).join(", ");
+    return settled(async () => {
+      const nodes = await accessibilitySnapshot(client);
+      return ["Map", "Open map"].filter((name) => findAccessibleControl(nodes, name) !== undefined).join(", ");
+    });
   };
   const navigation = [await navigationAt(599), await navigationAt(600)];
   check(
