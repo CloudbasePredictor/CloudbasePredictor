@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -13,8 +14,8 @@ import kotlin.test.assertTrue
  * `src/commonTest/resources/brauneck_icon_seamless.json`) is exported by the
  * app-side `EngineFixtureExportTest`: it contains the converted
  * `HourlyForecastData` for a real Open-Meteo response plus the
- * [ThermalForecastEngine.analyze] and [analyzeParcel] outputs for every
- * daytime hour, serialized with full double precision.
+ * [ThermalForecastEngine.analyze] output for every daytime hour, serialized
+ * with full double precision.
  *
  * This test drives the engine from the fixture's converted data exactly like
  * the production chart builders and asserts every output field at
@@ -31,7 +32,7 @@ class GoldenFixtureTest {
 
     @Test
     fun engineReproducesEveryThermalForecastEntryExactly() {
-        val actual = runPipeline().thermalForecasts
+        val actual = runPipeline()
         val expected = fixture.thermalForecasts
 
         assertTrue(expected.isNotEmpty(), "Fixture must contain thermal forecast entries")
@@ -49,41 +50,58 @@ class GoldenFixtureTest {
         }
     }
 
+    /**
+     * J1: the mark "cumulus possible" changes nothing else. Base, cells, top and hours of every hour of the fixture,
+     * also with the terrain of a flat place, a valley floor and a crest, are identical with and without the mark.
+     */
     @Test
-    fun engineReproducesEveryParcelAnalysisEntryExactly() {
-        val actual = runPipeline().parcelAnalyses
-        val expected = fixture.parcelAnalyses
-
-        assertTrue(expected.isNotEmpty(), "Fixture must contain parcel analysis entries")
-        assertEquals(
-            expected.map { "${it.date}@${it.hour}" },
-            actual.map { "${it.date}@${it.hour}" },
-            "analyzeParcel must produce the same daytime hours as the fixture",
+    fun j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre() {
+        val terrains = listOf(
+            null,
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f),
+            ThermalTerrain(valleyDepthM = 1200f, crestHeightM = -700f),
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 700f),
         )
-        expected.zip(actual).forEachIndexed { index, (expectedEntry, actualEntry) ->
-            assertEquals(
-                expectedEntry.result,
-                actualEntry.result,
-                "parcel[$index ${expectedEntry.date}@${expectedEntry.hour}] must match at tolerance 0",
-            )
+        var markedHours = 0
+        terrains.forEach { terrain ->
+            forEachDaytimeInput { date, hour, input ->
+                val placeInput = input.copy(terrain = terrain)
+                val withMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = true)
+                val withoutMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = false)
+                val label = "$date@$hour terrain=$terrain"
+
+                assertEquals(withoutMark, withMark?.copy(cumulusPossibleKm = null), label)
+                val markKm = withMark?.cumulusPossibleKm ?: return@forEachDaytimeInput
+                markedHours++
+                assertNull(withMark.cloudBaseKm, "$label: a drawn base and the mark exclude each other")
+                assertTrue(withMark.layers.isNotEmpty(), "$label: the mark needs thermals")
+                assertTrue(markKm >= withMark.elevationKm, "$label: the mark is not below the place")
+            }
         }
+        assertTrue(markedHours > 0, "The fixture must mark some hours, or J1 proves nothing")
     }
 
     // ── Pipeline driver: mirrors the app-side EngineFixtureExportTest /
     // ForecastChartBuilders.buildThermicChartFromData mapping ──
 
-    private data class PipelineOutput(
-        val thermalForecasts: List<ThermalForecastEntry>,
-        val parcelAnalyses: List<ParcelAnalysisEntry>,
-    )
-
-    private fun runPipeline(): PipelineOutput {
+    private fun runPipeline(): List<ThermalForecastEntry> {
         val thermalForecasts = mutableListOf<ThermalForecastEntry>()
-        val parcelAnalyses = mutableListOf<ParcelAnalysisEntry>()
 
+        forEachDaytimeInput { date, hour, input ->
+            ThermalForecastEngine.analyze(input)?.let { forecast ->
+                thermalForecasts += ThermalForecastEntry(date, hour, forecast.toDto())
+            }
+        }
+
+        return thermalForecasts
+    }
+
+    private fun forEachDaytimeInput(block: (date: String, hour: Int, input: ThermalForecastInput) -> Unit) {
         forEachDaytimeHour(fixture.hourlyForecastData) {
             hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput ->
-            ThermalForecastEngine.analyze(
+            block(
+                hp.date,
+                hp.hour,
                 ThermalForecastInput(
                     profile = profile,
                     surfaceTemperatureC = surfaceTemp,
@@ -96,24 +114,8 @@ class GoldenFixtureTest {
                     liftedIndexC = hp.liftedIndexC?.toFloat(),
                     boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
                 ),
-            )?.let { forecast ->
-                thermalForecasts += ThermalForecastEntry(hp.date, hp.hour, forecast.toDto())
-            }
-
-            analyzeParcel(
-                profile = profile,
-                surfaceTemperatureC = surfaceTemp,
-                surfaceDewPointC = surfaceDew,
-                surfacePressureHpa = surfacePressure,
-                elevationKm = elevationKm,
-                heatingInput = heatingInput,
-                modelCapeJKg = hp.capeJKg?.toFloat(),
-            )?.let { parcel ->
-                parcelAnalyses += ParcelAnalysisEntry(hp.date, hp.hour, parcel.toDto())
-            }
+            )
         }
-
-        return PipelineOutput(thermalForecasts, parcelAnalyses)
     }
 
     private inline fun forEachDaytimeHour(
@@ -177,7 +179,7 @@ class GoldenFixtureTest {
                 if (profile.size < 2) return@dayLoop
 
                 val heatingInput = SurfaceHeatingInput(
-                    hourOfDay = hp.hour,
+                    solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
                     shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
                     previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
                         ?.shortwaveRadiationWm2
@@ -205,11 +207,12 @@ private data class GoldenFixture(
     val inputAsset: String,
     val hourlyForecastData: FixtureHourlyForecastData,
     val thermalForecasts: List<ThermalForecastEntry>,
-    val parcelAnalyses: List<ParcelAnalysisEntry>,
 )
 
 @Serializable
 private data class FixtureHourlyForecastData(
+    val longitude: Double,
+    val utcOffsetSeconds: Int,
     val elevation: Double?,
     val hourlyPoints: List<FixtureHourlyPoint>,
 )
@@ -255,13 +258,6 @@ private data class ThermalForecastEntry(
     val date: String,
     val hour: Int,
     val result: ThermalForecastResultDto,
-)
-
-@Serializable
-private data class ParcelAnalysisEntry(
-    val date: String,
-    val hour: Int,
-    val result: ParcelAnalysisResultDto,
 )
 
 @Serializable
@@ -325,31 +321,6 @@ private data class ThermalForecastResultDto(
     val pressureLevelAltitudesKm: List<Double>,
 )
 
-@Serializable
-private data class ThermalCellDto(
-    val startAltitudeKm: Double,
-    val endAltitudeKm: Double,
-    val strengthMps: Double,
-    val buoyancyC: Double,
-)
-
-@Serializable
-private data class ParcelAnalysisResultDto(
-    val dryThermalTopKm: Double,
-    val lclKm: Double,
-    val lclPressureHpa: Double,
-    val cclKm: Double?,
-    val cclPressureHpa: Double?,
-    val tconC: Double?,
-    val cloudBaseKm: Double?,
-    val moistEquilibriumTopKm: Double?,
-    val computedCapeJKg: Double,
-    val computedCinJKg: Double,
-    val modelCapeJKg: Double?,
-    val thermalCells: List<ThermalCellDto>,
-    val surfaceHeatingC: Double,
-)
-
 private fun ThermalForecastResult.toDto(): ThermalForecastResultDto = ThermalForecastResultDto(
     topLowKm = topLowKm.toDouble(),
     topNominalKm = topNominalKm.toDouble(),
@@ -406,27 +377,4 @@ private fun ThermalForecastResult.toDto(): ThermalForecastResultDto = ThermalFor
         )
     },
     pressureLevelAltitudesKm = pressureLevelAltitudesKm.map { it.toDouble() },
-)
-
-private fun ParcelAnalysisResult.toDto(): ParcelAnalysisResultDto = ParcelAnalysisResultDto(
-    dryThermalTopKm = dryThermalTopKm.toDouble(),
-    lclKm = lclKm.toDouble(),
-    lclPressureHpa = lclPressureHpa.toDouble(),
-    cclKm = cclKm?.toDouble(),
-    cclPressureHpa = cclPressureHpa?.toDouble(),
-    tconC = tconC?.toDouble(),
-    cloudBaseKm = cloudBaseKm?.toDouble(),
-    moistEquilibriumTopKm = moistEquilibriumTopKm?.toDouble(),
-    computedCapeJKg = computedCapeJKg.toDouble(),
-    computedCinJKg = computedCinJKg.toDouble(),
-    modelCapeJKg = modelCapeJKg?.toDouble(),
-    thermalCells = thermalCells.map {
-        ThermalCellDto(
-            startAltitudeKm = it.startAltitudeKm.toDouble(),
-            endAltitudeKm = it.endAltitudeKm.toDouble(),
-            strengthMps = it.strengthMps.toDouble(),
-            buoyancyC = it.buoyancyC.toDouble(),
-        )
-    },
-    surfaceHeatingC = surfaceHeatingC.toDouble(),
 )

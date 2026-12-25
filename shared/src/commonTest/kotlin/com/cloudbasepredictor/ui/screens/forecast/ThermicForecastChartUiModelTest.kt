@@ -132,7 +132,6 @@ class ThermicForecastChartUiModelTest {
             slotDiagnostics = listOf(
                 ThermicSlotDiagnostics(
                     startMinuteOfDayLocal = 360,
-                    dryThermalTopKm = 1.4f,
                     topLowKm = 1.1f,
                     topNominalKm = 1.4f,
                     topHighKm = 1.7f,
@@ -144,14 +143,12 @@ class ThermicForecastChartUiModelTest {
                     cloudBaseKm = 1.2f,
                     moistEquilibriumTopKm = 2.0f,
                     modelCapeJKg = 100f,
-                    computedCapeJKg = 50f,
                     computedCinJKg = 0f,
                     lclKm = 1.1f,
                     cclKm = 1.2f,
                 ),
                 ThermicSlotDiagnostics(
                     startMinuteOfDayLocal = 375,
-                    dryThermalTopKm = 1.8f,
                     topLowKm = 1.3f,
                     topNominalKm = 1.8f,
                     topHighKm = 2.4f,
@@ -163,7 +160,6 @@ class ThermicForecastChartUiModelTest {
                     cloudBaseKm = 1.6f,
                     moistEquilibriumTopKm = 2.6f,
                     modelCapeJKg = 200f,
-                    computedCapeJKg = 75f,
                     computedCinJKg = 0f,
                     lclKm = 1.5f,
                     cclKm = 1.6f,

@@ -31,11 +31,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.forecast.ModelRun
+import com.cloudbasepredictor.data.forecast.componentNameFor
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudKind
+import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudLegendIcon
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** Title of the help dialog for the selected chart. */
@@ -83,6 +89,11 @@ fun ForecastHelpContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    text = thermicTypicalDeviation(uiState.displayUnits, strings),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             ForecastMode.STUVE -> {
                 StuveDiagramLegend(strings)
@@ -91,6 +102,11 @@ fun ForecastHelpContent(
             ForecastMode.WIND -> {
                 WindSpeedLegend(strings = strings, displayUnits = uiState.displayUnits)
                 WindModelLevelLegendRow(strings)
+                Text(
+                    text = strings.windSurfaceRowInfo,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 WindMoistureLegend(strings)
             }
@@ -118,6 +134,18 @@ fun forecastHelpSummary(uiState: ForecastReadyUiState, strings: ForecastHelpStri
         ForecastMode.CLOUD -> strings.cloudSummary
     }
 
+/** How the thermal top differs from measurements, in the altitude unit selected in Settings. */
+fun thermicTypicalDeviation(displayUnits: DisplayUnits, strings: ForecastHelpStrings): String {
+    val (typical, summit, winter) = when (displayUnits.altitude) {
+        AltitudeUnit.METERS -> listOf("300–400", "200–300", "150–200")
+        AltitudeUnit.FEET -> listOf("1000–1300", "650–1000", "500–650")
+    }.map { range -> "$range ${displayUnits.altitude.shortLabel}" }
+    return strings.thermicTypicalDeviation
+        .replace(HELP_TYPICAL_ERROR_PLACEHOLDER, typical)
+        .replace(HELP_SUMMIT_ERROR_PLACEHOLDER, summit)
+        .replace(HELP_WINTER_ERROR_PLACEHOLDER, winter)
+}
+
 @Composable
 private fun ForecastHelpModelInfo(
     uiState: ForecastReadyUiState,
@@ -137,6 +165,12 @@ private fun ForecastHelpModelInfo(
             label = strings.modelLabel,
             value = modelText,
         )
+        uiState.modelRun?.let { run ->
+            ForecastHelpInfoRow(
+                label = strings.modelRunLabel,
+                value = forecastHelpModelRunText(run, resolvedModel, formatDateTime),
+            )
+        }
         uiState.forecastUpdatedAtMillis?.let { downloadedAtMillis ->
             ForecastHelpInfoRow(
                 label = strings.dataDownloadedLabel,
@@ -144,6 +178,12 @@ private fun ForecastHelpModelInfo(
             )
         }
     }
+}
+
+/** The run time, with the component model in brackets when the shown model is a blend. */
+fun forecastHelpModelRunText(run: ModelRun, shownModel: ForecastModel, formatDateTime: (Long) -> String): String {
+    val time = formatDateTime(run.initialisedAtMillis)
+    return run.componentNameFor(shownModel)?.let { "$time ($it)" } ?: time
 }
 
 @Composable
@@ -268,23 +308,28 @@ private fun ThermicDiagnosticLineLegend(strings: ForecastHelpStrings) {
             dashOffDp = 0f,
             label = strings.thermicDryTopLine,
         )
-        ForecastLineLegendRow(
-            color = Color(0xFF2088E0),
-            dashOnDp = 10f,
-            dashOffDp = 4f,
-            label = strings.thermicCloudBaseLine,
-        )
-        ForecastLineLegendRow(
-            color = Color(0xFFA040C0),
-            dashOnDp = 4f,
-            dashOffDp = 6f,
-            label = strings.thermicMoistTopLine,
-        )
+        ThermicCloudLegendRow(kind = ThermicCloudKind.CUMULUS, label = strings.thermicCumulusLegend)
+        ThermicCloudLegendRow(kind = ThermicCloudKind.POSSIBLE, label = strings.thermicCumulusPossibleLegend)
         ForecastLineLegendRow(
             color = MaterialTheme.colorScheme.outline,
             dashOnDp = 2f,
             dashOffDp = 6f,
             label = strings.thermicPressureLevelsLine,
+        )
+    }
+}
+
+@Composable
+private fun ThermicCloudLegendRow(kind: ThermicCloudKind, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ThermicCloudLegendIcon(kind = kind)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

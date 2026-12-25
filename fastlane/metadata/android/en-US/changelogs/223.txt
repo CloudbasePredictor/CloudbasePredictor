@@ -1,0 +1,4 @@
+New in 1.10.2:
+
+- Sunshine hours in the cloud view stand above their dots and are easy to read.
+- The cloud view starts below the weather model button and its credit line.

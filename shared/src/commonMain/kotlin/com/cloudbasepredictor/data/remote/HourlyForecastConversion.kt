@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.remote
 
 import com.cloudbasepredictor.model.DailyForecast
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlin.math.pow
 
 /**
@@ -103,6 +104,12 @@ data class HourlyForecastData(
     val dailyForecasts: List<DailyForecast>,
     val utcOffsetSeconds: Int = 0,
     val timezone: String? = null,
+    /**
+     * Terrain heights at the [terrainSamplePoints] of the place, metres ASL; null while they are not known. They are
+     * kept by `TerrainHeightsRepository`, not with the forecast.
+     */
+    @Transient
+    val terrainHeightsM: List<Double>? = null,
 ) {
     /** Group hourly points by their date string (yyyy-MM-dd). */
     fun pointsByDate(): Map<String, List<HourlyPoint>> =

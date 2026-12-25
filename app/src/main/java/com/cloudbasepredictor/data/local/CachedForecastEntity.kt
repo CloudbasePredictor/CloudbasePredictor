@@ -14,4 +14,9 @@ data class CachedForecastEntity(
     val hourlyDataJson: String,
     val fetchedAtMillis: Long,
     val nextExpectedUpdateMillis: Long,
+    /** The metadata path of the run's model; the run columns are all set or all null. */
+    val modelRunModel: String? = null,
+    val modelRunInitialisedAtMillis: Long? = null,
+    val modelRunAvailableAtMillis: Long? = null,
+    val modelRunUpdateIntervalMillis: Long? = null,
 )

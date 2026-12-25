@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.domain.forecast.THERMAL_CLOUD_BASE_CLEARANCE_KM
+import com.cloudbasepredictor.domain.forecast.THERMAL_MIN_VISIBLE_DEPTH_KM
 import com.cloudbasepredictor.domain.forecast.ThermalForecastConfidence
 import com.cloudbasepredictor.domain.forecast.ThermalCloudBaseStatus
 import com.cloudbasepredictor.domain.forecast.ThermalForecastWarning
@@ -18,8 +20,8 @@ import kotlin.math.sin
  * UI model for the thermic forecast chart.
  *
  * Shows thermal strength grid for each time slot × altitude band,
- * diagnostic lines for dry thermal top / cloud base / moist top,
- * and cloud markers where cumulus formation is expected.
+ * the thermal top, and the cumulus from the cloud base to the moist top
+ * or, where they are only possible, from the height of the mark.
  */
 data class ThermicForecastChartUiModel(
     /** Local time slots as minute-of-day (e.g. 360 = 06:00, 1320 = 22:00). */
@@ -36,19 +38,17 @@ data class ThermicForecastChartUiModel(
 
 /**
  * Per-time-slot diagnostic data from the soaring thermal forecast.
- * Used for drawing top-range / cloud-base / moist-top lines and tooltip info.
+ * Used for drawing the top range, the top line and the cumulus, and for the tap panel.
  */
 data class ThermicSlotDiagnostics(
     /** Time slot, minute-of-day in local time. */
     val startMinuteOfDayLocal: Int,
-    /** Legacy dry thermal top altitude, km ASL. For the new thermic chart this equals [topNominalKm]. */
-    val dryThermalTopKm: Float,
     /** Conservative thermal top estimate, km ASL. */
-    val topLowKm: Float = dryThermalTopKm,
+    val topLowKm: Float,
     /** Nominal thermal top estimate, km ASL. */
-    val topNominalKm: Float = dryThermalTopKm,
+    val topNominalKm: Float,
     /** Optimistic thermal top estimate, km ASL. */
-    val topHighKm: Float = dryThermalTopKm,
+    val topHighKm: Float,
     /** Maximum conservative vertical air updraft, m/s. */
     val updraftLowMps: Float = 0f,
     /** Maximum nominal vertical air updraft, m/s. */
@@ -67,6 +67,8 @@ data class ThermicSlotDiagnostics(
     val cloudBaseKm: Float?,
     /** Moist/cloud equilibrium top, km ASL. Null if no moist convection. */
     val moistEquilibriumTopKm: Float?,
+    /** Height from which cumulus are possible, km ASL, in an hour without [cloudBaseKm]; its cloud top is unknown. */
+    val cumulusPossibleKm: Float? = null,
     /** Model-supplied CAPE, J/kg. */
     val modelCapeJKg: Float?,
     /** Model-supplied convective inhibition, J/kg. */
@@ -79,7 +81,7 @@ data class ThermicSlotDiagnostics(
     val boundaryLayerHeightM: Float? = null,
     /** Local thermal-bubble trigger excess above T2m, °C. */
     val triggerExcessC: Float = 0f,
-    /** Nominal mixed-layer excess used for dry thermal top, °C. */
+    /** Excess over the 2 m air of the thermal that gives the nominal top, °C; negative on some crests. */
     val dryTopExcessC: Float = 0f,
     /** Time-smoothed shortwave radiation used for heating, W/m². */
     val effectiveRadiationWm2: Float? = null,
@@ -93,8 +95,6 @@ data class ThermicSlotDiagnostics(
     val parcelStartTemperatureC: Float? = null,
     /** Nominal dry thermal top above launch elevation, metres AGL. */
     val dryTopAglM: Float? = null,
-    /** Legacy computed-energy field retained for compatibility; not used as model CAPE or a strength multiplier. */
-    val computedCapeJKg: Float,
     /** Computed CIN from parcel analysis, J/kg. */
     val computedCinJKg: Float,
     /** LCL altitude, km ASL. */
@@ -158,7 +158,7 @@ fun ThermicForecastCellUiModel.visibleSegment(
     cloudBaseKm: Float?,
 ): ThermicVisibleCellSegment? {
     val visibleStartAltitudeKm = startAltitudeKm.coerceAtLeast(minAltitudeKm)
-    val cloudLimitedTopKm = cloudBaseKm?.minus(THERMIC_CLOUD_BASE_CLEARANCE_KM)
+    val cloudLimitedTopKm = cloudBaseKm?.minus(THERMAL_CLOUD_BASE_CLEARANCE_KM)
     val visibleEndAltitudeKm = minOf(
         endAltitudeKm,
         maxAltitudeKm,
@@ -247,9 +247,9 @@ fun buildPlaceholderThermicForecastChart(
         val topCell = slotCells.maxByOrNull(ThermicForecastCellUiModel::endAltitudeKm)
         val dryTop = topCell?.endAltitudeKm ?: 0f
         val cloudBase = if (dryTop > 1f) dryTop + 0.3f else null
+        val cumulusPossible = if (cloudBase == null && dryTop > 0.7f) dryTop + 0.2f else null
         ThermicSlotDiagnostics(
             startMinuteOfDayLocal = startMinute,
-            dryThermalTopKm = dryTop,
             topLowKm = (dryTop - 0.25f).coerceAtLeast(0f),
             topNominalKm = dryTop,
             topHighKm = dryTop + 0.25f,
@@ -260,8 +260,8 @@ fun buildPlaceholderThermicForecastChart(
             limitingReason = ThermalLimitingReason.SURFACE_HEATING,
             cloudBaseKm = cloudBase,
             moistEquilibriumTopKm = cloudBase?.let { it + 1.5f },
+            cumulusPossibleKm = cumulusPossible,
             modelCapeJKg = 400f + dryTop * 100f,
-            computedCapeJKg = 350f + dryTop * 90f,
             computedCinJKg = 15f,
             lclKm = dryTop * 0.8f,
             cclKm = dryTop * 0.85f,
@@ -392,7 +392,6 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
         // Average numeric values, take first non-null for optional fields
         ThermicSlotDiagnostics(
             startMinuteOfDayLocal = groupStartMinute,
-            dryThermalTopKm = slotDiags.map { it.topNominalKm }.average().toFloat(),
             topLowKm = slotDiags.minOf { it.topLowKm },
             topNominalKm = slotDiags.map { it.topNominalKm }.average().toFloat(),
             topHighKm = slotDiags.maxOf { it.topHighKm },
@@ -409,6 +408,10 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
             },
             moistEquilibriumTopKm = slotDiags.mapNotNull { it.moistEquilibriumTopKm }.let {
                 if (it.isEmpty()) null else it.average().toFloat()
+            },
+            // A drawn cloud in any hour of the bucket stands for the whole bucket.
+            cumulusPossibleKm = slotDiags.mapNotNull { it.cumulusPossibleKm }.let {
+                if (it.isEmpty() || slotDiags.any { diag -> diag.cloudBaseKm != null }) null else it.average().toFloat()
             },
             modelCapeJKg = slotDiags.mapNotNull { it.modelCapeJKg }.let {
                 if (it.isEmpty()) null else it.average().toFloat()
@@ -445,7 +448,6 @@ fun ThermicForecastChartUiModel.aggregatedForDisplay(
             dryTopAglM = slotDiags.mapNotNull { it.dryTopAglM }.let {
                 if (it.isEmpty()) null else it.average().toFloat()
             },
-            computedCapeJKg = slotDiags.map { it.computedCapeJKg }.average().toFloat(),
             computedCinJKg = slotDiags.map { it.computedCinJKg }.average().toFloat(),
             lclKm = slotDiags.map { it.lclKm }.average().toFloat(),
             cclKm = slotDiags.mapNotNull { it.cclKm }.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
@@ -531,9 +533,8 @@ private const val FORECAST_TIME_SLOT_STEP_MINUTES = 15
 private const val MINUTES_PER_HOUR = 60
 private const val THERMIC_ALTITUDE_STEP_KM = 0.05f
 private const val THERMIC_DISPLAY_MIN_FULL_BIN_KM = 0.10f
-private const val THERMIC_CLOUD_BASE_CLEARANCE_KM = 0.05f
 private const val MAX_THERMIC_STRENGTH_MPS = 10f
-private const val THERMIC_EPSILON = 0.0001f
+private const val THERMIC_EPSILON = THERMAL_MIN_VISIBLE_DEPTH_KM
 private val THERMIC_FORECAST_TIME_SLOTS = buildList {
     var currentMinute = 6 * MINUTES_PER_HOUR
     val lastMinute = (22 * MINUTES_PER_HOUR) + 45

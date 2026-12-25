@@ -10,6 +10,7 @@
     <string name="action_refresh">Refresh</string>
     <string name="action_share_link">Share link</string>
     <string name="action_open">Open</string>
+    <string name="action_open_settings">Open settings</string>
     <string name="action_add_manually">Add manually</string>
     <string name="action_about">About the App</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">Resize map and forecast</string>
     <string name="cd_choose_day">Choose day</string>
     <string name="cd_open_forecast_help">Open forecast help</string>
-    <string name="cd_favorite_marker">Favorite %1$s</string>
-    <string name="cd_launch_site_marker">Launch site %1$s</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Wind</string>
     <string name="cd_mode_thermic">Thermic</string>
     <string name="cd_mode_cloud">Cloud</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Wind</string>
+    <string name="label_mode_thermic">Thermic</string>
+    <string name="label_mode_cloud">Clouds</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Edit Favorite</string>
     <string name="dialog_title_save_favorite">Save Favorite</string>
+    <string name="dialog_delete_favorite_question">Delete %1$s from favorites?</string>
     <string name="label_name">Name</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">Enter two coordinates, for example 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">Latitude must be between -90 and 90.</string>
     <string name="manual_favorite_error_longitude_range">Longitude must be between -180 and 180.</string>
+    <string name="favorites_share_title">Share favorites</string>
+    <string name="favorites_share_note">Send the link to your other device or to another pilot. It holds the names and coordinates of your favorites.</string>
+    <string name="favorites_show_qr_code">Show QR code</string>
+    <string name="favorites_hide_qr_code">Hide QR code</string>
+    <string name="favorites_qr_code_note">Scan it with the camera of another phone.</string>
+    <string name="favorites_qr_code_too_large">Too many places for a QR code. Share the link instead.</string>
+    <string name="cd_favorites_qr_code">QR code of the link</string>
+    <string name="dialog_title_add_shared_favorites">Add favorites</string>
+    <string name="favorites_from_link">Places from a link</string>
+    <string name="action_add_shared_favorites" formatted="false">Add %s</string>
+    <string name="favorites_already_saved" formatted="false">Already saved: %s</string>
+    <string name="favorites_all_already_saved">All places of this link are saved already.</string>
+    <string name="favorites_link_incomplete">This link is incomplete, so nothing was added. Ask for the link again.</string>
 
     <!-- Settings -->
     <string name="title_settings">Settings</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">Map</string>
     <string name="settings_show_launch_sites">Show launch sites</string>
     <string name="settings_start_with_favorites">Start with favorites</string>
+    <string name="settings_forecast">Forecast</string>
+    <string name="settings_show_foehn">Show foehn in the Alps</string>
+    <string name="settings_show_foehn_description">Pressure difference across the main ridge</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_theme">Theme</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Unfortunately, no thermals are expected.</string>
-    <string name="forecast_loading_location">Loading forecast for a new location…</string>
     <string name="forecast_map_update_too_frequent">Forecast not updated: wait %1$.1f seconds before moving the map again.</string>
     <string name="forecast_map_update_too_close">Forecast not updated: move at least %1$d m from the current forecast point.</string>
 
@@ -196,6 +216,7 @@
     <string name="chart_cloud_low">Low</string>
     <string name="chart_rain">Rain</string>
     <string name="chart_wind_no_data">No wind data at these heights.</string>
+    <string name="chart_wind_calm">calm</string>
     <string name="chart_parcel">Parcel</string>
     <string name="chart_altitude">Alt</string>
     <string name="chart_air_lift">Air lift</string>
@@ -219,6 +240,7 @@
     <string name="chart_heat_dry">dry</string>
     <string name="chart_cloud_layer">Cloud layer</string>
     <string name="chart_cloud_base">Cloud base</string>
+    <string name="chart_cumulus_possible_from">Cumulus possible from</string>
     <string name="chart_diagnostics">Diag</string>
 
     <!-- Help dialog - Thermic -->
@@ -226,10 +248,11 @@
     <string name="help_thermic_summary">Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.</string>
     <string name="help_thermic_model_blocks_info">Colored squares are time-altitude bins; red solid colors mark the top edge of the updraft scale.</string>
     <string name="help_thermic_cursor_info">Tap a cell for time, altitude, lift range, cloud layer, confidence, and model diagnostics.</string>
+    <string name="help_thermic_typical_deviation">Compared with soundings and flights, the thermal top is typically off by {typical}. Over summits it is mostly {summit} too high. Over valley floors it can be off either way. On flat land in November and December it is mostly {winter} too low.</string>
     <string name="help_thermic_dashed_lines_title">Lines, bands and diagnostics:</string>
     <string name="help_thermic_dry_top_line">Orange hatch - thermal-top uncertainty</string>
-    <string name="help_thermic_cloud_base_line">Blue translucent area - possible cloud layer, not dry lift</string>
-    <string name="help_thermic_moist_top_line">Purple - moist/cloud top</string>
+    <string name="help_thermic_cumulus">Grey cloud - cumulus from the cloud base to the cloud top, by the app\'s thermal calculation</string>
+    <string name="help_thermic_cumulus_possible">Dashed cloud - cumulus possible from this height; the base is not certain and the drawn height is not a forecast</string>
     <string name="help_thermic_pressure_levels_line">Grey dashed - raw pressure levels</string>
 
     <!-- Help dialog - Skew-T -->
@@ -251,6 +274,7 @@
     <string name="help_wind_title">Wind forecast help</string>
     <string name="help_wind_summary">Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):</string>
     <string name="help_wind_model_levels_info">Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.</string>
+    <string name="help_wind_surface_row">The “10 m” row shows the forecast wind 10 m above the ground on the same color scale. A dash means no data; calm or 0 means no wind. Tap the row for the exact value of the hour.</string>
     <string name="help_wind_moisture_title">Moisture cues:</string>
     <string name="help_wind_ccl_line">Orange CCL line - estimated cumulus base when heating is sufficient.</string>
 
@@ -271,6 +295,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Weather model</string>
     <string name="help_data_downloaded_label">Data downloaded</string>
+    <string name="help_model_run_label">Model run</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Database Error</string>

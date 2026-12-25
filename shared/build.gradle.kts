@@ -22,8 +22,6 @@ compose.resources {
 }
 
 kotlin {
-    jvmToolchain(17)
-
     android {
         namespace = "com.cloudbasepredictor.shared"
         compileSdk = 37
@@ -37,6 +35,8 @@ kotlin {
     jvm {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
+            // Compile against the JDK 17 API whatever JDK runs Gradle (F-Droid's is 21).
+            freeCompilerArgs.add("-Xjdk-release=17")
         }
     }
 
@@ -57,6 +57,7 @@ kotlin {
             implementation(compose.materialIconsExtended)
             implementation(compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
+            implementation(libs.qrose)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)

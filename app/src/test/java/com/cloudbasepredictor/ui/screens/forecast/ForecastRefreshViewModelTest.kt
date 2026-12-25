@@ -1,48 +1,26 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
-import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
-import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
-import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapLayerRepository
-import com.cloudbasepredictor.data.place.PlaceRepository
-import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.HourlyPoint
-import com.cloudbasepredictor.data.remote.PressureLevelPoint
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.time.AppClock
-import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
-import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
-import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.ui.text.AppStringResources
-import java.io.IOException
-import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.testTimeSource
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.HOUR
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.LOCATION
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.MovedClock
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.NOW
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.forecastViewModel
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snapshot
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,6 +30,22 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastRefreshViewModelTest {
@@ -247,7 +241,7 @@ class ForecastRefreshViewModelTest {
     }
 
     @Test
-    fun dayTapsNeitherRepeatARateLimitedDownloadNorCutTheNamedWaitShort() = runTest {
+    fun dayTapsMakeNoRequestAndARefreshDoesNotCutTheNamedWaitShort() = runTest {
         val repository = ScriptedRepository(clock()) {
             snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW - 10 * HOUR)
             throw RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR)
@@ -260,7 +254,6 @@ class ForecastRefreshViewModelTest {
         runCurrent()
         val chips = (viewModel.uiState.value as ForecastReadyUiState).dayChips
 
-        // The last chip is a day that the stale forecast does not contain.
         for (chip in listOf(chips[1], chips[2], chips.last(), chips[0])) {
             viewModel.selectDay(chip.date)
             runCurrent()
@@ -436,58 +429,46 @@ class ForecastRefreshViewModelTest {
         assertEquals(2, repository.requests)
     }
 
-    private fun TestScope.clock(): AppClock = MovedClock(this)
+    @Test
+    fun restoredDay_isInTheFirstDownload() = runTest {
+        val savedState = SavedStateHandle()
+        val repository = ScriptedRepository(clock()) { snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW) }
+        createViewModel(repository, savedState = savedState).selectDay("2026-07-17")
 
-    /** A wall clock that can be set while the time since the start goes on evenly. */
-    private class MovedClock(private val scope: TestScope, var movedMillis: Long = 0) : AppClock {
-        override fun nowMillis() = NOW + scope.testScheduler.currentTime + movedMillis
-        override val timeSource get() = scope.testTimeSource
+        // Every download asks all days of the model, whichever day is restored.
+        createViewModel(repository, savedState = savedState).setPlaceLocation(LOCATION)
+        runCurrent()
+
+        assertEquals(listOf(7), repository.requestedDays)
     }
+
+    @Test
+    fun restoredDayThatIsOver_becomesToday() = runTest {
+        val savedState = SavedStateHandle()
+        val repository = ScriptedRepository(clock()) { snapshots.value = snapshot(LocalDate.of(2026, 7, 11), NOW) }
+        createViewModel(repository, savedState = savedState).selectDay("2026-07-10")
+
+        val restored = createViewModel(repository, savedState = savedState)
+        backgroundScope.launch { restored.uiState.collect {} }
+        restored.setPlaceLocation(LOCATION)
+        runCurrent()
+
+        val state = restored.uiState.value as ForecastReadyUiState
+        assertEquals("2026-07-11", state.dayChips[state.selectedDayIndex].date)
+    }
+
+    private fun TestScope.clock(): AppClock = MovedClock(this)
 
     private fun TestScope.createViewModel(
         repository: ForecastRepository,
         favoriteWritesSucceed: Boolean = true,
         clock: AppClock = clock(),
-    ): ForecastViewModel = ForecastViewModel(
-        forecastRepository = repository,
-        placeRepository = object : PlaceRepository {
-            override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
-            override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
-            override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
-            override suspend fun saveAndSelectPlace(place: SavedPlace) { selectedPlace.value = place }
-            override suspend fun saveFavorite(placeId: String, name: String) = favoriteWritesSucceed
-            override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
-            override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
-            override suspend fun selectPlace(place: SavedPlace) { selectedPlace.value = place }
-        },
-        forecastModeRepository = InMemoryForecastModeRepository(),
-        forecastModelRepository = object : ForecastModelRepository {
-            override val selectedModel = MutableStateFlow(MODEL)
-            override fun selectModel(model: ForecastModel) { selectedModel.value = model }
-        },
-        forecastViewportRepository = object : ForecastViewportRepository {
-            override val visibleTopAltitudeKm = MutableStateFlow(4f)
-            override fun setVisibleTopAltitudeKm(value: Float) { visibleTopAltitudeKm.value = value }
-        },
-        mapLayerRepository = object : MapLayerRepository {
-            override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
-            override fun selectLayer(layer: MapLayerPreference) { selectedLayer.value = layer }
-        },
-        unitSettingsRepository = object : UnitSettingsRepository {
-            override val unitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
-            override val displayUnits = MutableStateFlow(UnitPreset.METRIC_KMH.resolveDisplayUnits())
-            override fun setUnitPreset(unitPreset: UnitPreset) {
-                this.unitPreset.value = unitPreset
-                displayUnits.value = unitPreset.resolveDisplayUnits()
-            }
-        },
-        stringResources = object : AppStringResources {
-            override fun getString(resId: Int) = "res:$resId"
-            override fun getString(resId: Int, vararg formatArgs: Any) = "res:$resId ${formatArgs.joinToString()}"
-            override fun formatWeekday(isoDate: String) = "weekday:$isoDate"
-            override fun formatDayMonth(isoDate: String) = "date:$isoDate"
-        },
+        savedState: SavedStateHandle = SavedStateHandle(),
+    ): ForecastViewModel = forecastViewModel(
+        repository = repository,
         clock = clock,
+        savedState = savedState,
+        favoriteWritesSucceed = favoriteWritesSucceed,
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {
@@ -496,26 +477,33 @@ class ForecastRefreshViewModelTest {
         var successfulRefreshes = 0
             private set
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
-        // The cached window stays usable throughout the test, including after the failed refresh.
-        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = true
-        override fun isFullyCached(placeId: String, model: ForecastModel) = true
 
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ) {
+        ): ForecastSnapshot {
             forceRefreshRequests += forceRefresh
             if (forceRefreshRequests.size == 1) throw IOException("Offline")
             successfulRefreshes++
             snapshots.value = requireNotNull(snapshots.value).let { snapshot ->
                 snapshot.copy(updatedAtUtcMillis = snapshot.updatedAtUtcMillis + 1)
             }
+            return requireNotNull(snapshots.value)
         }
 
         override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+        override val cacheGeneration: Flow<ForecastCacheGeneration> =
+            flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+            flowOf(snapshot)
         override suspend fun clearAllCaches() { snapshots.value = null }
     }
 
@@ -525,21 +513,29 @@ class ForecastRefreshViewModelTest {
         var requests = 0
             private set
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
-        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int) = false
-        override fun isFullyCached(placeId: String, model: ForecastModel) = false
 
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ) {
+        ): ForecastSnapshot {
             requests++
             snapshots.value = snapshot(LocalDate.of(2026, 7, 10), clock.nowMillis())
+            return requireNotNull(snapshots.value)
         }
 
         override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+        override val cacheGeneration: Flow<ForecastCacheGeneration> =
+            flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+            flowOf(snapshot)
         override suspend fun clearAllCaches() { snapshots.value = null }
     }
 
@@ -549,77 +545,32 @@ class ForecastRefreshViewModelTest {
         private val onLoad: suspend ScriptedRepository.() -> Unit,
     ) : ForecastRepository {
         val snapshots = MutableStateFlow<ForecastSnapshot?>(null)
-        var requests = 0
-            private set
+        val requestedDays = mutableListOf<Int>()
+        val requests get() = requestedDays.size
 
-        override fun observeForecast(placeId: String, model: ForecastModel) = snapshots
-        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
-            snapshots.value?.let { clock.nowMillis() < it.refreshAtMillis(model, clock.nowMillis()) } ?: false
-        override fun isFullyCached(placeId: String, model: ForecastModel) = false
 
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ) {
-            requests++
+        ): ForecastSnapshot {
+            requestedDays += forecastDays
             onLoad()
+            return requireNotNull(snapshots.value)
         }
 
         override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+        override val cacheGeneration: Flow<ForecastCacheGeneration> =
+            flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = snapshots.value
+
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+            flowOf(snapshot)
         override suspend fun clearAllCaches() { snapshots.value = null }
-    }
-
-    private companion object {
-        const val HOUR = 3_600_000L
-        /** 2026-07-11 12:00 UTC. */
-        const val NOW = 1_783_771_200_000L
-        val MODEL = ForecastModel.ICON_SEAMLESS
-        val LOCATION = PlaceLocation(46.5582, 7.8354, "Interlaken")
-
-        fun snapshot(firstDate: LocalDate, now: Long): ForecastSnapshot {
-            val days = (0L..5L).map { offset ->
-                DailyForecast(firstDate.plusDays(offset).toString(), 22.0, 11.0, 1)
-            }
-            val data = HourlyForecastData(
-                latitude = LOCATION.latitude,
-                longitude = LOCATION.longitude,
-                elevation = 580.0,
-                timezone = "UTC",
-                dailyForecasts = days,
-                hourlyPoints = days.map { day ->
-                    HourlyPoint(
-                        date = day.date,
-                        hour = 12,
-                        temperature2mC = 22.0,
-                        dewPoint2mC = 11.0,
-                        surfacePressureHpa = 950.0,
-                        windSpeed10mKmh = 12.0,
-                        windDirection10mDeg = 240.0,
-                        cloudCoverLowPercent = 20.0,
-                        cloudCoverMidPercent = 30.0,
-                        cloudCoverHighPercent = 10.0,
-                        precipitationMm = 0.0,
-                        precipitationProbabilityPercent = 5.0,
-                        capeJKg = 250.0,
-                        freezingLevelHeightM = 2_800.0,
-                        shortwaveRadiationWm2 = 550.0,
-                        isDay = 1.0,
-                        pressureLevels = listOf(
-                            PressureLevelPoint(
-                                pressureHpa = 850,
-                                temperatureC = 9.0,
-                                dewPointC = 4.0,
-                                geopotentialHeightM = 1_450.0,
-                                windSpeedKmh = 20.0,
-                                windDirectionDeg = 250.0,
-                            ),
-                        ),
-                    )
-                },
-            )
-            return ForecastSnapshot(days, now, data, MODEL, forecastDays = days.size)
-        }
     }
 }

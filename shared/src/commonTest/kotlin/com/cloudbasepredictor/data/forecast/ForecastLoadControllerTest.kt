@@ -18,6 +18,48 @@ import kotlinx.coroutines.test.testTimeSource
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastLoadControllerTest {
     @Test
+    fun aCurrentForecastGivenAtTheStartIsShownWithoutARequest() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController(
+            fetch = { _: Boolean -> ++calls },
+            refreshAtMillis = { _: Int, _: Long -> 60_000 },
+            nowMillis = { testScheduler.currentTime },
+            initial = 0,
+        )
+        assertEquals(ForecastLoadController.State(value = 0), controller.state.value)
+
+        backgroundScope.launch { controller.runAutoRefresh() }
+        advanceTimeBy(59_999)
+        runCurrent()
+        assertEquals(0, calls)
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(1, calls)
+        assertEquals(ForecastLoadController.State(value = 1), controller.state.value)
+    }
+
+    @Test
+    fun anExpiredForecastGivenAtTheStartIsRefreshedAtOnceWithoutALoad() = runTest {
+        val forced = mutableListOf<Boolean>()
+        val controller = ForecastLoadController(
+            fetch = { force: Boolean ->
+                forced += force
+                "fresh"
+            },
+            refreshAtMillis = { value: String, now: Long -> if (value == "old") now - 1 else Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+            initial = "old",
+        )
+
+        backgroundScope.launch { controller.runAutoRefresh() }
+        runCurrent()
+
+        assertEquals(listOf(true), forced)
+        assertEquals("fresh", controller.state.value.value)
+    }
+
+    @Test
     fun failedAutomaticRefreshKeepsForecastAndRetriesWithoutUserInput() = runTest {
         var calls = 0
         val controller = ForecastLoadController(
@@ -321,16 +363,6 @@ class ForecastLoadControllerTest {
     }
 
     @Test
-    fun schedulerRetriesWithBoundedBackoffAndStopsAfterSuccess() = runTest {
-        val attempts = mutableListOf<Long>()
-        ForecastRefreshScheduler { testScheduler.currentTime }.refreshWhenDue(1_000) {
-            attempts += testScheduler.currentTime
-            attempts.size == 7
-        }
-        assertEquals(listOf(1_000L, 31_000L, 91_000L, 211_000L, 451_000L, 751_000L, 1_051_000L), attempts)
-    }
-
-    @Test
     fun repeatedControllerFailuresReachTheRetryCapAndStillRecover() = runTest {
         val attempts = mutableListOf<Long>()
         val controller = ForecastLoadController(
@@ -365,23 +397,6 @@ class ForecastLoadControllerTest {
         runCurrent()
         assertEquals(3, calls)
         assertEquals("same forecast", controller.state.value.value)
-    }
-
-    @Test
-    fun overdueRefreshRunsImmediatelyAndCancellationStopsRetries() = runTest {
-        var attempts = 0
-        val refresh = launch {
-            ForecastRefreshScheduler { testScheduler.currentTime }.refreshWhenDue(-1) {
-                attempts++
-                false
-            }
-        }
-        runCurrent()
-        assertEquals(1, attempts)
-        refresh.cancel()
-        refresh.join()
-        advanceTimeBy(60_000)
-        assertEquals(1, attempts)
     }
 }
 

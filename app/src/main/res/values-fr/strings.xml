@@ -10,6 +10,7 @@
     <string name="action_refresh">Actualiser</string>
     <string name="action_share_link">Partager le lien</string>
     <string name="action_open">Ouvrir</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="action_add_manually">Ajouter manuellement</string>
     <string name="action_about">À propos de l\'application</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">Redimensionner la carte et les prévisions</string>
     <string name="cd_choose_day">Choisir le jour</string>
     <string name="cd_open_forecast_help">Ouvrir l\'aide des prévisions</string>
-    <string name="cd_favorite_marker">Favori %1$s</string>
-    <string name="cd_launch_site_marker">Site de décollage %1$s</string>
     <string name="cd_selected">Sélectionné</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Vent</string>
     <string name="cd_mode_thermic">Thermique</string>
     <string name="cd_mode_cloud">Nuages</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Vent</string>
+    <string name="label_mode_thermic">Thermique</string>
+    <string name="label_mode_cloud">Nuages</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Modifier le favori</string>
     <string name="dialog_title_save_favorite">Enregistrer le favori</string>
+    <string name="dialog_delete_favorite_question">Supprimer %1$s des favoris\u00A0?</string>
     <string name="label_name">Nom</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">Saisissez deux coordonnées, par exemple 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">La latitude doit être comprise entre -90 et 90.</string>
     <string name="manual_favorite_error_longitude_range">La longitude doit être comprise entre -180 et 180.</string>
+    <string name="favorites_share_title">Partager les favoris</string>
+    <string name="favorites_share_note">Envoyez le lien à votre autre appareil ou à un autre pilote. Il contient les noms et les coordonnées de vos favoris.</string>
+    <string name="favorites_show_qr_code">Afficher le code QR</string>
+    <string name="favorites_hide_qr_code">Masquer le code QR</string>
+    <string name="favorites_qr_code_note">Scannez-le avec l\'appareil photo d\'un autre téléphone.</string>
+    <string name="favorites_qr_code_too_large">Trop de lieux pour un code QR. Partagez plutôt le lien.</string>
+    <string name="cd_favorites_qr_code">Code QR du lien</string>
+    <string name="dialog_title_add_shared_favorites">Ajouter des favoris</string>
+    <string name="favorites_from_link">Lieux d\'un lien</string>
+    <string name="action_add_shared_favorites" formatted="false">Ajouter %s</string>
+    <string name="favorites_already_saved" formatted="false">Déjà enregistrés : %s</string>
+    <string name="favorites_all_already_saved">Tous les lieux de ce lien sont déjà enregistrés.</string>
+    <string name="favorites_link_incomplete">Ce lien est incomplet, rien n’a donc été ajouté. Demandez à nouveau le lien.</string>
 
     <!-- Settings -->
     <string name="title_settings">Paramètres</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">Carte</string>
     <string name="settings_show_launch_sites">Afficher les sites de décollage</string>
     <string name="settings_start_with_favorites">Démarrer avec les favoris</string>
+    <string name="settings_forecast">Prévisions</string>
+    <string name="settings_show_foehn">Afficher le foehn dans les Alpes</string>
+    <string name="settings_show_foehn_description">Différence de pression de part et d\'autre de la crête principale</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Par défaut du système</string>
     <string name="settings_theme">Thème</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Malheureusement, aucune ascendance thermique n\'est attendue.</string>
-    <string name="forecast_loading_location">Chargement des prévisions pour un nouveau lieu…</string>
     <string name="forecast_map_update_too_frequent">Prévisions non mises à jour : attendez %1$.1f secondes avant de déplacer à nouveau la carte.</string>
     <string name="forecast_map_update_too_close">Prévisions non mises à jour : déplacez-vous d\'au moins %1$d m du point de prévision actuel.</string>
 
@@ -197,6 +217,7 @@
     <string name="chart_cloud_low">Bas</string>
     <string name="chart_rain">Pluie</string>
     <string name="chart_wind_no_data">Pas de données de vent à ces altitudes.</string>
+    <string name="chart_wind_calm">calme</string>
     <string name="chart_parcel">Parcelle</string>
     <string name="chart_altitude">Alt.</string>
     <string name="chart_air_lift">Ascendance</string>
@@ -220,6 +241,7 @@
     <string name="chart_heat_dry">sec</string>
     <string name="chart_cloud_layer">Couche nuageuse</string>
     <string name="chart_cloud_base">Base des nuages</string>
+    <string name="chart_cumulus_possible_from">Cumulus possibles à partir de</string>
     <string name="chart_diagnostics">Diagn.</string>
 
     <!-- Help dialog - Thermic -->
@@ -227,10 +249,11 @@
     <string name="help_thermic_summary">La couleur indique l\'ascendance d\'air estimée en {unit}, et non le taux de montée net du parapente. L\'échelle va du bleu pâle au vert puis au rouge.</string>
     <string name="help_thermic_model_blocks_info">Les carrés colorés sont des cases temps-altitude ; les couleurs rouges pleines marquent le bord supérieur de l\'échelle d\'ascendance.</string>
     <string name="help_thermic_cursor_info">Appuyez sur une cellule pour afficher l\'heure, l\'altitude, la plage d\'ascendance, la couche nuageuse, la confiance et les diagnostics du modèle.</string>
+    <string name="help_thermic_typical_deviation">Par rapport aux radiosondages et aux vols, l\'écart du sommet thermique est typiquement de {typical}. Au-dessus des sommets, il est le plus souvent {summit} trop haut. Au-dessus des fonds de vallée, il peut s\'écarter dans les deux sens. En plaine, en novembre et décembre, il est le plus souvent {winter} trop bas.</string>
     <string name="help_thermic_dashed_lines_title">Lignes, bandes et diagnostics :</string>
     <string name="help_thermic_dry_top_line">Hachures orange – incertitude du sommet thermique</string>
-    <string name="help_thermic_cloud_base_line">Zone bleue translucide – couche nuageuse possible, pas d\'ascendance sèche</string>
-    <string name="help_thermic_moist_top_line">Violet – sommet humide/nuageux</string>
+    <string name="help_thermic_cumulus">Nuage gris – cumulus de la base au sommet du nuage, selon le calcul des thermiques de l\'app</string>
+    <string name="help_thermic_cumulus_possible">Nuage en pointillés – cumulus possibles à partir de cette hauteur ; la base n\'est pas certaine et la hauteur dessinée n\'est pas une prévision</string>
     <string name="help_thermic_pressure_levels_line">Pointillés gris – niveaux de pression bruts</string>
 
     <!-- Help dialog - Skew-T -->
@@ -252,6 +275,7 @@
     <string name="help_wind_title">Aide sur les prévisions de vent</string>
     <string name="help_wind_summary">Les couleurs de la vitesse du vent vont du bleu au vert puis au rouge ; le rouge marque le maximum de l\'échelle ({unit}) :</string>
     <string name="help_wind_model_levels_info">Les repères à droite indiquent les altitudes disposant de données de vent directes du modèle. Les valeurs intermédiaires sont interpolées pour l\'heure choisie.</string>
+    <string name="help_wind_surface_row">La ligne « 10 m » montre le vent prévu à 10 m du sol sur la même échelle de couleurs. Un tiret signifie pas de données ; calme ou 0 signifie pas de vent. Touchez la ligne pour la valeur exacte de l\'heure.</string>
     <string name="help_wind_moisture_title">Indices d\'humidité :</string>
     <string name="help_wind_ccl_line">Ligne CCL orange – base estimée des cumulus lorsque le réchauffement est suffisant.</string>
 
@@ -272,6 +296,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modèle météo</string>
     <string name="help_data_downloaded_label">Données téléchargées</string>
+    <string name="help_model_run_label">Calcul du modèle</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erreur de base de données</string>

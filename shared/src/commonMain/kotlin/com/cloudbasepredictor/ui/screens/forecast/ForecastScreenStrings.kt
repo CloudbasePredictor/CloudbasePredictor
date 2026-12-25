@@ -33,10 +33,14 @@ interface ForecastScreenStrings {
     val openPlaceDialog: String
 
     fun placeDialogTitle(isFavorite: Boolean): String
+    fun deleteFavoriteQuestion(placeName: String): String
     fun loading(placeName: String?): String
     fun loadError(error: ForecastLoadError): String
     fun fellBackTo(modelName: String): String
     fun age(age: ForecastAge): String
+
+    /** The short name under or beside the icon of a view. */
+    fun modeLabel(mode: ForecastMode): String
 
     // Names for screen readers. Null leaves the visible text.
 

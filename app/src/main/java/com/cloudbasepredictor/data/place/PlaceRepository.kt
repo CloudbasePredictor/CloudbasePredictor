@@ -17,9 +17,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -29,24 +26,13 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 interface PlaceRepository {
-    val selectedPlace: StateFlow<SavedPlace?>
-
-    fun observeSavedPlaces(): Flow<List<SavedPlace>>
-
     fun observeFavoritePlaces(): Flow<List<SavedPlace>>
-
-    suspend fun saveAndSelectPlace(place: SavedPlace)
-
-    /** Returns false when the change could not be stored; the favorites are then unchanged. */
-    suspend fun saveFavorite(placeId: String, name: String): Boolean
 
     /** Returns false when the change could not be stored; the favorites are then unchanged. */
     suspend fun saveFavoritePlace(place: SavedPlace): Boolean
 
     /** Returns false when the change could not be stored; the favorites are then unchanged. */
     suspend fun deleteFavorite(placeId: String): Boolean
-
-    suspend fun selectPlace(place: SavedPlace)
 }
 
 @SingleIn(AppScope::class)
@@ -57,8 +43,6 @@ class DefaultPlaceRepository @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     @ApplicationScope applicationScope: CoroutineScope,
 ) : PlaceRepository {
-    private val mutableSelectedPlace = MutableStateFlow<SavedPlace?>(null)
-
     // Serializes the restore and every favorites change with its backup mirror.
     private val favoritesMutex = Mutex()
 
@@ -71,43 +55,11 @@ class DefaultPlaceRepository @Inject constructor(
         favoritesMutex.withLock { restoredFromBackup = restoreFavoritePlacesFromBackup() }
     }
 
-    override val selectedPlace: StateFlow<SavedPlace?> = mutableSelectedPlace.asStateFlow()
-
-    override fun observeSavedPlaces(): Flow<List<SavedPlace>> {
-        return savedPlaceDao.observeSavedPlaces().map { entities ->
-            entities.map(SavedPlaceEntity::toDomainModel)
-        }.catch { error -> emitBackupFavorites(error) }
-    }
-
     override fun observeFavoritePlaces(): Flow<List<SavedPlace>> {
         return savedPlaceDao.observeFavoritePlaces().map { entities ->
             entities.map(SavedPlaceEntity::toDomainModel)
         }.catch { error -> emitBackupFavorites(error) }
     }
-
-    override suspend fun saveAndSelectPlace(place: SavedPlace) = withContext(ioDispatcher) {
-        val existing = savedPlaceDao.findById(place.id)
-        if (existing != null) {
-            mutableSelectedPlace.value = existing.toDomainModel()
-        } else {
-            savedPlaceDao.upsert(
-                SavedPlaceEntity(
-                    id = place.id,
-                    name = place.name,
-                    latitude = place.latitude,
-                    longitude = place.longitude,
-                    isFavorite = false,
-                )
-            )
-            mutableSelectedPlace.value = place
-        }
-    }
-
-    override suspend fun saveFavorite(placeId: String, name: String): Boolean =
-        updateFavorite("save favorite") {
-            val existing = savedPlaceDao.findById(placeId) ?: return@updateFavorite null
-            existing.copy(name = name, isFavorite = true).also { savedPlaceDao.upsert(it) }
-        }
 
     override suspend fun saveFavoritePlace(place: SavedPlace): Boolean =
         updateFavorite("save favorite place") {
@@ -147,15 +99,8 @@ class DefaultPlaceRepository @Inject constructor(
                 return@withLock false
             }
             syncFavoritePlacesToBackup(updated.toDomainModel())
-            if (mutableSelectedPlace.value?.id == updated.id) {
-                mutableSelectedPlace.value = updated.toDomainModel()
-            }
             true
         }
-    }
-
-    override suspend fun selectPlace(place: SavedPlace) {
-        mutableSelectedPlace.value = place
     }
 
     /** The query failed; the flow ends with the favorites from the backup instead of failing the screen. */

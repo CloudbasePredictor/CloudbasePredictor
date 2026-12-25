@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -121,6 +122,8 @@ data class ForecastReadyUiState(
     override val resolvedModel: ForecastModel? = null,
     /** Timestamp (UTC millis) when the forecast data was last updated from the server. */
     val forecastUpdatedAtMillis: Long? = null,
+    /** The model run of the shown data, or null when it is not known. */
+    val modelRun: ModelRun? = null,
     /** Terrain elevation in km ASL for the selected place. */
     val elevationKm: Float = 0f,
     override val favoritePlaces: List<SavedPlace> = emptyList(),

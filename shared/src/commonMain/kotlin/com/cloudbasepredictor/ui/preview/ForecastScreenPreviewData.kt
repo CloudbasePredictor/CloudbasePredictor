@@ -41,10 +41,12 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override val openPlaceDialog = "Favorites"
 
     override fun placeDialogTitle(isFavorite: Boolean) = if (isFavorite) "Edit Favorite" else "Save Favorite"
+    override fun deleteFavoriteQuestion(placeName: String) = "Delete $placeName from favorites?"
     override fun loading(placeName: String?) = "Loading forecast for $placeName…"
     override fun loadError(error: ForecastLoadError) = "The forecast service did not answer in time. Try again."
     override fun fellBackTo(modelName: String) = "Fell back to $modelName"
     override fun age(age: ForecastAge) = "${age.value} h old"
+    override fun modeLabel(mode: ForecastMode) = ForecastPreviewData.modeLabels.getValue(mode)
     override fun favoriteButtonName(isFavorite: Boolean) = "Favorites"
     override fun modeName(mode: ForecastMode, selected: Boolean) = mode.name
     override fun placeName(name: String): String? = null
@@ -77,7 +79,7 @@ internal object PreviewForecastScreenPlatform : ForecastScreenPlatform {
 
     @Composable
     override fun Dialog(
-        title: String,
+        title: String?,
         onDismiss: () -> Unit,
         confirmActions: @Composable () -> Unit,
         dismissAction: (@Composable () -> Unit)?,

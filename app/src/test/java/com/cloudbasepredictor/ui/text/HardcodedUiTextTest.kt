@@ -83,14 +83,14 @@ class HardcodedUiTextTest {
             "TopLevelDestination.kt",
             "ForecastTestTags.kt",
             "MapLayerStyle.kt",
-            "ForecastReadyUiStateFactory.kt",
+            "EnglishForecastTexts.kt",
         )
 
         /** Settled abbreviations, formats, data keys and the chart states that screen readers speak in English. */
         val NOT_TRANSLATED = setOf(
             "CCL", "CAPE", "CIN", "PBL", "hPa", "- hPa",
             "EEE", "dMMM", "UTC", "dd.MM.yyyy h:mma",
-            "name", "placeId", "launchSiteId", "debug", "release",
+            "name", "placeId", "launchSiteId", "debug", "release", "package",
             "cursor", "idle", "pinned", "tracking",
             "Legacy forecast route restored without placeLocation",
             "Invalid forecast placeLocation route argument:",

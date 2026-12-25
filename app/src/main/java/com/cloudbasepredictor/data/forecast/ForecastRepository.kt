@@ -3,26 +3,32 @@ package com.cloudbasepredictor.data.forecast
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
+import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.di.IoDispatcher
-import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.DEFAULT_FORECAST_DAYS
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.forecastDaysAsked
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -30,28 +36,33 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 interface ForecastRepository {
-    fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?>
-
-    fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int = 1,
-    ): Boolean
-
-    /** Returns true if the cache already has the full visible forecast horizon. */
-    fun isFullyCached(placeId: String, model: ForecastModel): Boolean
-
     /**
-     * Loads the forecast and publishes it to [observeForecast]. When the download fails or is slow
-     * and nothing is shown yet, the last saved forecast is published instead; a failure is thrown
-     * in any case, see [toForecastLoadError].
+     * Loads the forecast from memory, the saved forecasts or the network and returns it; a download is
+     * kept in memory and saved. A failure is thrown, see [toForecastLoadError]; [savedForecast] can stand
+     * in then. A download that the data source or a cleared cache made obsolete throws
+     * [SupersededForecastException].
      */
     suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean = false,
         model: ForecastModel = ForecastModel.BEST_MATCH,
-        forecastDays: Int = MAX_FORECAST_DAYS,
-    )
+        forecastDays: Int = DEFAULT_FORECAST_DAYS,
+    ): ForecastSnapshot
+
+    /** Changes when the data source changes or the caches are cleared; a forecast shown before is obsolete then. */
+    val cacheGeneration: Flow<ForecastCacheGeneration>
+
+    /** The forecast of [place] and [model] still in memory for the current data source, current or not. */
+    fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot?
+
+    /**
+     * The saved forecast that can stand in for a failed or slow download, or null. Never throws but for
+     * cancellation: a database failure is reported and gives null.
+     */
+    suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot?
+
+    /** [snapshot] with the terrain heights around [place], again when they arrive. */
+    fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot>
 
     /** Delete cached forecasts older than [cutoffMillis]. */
     suspend fun cleanupOldForecasts(cutoffMillis: Long)
@@ -66,6 +77,8 @@ class InMemoryForecastRepository @Inject constructor(
     private val dataSourceRepository: DataSourceRepository,
     private val simulatedForecastDataSource: SimulatedForecastDataSource,
     private val forecastCacheStore: ForecastCacheStore,
+    private val terrainHeightsRepository: TerrainHeightsRepository,
+    private val modelRunLookup: ModelRunLookup,
     private val databaseErrorManager: DatabaseErrorManager,
     private val json: Json,
     private val clock: AppClock,
@@ -74,40 +87,44 @@ class InMemoryForecastRepository @Inject constructor(
     private val cachedForecasts = ForecastMemoryCache()
     // Fetches and DB reads may overlap; commits and invalidation must be ordered together.
     private val cacheCommitMutex = Mutex()
-    private var cacheGeneration = 0L
+    private var requestGeneration = 0L
+    // Written under the commit lock on the IO dispatcher, read by peek on the main thread.
+    @Volatile
     private var cacheDataSource: DataSourcePreference? = null
+    private val clearedCaches = MutableStateFlow(0L)
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> =
-        cachedForecasts.observe(cacheKey(placeId, model))
+    override val cacheGeneration: Flow<ForecastCacheGeneration> =
+        combine(dataSourceRepository.preference, clearedCaches, ::ForecastCacheGeneration).distinctUntilChanged()
 
-    override fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int,
-    ): Boolean {
-        val snapshot = cachedForecasts[cacheKey(placeId, model)] ?: return false
-        return snapshot.isCurrent(model, minimumForecastDays, clock.nowMillis())
-    }
+    override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+        if (dataSourceRepository.preference.value != DataSourcePreference.REAL) {
+            flowOf(snapshot)
+        } else {
+            terrainHeightsRepository.observe(place.latitude, place.longitude, snapshot.updatedAtUtcMillis)
+                .map { snapshot.copy(hourlyData = snapshot.hourlyData?.copy(terrainHeightsM = it)) }
+        }
 
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean {
-        return isCached(
-            placeId = placeId,
-            model = model,
-            minimumForecastDays = MAX_FORECAST_DAYS,
-        )
-    }
+    override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? =
+        cachedForecasts[cacheKey(place.id, model)]
+            ?.takeIf { cacheDataSource == dataSourceRepository.preference.value }
+
+    override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? =
+        withContext(ioDispatcher) {
+            if (dataSourceRepository.preference.value != DataSourcePreference.REAL) return@withContext null
+            readSavedForecast(place.id, model)?.takeIf { it.isUsableOffline(clock.nowMillis()) }?.toSnapshot()
+        }
 
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
         model: ForecastModel,
         forecastDays: Int,
-    ) = withContext(ioDispatcher) {
+    ): ForecastSnapshot = withContext(ioDispatcher) {
         val key = cacheKey(place.id, model)
         val request = cacheCommitMutex.withLock {
             val source = dataSourceRepository.preference.value
             if (source != cacheDataSource) {
-                cacheGeneration += 1
+                requestGeneration += 1
                 cacheDataSource = source
                 cachedForecasts.clear()
             }
@@ -116,31 +133,31 @@ class InMemoryForecastRepository @Inject constructor(
             val existing = cachedForecasts[key]
             if (!forceRefresh && existing != null && existing.isCurrent(model, forecastDays, clock.nowMillis())) {
                 cachedForecasts.put(key, existing)
-                return@withContext
+                return@withContext existing
             }
-            CacheRequest(cacheGeneration, source)
+            CacheRequest(requestGeneration, source)
         }
 
         // 2. Check DB cache (only for REAL data source)
         if (!forceRefresh && request.source == DataSourcePreference.REAL) {
             val saved = readSavedForecast(place.id, model)
             if (saved != null && saved.isCurrent(forecastDays, clock.nowMillis())) {
+                val snapshot = saved.toSnapshot()
                 cacheCommitMutex.withLock {
                     currentCoroutineContext().ensureActive()
-                    if (isCurrent(request)) cachedForecasts.put(key, saved.toSnapshot())
+                    if (!isCurrent(request)) throw SupersededForecastException()
+                    cachedForecasts.put(key, snapshot)
                 }
-                return@withContext
+                return@withContext snapshot
             }
         }
 
         // 3. Fetch from network, assets, or generate fake data
-        val snapshot = fetchWithSavedFallback(showSaved = { showSavedForecast(place.id, model, request) }) {
-            fetchSnapshot(place, model, forecastDays, request.source)
-        }
+        val snapshot = fetchSnapshot(place, model, forecastDays, request.source)
 
         cacheCommitMutex.withLock {
             currentCoroutineContext().ensureActive()
-            if (!isCurrent(request)) return@withLock
+            if (!isCurrent(request)) throw SupersededForecastException()
 
             // Keep the durable write inside the commit so clear cannot be overtaken by it.
             if (request.source == DataSourcePreference.REAL) {
@@ -151,23 +168,15 @@ class InMemoryForecastRepository @Inject constructor(
                     forecastDays = snapshot.forecastDays,
                     hourlyData = requireNotNull(snapshot.hourlyData),
                     fetchedAtMillis = snapshot.updatedAtUtcMillis,
+                    modelRun = snapshot.modelRun,
                 )
             }
 
             currentCoroutineContext().ensureActive()
-            if (isCurrent(request)) cachedForecasts.put(key, snapshot)
+            if (!isCurrent(request)) throw SupersededForecastException()
+            cachedForecasts.put(key, snapshot)
         }
-    }
-
-    /** Publishes the saved forecast unless this place and model already show one. */
-    private suspend fun showSavedForecast(placeId: String, model: ForecastModel, request: CacheRequest) {
-        val key = cacheKey(placeId, model)
-        if (request.source != DataSourcePreference.REAL || cachedForecasts[key] != null) return
-        val saved = readSavedForecast(placeId, model)?.takeIf { it.isUsableOffline(clock.nowMillis()) } ?: return
-        cacheCommitMutex.withLock {
-            currentCoroutineContext().ensureActive()
-            if (isCurrent(request) && cachedForecasts[key] == null) cachedForecasts.put(key, saved.toSnapshot())
-        }
+        snapshot
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = withContext(ioDispatcher) {
@@ -187,8 +196,9 @@ class InMemoryForecastRepository @Inject constructor(
 
     override suspend fun clearAllCaches() = withContext(ioDispatcher) {
         cacheCommitMutex.withLock {
-            cacheGeneration += 1
+            requestGeneration += 1
             cachedForecasts.clear()
+            clearedCaches.update { it + 1 }
             try {
                 forecastCacheStore.deleteAll()
             } catch (e: CancellationException) {
@@ -208,19 +218,19 @@ class InMemoryForecastRepository @Inject constructor(
     ): ForecastSnapshot {
         return when (source) {
             DataSourcePreference.FAKE -> {
-                val fakeDays = generateFakeDays(forecastDays)
+                val now = clock.nowMillis()
+                val hourlyData = fakeForecastData(place, forecastDays, now)
                 ForecastSnapshot(
-                    days = fakeDays,
-                    updatedAtUtcMillis = clock.nowMillis(),
+                    updatedAtUtcMillis = now,
+                    hourlyData = hourlyData,
                     resolvedModel = model,
-                    forecastDays = fakeDays.size,
+                    forecastDays = forecastDays,
                 )
             }
             DataSourcePreference.SIMULATED -> {
                 val hourlyData = simulatedForecastDataSource.loadForecastData(clock.nowMillis())
                 val now = clock.nowMillis()
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
                     updatedAtUtcMillis = now,
                     hourlyData = hourlyData,
                     resolvedModel = ForecastModel.ICON_SEAMLESS,
@@ -228,31 +238,43 @@ class InMemoryForecastRepository @Inject constructor(
                 )
             }
             DataSourcePreference.REAL -> {
-                val (resolvedModel, hourlyData) = openMeteoRemoteDataSource.getHourlyForecastWithFallback(
+                val (resolvedModel, downloaded, modelRun) = fetchWithModelRun(
+                    lookup = modelRunLookup,
+                    requestedModel = model,
                     latitude = place.latitude,
                     longitude = place.longitude,
-                    requestedModel = model,
-                    forecastDays = forecastDays,
-                )
-                if (!hourlyData.hasRequiredForecastWindow(forecastDays)) {
-                    throw IncompleteForecastDataException()
+                ) {
+                    openMeteoRemoteDataSource.getHourlyForecastWithFallback(
+                        latitude = place.latitude,
+                        longitude = place.longitude,
+                        requestedModel = model,
+                        forecastDays = forecastDays,
+                    )
                 }
-                val now = clock.nowMillis()
-                val loadedForecastDays = hourlyData.dailyForecasts.size.coerceAtMost(forecastDays)
+                val daysAsked = forecastDaysAsked(model, resolvedModel, forecastDays)
+                val hourlyData = downloaded.acceptedForecastWindow(daysAsked) { shownDays(place.id, model) }
                 ForecastSnapshot(
-                    days = hourlyData.dailyForecasts,
-                    updatedAtUtcMillis = now,
+                    updatedAtUtcMillis = clock.nowMillis(),
                     hourlyData = hourlyData,
                     resolvedModel = resolvedModel,
-                    forecastDays = loadedForecastDays,
+                    forecastDays = daysAsked,
+                    modelRun = modelRun,
                 )
             }
         }
     }
 
+    /** The days from today on of the forecast that a download would replace: in memory, else saved. */
+    private suspend fun shownDays(placeId: String, model: ForecastModel): Int {
+        val now = clock.nowMillis()
+        val shown = cachedForecasts[cacheKey(placeId, model)]?.hourlyData
+            ?: readSavedForecast(placeId, model)?.takeIf { it.isUsableOffline(now) }?.hourlyData
+        return shown?.withoutPastDays(now)?.dailyForecasts?.size ?: 0
+    }
+
     /** Called while holding [cacheCommitMutex]. */
     private fun isCurrent(request: CacheRequest): Boolean =
-        request.generation == cacheGeneration &&
+        request.generation == requestGeneration &&
             request.source == dataSourceRepository.preference.value
 
     private data class CacheRequest(val generation: Long, val source: DataSourcePreference)
@@ -278,6 +300,7 @@ class InMemoryForecastRepository @Inject constructor(
         forecastDays: Int,
         hourlyData: HourlyForecastData,
         fetchedAtMillis: Long,
+        modelRun: ModelRun?,
     ) {
         if (!databaseErrorManager.isCacheAvailable) return
         val entity = ForecastCacheRecord(
@@ -287,7 +310,8 @@ class InMemoryForecastRepository @Inject constructor(
             forecastDays = forecastDays,
             hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
             fetchedAtMillis = fetchedAtMillis,
-            nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
+            nextExpectedUpdateMillis = nextExpectedRunMillis(fetchedAtMillis, resolvedModel, modelRun),
+            modelRun = modelRun,
         )
         try {
             forecastCacheStore.upsert(entity)
@@ -301,43 +325,40 @@ class InMemoryForecastRepository @Inject constructor(
     }
 }
 
+/** What makes a shown forecast obsolete: the data source and the number of times the caches were cleared. */
+data class ForecastCacheGeneration(val source: DataSourcePreference, val clears: Long)
+
+/** The download finished after the data source changed or the caches were cleared; nothing of it is kept. */
+class SupersededForecastException : IllegalStateException("The forecast request was superseded.")
+
 private fun cacheKey(placeId: String, model: ForecastModel): String {
     return "$placeId:${model.apiName}"
 }
 
 /** When this forecast expires, see [forecastExpiresAtMillis]. */
 internal fun ForecastSnapshot.expiresAtMillis(requestedModel: ForecastModel): Long =
-    forecastExpiresAtMillis(hourlyData, updatedAtUtcMillis, resolvedModel ?: requestedModel)
+    forecastExpiresAtMillis(hourlyData, updatedAtUtcMillis, resolvedModel ?: requestedModel, modelRun)
 
 /** When this forecast needs a refresh, seen at [nowMillis]; see [forecastRefreshAtMillis]. */
 internal fun ForecastSnapshot.refreshAtMillis(requestedModel: ForecastModel, nowMillis: Long): Long =
     forecastRefreshAtMillis(updatedAtUtcMillis, expiresAtMillis(requestedModel), nowMillis)
 
-private fun ForecastSnapshot.isCurrent(
+/** True when the day [dayIndex] days after today is outdated at [nowMillis]; see [isForecastOutdated]. */
+internal fun ForecastSnapshot.isOutdatedFor(requestedModel: ForecastModel, dayIndex: Int, nowMillis: Long): Boolean =
+    isForecastOutdated(nowMillis, updatedAtUtcMillis, expiresAtMillis(requestedModel), modelRun, dayIndex)
+
+/** True when this forecast serves a request for [minimumForecastDays] of [requestedModel] at [nowMillis]. */
+internal fun ForecastSnapshot.isCurrent(
     requestedModel: ForecastModel,
     minimumForecastDays: Int,
     nowMillis: Long,
-): Boolean = forecastDays >= minimumForecastDays && nowMillis < refreshAtMillis(requestedModel, nowMillis)
+): Boolean = coversForecastDays(forecastDays, resolvedModel, minimumForecastDays) &&
+    nowMillis < refreshAtMillis(requestedModel, nowMillis)
 
 private fun SavedForecast.toSnapshot() = ForecastSnapshot(
-    days = hourlyData.dailyForecasts,
     updatedAtUtcMillis = fetchedAtMillis,
     hourlyData = hourlyData,
     resolvedModel = resolvedModel,
     forecastDays = forecastDays,
+    modelRun = modelRun,
 )
-
-private fun generateFakeDays(count: Int): List<DailyForecast> {
-    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    val calendar = Calendar.getInstance(Locale.US)
-    return List(count) { index ->
-        calendar.timeInMillis = System.currentTimeMillis()
-        calendar.add(Calendar.DAY_OF_YEAR, index)
-        DailyForecast(
-            date = dateFormat.format(calendar.time),
-            maxTemperatureCelsius = 18.0 + index,
-            minTemperatureCelsius = 9.0 + (index * 0.6),
-            weatherCode = if (index % 2 == 0) 1 else 3,
-        )
-    }
-}

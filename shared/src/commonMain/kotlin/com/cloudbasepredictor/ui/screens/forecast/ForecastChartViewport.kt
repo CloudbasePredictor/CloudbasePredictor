@@ -2,7 +2,6 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 data class ForecastChartViewport(
     val visibleTopAltitudeKm: Float = DEFAULT_TOP_ALTITUDE_KM,
-    val defaultTopAltitudeKm: Float = DEFAULT_TOP_ALTITUDE_KM,
     val maxTopAltitudeKm: Float = MAX_TOP_ALTITUDE_KM,
 ) {
     fun withVisibleTopAltitudeKm(topAltitudeKm: Float): ForecastChartViewport {
@@ -53,6 +52,6 @@ fun sanitizeTopAltitudeKm(
 }
 
 const val DEFAULT_TOP_ALTITUDE_KM = 4.5f
-internal const val MIN_TOP_ALTITUDE_KM = 1.5f
+const val MIN_TOP_ALTITUDE_KM = 1.5f
 const val MAX_TOP_ALTITUDE_KM = 12.5f
 private const val ZOOM_AMPLIFICATION_FACTOR = 2.5f

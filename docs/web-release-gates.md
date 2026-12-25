@@ -41,12 +41,18 @@ The browser gate verifies:
 - the initial raw and compressed transfer before opening the map;
 - a complete shareable forecast route and an accessible `Copy link` control
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
+- `Share favorites` in the list of favorites: `Copy link` writes the link of the
+  favorites (`FavoritesShareLink`) to the clipboard and `Show QR code` shows its QR
+  code in the same window; the page of such a link asks before it adds the places,
+  names the ones saved already, adds only the new one, takes the places out of the
+  address and does not ask again after a reload; a link cut short says so and offers
+  nothing to add;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
-  drawing region, nonblank screenshot pixels below the buttons over the chart, and a visual fingerprint distinct
+  drawing region, nonblank screenshot pixels across the chart, and a visual fingerprint distinct
   from the other three renderers;
-- the Cloud chart starting right below the model button and its caption with the
-  sunshine row and its sun symbol;
+- the Cloud chart starting with the sunshine row and its sun symbol at the top
+  of the chart, with no controls over it;
 - the DOM-hosted MapLibre adapter, its visibly sized real canvas,
   accessibility-tree layer and geolocation controls, and its lazy chunk after
   startup (by stable name when available, otherwise by a MapLibre content
@@ -60,13 +66,21 @@ The browser gate verifies:
   leaving it alone on Cloud, which scrolls instead;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
-  deleting and saving again;
+  deleting only after a question, whose Cancel keeps the favorite and the typed
+  name, and saving again;
 - the map panel under the chart: the chart shrinks and ends above the open map,
   the crosshair is visible in screenshot pixels, favorites are labeled, the
   attribution is shown, and an ignored short move is explained;
 - the Favorites dialog that opens by itself over the start map, at 390x844 and
-  1280x800: it changes the pixels above the map, `Close` and `Open forecast`
-  take real mouse clicks, and a click outside does not reach the map;
+  1280x800: it changes the pixels above the map, `Close`, the bin and the row
+  take real mouse clicks, a click outside does not reach the map, the bin asks
+  before it removes only its own favorite, and Cancel, Escape and a click outside
+  the question keep the favorite and the list;
+- the Favorites dialog clicked through the accessibility tree, as a screen reader
+  does: the bin asks, and Cancel and Delete of the question answer it, while the
+  list stays open; `Close` closes it;
+- the terrain heights: a request has 25 points, a place asks once and not again
+  after a reload, and a place left after 1.5 seconds does not ask;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
@@ -76,7 +90,7 @@ The browser gate verifies:
   at 480 px of height, the rail gives way to the map button of the header below
   600 px of width, an open dialog and the loaded forecast survive turning the
   phone, the forecast is alone at first, the map that the rail opens beside it
-  leaves a readable chart, the age of the forecast and every control in sight and is
+  leaves a readable chart, the source of the forecast and every control in sight and is
   back after turning the phone twice, also the narrowest map keeps its controls apart and
   offers every layer, and Settings, About and the map with its manual form work
   beside the rail;
@@ -89,9 +103,11 @@ The browser gate verifies:
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, and one step back leads
   from a map that was moved several times to the place before;
+- the place name at 390x844 and beside the map at 1440x900: a name too long for its
+  room shrinks and is drawn whole, it does not end in an ellipsis;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
-  gets the height, every control whole and on screen, the way to the map, the
-  settings, About and back with real mouse clicks, and the favorites in reach
+  gets the height, every control whole and on screen, help in the place row, the
+  way to the map, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
   request for exactly the coordinates that the card names;
@@ -254,7 +270,7 @@ system dependencies with `npx playwright install --with-deps webkit`, or run the
 the image that CI uses, `mcr.microsoft.com/playwright:v<version>-noble`. Pull requests,
 deploys and releases run this gate on Linux so they never wait for the macOS runner
 pool. There it runs in that image, with the Playwright version of `package-lock.json`, so
-a slow Ubuntu mirror cannot use up the job limit. The nightly Periodic run uses macOS,
+a slow Ubuntu mirror cannot use up the job limit. The scheduled Periodic run uses macOS,
 the closest automated approximation of
 shipping Safari. Both are WebKit engine and Mobile Safari device emulation,
 not a physical-iPhone or App Store Safari test.

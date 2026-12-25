@@ -1,12 +1,12 @@
 package com.cloudbasepredictor.ui.preview
 
-import com.cloudbasepredictor.model.DailyForecast
-import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
@@ -36,6 +36,7 @@ object PreviewData {
     val settingsImperialUnits = UnitPreset.IMPERIAL
     val settingsAviationUnits = UnitPreset.AVIATION
     val settingsShowLaunchSites = true
+    const val settingsShowFoehn = true
     val settingsStartWithFavorites = true
 
     const val ABOUT_FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
@@ -67,6 +68,16 @@ object PreviewData {
         ),
     )
 
+    /** A link with Interlaken, saved here already, and two places that are new. */
+    val sharedFavoritesImport = planFavoritesImport(
+        saved = favoritePlaces,
+        incoming = listOf(
+            SharedFavorite("Interlaken", 46.5582, 7.8354),
+            SharedFavorite("Pilatus Kulm", 46.9792, 8.2555),
+            SharedFavorite("Brauneck", 47.6634, 11.5233),
+        ),
+    )
+
     val manualFavoriteName = "Brauneck South"
     val manualFavoriteCoordinates = "47.6468, 11.5216"
 
@@ -93,20 +104,6 @@ object PreviewData {
         landingName = "Lumbin",
         landingLatitude = 45.302,
         landingLongitude = 5.90612,
-    )
-
-    val dailyForecasts: List<DailyForecast> = List(7) { index ->
-        DailyForecast(
-            date = dateOffsetByDays(index),
-            maxTemperatureCelsius = 18.0 + index,
-            minTemperatureCelsius = 9.0 + (index * 0.6),
-            weatherCode = if (index % 2 == 0) 1 else 3,
-        )
-    }
-
-    val forecastSnapshot = ForecastSnapshot(
-        days = dailyForecasts,
-        updatedAtUtcMillis = 1_715_777_600_000L,
     )
 
     fun forecastDayChips(days: Int = 7): List<ForecastDayChipUiModel> {
@@ -145,11 +142,6 @@ object PreviewData {
     val forecastLoadingUiState = ForecastLoadingUiState(
         selectedPlace = savedPlace,
         selectedDayIndex = 0,
-    )
-
-    val forecastZoomedOutUiState = forecastReadyUiState.copy(
-        chartViewport = ForecastChartViewport(visibleTopAltitudeKm = 6.5f),
-        forecastText = "Zoomed-out layered forecast preview with extended altitude range.",
     )
 
     val forecastErrorUiState = ForecastErrorUiState(

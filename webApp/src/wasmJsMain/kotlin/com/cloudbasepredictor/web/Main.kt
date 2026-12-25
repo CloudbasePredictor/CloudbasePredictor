@@ -30,7 +30,10 @@ fun main() {
                 layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
                 panes = environment.panePreferences,
             )
-            if (started != opened) history.replace(started)
+            // A link of favorites is read once: Back or a reload must not offer its places again.
+            if (started != opened || SharedFavoritesRoute.isIn(window.location.hash)) {
+                history.replace(started)
+            }
             mutableStateOf(started)
         }
 
@@ -86,7 +89,7 @@ fun main() {
 }
 
 private fun WebAppEnvironment.addressedRoute(): WebRouteState =
-    WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.state.value.forecastModel)
+    WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.forecastModel.value)
 
 /** Ends the loading screen of index.html, which from then on leaves the page alone. */
 private fun removeStartupScreen() {

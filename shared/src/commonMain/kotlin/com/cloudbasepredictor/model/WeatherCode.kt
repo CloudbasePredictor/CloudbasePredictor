@@ -35,7 +35,10 @@ object WeatherCode {
     }
 
     /** Deterministic English fallback used by shared previews and non-localized callers. */
-    fun present(code: Int): WeatherCodePresentation = when (condition(code)) {
+    fun present(code: Int): WeatherCodePresentation = present(condition(code))
+
+    /** The English labels of [condition]. */
+    fun present(condition: WeatherCondition): WeatherCodePresentation = when (condition) {
         WeatherCondition.CLEAR_SKY -> WeatherCodePresentation(label = "Clear sky", shortLabel = "Clear")
         WeatherCondition.PARTLY_CLOUDY -> WeatherCodePresentation(label = "Partly cloudy", shortLabel = "Cloudy")
         WeatherCondition.FOG -> WeatherCodePresentation(label = "Fog", shortLabel = "Fog")

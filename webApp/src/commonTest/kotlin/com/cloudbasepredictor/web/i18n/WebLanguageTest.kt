@@ -2,6 +2,7 @@ package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
@@ -9,6 +10,7 @@ import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.forecastHelpSummary
+import com.cloudbasepredictor.ui.screens.forecast.thermicTypicalDeviation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,62 +20,62 @@ import kotlin.test.assertTrue
 class WebLanguageTest {
     @Test
     fun fromTag_matchesPrimarySubtagElseEnglish() {
-        assertEquals(WebLanguage.GERMAN, WebLanguage.fromTag("de-DE"))
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.fromTag("en-US"))
-        assertEquals(WebLanguage.RUSSIAN, WebLanguage.fromTag("ru"))
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.fromTag("xx"))
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.fromTag(null))
+        assertEquals(AppLanguage.GERMAN, WebLanguages.fromTag("de-DE"))
+        assertEquals(AppLanguage.ENGLISH, WebLanguages.fromTag("en-US"))
+        assertEquals(AppLanguage.RUSSIAN, WebLanguages.fromTag("ru"))
+        assertEquals(AppLanguage.ENGLISH, WebLanguages.fromTag("xx"))
+        assertEquals(AppLanguage.ENGLISH, WebLanguages.fromTag(null))
     }
 
     @Test
     fun resolve_systemUsesTagOtherwiseSelf() {
-        assertEquals(WebLanguage.FRENCH, WebLanguage.SYSTEM.resolve("fr-CH"))
-        assertEquals(WebLanguage.RUSSIAN, WebLanguage.RUSSIAN.resolve("de-DE"))
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.SYSTEM.resolve(null))
+        assertEquals(AppLanguage.FRENCH, AppLanguage.SYSTEM.resolve("fr-CH"))
+        assertEquals(AppLanguage.RUSSIAN, AppLanguage.RUSSIAN.resolve("de-DE"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.SYSTEM.resolve(null))
     }
 
     @Test
     fun everyLanguageKeepsItsOwnTranslation() {
-        assertEquals(germanWebStrings, webStringsFor(WebLanguage.GERMAN))
-        assertEquals(georgianWebStrings, webStringsFor(WebLanguage.GEORGIAN))
-        assertEquals(thaiWebStrings, webStringsFor(WebLanguage.THAI))
-        assertEquals(chineseWebStrings, webStringsFor(WebLanguage.CHINESE))
-        assertNotEquals(englishWebStrings, webStringsFor(WebLanguage.GEORGIAN))
-        assertNotEquals(englishWebStrings, webStringsFor(WebLanguage.THAI))
-        assertNotEquals(englishWebStrings, webStringsFor(WebLanguage.CHINESE))
+        assertEquals(germanWebStrings, webStringsFor(AppLanguage.GERMAN))
+        assertEquals(georgianWebStrings, webStringsFor(AppLanguage.GEORGIAN))
+        assertEquals(thaiWebStrings, webStringsFor(AppLanguage.THAI))
+        assertEquals(chineseWebStrings, webStringsFor(AppLanguage.CHINESE))
+        assertNotEquals(englishWebStrings, webStringsFor(AppLanguage.GEORGIAN))
+        assertNotEquals(englishWebStrings, webStringsFor(AppLanguage.THAI))
+        assertNotEquals(englishWebStrings, webStringsFor(AppLanguage.CHINESE))
     }
 
     // The canvas draws scripts without a loaded font as empty boxes, so such a language must be
     // unreachable from the menu, from a stored choice and from the browser locale.
     @Test
     fun languagesWithoutACanvasFontResolveToEnglishEverywhere() {
-        val withoutFont = listOf(WebLanguage.GEORGIAN, WebLanguage.THAI, WebLanguage.CHINESE)
+        val withoutFont = listOf(AppLanguage.CHINESE, AppLanguage.THAI, AppLanguage.GEORGIAN)
 
-        assertEquals(withoutFont, WebLanguage.entries.filterNot { it.canvasFontAvailable })
+        assertEquals(withoutFont, AppLanguage.entries.filterNot { it.canvasFontAvailable })
         withoutFont.forEach { language ->
-            assertFalse(language in WebLanguage.selectable, language.name)
-            assertFalse(language in WebLanguage.menuOptions, language.name)
-            assertEquals(WebLanguage.ENGLISH, language.resolve("de-DE"), language.name)
-            assertEquals(WebLanguage.ENGLISH, WebLanguage.fromTag(language.tag), language.name)
-            assertEquals(WebLanguage.ENGLISH, WebLanguage.SYSTEM.resolve(language.tag), language.name)
+            assertFalse(language in WebLanguages.selectable, language.name)
+            assertFalse(language in WebLanguages.menuOptions, language.name)
+            assertEquals(AppLanguage.ENGLISH, language.resolve("de-DE"), language.name)
+            assertEquals(AppLanguage.ENGLISH, WebLanguages.fromTag(language.languageTag), language.name)
+            assertEquals(AppLanguage.ENGLISH, AppLanguage.SYSTEM.resolve(language.languageTag), language.name)
         }
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.SYSTEM.resolve("th-TH"))
-        assertEquals(WebLanguage.ENGLISH, WebLanguage.SYSTEM.resolve("zh-Hans-CN"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.SYSTEM.resolve("th-TH"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.SYSTEM.resolve("zh-Hans-CN"))
     }
 
     @Test
-    fun menuOffersSystemFirstThenEveryLanguageTheCanvasCanDraw() {
+    fun menuOffersSystemFirstThenEveryLanguageTheCanvasCanDrawInTheOrderOfTheApp() {
         assertEquals(
             listOf(
-                WebLanguage.SYSTEM,
-                WebLanguage.ENGLISH,
-                WebLanguage.GERMAN,
-                WebLanguage.SPANISH,
-                WebLanguage.FRENCH,
-                WebLanguage.PORTUGUESE,
-                WebLanguage.RUSSIAN,
+                AppLanguage.SYSTEM,
+                AppLanguage.ENGLISH,
+                AppLanguage.SPANISH,
+                AppLanguage.GERMAN,
+                AppLanguage.RUSSIAN,
+                AppLanguage.FRENCH,
+                AppLanguage.PORTUGUESE,
             ),
-            WebLanguage.menuOptions,
+            WebLanguages.menuOptions,
         )
     }
 
@@ -81,7 +83,7 @@ class WebLanguageTest {
     // script the bundled font lacks, and cannot stay hidden once its text is drawable.
     @Test
     fun canvasFontFlagMatchesTheScriptOfEveryTranslation() {
-        WebLanguage.entries.filterNot { it == WebLanguage.SYSTEM }.forEach { language ->
+        AppLanguage.entries.filterNot { it == AppLanguage.SYSTEM }.forEach { language ->
             val strings = webStringsFor(language)
             val sample = listOf(
                 language.displayName,
@@ -104,10 +106,10 @@ class WebLanguageTest {
 
     @Test
     fun helpIsTranslated() {
-        WebLanguage.selectable.forEach { language ->
+        WebLanguages.selectable.forEach { language ->
             val help = webStringsFor(language).forecastHelp
             assertTrue(help.allTexts().all(String::isNotBlank), language.name)
-            if (language != WebLanguage.ENGLISH) {
+            if (language != AppLanguage.ENGLISH) {
                 assertNotEquals(englishForecastHelpStrings.thermicSummary, help.thermicSummary, language.name)
             }
         }
@@ -121,19 +123,23 @@ class WebLanguageTest {
             ForecastMode.THERMIC to units.verticalSpeed.label,
             ForecastMode.WIND to units.windSpeed.label,
         )
-        WebLanguage.entries.forEach { language ->
+        AppLanguage.entries.forEach { language ->
             shownUnits.forEach { (mode, unit) ->
                 val state = ForecastPreviewData.stateForMode(mode).copy(displayUnits = units)
                 val text = forecastHelpSummary(state, webStringsFor(language).forecastHelp)
                 assertTrue(unit in text, "${language.name}: $text")
                 assertTrue(defaultUnits.none { it in text }, "${language.name}: $text")
             }
+            val deviation = thermicTypicalDeviation(units, webStringsFor(language).forecastHelp)
+            listOf("1000–1300 ft", "650–1000 ft", "500–650 ft").forEach { range ->
+                assertTrue(range in deviation, "${language.name}: $deviation")
+            }
         }
     }
 
     @Test
     fun cloudHelpExplainsTheCaptionsOfTheChart() {
-        WebLanguage.entries.forEach { language ->
+        AppLanguage.entries.forEach { language ->
             val strings = webStringsFor(language)
             val chart = strings.forecastChart
             val layers = "${chart.cloudHigh} / ${chart.cloudMid} / ${chart.cloudLow}"
@@ -145,7 +151,7 @@ class WebLanguageTest {
     /** On a screen of 320 dp the panel of the thermic chart holds 37 characters of its fixed-width font. */
     @Test
     fun limitOfTheThermalIsALabelWithItsReasonAndFitsThePanel() {
-        WebLanguage.entries.forEach { language ->
+        AppLanguage.entries.forEach { language ->
             val chart = webStringsFor(language).forecastChart
             val confidence = listOf(chart.confidenceHigh, chart.confidenceMedium, chart.confidenceLow)
                 .maxBy(String::length)
@@ -163,7 +169,7 @@ class WebLanguageTest {
     fun forecastAgeIsTranslatedAndDrawable() {
         assertEquals("12 h old", englishWebStrings.forecastAge.text(ForecastAge(12, ForecastAgeUnit.HOURS)))
         assertEquals("2 дня назад", russianWebStrings.forecastAge.text(ForecastAge(2, ForecastAgeUnit.DAYS)))
-        WebLanguage.selectable.forEach { language ->
+        WebLanguages.selectable.forEach { language ->
             val strings = webStringsFor(language)
             val texts = ForecastAgeUnit.entries.map { strings.forecastAge.text(ForecastAge(3, it)) } +
                 listOf(strings.forecastAge.outdated, strings.couldNotRefresh, strings.couldNotRefreshOffline)
@@ -174,7 +180,7 @@ class WebLanguageTest {
 
     @Test
     fun favoritesStorageNoticeIsTranslated() {
-        val notices = WebLanguage.entries.filterNot { it == WebLanguage.SYSTEM }
+        val notices = AppLanguage.entries.filterNot { it == AppLanguage.SYSTEM }
             .map { webStringsFor(it).favoritesStorage }
         assertEquals(notices.size, notices.map { it.browserMayClear }.distinct().size)
         assertTrue(notices.all { "Android" in it.androidAppKeeps && "Android" in it.getAndroidApp })
@@ -182,7 +188,7 @@ class WebLanguageTest {
 
     @Test
     fun ignoredMapMovesNameTheLimit() {
-        WebLanguage.entries.forEach { language ->
+        AppLanguage.entries.forEach { language ->
             val strings = webStringsFor(language)
             assertTrue("%s" in strings.mapUpdateTooSoon, language.name)
             assertTrue("%s" in strings.mapUpdateTooClose, language.name)
@@ -200,13 +206,13 @@ class WebLanguageTest {
 
     @Test
     fun englishRemainsTheFallbackForUnknownLanguages() {
-        assertEquals(englishWebStrings, webStringsFor(WebLanguage.ENGLISH))
-        assertEquals(englishWebStrings, webStringsFor(WebLanguage.SYSTEM))
+        assertEquals(englishWebStrings, webStringsFor(AppLanguage.ENGLISH))
+        assertEquals(englishWebStrings, webStringsFor(AppLanguage.SYSTEM))
     }
 
     @Test
     fun everyLanguageHasCompleteForecastDateAndTemplateData() {
-        WebLanguage.entries.forEach { language ->
+        AppLanguage.entries.forEach { language ->
             val forecast = webStringsFor(language).forecast
             assertEquals(7, forecast.weekdayShort.size, language.name)
             assertEquals(12, forecast.monthShort.size, language.name)
@@ -257,8 +263,8 @@ class WebLanguageTest {
 
     @Test
     fun feedbackChatIsRussianOnlyForRussian() {
-        WebLanguage.entries.forEach { language ->
-            val expected = if (language == WebLanguage.RUSSIAN) {
+        AppLanguage.entries.forEach { language ->
+            val expected = if (language == AppLanguage.RUSSIAN) {
                 "https://t.me/cloudbasepredictor_ru"
             } else {
                 "https://t.me/cloudbasepredictor_en"
@@ -273,10 +279,11 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     thermicSummary,
     thermicModelBlocksInfo,
     thermicCursorInfo,
+    thermicTypicalDeviation,
     thermicDashedLinesTitle,
     thermicDryTopLine,
-    thermicCloudBaseLine,
-    thermicMoistTopLine,
+    thermicCumulusLegend,
+    thermicCumulusPossibleLegend,
     thermicPressureLevelsLine,
     stuveTitle,
     stuveSummary,
@@ -294,6 +301,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     windTitle,
     windSummary,
     windModelLevelsInfo,
+    windSurfaceRowInfo,
     windMoistureTitle,
     windCclLine,
     cloudTitle,
@@ -305,6 +313,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     statusNoPlace,
     modelLabel,
     dataDownloadedLabel,
+    modelRunLabel,
     thermicScaleStart,
     windScaleStart,
     scaleMaximum,

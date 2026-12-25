@@ -20,8 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
@@ -41,7 +39,6 @@ internal fun ForecastChart(
     description: String?,
     strings: ForecastScreenStrings,
     overlayBackHandler: ForecastOverlayBackHandler,
-    topOverlayClearance: Dp,
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
 ) {
@@ -91,7 +88,6 @@ internal fun ForecastChart(
                 strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.CLOUD_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
-                topOverlayClearance = topOverlayClearance,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -122,7 +118,6 @@ private fun ForecastChartPreview() {
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
             strings = PreviewForecastScreenStrings,
             overlayBackHandler = ignoreForecastOverlayBack,
-            topOverlayClearance = 0.dp,
             actions = previewForecastScreenActions,
         )
     }

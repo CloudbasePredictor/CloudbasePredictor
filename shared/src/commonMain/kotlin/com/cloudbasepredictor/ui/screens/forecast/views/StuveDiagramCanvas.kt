@@ -43,7 +43,6 @@ import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.domain.forecast.dryAdiabatTempC
 import com.cloudbasepredictor.domain.forecast.mixingRatioTemperatureC
-import com.cloudbasepredictor.domain.forecast.moistAdiabatTempC
 import com.cloudbasepredictor.domain.forecast.potentialTemperatureK
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
@@ -53,7 +52,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_C
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.STUVE_DRY_ADIABAT_THETAS_K
 import com.cloudbasepredictor.ui.screens.forecast.STUVE_MIXING_RATIO_VALUES_GKG
-import com.cloudbasepredictor.ui.screens.forecast.STUVE_MOIST_ADIABAT_THETAS_K
 import com.cloudbasepredictor.ui.screens.forecast.StuveActiveThetaKKey
 import com.cloudbasepredictor.ui.screens.forecast.StuveForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.StuveProfilePoint
@@ -379,16 +377,12 @@ internal fun StuveDiagramCanvas(
                 )
             }
 
-            val moistPressures = buildReferencePressures(chartBottomPressure, topPressure, stepHpa = 25f)
-            STUVE_MOIST_ADIABAT_THETAS_K.forEach { theta ->
-                drawAdiabat(
-                    pressures = moistPressures,
-                    computeTemp = { pressure -> moistAdiabatTempC(theta, pressure) },
-                    mapXY = { temperature, pressure -> Offset(temperatureToX(temperature, pressure), pressureToY(pressure)) },
-                    plotLeft = plotLeft,
-                    plotRight = plotRight,
-                    plotTop = plotTop,
-                    plotBottom = plotBottom,
+            val moistPressures = moistAdiabatPressures(chartBottomPressure, topPressure)
+            STUVE_MOIST_ADIABATS.forEach { adiabat ->
+                drawDashedCurve(
+                    points = moistPressures.map { pressure ->
+                        Offset(temperatureToX(adiabat.temperatureAt(pressure), pressure), pressureToY(pressure))
+                    },
                     color = Color(0xFF2F8BAA).copy(alpha = 0.28f),
                     strokeWidth = 1.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),

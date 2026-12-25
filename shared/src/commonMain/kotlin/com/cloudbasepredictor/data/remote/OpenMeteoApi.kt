@@ -1,18 +1,13 @@
 package com.cloudbasepredictor.data.remote
 
+import com.cloudbasepredictor.util.toFixedDecimalString
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 interface OpenMeteoApi {
-    suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-        daily: String = "temperature_2m_max,temperature_2m_min,weather_code",
-        forecastDays: Int = 14,
-        timezone: String = "auto",
-    ): OpenMeteoForecastResponse
-
     /**
      * Fetch hourly forecast including surface and pressure-level variables.
      *
@@ -28,6 +23,23 @@ interface OpenMeteoApi {
         timezone: String = "auto",
         models: String? = null,
     ): OpenMeteoHourlyForecastResponse
+
+    /**
+     * Terrain heights of up to 100 points, metres ASL, in the order of [points]. The service counts each point as a
+     * call, so a failed request is not repeated here.
+     */
+    suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse
+
+    /**
+     * Hourly sea-level pressure at a few fixed points, one answer per point in the order of [points]. The service
+     * counts each point as a call.
+     */
+    suspend fun getSeaLevelPressure(
+        points: List<GeoPoint>,
+        model: String,
+        forecastDays: Int,
+        timezone: String,
+    ): List<OpenMeteoPressureResponse>
 }
 
 class KtorOpenMeteoApi(
@@ -35,24 +47,7 @@ class KtorOpenMeteoApi(
     baseUrl: String = OPEN_METEO_BASE_URL,
 ) : OpenMeteoApi {
     private val forecastEndpoint = "${baseUrl.trimEnd('/')}/v1/forecast"
-
-    override suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-        daily: String,
-        forecastDays: Int,
-        timezone: String,
-    ): OpenMeteoForecastResponse {
-        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
-            httpClient.get(forecastEndpoint) {
-                parameter("latitude", latitude)
-                parameter("longitude", longitude)
-                parameter("daily", daily)
-                parameter("forecast_days", forecastDays)
-                parameter("timezone", timezone)
-            }
-        }
-    }
+    private val elevationEndpoint = "${baseUrl.trimEnd('/')}/v1/elevation"
 
     override suspend fun getHourlyForecast(
         latitude: Double,
@@ -77,7 +72,58 @@ class KtorOpenMeteoApi(
             }
         }
     }
+
+    override suspend fun getSeaLevelPressure(
+        points: List<GeoPoint>,
+        model: String,
+        forecastDays: Int,
+        timezone: String,
+    ): List<OpenMeteoPressureResponse> {
+        return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
+            httpClient.get(forecastEndpoint) {
+                parameter("latitude", points.joinToString(",") { it.latitude.toCoordinateText() })
+                parameter("longitude", points.joinToString(",") { it.longitude.toCoordinateText() })
+                parameter("hourly", PRESSURE_MSL)
+                parameter("models", model)
+                parameter("forecast_days", forecastDays)
+                parameter("timezone", timezone)
+            }
+        }
+    }
+
+    override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse {
+        return executeJsonRequest {
+            httpClient.get(elevationEndpoint) {
+                parameter("latitude", points.joinToString(",") { it.latitude.toCoordinateText() })
+                parameter("longitude", points.joinToString(",") { it.longitude.toCoordinateText() })
+            }
+        }
+    }
 }
+
+@Serializable
+data class OpenMeteoElevationResponse(val elevation: List<Double?>)
+
+/** The answer for one point of [OpenMeteoApi.getSeaLevelPressure]. */
+@Serializable
+data class OpenMeteoPressureResponse(val hourly: OpenMeteoPressureHourly)
+
+/** Local times as yyyy-MM-ddTHH:mm and the sea-level pressure at them, hPa. */
+@Serializable
+data class OpenMeteoPressureHourly(
+    val time: List<String>,
+    @SerialName(PRESSURE_MSL)
+    val pressureMsl: List<Double?>,
+)
+
+internal const val PRESSURE_MSL = "pressure_msl"
+
+data class GeoPoint(val latitude: Double, val longitude: Double)
+
+/** Five decimals are about a metre; the terrain model has a grid of 90 m. */
+private fun Double.toCoordinateText(): String = toFixedDecimalString(COORDINATE_DECIMALS)
+
+private const val COORDINATE_DECIMALS = 5
 
 const val OPEN_METEO_BASE_URL = "https://api.open-meteo.com"
 

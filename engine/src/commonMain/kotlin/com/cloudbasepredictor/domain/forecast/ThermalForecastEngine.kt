@@ -62,6 +62,10 @@ data class ThermalForecastInput(
     val modelCinJKg: Float? = null,
     val liftedIndexC: Float? = null,
     val boundaryLayerHeightM: Float? = null,
+    /** The terrain around the place; null when its heights are unknown, then the formula without terrain applies. */
+    val terrain: ThermalTerrain? = null,
+    /** Largest trigger excess of the local calendar day, °C; tells a sunny day already in its morning. */
+    val dayMaxTriggerExcessC: Float? = null,
 )
 
 data class ThermalForecastResult(
@@ -86,6 +90,7 @@ data class ThermalForecastResult(
     val liftedIndexC: Float?,
     val boundaryLayerHeightM: Float?,
     val triggerExcessC: Float,
+    /** Excess over the 2 m air of the thermal that gives the nominal top, °C; negative on some crests. */
     val dryTopExcessC: Float,
     val effectiveRadiationWm2: Float?,
     val surfaceTemperatureC: Float,
@@ -99,6 +104,11 @@ data class ThermalForecastResult(
     val usedPressureLevels: List<ThermalSourceLevel>,
     val layers: List<ThermalForecastLayer>,
     val pressureLevelAltitudesKm: List<Float>,
+    /**
+     * Height from which cumulus are possible, km ASL, in an hour with thermals and without [cloudBaseKm]. A mark
+     * only: it changes nothing else of the result.
+     */
+    val cumulusPossibleKm: Float? = null,
 )
 
 data class ThermalForecastLayer(
@@ -116,8 +126,18 @@ data class ThermalForecastLayer(
     val warnings: List<ThermalForecastWarning> = emptyList(),
 )
 
+/**
+ * Thermal tops, updrafts and cloud base of one hour.
+ *
+ * With [ThermalForecastInput.terrain] the start of the thermals follows the terrain ([ThermalStart]) and a column has
+ * one updraft ([columnUpdraft]). Without it an older formula applies as a whole, tops and updrafts, because the newer
+ * one is worse at valley floors when it does not know the terrain.
+ */
 object ThermalForecastEngine {
-    fun analyze(input: ThermalForecastInput): ThermalForecastResult? {
+    fun analyze(input: ThermalForecastInput): ThermalForecastResult? = analyze(input, markCumulusPossible = true)
+
+    /** [markCumulusPossible] false leaves out [ThermalForecastResult.cumulusPossibleKm], to compare the rest. */
+    internal fun analyze(input: ThermalForecastInput, markCumulusPossible: Boolean): ThermalForecastResult? {
         val validatedProfile = buildValidatedProfileWithSurface(input)
         val profile = validatedProfile.levels
         if (profile.size < 2) return null
@@ -130,12 +150,13 @@ object ThermalForecastEngine {
         if (input.liftedIndexC == null) warnings += ThermalForecastWarning.MISSING_LIFTED_INDEX
 
         val heatingEstimate = estimateThermalHeatingEstimate(input.heatingInput)
-        val optimisticDryTopExcessC = if (optimisticDryTopAllowed(input, normalizedCinJKg)) {
+        val optimisticAllowed = optimisticDryTopAllowed(input, normalizedCinJKg)
+        val optimisticDryTopExcessC = if (optimisticAllowed) {
             heatingEstimate.optimisticDryTopExcessC
         } else {
             heatingEstimate.nominalDryTopExcessC
         }
-        val scenarios = listOf(
+        val scenariosWithoutTerrain = listOf(
             ThermalScenario(HEATING_CONSERVATIVE, heatingEstimate.conservativeDryTopExcessC),
             ThermalScenario(HEATING_NOMINAL, heatingEstimate.nominalDryTopExcessC),
             ThermalScenario(
@@ -143,8 +164,23 @@ object ThermalForecastEngine {
                 optimisticDryTopExcessC,
             ),
         )
-        val scenarioResults = scenarios.associate { scenario ->
-            scenario.name to analyzeTopScenario(input, profile, scenario.surfaceHeatingC)
+        val start = input.terrain?.let { ThermalStart(input, profile, it, heatingEstimate.triggerExcessC) }
+        val lineScales = listOf(
+            ThermalStart.LOW_LINE_SCALE,
+            1f,
+            if (optimisticAllowed) ThermalStart.HIGH_LINE_SCALE else 1f,
+        )
+        val scenarios = if (start == null) {
+            scenariosWithoutTerrain
+        } else {
+            scenariosWithoutTerrain.zip(lineScales) { scenario, lineScale ->
+                scenario.copy(surfaceHeatingC = start.excessC(lineScale, scenario.surfaceHeatingC))
+            }
+        }
+        val scenarioResults = scenarios.zip(lineScales).associate { (scenario, lineScale) ->
+            val topFromPlace = analyzeTopScenario(input, profile, scenario.surfaceHeatingC, start?.crestFreeAirC)
+            val topFromSlope = start?.slopeStartTop(lineScale)?.takeIf { it.topKm > topFromPlace.topKm }
+            scenario.name to (topFromSlope ?: topFromPlace)
         }
         val conservativeTop = scenarioResults.getValue(HEATING_CONSERVATIVE)
         val nominalTop = scenarioResults.getValue(HEATING_NOMINAL)
@@ -210,14 +246,21 @@ object ThermalForecastEngine {
             cloudBaseStatus = cloudBaseStatus,
             pblSanity = pblSanity,
         )
-        val layers = buildLayers(
-            input = input,
-            profile = profile,
-            scenarios = scenarios,
-            nominalTopKm = layerTopKm,
-            damping = damping,
-            pblSanity = pblSanity,
-        )
+        val dryTopAglM = ((nominalTop.topKm - input.elevationKm) * 1000f).coerceAtLeast(0f)
+        val layerContext = LayerContext(input, profile, layerTopKm, damping, pblSanity)
+        val layers = if (input.terrain == null) {
+            buildLayers(layerContext, scenarios)
+        } else {
+            val columnUpdraft = columnUpdraft(
+                input = input,
+                effectiveRadiationWm2 = heatingEstimate.effectiveRadiationWm2,
+                depthM = input.terrain.thermalDepthM(dryTopAglM),
+            )
+            // The updraft of the formula without terrain decides in which hours there are thermals at all.
+            buildLayers(layerContext, scenarios, columnUpdraft).takeIf {
+                buildLayers(layerContext, scenariosWithoutTerrain).any { it.isVisibleBelow(cloudBaseKm) }
+            }.orEmpty()
+        }
         val updraftLow = layers.maxOfOrNull { it.updraftLowMps } ?: 0f
         val updraftNominal = layers.maxOfOrNull { it.updraftNominalMps } ?: 0f
         val updraftHigh = layers.maxOfOrNull { it.updraftHighMps } ?: 0f
@@ -250,6 +293,18 @@ object ThermalForecastEngine {
             damping = damping,
         )
         val dryCapeCin = computeDryCapeCin(nominalThetaK, profile)
+        val marksCumulus = markCumulusPossible && cloudBaseKm == null && layers.any { it.isVisibleBelow(null) }
+        val cumulusPossibleKm = if (marksCumulus) {
+            cumulusPossibleKm(
+                input = input,
+                profile = profile,
+                surfaceMixingRatio = surfaceMixingRatio,
+                topHighKm = topHighKm,
+                cclKm = primaryCcl?.cclHeightMslM?.div(1000f),
+            )
+        } else {
+            null
+        }
 
         return ThermalForecastResult(
             topLowKm = topLowKm,
@@ -273,13 +328,13 @@ object ThermalForecastEngine {
             liftedIndexC = input.liftedIndexC,
             boundaryLayerHeightM = input.boundaryLayerHeightM,
             triggerExcessC = heatingEstimate.triggerExcessC,
-            dryTopExcessC = heatingEstimate.nominalDryTopExcessC,
+            dryTopExcessC = nominalTop.startExcessC,
             effectiveRadiationWm2 = heatingEstimate.effectiveRadiationWm2,
             surfaceTemperatureC = input.surfaceTemperatureC,
             surfacePressureHpa = input.surfacePressureHpa,
             elevationKm = input.elevationKm,
-            parcelStartTemperatureC = input.surfaceTemperatureC + heatingEstimate.nominalDryTopExcessC,
-            dryTopAglM = ((nominalTop.topKm - input.elevationKm) * 1000f).coerceAtLeast(0f),
+            parcelStartTemperatureC = input.surfaceTemperatureC + nominalTop.startExcessC,
+            dryTopAglM = dryTopAglM,
             computedCinJKg = dryCapeCin.cinJKg,
             cloudBaseStatus = cloudBaseStatus,
             warnings = warnings.toList(),
@@ -290,7 +345,31 @@ object ThermalForecastEngine {
                 .map { it.heightKm }
                 .distinctBy { (it * 1000f).toInt() }
                 .sorted(),
+            cumulusPossibleKm = cumulusPossibleKm,
         )
+    }
+
+    /**
+     * The mark "cumulus possible": when the upper edge of the top range comes within
+     * [CUMULUS_POSSIBLE_REACH_KM] of the condensation level of the 2 m air, the lower of that level and the
+     * convective condensation level.
+     */
+    private fun cumulusPossibleKm(
+        input: ThermalForecastInput,
+        profile: List<ProfileLevel>,
+        surfaceMixingRatio: Float,
+        topHighKm: Float,
+        cclKm: Float?,
+    ): Float? {
+        val surfaceThetaK = potentialTemperatureK(input.surfaceTemperatureC, input.surfacePressureHpa)
+        val surfaceLcl = findThermalLcl(surfaceThetaK, surfaceMixingRatio, profile, input.elevationKm)
+        // Without condensation inside the profile the search ends at its top level.
+        val condenses = surfaceLcl.pressureHpa > profile.last().pressureHpa
+        return if (condenses && topHighKm >= surfaceLcl.heightKm - CUMULUS_POSSIBLE_REACH_KM) {
+            min(surfaceLcl.heightKm, cclKm ?: surfaceLcl.heightKm).coerceAtLeast(input.elevationKm)
+        } else {
+            null
+        }
     }
 
     private fun buildValidatedProfileWithSurface(input: ThermalForecastInput): ValidatedThermalProfile {
@@ -370,57 +449,73 @@ object ThermalForecastEngine {
         )
     }
 
+    /**
+     * Top of a parcel that starts [surfaceHeatingC] warmer than the 2 m air. A parcel on a crest can start colder than
+     * the sun-warmed 2 m air there; it then rises when it is warmer than [crestFreeAirC], the free air at that height.
+     */
     private fun analyzeTopScenario(
         input: ThermalForecastInput,
         profile: List<ProfileLevel>,
         surfaceHeatingC: Float,
-    ): ThermalTopScenarioResult {
+        crestFreeAirC: Float?,
+    ): ThermalTop {
         val thetaK = potentialTemperatureK(input.surfaceTemperatureC + surfaceHeatingC, input.surfacePressureHpa)
         var previous = profile.first()
-        var previousDiff = dryAdiabatTempC(thetaK, previous.pressureHpa) - previous.temperatureC
+        var previousDiff = if (crestFreeAirC != null && surfaceHeatingC <= MIN_TOP_BUOYANCY_C) {
+            input.surfaceTemperatureC + surfaceHeatingC - crestFreeAirC
+        } else {
+            dryAdiabatTempC(thetaK, previous.pressureHpa) - previous.temperatureC
+        }
         if (previousDiff <= MIN_TOP_BUOYANCY_C) {
-            return ThermalTopScenarioResult(
+            return ThermalTop(
                 topKm = input.elevationKm,
                 bracketLower = previous,
                 bracketUpper = profile.getOrNull(1),
                 profileTopLimited = false,
+                startExcessC = surfaceHeatingC,
             )
         }
         for (index in 1 until profile.size) {
             val current = profile[index]
             val currentDiff = dryAdiabatTempC(thetaK, current.pressureHpa) - current.temperatureC
             if (currentDiff <= MIN_TOP_BUOYANCY_C) {
-                val fraction = (if (previousDiff - currentDiff > 0.001f) {
-                    previousDiff / (previousDiff - currentDiff)
-                } else {
-                    0.5f
-                }).coerceIn(0f, 1f)
-                return ThermalTopScenarioResult(
+                val fraction = crossingFraction(previousDiff, currentDiff)
+                return ThermalTop(
                     topKm = previous.heightKm + fraction * (current.heightKm - previous.heightKm),
                     bracketLower = previous,
                     bracketUpper = current,
                     profileTopLimited = false,
+                    startExcessC = surfaceHeatingC,
                 )
             }
             previous = current
             previousDiff = currentDiff
         }
-        return ThermalTopScenarioResult(
+        return ThermalTop(
             topKm = profile.last().heightKm,
             bracketLower = profile.getOrNull(profile.lastIndex - 1),
             bracketUpper = profile.last(),
             profileTopLimited = true,
+            startExcessC = surfaceHeatingC,
         )
     }
 
+    /** True when the chart draws this layer: its updraft is not negligible and it is not hidden by the cloud. */
+    private fun ThermalForecastLayer.isVisibleBelow(cloudBaseKm: Float?): Boolean {
+        val visibleTopKm = minOf(endAltitudeKm, cloudBaseKm?.minus(THERMAL_CLOUD_BASE_CLEARANCE_KM) ?: endAltitudeKm)
+        return updraftNominalMps >= MIN_DISPLAY_UPDRAFT_MPS &&
+            visibleTopKm > startAltitudeKm + THERMAL_MIN_VISIBLE_DEPTH_KM
+    }
+
+    /** The layers with the updraft of the whole column or, without one, from the buoyancy in each layer. */
     private fun buildLayers(
-        input: ThermalForecastInput,
-        profile: List<ProfileLevel>,
+        context: LayerContext,
         scenarios: List<ThermalScenario>,
-        nominalTopKm: Float,
-        damping: ThermalDamping,
-        pblSanity: PblSanity,
+        columnUpdraft: ColumnUpdraft? = null,
     ): List<ThermalForecastLayer> {
+        val (input, profile, nominalTopKm) = context
+        val damping = context.damping
+        val pblSanity = context.pblSanity
         if (nominalTopKm <= input.elevationKm + HEIGHT_EPSILON_KM) return emptyList()
         val heightProfile = profile.sortedBy(ProfileLevel::heightKm)
         val maxDisplayTopKm = min(nominalTopKm, highestRealProfileHeightKm(profile) ?: heightProfile.last().heightKm)
@@ -434,7 +529,9 @@ object ThermalForecastEngine {
                 val midPoint = interpolateProfileAtHeight(heightProfile, midKm) ?: break
                 val bottomPoint = interpolateProfileAtHeight(heightProfile, startKm) ?: break
                 val topPoint = interpolateProfileAtHeight(heightProfile, endKm) ?: break
-                val updrafts = scenarios.map { scenario ->
+                val updrafts = columnUpdraft?.run {
+                    listOf(lowMps, nominalMps, highMps).map { it.coerceIn(0f, MAX_UPDRAFT_MPS) }
+                } ?: scenarios.map { scenario ->
                     layerUpdraftMps(
                         input = input,
                         startKm = startKm,
@@ -736,7 +833,7 @@ object ThermalForecastEngine {
 
     private fun resolveConfidence(
         profile: List<ProfileLevel>,
-        nominalTop: ThermalTopScenarioResult,
+        nominalTop: ThermalTop,
         damping: ThermalDamping,
         input: ThermalForecastInput,
     ): ThermalForecastConfidence {
@@ -777,7 +874,7 @@ object ThermalForecastEngine {
 
     private fun resolveLimitingReason(
         input: ThermalForecastInput,
-        nominalTop: ThermalTopScenarioResult,
+        nominalTop: ThermalTop,
         cloudBaseKm: Float?,
         damping: ThermalDamping,
     ): ThermalLimitingReason {
@@ -1085,19 +1182,14 @@ object ThermalForecastEngine {
         val surfaceHeatingC: Float,
     )
 
-    private data class ThermalTopScenarioResult(
+    /** What the layers of one hour share. */
+    private data class LayerContext(
+        val input: ThermalForecastInput,
+        val profile: List<ProfileLevel>,
         val topKm: Float,
-        val bracketLower: ProfileLevel?,
-        val bracketUpper: ProfileLevel?,
-        val profileTopLimited: Boolean,
-    ) {
-        val bracketDepthKm: Float
-            get() = if (bracketLower != null && bracketUpper != null) {
-                abs(bracketUpper.heightKm - bracketLower.heightKm)
-            } else {
-                0f
-            }
-    }
+        val damping: ThermalDamping,
+        val pblSanity: PblSanity,
+    )
 
     private data class ThermalDamping(
         val factor: Float,
@@ -1143,8 +1235,6 @@ object ThermalForecastEngine {
     private const val HEATING_CONSERVATIVE = "conservative"
     private const val HEATING_NOMINAL = "nominal"
     private const val HEATING_OPTIMISTIC = "optimistic"
-    private const val GRAVITY_MPS2 = 9.81f
-    private const val KELVIN_OFFSET = 273.15f
     private const val UPDRAFT_SCALE = 0.56f
     private const val MAX_UPDRAFT_MPS = 10f
     private const val MAX_EFFECTIVE_UPDRAFT_LAYER_DEPTH_M = 230f
@@ -1159,6 +1249,7 @@ object ThermalForecastEngine {
     private const val NEAR_SURFACE_PROFILE_CHECK_M = 80f
     private const val NEAR_SURFACE_MAX_T2M_DIFFERENCE_C = 2.5f
     private const val CLOUD_BASE_REACH_TOLERANCE_KM = 0.05f
+    private const val CUMULUS_POSSIBLE_REACH_KM = 0.3f
     private const val SHALLOW_THERMAL_DEPTH_KM = 0.2f
     private const val TOP_MOISTURE_CONTEXT_KM = 0.75f
     private const val DRY_THERMAL_SUPPORT_RADIATION_WM2 = 500f
@@ -1176,3 +1267,9 @@ object ThermalForecastEngine {
     private const val MOUNTAIN_OVERRIDE_MIN_POSITIVE_INTERVALS = 2
     private const val MISSING_CCL_FALLBACK_DISPLAY_DEPTH_KM = 1.2f
 }
+
+/** The chart ends the thermals this far below the cloud base, km. */
+const val THERMAL_CLOUD_BASE_CLEARANCE_KM = 0.05f
+
+/** A layer thinner than this is not drawn, km. */
+const val THERMAL_MIN_VISIBLE_DEPTH_KM = 0.0001f

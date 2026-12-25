@@ -5918,7 +5918,7 @@
       "hour": 9,
       "result": {
         "topLowKm": 2.035059928894043,
-        "topNominalKm": 2.173330545425415,
+        "topNominalKm": 2.1590311527252197,
         "topHighKm": 2.569499969482422,
         "updraftLowMps": 0.4000000059604645,
         "updraftNominalMps": 0.5,
@@ -5935,24 +5935,24 @@
           "altitudeKm": 2.569499969482422,
           "isSynthetic": false
         },
-        "lclKm": 2.805886745452881,
+        "lclKm": 2.8017427921295166,
         "cclKm": null,
         "cloudBaseKm": null,
         "moistEquilibriumTopKm": null,
-        "thermalEnergyJKg": 8.834879875183105,
+        "thermalEnergyJKg": 8.215316772460938,
         "modelCapeJKg": 0.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 1.0846221446990967,
-        "dryTopExcessC": 0.5965421795845032,
+        "triggerExcessC": 1.0213525295257568,
+        "dryTopExcessC": 0.5617439150810242,
         "effectiveRadiationWm2": 244.03997802734375,
         "surfaceTemperatureC": 8.600000381469727,
         "surfacePressureHpa": 852.2999877929688,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 9.196542739868164,
-        "dryTopAglM": 650.33056640625,
+        "parcelStartTemperatureC": 9.161744117736816,
+        "dryTopAglM": 636.0311279296875,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "UNREACHABLE",
         "warnings": [
@@ -6048,11 +6048,11 @@
       "hour": 10,
       "result": {
         "topLowKm": 2.570499897003174,
-        "topNominalKm": 2.772404670715332,
+        "topNominalKm": 2.7512447834014893,
         "topHighKm": 3.1050000190734863,
-        "updraftLowMps": 1.2000000476837158,
-        "updraftNominalMps": 1.399999976158142,
-        "updraftHighMps": 1.399999976158142,
+        "updraftLowMps": 1.100000023841858,
+        "updraftNominalMps": 1.2999999523162842,
+        "updraftHighMps": 1.2999999523162842,
         "confidence": "LOW",
         "limitingReason": "SURFACE_HEATING",
         "lowerSourceLevel": {
@@ -6065,24 +6065,24 @@
           "altitudeKm": 3.1050000190734863,
           "isSynthetic": false
         },
-        "lclKm": 2.6693646907806396,
+        "lclKm": 2.661705493927002,
         "cclKm": null,
         "cloudBaseKm": null,
         "moistEquilibriumTopKm": null,
-        "thermalEnergyJKg": 52.07044982910156,
+        "thermalEnergyJKg": 49.89189147949219,
         "modelCapeJKg": 0.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 2.333944320678711,
-        "dryTopExcessC": 1.283669352531433,
+        "triggerExcessC": 2.225026845932007,
+        "dryTopExcessC": 1.2237647771835327,
         "effectiveRadiationWm2": 420.1099853515625,
         "surfaceTemperatureC": 9.600000381469727,
         "surfacePressureHpa": 852.7000122070312,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 10.88366985321045,
-        "dryTopAglM": 1249.4046630859375,
+        "parcelStartTemperatureC": 10.82376480102539,
+        "dryTopAglM": 1228.2447509765625,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "UNREACHABLE",
         "warnings": [
@@ -6164,9 +6164,9 @@
           {
             "startAltitudeKm": 1.9830000400543213,
             "endAltitudeKm": 2.2130000591278076,
-            "updraftLowMps": 1.2000000476837158,
-            "updraftNominalMps": 1.399999976158142,
-            "updraftHighMps": 1.399999976158142,
+            "updraftLowMps": 1.100000023841858,
+            "updraftNominalMps": 1.2999999523162842,
+            "updraftHighMps": 1.2999999523162842,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -6178,7 +6178,7 @@
           {
             "startAltitudeKm": 2.2130000591278076,
             "endAltitudeKm": 2.443000078201294,
-            "updraftLowMps": 0.8999999761581421,
+            "updraftLowMps": 0.800000011920929,
             "updraftNominalMps": 1.100000023841858,
             "updraftHighMps": 1.100000023841858,
             "confidence": "HIGH",
@@ -6193,8 +6193,8 @@
             "startAltitudeKm": 2.443000078201294,
             "endAltitudeKm": 2.6730000972747803,
             "updraftLowMps": 0.0,
-            "updraftNominalMps": 0.800000011920929,
-            "updraftHighMps": 0.800000011920929,
+            "updraftNominalMps": 0.699999988079071,
+            "updraftHighMps": 0.699999988079071,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -6219,8 +6219,8 @@
       "date": "2026-04-18",
       "hour": 11,
       "result": {
-        "topLowKm": 2.9986252784729004,
-        "topNominalKm": 3.1165523529052734,
+        "topLowKm": 2.989253282546997,
+        "topNominalKm": 3.1113483905792236,
         "topHighKm": 3.7095000743865967,
         "updraftLowMps": 0.800000011920929,
         "updraftNominalMps": 0.8999999761581421,
@@ -6237,24 +6237,24 @@
           "altitudeKm": 3.7095000743865967,
           "isSynthetic": false
         },
-        "lclKm": 2.666499614715576,
+        "lclKm": 2.662609577178955,
         "cclKm": 2.6010477542877197,
         "cloudBaseKm": 2.6010477542877197,
         "moistEquilibriumTopKm": 3.492992877960205,
-        "thermalEnergyJKg": 68.02139282226562,
+        "thermalEnergyJKg": 66.35221862792969,
         "modelCapeJKg": 10.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 1.421586513519287,
-        "dryTopExcessC": 0.781872570514679,
+        "triggerExcessC": 1.3663026094436646,
+        "dryTopExcessC": 0.7514664530754089,
         "effectiveRadiationWm2": 533.094970703125,
         "surfaceTemperatureC": 10.300000190734863,
         "surfacePressureHpa": 853.0,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 11.081872940063477,
-        "dryTopAglM": 1593.5523681640625,
+        "parcelStartTemperatureC": 11.051466941833496,
+        "dryTopAglM": 1588.348388671875,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -6322,7 +6322,7 @@
           {
             "startAltitudeKm": 1.753000020980835,
             "endAltitudeKm": 1.9830000400543213,
-            "updraftLowMps": 0.800000011920929,
+            "updraftLowMps": 0.699999988079071,
             "updraftNominalMps": 0.800000011920929,
             "updraftHighMps": 0.800000011920929,
             "confidence": "HIGH",
@@ -6388,20 +6388,6 @@
             "pressureTopHpa": 718.9896850585938,
             "sourceQuality": "INTERPOLATED",
             "warnings": []
-          },
-          {
-            "startAltitudeKm": 2.9030001163482666,
-            "endAltitudeKm": 3.1165523529052734,
-            "updraftLowMps": 0.0,
-            "updraftNominalMps": 0.30000001192092896,
-            "updraftHighMps": 0.30000001192092896,
-            "confidence": "HIGH",
-            "visualDepthM": 213.55223083496094,
-            "effectiveDepthM": 213.55223083496094,
-            "pressureBottomHpa": 718.9896850585938,
-            "pressureTopHpa": 699.125732421875,
-            "sourceQuality": "INTERPOLATED",
-            "warnings": []
           }
         ],
         "pressureLevelAltitudesKm": [
@@ -6420,7 +6406,7 @@
       "hour": 12,
       "result": {
         "topLowKm": 3.1070001125335693,
-        "topNominalKm": 3.2745490074157715,
+        "topNominalKm": 3.2664668560028076,
         "topHighKm": 3.7105000019073486,
         "updraftLowMps": 1.2999999523162842,
         "updraftNominalMps": 1.399999976158142,
@@ -6437,24 +6423,24 @@
           "altitudeKm": 3.7105000019073486,
           "isSynthetic": false
         },
-        "lclKm": 2.8114404678344727,
+        "lclKm": 2.8061251640319824,
         "cclKm": 2.634126901626587,
         "cloudBaseKm": 2.634126901626587,
         "moistEquilibriumTopKm": 3.5822017192840576,
-        "thermalEnergyJKg": 105.46194458007812,
+        "thermalEnergyJKg": 102.9964370727539,
         "modelCapeJKg": 10.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 2.4527764320373535,
-        "dryTopExcessC": 1.3490270376205444,
+        "triggerExcessC": 2.3710172176361084,
+        "dryTopExcessC": 1.3040595054626465,
         "effectiveRadiationWm2": 525.594970703125,
         "surfaceTemperatureC": 10.800000190734863,
         "surfacePressureHpa": 852.9000244140625,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 12.149026870727539,
-        "dryTopAglM": 1751.5489501953125,
+        "parcelStartTemperatureC": 12.104059219360352,
+        "dryTopAglM": 1743.466796875,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -6551,8 +6537,8 @@
             "startAltitudeKm": 2.2130000591278076,
             "endAltitudeKm": 2.443000078201294,
             "updraftLowMps": 1.2000000476837158,
-            "updraftNominalMps": 1.399999976158142,
-            "updraftHighMps": 1.399999976158142,
+            "updraftNominalMps": 1.2999999523162842,
+            "updraftHighMps": 1.2999999523162842,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -6605,15 +6591,15 @@
           },
           {
             "startAltitudeKm": 3.133000135421753,
-            "endAltitudeKm": 3.2745490074157715,
+            "endAltitudeKm": 3.2664668560028076,
             "updraftLowMps": 0.0,
             "updraftNominalMps": 0.4000000059604645,
             "updraftHighMps": 0.4000000059604645,
             "confidence": "HIGH",
-            "visualDepthM": 141.5488739013672,
-            "effectiveDepthM": 141.5488739013672,
+            "visualDepthM": 133.4667205810547,
+            "effectiveDepthM": 133.4667205810547,
             "pressureBottomHpa": 697.8458862304688,
-            "pressureTopHpa": 686.1185913085938,
+            "pressureTopHpa": 686.7881469726562,
             "sourceQuality": "INTERPOLATED",
             "warnings": []
           }
@@ -6634,7 +6620,7 @@
       "hour": 13,
       "result": {
         "topLowKm": 3.1080000400543213,
-        "topNominalKm": 3.2035491466522217,
+        "topNominalKm": 3.1964313983917236,
         "topHighKm": 3.7109999656677246,
         "updraftLowMps": 1.0,
         "updraftNominalMps": 1.100000023841858,
@@ -6651,24 +6637,24 @@
           "altitudeKm": 3.7109999656677246,
           "isSynthetic": false
         },
-        "lclKm": 2.715033531188965,
+        "lclKm": 2.710101842880249,
         "cclKm": 2.601986885070801,
         "cloudBaseKm": 2.601986885070801,
         "moistEquilibriumTopKm": 3.64363431930542,
-        "thermalEnergyJKg": 89.52009582519531,
+        "thermalEnergyJKg": 87.35263061523438,
         "modelCapeJKg": 20.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 2.4644265174865723,
-        "dryTopExcessC": 1.3554346561431885,
+        "triggerExcessC": 2.392547369003296,
+        "dryTopExcessC": 1.3159010410308838,
         "effectiveRadiationWm2": 462.0799560546875,
         "surfaceTemperatureC": 10.800000190734863,
         "surfacePressureHpa": 852.7000122070312,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 12.155434608459473,
-        "dryTopAglM": 1680.5491943359375,
+        "parcelStartTemperatureC": 12.115900993347168,
+        "dryTopAglM": 1673.431396484375,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -6737,8 +6723,8 @@
             "startAltitudeKm": 1.753000020980835,
             "endAltitudeKm": 1.9830000400543213,
             "updraftLowMps": 0.8999999761581421,
-            "updraftNominalMps": 1.100000023841858,
-            "updraftHighMps": 1.100000023841858,
+            "updraftNominalMps": 1.0,
+            "updraftHighMps": 1.0,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -6833,8 +6819,8 @@
       "date": "2026-04-18",
       "hour": 14,
       "result": {
-        "topLowKm": 3.0937888622283936,
-        "topNominalKm": 3.158174991607666,
+        "topLowKm": 3.1026666164398193,
+        "topNominalKm": 3.163302183151245,
         "topHighKm": 3.7095000743865967,
         "updraftLowMps": 0.800000011920929,
         "updraftNominalMps": 0.8999999761581421,
@@ -6851,24 +6837,24 @@
           "altitudeKm": 3.7095000743865967,
           "isSynthetic": false
         },
-        "lclKm": 2.7704029083251953,
+        "lclKm": 2.773622751235962,
         "cclKm": 2.6444427967071533,
         "cloudBaseKm": 2.6444427967071533,
         "moistEquilibriumTopKm": 3.7088494300842285,
-        "thermalEnergyJKg": 70.79656219482422,
+        "thermalEnergyJKg": 72.25448608398438,
         "modelCapeJKg": 10.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 1.4544755220413208,
-        "dryTopExcessC": 0.7999615669250488,
+        "triggerExcessC": 1.502958059310913,
+        "dryTopExcessC": 0.8266269564628601,
         "effectiveRadiationWm2": 467.510009765625,
         "surfaceTemperatureC": 11.399999618530273,
         "surfacePressureHpa": 852.5999755859375,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 12.199960708618164,
-        "dryTopAglM": 1635.175048828125,
+        "parcelStartTemperatureC": 12.2266263961792,
+        "dryTopAglM": 1640.3021240234375,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -7034,7 +7020,7 @@
       "hour": 15,
       "result": {
         "topLowKm": 3.1075000762939453,
-        "topNominalKm": 3.4651904106140137,
+        "topNominalKm": 3.4776206016540527,
         "topHighKm": 3.7095000743865967,
         "updraftLowMps": 1.600000023841858,
         "updraftNominalMps": 1.7999999523162842,
@@ -7051,24 +7037,24 @@
           "altitudeKm": 3.7095000743865967,
           "isSynthetic": false
         },
-        "lclKm": 2.9577324390411377,
+        "lclKm": 2.9641644954681396,
         "cclKm": 2.711430311203003,
         "cloudBaseKm": 2.711430311203003,
         "moistEquilibriumTopKm": 3.79195237159729,
-        "thermalEnergyJKg": 144.47117614746094,
+        "thermalEnergyJKg": 148.60739135742188,
         "modelCapeJKg": 17.5,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 2.779893159866333,
-        "dryTopExcessC": 1.52894127368927,
+        "triggerExcessC": 2.888000249862671,
+        "dryTopExcessC": 1.58840012550354,
         "effectiveRadiationWm2": 521.22998046875,
         "surfaceTemperatureC": 12.199999809265137,
         "surfacePressureHpa": 852.5999755859375,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 13.728940963745117,
-        "dryTopAglM": 1942.1904296875,
+        "parcelStartTemperatureC": 13.788399696350098,
+        "dryTopAglM": 1954.62060546875,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -7123,8 +7109,8 @@
             "startAltitudeKm": 1.5230000019073486,
             "endAltitudeKm": 1.753000020980835,
             "updraftLowMps": 1.100000023841858,
-            "updraftNominalMps": 1.2999999523162842,
-            "updraftHighMps": 1.2999999523162842,
+            "updraftNominalMps": 1.399999976158142,
+            "updraftHighMps": 1.399999976158142,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7136,7 +7122,7 @@
           {
             "startAltitudeKm": 1.753000020980835,
             "endAltitudeKm": 1.9830000400543213,
-            "updraftLowMps": 1.399999976158142,
+            "updraftLowMps": 1.5,
             "updraftNominalMps": 1.600000023841858,
             "updraftHighMps": 1.600000023841858,
             "confidence": "HIGH",
@@ -7233,15 +7219,15 @@
           },
           {
             "startAltitudeKm": 3.3630001544952393,
-            "endAltitudeKm": 3.4651904106140137,
+            "endAltitudeKm": 3.4776206016540527,
             "updraftLowMps": 0.0,
             "updraftNominalMps": 0.30000001192092896,
             "updraftHighMps": 0.30000001192092896,
             "confidence": "HIGH",
-            "visualDepthM": 102.19025421142578,
-            "effectiveDepthM": 102.19025421142578,
+            "visualDepthM": 114.62044525146484,
+            "effectiveDepthM": 114.62044525146484,
             "pressureBottomHpa": 678.779052734375,
-            "pressureTopHpa": 670.29150390625,
+            "pressureTopHpa": 669.2590942382812,
             "sourceQuality": "INTERPOLATED",
             "warnings": []
           }
@@ -7262,7 +7248,7 @@
       "hour": 16,
       "result": {
         "topLowKm": 3.1059999465942383,
-        "topNominalKm": 3.469327211380005,
+        "topNominalKm": 3.4831533432006836,
         "topHighKm": 3.7079999446868896,
         "updraftLowMps": 1.600000023841858,
         "updraftNominalMps": 1.7999999523162842,
@@ -7279,24 +7265,24 @@
           "altitudeKm": 3.7079999446868896,
           "isSynthetic": false
         },
-        "lclKm": 3.054386615753174,
+        "lclKm": 3.06062388420105,
         "cclKm": 2.7986223697662354,
         "cloudBaseKm": 2.7986223697662354,
         "moistEquilibriumTopKm": 3.8187575340270996,
-        "thermalEnergyJKg": 139.9459991455078,
+        "thermalEnergyJKg": 144.2299041748047,
         "modelCapeJKg": 5.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 2.385444402694702,
-        "dryTopExcessC": 1.3119944334030151,
+        "triggerExcessC": 2.496765375137329,
+        "dryTopExcessC": 1.3732210397720337,
         "effectiveRadiationWm2": 536.7249755859375,
         "surfaceTemperatureC": 12.5,
         "surfacePressureHpa": 852.2999877929688,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 13.811994552612305,
-        "dryTopAglM": 1946.3271484375,
+        "parcelStartTemperatureC": 13.873221397399902,
+        "dryTopAglM": 1960.1533203125,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -7364,7 +7350,7 @@
           {
             "startAltitudeKm": 1.753000020980835,
             "endAltitudeKm": 1.9830000400543213,
-            "updraftLowMps": 1.399999976158142,
+            "updraftLowMps": 1.5,
             "updraftNominalMps": 1.600000023841858,
             "updraftHighMps": 1.600000023841858,
             "confidence": "HIGH",
@@ -7421,8 +7407,8 @@
             "startAltitudeKm": 2.6730000972747803,
             "endAltitudeKm": 2.9030001163482666,
             "updraftLowMps": 1.2999999523162842,
-            "updraftNominalMps": 1.399999976158142,
-            "updraftHighMps": 1.399999976158142,
+            "updraftNominalMps": 1.5,
+            "updraftHighMps": 1.5,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7461,15 +7447,15 @@
           },
           {
             "startAltitudeKm": 3.3630001544952393,
-            "endAltitudeKm": 3.469327211380005,
+            "endAltitudeKm": 3.4831533432006836,
             "updraftLowMps": 0.0,
             "updraftNominalMps": 0.30000001192092896,
             "updraftHighMps": 0.30000001192092896,
             "confidence": "HIGH",
-            "visualDepthM": 106.32705688476562,
-            "effectiveDepthM": 106.32705688476562,
+            "visualDepthM": 120.15319061279297,
+            "effectiveDepthM": 120.15319061279297,
             "pressureBottomHpa": 678.6544799804688,
-            "pressureTopHpa": 669.8233032226562,
+            "pressureTopHpa": 668.6749877929688,
             "sourceQuality": "INTERPOLATED",
             "warnings": []
           }
@@ -7490,9 +7476,9 @@
       "hour": 17,
       "result": {
         "topLowKm": 3.1064999103546143,
-        "topNominalKm": 3.3737549781799316,
+        "topNominalKm": 3.386566638946533,
         "topHighKm": 3.7076001167297363,
-        "updraftLowMps": 1.5,
+        "updraftLowMps": 1.600000023841858,
         "updraftNominalMps": 1.7000000476837158,
         "updraftHighMps": 1.7000000476837158,
         "confidence": "MEDIUM",
@@ -7507,24 +7493,24 @@
           "altitudeKm": 3.7076001167297363,
           "isSynthetic": false
         },
-        "lclKm": 3.038463592529297,
+        "lclKm": 3.044050693511963,
         "cclKm": 2.8001949787139893,
         "cloudBaseKm": 2.8001949787139893,
         "moistEquilibriumTopKm": 3.8904263973236084,
-        "thermalEnergyJKg": 113.1563949584961,
+        "thermalEnergyJKg": 116.11647033691406,
         "modelCapeJKg": 10.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 1.69032883644104,
-        "dryTopExcessC": 0.9296808838844299,
+        "triggerExcessC": 1.7889314889907837,
+        "dryTopExcessC": 0.9839123487472534,
         "effectiveRadiationWm2": 475.40496826171875,
         "surfaceTemperatureC": 12.5,
         "surfacePressureHpa": 852.0999755859375,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 13.429680824279785,
-        "dryTopAglM": 1850.7550048828125,
+        "parcelStartTemperatureC": 13.483912467956543,
+        "dryTopAglM": 1863.566650390625,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -7579,8 +7565,8 @@
             "startAltitudeKm": 1.5230000019073486,
             "endAltitudeKm": 1.753000020980835,
             "updraftLowMps": 1.0,
-            "updraftNominalMps": 1.100000023841858,
-            "updraftHighMps": 1.100000023841858,
+            "updraftNominalMps": 1.2000000476837158,
+            "updraftHighMps": 1.2000000476837158,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7606,7 +7592,7 @@
           {
             "startAltitudeKm": 1.9830000400543213,
             "endAltitudeKm": 2.2130000591278076,
-            "updraftLowMps": 1.5,
+            "updraftLowMps": 1.600000023841858,
             "updraftNominalMps": 1.7000000476837158,
             "updraftHighMps": 1.7000000476837158,
             "confidence": "HIGH",
@@ -7620,9 +7606,9 @@
           {
             "startAltitudeKm": 2.2130000591278076,
             "endAltitudeKm": 2.443000078201294,
-            "updraftLowMps": 1.399999976158142,
-            "updraftNominalMps": 1.5,
-            "updraftHighMps": 1.5,
+            "updraftLowMps": 1.5,
+            "updraftNominalMps": 1.600000023841858,
+            "updraftHighMps": 1.600000023841858,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7648,7 +7634,7 @@
           {
             "startAltitudeKm": 2.6730000972747803,
             "endAltitudeKm": 2.9030001163482666,
-            "updraftLowMps": 1.100000023841858,
+            "updraftLowMps": 1.2000000476837158,
             "updraftNominalMps": 1.2999999523162842,
             "updraftHighMps": 1.2999999523162842,
             "confidence": "HIGH",
@@ -7662,7 +7648,7 @@
           {
             "startAltitudeKm": 2.9030001163482666,
             "endAltitudeKm": 3.133000135421753,
-            "updraftLowMps": 0.8999999761581421,
+            "updraftLowMps": 1.0,
             "updraftNominalMps": 1.100000023841858,
             "updraftHighMps": 1.100000023841858,
             "confidence": "HIGH",
@@ -7704,7 +7690,7 @@
       "hour": 18,
       "result": {
         "topLowKm": 3.1050000190734863,
-        "topNominalKm": 3.1667587757110596,
+        "topNominalKm": 3.1788930892944336,
         "topHighKm": 3.7065000534057617,
         "updraftLowMps": 2.0,
         "updraftNominalMps": 2.0999999046325684,
@@ -7721,24 +7707,24 @@
           "altitudeKm": 3.7065000534057617,
           "isSynthetic": false
         },
-        "lclKm": 2.8981821537017822,
+        "lclKm": 2.9036178588867188,
         "cclKm": 2.759711503982544,
         "cloudBaseKm": 2.759711503982544,
         "moistEquilibriumTopKm": 3.903874397277832,
-        "thermalEnergyJKg": 83.68264770507812,
+        "thermalEnergyJKg": 86.32907104492188,
         "modelCapeJKg": 10.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 1.1331000328063965,
-        "dryTopExcessC": 0.6232050061225891,
+        "triggerExcessC": 1.221230149269104,
+        "dryTopExcessC": 0.6716765761375427,
         "effectiveRadiationWm2": 339.92999267578125,
         "surfaceTemperatureC": 12.0,
         "surfacePressureHpa": 851.7000122070312,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 12.623205184936523,
-        "dryTopAglM": 1643.7587890625,
+        "parcelStartTemperatureC": 12.671676635742188,
+        "dryTopAglM": 1655.89306640625,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -7835,8 +7821,8 @@
             "startAltitudeKm": 2.2130000591278076,
             "endAltitudeKm": 2.443000078201294,
             "updraftLowMps": 1.7999999523162842,
-            "updraftNominalMps": 1.899999976158142,
-            "updraftHighMps": 1.899999976158142,
+            "updraftNominalMps": 2.0,
+            "updraftHighMps": 2.0,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7862,7 +7848,7 @@
           {
             "startAltitudeKm": 2.6730000972747803,
             "endAltitudeKm": 2.9030001163482666,
-            "updraftLowMps": 1.2000000476837158,
+            "updraftLowMps": 1.2999999523162842,
             "updraftNominalMps": 1.399999976158142,
             "updraftHighMps": 1.399999976158142,
             "confidence": "HIGH",
@@ -7876,9 +7862,9 @@
           {
             "startAltitudeKm": 2.9030001163482666,
             "endAltitudeKm": 3.133000135421753,
-            "updraftLowMps": 0.0,
-            "updraftNominalMps": 0.8999999761581421,
-            "updraftHighMps": 0.8999999761581421,
+            "updraftLowMps": 0.699999988079071,
+            "updraftNominalMps": 1.0,
+            "updraftHighMps": 1.0,
             "confidence": "HIGH",
             "visualDepthM": 230.00001525878906,
             "effectiveDepthM": 230.0,
@@ -7904,7 +7890,7 @@
       "hour": 19,
       "result": {
         "topLowKm": 2.566499948501587,
-        "topNominalKm": 2.7522733211517334,
+        "topNominalKm": 2.7594549655914307,
         "topHighKm": 3.1029999256134033,
         "updraftLowMps": 1.2000000476837158,
         "updraftNominalMps": 1.2000000476837158,
@@ -7921,24 +7907,24 @@
           "altitudeKm": 3.1029999256134033,
           "isSynthetic": false
         },
-        "lclKm": 2.582493782043457,
+        "lclKm": 2.584845542907715,
         "cclKm": 2.570444107055664,
         "cloudBaseKm": 2.570444107055664,
         "moistEquilibriumTopKm": 4.166651248931885,
-        "thermalEnergyJKg": 36.15680694580078,
+        "thermalEnergyJKg": 36.79367446899414,
         "modelCapeJKg": 30.0,
         "modelCinJKg": null,
         "normalizedCinJKg": null,
         "liftedIndexC": null,
         "boundaryLayerHeightM": null,
-        "triggerExcessC": 0.5,
-        "dryTopExcessC": 0.2750000059604645,
+        "triggerExcessC": 0.5321537852287292,
+        "dryTopExcessC": 0.2926845848560333,
         "effectiveRadiationWm2": 214.4499969482422,
         "surfaceTemperatureC": 11.199999809265137,
         "surfacePressureHpa": 851.4000244140625,
         "elevationKm": 1.5230000019073486,
-        "parcelStartTemperatureC": 11.47499942779541,
-        "dryTopAglM": 1229.2733154296875,
+        "parcelStartTemperatureC": 11.492684364318848,
+        "dryTopAglM": 1236.4549560546875,
         "computedCinJKg": 0.0,
         "cloudBaseStatus": "REACHABLE",
         "warnings": [
@@ -8372,625 +8358,6 @@
           4.995500087738037,
           5.684999942779541
         ]
-      }
-    }
-  ],
-  "parcelAnalyses": [
-    {
-      "date": "2026-04-18",
-      "hour": 6,
-      "result": {
-        "dryThermalTopKm": 1.5230000019073486,
-        "lclKm": 2.480346918106079,
-        "lclPressureHpa": 758.0260620117188,
-        "cclKm": 4.185741424560547,
-        "cclPressureHpa": 609.8812255859375,
-        "tconC": 17.34808349609375,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 3680.986083984375,
-        "modelCapeJKg": 0.0,
-        "thermalCells": [],
-        "surfaceHeatingC": 0.0
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 7,
-      "result": {
-        "dryThermalTopKm": 1.5269083976745605,
-        "lclKm": 2.5596017837524414,
-        "lclPressureHpa": 750.7389526367188,
-        "cclKm": 3.900911331176758,
-        "cclPressureHpa": 633.3701782226562,
-        "tconC": 15.5201416015625,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 3707.9755859375,
-        "modelCapeJKg": 0.0,
-        "thermalCells": [],
-        "surfaceHeatingC": 0.5
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 8,
-      "result": {
-        "dryThermalTopKm": 1.5366281270980835,
-        "lclKm": 2.6909677982330322,
-        "lclPressureHpa": 738.6372680664062,
-        "cclKm": 3.7313709259033203,
-        "cclPressureHpa": 647.9453735351562,
-        "tconC": 14.689178466796875,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 3169.296630859375,
-        "modelCapeJKg": 0.0,
-        "thermalCells": [],
-        "surfaceHeatingC": 0.5
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 9,
-      "result": {
-        "dryThermalTopKm": 2.4816064834594727,
-        "lclKm": 2.893768548965454,
-        "lclPressureHpa": 719.6661987304688,
-        "cclKm": 3.6540169715881348,
-        "cclPressureHpa": 654.2830810546875,
-        "tconC": 14.47088623046875,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 2379.604736328125,
-        "modelCapeJKg": 0.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5410000085830688,
-            "strengthMps": 1.100000023841858,
-            "buoyancyC": 1.7953977584838867
-          },
-          {
-            "startAltitudeKm": 1.5410000085830688,
-            "endAltitudeKm": 2.035059928894043,
-            "strengthMps": 5.699999809265137,
-            "buoyancyC": 1.6809935569763184
-          },
-          {
-            "startAltitudeKm": 2.035059928894043,
-            "endAltitudeKm": 2.4816064834594727,
-            "strengthMps": 2.799999952316284,
-            "buoyancyC": 0.4603210687637329
-          }
-        ],
-        "surfaceHeatingC": 1.3546665906906128
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 10,
-      "result": {
-        "dryThermalTopKm": 3.1929924488067627,
-        "lclKm": 2.8390321731567383,
-        "lclPressureHpa": 724.8800659179688,
-        "cclKm": 2.9769911766052246,
-        "cclPressureHpa": 711.662353515625,
-        "tconC": 11.447235107421875,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 48.24325942993164,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 0.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5420000553131104,
-            "strengthMps": 1.600000023841858,
-            "buoyancyC": 3.4995670318603516
-          },
-          {
-            "startAltitudeKm": 1.5420000553131104,
-            "endAltitudeKm": 2.036060094833374,
-            "strengthMps": 8.600000381469727,
-            "buoyancyC": 3.7957029342651367
-          },
-          {
-            "startAltitudeKm": 2.036060094833374,
-            "endAltitudeKm": 2.570499897003174,
-            "strengthMps": 7.400000095367432,
-            "buoyancyC": 2.58489990234375
-          },
-          {
-            "startAltitudeKm": 2.570499897003174,
-            "endAltitudeKm": 3.1050000190734863,
-            "strengthMps": 5.0,
-            "buoyancyC": 1.187677025794983
-          }
-        ],
-        "surfaceHeatingC": 2.678889036178589
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 11,
-      "result": {
-        "dryThermalTopKm": 3.2379555702209473,
-        "lclKm": 2.7553343772888184,
-        "lclPressureHpa": 732.8031616210938,
-        "cclKm": 2.6010477542877197,
-        "cclPressureHpa": 747.1448974609375,
-        "tconC": 9.96868896484375,
-        "cloudBaseKm": 2.6010477542877197,
-        "moistEquilibriumTopKm": 3.492992877960205,
-        "computedCapeJKg": 64.24248504638672,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 10.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5429999828338623,
-            "strengthMps": 1.2999999523162842,
-            "buoyancyC": 2.401275634765625
-          },
-          {
-            "startAltitudeKm": 1.5429999828338623,
-            "endAltitudeKm": 2.037060022354126,
-            "strengthMps": 7.699999809265137,
-            "buoyancyC": 3.0376462936401367
-          },
-          {
-            "startAltitudeKm": 2.037060022354126,
-            "endAltitudeKm": 2.571500062942505,
-            "strengthMps": 7.0,
-            "buoyancyC": 2.2858762741088867
-          },
-          {
-            "startAltitudeKm": 2.571500062942505,
-            "endAltitudeKm": 3.1059999465942383,
-            "strengthMps": 5.300000190734863,
-            "buoyancyC": 1.2980530261993408
-          }
-        ],
-        "surfaceHeatingC": 1.494666576385498
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 12,
-      "result": {
-        "dryThermalTopKm": 3.4560227394104004,
-        "lclKm": 2.9273386001586914,
-        "lclPressureHpa": 716.775146484375,
-        "cclKm": 2.634126901626587,
-        "cclPressureHpa": 743.9730224609375,
-        "tconC": 10.32720947265625,
-        "cloudBaseKm": 2.634126901626587,
-        "moistEquilibriumTopKm": 3.5822017192840576,
-        "computedCapeJKg": 65.60134887695312,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 10.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5410000085830688,
-            "strengthMps": 1.5,
-            "buoyancyC": 3.2257566452026367
-          },
-          {
-            "startAltitudeKm": 1.5410000085830688,
-            "endAltitudeKm": 2.0359599590301514,
-            "strengthMps": 8.600000381469727,
-            "buoyancyC": 3.8545284271240234
-          },
-          {
-            "startAltitudeKm": 2.0359599590301514,
-            "endAltitudeKm": 2.571500062942505,
-            "strengthMps": 8.300000190734863,
-            "buoyancyC": 3.228527784347534
-          },
-          {
-            "startAltitudeKm": 2.571500062942505,
-            "endAltitudeKm": 3.1070001125335693,
-            "strengthMps": 7.099999904632568,
-            "buoyancyC": 2.365344285964966
-          }
-        ],
-        "surfaceHeatingC": 2.3650667667388916
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 13,
-      "result": {
-        "dryThermalTopKm": 3.379002809524536,
-        "lclKm": 2.8331809043884277,
-        "lclPressureHpa": 725.6265258789062,
-        "cclKm": 2.601986885070801,
-        "cclPressureHpa": 747.0924682617188,
-        "tconC": 10.662445068359375,
-        "cloudBaseKm": 2.601986885070801,
-        "moistEquilibriumTopKm": 3.64363431930542,
-        "computedCapeJKg": 120.80486297607422,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 20.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5399999618530273,
-            "strengthMps": 1.399999976158142,
-            "buoyancyC": 3.056285858154297
-          },
-          {
-            "startAltitudeKm": 1.5399999618530273,
-            "endAltitudeKm": 2.035559892654419,
-            "strengthMps": 8.300000190734863,
-            "buoyancyC": 3.5447325706481934
-          },
-          {
-            "startAltitudeKm": 2.035559892654419,
-            "endAltitudeKm": 2.5717999935150146,
-            "strengthMps": 7.800000190734863,
-            "buoyancyC": 2.868884325027466
-          },
-          {
-            "startAltitudeKm": 2.5717999935150146,
-            "endAltitudeKm": 3.1080000400543213,
-            "strengthMps": 6.5,
-            "buoyancyC": 1.9559142589569092
-          }
-        ],
-        "surfaceHeatingC": 2.3360002040863037
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 14,
-      "result": {
-        "dryThermalTopKm": 3.2929024696350098,
-        "lclKm": 2.8535587787628174,
-        "lclPressureHpa": 723.602294921875,
-        "cclKm": 2.6444427967071533,
-        "cclPressureHpa": 742.869140625,
-        "tconC": 11.04852294921875,
-        "cloudBaseKm": 2.6444427967071533,
-        "moistEquilibriumTopKm": 3.7088494300842285,
-        "computedCapeJKg": 71.11691284179688,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 10.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5369999408721924,
-            "strengthMps": 1.100000023841858,
-            "buoyancyC": 2.3290834426879883
-          },
-          {
-            "startAltitudeKm": 1.5369999408721924,
-            "endAltitudeKm": 2.0331599712371826,
-            "strengthMps": 7.5,
-            "buoyancyC": 2.9243650436401367
-          },
-          {
-            "startAltitudeKm": 2.0331599712371826,
-            "endAltitudeKm": 2.5701000690460205,
-            "strengthMps": 7.0,
-            "buoyancyC": 2.3024232387542725
-          },
-          {
-            "startAltitudeKm": 2.5701000690460205,
-            "endAltitudeKm": 3.1070001125335693,
-            "strengthMps": 5.599999904632568,
-            "buoyancyC": 1.443511962890625
-          }
-        ],
-        "surfaceHeatingC": 1.503911018371582
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 15,
-      "result": {
-        "dryThermalTopKm": 3.74277663230896,
-        "lclKm": 3.0986406803131104,
-        "lclPressureHpa": 700.8245849609375,
-        "cclKm": 2.711430311203003,
-        "cclPressureHpa": 736.5283813476562,
-        "tconC": 11.278900146484375,
-        "cloudBaseKm": 2.711430311203003,
-        "moistEquilibriumTopKm": 3.79195237159729,
-        "computedCapeJKg": 185.2572021484375,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 17.5,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5357500314712524,
-            "strengthMps": 1.2999999523162842,
-            "buoyancyC": 3.912769317626953
-          },
-          {
-            "startAltitudeKm": 1.5357500314712524,
-            "endAltitudeKm": 2.0330700874328613,
-            "strengthMps": 9.600000381469727,
-            "buoyancyC": 4.788519382476807
-          },
-          {
-            "startAltitudeKm": 2.0330700874328613,
-            "endAltitudeKm": 2.5703001022338867,
-            "strengthMps": 9.5,
-            "buoyancyC": 4.278216361999512
-          },
-          {
-            "startAltitudeKm": 2.5703001022338867,
-            "endAltitudeKm": 3.1075000762939453,
-            "strengthMps": 8.600000381469727,
-            "buoyancyC": 3.4291749000549316
-          },
-          {
-            "startAltitudeKm": 3.1075000762939453,
-            "endAltitudeKm": 3.7095000743865967,
-            "strengthMps": 6.199999809265137,
-            "buoyancyC": 1.5623106956481934
-          }
-        ],
-        "surfaceHeatingC": 2.888533115386963
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 16,
-      "result": {
-        "dryThermalTopKm": 3.7070322036743164,
-        "lclKm": 3.181347608566284,
-        "lclPressureHpa": 693.7418823242188,
-        "cclKm": 2.7986223697662354,
-        "cclPressureHpa": 728.1972045898438,
-        "tconC": 11.62554931640625,
-        "cloudBaseKm": 2.7986223697662354,
-        "moistEquilibriumTopKm": 3.8187575340270996,
-        "computedCapeJKg": 140.50205993652344,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 5.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5334999561309814,
-            "strengthMps": 1.100000023841858,
-            "buoyancyC": 3.4626035690307617
-          },
-          {
-            "startAltitudeKm": 1.5334999561309814,
-            "endAltitudeKm": 2.0320301055908203,
-            "strengthMps": 9.300000190734863,
-            "buoyancyC": 4.45452880859375
-          },
-          {
-            "startAltitudeKm": 2.0320301055908203,
-            "endAltitudeKm": 2.569000005722046,
-            "strengthMps": 9.199999809265137,
-            "buoyancyC": 3.947491407394409
-          },
-          {
-            "startAltitudeKm": 2.569000005722046,
-            "endAltitudeKm": 3.1059999465942383,
-            "strengthMps": 8.100000381469727,
-            "buoyancyC": 3.051837205886841
-          },
-          {
-            "startAltitudeKm": 3.1059999465942383,
-            "endAltitudeKm": 3.7070322036743164,
-            "strengthMps": 5.599999904632568,
-            "buoyancyC": 1.288604736328125
-          }
-        ],
-        "surfaceHeatingC": 2.3737776279449463
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 17,
-      "result": {
-        "dryThermalTopKm": 3.526167392730713,
-        "lclKm": 3.1039416790008545,
-        "lclPressureHpa": 700.238037109375,
-        "cclKm": 2.8001949787139893,
-        "cclPressureHpa": 728.0808715820312,
-        "tconC": 11.713409423828125,
-        "cloudBaseKm": 2.8001949787139893,
-        "moistEquilibriumTopKm": 3.8904263973236084,
-        "computedCapeJKg": 90.76004028320312,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 10.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.5332499742507935,
-            "strengthMps": 1.0,
-            "buoyancyC": 2.6266841888427734
-          },
-          {
-            "startAltitudeKm": 1.5332499742507935,
-            "endAltitudeKm": 2.0318400859832764,
-            "strengthMps": 8.399999618530273,
-            "buoyancyC": 3.6351499557495117
-          },
-          {
-            "startAltitudeKm": 2.0318400859832764,
-            "endAltitudeKm": 2.569200038909912,
-            "strengthMps": 8.199999809265137,
-            "buoyancyC": 3.141754150390625
-          },
-          {
-            "startAltitudeKm": 2.569200038909912,
-            "endAltitudeKm": 3.1064999103546143,
-            "strengthMps": 6.900000095367432,
-            "buoyancyC": 2.2103819847106934
-          },
-          {
-            "startAltitudeKm": 3.1064999103546143,
-            "endAltitudeKm": 3.526167392730713,
-            "strengthMps": 2.9000000953674316,
-            "buoyancyC": 0.5121335983276367
-          }
-        ],
-        "surfaceHeatingC": 1.5779556035995483
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 18,
-      "result": {
-        "dryThermalTopKm": 3.247525215148926,
-        "lclKm": 2.934113025665283,
-        "lclPressureHpa": 715.9260864257812,
-        "cclKm": 2.759711503982544,
-        "cclPressureHpa": 731.7828369140625,
-        "tconC": 11.503814697265625,
-        "cloudBaseKm": 2.759711503982544,
-        "moistEquilibriumTopKm": 3.903874397277832,
-        "computedCapeJKg": 56.73491668701172,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 10.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.531999945640564,
-            "strengthMps": 0.800000011920929,
-            "buoyancyC": 1.9649600982666016
-          },
-          {
-            "startAltitudeKm": 1.531999945640564,
-            "endAltitudeKm": 2.0320000648498535,
-            "strengthMps": 7.5,
-            "buoyancyC": 2.9022951126098633
-          },
-          {
-            "startAltitudeKm": 2.0320000648498535,
-            "endAltitudeKm": 2.56850004196167,
-            "strengthMps": 7.0,
-            "buoyancyC": 2.328094482421875
-          },
-          {
-            "startAltitudeKm": 2.56850004196167,
-            "endAltitudeKm": 3.1050000190734863,
-            "strengthMps": 5.099999904632568,
-            "buoyancyC": 1.2168335914611816
-          }
-        ],
-        "surfaceHeatingC": 0.9466665983200073
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 19,
-      "result": {
-        "dryThermalTopKm": 2.8435051441192627,
-        "lclKm": 2.6122477054595947,
-        "lclPressureHpa": 745.7364501953125,
-        "cclKm": 2.570444107055664,
-        "cclPressureHpa": 749.6196899414062,
-        "tconC": 11.009765625,
-        "cloudBaseKm": 2.570444107055664,
-        "moistEquilibriumTopKm": 4.166651248931885,
-        "computedCapeJKg": 96.00483703613281,
-        "computedCinJKg": 0.0,
-        "modelCapeJKg": 30.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.531000018119812,
-            "strengthMps": 0.6000000238418579,
-            "buoyancyC": 1.2830257415771484
-          },
-          {
-            "startAltitudeKm": 1.531000018119812,
-            "endAltitudeKm": 2.0299999713897705,
-            "strengthMps": 6.099999904632568,
-            "buoyancyC": 1.9454164505004883
-          },
-          {
-            "startAltitudeKm": 2.0299999713897705,
-            "endAltitudeKm": 2.566499948501587,
-            "strengthMps": 5.099999904632568,
-            "buoyancyC": 1.2426085472106934
-          }
-        ],
-        "surfaceHeatingC": 0.5
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 20,
-      "result": {
-        "dryThermalTopKm": 2.148376703262329,
-        "lclKm": 2.2830450534820557,
-        "lclPressureHpa": 776.4883422851562,
-        "cclKm": 2.4517955780029297,
-        "cclPressureHpa": 760.476318359375,
-        "tconC": 10.58245849609375,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 58.143043518066406,
-        "computedCinJKg": 4.584835052490234,
-        "modelCapeJKg": 50.0,
-        "thermalCells": [
-          {
-            "startAltitudeKm": 1.5230000019073486,
-            "endAltitudeKm": 1.531999945640564,
-            "strengthMps": 0.4000000059604645,
-            "buoyancyC": 0.5119686126708984
-          },
-          {
-            "startAltitudeKm": 1.531999945640564,
-            "endAltitudeKm": 2.0309998989105225,
-            "strengthMps": 2.799999952316284,
-            "buoyancyC": 0.41815185546875
-          }
-        ],
-        "surfaceHeatingC": 0.5
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 21,
-      "result": {
-        "dryThermalTopKm": 1.5230000019073486,
-        "lclKm": 2.0903854370117188,
-        "lclPressureHpa": 794.65185546875,
-        "cclKm": 2.570502281188965,
-        "cclPressureHpa": 749.9035034179688,
-        "tconC": 10.90765380859375,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 1633.15087890625,
-        "modelCapeJKg": 50.0,
-        "thermalCells": [],
-        "surfaceHeatingC": 0.0
-      }
-    },
-    {
-      "date": "2026-04-18",
-      "hour": 22,
-      "result": {
-        "dryThermalTopKm": 1.5230001211166382,
-        "lclKm": 1.9908500909805298,
-        "lclPressureHpa": 804.0230102539062,
-        "cclKm": 2.5953731536865234,
-        "cclPressureHpa": 747.2659912109375,
-        "tconC": 10.83917236328125,
-        "cloudBaseKm": null,
-        "moistEquilibriumTopKm": null,
-        "computedCapeJKg": 0.0,
-        "computedCinJKg": 2023.653076171875,
-        "modelCapeJKg": 40.0,
-        "thermalCells": [],
-        "surfaceHeatingC": 0.0
       }
     }
   ]

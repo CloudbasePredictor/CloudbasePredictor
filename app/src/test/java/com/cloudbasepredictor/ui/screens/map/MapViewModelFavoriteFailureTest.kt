@@ -10,8 +10,10 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +34,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModelFavoriteFailureTest {
     private val viewModelStore = ViewModelStore()
+    private val inbox = SharedFavoritesInbox()
 
     @Before
     fun setUp() {
@@ -121,6 +124,43 @@ class MapViewModelFavoriteFailureTest {
         }
     }
 
+    @Test
+    fun sharedLinkAddsOnlyTheNewPlaces() = runTest {
+        val saved = mutableListOf<SavedPlace>()
+        val viewModel = createViewModel(
+            saveSucceeds = true,
+            favorites = listOf(PLACE.copy(isFavorite = true)),
+            savedPlaces = saved,
+        )
+        backgroundScope.launch { viewModel.sharedFavoritesImport.collect {} }
+        inbox.receive(
+            "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
+                "#1~47.66,11.52,Brauneck~46.9792,8.2555,Pilatus~n2",
+        )
+        runCurrent()
+
+        val plan = requireNotNull(viewModel.sharedFavoritesImport.value)
+        assertEquals(listOf("Brauneck"), plan.alreadySavedNames)
+        viewModel.addSharedFavorites(plan.newPlaces)
+        runCurrent()
+
+        assertEquals(listOf(SharedFavorite("Pilatus", 46.9792, 8.2555).toSavedPlace()), saved)
+        assertEquals(null, viewModel.sharedFavoritesImport.value)
+    }
+
+    @Test
+    fun failedSharedFavorites_reportFailure() = runTest {
+        val viewModel = createViewModel(saveSucceeds = false)
+        val events = mutableListOf<MapEvent>()
+        backgroundScope.launch { viewModel.events.collect { events += it } }
+        runCurrent()
+
+        viewModel.addSharedFavorites(listOf(SharedFavorite("Pilatus", 46.9792, 8.2555)))
+        runCurrent()
+
+        assertEquals(listOf(MapEvent.FavoriteUpdateFailed), events)
+    }
+
     private fun MapViewModel.loadBrauneckLaunchSites() =
         loadLaunchSitesForVisibleBounds(north = 47.7, south = 47.6, west = 11.4, east = 11.6, zoom = 12.0)
 
@@ -128,16 +168,15 @@ class MapViewModelFavoriteFailureTest {
         saveSucceeds: Boolean,
         favorites: List<SavedPlace> = emptyList(),
         loadLaunchSites: () -> List<ParaglidingLaunchSite> = { emptyList() },
+        savedPlaces: MutableList<SavedPlace> = mutableListOf(),
     ) = MapViewModel(
         placeRepository = object : PlaceRepository {
-            override val selectedPlace = MutableStateFlow<SavedPlace?>(null)
-            override fun observeSavedPlaces() = flowOf(emptyList<SavedPlace>())
             override fun observeFavoritePlaces() = flowOf(favorites)
-            override suspend fun saveAndSelectPlace(place: SavedPlace) = Unit
-            override suspend fun saveFavorite(placeId: String, name: String) = saveSucceeds
-            override suspend fun saveFavoritePlace(place: SavedPlace) = saveSucceeds
+            override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
+                if (saveSucceeds) savedPlaces += place
+                return saveSucceeds
+            }
             override suspend fun deleteFavorite(placeId: String) = saveSucceeds
-            override suspend fun selectPlace(place: SavedPlace) = Unit
         },
         mapLayerRepository = object : MapLayerRepository {
             override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
@@ -159,6 +198,7 @@ class MapViewModelFavoriteFailureTest {
             override fun write(position: MapCameraPosition) = Unit
             override fun clear() = Unit
         },
+        sharedFavoritesInbox = inbox,
     ).also { viewModelStore.put("map", it) }
 
     private companion object {

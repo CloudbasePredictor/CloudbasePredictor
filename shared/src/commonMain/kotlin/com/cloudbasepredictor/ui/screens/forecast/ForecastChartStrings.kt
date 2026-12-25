@@ -9,6 +9,8 @@ class ForecastChartStrings(
     val cloudLow: String,
     val rain: String,
     val windNoData: String,
+    // In the 10 m row of the wind chart for calm air: a short word; "0" where it does not fit.
+    val windCalm: String,
     // Beside the temperature of the air parcel in the Stüve diagram.
     val parcel: String,
     // Values at the tapped point of the thermic chart.
@@ -34,5 +36,7 @@ class ForecastChartStrings(
     val heatDry: String,
     val cloudLayer: String,
     val cloudBase: String,
+    // Followed by a height: cumulus are possible from there; no cloud base is drawn for the hour.
+    val cumulusPossibleFrom: String,
     val diagnostics: String,
 )

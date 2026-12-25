@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -63,6 +65,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import org.maplibre.compose.camera.CameraMoveReason
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.expressions.dsl.const
@@ -96,12 +99,17 @@ fun ForecastMapPanel(
     modifier: Modifier = Modifier,
     maxFraction: Float = 1f / 3f,
     initiallyExpanded: Boolean = false,
+    /** Tells where the panel came to rest after the user let it go. */
+    onExpandedChanged: (Boolean) -> Unit = {},
     onPanelHeightChanged: (Float) -> Unit = {},
+    /** An overlay on the chart above is open and closes first on Back. */
+    chartTakesBack: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val mapUnavailableMessage = stringResource(R.string.map_unavailable_message)
     val scope = rememberCoroutineScope()
+    val currentOnExpandedChanged by rememberUpdatedState(onExpandedChanged)
     var parentHeightPx by remember { mutableFloatStateOf(0f) }
     val panelHeightAnim = remember { Animatable(0f) }
     val panelHeightPx = panelHeightAnim.value
@@ -121,6 +129,14 @@ fun ForecastMapPanel(
     LaunchedEffect(initiallyExpanded, maxPanelHeightPx) {
         if (initiallyExpanded && maxPanelHeightPx > 0f) {
             panelHeightAnim.snapTo(maxPanelHeightPx)
+        }
+    }
+
+    // Like the chart overlay, an open map closes before Back leaves the forecast.
+    BackHandler(enabled = panelHeightAnim.targetValue > 0f && !chartTakesBack) {
+        scope.launch {
+            panelHeightAnim.animateTo(0f, animationSpec = tween(200))
+            currentOnExpandedChanged(false)
         }
     }
 
@@ -145,7 +161,6 @@ fun ForecastMapPanel(
     var lastForecastLocation by remember {
         mutableStateOf(currentPlace?.toForecastMapLocation())
     }
-    var ignoredProgrammaticIdleTarget by remember { mutableStateOf<ForecastMapLocation?>(null) }
     var blockedUpdateMessage by remember { mutableStateOf<String?>(null) }
     var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
     val mapAttributionText = stringResource(mapLayerAttributionRes(mapLayer))
@@ -161,7 +176,6 @@ fun ForecastMapPanel(
 
             val cameraLocation = cameraState.position.target.toForecastMapLocation()
             if (forecastMapDistanceMeters(cameraLocation, targetLocation) > CAMERA_RECENTER_EPSILON_METERS) {
-                ignoredProgrammaticIdleTarget = targetLocation
                 cameraState.animateTo(
                     CameraPosition(
                         target = Position(longitude = currentPlace.longitude, latitude = currentPlace.latitude),
@@ -197,19 +211,12 @@ fun ForecastMapPanel(
                     return@collectLatest
                 }
 
-                if (!isMoving && panelHeightAnim.value > handleHeightPx * 2) {
+                // The map also moves by itself, to the place and when it appears.
+                val isMovedByUser = cameraState.moveReason == CameraMoveReason.GESTURE
+                if (isMovedByUser && panelHeightAnim.value > handleHeightPx * 2) {
                     val now = System.currentTimeMillis()
                     val target = cameraState.position.target
                     val targetLocation = target.toForecastMapLocation()
-                    val programmaticIdleTarget = ignoredProgrammaticIdleTarget
-                    ignoredProgrammaticIdleTarget = null
-                    if (
-                        programmaticIdleTarget != null &&
-                        forecastMapDistanceMeters(targetLocation, programmaticIdleTarget) <= CAMERA_RECENTER_EPSILON_METERS
-                    ) {
-                        return@collectLatest
-                    }
-
                     when (
                         forecastMapLocationUpdateDecision(
                             nowMs = now,
@@ -277,6 +284,7 @@ fun ForecastMapPanel(
                                             0f
                                         }
                                         panelHeightAnim.animateTo(target, animationSpec = tween(200))
+                                        currentOnExpandedChanged(target > 0f)
                                     }
                                 },
                             )

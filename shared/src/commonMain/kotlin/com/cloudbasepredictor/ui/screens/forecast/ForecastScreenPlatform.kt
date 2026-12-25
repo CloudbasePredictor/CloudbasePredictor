@@ -17,10 +17,10 @@ interface ForecastScreenPlatform {
 
     fun formatDateTime(timestampMillis: Long): String
 
-    /** The content scrolls by itself when it is too tall. */
+    /** The content scrolls by itself when it is too tall. A dialog without a [title] has its heading there. */
     @Composable
     fun Dialog(
-        title: String,
+        title: String?,
         onDismiss: () -> Unit,
         confirmActions: @Composable () -> Unit,
         dismissAction: (@Composable () -> Unit)?,

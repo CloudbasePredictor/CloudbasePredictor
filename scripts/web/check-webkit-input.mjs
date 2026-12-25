@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
-import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -21,6 +21,10 @@ const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
 );
+const terrainHeightsBody = readFileSync(
+  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
+  "utf8",
+);
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;
 const TEXT_INPUT_PROBE = "Brauneck";
@@ -31,6 +35,9 @@ const MOCK_LOCATION = Object.freeze({
 });
 const TYPED_COORDINATES = `${MOCK_LOCATION.latitude}, ${MOCK_LOCATION.longitude}`;
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
+const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
+// WebKit exposes the help as one text, so the row is found inside it: the label, a time and the member.
+const MODEL_RUN_ROW = /Model run - [^()]+ \(ICON D2\)/u;
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
@@ -50,6 +57,7 @@ const runtimeErrors = [];
 const consoleErrors = [];
 const apiState = {
   forecastRequests: [],
+  modelRunPaths: [],
   failures: [],
 };
 let browser;
@@ -112,6 +120,7 @@ try {
   );
 
   forecastViews = await exerciseForecastViews(page);
+  await exerciseModelRunHelp(page);
 
   const mapControl = page.getByRole("button", { name: "Open map", exact: true });
   await mapControl.waitFor({
@@ -312,6 +321,28 @@ async function exerciseForecastViews(page) {
   return results;
 }
 
+// The forecast asked for the ICON D2 run, and the help names that run with the member of ICON
+// Seamless at Brauneck.
+async function exerciseModelRunHelp(page) {
+  check(
+    "the forecast download asks for the ICON D2 run",
+    apiState.modelRunPaths.length > 0 && apiState.modelRunPaths.every((path) => path === "dwd_icon_d2"),
+    apiState.modelRunPaths.join(", "),
+  );
+  const tapButton = async (name) => {
+    const bounds = await page.getByRole("button", { name, exact: true }).boundingBox();
+    await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  };
+  await tapButton("Open forecast help");
+  const runRow = page.getByText(MODEL_RUN_ROW).or(page.getByLabel(MODEL_RUN_ROW));
+  await checkEventually(
+    "the help names the model run with its member",
+    async () => ({ passed: await runRow.count() > 0, detail: `${await runRow.count()} rows` }),
+    config.browser.interactionTimeoutMillis,
+  );
+  await tapButton("Close");
+}
+
 async function readChart(page, mode, previousFingerprint) {
   // The previous chart fades out, so both are there for a moment.
   const names = [];
@@ -325,7 +356,6 @@ async function readChart(page, mode, previousFingerprint) {
   const metrics = await page.evaluate(measureChartPixels, {
     base64Png,
     cssWidth: clip.width,
-    skippedTop: CHART_BUTTONS_HEIGHT,
   });
   const difference = previousFingerprint === null ? 1 : fingerprintDifferenceRatio(metrics.fingerprint, previousFingerprint);
   const percent = (ratio) => `${(ratio * 100).toFixed(1)}%`;
@@ -366,6 +396,15 @@ async function installDeterministicRoutes(browserContext) {
     if (method !== "GET" && method !== "OPTIONS") {
       apiState.failures.push(`Unexpected forecast method: ${method}`);
     }
+    if (url.pathname === "/v1/elevation") {
+      await fulfillJson(route, method === "OPTIONS" ? "{}" : terrainHeightsBody);
+      return;
+    }
+    const modelRunPath = url.pathname.match(MODEL_RUN_PATH);
+    if (modelRunPath !== null) {
+      await fulfillModelRun(route, method, modelRunPath[1]);
+      return;
+    }
     if (url.pathname !== "/v1/forecast") {
       apiState.failures.push(`Unexpected forecast endpoint: ${url.pathname}`);
     }
@@ -382,6 +421,21 @@ async function installDeterministicRoutes(browserContext) {
   await browserContext.route("https://tiles.openfreemap.org/styles/liberty**", async (route) => {
     await fulfillJson(route, JSON.stringify({ version: 8, sources: {}, layers: [] }));
   });
+}
+
+// Like Open-Meteo, the file names the latest run, which came 90 minutes after it started and half an
+// hour ago. Playwright's WebKit cannot fulfill a redirect, so the 307 from the DWD paths to their
+// native grid is checked only by the Chromium gate; here the first path answers directly.
+async function fulfillModelRun(route, method, metaPath) {
+  if (method === "GET") apiState.modelRunPaths.push(metaPath);
+  const availableAt = Math.floor(Date.now() / 1_000) - 30 * 60;
+  await fulfillJson(route, method === "OPTIONS" ? "{}" : JSON.stringify({
+    last_run_initialisation_time: availableAt - 90 * 60,
+    last_run_availability_time: availableAt,
+    last_run_modification_time: availableAt,
+    update_interval_seconds: 3 * 3_600,
+    temporal_resolution_seconds: 3_600,
+  }));
 }
 
 async function fulfillJson(route, body) {

@@ -51,6 +51,42 @@ class AtmosphericReferenceTest {
     }
 
     @Test
+    fun moistAscent_matchesPublishedMetPyExample() {
+        // Pressure, published temperature, tolerance.
+        val cases = listOf(
+            Triple(850f, 0.99716773f, 0.05f),
+            Triple(700f, -8.88545598f, 0.05f),
+            Triple(500f, -28.37637988f, 0.15f),
+            Triple(300f, -60.11086751f, 0.3f),
+        )
+        cases.forEach { (pressureHpa, expectedTemperatureC, toleranceC) ->
+            assertEquals(
+                expectedTemperatureC,
+                moistAdiabatTempFromPointC(5f, 925f, pressureHpa),
+                toleranceC,
+                "$pressureHpa hPa",
+            )
+        }
+        assertEquals(5f, moistAdiabatTempFromPointC(0.99716773f, 850f, 925f), 0.05f, "Descent")
+        assertEquals(5f, moistAdiabatTempFromPointC(5f, 925f, 925f))
+    }
+
+    @Test
+    fun relativeHumidity_matchesIndependentVaporPressureRatios() {
+        assertEquals(0.525116545f, relativeHumidityFraction(20f, 10f), 0.000001f)
+        assertEquals(0.192964046f, relativeHumidityFraction(25f, 0f), 0.000001f)
+        assertEquals(1f, relativeHumidityFraction(10f, 12f), "Supersaturation is capped")
+    }
+
+    @Test
+    fun surfacePressure_matchesStandardAtmosphere() {
+        val cases = listOf(0.0 to 1013.25f, 500.0 to 954.605969f, 1500.0 to 845.553532f, 3000.0 to 701.074448f)
+        cases.forEach { (elevationM, expectedPressureHpa) ->
+            assertEquals(expectedPressureHpa, estimateSurfacePressure(elevationM), 0.001f, "$elevationM m")
+        }
+    }
+
+    @Test
     fun lcl_matchesIndependentSaturationRootsIncludingMountainLaunch() {
         val cases = listOf(
             LclReference(943f, 33f, 28f, 877.563323f),
@@ -69,38 +105,33 @@ class AtmosphericReferenceTest {
                     heightKm = elevationKm + 0.02f * index,
                 )
             }
-            val result = analyzeParcel(
+            val result = analyzeWithoutHeating(
                 profile = profile,
                 surfaceTemperatureC = case.temperatureC,
                 surfaceDewPointC = case.dewPointC,
                 surfacePressureHpa = case.pressureHpa,
                 elevationKm = elevationKm,
-                heatingInput = AtmosphericReferenceData.noHeating,
             )
-            assertNotNull(result)
-            assertEquals(0f, result.surfaceHeatingC)
-            assertEquals(case.lclPressureHpa, result.lclPressureHpa, 0.3f, "Launch: $case")
+            assertEquals(0f, result.triggerExcessC)
+            // The heights fall linearly with the pressure, so the height proves the LCL pressure too.
             val expectedHeightKm = elevationKm + (case.pressureHpa - case.lclPressureHpa) * 0.01f
-            assertEquals(expectedHeightKm, result.lclKm, 0.003f, "LCL must retain MSL elevation")
+            assertEquals(expectedHeightKm, result.lclKm, 0.003f, "Launch: $case")
         }
     }
 
     @Test
-    fun neutralDryColumn_hasNoCapeOrInhibition() {
-        val result = analyzeDryColumn(environmentTemperatureScale = 1f)
-        assertEquals(0f, result.computedCapeJKg, 0.0001f)
-        assertEquals(0f, result.computedCinJKg, 0.01f)
+    fun neutralDryColumn_hasNoInhibition() {
+        assertEquals(0f, analyzeDryColumn(environmentTemperatureScale = 1f).computedCinJKg, 0.01f)
     }
 
     @Test
-    fun stableDryColumn_matchesConstantNegativeBuoyancyIntegral() {
-        val result = analyzeDryColumn(environmentTemperatureScale = 1.01f)
-        assertEquals(0f, result.computedCapeJKg, 0.0001f)
-        // Integral over 2000 m: g * (1 - 1 / 1.01) * 2000; CIN is returned as a positive magnitude.
-        assertEquals(194.257426f, result.computedCinJKg, 0.1f)
+    fun stableDryColumn_matchesNegativeBuoyancyIntegral() {
+        // The lowest 100 m start at the launch temperature; above them the buoyancy is constant.
+        // CIN is returned as a positive magnitude.
+        assertEquals(189.417045f, analyzeDryColumn(environmentTemperatureScale = 1.01f).computedCinJKg, 0.1f)
     }
 
-    private fun analyzeDryColumn(environmentTemperatureScale: Float): ParcelAnalysisResult {
+    private fun analyzeDryColumn(environmentTemperatureScale: Float): ThermalForecastResult {
         val profile = AtmosphericReferenceData.dryColumn.map { level ->
             ProfileLevel(
                 pressureHpa = level.pressureHpa,
@@ -109,11 +140,28 @@ class AtmosphericReferenceTest {
                 heightKm = level.heightKm,
             )
         }
-        // Parcel launch stays 20 C; the stable environment is independently warmer, including at its base.
-        return assertNotNull(
-            analyzeParcel(profile, 20f, -60f, 1000f, 0f, AtmosphericReferenceData.noHeating),
-        )
+        // The engine replaces the lowest level with the launch at 20 C.
+        return analyzeWithoutHeating(profile, 20f, -60f, 1000f, 0f)
     }
+
+    private fun analyzeWithoutHeating(
+        profile: List<ProfileLevel>,
+        surfaceTemperatureC: Float,
+        surfaceDewPointC: Float,
+        surfacePressureHpa: Float,
+        elevationKm: Float,
+    ): ThermalForecastResult = assertNotNull(
+        ThermalForecastEngine.analyze(
+            ThermalForecastInput(
+                profile = profile,
+                surfaceTemperatureC = surfaceTemperatureC,
+                surfaceDewPointC = surfaceDewPointC,
+                surfacePressureHpa = surfacePressureHpa,
+                elevationKm = elevationKm,
+                heatingInput = AtmosphericReferenceData.noHeating,
+            ),
+        ),
+    )
 
     private data class LclReference(
         val pressureHpa: Float,

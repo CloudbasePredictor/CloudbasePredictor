@@ -10,6 +10,7 @@
     <string name="action_refresh">รีเฟรช</string>
     <string name="action_share_link">แชร์ลิงก์</string>
     <string name="action_open">เปิด</string>
+    <string name="action_open_settings">เปิดการตั้งค่า</string>
     <string name="action_add_manually">เพิ่มด้วยตนเอง</string>
     <string name="action_about">เกี่ยวกับแอป</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">ปรับขนาดแผนที่และการพยากรณ์</string>
     <string name="cd_choose_day">เลือกวัน</string>
     <string name="cd_open_forecast_help">เปิดวิธีใช้การพยากรณ์</string>
-    <string name="cd_favorite_marker">รายการโปรด %1$s</string>
-    <string name="cd_launch_site_marker">จุดบินขึ้น %1$s</string>
     <string name="cd_selected">เลือกแล้ว</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">ลม</string>
     <string name="cd_mode_thermic">ความร้อน</string>
     <string name="cd_mode_cloud">เมฆ</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">ลม</string>
+    <string name="label_mode_thermic">ความร้อน</string>
+    <string name="label_mode_cloud">เมฆ</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">แก้ไขรายการโปรด</string>
     <string name="dialog_title_save_favorite">บันทึกรายการโปรด</string>
+    <string name="dialog_delete_favorite_question">ลบ %1$s ออกจากรายการโปรดหรือไม่</string>
     <string name="label_name">ชื่อ</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">ป้อนพิกัดสองค่า เช่น 47.3769, 8.5417</string>
     <string name="manual_favorite_error_latitude_range">ละติจูดต้องอยู่ระหว่าง -90 ถึง 90</string>
     <string name="manual_favorite_error_longitude_range">ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180</string>
+    <string name="favorites_share_title">แชร์รายการโปรด</string>
+    <string name="favorites_share_note">ส่งลิงก์ไปยังอุปกรณ์อื่นของคุณหรือให้นักบินคนอื่น ลิงก์นี้มีชื่อและพิกัดของสถานที่โปรดของคุณ</string>
+    <string name="favorites_show_qr_code">แสดงคิวอาร์โค้ด</string>
+    <string name="favorites_hide_qr_code">ซ่อนคิวอาร์โค้ด</string>
+    <string name="favorites_qr_code_note">สแกนด้วยกล้องของโทรศัพท์เครื่องอื่น</string>
+    <string name="favorites_qr_code_too_large">สถานที่มากเกินไปสำหรับคิวอาร์โค้ด แชร์ลิงก์แทน</string>
+    <string name="cd_favorites_qr_code">คิวอาร์โค้ดของลิงก์</string>
+    <string name="dialog_title_add_shared_favorites">เพิ่มรายการโปรด</string>
+    <string name="favorites_from_link">สถานที่จากลิงก์</string>
+    <string name="action_add_shared_favorites" formatted="false">เพิ่ม %s</string>
+    <string name="favorites_already_saved" formatted="false">บันทึกไว้แล้ว: %s</string>
+    <string name="favorites_all_already_saved">สถานที่ทั้งหมดในลิงก์นี้บันทึกไว้แล้ว</string>
+    <string name="favorites_link_incomplete">ลิงก์นี้ไม่สมบูรณ์ จึงไม่ได้เพิ่มสถานที่ใด ขอลิงก์ใหม่อีกครั้ง</string>
 
     <!-- Settings -->
     <string name="title_settings">การตั้งค่า</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">แผนที่</string>
     <string name="settings_show_launch_sites">แสดงจุดบินขึ้น</string>
     <string name="settings_start_with_favorites">เริ่มต้นด้วยรายการโปรด</string>
+    <string name="settings_forecast">การพยากรณ์</string>
+    <string name="settings_show_foehn">แสดงลมเฟินในเทือกเขาแอลป์</string>
+    <string name="settings_show_foehn_description">ความต่างของความกดอากาศสองฝั่งสันเขาหลัก</string>
     <string name="settings_language">ภาษา</string>
     <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
     <string name="settings_theme">ธีม</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">ขออภัย คาดว่าจะไม่มีกระแสอากาศร้อน</string>
-    <string name="forecast_loading_location">กำลังโหลดการพยากรณ์สำหรับตำแหน่งใหม่…</string>
     <string name="forecast_map_update_too_frequent">ไม่ได้อัปเดตการพยากรณ์: รอ %1$.1f วินาทีก่อนเลื่อนแผนที่อีกครั้ง</string>
     <string name="forecast_map_update_too_close">ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %1$d ม.</string>
 
@@ -195,6 +215,7 @@
     <string name="chart_cloud_low">ต่ำ</string>
     <string name="chart_rain">ฝน</string>
     <string name="chart_wind_no_data">ไม่มีข้อมูลลมที่ระดับความสูงเหล่านี้</string>
+    <string name="chart_wind_calm">สงบ</string>
     <string name="chart_parcel">ก้อนอากาศ</string>
     <string name="chart_altitude">สูง</string>
     <string name="chart_air_lift">อากาศยกตัว</string>
@@ -218,6 +239,7 @@
     <string name="chart_heat_dry">แห้ง</string>
     <string name="chart_cloud_layer">ชั้นเมฆ</string>
     <string name="chart_cloud_base">ฐานเมฆ</string>
+    <string name="chart_cumulus_possible_from">อาจมีเมฆคิวมูลัสตั้งแต่</string>
     <string name="chart_diagnostics">วินิจฉัย</string>
 
     <!-- Help dialog - Thermic -->
@@ -225,10 +247,11 @@
     <string name="help_thermic_summary">สีแสดงกระแสอากาศยกตัวโดยประมาณเป็น {unit} ไม่ใช่อัตราไต่สุทธิของร่มร่อน สเกลไล่จากสีฟ้าอ่อนผ่านสีเขียวไปจนถึงสีแดง</string>
     <string name="help_thermic_model_blocks_info">สี่เหลี่ยมสีคือช่องเวลา-ระดับความสูง สีแดงทึบแสดงขอบบนสุดของสเกลกระแสยกตัว</string>
     <string name="help_thermic_cursor_info">แตะที่เซลล์เพื่อดูเวลา ระดับความสูง ช่วงการยกตัว ชั้นเมฆ ความเชื่อมั่น และข้อมูลวินิจฉัยของแบบจำลอง</string>
+    <string name="help_thermic_typical_deviation">เมื่อเทียบกับการหยั่งอากาศและการบินจริง ยอดกระแสอากาศร้อนมักคลาดเคลื่อนประมาณ {typical} เหนือยอดเขาส่วนใหญ่สูงเกินไป {summit} เหนือพื้นหุบเขาอาจคลาดเคลื่อนได้ทั้งสองทาง บนพื้นที่ราบในเดือนพฤศจิกายนและธันวาคมส่วนใหญ่ต่ำเกินไป {winter}</string>
     <string name="help_thermic_dashed_lines_title">เส้น แถบ และข้อมูลวินิจฉัย:</string>
     <string name="help_thermic_dry_top_line">ลายเส้นสีส้ม – ความไม่แน่นอนของยอดกระแสอากาศร้อน</string>
-    <string name="help_thermic_cloud_base_line">พื้นที่สีฟ้าโปร่งแสง – ชั้นเมฆที่เป็นไปได้ ไม่ใช่การยกตัวแบบแห้ง</string>
-    <string name="help_thermic_moist_top_line">สีม่วง – ยอดชื้น/ยอดเมฆ</string>
+    <string name="help_thermic_cumulus">เมฆสีเทา – เมฆคิวมูลัสจากฐานเมฆถึงยอดเมฆ ตามการคำนวณเทอร์มอลของแอป</string>
+    <string name="help_thermic_cumulus_possible">เมฆเส้นประ – อาจมีเมฆคิวมูลัสตั้งแต่ความสูงนี้ ฐานเมฆไม่แน่นอน และความสูงที่วาดไม่ใช่การพยากรณ์</string>
     <string name="help_thermic_pressure_levels_line">เส้นประสีเทา – ระดับความกดอากาศดิบ</string>
 
     <!-- Help dialog - Skew-T -->
@@ -250,6 +273,7 @@
     <string name="help_wind_title">วิธีใช้การพยากรณ์ลม</string>
     <string name="help_wind_summary">สีของความเร็วลมไล่จากสีน้ำเงินผ่านสีเขียวไปจนถึงสีแดง สีแดงแสดงค่าสูงสุดของสเกล ({unit}):</string>
     <string name="help_wind_model_levels_info">เครื่องหมายด้านขวาแสดงระดับความสูงที่มีข้อมูลลมโดยตรงจากแบบจำลอง ค่าระหว่างระดับจะถูกประมาณแบบแทรกสำหรับชั่วโมงที่เลือก</string>
+    <string name="help_wind_surface_row">แถว “10 m” แสดงลมพยากรณ์ที่ความสูง 10 ม. เหนือพื้นดินด้วยสเกลสีเดียวกัน ขีดหมายถึงไม่มีข้อมูล สงบหรือ 0 หมายถึงไม่มีลม แตะแถวเพื่อดูค่าที่แน่นอนของชั่วโมงนั้น</string>
     <string name="help_wind_moisture_title">สัญญาณความชื้น:</string>
     <string name="help_wind_ccl_line">เส้น CCL สีส้ม – ฐานเมฆคิวมูลัสโดยประมาณเมื่อมีการให้ความร้อนเพียงพอ</string>
 
@@ -270,6 +294,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">แบบจำลองสภาพอากาศ</string>
     <string name="help_data_downloaded_label">ดาวน์โหลดข้อมูลแล้ว</string>
+    <string name="help_model_run_label">รอบการคำนวณของแบบจำลอง</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>

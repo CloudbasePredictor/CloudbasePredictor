@@ -10,7 +10,7 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files and the 1 MiB file limit (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test` |
+| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test`; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
@@ -24,7 +24,9 @@ weekly. Its results go to the Security tab; it is not part of `Required checks`.
 
 ## Periodic checks (`.github/workflows/periodic.yml`)
 
-Runs daily on `master` and is skipped when the head commit already passed a scheduled run. A failed
+Runs on `master` every four hours and is skipped when the head commit already passed a scheduled
+run, or failed one in the last 24 hours, so it checks only new commits and retries a red one once a
+day. A failed
 scheduled run opens the issue `Periodic checks are failing`; the next passing run closes it.
 
 | Check id | What it runs |
@@ -34,8 +36,9 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact |
+| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. It covers what the bundled simulated forecast runs through, decoding included, not the network path of real data (Ktor, OkHttp). Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `webkit` | the whole `web-verify.yml`, with the mobile WebKit input gate on macOS |
-| `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`) |
+| `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
 Emulator checks do not run for pull requests. To check a change on a branch, start selected
@@ -98,6 +101,7 @@ bash scripts/ci/check-secrets.sh
 bash scripts/ci/lint-workflows.sh        # needs shellcheck; zizmor runs offline without GH_TOKEN
 node scripts/release/verify-version.mjs --remote-tags
 npm test
+node scripts/i18n/compare-catalogs.mjs   # --fail exits with 1 when a text is on one platform only
 
 # After a release build (ANDROID_HOME set):
 bash scripts/android/check-16kb.sh app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
@@ -105,10 +109,25 @@ bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
 
 # With an emulator running:
 TESTS=com.cloudbasepredictor.ui.screens.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
+bash scripts/ci/emulator-check.sh release-smoke   # needs python3; output in app/build/reports/release-smoke/
 
 # Needs CPython 3.12 or 3.13 (PYTHON=python3.13 to choose one):
 bash scripts/ci/fdroid-scan.sh
+
+# Needs Docker; builds the committed HEAD (FDROID_ABI=x86_64 to choose another ABI):
+bash scripts/ci/fdroid-build.sh
 ```
+
+`fdroid-build.sh` repeats the `fdroid build` job of fdroiddata's CI: F-Droid's buildserver image,
+pulled again on every run and upgraded like F-Droid upgrades it (the log names its digest), whose
+only JDK is OpenJDK 21 and whose Gradle settings turn toolchain auto-provisioning off; fdroidserver
+from git; and the newest entry of `metadata/com.cloudbasepredictor.yml` for one ABI, pointed at HEAD
+and at the version HEAD declares. It runs the recipe's `prebuild`, F-Droid's source scanner and the
+Gradle build, and passes when the unsigned APK is there. The container gets only a bare copy of HEAD,
+the recipe and the script, never the checkout. A JVM toolchain request (`jvmToolchain(17)`) fails
+it, as it failed F-Droid's build of 1.10.2; `check-repo.sh` rejects one, outside comments and
+strings, in every pull request. `FDROID_GRADLE_CACHE=<docker volume>` keeps the Gradle caches
+between local runs.
 
 When a release legitimately changes the merged permissions, review the change and update the
 snapshot from a release APK:
@@ -147,7 +166,9 @@ when a job reads a secret without naming an environment.
   checksum from the release's checksum file or, where there is none, from the `digest` of the asset
   in the GitHub release API (the URL is in the comment next to each tool).
 - fdroidserver is pinned with hashes in `scripts/ci/fdroid/`. Update both files together and check
-  that `scripts/ci/fdroid-scan.sh` installs them cleanly.
+  that `scripts/ci/fdroid-scan.sh` installs them cleanly. `scripts/ci/fdroid-build.sh` instead
+  follows fdroiddata's CI: it verifies fdroidserver from a pinned commit and then takes its
+  `master`, like fdroiddata's `.gitlab-ci.yml`; move the pin when fdroiddata moves its own.
 
 ## Repository settings the workflows expect
 

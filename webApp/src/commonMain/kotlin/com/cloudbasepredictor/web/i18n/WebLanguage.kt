@@ -1,9 +1,11 @@
 package com.cloudbasepredictor.web.i18n
 
-/**
- * Languages known to the web app. [SYSTEM] follows the browser locale. Names are endonyms (shown in
- * their own language) as is conventional for a language picker. Every entry has a full [WebStrings]
- * translation provided by [webStringsFor].
+import com.cloudbasepredictor.data.language.AppLanguage
+
+/*
+ * How the web offers the languages of the app ([AppLanguage], shared with Android). [AppLanguage.SYSTEM]
+ * follows the browser locale. Every language has a full [WebStrings] translation provided by
+ * [webStringsFor].
  *
  * The whole web UI is drawn on a Skia canvas, which can only use fonts loaded into the Wasm runtime;
  * it never falls back to the fonts installed on the visitor's device. The bundled font draws Latin
@@ -12,46 +14,38 @@ package com.cloudbasepredictor.web.i18n
  * true. The translations of the other languages stay in place and become reachable again once a font
  * for their script is loaded.
  */
-enum class WebLanguage(
-    val tag: String?,
-    val displayName: String,
-    val canvasFontAvailable: Boolean = true,
-) {
-    SYSTEM(tag = null, displayName = "System"),
-    ENGLISH(tag = "en", displayName = "English"),
-    GERMAN(tag = "de", displayName = "Deutsch"),
-    SPANISH(tag = "es", displayName = "Español"),
-    FRENCH(tag = "fr", displayName = "Français"),
-    PORTUGUESE(tag = "pt", displayName = "Português"),
-    RUSSIAN(tag = "ru", displayName = "Русский"),
-    GEORGIAN(tag = "ka", displayName = "ქართული", canvasFontAvailable = false),
-    THAI(tag = "th", displayName = "ไทย", canvasFontAvailable = false),
-    CHINESE(tag = "zh-CN", displayName = "简体中文", canvasFontAvailable = false),
-    ;
 
-    /**
-     * Resolves this preference to the language whose strings are shown. [SYSTEM] follows the browser
-     * locale; a language the canvas cannot draw falls back to English instead of showing empty boxes.
-     */
-    fun resolve(systemTag: String?): WebLanguage = when {
-        this == SYSTEM -> fromTag(systemTag)
-        canvasFontAvailable -> this
-        else -> ENGLISH
-    }
+/** Whether the bundled canvas font draws the script of this language, judged by its endonym. */
+val AppLanguage.canvasFontAvailable: Boolean
+    get() = endonym?.usesOnlyCanvasFontScripts() ?: true
 
-    companion object {
-        /** Languages the user can pick, excluding [SYSTEM], in menu order. */
-        val selectable: List<WebLanguage> = entries.filter { it != SYSTEM && it.canvasFontAvailable }
+/** The name in the Language setting: the endonym, as is conventional for a language picker. */
+val AppLanguage.displayName: String
+    get() = endonym ?: "System"
 
-        /** Options of the Language setting: [SYSTEM] first, then every [selectable] language. */
-        val menuOptions: List<WebLanguage> = listOf(SYSTEM) + selectable
+/**
+ * Resolves this preference to the language whose strings are shown. [AppLanguage.SYSTEM] follows the
+ * browser locale; a language the canvas cannot draw falls back to English instead of showing empty boxes.
+ */
+fun AppLanguage.resolve(systemTag: String?): AppLanguage = when {
+    this == AppLanguage.SYSTEM -> WebLanguages.fromTag(systemTag)
+    canvasFontAvailable -> this
+    else -> AppLanguage.ENGLISH
+}
 
-        /** Maps a BCP-47 tag (e.g. "de-DE") to a [selectable] language by its primary subtag, else English. */
-        fun fromTag(tag: String?): WebLanguage {
-            val primary = tag?.substringBefore('-')?.lowercase()
-            return selectable.firstOrNull { it.tag?.substringBefore('-')?.lowercase() == primary }
-                ?: ENGLISH
-        }
+object WebLanguages {
+    /** Languages the user can pick, excluding [AppLanguage.SYSTEM], in the order of the app. */
+    val selectable: List<AppLanguage> =
+        AppLanguage.entries.filter { it != AppLanguage.SYSTEM && it.canvasFontAvailable }
+
+    /** Options of the Language setting: [AppLanguage.SYSTEM] first, then every [selectable] language. */
+    val menuOptions: List<AppLanguage> = listOf(AppLanguage.SYSTEM) + selectable
+
+    /** Maps a BCP-47 tag (e.g. "de-DE") to a [selectable] language by its primary subtag, else English. */
+    fun fromTag(tag: String?): AppLanguage {
+        val primary = tag?.substringBefore('-')?.lowercase()
+        return selectable.firstOrNull { it.languageTag?.substringBefore('-')?.lowercase() == primary }
+            ?: AppLanguage.ENGLISH
     }
 }
 

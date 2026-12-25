@@ -12,18 +12,20 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import com.cloudbasepredictor.web.LocalWebOverlayState
 import com.cloudbasepredictor.web.WebOverlayCornerRadius
+import com.cloudbasepredictor.web.brightnessBehindOverlays
 import com.cloudbasepredictor.web.htmlViewCutoutPath
 import org.w3c.dom.HTMLElement
 
 /**
- * What an HTML map must know about the Compose dialog open over it. [card] and [mapBounds] are
+ * What an HTML map must know about the Compose dialogs open over it. [cards] and [mapBounds] are
  * places in the app root, in CSS pixels; [modifier] measures the map and belongs on its view.
  */
 internal data class WebMapOverlay(
-    val isCovered: Boolean,
+    /** The number of open dialogs; one can ask a question over another. */
+    val coverCount: Int,
     /** The border of the map is being dragged across it. */
     val isPassive: Boolean,
-    val card: Rect?,
+    val cards: List<Rect>,
     val mapBounds: Rect?,
     val modifier: Modifier,
 )
@@ -33,11 +35,10 @@ internal fun rememberWebMapOverlay(): WebMapOverlay {
     val density = LocalDensity.current.density
     var mapBounds by remember { mutableStateOf<Rect?>(null) }
     val state = LocalWebOverlayState.current
-    val top = state.top
     return WebMapOverlay(
-        isCovered = top != null,
+        coverCount = state.open.size,
         isPassive = state.isPaneBorderDragged,
-        card = top?.cardBounds,
+        cards = state.open.mapNotNull { it.cardBounds },
         mapBounds = mapBounds,
         modifier = Modifier.onGloballyPositioned { coordinates ->
             val bounds = coordinates.boundsInRoot()
@@ -48,21 +49,23 @@ internal fun rememberWebMapOverlay(): WebMapOverlay {
 
 /**
  * Makes an HTML map step back behind an open Compose dialog: the map is dimmed like the rest of the
- * page, cut out where the dialog card is, and passes every pointer event to the canvas below. The
- * dimming and the pointer events, also those of Compose's wrapper around the map, are in styles.css.
+ * page, cut out where the dialog cards are, and passes every pointer event to the canvas below. The
+ * pointer events, also those of Compose's wrapper around the map, are in styles.css.
  */
 internal fun WebMapOverlay.applyTo(host: HTMLElement) {
     host.classList.toggle(PASSIVE_CLASS, isPassive)
-    if (!isCovered) {
+    if (coverCount == 0) {
         host.classList.remove(BEHIND_OVERLAY_CLASS)
         host.removeAttribute("inert")
         host.style.removeProperty("clip-path")
+        host.style.removeProperty("filter")
         return
     }
     host.classList.add(BEHIND_OVERLAY_CLASS)
     host.setAttribute("inert", "")
-    if (card != null && mapBounds != null) {
-        val path = htmlViewCutoutPath(mapBounds, card, WebOverlayCornerRadius.value)
+    host.style.setProperty("filter", "brightness(${brightnessBehindOverlays(coverCount)})")
+    if (cards.isNotEmpty() && mapBounds != null) {
+        val path = htmlViewCutoutPath(mapBounds, cards, WebOverlayCornerRadius.value)
         host.style.setProperty("clip-path", "path(evenodd, \"$path\")")
     }
 }

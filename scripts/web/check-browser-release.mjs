@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -23,6 +23,10 @@ const reportPath = resolve(
 const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
+);
+const terrainHeightsBody = readFileSync(
+  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
+  "utf8",
 );
 const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
@@ -47,10 +51,16 @@ const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
 const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
-// The caption below the model button; an outdated forecast is spoken as such.
-const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+// The caption below the model button: the source, and the age only of an outdated forecast, which is spoken as such.
+const FORECAST_CAPTION = /by open-meteo\.com(?: · \d+\s(?:min|h|days)\sold)?$/u;
+// Open-Meteo's metadata file of one model, for example /data/dwd_icon_d2/static/meta.json.
+const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
+// The help row with the run the mock answers for Brauneck: ICON Seamless takes its ICON D2 member there.
+const MODEL_RUN_ROW = /^Model run - .+ \(ICON D2\)$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
+const TERRAIN_STORAGE_KEY = "cbp.kmp.terrain-heights";
+const TERRAIN_POINTS = 25;
 const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
@@ -59,7 +69,7 @@ const ANDROID_APP_BUTTON = "Get the Android app";
 const LONGEST_RUN_MILLIS = 6 * 60_000;
 const DAY_CHIP = /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u;
 const TOP_ALTITUDE_EXPRESSION =
-  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.chart_top_altitude_km ?? 0)`;
+  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.forecast_visible_top_altitude_km ?? 0)`;
 // The modifier bit of the DevTools protocol.
 const SHIFT_KEY = 8;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
@@ -339,6 +349,11 @@ try {
     "deterministic forecast fixture was requested",
     apiMocks.forecastRequests > 0,
     String(apiMocks.forecastRequests),
+  );
+  check(
+    "the forecast download asks for the ICON D2 run past the redirect",
+    apiMocks.modelRunPaths.length > 0 && apiMocks.modelRunPaths.every((path) => path === "dwd_icon_d2_native"),
+    apiMocks.modelRunPaths.join(", "),
   );
 
   const forecastModeResults = await exerciseForecastModes(browser);
@@ -862,10 +877,44 @@ try {
   const earlierClock = await browser.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
   });
+  apiMocks.modelRunClockOffsetMillis = -3 * 3_600_000;
+  // A week, so that the saved forecast has a day after tomorrow; the refresh below answers a week too,
+  // or it would be refused for having fewer days than the saved one.
+  apiMocks.repeatsDay = true;
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast to save");
   await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
+  apiMocks.modelRunClockOffsetMillis = 0;
   await leaveApp();
+  // Its run is due for today and tomorrow, but not a day old: while the refresh is on its way, the
+  // day after tomorrow is current and today outdated. A download time alone would age both.
+  let answerRefresh;
+  apiMocks.forecastGate = new Promise((resolve) => { answerRefresh = resolve; });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash.replace("day=0", "day=2")}` });
+  const captionOf = (nodes) => nodes.find((node) => FORECAST_CAPTION.test(node.name.trim()))?.name.trim();
+  const laterDayCaption = captionOf(await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && captionOf(nodes) !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "the day after tomorrow of the saved forecast",
+  ));
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  const todayCaption = captionOf(await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && OUTDATED_CAPTION.test(captionOf(nodes) ?? ""),
+    config.browser.forecastReadyTimeoutMillis,
+    "today of the saved forecast",
+  ));
+  offlineState.runAgesDays = { laterDayCaption, todayCaption };
+  check(
+    "the run keeps the day after tomorrow current while today is outdated",
+    !OUTDATED_CAPTION.test(laterDayCaption) && OUTDATED_CAPTION.test(todayCaption),
+    `${laterDayCaption} / ${todayCaption}`,
+  );
+  await leaveApp();
+  answerRefresh();
+  apiMocks.forecastGate = undefined;
+  await delay(500);
   apiMocks.offline = true;
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   const savedNodes = await waitForAccessibility(
@@ -892,6 +941,12 @@ try {
     config.browser.forecastReadyTimeoutMillis,
     "refresh after the network is back",
   );
+  // The checks below expect the recorded day alone again, which a shorter download cannot replace.
+  apiMocks.repeatsDay = false;
+  await leaveApp();
+  await browser.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast of the recorded day again");
 
   // --- Interface language ---
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
@@ -926,15 +981,19 @@ try {
   check("interface language survives reload", languageState.germanAfterReload);
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
+  const accessibleDialogs = await exerciseDialogsThroughAccessibility(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
+  const sharedFavorites = await exerciseSharedFavorites(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const placeName = await exercisePlaceName(browser, baseUrl);
   const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   // After the day row: the swipe loads the same model, and its saved forecast has no warmer day.
   const touch = await exerciseTouch(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
+  const terrainRequests = await exerciseTerrainRequests(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
@@ -983,6 +1042,7 @@ try {
       confirmedHash,
       shareControlName: "Copy link",
       copiedShareUrl,
+      sharedFavorites,
       mapSelection: selectionState,
       favorite: {
         name: MOCK_LOCATION.name,
@@ -995,14 +1055,17 @@ try {
       favoriteRename,
       mapPanel,
       mapDialogs,
+      accessibleDialogs,
       shortScreenDialogs,
       narrowScreen,
       storageNotice,
       portrait,
+      placeName,
       mapTap,
       touch,
       dayRow,
       modelChoice,
+      terrainRequests,
       aboutLinks,
       history,
       panes,
@@ -1141,6 +1204,13 @@ function installDeterministicApiMocks(client) {
   const state = {
     forecastRequests: 0,
     forecastRequestParams: [],
+    // Requests for the metadata file of a model, which names its latest run, and their paths.
+    modelRunRequests: 0,
+    modelRunPaths: [],
+    // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
+    modelRunClockOffsetMillis: 0,
+    // The place of each request for terrain heights: { latitude, longitude }.
+    terrainRequests: [],
     failures: [],
     offline: false,
     offlineRequests: 0,
@@ -1184,6 +1254,48 @@ function installDeterministicApiMocks(client) {
   return state;
 }
 
+// Like Open-Meteo: the DWD paths redirect to their native grid, and the file names the latest run.
+// The run came 90 minutes after it started, half an hour before the page clock, shifted by
+// modelRunClockOffsetMillis, so the next one is due three hours later.
+async function fulfillModelRunRequest(client, params, url, state) {
+  const method = params.request.method;
+  const [, metaPath] = url.pathname.match(MODEL_RUN_PATH);
+  const corsHeaders = [
+    { name: "Access-Control-Allow-Headers", value: "*" },
+    { name: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
+    { name: "Access-Control-Allow-Origin", value: "*" },
+  ];
+  const answer = (responseCode, responsePhrase, headers, body = "") => client.send("Fetch.fulfillRequest", {
+    requestId: params.requestId,
+    responseCode,
+    responsePhrase,
+    responseHeaders: [...corsHeaders, ...headers],
+    body: Buffer.from(body, "utf8").toString("base64"),
+  });
+  if (method === "OPTIONS") {
+    await answer(200, "OK", []);
+    return;
+  }
+  if (metaPath.startsWith("dwd_") && !metaPath.endsWith("_native")) {
+    const target = new URL(url);
+    target.pathname = `/data/${metaPath}_native/static/meta.json`;
+    await answer(307, "Temporary Redirect", [{ name: "Location", value: target.href }]);
+    return;
+  }
+  state.modelRunRequests++;
+  state.modelRunPaths.push(metaPath);
+  const nowSeconds = Math.floor((Date.now() + state.modelRunClockOffsetMillis) / 1_000);
+  const availableAt = nowSeconds - 30 * 60;
+  const metadata = {
+    last_run_initialisation_time: availableAt - 90 * 60,
+    last_run_availability_time: availableAt,
+    last_run_modification_time: availableAt,
+    update_interval_seconds: 3 * 3_600,
+    temporal_resolution_seconds: 3_600,
+  };
+  await answer(200, "OK", [{ name: "Content-Type", value: "application/json; charset=utf-8" }], JSON.stringify(metadata));
+}
+
 async function fulfillDeterministicApiRequest(client, params, forecastBody, state) {
   const url = new URL(params.request.url);
   if (url.pathname.endsWith(".wasm")) {
@@ -1193,20 +1305,32 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   const method = params.request.method;
   const isPreflight = method === "OPTIONS";
   let body;
+  if (url.hostname === "api.open-meteo.com" && MODEL_RUN_PATH.test(url.pathname)) {
+    await fulfillModelRunRequest(client, params, url, state);
+    return;
+  }
   if (url.hostname === "api.open-meteo.com") {
-    validateForecastMockRequest(url, method, state);
-    if (!isPreflight) await state.forecastGate;
+    const isElevation = url.pathname === "/v1/elevation";
+    if (isElevation) recordTerrainRequest(url, method, state);
+    else validateForecastMockRequest(url, method, state);
+    if (!isPreflight && !isElevation) await state.forecastGate;
     if (state.offline) {
-      if (!isPreflight) state.offlineRequests++;
+      if (!isPreflight && !isElevation) state.offlineRequests++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody();
-    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
+    if (isPreflight) {
+      body = "{}";
+    } else if (isElevation) {
+      body = terrainHeightsBody;
+    } else {
+      body = forecastBody();
+    }
+    if (!isPreflight && !isElevation && (state.forecastDays > 7 || state.repeatsDay)) {
       body = repeatForecastDay(body, state.forecastDays, state.warmDay);
     }
     const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
-    if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
+    if (!isPreflight && !isElevation && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -1244,6 +1368,16 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     ],
     body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
+}
+
+function recordTerrainRequest(url, method, state) {
+  if (method === "OPTIONS") return;
+  const [latitudes, longitudes] = ["latitude", "longitude"]
+    .map((name) => (url.searchParams.get(name) ?? "").split(",").map(Number));
+  if (latitudes.length !== TERRAIN_POINTS || longitudes.length !== TERRAIN_POINTS) {
+    state.failures.push(`Unexpected number of terrain points: ${latitudes.length}, ${longitudes.length}`);
+  }
+  state.terrainRequests.push({ latitude: latitudes[0], longitude: longitudes[0] });
 }
 
 function validateForecastMockRequest(url, method, state) {
@@ -1378,7 +1512,7 @@ async function exerciseForecastModes(client) {
     );
     if (mode.routeValue === "cloud") {
       check(
-        "Cloud chart starts with the sunshine row right below the model button and its caption",
+        "Cloud chart starts with the sunshine row at the top of the chart",
         visual.topLeftSunPixels > 0,
         `${visual.topLeftSunPixels} sun-colored pixels in the first row label`,
       );
@@ -1421,6 +1555,10 @@ async function exerciseChartControls(client) {
       `${mode.controlName} help`,
     );
     check(`${mode.controlName} help opens with its own content`, absentBefore, mode.helpTitle);
+    if (helpTitles.length === 0) {
+      const runRow = (await accessibilitySnapshot(client)).filter((node) => MODEL_RUN_ROW.test(node.name.trim()));
+      check("the help names the model run with its member", runRow.length > 0, runRow.map((node) => node.name).join("; "));
+    }
     helpTitles.push(mode.helpTitle);
     await clickControlWithMouse(client, "Close", timeout);
     await waitForAccessibility(
@@ -1475,6 +1613,24 @@ async function wheelOverRenderer(client, mode, notches) {
   await waitForBrowserPaint(client);
 }
 
+function asksToDelete(nodes, name) {
+  return findAccessibleNode(nodes, `Delete ${name} from favorites?`) !== undefined;
+}
+
+// The dialog below the question can have buttons with the same names; those of the question come last.
+function questionButton(nodes, name) {
+  return nodes.findLast((node) => node.role === "button" && node.name.trim() === name);
+}
+
+async function answerDeletion(client, place, answer, timeout) {
+  await waitForAccessibility(client, (snapshot) => asksToDelete(snapshot, place), timeout, `question about ${place}`);
+  await waitForBrowserPaint(client);
+  const button = questionButton(await accessibilitySnapshot(client), answer);
+  const bounds = await nodeBounds(client, button.backendDOMNodeId);
+  await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
+  await waitForAccessibility(client, (snapshot) => !asksToDelete(snapshot, place), timeout, `${answer} for ${place}`);
+}
+
 // Renames the saved favorite, deletes it, and saves it again under its first name.
 async function exerciseFavoriteEditor(client) {
   const timeout = config.browser.interactionTimeoutMillis;
@@ -1523,9 +1679,43 @@ async function exerciseFavoriteEditor(client) {
     await accessibilityContainsName(client, RENAMED_FAVORITE),
   );
 
+  // The question names the saved place, and Cancel gives the typed name back.
+  const typedName = "Typed but not saved";
   await clickControlWithMouse(client, "Edit favorite", timeout);
+  const nameField = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+    timeout,
+    "favorite editor before deletion",
+  );
+  await exerciseTextInput(client, findAccessibleTextInput(nameField, "Favorite name").backendDOMNodeId, typedName);
   await clickControlWithMouse(client, "Delete", timeout);
-  await waitForAccessibleControl(client, "Save favorite", timeout, "favorite control after deletion");
+  await answerDeletion(client, RENAMED_FAVORITE, "Cancel", timeout);
+  const afterCancel = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined,
+    timeout,
+    "favorite editor after Cancel",
+  );
+  const keptName = findAccessibleTextInput(afterCancel, "Favorite name").value;
+  check(
+    "Cancel keeps the favorite and the typed name in its editor",
+    keptName === typedName && (await readNames())[0] === RENAMED_FAVORITE,
+    keptName,
+  );
+  await clickControlWithMouse(client, "Delete", timeout);
+  await answerDeletion(client, RENAMED_FAVORITE, "Delete", timeout);
+  const afterDeletion = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleControl(snapshot, "Save favorite") !== undefined &&
+      findAccessibleTextInput(snapshot, "Favorite name") === undefined,
+    timeout,
+    "favorite control after deletion",
+  );
+  check(
+    "a confirmed deletion closes the question and the editor",
+    !asksToDelete(afterDeletion, RENAMED_FAVORITE) && (await readNames()).length === 0,
+  );
   await saveAs("Save favorite", MOCK_LOCATION.name);
   await waitForAccessibleControl(client, "Edit favorite", timeout, "favorite control after saving");
   return { prefilled, namesBefore, namesAfter };
@@ -1615,9 +1805,11 @@ async function openMapPanel(client, chart) {
 // Therefore compare pixels and send real mouse input.
 async function exerciseDialogsOverMap(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
+  // Each viewport removes the place right above the mock location.
   const places = [
+    { id: "place:47.8000:11.7000", name: "Upper", latitude: 47.8, longitude: 11.7, isFavorite: true },
+    { id: "place:47.9000:11.8000", name: "Middle", latitude: 47.9, longitude: 11.8, isFavorite: true },
     { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
-    { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true },
   ];
   await evaluate(client, `(() => {
     localStorage.clear();
@@ -1629,9 +1821,9 @@ async function exerciseDialogsOverMap(client, appUrl) {
   const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
   const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
   const results = [];
-  for (const { star, ...size } of [
-    { star: "Favorite locations", width: 390, height: 844, mobile: true },
-    { star: "Favorites", width: 1280, height: 800, mobile: false },
+  for (const { star, removed, ...size } of [
+    { star: "Favorite locations", removed: "Middle", width: 390, height: 844, mobile: true },
+    { star: "Favorites", removed: "Upper", width: 1280, height: 800, mobile: false },
   ]) {
     const label = `${size.width}x${size.height}`;
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
@@ -1647,9 +1839,15 @@ async function exerciseDialogsOverMap(client, appUrl) {
     const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
     await delay(500);
     const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
-    // Empty part of the card, left of its Close button.
-    const cardArea = { x: close.x - 60, y: close.y + 8, width: 24, height: 24 };
+    // Empty part of the card, left of its buttons: Share favorites stands before Close.
+    const firstAction = findAccessibleControl(nodes, "Share favorites");
+    const actions = firstAction ? await nodeBounds(client, firstAction.backendDOMNodeId) : close;
+    const cardArea = { x: actions.x - 60, y: close.y + 8, width: 24, height: 24 };
     const withDialog = await capturePixels(client, cardArea);
+    // A click on the card where it has no control is no click outside.
+    await clickPoint(client, { x: cardArea.x + cardArea.width / 2, y: cardArea.y + cardArea.height / 2 });
+    await delay(500);
+    check(`${label} a click on the empty card keeps the favorites list`, isDialogOpen(await accessibilitySnapshot(client)));
     await clickPoint(client, { x: close.x + close.width / 2, y: close.y + close.height / 2 });
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Close takes the click`);
     await delay(500);
@@ -1667,13 +1865,182 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} click outside the dialog does not reach the map`, !selected);
 
     await clickControlWithMouse(client, star, timeout);
-    await clickControlWithMouse(client, openForecast, timeout);
+    const bin = `Delete ${removed} from favorites`;
+    const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+    const asks = (snapshot) => asksToDelete(snapshot, removed);
+    const before = await storedFavorites();
+    const brightness = async () => (await readPixels(client, cardArea)).pixels.flat().reduce((a, b) => Math.max(a, b));
+    // Dialogs and scrims fade in: a reading counts once two in a row agree, for at most 3 seconds.
+    const settledBrightness = async () => {
+      const deadline = performance.now() + 3_000;
+      let previous = await brightness();
+      while (performance.now() < deadline) {
+        await delay(150);
+        const current = await brightness();
+        if (Math.abs(current - previous) <= 2) return current;
+        previous = current;
+      }
+      return previous;
+    };
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before the question`);
+    const listBrightness = await settledBrightness();
+    // Cancel, Escape and a click outside each close only the question.
+    for (const [way, dismiss] of [
+      ["Cancel", () => clickControlWithMouse(client, "Cancel", timeout)],
+      ["Escape", () => pressKey(client, "Escape", 27)],
+      ["a click outside", () => clickPoint(client, { x: size.width / 2, y: size.height - 20 })],
+    ]) {
+      await clickControlWithMouse(client, bin, timeout);
+      const asking = await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+      if (way === "Cancel") {
+        // A click on the text of the question is no answer.
+        await delay(300);
+        const text = await nodeBounds(client, findAccessibleNode(asking, `Delete ${removed} from favorites?`).backendDOMNodeId);
+        await clickPoint(client, { x: text.x + text.width / 2, y: text.y + text.height / 2 });
+        await delay(500);
+        const after = await accessibilitySnapshot(client);
+        check(`${label} a click on the text of the question keeps the question and the list`, asks(after) && isDialogOpen(after));
+      }
+      // Behind one scrim; the map in its place would be behind two.
+      const dimmed = await settledBrightness();
+      check(
+        `${label} the list stays in sight below the question before ${way}`,
+        Math.abs(dimmed - listBrightness / 2) < 12,
+        `${listBrightness} to ${dimmed}`,
+      );
+      await dismiss();
+      const kept = await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} ${way} answers`);
+      check(
+        `${label} ${way} keeps the favorite and the list`,
+        findAccessibleControl(kept, bin) !== undefined && isDialogOpen(kept) && await storedFavorites() === before,
+      );
+    }
+    // The second tap of a double tap must not confirm.
+    const binBounds = await nodeBounds(client, (await waitForAccessibleControl(client, bin, timeout)).backendDOMNodeId);
+    const binCenter = { x: binBounds.x + binBounds.width / 2, y: binBounds.y + binBounds.height / 2 };
+    await clickPoint(client, binCenter);
+    await clickPoint(client, binCenter);
+    await delay(1_000);
+    check(`${label} a double tap on the bin removes nothing`, await storedFavorites() === before);
+    if (asks(await accessibilitySnapshot(client))) await pressKey(client, "Escape", 27);
+    await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} question after a double tap`);
+    await clickControlWithMouse(client, bin, timeout);
+    const question = await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+    await delay(300);
+    const confirm = await nodeBounds(client, questionButton(question, "Delete").backendDOMNodeId);
+    check(
+      `${label} Delete stands clear of the bins`,
+      confirm.x > binBounds.x + binBounds.width,
+      JSON.stringify({ bin: binBounds, confirm }),
+    );
+    await clickControlWithMouse(client, "Cancel", timeout);
+    await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} question cancelled`);
+
+    // The list has the focus again: Escape closes it.
+    await pressKey(client, "Escape", 27);
+    await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Escape closes the list`);
+
+    await clickControlWithMouse(client, star, timeout);
+    await clickControlWithMouse(client, bin, timeout);
+    await answerDeletion(client, removed, "Delete", timeout);
+    const withoutRemoved = await waitForAccessibility(
+      client,
+      (snapshot) => !asks(snapshot) && findAccessibleControl(snapshot, `Open forecast for ${removed}`) === undefined,
+      timeout,
+      `${label} favorite removed`,
+    );
+    const stored = await storedFavorites();
+    check(
+      `${label} a confirmed removal takes only its favorite and leaves the list open`,
+      isDialogOpen(withoutRemoved) && !stored.includes(removed) && stored.includes(MOCK_LOCATION.name),
+      stored,
+    );
+
+    // The next row has moved up. All of it opens the forecast: its label at the right end as well as its middle.
+    await delay(500);
+    const next = findAccessibleControl(await accessibilitySnapshot(client), openForecast);
+    const row = await nodeBounds(client, next.backendDOMNodeId);
+    await clickPoint(client, { x: row.x + (size.mobile ? row.width - 30 : row.width / 2), y: row.y + row.height / 2 });
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast from favorites`);
     const hash = await evaluate(client, "location.hash");
     check(`${label} favorite opens its forecast`, isCompleteForecastHash(hash, MOCK_LOCATION), hash);
     results.push({ viewport: label, visible: withDialog !== withoutDialog, hash });
   }
   return results;
+}
+
+// A screen reader or voice access clicks the element of a control in the accessibility tree, and
+// that click bubbles up through the elements of the card and of the scrim behind it. It must work
+// the control and leave the dialog open, as a mouse click does.
+async function exerciseDialogsThroughAccessibility(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const places = [
+    { id: "place:47.8000:11.7000", name: "Upper", latitude: 47.8, longitude: 11.7, isFavorite: true },
+    { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
+  ];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+  await client.send("Page.navigate", { url: appUrl });
+  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
+  const isListOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
+  const bin = "Delete Upper from favorites";
+  const asks = (snapshot) => asksToDelete(snapshot, "Upper");
+  const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+  await waitForAccessibility(client, isListOpen, config.browser.forecastReadyTimeoutMillis, "favorites at start");
+  const before = await storedFavorites();
+  const clickQuestionButton = async (name) =>
+    clickBackendNode(client, questionButton(await accessibilitySnapshot(client), name).backendDOMNodeId);
+  // Polls until the click has had its effect on the list, then reports whether the list is still open.
+  const listAfter = async (done, label) => {
+    const nodes = await waitForAccessibility(client, (snapshot) => done(snapshot) || !isListOpen(snapshot), timeout, label);
+    await delay(300);
+    return isListOpen(await accessibilitySnapshot(client)) && done(nodes);
+  };
+
+  const result = {};
+  await clickAccessibleControl(client, bin, timeout);
+  result.binKeepsList = await listAfter(asks, "the question from the bin");
+  check("an accessibility click on the bin asks and keeps the favorites list", result.binKeepsList);
+
+  if (result.binKeepsList) {
+    await clickQuestionButton("Cancel");
+    result.cancelKeepsList = await listAfter((snapshot) => !asks(snapshot), "Cancel of the question");
+    result.cancelKeepsFavorite = await storedFavorites() === before;
+    check(
+      "an accessibility click on Cancel keeps the favorite and the list",
+      result.cancelKeepsList && result.cancelKeepsFavorite,
+    );
+
+    await clickAccessibleControl(client, bin, timeout);
+    await waitForAccessibility(client, asks, timeout, "the question from the bin again");
+    await clickQuestionButton("Delete");
+    result.deleteKeepsList = await listAfter(
+      (snapshot) => !asks(snapshot) && findAccessibleControl(snapshot, bin) === undefined,
+      "Delete of the question",
+    );
+    const stored = await storedFavorites();
+    check(
+      "an accessibility click on Delete removes only its favorite and keeps the list",
+      result.deleteKeepsList && !stored.includes("Upper") && stored.includes(MOCK_LOCATION.name),
+      stored,
+    );
+  }
+
+  if (isListOpen(await accessibilitySnapshot(client))) {
+    await clickAccessibleControl(client, "Close", timeout);
+    result.closeCloses = await waitForAccessibility(client, (snapshot) => !isListOpen(snapshot), timeout, "Close")
+      .then(() => true, () => false);
+    check("an accessibility click on Close closes the favorites list", result.closeCloses);
+  }
+  return result;
 }
 
 // A phone in landscape is too short for a whole dialog. The content must give way, not the buttons:
@@ -1965,11 +2332,10 @@ async function exerciseStorageNotice(client, appUrl) {
   }
   await client.send("Emulation.setUserAgentOverride", { userAgent });
 
-  // With the keyboard: the card itself takes the first Tab, the app button the second.
+  // With the keyboard: the app button takes the first Tab; the card itself is no stop.
   await saveAgain({ width: 360, height: 740 });
   await save();
   await waitForAccessibility(client, hasStorageNotice, timeout, "storage notice for the keyboard");
-  await pressKey("Tab", 9);
   await pressKey("Tab", 9);
   await pressKey("Enter", 13, "\r");
   await closed("keyboard");
@@ -2262,6 +2628,81 @@ async function exerciseSoftwareCompositing(appUrl) {
 
 // A phone in portrait has no navigation bars: the forecast leads to the map, and the map to the
 // favorites and the settings. The other favorites are in reach from the star on every forecast.
+// "Share favorites" copies a link with the places after #, and the page of such a link asks before it adds them.
+async function exerciseSharedFavorites(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 390, height: 844 };
+  await openWithFavorites(client, `${appUrl}#/map`, size);
+  await clickAccessibleControl(client, "Favorite locations", timeout);
+  await clickAccessibleControl(client, "Share favorites", timeout);
+  // Through the accessibility tree, as a screen reader clicks: the dialog must stay open.
+  await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
+  await clickAccessibleControl(client, "Copy link", timeout);
+  await waitForExpression(client, "globalThis.__cloudbaseCopiedText !== null", timeout, "favorites link clipboard write");
+  const copiedLink = await evaluate(client, "globalThis.__cloudbaseCopiedText");
+  const expectedLink = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
+    `#1~${MOCK_FAVORITE.latitude},${MOCK_FAVORITE.longitude},Brauneck%2C+Bavaria%2C+Germany~n1`;
+  check("Copy link writes the link of the favorites", copiedLink === expectedLink, copiedLink);
+  await clickAccessibleControl(client, "Show QR code", timeout);
+  const qrCode = await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleControl(nodes, "Hide QR code") !== undefined &&
+      findAccessibleNode(nodes, "Scan it with the camera of another phone.") !== undefined,
+    timeout,
+    "QR code of the favorites link",
+  ).then(() => true, () => false);
+  check("Show QR code shows the QR code of the link in the same window", qrCode);
+  await clickControlWithMouse(client, "Close", timeout);
+
+  // The saved favorite and a new place, opened through the page that the link names.
+  // The last field counts the places, so the new one goes before it and the count becomes 2.
+  const fragment = copiedLink.split("#")[1].replace(/~n1$/, "") + "~46.9792,8.2555,Pilatus+Kulm~n2";
+  await client.send("Page.navigate", { url: `${appUrl}favorites/#${fragment}` });
+  await waitForAccessibleControl(client, "Add 1", config.browser.forecastReadyTimeoutMillis, "shared favorites dialog");
+  const nodes = await accessibilitySnapshot(client);
+  const asked = {
+    newPlace: findAccessibleNode(nodes, "Pilatus Kulm") !== undefined,
+    alreadySaved: findAccessibleNode(nodes, `Already saved: ${MOCK_LOCATION.name}`) !== undefined,
+    hash: await evaluate(client, "location.hash"),
+  };
+  check("a link of favorites lists its new place", asked.newPlace, JSON.stringify(asked));
+  check("a link of favorites names the place that is saved already", asked.alreadySaved, JSON.stringify(asked));
+  check("a link of favorites leaves the address", asked.hash === "#/map", asked.hash);
+  await clickAccessibleControl(client, "Add 1", timeout);
+  await waitForExpression(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length === 2`,
+    timeout,
+    "shared favorite saved",
+  );
+  const names = await evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((place) => place.name).sort()`,
+  );
+  check(
+    "Add keeps the saved favorite and adds the new place",
+    JSON.stringify(names) === JSON.stringify([MOCK_LOCATION.name, "Pilatus Kulm"].sort()),
+    JSON.stringify(names),
+  );
+  await reloadCurrentPage(client);
+  await delay(1000);
+  const askedAgain = findAccessibleControl(await accessibilitySnapshot(client), "Add 1") !== undefined;
+  check("a reload does not ask about the link again", !askedAgain);
+
+  // A messenger that cuts the link short: nothing of it is offered.
+  await client.send("Page.navigate", { url: `${appUrl}favorites/#${fragment.slice(0, -12)}` });
+  const incompleteText = "This link is incomplete, so nothing was added. Ask for the link again.";
+  const cutShort = await waitForAccessibility(
+    client,
+    (cutNodes) => findAccessibleNode(cutNodes, incompleteText) !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "incomplete favorites link",
+  ).then(async () => findAccessibleControl(await accessibilitySnapshot(client), "Add 1") === undefined, () => false);
+  check("a link cut short says so and offers nothing to add", cutShort);
+  await clickControlWithMouse(client, "Close", timeout);
+  return { copiedLink, qrCode, asked, names, cutShort };
+}
+
 async function exercisePhonePortrait(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
@@ -2276,6 +2717,7 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
     check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
     const chart = await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
     check(`${label} chart gets the height`, chart.height >= minimumHeight, JSON.stringify(chart));
+    // A phone has the place above the views, and there help stays in the place row.
     const names = [
       "Edit favorite", ...config.browser.forecastModes.map(({ controlName }) => controlName), "Refresh", "Open map",
       "Open forecast help", "Forecast model: ICON Seamless", "Today",
@@ -2332,6 +2774,52 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   apiMocks.offline = false;
   apiMocks.location = MOCK_LOCATION;
   return charts;
+}
+
+// A name too long for its room shrinks before it is cut: on a phone and beside the map of a wide window
+// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis.
+async function exercisePlaceName(client, appUrl) {
+  const results = {};
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const label = `${size.width}x${size.height}`;
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+    const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
+    await delay(500);
+    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Edit favorite: ${MOCK_LOCATION.name}`);
+    const bounds = button && await nodeBounds(client, button.backendDOMNodeId, "border");
+    const ending = bounds && await textEnding(client, bounds);
+    check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
+    results[label] = ending;
+  }
+  return results;
+}
+
+/**
+ * How the dark text inside [clip] ends: an ellipsis ends in three dots on the baseline, far lower than
+ * the text, while every letter of a name is at least as high as an "e".
+ */
+async function textEnding(client, clip) {
+  const { width, pixels } = await readPixels(client, clip);
+  const inkRowsOfColumn = Array.from({ length: width }, () => []);
+  pixels.forEach((pixel, index) => {
+    if (Math.max(...pixel) < 110) inkRowsOfColumn[index % width].push(Math.floor(index / width));
+  });
+  const marks = [];
+  inkRowsOfColumn.forEach((rows, column) => {
+    if (rows.length === 0) return;
+    const last = marks[marks.length - 1];
+    if (last !== undefined && last.end === column - 1) {
+      last.end = column;
+      last.rows.push(...rows);
+    } else {
+      marks.push({ end: column, rows: [...rows] });
+    }
+  });
+  if (marks.length === 0) return { isWhole: false, marks: 0 };
+  const span = (rows) => Math.max(...rows) - Math.min(...rows) + 1;
+  const textHeight = span(marks.flatMap(({ rows }) => rows));
+  const lastHeight = span(marks[marks.length - 1].rows);
+  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight };
 }
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
@@ -2403,6 +2891,10 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   const openDay = async (day, size) => {
     await openWithFavorites(client, link(day), size);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `day ${day}`);
+    // The Thermic chart of a new place changes once when its terrain heights come, about two seconds later.
+    await waitForExpression(
+      client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
+    );
     await delay(1_000);
     return accessibilitySnapshot(client);
   };
@@ -2520,6 +3012,53 @@ async function exerciseModelChoice(client, appUrl, apiMocks) {
   apiMocks.forecastDays = 7;
   apiMocks.dailyHighs = {};
   return { requested, chartBefore, chartAfter };
+}
+
+// The service counts the heights of one place like more than a whole forecast: a place asks for them once, and
+// one that is left within two seconds, as while the map moves, does not ask at all.
+async function exerciseTerrainRequests(client, appUrl, apiMocks) {
+  const at = (latitude) => forecastUrl(appUrl, { ...MOCK_LOCATION, latitude }, "thermic");
+  const [kept, left, last] = [48.11, 48.22, 48.33];
+  const requestsFor = (latitude) => apiMocks.terrainRequests.filter((place) => place.latitude === latitude).length;
+  const { forecastReadyTimeoutMillis: timeout } = config.browser;
+  const reopen = async (label) => {
+    await client.send("Page.reload");
+    await waitForForecastReady(client, timeout, label);
+    // Longer than a place has to stay before it asks.
+    await delay(3_000);
+  };
+  apiMocks.location = null;
+
+  await openWithFavorites(client, at(kept), { width: 360, height: 740 });
+  await waitForForecastReady(client, timeout, "place with new terrain heights");
+  await waitForExpression(
+    client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
+  );
+  await reopen("place with saved terrain heights");
+  check("a place asks for its terrain heights once", requestsFor(kept) === 1, `${requestsFor(kept)} requests`);
+
+  // The page leaves the place by its own clock, so a slow test machine cannot make the stay longer.
+  await evaluate(client, `(() => {
+    location.hash = ${JSON.stringify(new URL(at(left)).hash)};
+    setTimeout(() => { location.hash = ${JSON.stringify(new URL(at(last)).hash)}; }, 1_500);
+  })()`);
+  await checkEventually("the place after it asks for its terrain heights", () => requestsFor(last), (count) => count === 1);
+  // A reload before the answer is stored would ask again.
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(`place:${last}`)})`,
+    timeout,
+    "terrain heights of the last place",
+  );
+  await reopen("last place with saved terrain heights");
+  check(
+    "a place left early loads its forecast but no terrain heights",
+    apiMocks.forecastRequestParams.some(({ latitude }) => Number(latitude) === left) && requestsFor(left) === 0,
+    `${requestsFor(left)} requests`,
+  );
+  check("the place after it asks once", requestsFor(last) === 1, `${requestsFor(last)} requests`);
+  apiMocks.location = MOCK_LOCATION;
+  return { kept: requestsFor(kept), left: requestsFor(left), last: requestsFor(last) };
 }
 
 // The slider of Stüve and a link with an hour must both draw the diagram of that hour. The slider
@@ -2982,6 +3521,9 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     // A page of this origin, to prepare its storage from.
     await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
+    // A saved forecast counts the days it asked for. One from the checks before, which got a single
+    // recorded day, would still be current and leave the links below without their days.
+    await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
     // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
     for (const { link, shown, message } of [
       { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
@@ -3062,14 +3604,13 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
 
     const good = { ...MOCK_FAVORITE, id: "place:good", name: "Good hill", latitude: 46.5 };
     await openWithFavorites(client, `${appUrl}#/forecast`, { width: 390, height: 844 }, [good, { id: "bad", latitude: "north" }]);
-    const openFavorites = (page) => clickControlWithMouse(page, "Favorite locations", timeout);
     await waitForAccessibility(client, (nodes) => hasText(nodes, "Favorites missing"), timeout, "notice of a bad favorite");
     await clickControlWithMouse(client, "OK", timeout);
     await reloadCurrentPage(client);
     await waitForAccessibleControl(client, "Favorite locations", timeout, "page after the notice");
     await delay(1_000);
     check("a favorite that cannot be read is told once", !hasText(await accessibilitySnapshot(client), "Favorites missing"));
-    await openFavorites(client);
+    await clickControlWithMouse(client, "Favorite locations", timeout);
     await waitForAccessibleControl(client, "Open forecast for Good hill", timeout, "good favorite beside a bad one");
     check("a favorite that cannot be read does not hide the others", true);
     await clickControlWithMouse(client, "Close", timeout);
@@ -3080,7 +3621,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await waitForForecastReady(otherTab, ready, "second tab");
     await saveShownPlace(otherTab, timeout);
     await client.send("Page.bringToFront");
-    await openFavorites(client);
+    // The list opens by itself here, as at every start with two favorites. The button lies behind it.
     await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorite of the other tab");
     const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
     check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
@@ -3356,8 +3897,9 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await evaluate(client, `for (const name of ["pushState", "replaceState"]) {
     history[name] = () => { throw new DOMException("more than 100 times per 10 seconds", "SecurityError"); };
   }`);
-  const refused = [await moveMap(80)];
-  for (const distance of [-60, 70]) {
+  // Places the moves above did not reach: the forecast of one of those is still current and asks nothing.
+  const refused = [await moveMap(40)];
+  for (const distance of [-30, 50]) {
     const requestsBefore = apiMocks.forecastRequests;
     const { x, y, width, height } = await mapBounds(client);
     const from = { x: x + width / 2, y: y + height / 2 + 100 };
@@ -3498,10 +4040,25 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     results.push({ label, chart, cut });
   }
 
+  // After a resize the app lays out again in its own time, later on a busy machine; a reading counts
+  // once three in a row, a quarter of a second apart, agree.
+  const settled = async (read) => {
+    const deadline = performance.now() + 8_000;
+    let previous = JSON.stringify(await read());
+    let agreeing = 1;
+    while (performance.now() < deadline && agreeing < 3) {
+      await delay(250);
+      await waitForBrowserPaint(client);
+      const current = JSON.stringify(await read());
+      agreeing = current === previous ? agreeing + 1 : 1;
+      previous = current;
+    }
+    return JSON.parse(previous);
+  };
   await resize(740, 480);
-  const chartBelowHeader = await boundsOf(rendererName, findChart);
+  const chartBelowHeader = await settled(() => boundsOf(rendererName, findChart));
   await resize(740, 479);
-  const chartBesideControls = await boundsOf(rendererName, findChart);
+  const chartBesideControls = await settled(() => boundsOf(rendererName, findChart));
   check(
     "the controls stand beside the chart below 480 px of height only",
     chartBelowHeader?.x < 100 && chartBelowHeader.y > 40 && chartBesideControls?.x > 280 && chartBesideControls.y < 20,
@@ -3509,8 +4066,10 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   );
   const navigationAt = async (width) => {
     await resize(width, 740);
-    const nodes = await accessibilitySnapshot(client);
-    return ["Map", "Open map"].filter((name) => findAccessibleControl(nodes, name) !== undefined).join(", ");
+    return settled(async () => {
+      const nodes = await accessibilitySnapshot(client);
+      return ["Map", "Open map"].filter((name) => findAccessibleControl(nodes, name) !== undefined).join(", ");
+    });
   };
   const navigation = [await navigationAt(599), await navigationAt(600)];
   check(
@@ -3543,7 +4102,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const caption = (await accessibilitySnapshot(client)).find((node) => FORECAST_CAPTION.test(node.name.trim()));
   const captionBounds = caption && await nodeBounds(client, caption.backendDOMNodeId);
   check(
-    "740x360 open map leaves the age of the forecast in sight",
+    "740x360 open map leaves the source of the forecast in sight",
     captionBounds?.height >= 12 && captionBounds.x + captionBounds.width <= map.x,
     JSON.stringify({ captionBounds, map }),
   );
@@ -3782,14 +4341,16 @@ function isForecastReadyAccessibility(nodes) {
   const hasModeControls = config.browser.forecastModes.every(
     (mode) => findAccessibleControl(nodes, mode.controlName) !== undefined,
   );
-  const hasHelpAndModel = ["Open forecast help", "Forecast model:"].every(
-    (name) => findAccessibleControl(nodes, name) !== undefined,
-  );
+  // Help stands in the header, or in the model list where a single row needs its room.
+  const hasModel = findAccessibleControl(nodes, "Forecast model:") !== undefined;
   const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
   const hasCaption = nodes.some((node) => FORECAST_CAPTION.test(node.name.trim()));
-  return hasModeControls && hasHelpAndModel && hasFavorite && hasCaption;
+  // A fresh forecast shows no age, so the caption is there before the data; a chart says when it has them.
+  // Day chips would do too, but some arrangements show the chosen day only.
+  const hasChart = config.browser.forecastModes.some(({ rendererName }) => findChart(nodes, rendererName) !== undefined);
+  return hasModeControls && hasModel && hasFavorite && hasCaption && hasChart;
 }
 
 async function selectAndVerifyPreferences(client) {
@@ -4001,7 +4562,7 @@ async function captureRendererVisualMetrics(client, backendDOMNodeId) {
     captureBeyondViewport: false,
     clip: { x: left, y: top, width, height, scale: 1 },
   });
-  const measured = { base64Png: screenshot.data, cssWidth: width, skippedTop: CHART_BUTTONS_HEIGHT };
+  const measured = { base64Png: screenshot.data, cssWidth: width };
   const pixels = await evaluate(client, `(${measureChartPixels})(${JSON.stringify(measured)})`);
   return {
     bounds: { x: left, y: top, width, height },

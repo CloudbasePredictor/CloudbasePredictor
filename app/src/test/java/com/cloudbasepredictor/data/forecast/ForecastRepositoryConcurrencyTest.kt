@@ -5,14 +5,19 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
+import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoDailyResponse
-import com.cloudbasepredictor.data.remote.OpenMeteoForecastResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.storage.KeyValueStorage
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
@@ -21,6 +26,7 @@ import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,11 +51,60 @@ class ForecastRepositoryConcurrencyTest {
         fixture.load(forceRefresh = false)
         fixture.load(forceRefresh = true)
 
-        assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertNotNull(fixture.repository.peek(PLACE, MODEL))
         assertEquals(1, fixture.store.reads)
         assertEquals(0, fixture.store.writes)
         assertFalse(fixture.errors.isCacheAvailable)
         assertFalse(fixture.errors.showError.value)
+    }
+
+    @Test
+    fun savedForecastNeverThrowsAndReportsADatabaseFailure() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.upsert(record())
+        fixture.store.readFailure = IllegalStateException("database is locked")
+
+        assertNull(fixture.repository.savedForecast(PLACE, MODEL))
+        assertFalse(fixture.errors.isCacheAvailable)
+    }
+
+    @Test
+    fun savedForecastIsTheUsableRecordOfTheRealSourceOnly() = runBlocking {
+        val fixture = Fixture()
+        fixture.store.upsert(record())
+        fixture.nowMillis = NOW + 11 * HOUR
+
+        assertEquals(NOW, fixture.repository.savedForecast(PLACE, MODEL)?.updatedAtUtcMillis)
+        fixture.sources.setPreference(DataSourcePreference.SIMULATED)
+        assertNull(fixture.repository.savedForecast(PLACE, MODEL))
+    }
+
+    @Test
+    fun loadReturnsTheForecastItPublishesAndPeekShowsItForItsSourceOnly() = runBlocking {
+        val fixture = Fixture()
+
+        val loaded = fixture.repository.loadForecast(PLACE, forceRefresh = true, model = MODEL, forecastDays = 1)
+
+        assertEquals(loaded, fixture.repository.peek(PLACE, MODEL)?.copy(
+            hourlyData = loaded.hourlyData,
+        ))
+        assertEquals(loaded, fixture.repository.peek(PLACE, MODEL))
+        fixture.sources.setPreference(DataSourcePreference.SIMULATED)
+        assertNull(fixture.repository.peek(PLACE, MODEL))
+    }
+
+    @Test
+    fun cacheGenerationChangesWithTheSourceAndEveryClear() = runBlocking {
+        val fixture = Fixture()
+        val first = fixture.repository.cacheGeneration.first()
+
+        fixture.repository.clearAllCaches()
+        val cleared = fixture.repository.cacheGeneration.first()
+        fixture.sources.setPreference(DataSourcePreference.FAKE)
+        val switched = fixture.repository.cacheGeneration.first()
+
+        assertEquals(listOf(0L, 1L, 1L), listOf(first.clears, cleared.clears, switched.clears))
+        assertEquals(DataSourcePreference.FAKE, switched.source)
     }
 
     @Test
@@ -69,9 +124,31 @@ class ForecastRepositoryConcurrencyTest {
 
         fixture.load(forceRefresh = false)
 
-        assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertNotNull(fixture.repository.peek(PLACE, MODEL))
         assertTrue(fixture.errors.isCacheAvailable)
         assertEquals(2, fixture.store.writes)
+    }
+
+    @Test
+    fun terrainHeightsJoinTheShownForecastAndOutliveItsRecord() = runBlocking {
+        val terrain = InMemoryKeyValueStorage()
+        val fixture = Fixture(terrain = terrain)
+        fixture.load()
+        assertNull(fixture.shownHeights())
+
+        withTimeout(10_000) {
+            val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+            fixture.repository.withTerrain(PLACE, shown).first { it.hourlyData?.terrainHeightsM != null }
+        }
+        assertEquals(1, fixture.api.elevationRequests)
+
+        fixture.repository.clearAllCaches()
+        fixture.load()
+        assertEquals(HEIGHTS, fixture.shownHeights())
+        val restarted = Fixture(terrain = terrain)
+        restarted.load()
+        assertEquals(HEIGHTS, restarted.shownHeights())
+        assertEquals(0, restarted.api.elevationRequests)
     }
 
     @Test
@@ -79,7 +156,7 @@ class ForecastRepositoryConcurrencyTest {
         withTimeout(5_000) {
             val gate = Gate()
             val fixture = Fixture(networkGate = gate)
-            val load = launch { fixture.load() }
+            val load = launch { assertSuperseded { fixture.load() } }
             gate.entered.await()
 
             fixture.repository.clearAllCaches()
@@ -88,7 +165,7 @@ class ForecastRepositoryConcurrencyTest {
 
             fixture.assertEmpty()
             fixture.load()
-            assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+            assertNotNull(fixture.repository.peek(PLACE, MODEL))
             assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
         }
     }
@@ -100,7 +177,7 @@ class ForecastRepositoryConcurrencyTest {
             fixture.store.upsert(record())
             val gate = Gate()
             fixture.store.readGate = gate
-            val load = launch { fixture.load(forceRefresh = false) }
+            val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
             gate.entered.await()
 
             fixture.repository.clearAllCaches()
@@ -134,7 +211,7 @@ class ForecastRepositoryConcurrencyTest {
         withTimeout(5_000) {
             val gate = Gate()
             val fixture = Fixture(networkGate = gate)
-            val load = launch { fixture.load() }
+            val load = launch { assertSuperseded { fixture.load() } }
             gate.entered.await()
 
             fixture.sources.setPreference(DataSourcePreference.FAKE)
@@ -151,7 +228,7 @@ class ForecastRepositoryConcurrencyTest {
             val fixture = Fixture()
             val gate = Gate()
             fixture.store.readGate = gate
-            val load = launch { fixture.load(forceRefresh = false) }
+            val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
             gate.entered.await()
 
             fixture.sources.setPreference(DataSourcePreference.FAKE)
@@ -168,14 +245,14 @@ class ForecastRepositoryConcurrencyTest {
             val fixture = Fixture()
             val gate = Gate()
             fixture.store.writeGate = gate
-            val load = launch { fixture.load() }
+            val load = launch { assertSuperseded { fixture.load() } }
             gate.entered.await()
 
             fixture.sources.setPreference(DataSourcePreference.FAKE)
             gate.release.complete(Unit)
             load.join()
 
-            assertNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+            assertNull(fixture.repository.peek(PLACE, MODEL))
         }
     }
 
@@ -192,11 +269,25 @@ class ForecastRepositoryConcurrencyTest {
             first.join()
             second.join()
 
-            assertNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
-            assertNotNull(fixture.repository.observeForecast(other.id, MODEL).first())
+            assertNotNull(fixture.repository.peek(PLACE, MODEL))
+            assertNotNull(fixture.repository.peek(other, MODEL))
             assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
             assertNotNull(fixture.store.read(other.id, MODEL.apiName))
         }
+    }
+
+    @Test
+    fun fakeSourceHasEveryRequestedDayWithTheDataForTheCharts() = runBlocking {
+        val fixture = Fixture()
+        fixture.sources.setPreference(DataSourcePreference.FAKE)
+
+        fixture.load(forecastDays = 6)
+
+        val data = requireNotNull(fixture.repository.peek(PLACE, MODEL)?.hourlyData)
+        assertEquals(6, data.dailyForecasts.size)
+        assertEquals(data.localDateAt(NOW), data.dailyForecasts.first().date)
+        assertTrue(data.hasRequiredForecastWindow(forecastDays = 6))
+        assertTrue(data.dailyForecasts.indices.all { data.hasRequiredForecastInputs(it, stuveHour = 12) })
     }
 
     @Test
@@ -208,7 +299,7 @@ class ForecastRepositoryConcurrencyTest {
 
         fixture.load(forceRefresh = false)
 
-        val snapshot = fixture.repository.observeForecast(PLACE.id, MODEL).first()
+        val snapshot = fixture.repository.peek(PLACE, MODEL)
         assertNotNull(snapshot?.hourlyData)
         assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
     }
@@ -268,8 +359,21 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun refreshWithIncompleteLaterDayRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
-        assertRejectedRefresh(responseWithUnmatchedSecondDay(), forecastDays = 2)
+    fun refreshThatEndsBeforeTheShownDaysRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+        assertRejectedRefresh(responseWithUnmatchedSecondDay(), forecastDays = 2, initialResponse = twoDayResponse())
+    }
+
+    @Test
+    fun firstDownloadWithAGapInALaterDayKeepsTheDaysBeforeIt() = runBlocking {
+        val fixture = Fixture()
+        fixture.api.nextResponse = responseWithUnmatchedSecondDay()
+
+        fixture.load(forecastDays = 2)
+
+        val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+        assertEquals(listOf("2099-01-01"), requireNotNull(shown.hourlyData).dailyForecasts.map { it.date })
+        assertEquals(2, shown.forecastDays)
+        assertTrue("the days asked for are there", fixture.isCurrent(forecastDays = 2))
     }
 
     @Test
@@ -278,8 +382,11 @@ class ForecastRepositoryConcurrencyTest {
 
         fixture.load(forecastDays = 7)
 
-        assertEquals(1, fixture.repository.observeForecast(PLACE.id, MODEL).first()?.forecastDays)
-        assertEquals(1, fixture.store.read(PLACE.id, MODEL.apiName)?.forecastDays)
+        assertEquals(7, fixture.repository.peek(PLACE, MODEL)?.forecastDays)
+        assertEquals(7, fixture.store.read(PLACE.id, MODEL.apiName)?.forecastDays)
+        // The days asked for were asked: the next load is served without a request.
+        fixture.load(forceRefresh = false, forecastDays = 7)
+        assertEquals(1, fixture.api.forecastRequests)
     }
 
     @Test
@@ -293,7 +400,7 @@ class ForecastRepositoryConcurrencyTest {
 
         fixture.load(forecastDays = 2)
 
-        val snapshot = requireNotNull(fixture.repository.observeForecast(PLACE.id, model).first())
+        val snapshot = requireNotNull(fixture.repository.peek(PLACE, model))
         val days = requireNotNull(snapshot.hourlyData).dailyForecasts
         assertEquals(model, snapshot.resolvedModel)
         assertEquals(2, snapshot.forecastDays)
@@ -311,7 +418,7 @@ class ForecastRepositoryConcurrencyTest {
 
         fixture.load(forecastDays = 1)
 
-        assertEquals(1, fixture.repository.observeForecast(PLACE.id, MODEL).first()?.forecastDays)
+        assertEquals(1, fixture.repository.peek(PLACE, MODEL)?.forecastDays)
         assertEquals(1, fixture.store.read(PLACE.id, MODEL.apiName)?.forecastDays)
     }
 
@@ -328,16 +435,16 @@ class ForecastRepositoryConcurrencyTest {
 
         assertEquals(
             valid.toHourlyForecastData(),
-            fixture.repository.observeForecast(PLACE.id, MODEL).first()?.hourlyData,
+            fixture.repository.peek(PLACE, MODEL)?.hourlyData,
         )
         val repaired = requireNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
         assertEquals(valid.toHourlyForecastData(), Json.decodeFromString<HourlyForecastData>(repaired.hourlyDataJson))
     }
 
     @Test
-    fun databaseRecordWithOverstatedHorizonIsReplacedByANetworkForecast() = runBlocking {
+    fun databaseRecordForFewerDaysIsReplacedByANetworkForecast() = runBlocking {
         val fixture = Fixture()
-        fixture.store.upsert(record().copy(forecastDays = 2))
+        fixture.store.upsert(record().copy(forecastDays = 1))
         val twoDays = twoDayResponse()
         fixture.api.nextResponse = twoDays
 
@@ -345,14 +452,20 @@ class ForecastRepositoryConcurrencyTest {
 
         assertEquals(
             twoDays.toHourlyForecastData(),
-            fixture.repository.observeForecast(PLACE.id, MODEL).first()?.hourlyData,
+            fixture.repository.peek(PLACE, MODEL)?.hourlyData,
         )
         val repaired = requireNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
         assertEquals(twoDays.toHourlyForecastData(), Json.decodeFromString<HourlyForecastData>(repaired.hourlyDataJson))
+        assertEquals(1, fixture.api.forecastRequests)
+
+        assertEquals("the saved row now covers the days asked", 2, repaired.forecastDays)
+
+        fixture.load(forceRefresh = false, forecastDays = 2)
+        assertEquals("none until it is due", 1, fixture.api.forecastRequests)
     }
 
     @Test
-    fun failedDownloadShowsTheExpiredSavedForecastAndReportsTheReason() = runBlocking {
+    fun failedDownloadLeavesTheExpiredSavedForecastAndReportsTheReason() = runBlocking {
         for (forceRefresh in listOf(false, true)) {
             val fixture = Fixture()
             fixture.store.upsert(record())
@@ -362,22 +475,22 @@ class ForecastRepositoryConcurrencyTest {
             val error = runCatching { fixture.load(forceRefresh = forceRefresh) }.exceptionOrNull()
 
             assertEquals(ForecastLoadError.Offline, error?.toForecastLoadError())
-            val shown = requireNotNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+            assertNull("nothing is put in memory", fixture.repository.peek(PLACE, MODEL))
+            val shown = requireNotNull(fixture.repository.savedForecast(PLACE, MODEL))
             assertEquals(NOW, shown.updatedAtUtcMillis)
             assertTrue("must be marked stale", fixture.nowMillis >= shown.expiresAtMillis(MODEL))
-            assertFalse(fixture.repository.isCached(PLACE.id, MODEL))
 
             fixture.api.failure = null
             fixture.load(forceRefresh = forceRefresh)
             assertEquals(
                 fixture.nowMillis,
-                fixture.repository.observeForecast(PLACE.id, MODEL).first()?.updatedAtUtcMillis,
+                fixture.repository.peek(PLACE, MODEL)?.updatedAtUtcMillis,
             )
         }
     }
 
     @Test
-    fun failedDownloadShowsNothingWhenAllSavedDaysAreOver() = runBlocking {
+    fun savedForecastIsNothingWhenAllSavedDaysAreOver() = runBlocking {
         val fixture = Fixture()
         fixture.store.upsert(record())
         fixture.nowMillis = NOW + 12 * HOUR
@@ -385,7 +498,7 @@ class ForecastRepositoryConcurrencyTest {
 
         runCatching { fixture.load(forceRefresh = false) }
 
-        assertNull(fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertNull(fixture.repository.savedForecast(PLACE, MODEL))
     }
 
     @Test
@@ -394,34 +507,32 @@ class ForecastRepositoryConcurrencyTest {
         fixture.load()
 
         fixture.nowMillis = NOW - 5 * 60_000L
-        assertTrue("five minutes are tolerated", fixture.repository.isCached(PLACE.id, MODEL))
+        assertTrue("five minutes are tolerated", fixture.isCurrent())
         fixture.nowMillis = NOW - HOUR
-        assertFalse(fixture.repository.isCached(PLACE.id, MODEL))
+        assertFalse(fixture.isCurrent())
 
         fixture.load(forceRefresh = false)
-        val shown = fixture.repository.observeForecast(PLACE.id, MODEL).first()
+        val shown = fixture.repository.peek(PLACE, MODEL)
         assertEquals(NOW - HOUR, shown?.updatedAtUtcMillis)
     }
 
     @Test
-    fun memoryKeepsTheLatestForecastsAndEveryObservedOne() = runBlocking {
+    fun memoryKeepsTheLatestForecasts() = runBlocking {
         val fixture = Fixture()
         fixture.load()
-        val shown = MutableStateFlow<ForecastSnapshot?>(null)
-        val observer = launch(Dispatchers.Unconfined) {
-            fixture.repository.observeForecast(PLACE.id, MODEL).collect { shown.value = it }
-        }
         val others = List(MAX_FORECASTS_IN_MEMORY + 3) { PLACE.copy(id = "place-$it") }
 
         others.forEach { fixture.load(place = it) }
 
-        assertNotNull(shown.value)
-        val cached = others.filter { fixture.repository.isCached(it.id, MODEL) }
-        assertEquals(others.takeLast(MAX_FORECASTS_IN_MEMORY - 1), cached)
-        observer.cancelAndJoin()
+        val cached = others.filter { fixture.repository.peek(it, MODEL) != null }
+        assertEquals(others.takeLast(MAX_FORECASTS_IN_MEMORY), cached)
+        assertNull(fixture.repository.peek(PLACE, MODEL))
+    }
 
-        fixture.load(place = PLACE.copy(id = "one more"))
-        assertFalse("nobody observes it any more", fixture.repository.isCached(PLACE.id, MODEL))
+    /** A download that a source change or a cleared cache made obsolete fails and keeps nothing. */
+    private suspend fun assertSuperseded(load: suspend () -> Unit) {
+        val error = runCatching { load() }.exceptionOrNull()
+        assertTrue("expected a superseded request, got $error", error is SupersededForecastException)
     }
 
     private suspend fun assertRejectedRefresh(
@@ -432,7 +543,7 @@ class ForecastRepositoryConcurrencyTest {
         val fixture = Fixture()
         fixture.api.nextResponse = initialResponse
         fixture.load()
-        val previousSnapshot = fixture.repository.observeForecast(PLACE.id, MODEL).first()
+        val previousSnapshot = fixture.repository.peek(PLACE, MODEL)
         val previousRecord = fixture.store.read(PLACE.id, MODEL.apiName)
         fixture.api.nextResponse = incompleteResponse
 
@@ -441,11 +552,15 @@ class ForecastRepositoryConcurrencyTest {
         assertTrue("Incomplete refresh must signal failure", error is IncompleteForecastDataException)
         assertNotNull(previousSnapshot)
         assertNotNull(previousRecord)
-        assertEquals(previousSnapshot, fixture.repository.observeForecast(PLACE.id, MODEL).first())
+        assertEquals(previousSnapshot, fixture.repository.peek(PLACE, MODEL))
         assertEquals(previousRecord, fixture.store.read(PLACE.id, MODEL.apiName))
     }
 
-    private class Fixture(networkGate: Gate? = null, private val model: ForecastModel = MODEL) {
+    private class Fixture(
+        networkGate: Gate? = null,
+        private val model: ForecastModel = MODEL,
+        terrain: KeyValueStorage = InMemoryKeyValueStorage(),
+    ) {
         val store = GatedStore()
         val sources = InMemoryDataSourceRepository()
         private val context = ContextWrapper(null)
@@ -457,6 +572,13 @@ class ForecastRepositoryConcurrencyTest {
             dataSourceRepository = sources,
             simulatedForecastDataSource = SimulatedForecastDataSource(context, Json),
             forecastCacheStore = store,
+            terrainHeightsRepository = TerrainHeightsRepository(
+                storage = terrain,
+                fetch = OpenMeteoRemoteDataSource(api)::getTerrainHeights,
+                favoritePlaces = { emptyList() },
+                scope = CoroutineScope(Dispatchers.Unconfined),
+            ),
+            modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = errors,
             json = Json,
             clock = { nowMillis },
@@ -468,8 +590,15 @@ class ForecastRepositoryConcurrencyTest {
             repository.loadForecast(place, forceRefresh, model, forecastDays)
         }
 
+        fun isCurrent(forecastDays: Int = 1): Boolean =
+            repository.peek(PLACE, model)?.isCurrent(model, forecastDays, nowMillis) == true
+
+        suspend fun shownHeights(): List<Double>? =
+            requireNotNull(repository.peek(PLACE, model)?.let { repository.withTerrain(PLACE, it).first() }?.hourlyData)
+                .terrainHeightsM
+
         suspend fun assertEmpty() {
-            assertNull(repository.observeForecast(PLACE.id, model).first())
+            assertNull(repository.peek(PLACE, model))
             assertNull(store.read(PLACE.id, model.apiName))
         }
     }
@@ -518,13 +647,20 @@ class ForecastRepositoryConcurrencyTest {
         var expectedForecastDays = 1
         var failure: Exception? = null
 
-        override suspend fun getForecast(
-            latitude: Double,
-            longitude: Double,
-            daily: String,
+        var elevationRequests = 0
+        var forecastRequests = 0
+
+        override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse {
+            elevationRequests += 1
+            return OpenMeteoElevationResponse(HEIGHTS)
+        }
+
+        override suspend fun getSeaLevelPressure(
+            points: List<GeoPoint>,
+            model: String,
             forecastDays: Int,
             timezone: String,
-        ): OpenMeteoForecastResponse = error("Hourly forecast expected")
+        ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
 
         override suspend fun getHourlyForecast(
             latitude: Double,
@@ -535,6 +671,7 @@ class ForecastRepositoryConcurrencyTest {
             timezone: String,
             models: String?,
         ): OpenMeteoHourlyForecastResponse {
+            forecastRequests += 1
             assertEquals(expectedForecastDays, forecastDays)
             assertEquals(model.apiName, models)
             gate?.await()
@@ -548,6 +685,7 @@ class ForecastRepositoryConcurrencyTest {
         /** Noon UTC of the first day in the responses below. */
         private const val NOW = 4_070_952_000_000L
         private const val HOUR = 3_600_000L
+        private val HEIGHTS = List(25) { 100.0 + it }
         private val PLACE = SavedPlace("brauneck", "Brauneck", 47.663, 11.523)
 
         private fun response() = OpenMeteoHourlyForecastResponse(

@@ -15,8 +15,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
@@ -55,6 +58,33 @@ class ScreenshotCaptureTest {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.THERMIC),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    /** The cases of the cumulus drawing side by side, from the preview data; not a forecast. */
+    @Test
+    fun captureThermicCloudCases() {
+        captureScreen("forecast_thermic_cloud_cases") {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun captureThermicCloudCasesDark() {
+        captureScreen("forecast_thermic_cloud_cases_dark") {
+            CloudbasePredictorTheme(darkTheme = true) {
+                ForecastScreen(
+                    uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
                     onDateSelected = {},
                     onOpenMap = {},
                 )
@@ -179,6 +209,81 @@ class ScreenshotCaptureTest {
             CloudbasePredictorTheme(darkTheme = false) {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.WIND),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    // The 10 m row of the wind chart with hours without a value (9-10 h) and calm hours (15-20 h).
+    @Test
+    fun captureWindForecastSurfaceEdgeCases() {
+        val state = simulatedState(ForecastMode.WIND).let { state ->
+            state.copy(
+                windChart = state.windChart.copy(
+                    surfaceWind = state.windChart.surfaceWind.map { sample ->
+                        when (sample.hour) {
+                            9, 10 -> sample.copy(speedKmh = null, directionDeg = null)
+                            in 15..20 -> sample.copy(speedKmh = 0.4f)
+                            else -> sample
+                        }
+                    },
+                ),
+            )
+        }
+        captureScreen("forecast_wind_edge") {
+            CloudbasePredictorTheme(darkTheme = false) {
+                ForecastScreen(
+                    uiState = state,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    /** Run on a 320 dp wide screen: two-digit m/s values up to the last hour of the 10 m row. */
+    @Test
+    fun captureWindForecastSurfaceNarrowMetersPerSecond() {
+        val state = simulatedState(ForecastMode.WIND).let { state ->
+            state.copy(
+                unitPreset = UnitPreset.METRIC_MPS,
+                displayUnits = UnitPreset.METRIC_MPS.resolveDisplayUnits(),
+                windChart = state.windChart.copy(
+                    surfaceWind = state.windChart.surfaceWind.map { sample ->
+                        if (sample.hour >= 17) sample.copy(speedKmh = 45f) else sample
+                    },
+                ),
+            )
+        }
+        captureScreen("forecast_wind_narrow_mps") {
+            CloudbasePredictorTheme(darkTheme = false) {
+                ForecastScreen(
+                    uiState = state,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    /** Two-digit km/h in the last hours of the 10 m row, so the last number goes left of its arrow. */
+    @Test
+    fun captureWindForecastSurfaceTwoDigitKmh() {
+        val state = simulatedState(ForecastMode.WIND).let { state ->
+            state.copy(
+                windChart = state.windChart.copy(
+                    surfaceWind = state.windChart.surfaceWind.map { sample ->
+                        if (sample.hour >= 18) sample.copy(speedKmh = 24f + sample.hour - 18) else sample
+                    },
+                ),
+            )
+        }
+        captureScreen("forecast_wind_two_digit") {
+            CloudbasePredictorTheme(darkTheme = false) {
+                ForecastScreen(
+                    uiState = state,
                     onDateSelected = {},
                     onOpenMap = {},
                 )

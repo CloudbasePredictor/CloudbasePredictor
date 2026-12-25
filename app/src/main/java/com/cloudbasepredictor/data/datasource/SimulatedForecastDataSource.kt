@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import dev.zacsweers.metro.AppScope
@@ -35,15 +36,19 @@ class SimulatedForecastDataSource @Inject constructor(
     }
 
     private fun readSnapshot(): HourlyForecastData {
-        val jsonString = context.assets.open(ASSET_PATH).bufferedReader().use { it.readText() }
-        val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(jsonString)
-        val data = response.toHourlyForecastData()
+        val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(readAsset(ASSET_PATH))
+        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(readAsset(TERRAIN_ASSET_PATH))
+        val data = response.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull())
         cached = data
         return data
     }
 
+    private fun readAsset(path: String): String =
+        context.assets.open(path).bufferedReader().use { it.readText() }
+
     companion object {
         const val ASSET_PATH = "simulated/brauneck_icon_seamless_20260418.json"
+        const val TERRAIN_ASSET_PATH = "simulated/brauneck_terrain_heights.json"
 
         /** Brauneck Süd launch site coordinates. */
         const val LATITUDE = 47.66347

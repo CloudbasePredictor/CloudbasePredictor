@@ -10,6 +10,7 @@
     <string name="action_refresh">განახლება</string>
     <string name="action_share_link">ბმულის გაზიარება</string>
     <string name="action_open">გახსნა</string>
+    <string name="action_open_settings">პარამეტრების გახსნა</string>
     <string name="action_add_manually">ხელით დამატება</string>
     <string name="action_about">აპის შესახებ</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">რუკისა და პროგნოზის ზომის შეცვლა</string>
     <string name="cd_choose_day">დღის არჩევა</string>
     <string name="cd_open_forecast_help">პროგნოზის დახმარების გახსნა</string>
-    <string name="cd_favorite_marker">რჩეული %1$s</string>
-    <string name="cd_launch_site_marker">ასაფრენი ადგილი %1$s</string>
     <string name="cd_selected">არჩეული</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">ქარი</string>
     <string name="cd_mode_thermic">თერმიკა</string>
     <string name="cd_mode_cloud">ღრუბლები</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">ქარი</string>
+    <string name="label_mode_thermic">თერმიკა</string>
+    <string name="label_mode_cloud">ღრუბლები</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">რჩეულის რედაქტირება</string>
     <string name="dialog_title_save_favorite">რჩეულის შენახვა</string>
+    <string name="dialog_delete_favorite_question">წავშალოთ %1$s რჩეულებიდან?</string>
     <string name="label_name">სახელი</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">შეიყვანეთ ორი კოორდინატი, მაგალითად, 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">განედი უნდა იყოს -90-სა და 90-ს შორის.</string>
     <string name="manual_favorite_error_longitude_range">გრძედი უნდა იყოს -180-სა და 180-ს შორის.</string>
+    <string name="favorites_share_title">რჩეულების გაზიარება</string>
+    <string name="favorites_share_note">გაუგზავნეთ ბმული თქვენს სხვა მოწყობილობას ან სხვა პილოტს. მასში თქვენი რჩეული ადგილების სახელები და კოორდინატებია.</string>
+    <string name="favorites_show_qr_code">QR კოდის ჩვენება</string>
+    <string name="favorites_hide_qr_code">QR კოდის დამალვა</string>
+    <string name="favorites_qr_code_note">დაასკანერეთ სხვა ტელეფონის კამერით.</string>
+    <string name="favorites_qr_code_too_large">QR კოდისთვის ძალიან ბევრი ადგილია. გააზიარეთ ბმული.</string>
+    <string name="cd_favorites_qr_code">ბმულის QR კოდი</string>
+    <string name="dialog_title_add_shared_favorites">რჩეულების დამატება</string>
+    <string name="favorites_from_link">ადგილები ბმულიდან</string>
+    <string name="action_add_shared_favorites" formatted="false">დამატება: %s</string>
+    <string name="favorites_already_saved" formatted="false">უკვე შენახულია: %s</string>
+    <string name="favorites_all_already_saved">ამ ბმულის ყველა ადგილი უკვე შენახულია.</string>
+    <string name="favorites_link_incomplete">ეს ბმული არასრულია, ამიტომ არაფერი დაემატა. ბმული ხელახლა მოითხოვეთ.</string>
 
     <!-- Settings -->
     <string name="title_settings">პარამეტრები</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">რუკა</string>
     <string name="settings_show_launch_sites">ასაფრენი ადგილების ჩვენება</string>
     <string name="settings_start_with_favorites">რჩეულებით დაწყება</string>
+    <string name="settings_forecast">პროგნოზი</string>
+    <string name="settings_show_foehn">ფიონის ჩვენება ალპებში</string>
+    <string name="settings_show_foehn_description">წნევის სხვაობა მთავარი ქედის ორივე მხარეს</string>
     <string name="settings_language">ენა</string>
     <string name="settings_language_system">სისტემის ნაგულისხმევი</string>
     <string name="settings_theme">თემა</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">სამწუხაროდ, თერმიკი მოსალოდნელი არ არის.</string>
-    <string name="forecast_loading_location">იტვირთება პროგნოზი ახალი მდებარეობისთვის…</string>
     <string name="forecast_map_update_too_frequent">პროგნოზი არ განახლდა: დაელოდეთ %1$.1f წამს, სანამ რუკას ხელახლა გადააადგილებთ.</string>
     <string name="forecast_map_update_too_close">პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %1$d მ.</string>
 
@@ -196,6 +216,7 @@
     <string name="chart_cloud_low">დაბალი</string>
     <string name="chart_rain">წვიმა</string>
     <string name="chart_wind_no_data">ამ სიმაღლეებზე ქარის მონაცემები არ არის.</string>
+    <string name="chart_wind_calm">უქარო</string>
     <string name="chart_parcel">ნაწილაკი</string>
     <string name="chart_altitude">სიმაღლე</string>
     <string name="chart_air_lift">აწევა</string>
@@ -219,6 +240,7 @@
     <string name="chart_heat_dry">მშრალი</string>
     <string name="chart_cloud_layer">ღრუბლის შრე</string>
     <string name="chart_cloud_base">ღრუბლის ფუძე</string>
+    <string name="chart_cumulus_possible_from">შესაძლო გროვა ღრუბლები, სიმაღლიდან</string>
     <string name="chart_diagnostics">დიაგნ.</string>
 
     <!-- Help dialog - Thermic -->
@@ -226,10 +248,11 @@
     <string name="help_thermic_summary">ფერი აჩვენებს ჰაერის სავარაუდო აღმავალ ნაკადს {unit}-ში და არა ფრთის წმინდა აწევას. სკალა გადადის ღია ცისფრიდან მწვანეზე და წითელზე.</string>
     <string name="help_thermic_model_blocks_info">ფერადი კვადრატები არის დრო-სიმაღლის უჯრები; მკვეთრი წითელი ფერები აღნიშნავს აღმავალი ნაკადის სკალის ზედა კიდეს.</string>
     <string name="help_thermic_cursor_info">შეეხეთ უჯრას დროის, სიმაღლის, აწევის დიაპაზონის, ღრუბლის შრის, სანდოობისა და მოდელის დიაგნოსტიკის სანახავად.</string>
+    <string name="help_thermic_typical_deviation">ზონდირებებთან და ფრენებთან შედარებით თერმიკის მწვერვალი ჩვეულებრივ {typical}-ით განსხვავდება. მთის მწვერვალებზე ის უმეტესად {summit}-ით მაღალია. ხეობების ძირზე გადახრა ორივე მიმართულებით შეიძლება იყოს. ვაკეზე ნოემბერსა და დეკემბერში ის უმეტესად {winter}-ით დაბალია.</string>
     <string name="help_thermic_dashed_lines_title">ხაზები, ზოლები და დიაგნოსტიკა:</string>
     <string name="help_thermic_dry_top_line">ნარინჯისფერი დაშტრიხვა – თერმიკის მწვერვალის გაურკვევლობა</string>
-    <string name="help_thermic_cloud_base_line">ლურჯი გამჭვირვალე არე – შესაძლო ღრუბლის შრე, არა მშრალი აწევა</string>
-    <string name="help_thermic_moist_top_line">იისფერი – ნოტიო/ღრუბლის მწვერვალი</string>
+    <string name="help_thermic_cumulus">ნაცრისფერი ღრუბელი – გროვა ღრუბლები ფუძიდან მწვერვალამდე, აპის თერმიკების გათვლით</string>
+    <string name="help_thermic_cumulus_possible">წყვეტილი ღრუბელი – გროვა ღრუბლები შესაძლებელია ამ სიმაღლიდან; ფუძე გარანტირებული არ არის, დახატული სიმაღლე პროგნოზი არ არის</string>
     <string name="help_thermic_pressure_levels_line">ნაცრისფერი წყვეტილი – წნევის დაუმუშავებელი დონეები</string>
 
     <!-- Help dialog - Skew-T -->
@@ -251,6 +274,7 @@
     <string name="help_wind_title">ქარის პროგნოზის დახმარება</string>
     <string name="help_wind_summary">ქარის სიჩქარის ფერები გადადის ლურჯიდან მწვანეზე და წითელზე; წითელი აღნიშნავს სკალის მაქსიმუმს ({unit}):</string>
     <string name="help_wind_model_levels_info">მარჯვენა კიდის ნიშნები აჩვენებს სიმაღლეებს, სადაც მოდელის ქარის პირდაპირი მონაცემებია. შუალედური მნიშვნელობები არჩეული საათისთვის ინტერპოლირდება.</string>
+    <string name="help_wind_surface_row">მწკრივი „10 m“ აჩვენებს პროგნოზირებულ ქარს მიწიდან 10 მ სიმაღლეზე იმავე ფერთა სკალით. ტირე ნიშნავს, რომ მონაცემები არ არის; უქარო ან 0 — ქარი არ არის. შეეხეთ მწკრივს საათის ზუსტი მნიშვნელობისთვის.</string>
     <string name="help_wind_moisture_title">ტენიანობის ნიშნები:</string>
     <string name="help_wind_ccl_line">ნარინჯისფერი CCL ხაზი – კუმულუსის სავარაუდო ფუძე, როდესაც გათბობა საკმარისია.</string>
 
@@ -271,6 +295,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">ამინდის მოდელი</string>
     <string name="help_data_downloaded_label">მონაცემები ჩამოტვირთულია</string>
+    <string name="help_model_run_label">მოდელის გაშვება</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">მონაცემთა ბაზის შეცდომა</string>

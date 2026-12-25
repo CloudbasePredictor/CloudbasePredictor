@@ -24,13 +24,53 @@ RepoType: git
 Repo: https://github.com/CloudbasePredictor/CloudbasePredictor.git
 
 Builds:
+  - versionName: 1.10.3
+    versionCode: 231
+    commit: v1.10.3
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=armeabi-v7a
+
+  - versionName: 1.10.3
+    versionCode: 232
+    commit: v1.10.3
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=arm64-v8a
+
+  - versionName: 1.10.3
+    versionCode: 233
+    commit: v1.10.3
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=x86
+
+  - versionName: 1.10.3
+    versionCode: 234
+    commit: v1.10.3
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=x86_64
+
   - versionName: 1.10.2
     versionCode: 221
     commit: v1.10.2
     subdir: app
     gradle:
       - yes
-    output: build/outputs/apk/release/CloudbasePredictor_v$$VERSION$$_armeabi-v7a.apk
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
     gradleprops:
       - ABI_FILTERS=armeabi-v7a
 
@@ -40,7 +80,7 @@ Builds:
     subdir: app
     gradle:
       - yes
-    output: build/outputs/apk/release/CloudbasePredictor_v$$VERSION$$_arm64-v8a.apk
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
     gradleprops:
       - ABI_FILTERS=arm64-v8a
 
@@ -50,7 +90,7 @@ Builds:
     subdir: app
     gradle:
       - yes
-    output: build/outputs/apk/release/CloudbasePredictor_v$$VERSION$$_x86.apk
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
     gradleprops:
       - ABI_FILTERS=x86
 
@@ -60,7 +100,7 @@ Builds:
     subdir: app
     gradle:
       - yes
-    output: build/outputs/apk/release/CloudbasePredictor_v$$VERSION$$_x86_64.apk
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
     gradleprops:
       - ABI_FILTERS=x86_64
 
@@ -751,5 +791,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
   - 10 * %c + 4
-CurrentVersion: 1.10.2
-CurrentVersionCode: 224
+CurrentVersion: 1.10.3
+CurrentVersionCode: 234

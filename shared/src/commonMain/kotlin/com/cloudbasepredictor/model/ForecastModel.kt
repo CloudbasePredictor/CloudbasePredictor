@@ -5,6 +5,7 @@ package com.cloudbasepredictor.model
  *
  * @property apiName Value passed to the `models` query parameter.
  * @property displayName Human-readable label shown in the UI.
+ * @property shortName Code that stands for [displayName] where the header has little room.
  * @property description Short description of resolution and coverage.
  * @property availableForecastDays Maximum forecast horizon typically exposed by this model.
  * @property fallback Next model to try when this one is unavailable for the requested location.
@@ -13,6 +14,7 @@ package com.cloudbasepredictor.model
 enum class ForecastModel(
     val apiName: String,
     val displayName: String,
+    val shortName: String,
     val description: String,
     val availableForecastDays: Int,
     val fallback: ForecastModel?,
@@ -23,6 +25,7 @@ enum class ForecastModel(
     BEST_MATCH(
         apiName = "best_match",
         displayName = "Best Effort",
+        shortName = "Auto",
         description = "Auto-selected (default)",
         availableForecastDays = 7,
         fallback = null,
@@ -33,6 +36,7 @@ enum class ForecastModel(
     ICON_SEAMLESS(
         apiName = "icon_seamless",
         displayName = "ICON Seamless",
+        shortName = "ICON",
         description = "DWD blend (D2 › EU › Global)",
         availableForecastDays = 7,
         fallback = null,
@@ -43,6 +47,7 @@ enum class ForecastModel(
     ECMWF_IFS(
         apiName = "ecmwf_ifs025",
         displayName = "ECMWF IFS",
+        shortName = "ECMWF",
         description = "9 km, Global, 10 days",
         availableForecastDays = 10,
         fallback = null,
@@ -53,6 +58,7 @@ enum class ForecastModel(
     GFS_SEAMLESS(
         apiName = "gfs_seamless",
         displayName = "GFS Seamless",
+        shortName = "GFS",
         description = "NCEP blend (HRRR › GFS), 16 days",
         availableForecastDays = 16,
         fallback = null,
@@ -63,16 +69,18 @@ enum class ForecastModel(
     METEOFRANCE_AROME(
         apiName = "meteofrance_arome_france_hd",
         displayName = "AROME HD",
+        shortName = "AROME",
         description = "1.3 km, France, 2 days",
         availableForecastDays = 2,
         fallback = null,
-        updateIntervalMillis = 6 * 3_600_000L, // 6 hours
+        updateIntervalMillis = 3 * 3_600_000L, // 3 hours
     ),
 
     /** Météo-France ARPEGE: 11 km Europe / 25 km global, ~4 days. */
     METEOFRANCE_ARPEGE(
         apiName = "meteofrance_arpege_europe",
         displayName = "ARPEGE EU",
+        shortName = "ARPEGE",
         description = "11 km, Europe, 4 days",
         availableForecastDays = 4,
         fallback = null,
@@ -83,6 +91,7 @@ enum class ForecastModel(
     ICON_D2(
         apiName = "icon_d2",
         displayName = "ICON D2",
+        shortName = "ICON-D2",
         description = "2 km, Central Europe, 2 days",
         availableForecastDays = 2,
         fallback = null,
@@ -93,16 +102,18 @@ enum class ForecastModel(
     ICON_EU(
         apiName = "icon_eu",
         displayName = "ICON EU",
+        shortName = "ICON-EU",
         description = "7 km, Europe, 5 days",
         availableForecastDays = 5,
         fallback = null,
-        updateIntervalMillis = 6 * 3_600_000L, // 6 hours
+        updateIntervalMillis = 3 * 3_600_000L, // 3 hours
     ),
 
     /** DWD ICON Global: 11 km, worldwide, ~7 days. */
     ICON_GLOBAL(
         apiName = "icon_global",
         displayName = "ICON Global",
+        shortName = "ICON-G",
         description = "11 km, Global, 7 days",
         availableForecastDays = 7,
         fallback = null,

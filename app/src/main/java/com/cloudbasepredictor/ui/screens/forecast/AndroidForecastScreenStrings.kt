@@ -45,6 +45,9 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
         if (isFavorite) R.string.dialog_title_edit_favorite else R.string.dialog_title_save_favorite,
     )
 
+    override fun deleteFavoriteQuestion(placeName: String): String =
+        resources.getString(R.string.dialog_delete_favorite_question, placeName)
+
     override fun loading(placeName: String?): String = if (placeName != null) {
         resources.getString(R.string.loading_forecast_for_place, placeName)
     } else {
@@ -61,6 +64,15 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
         ForecastAgeUnit.HOURS -> resources.getString(R.string.forecast_age_hours, age.value)
         ForecastAgeUnit.DAYS -> resources.getQuantityString(R.plurals.forecast_age_days, age.value, age.value)
     }
+
+    override fun modeLabel(mode: ForecastMode): String = resources.getString(
+        when (mode) {
+            ForecastMode.STUVE -> R.string.label_mode_stuve
+            ForecastMode.WIND -> R.string.label_mode_wind
+            ForecastMode.THERMIC -> R.string.label_mode_thermic
+            ForecastMode.CLOUD -> R.string.label_mode_cloud
+        },
+    )
 
     override fun favoriteButtonName(isFavorite: Boolean): String = openPlaceDialog
 
@@ -93,10 +105,11 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     thermicSummary = getString(R.string.help_thermic_summary),
     thermicModelBlocksInfo = getString(R.string.help_thermic_model_blocks_info),
     thermicCursorInfo = getString(R.string.help_thermic_cursor_info),
+    thermicTypicalDeviation = getString(R.string.help_thermic_typical_deviation),
     thermicDashedLinesTitle = getString(R.string.help_thermic_dashed_lines_title),
     thermicDryTopLine = getString(R.string.help_thermic_dry_top_line),
-    thermicCloudBaseLine = getString(R.string.help_thermic_cloud_base_line),
-    thermicMoistTopLine = getString(R.string.help_thermic_moist_top_line),
+    thermicCumulusLegend = getString(R.string.help_thermic_cumulus),
+    thermicCumulusPossibleLegend = getString(R.string.help_thermic_cumulus_possible),
     thermicPressureLevelsLine = getString(R.string.help_thermic_pressure_levels_line),
     stuveTitle = getString(R.string.help_stuve_title),
     stuveSummary = getString(R.string.help_stuve_summary),
@@ -114,6 +127,7 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     windTitle = getString(R.string.help_wind_title),
     windSummary = getString(R.string.help_wind_summary),
     windModelLevelsInfo = getString(R.string.help_wind_model_levels_info),
+    windSurfaceRowInfo = getString(R.string.help_wind_surface_row),
     windMoistureTitle = getString(R.string.help_wind_moisture_title),
     windCclLine = getString(R.string.help_wind_ccl_line),
     cloudTitle = getString(R.string.help_cloud_title),
@@ -125,6 +139,7 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     statusNoPlace = getString(R.string.help_status_no_place),
     modelLabel = getString(R.string.help_model_label),
     dataDownloadedLabel = getString(R.string.help_data_downloaded_label),
+    modelRunLabel = getString(R.string.help_model_run_label),
     thermicScaleStart = getString(R.string.help_thermic_scale_start),
     windScaleStart = getString(R.string.help_wind_scale_start),
     scaleMaximum = getString(R.string.help_scale_maximum),
@@ -136,6 +151,7 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     cloudLow = getString(R.string.chart_cloud_low),
     rain = getString(R.string.chart_rain),
     windNoData = getString(R.string.chart_wind_no_data),
+    windCalm = getString(R.string.chart_wind_calm),
     parcel = getString(R.string.chart_parcel),
     altitude = getString(R.string.chart_altitude),
     airLift = getString(R.string.chart_air_lift),
@@ -159,5 +175,6 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     heatDry = getString(R.string.chart_heat_dry),
     cloudLayer = getString(R.string.chart_cloud_layer),
     cloudBase = getString(R.string.chart_cloud_base),
+    cumulusPossibleFrom = getString(R.string.chart_cumulus_possible_from),
     diagnostics = getString(R.string.chart_diagnostics),
 )

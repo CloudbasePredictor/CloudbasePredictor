@@ -7,6 +7,7 @@ import org.gradle.api.attributes.Attribute
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -58,9 +59,9 @@ android {
         applicationId = "com.cloudbasepredictor"
         minSdk = 25
         targetSdk = 36
-        versionCode = 22
+        versionCode = 23
         // A plain string: F-Droid finds new versions by reading this line, without running Gradle.
-        versionName = "1.10.2"
+        versionName = "1.10.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -156,6 +157,19 @@ android {
         warningsAsErrors = false
         abortOnError = true
         checkReleaseBuilds = true
+    }
+}
+
+// The profile that :baselineprofile generates is committed in src/main/generated/baselineProfiles
+// (docs/baseline-profile.md). Builds only read it, so F-Droid and release builds need no device.
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
+    // AndroidX and Compose ship their own profiles, which AGP merges; keeping only these packages
+    // holds the committed file under the repository's 1 MiB file limit.
+    filter {
+        include("com.cloudbasepredictor.**")
+        include("kotlinx.**")
     }
 }
 
@@ -308,13 +322,16 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.timber)
+    // Compiles the Baseline Profile on installs that do not come from Google Play (F-Droid, APKs).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
 
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.room.testing)
 

@@ -37,7 +37,7 @@ jobs:
           cache-provider: basic
 
       - name: Run detekt
-        run: ./gradlew :app:detekt :engine:detekt :shared:detekt
+        run: ./gradlew :app:detekt :engine:detekt :shared:detekt :baselineprofile:detekt
 
       # lintRelease covers the variant that ships (minified, release manifest and resources).
       - name: Run Android Lint

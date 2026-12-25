@@ -15,9 +15,11 @@ class FavoritesDialogsState internal constructor(
     isListOpen: Boolean = false,
     isManualOpen: Boolean = false,
     isStartOver: Boolean = false,
+    isShareOpen: Boolean = false,
 ) {
     internal var isListOpen by mutableStateOf(isListOpen)
     internal var isManualOpen by mutableStateOf(isManualOpen)
+    internal var isShareOpen by mutableStateOf(isShareOpen)
 
     /** The list opens by itself only at the start of the app, never in the middle of the user's work. */
     internal var isStartOver by mutableStateOf(isStartOver)
@@ -35,9 +37,10 @@ class FavoritesDialogsState internal constructor(
 
     internal companion object {
         val Saver: Saver<FavoritesDialogsState, Any> = listSaver(
-            save = { listOf(it.isListOpen, it.isManualOpen, it.isStartOver) },
-            restore = { (isListOpen, isManualOpen, isStartOver) ->
-                FavoritesDialogsState(isListOpen, isManualOpen, isStartOver)
+            save = { listOf(it.isListOpen, it.isManualOpen, it.isStartOver, it.isShareOpen) },
+            restore = { saved ->
+                val (isListOpen, isManualOpen, isStartOver) = saved
+                FavoritesDialogsState(isListOpen, isManualOpen, isStartOver, isShareOpen = saved.last())
             },
         )
     }

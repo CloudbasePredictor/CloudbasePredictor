@@ -14,6 +14,11 @@ class LicenseFilesTest {
         listOf("metal-cpp", "MapLibre GL JS", "Skia", "Emscripten").forEach { assertFalse(it, it in text) }
     }
 
+    @Test
+    fun bothNameTheQrCodeLibrary() {
+        listOf("androidMain", "wasmJsMain").forEach { assertTrue(it, "QRose" in notices(it)) }
+    }
+
     /** The last six are compiled into other packages, so no dependency of the bundle names them. */
     @Test
     fun webNamesItsLibraries() {

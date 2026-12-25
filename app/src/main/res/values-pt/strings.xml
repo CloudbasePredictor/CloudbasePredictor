@@ -10,6 +10,7 @@
     <string name="action_refresh">Atualizar</string>
     <string name="action_share_link">Partilhar ligação</string>
     <string name="action_open">Abrir</string>
+    <string name="action_open_settings">Abrir definições</string>
     <string name="action_add_manually">Adicionar manualmente</string>
     <string name="action_about">Acerca da aplicação</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">Redimensionar mapa e previsão</string>
     <string name="cd_choose_day">Escolher dia</string>
     <string name="cd_open_forecast_help">Abrir a ajuda da previsão</string>
-    <string name="cd_favorite_marker">Favorito %1$s</string>
-    <string name="cd_launch_site_marker">Local de descolagem %1$s</string>
     <string name="cd_selected">Selecionado</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Vento</string>
     <string name="cd_mode_thermic">Térmica</string>
     <string name="cd_mode_cloud">Nuvens</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Vento</string>
+    <string name="label_mode_thermic">Térmicas</string>
+    <string name="label_mode_cloud">Nuvens</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Editar favorito</string>
     <string name="dialog_title_save_favorite">Guardar favorito</string>
+    <string name="dialog_delete_favorite_question">Eliminar %1$s dos favoritos?</string>
     <string name="label_name">Nome</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">Introduza duas coordenadas, por exemplo 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">A latitude deve estar entre -90 e 90.</string>
     <string name="manual_favorite_error_longitude_range">A longitude deve estar entre -180 e 180.</string>
+    <string name="favorites_share_title">Partilhar favoritos</string>
+    <string name="favorites_share_note">Envie a ligação para o seu outro dispositivo ou para outro piloto. Contém os nomes e as coordenadas dos seus favoritos.</string>
+    <string name="favorites_show_qr_code">Mostrar código QR</string>
+    <string name="favorites_hide_qr_code">Ocultar código QR</string>
+    <string name="favorites_qr_code_note">Leia-o com a câmara de outro telemóvel.</string>
+    <string name="favorites_qr_code_too_large">Demasiados locais para um código QR. Partilhe antes a ligação.</string>
+    <string name="cd_favorites_qr_code">Código QR da ligação</string>
+    <string name="dialog_title_add_shared_favorites">Adicionar favoritos</string>
+    <string name="favorites_from_link">Locais de uma ligação</string>
+    <string name="action_add_shared_favorites" formatted="false">Adicionar %s</string>
+    <string name="favorites_already_saved" formatted="false">Já guardados: %s</string>
+    <string name="favorites_all_already_saved">Todos os locais desta ligação já estão guardados.</string>
+    <string name="favorites_link_incomplete">Esta ligação está incompleta, por isso nada foi adicionado. Peça a ligação novamente.</string>
 
     <!-- Settings -->
     <string name="title_settings">Definições</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">Mapa</string>
     <string name="settings_show_launch_sites">Mostrar locais de descolagem</string>
     <string name="settings_start_with_favorites">Iniciar com os favoritos</string>
+    <string name="settings_forecast">Previsão</string>
+    <string name="settings_show_foehn">Mostrar o foehn nos Alpes</string>
+    <string name="settings_show_foehn_description">Diferença de pressão entre os dois lados da crista principal</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Predefinição do sistema</string>
     <string name="settings_theme">Tema</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Infelizmente, não se esperam térmicas.</string>
-    <string name="forecast_loading_location">A carregar a previsão para um novo local…</string>
     <string name="forecast_map_update_too_frequent">Previsão não atualizada: aguarde %1$.1f segundos antes de mover novamente o mapa.</string>
     <string name="forecast_map_update_too_close">Previsão não atualizada: afaste-se pelo menos %1$d m do ponto de previsão atual.</string>
 
@@ -197,6 +217,7 @@
     <string name="chart_cloud_low">Baixas</string>
     <string name="chart_rain">Chuva</string>
     <string name="chart_wind_no_data">Sem dados de vento a estas altitudes.</string>
+    <string name="chart_wind_calm">calma</string>
     <string name="chart_parcel">Parcela</string>
     <string name="chart_altitude">Alt.</string>
     <string name="chart_air_lift">Ascendente</string>
@@ -220,6 +241,7 @@
     <string name="chart_heat_dry">seco</string>
     <string name="chart_cloud_layer">Camada de nuvens</string>
     <string name="chart_cloud_base">Base das nuvens</string>
+    <string name="chart_cumulus_possible_from">Cúmulos possíveis a partir de</string>
     <string name="chart_diagnostics">Diagn.</string>
 
     <!-- Help dialog - Thermic -->
@@ -227,10 +249,11 @@
     <string name="help_thermic_summary">A cor mostra a ascendência de ar estimada em {unit}, não a subida líquida do parapente. A escala vai do azul claro ao verde e ao vermelho.</string>
     <string name="help_thermic_model_blocks_info">Os quadrados coloridos são células de tempo-altitude; as cores vermelhas sólidas marcam o limite superior da escala de ascendência.</string>
     <string name="help_thermic_cursor_info">Toque numa célula para ver a hora, a altitude, o intervalo de ascendência, a camada de nuvens, a confiança e os diagnósticos do modelo.</string>
+    <string name="help_thermic_typical_deviation">Em comparação com radiossondagens e voos, o topo térmico desvia-se normalmente {typical}. Sobre os cumes fica, na maioria das vezes, {summit} alto demais. Sobre os fundos de vale pode desviar-se nos dois sentidos. Em terreno plano, em novembro e dezembro, fica na maioria das vezes {winter} baixo demais.</string>
     <string name="help_thermic_dashed_lines_title">Linhas, faixas e diagnósticos:</string>
     <string name="help_thermic_dry_top_line">Tracejado laranja – incerteza do topo térmico</string>
-    <string name="help_thermic_cloud_base_line">Área azul translúcida – possível camada de nuvens, não ascendência seca</string>
-    <string name="help_thermic_moist_top_line">Roxo – topo húmido/de nuvens</string>
+    <string name="help_thermic_cumulus">Nuvem cinzenta – cúmulos da base ao topo da nuvem, pelo cálculo de térmicas da app</string>
+    <string name="help_thermic_cumulus_possible">Nuvem tracejada – cúmulos possíveis a partir desta altura; a base não é certa e a altura desenhada não é uma previsão</string>
     <string name="help_thermic_pressure_levels_line">Tracejado cinzento – níveis de pressão brutos</string>
 
     <!-- Help dialog - Skew-T -->
@@ -252,6 +275,7 @@
     <string name="help_wind_title">Ajuda da previsão de vento</string>
     <string name="help_wind_summary">As cores da velocidade do vento vão do azul ao verde e ao vermelho; o vermelho marca o máximo da escala ({unit}):</string>
     <string name="help_wind_model_levels_info">Os marcadores à direita indicam altitudes com dados de vento diretos do modelo. Os valores intermédios são interpolados para a hora selecionada.</string>
+    <string name="help_wind_surface_row">A linha «10 m» mostra o vento previsto a 10 m do solo na mesma escala de cores. Um traço indica sem dados; calma ou 0 indica ausência de vento. Toque na linha para ver o valor exato da hora.</string>
     <string name="help_wind_moisture_title">Indicações de humidade:</string>
     <string name="help_wind_ccl_line">Linha CCL laranja – base estimada dos cúmulos quando o aquecimento é suficiente.</string>
 
@@ -272,6 +296,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modelo meteorológico</string>
     <string name="help_data_downloaded_label">Dados transferidos</string>
+    <string name="help_model_run_label">Execução do modelo</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erro da base de dados</string>

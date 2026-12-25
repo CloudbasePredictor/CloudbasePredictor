@@ -9,9 +9,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,6 +24,7 @@ import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.windowLayout
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import com.cloudbasepredictor.ui.screens.settings.SettingsTestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -108,7 +107,7 @@ class RealPanesInstrumentedTest {
         assertFavoritesStayClosed()
 
         clickRail(MainNavigationItem.SETTINGS)
-        val switch = composeRule.onAllNodes(isToggleable()).onLast()
+        val switch = composeRule.onNodeWithTag(SettingsTestTags.START_WITH_FAVORITES_SWITCH)
         switch.performScrollTo().performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) { !graph.mapStartupRepository.startWithFavorites.value }
         switch.performClick()

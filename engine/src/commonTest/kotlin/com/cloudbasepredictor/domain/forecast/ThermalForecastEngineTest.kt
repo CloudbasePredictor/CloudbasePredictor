@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 class ThermalForecastEngineTest {
 
     private val heatingInput = SurfaceHeatingInput(
-        hourOfDay = 13,
+        solarHour = 12f,
         shortwaveRadiationWm2 = 700f,
         cloudCoverLowPercent = 10f,
         cloudCoverMidPercent = 5f,
@@ -91,7 +91,7 @@ class ThermalForecastEngineTest {
         val result = analyze(
             profile = greifenburgIconProfile(),
             heatingInput = SurfaceHeatingInput(
-                hourOfDay = 15,
+                solarHour = 14f,
                 shortwaveRadiationWm2 = 817.2f,
                 cloudCoverLowPercent = 7f,
                 cloudCoverMidPercent = 0f,

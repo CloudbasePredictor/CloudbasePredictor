@@ -624,7 +624,8 @@ class ForecastScreenTest {
         }
 
         val minimumGapPx = with(composeRule.density) { 24.dp.toPx() }
-        val minimumTopClearancePx = with(composeRule.density) { 56.dp.toPx() }
+        // No controls lie over the chart, so nothing keeps the rows from its top.
+        val topPx = with(composeRule.density) { 8.dp.toPx() }
         val sunshineBounds = composeRule.onNodeWithTag(CLOUD_SUNSHINE_ROW)
             .fetchSemanticsNode().boundsInRoot
         val radiationBounds = composeRule.onNodeWithTag(CLOUD_RADIATION_ROW)
@@ -632,10 +633,7 @@ class ForecastScreenTest {
         val layersBounds = composeRule.onNodeWithTag(CLOUD_LAYERS_ROW)
             .fetchSemanticsNode().boundsInRoot
 
-        assertTrue(
-            "Cloud rows should start below the overlay controls",
-            sunshineBounds.top >= minimumTopClearancePx,
-        )
+        assertTrue("Cloud rows should start at the top of the chart", sunshineBounds.top <= topPx)
         assertTrue(
             "Sunshine and radiation rows should spread apart when space allows",
             radiationBounds.top - sunshineBounds.bottom >= minimumGapPx,
@@ -677,7 +675,7 @@ class ForecastScreenTest {
                     uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
                     modifier = Modifier
                         .width(360.dp)
-                        .height(364.dp),
+                        .height(300.dp),
                 )
             }
         }

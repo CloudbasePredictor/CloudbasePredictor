@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -37,6 +38,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.readableContentWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.util.Locale
@@ -50,19 +52,18 @@ internal fun MapSelectionCards(
     onOpenForecast: (() -> Unit)?,
     onDismissSelection: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Stands above the card, or in its place without a selection. */
+    message: @Composable ColumnScope.() -> Unit = {},
 ) {
-    if (selectedFavoriteLaunchSite == null && selectedLaunchSite == null && selectedPlace == null) {
-        return
-    }
-
     Column(
         modifier = modifier
-            .fillMaxWidth()
+            .readableContentWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        message()
         when {
             selectedFavoriteLaunchSite != null -> {
                 LaunchSiteCard(

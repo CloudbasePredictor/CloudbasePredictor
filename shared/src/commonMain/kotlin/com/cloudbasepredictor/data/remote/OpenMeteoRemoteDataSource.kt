@@ -1,22 +1,18 @@
 package com.cloudbasepredictor.data.remote
 
-import com.cloudbasepredictor.model.DailyForecast
+import com.cloudbasepredictor.data.foehn.FOEHN_TIME_ZONE
+import com.cloudbasepredictor.data.foehn.FoehnPressureSeries
+import com.cloudbasepredictor.data.foehn.toFoehnPressureSeries
+import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
+import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.forecastDaysAsked
 import io.ktor.http.HttpStatusCode
+import kotlinx.io.IOException
 
 class OpenMeteoRemoteDataSource(
     private val openMeteoApi: OpenMeteoApi,
 ) {
-    suspend fun getForecast(
-        latitude: Double,
-        longitude: Double,
-    ): List<DailyForecast> {
-        return openMeteoApi.getForecast(
-            latitude = latitude,
-            longitude = longitude,
-        ).toDomainModels()
-    }
-
     /**
      * Fetch hourly + pressure-level forecast for a specific weather model.
      *
@@ -56,10 +52,48 @@ class OpenMeteoRemoteDataSource(
         }
     }
 
+    /** The heights at the [terrainSamplePoints], or null when the service does not give all of them. */
+    suspend fun getTerrainHeights(latitude: Double, longitude: Double): List<Double>? {
+        val points = terrainSamplePoints(latitude, longitude)
+        val answer = try {
+            openMeteoApi.getElevations(points).elevation
+        } catch (_: RemoteApiException) {
+            emptyList()
+        } catch (_: InvalidRemoteDataException) {
+            emptyList()
+        } catch (_: IOException) {
+            emptyList()
+        }
+        return answer.filterNotNull().filter(Double::isFinite).takeIf { it.size == points.size }
+    }
+
+    /**
+     * The sea-level pressure at the two fixed points of [sector] for the days with foehn levels, from `icon_seamless`.
+     * No coordinate of the user goes into this request.
+     */
+    suspend fun getFoehnPressure(sector: FoehnSector): FoehnPressureSeries {
+        val answers = openMeteoApi.getSeaLevelPressure(
+            points = listOf(sector.south, sector.north).map { point ->
+                GeoPoint(point.coordinate.latitude, point.coordinate.longitude)
+            },
+            model = ForecastModel.ICON_SEAMLESS.apiName,
+            forecastDays = FOEHN_FORECAST_DAYS,
+            timezone = FOEHN_TIME_ZONE,
+        )
+        return try {
+            answers.toFoehnPressureSeries(sector)
+        } catch (exception: IllegalArgumentException) {
+            throw InvalidRemoteDataException(exception)
+        }
+    }
+
     /**
      * Fetch hourly forecast, falling back through the model's fallback chain
      * if the requested model is not available for that location. When the service rejects a
      * variable name instead, the request is repeated once with the reduced variable list.
+     *
+     * The requested model is asked for [forecastDays]; a fallback model for its own horizon, so the days
+     * follow the model that answers (see [forecastDaysAsked]).
      *
      * Returns a pair of (actualModel, forecastData).
      */
@@ -74,7 +108,8 @@ class OpenMeteoRemoteDataSource(
         var variables = ForecastVariables()
         while (true) {
             try {
-                val data = getHourlyForecast(latitude, longitude, currentModel, forecastDays, variables)
+                val days = forecastDaysAsked(requestedModel, currentModel, forecastDays)
+                val data = getHourlyForecast(latitude, longitude, currentModel, days, variables)
                 return currentModel to data
             } catch (exception: RemoteApiException) {
                 if (exception.statusCode != HttpStatusCode.BadRequest.value) throw exception

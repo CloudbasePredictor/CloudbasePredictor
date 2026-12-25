@@ -3,12 +3,13 @@ package com.cloudbasepredictor.data.local
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
-/** Schema 1 shipped up to v1.3.0 and schema 2 since; both must reach the latest one intact. */
+/** Schema 1 shipped up to v1.3.0, then 2 (with the launch-site cache) and 3; each must reach the latest one intact. */
 @RunWith(Parameterized::class)
 class DatabaseMigrationTest(private val startVersion: Int) {
     @get:Rule
@@ -24,10 +25,17 @@ class DatabaseMigrationTest(private val startVersion: Int) {
                 "INSERT INTO saved_places (id, name, latitude, longitude, isFavorite) " +
                     "VALUES ('brauneck', 'Brauneck', 47.66, 11.52, 1)",
             )
-            if (startVersion >= 2) {
+            if (startVersion == 2) {
                 db.execSQL(
                     "INSERT INTO paragliding_launch_bounds_cache " +
                         "(boundsKey, south, west, north, east, fetchedAtMillis) VALUES ('k', 0, 0, 1, 1, 0)",
+                )
+            }
+            if (startVersion >= 3) {
+                db.execSQL(
+                    "INSERT INTO forecast_cache (placeId, modelApiName, resolvedModelApiName, forecastDays, " +
+                        "hourlyDataJson, fetchedAtMillis, nextExpectedUpdateMillis) " +
+                        "VALUES ('brauneck', 'icon_seamless', 'icon_seamless', 7, '{}', 100, 200)",
                 )
             }
         }
@@ -41,15 +49,24 @@ class DatabaseMigrationTest(private val startVersion: Int) {
             db.query("SELECT name FROM sqlite_master WHERE name LIKE 'paragliding_%'").use { cursor ->
                 assertEquals(0, cursor.count)
             }
+            if (startVersion >= 3) {
+                // A forecast saved before the model run was known still opens, without a run.
+                db.query("SELECT fetchedAtMillis, modelRunModel FROM forecast_cache").use { cursor ->
+                    assertEquals(1, cursor.count)
+                    cursor.moveToFirst()
+                    assertEquals(100L, cursor.getLong(0))
+                    assertTrue(cursor.isNull(1))
+                }
+            }
         }
     }
 
     companion object {
         private const val TEST_DB_NAME = "migration-test.db"
-        private const val LATEST_VERSION = 3
+        private const val LATEST_VERSION = 4
 
         @JvmStatic
         @Parameterized.Parameters(name = "from version {0}")
-        fun startVersions(): List<Int> = listOf(1, 2)
+        fun startVersions(): List<Int> = listOf(1, 2, 3)
     }
 }

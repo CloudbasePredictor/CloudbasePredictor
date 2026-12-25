@@ -1,7 +1,10 @@
 package com.cloudbasepredictor.ui.screens.settings
 
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
+import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
+import com.cloudbasepredictor.data.foehn.SharedPrefsFoehnDisplayRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
 import com.cloudbasepredictor.data.map.MapStartupRepository
@@ -12,6 +15,8 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +41,7 @@ class SettingsViewModelTest {
             FakeLaunchSiteDisplayRepository(),
             FakeMapStartupRepository(),
             forecastRepo,
+            FakeFoehnDisplayRepository(),
         )
 
         // Default is REAL; setting REAL again should not clear caches
@@ -78,6 +84,7 @@ class SettingsViewModelTest {
             FakeLaunchSiteDisplayRepository(),
             FakeMapStartupRepository(),
             forecastRepo,
+            FakeFoehnDisplayRepository(),
         )
 
         vm.setUnitPreset(UnitPreset.IMPERIAL)
@@ -97,11 +104,32 @@ class SettingsViewModelTest {
             launchSiteDisplayRepo,
             FakeMapStartupRepository(),
             forecastRepo,
+            FakeFoehnDisplayRepository(),
         )
 
         vm.setShowLaunchSites(false)
 
         assertEquals(false, vm.showLaunchSites.value)
+        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+    }
+
+    @Test
+    fun showFoehn_isOnByDefaultAndUpdatesWithoutClearingForecastCaches() {
+        val forecastRepo = FakeForecastRepository()
+        val vm = SettingsViewModel(
+            InMemoryDataSourceRepository(),
+            FakeThemeRepository(),
+            FakeUnitSettingsRepository(),
+            FakeLaunchSiteDisplayRepository(),
+            FakeMapStartupRepository(),
+            forecastRepo,
+            SharedPrefsFoehnDisplayRepository(userPreferences(FakeSharedPreferences())),
+        )
+        assertEquals(true, vm.showFoehn.value)
+
+        vm.setShowFoehn(false)
+
+        assertEquals(false, vm.showFoehn.value)
         assertEquals(0, forecastRepo.clearAllCachesCallCount)
     }
 
@@ -116,6 +144,7 @@ class SettingsViewModelTest {
             FakeLaunchSiteDisplayRepository(),
             mapStartupRepo,
             forecastRepo,
+            FakeFoehnDisplayRepository(),
         )
 
         vm.setStartWithFavorites(false)
@@ -128,22 +157,24 @@ class SettingsViewModelTest {
         var clearAllCachesCallCount = 0
         var mapTileCacheCleared = false // Always false: map tiles are external
 
-        override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> =
-            flowOf(null)
-
-        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
-            false
-
-        override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ) {}
+        ): ForecastSnapshot = throw UnsupportedOperationException()
 
         override suspend fun cleanupOldForecasts(cutoffMillis: Long) {}
+
+        override val cacheGeneration: Flow<ForecastCacheGeneration> =
+            flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+            flowOf(snapshot)
 
         override suspend fun clearAllCaches() {
             clearAllCachesCallCount++
@@ -173,6 +204,12 @@ class SettingsViewModelTest {
         override fun setShowLaunchSites(showLaunchSites: Boolean) {
             mutableShowLaunchSites.value = showLaunchSites
         }
+    }
+
+    private class FakeFoehnDisplayRepository : FoehnDisplayRepository {
+        override val showFoehn: StateFlow<Boolean> = MutableStateFlow(true)
+
+        override fun setShowFoehn(showFoehn: Boolean) = Unit
     }
 
     private class FakeMapStartupRepository : MapStartupRepository {

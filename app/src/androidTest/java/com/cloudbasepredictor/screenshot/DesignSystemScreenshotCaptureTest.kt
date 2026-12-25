@@ -36,6 +36,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastNoPlaceUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.AndroidForecastScreenPlatform
+import com.cloudbasepredictor.ui.screens.forecast.DeleteFavoriteDialog
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.PlaceDialog
 import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
@@ -616,6 +617,16 @@ class DesignSystemScreenshotCaptureTest {
     }
 
     @Test
+    fun captureDeleteFavoriteDialogLight() {
+        captureDialog("dialog_delete_favorite_light") { DeleteFavoriteDialogSample() }
+    }
+
+    @Test
+    fun captureDeleteFavoriteDialogDark() {
+        captureDialog(name = "dialog_delete_favorite_dark", darkTheme = true) { DeleteFavoriteDialogSample() }
+    }
+
+    @Test
     fun captureMapSelectedPointLight() {
         captureMapScreen("map_selected_point_light", darkTheme = false)
     }
@@ -872,6 +883,17 @@ class DesignSystemScreenshotCaptureTest {
             onDelete = {},
             onShareLink = {},
             onFavoriteSelected = {},
+            onDismiss = {},
+        )
+    }
+
+    @Composable
+    private fun DeleteFavoriteDialogSample() {
+        DeleteFavoriteDialog(
+            strings = forecastScreenStrings(),
+            platform = AndroidForecastScreenPlatform,
+            placeName = PreviewData.savedPlace.name,
+            onDelete = {},
             onDismiss = {},
         )
     }
@@ -1144,6 +1166,8 @@ class DesignSystemScreenshotCaptureTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = true,
                     onStartWithFavoritesChanged = {},
+                    showFoehn = true,
+                    onShowFoehnChanged = {},
                     onBack = {},
                     onOpenAbout = {},
                 )
@@ -1174,6 +1198,8 @@ class DesignSystemScreenshotCaptureTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = true,
                     onStartWithFavoritesChanged = {},
+                    showFoehn = true,
+                    onShowFoehnChanged = {},
                     onBack = {},
                     onOpenAbout = {},
                 )

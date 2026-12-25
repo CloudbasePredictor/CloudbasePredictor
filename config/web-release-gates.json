@@ -104,6 +104,11 @@
         "id": "launch-sites",
         "controlName": "Show paragliding launch sites",
         "expectedState": "checked"
+      },
+      {
+        "id": "foehn",
+        "controlName": "Show foehn in the Alps",
+        "expectedState": "unchecked"
       }
     ]
   }

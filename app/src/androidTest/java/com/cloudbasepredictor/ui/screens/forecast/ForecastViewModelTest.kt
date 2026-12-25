@@ -1,16 +1,21 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -26,16 +31,21 @@ import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
-import com.cloudbasepredictor.data.remote.OpenMeteoForecastResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -160,7 +170,7 @@ class ForecastViewModelTest {
 
     private fun createForecastViewModel(
         forecastRepository: ForecastRepository,
-        placeRepository: PlaceRepository = FakePlaceRepository(SavedPlace.fromCoordinates(47.7181, 12.5497)),
+        placeRepository: PlaceRepository = FakePlaceRepository(),
     ): ForecastViewModel {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -175,6 +185,7 @@ class ForecastViewModelTest {
                     unitSettingsRepository = FakeUnitSettingsRepository(),
                     stringResources = FakeAppStringResources(),
                     clock = System::currentTimeMillis,
+                    savedState = SavedStateHandle(),
                 ) as T
             }
         }
@@ -255,8 +266,10 @@ class ForecastRouteInstrumentedTest {
 
         waitForChartOf(ForecastModel.GFS_SEAMLESS)
         assertEquals(ForecastModel.GFS_SEAMLESS.apiName, requestedModels.last())
+        // A narrow header shows the short code and speaks the full name.
+        val name = ForecastModel.GFS_SEAMLESS.displayName
         composeRule.onNodeWithTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)
-            .assertTextContains(ForecastModel.GFS_SEAMLESS.displayName)
+            .assert(hasText(name, substring = true) or hasContentDescription(name, substring = true))
     }
 
     private fun waitForChartOf(model: ForecastModel) {
@@ -282,7 +295,7 @@ class ForecastRouteInstrumentedTest {
 
     private fun viewModel(nowMillis: Long, answer: (String?) -> OpenMeteoHourlyForecastResponse) = ForecastViewModel(
         forecastRepository = repository(nowMillis, answer),
-        placeRepository = FakePlaceRepository(SimulatedTestData.brauneckPlace),
+        placeRepository = FakePlaceRepository(),
         forecastModeRepository = FakeForecastModeRepository(),
         forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
         forecastViewportRepository = FakeForecastViewportRepository(),
@@ -290,6 +303,7 @@ class ForecastRouteInstrumentedTest {
         unitSettingsRepository = FakeUnitSettingsRepository(),
         stringResources = FakeAppStringResources(),
         clock = { nowMillis },
+        savedState = SavedStateHandle(),
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */
@@ -297,13 +311,15 @@ class ForecastRouteInstrumentedTest {
         InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
-                    override suspend fun getForecast(
-                        latitude: Double,
-                        longitude: Double,
-                        daily: String,
+                    override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse =
+                        throw IOException("Unused")
+
+                    override suspend fun getSeaLevelPressure(
+                        points: List<GeoPoint>,
+                        model: String,
                         forecastDays: Int,
                         timezone: String,
-                    ): OpenMeteoForecastResponse = error("Unused")
+                    ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
 
                     override suspend fun getHourlyForecast(
                         latitude: Double,
@@ -319,6 +335,13 @@ class ForecastRouteInstrumentedTest {
             dataSourceRepository = InMemoryDataSourceRepository(),
             simulatedForecastDataSource = SimulatedForecastDataSource(context, json),
             forecastCacheStore = RoomForecastCacheStore(database.forecastCacheDao()),
+            terrainHeightsRepository = TerrainHeightsRepository(
+                storage = InMemoryKeyValueStorage(),
+                fetch = { _, _ -> null },
+                favoritePlaces = { emptyList() },
+                scope = CoroutineScope(Dispatchers.IO),
+            ),
+            modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = DatabaseErrorManager(context, healthPrefs),
             json = json,
             clock = { nowMillis },
@@ -344,24 +367,12 @@ private class BlockingForecastRepository : ForecastRepository {
     val nextRequestStarted = CountDownLatch(1)
     val requestedModels = CopyOnWriteArrayList<ForecastModel>()
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> {
-        return flowOf(null)
-    }
-
-    override fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int,
-    ): Boolean = false
-
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
         model: ForecastModel,
         forecastDays: Int,
-    ) {
+    ): ForecastSnapshot {
         requestedModels.add(model)
         if (model == ForecastModel.ICON_SEAMLESS) {
             initialRequestStarted.countDown()
@@ -373,9 +384,19 @@ private class BlockingForecastRepository : ForecastRepository {
         } else {
             nextRequestStarted.countDown()
         }
+        return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+    override val cacheGeneration: Flow<ForecastCacheGeneration> =
+        flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+    override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> = flowOf(snapshot)
 
     override suspend fun clearAllCaches() = Unit
 }
@@ -385,24 +406,12 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
     val secondRequestStarted = CountDownLatch(1)
     val requestCount = AtomicInteger(0)
 
-    override fun observeForecast(placeId: String, model: ForecastModel): Flow<ForecastSnapshot?> {
-        return flowOf(null)
-    }
-
-    override fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int,
-    ): Boolean = false
-
-    override fun isFullyCached(placeId: String, model: ForecastModel): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
         model: ForecastModel,
         forecastDays: Int,
-    ) {
+    ): ForecastSnapshot {
         val startedRequestCount = requestCount.incrementAndGet()
         if (startedRequestCount == 1) {
             initialRequestStarted.countDown()
@@ -410,42 +419,34 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
         } else {
             secondRequestStarted.countDown()
         }
+        return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
 
+    override val cacheGeneration: Flow<ForecastCacheGeneration> =
+        flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+    override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> = flowOf(snapshot)
+
     override suspend fun clearAllCaches() = Unit
 }
 
-private class FakePlaceRepository(initialPlace: SavedPlace = SavedPlace.fromCoordinates(47.7181, 12.5497)) : PlaceRepository {
-    private val mutableSelectedPlace = MutableStateFlow<SavedPlace?>(initialPlace)
+private class FakePlaceRepository : PlaceRepository {
     private val mutableFavoritePlaces = MutableStateFlow<List<SavedPlace>>(emptyList())
-
-    override val selectedPlace: StateFlow<SavedPlace?> = mutableSelectedPlace.asStateFlow()
-
-    override fun observeSavedPlaces(): Flow<List<SavedPlace>> = flowOf(emptyList())
 
     override fun observeFavoritePlaces(): Flow<List<SavedPlace>> = mutableFavoritePlaces.asStateFlow()
 
-    override suspend fun saveAndSelectPlace(place: SavedPlace) {
-        mutableSelectedPlace.value = place
-    }
-
-    override suspend fun saveFavorite(placeId: String, name: String) = true
-
     override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
         mutableFavoritePlaces.value = listOf(place)
-        if (mutableSelectedPlace.value?.id == place.id) {
-            mutableSelectedPlace.value = place
-        }
         return true
     }
 
     override suspend fun deleteFavorite(placeId: String) = true
-
-    override suspend fun selectPlace(place: SavedPlace) {
-        mutableSelectedPlace.value = place
-    }
 }
 
 private class FakeForecastModeRepository : ForecastModeRepository {
@@ -494,9 +495,9 @@ private class FakeAppStringResources : AppStringResources {
     override fun getString(resId: Int, vararg formatArgs: Any): String =
         "res:$resId${formatArgs.joinToString(prefix = "(", postfix = ")")}"
 
-    override fun formatWeekday(isoDate: String): String = "weekday:$isoDate"
+    override fun formatWeekday(date: ForecastDate): String = "weekday:${date.toIsoString()}"
 
-    override fun formatDayMonth(isoDate: String): String = "date:$isoDate"
+    override fun formatDayMonth(date: ForecastDate): String = "date:${date.toIsoString()}"
 }
 
 private class FakeUnitSettingsRepository : UnitSettingsRepository {

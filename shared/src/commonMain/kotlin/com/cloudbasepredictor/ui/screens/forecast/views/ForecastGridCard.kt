@@ -287,10 +287,14 @@ private fun ForecastRiskGrid(
             style = unitLabelStyle,
         )
 
+        val labelStepHours = timeLabelStepMinutes(
+            baseMinutes = 3 * MINUTES_IN_HOUR,
+            widthPerMinute = columnWidth / MINUTES_IN_HOUR,
+            labelWidth = textMeasurer.measureCanvasText("00", hourLabelStyle).size.width.toFloat(),
+            gap = TIME_LABEL_GAP.toPx(),
+        ) / MINUTES_IN_HOUR
         LOCAL_FORECAST_HOURS.forEachIndexed { index, hour ->
-            if ((hour - LOCAL_FORECAST_HOURS.first()) % 3 != 0) {
-                return@forEachIndexed
-            }
+            if ((hour - LOCAL_FORECAST_HOURS.first()) % labelStepHours != 0) return@forEachIndexed
 
             val labelCenterX = plotLeft + (index * columnWidth) + (columnWidth / 2f)
             drawCanvasText(

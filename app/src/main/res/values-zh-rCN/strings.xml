@@ -10,6 +10,7 @@
     <string name="action_refresh">刷新</string>
     <string name="action_share_link">分享链接</string>
     <string name="action_open">打开</string>
+    <string name="action_open_settings">打开设置</string>
     <string name="action_add_manually">手动添加</string>
     <string name="action_about">关于应用</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">调整地图和预报的大小</string>
     <string name="cd_choose_day">选择日期</string>
     <string name="cd_open_forecast_help">打开预报帮助</string>
-    <string name="cd_favorite_marker">收藏 %1$s</string>
-    <string name="cd_launch_site_marker">起飞场 %1$s</string>
     <string name="cd_selected">已选择</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">风</string>
     <string name="cd_mode_thermic">热气流</string>
     <string name="cd_mode_cloud">云</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">风</string>
+    <string name="label_mode_thermic">热气流</string>
+    <string name="label_mode_cloud">云</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">编辑收藏</string>
     <string name="dialog_title_save_favorite">保存收藏</string>
+    <string name="dialog_delete_favorite_question">要将 %1$s 从收藏中删除吗？</string>
     <string name="label_name">名称</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">请输入两个坐标，例如 47.3769, 8.5417。</string>
     <string name="manual_favorite_error_latitude_range">纬度必须在 -90 到 90 之间。</string>
     <string name="manual_favorite_error_longitude_range">经度必须在 -180 到 180 之间。</string>
+    <string name="favorites_share_title">分享收藏</string>
+    <string name="favorites_share_note">把链接发送到你的另一台设备或其他飞行员。链接包含你收藏地点的名称和坐标。</string>
+    <string name="favorites_show_qr_code">显示二维码</string>
+    <string name="favorites_hide_qr_code">隐藏二维码</string>
+    <string name="favorites_qr_code_note">用另一部手机的相机扫描。</string>
+    <string name="favorites_qr_code_too_large">地点太多，无法生成二维码。请改为分享链接。</string>
+    <string name="cd_favorites_qr_code">链接的二维码</string>
+    <string name="dialog_title_add_shared_favorites">添加收藏</string>
+    <string name="favorites_from_link">来自链接的地点</string>
+    <string name="action_add_shared_favorites" formatted="false">添加 %s 个</string>
+    <string name="favorites_already_saved" formatted="false">已保存：%s</string>
+    <string name="favorites_all_already_saved">此链接中的所有地点都已保存。</string>
+    <string name="favorites_link_incomplete">此链接不完整，因此未添加任何地点。请重新索取链接。</string>
 
     <!-- Settings -->
     <string name="title_settings">设置</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">地图</string>
     <string name="settings_show_launch_sites">显示起飞场</string>
     <string name="settings_start_with_favorites">启动时显示收藏</string>
+    <string name="settings_forecast">预报</string>
+    <string name="settings_show_foehn">显示阿尔卑斯山焚风</string>
+    <string name="settings_show_foehn_description">主山脊两侧的气压差</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_system">跟随系统</string>
     <string name="settings_theme">主题</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">很遗憾，预计没有热气流。</string>
-    <string name="forecast_loading_location">正在加载新位置的预报…</string>
     <string name="forecast_map_update_too_frequent">预报未更新：请等待 %1$.1f 秒后再移动地图。</string>
     <string name="forecast_map_update_too_close">预报未更新：请从当前预报点移动至少 %1$d 米。</string>
 
@@ -195,6 +215,7 @@
     <string name="chart_cloud_low">低</string>
     <string name="chart_rain">雨</string>
     <string name="chart_wind_no_data">这些高度没有风的数据。</string>
+    <string name="chart_wind_calm">无风</string>
     <string name="chart_parcel">气块</string>
     <string name="chart_altitude">海拔</string>
     <string name="chart_air_lift">上升气流</string>
@@ -218,6 +239,7 @@
     <string name="chart_heat_dry">干</string>
     <string name="chart_cloud_layer">云层</string>
     <string name="chart_cloud_base">云底</string>
+    <string name="chart_cumulus_possible_from">积云可能始于</string>
     <string name="chart_diagnostics">诊断</string>
 
     <!-- Help dialog - Thermic -->
@@ -225,10 +247,11 @@
     <string name="help_thermic_summary">颜色表示估算的空气上升速度（{unit}），而非滑翔伞的净爬升。色阶从浅蓝经绿色到红色。</string>
     <string name="help_thermic_model_blocks_info">彩色方块为时间-高度分区；纯红色标记上升色阶的上边界。</string>
     <string name="help_thermic_cursor_info">点击单元格可查看时间、高度、升力范围、云层、置信度和模型诊断。</string>
+    <string name="help_thermic_typical_deviation">与探空和飞行数据相比，热气流顶部通常相差 {typical}。在山顶上空大多偏高 {summit}。在谷底上空可能偏高也可能偏低。在平原地区，11月和12月大多偏低 {winter}。</string>
     <string name="help_thermic_dashed_lines_title">线条、色带与诊断：</string>
     <string name="help_thermic_dry_top_line">橙色斜线 — 热气流顶部的不确定性</string>
-    <string name="help_thermic_cloud_base_line">半透明蓝色区域 — 可能的云层，而非干升力</string>
-    <string name="help_thermic_moist_top_line">紫色 — 湿润/云顶</string>
+    <string name="help_thermic_cumulus">灰色云 — 积云，从云底到云顶，按应用的热气流计算</string>
+    <string name="help_thermic_cumulus_possible">虚线云 — 自此高度起可能有积云；云底不确定，所画高度并非预报</string>
     <string name="help_thermic_pressure_levels_line">灰色虚线 — 原始气压层</string>
 
     <!-- Help dialog - Skew-T -->
@@ -250,6 +273,7 @@
     <string name="help_wind_title">风预报帮助</string>
     <string name="help_wind_summary">风速颜色从蓝色经绿色到红色；红色标记色阶最大值（{unit}）：</string>
     <string name="help_wind_model_levels_info">右侧标记表示具有模型直接风数据的高度。标记之间的数值按所选小时插值。</string>
+    <string name="help_wind_surface_row">“10 m”行显示距地面 10 米处的预报风，使用相同的颜色刻度。短横表示无数据，无风或 0 表示没有风。点按该行可查看该小时的精确值。</string>
     <string name="help_wind_moisture_title">湿度提示：</string>
     <string name="help_wind_ccl_line">橙色 CCL 线 — 加热充足时估算的积云底。</string>
 
@@ -270,6 +294,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">天气模型</string>
     <string name="help_data_downloaded_label">数据已下载</string>
+    <string name="help_model_run_label">模型起报时间</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">数据库错误</string>

@@ -3,10 +3,12 @@ package com.cloudbasepredictor.web
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.selectedDayIndex
+import com.cloudbasepredictor.model.FavoritesShareLink
 import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.model.SharedFavorite
 
 enum class WebDestination(
     val slug: String,
@@ -108,15 +110,7 @@ object WebRouteStateCodec {
             .substringAfter('#')
             .trim()
         val slug = normalized.substringBefore('?').trim('/')
-        val parameters = normalized.substringAfter('?', missingDelimiterValue = "")
-            .split('&')
-            .mapNotNull { entry ->
-                val separator = entry.indexOf('=')
-                if (separator <= 0) return@mapNotNull null
-                percentDecode(entry.substring(0, separator)) to
-                    percentDecode(entry.substring(separator + 1))
-            }
-            .toMap()
+        val parameters = decodeFragmentParameters(normalized)
         val location = decodeLocation(parameters)
         val destination = resolveDestination(slug, location)
         val model = parameters["model"]
@@ -158,7 +152,7 @@ object WebRouteStateCodec {
         return if (normalized.isEmpty()) "/" else "/$normalized/"
     }
 
-    private fun percentDecode(value: String): String {
+    internal fun percentDecode(value: String): String {
         val bytes = mutableListOf<Byte>()
         var index = 0
         while (index < value.length) {
@@ -227,3 +221,40 @@ object WebRouteStateCodec {
     private const val MIN_LONGITUDE = -180.0
     private const val MAX_LONGITUDE = 180.0
 }
+
+/**
+ * The places of a link of shared favorites, which the page at [FavoritesShareLink.PATH] forwards to the map
+ * in [PARAMETER]. The route keeps nothing of them.
+ */
+object SharedFavoritesRoute {
+    /** Kept in step with resources/favorites/index.html. */
+    const val PARAMETER: String = "favorites"
+
+    /** The places in [fragment] as [FavoritesShareLink.decode] gives them: empty for a link cut short. */
+    fun decode(fragment: String?): List<SharedFavorite>? =
+        parameter(fragment)?.let(FavoritesShareLink::decodePayload)
+
+    /** Whether the address still carries a link of favorites, one that was read or one that was no good. */
+    fun isIn(fragment: String?): Boolean = parameter(fragment) != null
+
+    private fun parameter(fragment: String?): String? = decodeFragmentParameters(fragment)[PARAMETER]
+}
+
+/**
+ * The parameters after `?` in the address after `#`, decoded; none for an address longer than any
+ * that this app makes, which would only cost time to decode.
+ */
+private fun decodeFragmentParameters(fragment: String?): Map<String, String> =
+    fragment.orEmpty().takeIf { it.length <= MAX_FRAGMENT_LENGTH }.orEmpty()
+        .substringAfter('#').trim().substringAfter('?', missingDelimiterValue = "")
+        .split('&')
+        .mapNotNull { entry ->
+            val separator = entry.indexOf('=')
+            if (separator <= 0) return@mapNotNull null
+            WebRouteStateCodec.percentDecode(entry.substring(0, separator)) to
+                WebRouteStateCodec.percentDecode(entry.substring(separator + 1))
+        }
+        .toMap()
+
+/** A percent-encoded link of favorites of the longest kind that [FavoritesShareLink.decode] still reads. */
+private const val MAX_FRAGMENT_LENGTH = FavoritesShareLink.MAX_PAYLOAD_LENGTH * 3

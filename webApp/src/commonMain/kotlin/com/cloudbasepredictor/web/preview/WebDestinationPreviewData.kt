@@ -5,6 +5,8 @@ import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 
 object WebDestinationPreviewData {
@@ -29,6 +31,16 @@ object WebDestinationPreviewData {
             latitude = 45.9237,
             longitude = 6.8694,
             isFavorite = true,
+        ),
+    )
+
+    /** A link with Brauneck, saved here already, and two places that are new. */
+    val sharedFavoritesImport = planFavoritesImport(
+        saved = favoritePlaces,
+        incoming = listOf(
+            SharedFavorite("Brauneck", 47.6632, 11.5564),
+            SharedFavorite("Pilatus Kulm", 46.9792, 8.2555),
+            SharedFavorite("Monte Cucco", 43.3612, 12.7406),
         ),
     )
 

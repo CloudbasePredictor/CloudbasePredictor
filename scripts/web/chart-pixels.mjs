@@ -1,11 +1,9 @@
-/** The help and model buttons with their caption lie over the top of a chart and would pass for a drawing. */
-export const CHART_BUTTONS_HEIGHT = 80;
-
 /**
- * Measures the screenshot of a chart below its first [skippedTop] CSS pixels. Both browser gates run this function inside the page, which
- * decodes the PNG, so it must not use anything from outside its own body.
+ * Measures the screenshot of a chart below its first [skippedTop] CSS pixels; nothing lies over a chart, so callers measure all of
+ * it. Both browser gates run this function inside the page, which decodes the PNG, so it must not use anything from outside its
+ * own body.
  */
-export async function measureChartPixels({ base64Png, cssWidth, skippedTop }) {
+export async function measureChartPixels({ base64Png, cssWidth, skippedTop = 0 }) {
   const binary = atob(base64Png);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
@@ -49,9 +47,9 @@ export async function measureChartPixels({ base64Png, cssWidth, skippedTop }) {
       }
     }
   }
-  // Label column (60 px wide) of a first row that starts below the buttons over the chart.
+  // Label column (60 px wide) of a first row that starts at the very top of the chart.
   let topLeftSunPixels = 0;
-  for (let y = 0; y < 104 * pixelsPerCssPixel; y++) {
+  for (let y = 0; y < 40 * pixelsPerCssPixel; y++) {
     for (let x = 0; x < 58 * pixelsPerCssPixel; x++) {
       const offset = (y * image.width + x) * 4;
       const isSunColored = imageData[offset] > 200 &&

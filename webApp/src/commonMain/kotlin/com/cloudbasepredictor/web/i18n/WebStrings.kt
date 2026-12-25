@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
@@ -23,7 +24,7 @@ data class WebForecastAgeStrings(
 }
 
 /**
- * UI strings for the web app, selected by the current [WebLanguage] and provided through
+ * UI strings for the web app, selected by the current [AppLanguage] and provided through
  * [LocalWebStrings]. English values must stay identical to the previously hardcoded strings because
  * the browser release gate asserts several of them as control names (with English as its default).
  *
@@ -52,10 +53,8 @@ class WebStrings(
     /** Of the border between the map and the forecast. */
     val resizePanes: String,
     val chooseDay: String,
-    val actionRemove: String,
     val actionRetry: String,
     val actionRefresh: String,
-    val openForecast: String,
     val openMap: String,
     val copyLink: String,
     val saveFavorite: String,
@@ -82,6 +81,10 @@ class WebStrings(
     val launchSitesDescription: String,
     val launchSitesToggleLabel: String,
     val launchSitesToggleDescription: String,
+    val foehnTitle: String,
+    val foehnDescription: String,
+    val foehnToggleLabel: String,
+    val foehnToggleDescription: String,
     val startupTitle: String,
     val startupDescription: String,
     val startupToggleLabel: String,
@@ -133,12 +136,16 @@ class WebStrings(
     // Favorites dialog
     val favoritesEmpty: String,
     val removeFavoriteContentDescription: String,
+    val deleteFavoriteQuestion: String,
     val openForecastContentDescription: String,
     val favoritesStorage: WebFavoritesStorageStrings,
+    val favoritesShare: WebFavoritesShareStrings,
     // Save-favorite dialog
     val jumpToFavoriteContentDescription: String,
     // Forecast destination
     val forecastDataAttribution: String,
+    /** The names under the icons of the views, in the order Stüve, Wind, Thermic, Cloud. */
+    val forecastViewLabels: List<String>,
     val noThermalsMessage: String,
     val chooseLocationPrompt: String,
     val loadingForecastFor: String,
@@ -189,15 +196,15 @@ private const val FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_r
 
 val LocalWebStrings = staticCompositionLocalOf { englishWebStrings }
 
-fun webStringsFor(language: WebLanguage): WebStrings = when (language) {
-    WebLanguage.GERMAN -> germanWebStrings
-    WebLanguage.SPANISH -> spanishWebStrings
-    WebLanguage.FRENCH -> frenchWebStrings
-    WebLanguage.PORTUGUESE -> portugueseWebStrings
-    WebLanguage.RUSSIAN -> russianWebStrings
-    WebLanguage.GEORGIAN -> georgianWebStrings
-    WebLanguage.THAI -> thaiWebStrings
-    WebLanguage.CHINESE -> chineseWebStrings
+fun webStringsFor(language: AppLanguage): WebStrings = when (language) {
+    AppLanguage.GERMAN -> germanWebStrings
+    AppLanguage.SPANISH -> spanishWebStrings
+    AppLanguage.FRENCH -> frenchWebStrings
+    AppLanguage.PORTUGUESE -> portugueseWebStrings
+    AppLanguage.RUSSIAN -> russianWebStrings
+    AppLanguage.GEORGIAN -> georgianWebStrings
+    AppLanguage.THAI -> thaiWebStrings
+    AppLanguage.CHINESE -> chineseWebStrings
     else -> englishWebStrings
 }
 
@@ -216,10 +223,8 @@ val englishWebStrings = WebStrings(
     closeMap = "Close map",
     resizePanes = "Resize map and forecast",
     chooseDay = "Choose day",
-    actionRemove = "Remove",
     actionRetry = "Retry",
     actionRefresh = "Refresh",
-    openForecast = "Open forecast",
     openMap = "Open map",
     copyLink = "Copy link",
     saveFavorite = "Save favorite",
@@ -248,6 +253,10 @@ val englishWebStrings = WebStrings(
     launchSitesDescription = "Show paragliding launch sites from ParaglidingEarth on the map.",
     launchSitesToggleLabel = "Show paragliding launch sites",
     launchSitesToggleDescription = "Load nearby ParaglidingEarth launch sites when the map is zoomed in.",
+    foehnTitle = "Foehn",
+    foehnDescription = "Mark the hours of foehn in the forecast of places near the main ridge of the Alps.",
+    foehnToggleLabel = "Show foehn in the Alps",
+    foehnToggleDescription = "Pressure difference across the main ridge",
     startupTitle = "Startup",
     startupDescription = "Control the initial map center when Cloudbase Predictor opens.",
     startupToggleLabel = "Center the first favorite",
@@ -294,11 +303,14 @@ val englishWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Open-source licenses",
     favoritesEmpty = "No favorite locations yet. Choose a location on the map and save it " +
         "to keep forecasts one tap away.",
-    removeFavoriteContentDescription = "Remove %s from favorites",
+    removeFavoriteContentDescription = "Delete %s from favorites",
+    deleteFavoriteQuestion = "Delete %s from favorites?",
     openForecastContentDescription = "Open forecast for %s",
     favoritesStorage = englishFavoritesStorageStrings,
+    favoritesShare = englishFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Jump to %s",
     forecastDataAttribution = "by open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Wind", "Thermic", "Clouds"),
     noThermalsMessage = "No usable thermals are forecast for this period.",
     chooseLocationPrompt = "Choose a location to load a soaring forecast.",
     loadingForecastFor = "Loading forecast for %s…",
@@ -363,10 +375,8 @@ val germanWebStrings = WebStrings(
     closeMap = "Karte schließen",
     resizePanes = "Größe von Karte und Vorhersage ändern",
     chooseDay = "Tag auswählen",
-    actionRemove = "Entfernen",
     actionRetry = "Wiederholen",
     actionRefresh = "Aktualisieren",
-    openForecast = "Vorhersage öffnen",
     openMap = "Karte öffnen",
     copyLink = "Link kopieren",
     saveFavorite = "Favorit speichern",
@@ -395,6 +405,10 @@ val germanWebStrings = WebStrings(
     launchSitesDescription = "Gleitschirm-Startplätze von ParaglidingEarth auf der Karte anzeigen.",
     launchSitesToggleLabel = "Gleitschirm-Startplätze anzeigen",
     launchSitesToggleDescription = "Startplätze von ParaglidingEarth laden, wenn die Karte herangezoomt ist.",
+    foehnTitle = "Föhn",
+    foehnDescription = "Föhnstunden in der Vorhersage für Orte nahe dem Alpenhauptkamm markieren.",
+    foehnToggleLabel = "Föhn in den Alpen anzeigen",
+    foehnToggleDescription = "Druckunterschied über den Alpenhauptkamm",
     startupTitle = "Start",
     startupDescription = "Bestimme die anfängliche Kartenmitte beim Öffnen von Cloudbase Predictor.",
     startupToggleLabel = "Ersten Favoriten zentrieren",
@@ -441,11 +455,14 @@ val germanWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Open-Source-Lizenzen",
     favoritesEmpty = "Noch keine Favoriten. Wähle einen Ort auf der Karte und speichere ihn, " +
         "damit Vorhersagen nur einen Tipp entfernt sind.",
-    removeFavoriteContentDescription = "%s aus Favoriten entfernen",
+    removeFavoriteContentDescription = "%s aus den Favoriten löschen",
+    deleteFavoriteQuestion = "%s aus den Favoriten löschen?",
     openForecastContentDescription = "Vorhersage für %s öffnen",
     favoritesStorage = germanFavoritesStorageStrings,
+    favoritesShare = germanFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Zu %s springen",
     forecastDataAttribution = "von open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Wind", "Thermik", "Wolken"),
     noThermalsMessage = "Für diesen Zeitraum wird keine nutzbare Thermik vorhergesagt.",
     chooseLocationPrompt = "Wähle einen Ort, um eine Soaring-Vorhersage zu laden.",
     loadingForecastFor = "Vorhersage für %s wird geladen…",
@@ -510,10 +527,8 @@ val spanishWebStrings = WebStrings(
     closeMap = "Cerrar mapa",
     resizePanes = "Cambiar el tamaño del mapa y del pronóstico",
     chooseDay = "Elegir día",
-    actionRemove = "Quitar",
     actionRetry = "Reintentar",
     actionRefresh = "Actualizar",
-    openForecast = "Abrir pronóstico",
     openMap = "Abrir el mapa",
     copyLink = "Copiar enlace",
     saveFavorite = "Guardar favorito",
@@ -542,6 +557,11 @@ val spanishWebStrings = WebStrings(
     launchSitesDescription = "Mostrar despegues de parapente de ParaglidingEarth en el mapa.",
     launchSitesToggleLabel = "Mostrar despegues de parapente",
     launchSitesToggleDescription = "Cargar despegues de ParaglidingEarth cuando el mapa está ampliado.",
+    foehnTitle = "Foehn",
+    foehnDescription = "Marcar las horas de foehn en el pronóstico de lugares cerca de la cresta principal " +
+        "de los Alpes.",
+    foehnToggleLabel = "Mostrar el foehn en los Alpes",
+    foehnToggleDescription = "Diferencia de presión entre ambos lados de la cresta principal",
     startupTitle = "Inicio",
     startupDescription = "Controla el centro inicial del mapa al abrir Cloudbase Predictor.",
     startupToggleLabel = "Centrar el primer favorito",
@@ -588,11 +608,14 @@ val spanishWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licencias de código abierto",
     favoritesEmpty = "Aún no hay ubicaciones favoritas. Elige una ubicación en el mapa y guárdala " +
         "para tener los pronósticos a un toque.",
-    removeFavoriteContentDescription = "Quitar %s de favoritos",
+    removeFavoriteContentDescription = "Eliminar %s de favoritos",
+    deleteFavoriteQuestion = "¿Eliminar %s de favoritos?",
     openForecastContentDescription = "Abrir pronóstico de %s",
     favoritesStorage = spanishFavoritesStorageStrings,
+    favoritesShare = spanishFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Ir a %s",
     forecastDataAttribution = "por open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Viento", "Térmicas", "Nubes"),
     noThermalsMessage = "No se prevén térmicas aprovechables para este período.",
     chooseLocationPrompt = "Elige una ubicación para cargar un pronóstico de vuelo.",
     loadingForecastFor = "Cargando el pronóstico de %s…",
@@ -659,10 +682,8 @@ val frenchWebStrings = WebStrings(
     closeMap = "Fermer la carte",
     resizePanes = "Redimensionner la carte et les prévisions",
     chooseDay = "Choisir le jour",
-    actionRemove = "Retirer",
     actionRetry = "Réessayer",
     actionRefresh = "Actualiser",
-    openForecast = "Ouvrir les prévisions",
     openMap = "Ouvrir la carte",
     copyLink = "Copier le lien",
     saveFavorite = "Ajouter aux favoris",
@@ -691,6 +712,11 @@ val frenchWebStrings = WebStrings(
     launchSitesDescription = "Afficher les sites de décollage parapente de ParaglidingEarth sur la carte.",
     launchSitesToggleLabel = "Afficher les sites de décollage",
     launchSitesToggleDescription = "Charger les sites de ParaglidingEarth lorsque la carte est zoomée.",
+    foehnTitle = "Foehn",
+    foehnDescription = "Signaler les heures de foehn dans les prévisions des lieux proches de la crête " +
+        "principale des Alpes.",
+    foehnToggleLabel = "Afficher le foehn dans les Alpes",
+    foehnToggleDescription = "Différence de pression de part et d'autre de la crête principale",
     startupTitle = "Démarrage",
     startupDescription = "Définir le centre initial de la carte à l'ouverture de Cloudbase Predictor.",
     startupToggleLabel = "Centrer le premier favori",
@@ -738,11 +764,14 @@ val frenchWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licences open source",
     favoritesEmpty = "Aucun lieu favori pour le moment. Choisissez un lieu sur la carte et enregistrez-le " +
         "pour garder les prévisions à portée de main.",
-    removeFavoriteContentDescription = "Retirer %s des favoris",
+    removeFavoriteContentDescription = "Supprimer %s des favoris",
+    deleteFavoriteQuestion = "Supprimer %s des favoris\u00A0?",
     openForecastContentDescription = "Ouvrir les prévisions pour %s",
     favoritesStorage = frenchFavoritesStorageStrings,
+    favoritesShare = frenchFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Aller à %s",
     forecastDataAttribution = "par open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Vent", "Thermique", "Nuages"),
     noThermalsMessage = "Aucune ascendance exploitable n'est prévue pour cette période.",
     chooseLocationPrompt = "Choisissez un lieu pour charger des prévisions de vol.",
     loadingForecastFor = "Chargement des prévisions pour %s…",
@@ -807,10 +836,8 @@ val portugueseWebStrings = WebStrings(
     closeMap = "Fechar mapa",
     resizePanes = "Redimensionar mapa e previsão",
     chooseDay = "Escolher dia",
-    actionRemove = "Remover",
     actionRetry = "Tentar novamente",
     actionRefresh = "Atualizar",
-    openForecast = "Abrir previsão",
     openMap = "Abrir o mapa",
     copyLink = "Copiar ligação",
     saveFavorite = "Guardar favorito",
@@ -839,6 +866,10 @@ val portugueseWebStrings = WebStrings(
     launchSitesDescription = "Mostrar locais de descolagem de parapente do ParaglidingEarth no mapa.",
     launchSitesToggleLabel = "Mostrar locais de descolagem",
     launchSitesToggleDescription = "Carregar locais do ParaglidingEarth quando o mapa está ampliado.",
+    foehnTitle = "Foehn",
+    foehnDescription = "Assinalar as horas de foehn na previsão de locais perto da crista principal dos Alpes.",
+    foehnToggleLabel = "Mostrar o foehn nos Alpes",
+    foehnToggleDescription = "Diferença de pressão entre os dois lados da crista principal",
     startupTitle = "Arranque",
     startupDescription = "Controle o centro inicial do mapa ao abrir o Cloudbase Predictor.",
     startupToggleLabel = "Centrar o primeiro favorito",
@@ -885,11 +916,14 @@ val portugueseWebStrings = WebStrings(
     aboutOpenSourceLicenses = "Licenças de código aberto",
     favoritesEmpty = "Ainda não há locais favoritos. Escolha um local no mapa e guarde-o " +
         "para ter as previsões a um toque de distância.",
-    removeFavoriteContentDescription = "Remover %s dos favoritos",
+    removeFavoriteContentDescription = "Eliminar %s dos favoritos",
+    deleteFavoriteQuestion = "Eliminar %s dos favoritos?",
     openForecastContentDescription = "Abrir a previsão de %s",
     favoritesStorage = portugueseFavoritesStorageStrings,
+    favoritesShare = portugueseFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Ir para %s",
     forecastDataAttribution = "por open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Vento", "Térmicas", "Nuvens"),
     noThermalsMessage = "Não se prevê térmica aproveitável para este período.",
     chooseLocationPrompt = "Escolha um local para carregar uma previsão de voo.",
     loadingForecastFor = "A carregar a previsão para %s…",
@@ -954,10 +988,8 @@ val russianWebStrings = WebStrings(
     closeMap = "Закрыть карту",
     resizePanes = "Изменить размер карты и прогноза",
     chooseDay = "Выбрать день",
-    actionRemove = "Удалить",
     actionRetry = "Повторить",
     actionRefresh = "Обновить",
-    openForecast = "Открыть прогноз",
     openMap = "Открыть карту",
     copyLink = "Копировать ссылку",
     saveFavorite = "В избранное",
@@ -986,6 +1018,10 @@ val russianWebStrings = WebStrings(
     launchSitesDescription = "Показывать места старта парапланов из ParaglidingEarth на карте.",
     launchSitesToggleLabel = "Показывать места старта",
     launchSitesToggleDescription = "Загружать места из ParaglidingEarth при приближении карты.",
+    foehnTitle = "Фён",
+    foehnDescription = "Отмечать часы фёна в прогнозе для мест у главного хребта Альп.",
+    foehnToggleLabel = "Показывать фён в Альпах",
+    foehnToggleDescription = "Разница давления по обе стороны главного хребта",
     startupTitle = "Запуск",
     startupDescription = "Задайте начальный центр карты при открытии Cloudbase Predictor.",
     startupToggleLabel = "Центрировать первое избранное",
@@ -1033,10 +1069,13 @@ val russianWebStrings = WebStrings(
     favoritesEmpty = "Пока нет избранных мест. Выберите место на карте и сохраните его, " +
         "чтобы прогнозы были в одно касание.",
     removeFavoriteContentDescription = "Удалить %s из избранного",
+    deleteFavoriteQuestion = "Удалить %s из избранного?",
     openForecastContentDescription = "Открыть прогноз для %s",
     favoritesStorage = russianFavoritesStorageStrings,
+    favoritesShare = russianFavoritesShareStrings,
     jumpToFavoriteContentDescription = "Перейти к %s",
     forecastDataAttribution = "от open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "Ветер", "Термики", "Облака"),
     noThermalsMessage = "На этот период пригодные термики не прогнозируются.",
     chooseLocationPrompt = "Выберите место, чтобы загрузить прогноз для полётов.",
     loadingForecastFor = "Загрузка прогноза для %s…",
@@ -1101,10 +1140,8 @@ val georgianWebStrings = WebStrings(
     closeMap = "რუკის დახურვა",
     resizePanes = "რუკისა და პროგნოზის ზომის შეცვლა",
     chooseDay = "დღის არჩევა",
-    actionRemove = "წაშლა",
     actionRetry = "ხელახლა ცდა",
     actionRefresh = "განახლება",
-    openForecast = "პროგნოზის გახსნა",
     openMap = "რუკის გახსნა",
     copyLink = "ბმულის კოპირება",
     saveFavorite = "რჩეულში დამატება",
@@ -1134,6 +1171,10 @@ val georgianWebStrings = WebStrings(
     launchSitesToggleLabel = "ასაფრენი ადგილების ჩვენება",
     launchSitesToggleDescription = "ჩატვირთე ახლომდებარე ParaglidingEarth-ის ასაფრენი ადგილები, " +
         "როცა რუკა მიახლოებულია.",
+    foehnTitle = "ფიონი",
+    foehnDescription = "ფიონის საათების მონიშვნა პროგნოზში ალპების მთავარ ქედთან ახლოს მდებარე ადგილებისთვის.",
+    foehnToggleLabel = "ფიონის ჩვენება ალპებში",
+    foehnToggleDescription = "წნევის სხვაობა მთავარი ქედის ორივე მხარეს",
     startupTitle = "გაშვება",
     startupDescription = "მართეთ რუკის საწყისი ცენტრი Cloudbase Predictor-ის გახსნისას.",
     startupToggleLabel = "პირველი რჩეულის ცენტრირება",
@@ -1181,10 +1222,13 @@ val georgianWebStrings = WebStrings(
     favoritesEmpty = "ჯერ არ არის რჩეული ადგილები. აირჩიე ადგილი რუკაზე და შეინახე, " +
         "რომ პროგნოზები ერთ შეხებაზე გქონდეს.",
     removeFavoriteContentDescription = "%s-ის რჩეულებიდან წაშლა",
+    deleteFavoriteQuestion = "წავშალოთ %s რჩეულებიდან?",
     openForecastContentDescription = "%s-ის პროგნოზის გახსნა",
     favoritesStorage = georgianFavoritesStorageStrings,
+    favoritesShare = georgianFavoritesShareStrings,
     jumpToFavoriteContentDescription = "%s-ზე გადასვლა",
     forecastDataAttribution = "open-meteo.com-ის მიერ",
+    forecastViewLabels = listOf("Stüve", "ქარი", "თერმიკა", "ღრუბლები"),
     noThermalsMessage = "ამ პერიოდისთვის გამოსადეგი თერმიკი არ იწინასწარმეტყველება.",
     chooseLocationPrompt = "აირჩიე ადგილი, რომ ჩაიტვირთოს ფრენის პროგნოზი.",
     loadingForecastFor = "იტვირთება პროგნოზი %s-ისთვის…",
@@ -1249,10 +1293,8 @@ val thaiWebStrings = WebStrings(
     closeMap = "ปิดแผนที่",
     resizePanes = "ปรับขนาดแผนที่และการพยากรณ์",
     chooseDay = "เลือกวัน",
-    actionRemove = "ลบ",
     actionRetry = "ลองอีกครั้ง",
     actionRefresh = "รีเฟรช",
-    openForecast = "เปิดการพยากรณ์",
     openMap = "เปิดแผนที่",
     copyLink = "คัดลอกลิงก์",
     saveFavorite = "บันทึกรายการโปรด",
@@ -1281,6 +1323,10 @@ val thaiWebStrings = WebStrings(
     launchSitesDescription = "แสดงจุดบินขึ้นร่มร่อนจาก ParaglidingEarth บนแผนที่",
     launchSitesToggleLabel = "แสดงจุดบินขึ้นร่มร่อน",
     launchSitesToggleDescription = "โหลดจุดบินขึ้นจาก ParaglidingEarth ที่อยู่ใกล้เคียงเมื่อซูมแผนที่เข้า",
+    foehnTitle = "ลมเฟิน",
+    foehnDescription = "ระบุชั่วโมงที่มีลมเฟินในพยากรณ์ของสถานที่ใกล้สันเขาหลักของเทือกเขาแอลป์",
+    foehnToggleLabel = "แสดงลมเฟินในเทือกเขาแอลป์",
+    foehnToggleDescription = "ความต่างของความกดอากาศสองฝั่งสันเขาหลัก",
     startupTitle = "การเริ่มต้น",
     startupDescription = "ควบคุมจุดกึ่งกลางแผนที่เริ่มต้นเมื่อเปิด Cloudbase Predictor",
     startupToggleLabel = "จัดกึ่งกลางที่รายการโปรดแรก",
@@ -1328,10 +1374,13 @@ val thaiWebStrings = WebStrings(
     favoritesEmpty = "ยังไม่มีสถานที่โปรด เลือกสถานที่บนแผนที่แล้วบันทึกไว้ " +
         "เพื่อให้เข้าถึงการพยากรณ์ได้ในแตะเดียว",
     removeFavoriteContentDescription = "ลบ %s ออกจากรายการโปรด",
+    deleteFavoriteQuestion = "ลบ %s ออกจากรายการโปรดหรือไม่",
     openForecastContentDescription = "เปิดการพยากรณ์สำหรับ %s",
     favoritesStorage = thaiFavoritesStorageStrings,
+    favoritesShare = thaiFavoritesShareStrings,
     jumpToFavoriteContentDescription = "ไปยัง %s",
     forecastDataAttribution = "โดย open-meteo.com",
+    forecastViewLabels = listOf("Stüve", "ลม", "ความร้อน", "เมฆ"),
     noThermalsMessage = "ไม่มีการพยากรณ์กระแสอากาศร้อนที่ใช้งานได้สำหรับช่วงเวลานี้",
     chooseLocationPrompt = "เลือกสถานที่เพื่อโหลดการพยากรณ์สำหรับการบิน",
     loadingForecastFor = "กำลังโหลดการพยากรณ์สำหรับ %s…",
@@ -1396,10 +1445,8 @@ val chineseWebStrings = WebStrings(
     closeMap = "关闭地图",
     resizePanes = "调整地图和预报的大小",
     chooseDay = "选择日期",
-    actionRemove = "移除",
     actionRetry = "重试",
     actionRefresh = "刷新",
-    openForecast = "打开预报",
     openMap = "打开地图",
     copyLink = "复制链接",
     saveFavorite = "保存收藏",
@@ -1428,6 +1475,10 @@ val chineseWebStrings = WebStrings(
     launchSitesDescription = "在地图上显示来自 ParaglidingEarth 的滑翔伞起飞场。",
     launchSitesToggleLabel = "显示滑翔伞起飞场",
     launchSitesToggleDescription = "地图放大时加载附近的 ParaglidingEarth 起飞场。",
+    foehnTitle = "焚风",
+    foehnDescription = "在阿尔卑斯山主山脊附近地点的预报中标出焚风时段。",
+    foehnToggleLabel = "显示阿尔卑斯山焚风",
+    foehnToggleDescription = "主山脊两侧的气压差",
     startupTitle = "启动",
     startupDescription = "控制打开 Cloudbase Predictor 时的初始地图中心。",
     startupToggleLabel = "居中第一个收藏",
@@ -1473,11 +1524,14 @@ val chineseWebStrings = WebStrings(
     aboutMapRendering = "地图渲染",
     aboutOpenSourceLicenses = "开源许可",
     favoritesEmpty = "还没有收藏地点。在地图上选择一个地点并保存，即可一键查看预报。",
-    removeFavoriteContentDescription = "将 %s 从收藏中移除",
+    removeFavoriteContentDescription = "将 %s 从收藏中删除",
+    deleteFavoriteQuestion = "要将 %s 从收藏中删除吗？",
     openForecastContentDescription = "打开 %s 的预报",
     favoritesStorage = chineseFavoritesStorageStrings,
+    favoritesShare = chineseFavoritesShareStrings,
     jumpToFavoriteContentDescription = "跳转到 %s",
     forecastDataAttribution = "由 open-meteo.com 提供",
+    forecastViewLabels = listOf("Stüve", "风", "热气流", "云"),
     noThermalsMessage = "预计此时段没有可用的热气流。",
     chooseLocationPrompt = "选择一个地点以加载翱翔预报。",
     loadingForecastFor = "正在加载 %s 的预报…",

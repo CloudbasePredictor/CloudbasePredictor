@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,8 +27,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.forecastHorizonDays
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastErrorUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastLoadingUiState
@@ -35,6 +38,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScaffold
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
+import com.cloudbasepredictor.ui.screens.forecast.formatForecastDayMonth
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebRouteState
@@ -52,6 +56,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
+import com.cloudbasepredictor.data.forecast.FIRST_LATER_DAY_INDEX
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
@@ -60,6 +65,7 @@ import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
@@ -73,6 +79,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun WebForecastDestination(
     routeState: WebRouteState,
     repository: WebForecastRepository,
+    terrainHeightsRepository: TerrainHeightsRepository,
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
     onRouteChanged: (WebRouteState) -> Unit,
@@ -109,13 +116,14 @@ fun WebForecastDestination(
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
     var visibleTopAltitudeKm by remember(point, routeState.model) {
-        mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_VISIBLE_TOP_ALTITUDE_KM)
+        mutableFloatStateOf(initialTopAltitudeKm ?: DEFAULT_TOP_ALTITUDE_KM)
     }
     val showTopAltitude: (Float) -> Unit = {
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
-    val readyState = loadState.value?.let { result ->
+    val readyState = loadState.value?.let { loaded ->
+        val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
         rememberReadyState(
             routeState = routeState,
             result = result,
@@ -183,7 +191,8 @@ fun WebForecastDestination(
         mapPanel = if (layout.hasNavigationRail) {
             null
         } else {
-            { onHeightChanged ->
+            // The web map panel does not take the back button, so the chart overlay needs no turn first.
+            { onHeightChanged, _ ->
                 WebForecastMapPanel(
                     currentLocation = location,
                     favoritePlaces = favoritePlaces,
@@ -220,7 +229,7 @@ private fun rememberForecastController(
                 val result = repository.load(
                     location = location,
                     requestedModel = model,
-                    forecastDays = model.availableForecastDays.coerceIn(1, MAX_WEB_FORECAST_DAYS),
+                    forecastDays = model.forecastHorizonDays,
                     forceRefresh = forceRefresh,
                 )
                 val now = repository.now()
@@ -246,6 +255,21 @@ private fun rememberForecastController(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
     }
     return controller
+}
+
+/** [result] with the terrain heights around [point]; the first ones of a new place follow a moment later. */
+@Composable
+private fun rememberWithTerrain(
+    result: WebForecastResult,
+    point: PlaceLocation,
+    repository: TerrainHeightsRepository,
+): WebForecastResult {
+    // The key drops the heights of the place before at once, not one composition later.
+    val heights = key(result, point, repository) {
+        remember { repository.observe(point.latitude, point.longitude, result.fetchedAtMillis) }
+            .collectAsState(repository.saved(point.latitude, point.longitude)).value
+    }
+    return remember(result, heights) { result.copy(hourlyData = result.hourlyData.copy(terrainHeightsM = heights)) }
 }
 
 /** What the screen shows of [result] now, or null when it has a gap or is too old. */
@@ -384,12 +408,18 @@ private fun messageState(
 private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
     forecastClock(::now) { now ->
         val tooOldAtMillis = result.fetchedAtMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
-        listOf(result.expiresAtMillis, tooOldAtMillis, result.hourlyData.nextLocalMidnightMillis(now))
-            .filter { it > now }.min()
+        val laterDaysOutdatedAtMillis = result.modelRun?.laterDaysOutdatedAtMillis ?: Long.MAX_VALUE
+        listOf(
+            result.expiresAtMillis,
+            laterDaysOutdatedAtMillis,
+            tooOldAtMillis,
+            result.hourlyData.nextLocalMidnightMillis(now),
+        ).filter { it > now }.min()
     }.distinctUntilChangedBy { now ->
-        Triple(
+        listOf(
             result.hourlyData.localDateAt(now),
-            now >= result.refreshAtMillis(now),
+            result.isOutdatedFor(dayIndex = 0, nowMillis = now),
+            result.isOutdatedFor(dayIndex = FIRST_LATER_DAY_INDEX, nowMillis = now),
             isForecastTooOld(result.fetchedAtMillis, now),
         )
     }
@@ -408,11 +438,9 @@ private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
 private fun WebStrings.unavailableDayMessage(day: UnavailableDay): String = when (day) {
     is UnavailableDay.Over -> dayIsOver
     is UnavailableDay.TooFar -> dayIsTooFar
-}.replace("%s", localizedDate(day.date, forecast))
+}.replace("%s", formatForecastDayMonth(day.date, forecast))
 
-private const val MAX_WEB_FORECAST_DAYS = 14
 private const val AGE_UPDATE_MILLIS = 60_000L
-private const val DEFAULT_VISIBLE_TOP_ALTITUDE_KM = 4f
 
 private const val MAP_SHARE = 3
 
@@ -425,7 +453,7 @@ private fun WebForecastDestinationPreview() {
             strings = WebForecastScreenStrings(LocalWebStrings.current),
             actions = WebPreviewData.forecastScreenActions,
             platform = WebForecastScreenPlatform,
-            mapPanel = {},
+            mapPanel = { _, _ -> },
         )
     }
 }

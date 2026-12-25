@@ -27,7 +27,8 @@ private const val THEME_PREFERENCE_KEY = "theme_preference"
 /** Schema-versioned localStorage implementation for small browser preferences. */
 class BrowserLocalStorageKeyValueStorage(
     private val storageKey: String = DEFAULT_USER_STATE_STORAGE_KEY,
-    private val legacySettingsKey: String = LEGACY_SETTINGS_STORAGE_KEY,
+    /** Settings of an older version to take over once; null for a document that is not the preferences. */
+    private val legacySettingsKey: String? = LEGACY_SETTINGS_STORAGE_KEY,
     storage: Storage? = browserLocalStorageOrNull(),
 ) : KeyValueStorage {
     private val durable = DurableLocalStorageKeyValueStorage(storageKey, storage)
@@ -47,7 +48,7 @@ class BrowserLocalStorageKeyValueStorage(
     override fun remove(key: String) = delegate.remove(key)
 
     private fun migrateLegacySettingsIfNeeded(storage: Storage?) {
-        if (storage == null) return
+        if (storage == null || legacySettingsKey == null) return
         try {
             val legacy = storage.getItemSafely(legacySettingsKey)?.let(::decodeLegacySettings) ?: return
             val values = listOf(UNIT_PRESET_KEY to legacy.unitPreset, THEME_PREFERENCE_KEY to legacy.themePreference)

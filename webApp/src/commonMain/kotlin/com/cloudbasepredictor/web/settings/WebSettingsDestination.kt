@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -40,7 +41,8 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.presentation.WebScreenTitle
-import com.cloudbasepredictor.web.i18n.WebLanguage
+import com.cloudbasepredictor.web.i18n.WebLanguages
+import com.cloudbasepredictor.web.i18n.displayName
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.destinationColumnCount
@@ -55,7 +57,8 @@ fun WebSettingsDestination(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onShowFoehnChanged: (Boolean) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
     onOpenAbout: () -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -90,6 +93,7 @@ fun WebSettingsDestination(
                         onStartWithFavoritesChanged = onStartWithFavoritesChanged,
                         onForecastModelSelected = onForecastModelSelected,
                         onShowLaunchSitesChanged = onShowLaunchSitesChanged,
+                        onShowFoehnChanged = onShowFoehnChanged,
                         onLanguageSelected = onLanguageSelected,
                     )
                 } else {
@@ -101,6 +105,7 @@ fun WebSettingsDestination(
                         onStartWithFavoritesChanged = onStartWithFavoritesChanged,
                         onForecastModelSelected = onForecastModelSelected,
                         onShowLaunchSitesChanged = onShowLaunchSitesChanged,
+                        onShowFoehnChanged = onShowFoehnChanged,
                         onLanguageSelected = onLanguageSelected,
                     )
                 }
@@ -120,7 +125,8 @@ private fun WideSettingsContent(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onShowFoehnChanged: (Boolean) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -143,6 +149,7 @@ private fun WideSettingsContent(
             MapLayerSection(state.mapLayer, onMapLayerSelected)
             LaunchSitesSection(state.showLaunchSites, onShowLaunchSitesChanged)
             ForecastModelSection(state.forecastModel, onForecastModelSelected)
+            FoehnSection(state.showFoehn, onShowFoehnChanged)
         }
     }
 }
@@ -156,7 +163,8 @@ private fun NarrowSettingsContent(
     onStartWithFavoritesChanged: (Boolean) -> Unit,
     onForecastModelSelected: (ForecastModel) -> Unit,
     onShowLaunchSitesChanged: (Boolean) -> Unit,
-    onLanguageSelected: (WebLanguage) -> Unit,
+    onShowFoehnChanged: (Boolean) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(SectionSpacing)) {
         UnitsSection(state.unitPreset, onUnitPresetSelected)
@@ -165,6 +173,7 @@ private fun NarrowSettingsContent(
         LaunchSitesSection(state.showLaunchSites, onShowLaunchSitesChanged)
         StartupSection(state.startWithFavorites, onStartWithFavoritesChanged)
         ForecastModelSection(state.forecastModel, onForecastModelSelected)
+        FoehnSection(state.showFoehn, onShowFoehnChanged)
         LanguageSection(state.language, onLanguageSelected)
     }
 }
@@ -243,43 +252,14 @@ private fun LaunchSitesSection(
     onChanged: (Boolean) -> Unit,
 ) {
     val strings = LocalWebStrings.current
-    SettingsCard(
+    SwitchSection(
         title = strings.launchSitesTitle,
         description = strings.launchSitesDescription,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = showLaunchSites,
-                    role = Role.Switch,
-                    onValueChange = onChanged,
-                )
-                .semantics {
-                    contentDescription = if (showLaunchSites) {
-                        "${strings.launchSitesToggleLabel} checked"
-                    } else {
-                        "${strings.launchSitesToggleLabel} unchecked"
-                    }
-                }
-                .padding(vertical = OptionVerticalPadding),
-            horizontalArrangement = Arrangement.spacedBy(OptionSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(OptionTextSpacing),
-            ) {
-                Text(strings.launchSitesToggleLabel, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = strings.launchSitesToggleDescription,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Switch(checked = showLaunchSites, onCheckedChange = null)
-        }
-    }
+        label = strings.launchSitesToggleLabel,
+        supportingText = strings.launchSitesToggleDescription,
+        checked = showLaunchSites,
+        onChanged = onChanged,
+    )
 }
 
 @Composable
@@ -288,24 +268,55 @@ private fun StartupSection(
     onChanged: (Boolean) -> Unit,
 ) {
     val strings = LocalWebStrings.current
-    SettingsCard(
+    SwitchSection(
         title = strings.startupTitle,
         description = strings.startupDescription,
-    ) {
+        label = strings.startupToggleLabel,
+        supportingText = strings.startupToggleDescription,
+        checked = startWithFavorites,
+        onChanged = onChanged,
+        control = strings.startupToggleControl,
+    )
+}
+
+@Composable
+private fun FoehnSection(
+    showFoehn: Boolean,
+    onChanged: (Boolean) -> Unit,
+) {
+    val strings = LocalWebStrings.current
+    SwitchSection(
+        title = strings.foehnTitle,
+        description = strings.foehnDescription,
+        label = strings.foehnToggleLabel,
+        supportingText = strings.foehnToggleDescription,
+        checked = showFoehn,
+        onChanged = onChanged,
+    )
+}
+
+/** A card with one switch. [control] names the switch for assistive technology. */
+@Composable
+private fun SwitchSection(
+    title: String,
+    description: String,
+    label: String,
+    supportingText: String,
+    checked: Boolean,
+    onChanged: (Boolean) -> Unit,
+    control: String = label,
+) {
+    SettingsCard(title = title, description = description) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .toggleable(
-                    value = startWithFavorites,
+                    value = checked,
                     role = Role.Switch,
                     onValueChange = onChanged,
                 )
                 .semantics {
-                    contentDescription = if (startWithFavorites) {
-                        "${strings.startupToggleControl} checked"
-                    } else {
-                        "${strings.startupToggleControl} unchecked"
-                    }
+                    contentDescription = if (checked) "$control checked" else "$control unchecked"
                 }
                 .padding(vertical = OptionVerticalPadding),
             horizontalArrangement = Arrangement.spacedBy(OptionSpacing),
@@ -315,31 +326,31 @@ private fun StartupSection(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(OptionTextSpacing),
             ) {
-                Text(strings.startupToggleLabel, style = MaterialTheme.typography.bodyLarge)
+                Text(label, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = strings.startupToggleDescription,
+                    text = supportingText,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Switch(checked = startWithFavorites, onCheckedChange = null)
+            Switch(checked = checked, onCheckedChange = null)
         }
     }
 }
 
 @Composable
 private fun LanguageSection(
-    selected: WebLanguage,
-    onSelected: (WebLanguage) -> Unit,
+    selected: AppLanguage,
+    onSelected: (AppLanguage) -> Unit,
 ) {
     val strings = LocalWebStrings.current
     PreferenceOptionSection(
         title = strings.languageTitle,
         description = strings.languageDescription,
-        options = WebLanguage.menuOptions,
+        options = WebLanguages.menuOptions,
         selected = selected,
         onSelected = onSelected,
-        label = WebLanguage::displayName,
+        label = { it.displayName },
         supportingText = { "" },
     )
 }
@@ -497,6 +508,7 @@ private fun WebSettingsDestinationPreview() {
             onStartWithFavoritesChanged = {},
             onForecastModelSelected = {},
             onShowLaunchSitesChanged = {},
+            onShowFoehnChanged = {},
             onLanguageSelected = {},
             onOpenAbout = {},
             onBack = {},

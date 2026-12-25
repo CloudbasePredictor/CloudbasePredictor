@@ -10,6 +10,7 @@
     <string name="action_refresh">Обновить</string>
     <string name="action_share_link">Поделиться ссылкой</string>
     <string name="action_open">Открыть</string>
+    <string name="action_open_settings">Открыть настройки</string>
     <string name="action_add_manually">Добавить вручную</string>
     <string name="action_about">О приложении</string>
 
@@ -26,17 +27,21 @@
     <string name="cd_resize_panes">Изменить размер карты и прогноза</string>
     <string name="cd_choose_day">Выбрать день</string>
     <string name="cd_open_forecast_help">Открыть справку по прогнозу</string>
-    <string name="cd_favorite_marker">Избранное %1$s</string>
-    <string name="cd_launch_site_marker">Место старта %1$s</string>
     <string name="cd_selected">Выбрано</string>
     <string name="cd_mode_stuve">Stuve</string>
     <string name="cd_mode_wind">Ветер</string>
     <string name="cd_mode_thermic">Термичность</string>
     <string name="cd_mode_cloud">Облачность</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Ветер</string>
+    <string name="label_mode_thermic">Термики</string>
+    <string name="label_mode_cloud">Облака</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Изменить избранное</string>
     <string name="dialog_title_save_favorite">Сохранить в избранное</string>
+    <string name="dialog_delete_favorite_question">Удалить %1$s из избранного?</string>
     <string name="label_name">Название</string>
 
     <!-- FavoritesListDialog -->
@@ -52,6 +57,19 @@
     <string name="manual_favorite_error_coordinates_format">Введите две координаты, например 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">Широта должна быть от -90 до 90.</string>
     <string name="manual_favorite_error_longitude_range">Долгота должна быть от -180 до 180.</string>
+    <string name="favorites_share_title">Поделиться избранным</string>
+    <string name="favorites_share_note">Отправьте ссылку на другое своё устройство или другому пилоту. В ней названия и координаты ваших избранных мест.</string>
+    <string name="favorites_show_qr_code">Показать QR-код</string>
+    <string name="favorites_hide_qr_code">Скрыть QR-код</string>
+    <string name="favorites_qr_code_note">Отсканируйте его камерой другого телефона.</string>
+    <string name="favorites_qr_code_too_large">Слишком много мест для QR-кода. Поделитесь ссылкой.</string>
+    <string name="cd_favorites_qr_code">QR-код ссылки</string>
+    <string name="dialog_title_add_shared_favorites">Добавить в избранное</string>
+    <string name="favorites_from_link">Места из ссылки</string>
+    <string name="action_add_shared_favorites" formatted="false">Добавить %s</string>
+    <string name="favorites_already_saved" formatted="false">Уже сохранены: %s</string>
+    <string name="favorites_all_already_saved">Все места из этой ссылки уже сохранены.</string>
+    <string name="favorites_link_incomplete">Ссылка неполная, поэтому ничего не добавлено. Попросите прислать её ещё раз.</string>
 
     <!-- Settings -->
     <string name="title_settings">Настройки</string>
@@ -67,6 +85,9 @@
     <string name="settings_map">Карта</string>
     <string name="settings_show_launch_sites">Показывать места старта</string>
     <string name="settings_start_with_favorites">Начинать с избранного</string>
+    <string name="settings_forecast">Прогноз</string>
+    <string name="settings_show_foehn">Показывать фён в Альпах</string>
+    <string name="settings_show_foehn_description">Разница давления по обе стороны главного хребта</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системный язык</string>
     <string name="settings_theme">Тема</string>
@@ -121,7 +142,6 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">К сожалению, термиков не ожидается.</string>
-    <string name="forecast_loading_location">Загрузка прогноза для нового местоположения…</string>
     <string name="forecast_map_update_too_frequent">Прогноз не обновлён: подождите %1$.1f с, прежде чем снова двигать карту.</string>
     <string name="forecast_map_update_too_close">Прогноз не обновлён: переместитесь не менее чем на %1$d м от текущей точки прогноза.</string>
 
@@ -198,6 +218,7 @@
     <string name="chart_cloud_low">Нижн.</string>
     <string name="chart_rain">Дождь</string>
     <string name="chart_wind_no_data">Нет данных о ветре на этих высотах.</string>
+    <string name="chart_wind_calm">штиль</string>
     <string name="chart_parcel">Частица</string>
     <string name="chart_altitude">Выс.</string>
     <string name="chart_air_lift">Подъём</string>
@@ -221,6 +242,7 @@
     <string name="chart_heat_dry">сухой</string>
     <string name="chart_cloud_layer">Слой облаков</string>
     <string name="chart_cloud_base">База облаков</string>
+    <string name="chart_cumulus_possible_from">Возможны кучевые от</string>
     <string name="chart_diagnostics">Диагн.</string>
 
     <!-- Help dialog - Thermic -->
@@ -228,10 +250,11 @@
     <string name="help_thermic_summary">Цвет показывает оценочный восходящий поток воздуха в {unit}, а не чистый набор высоты параплана. Шкала идёт от бледно-голубого через зелёный к красному.</string>
     <string name="help_thermic_model_blocks_info">Цветные квадраты — это ячейки «время — высота»; сплошной красный цвет отмечает верхнюю границу шкалы потока.</string>
     <string name="help_thermic_cursor_info">Нажмите на ячейку, чтобы увидеть время, высоту, диапазон подъёма, слой облаков, достоверность и диагностику модели.</string>
+    <string name="help_thermic_typical_deviation">По сравнению с зондами и полётами вершина термика обычно отличается на {typical}. Над вершинами гор она чаще всего завышена на {summit}. Над дном долин она может отличаться в обе стороны. На равнине в ноябре и декабре она чаще всего занижена на {winter}.</string>
     <string name="help_thermic_dashed_lines_title">Линии, полосы и диагностика:</string>
     <string name="help_thermic_dry_top_line">Оранжевая штриховка — неопределённость вершины термика</string>
-    <string name="help_thermic_cloud_base_line">Полупрозрачная синяя область — возможный слой облаков, а не сухой поток</string>
-    <string name="help_thermic_moist_top_line">Фиолетовый — влажная/облачная вершина</string>
+    <string name="help_thermic_cumulus">Серое облако — кучевые от базы до верхней границы облака, по расчёту термиков в приложении</string>
+    <string name="help_thermic_cumulus_possible">Пунктирное облако — кучевые возможны с этой высоты; база не гарантирована, нарисованная высота — не прогноз</string>
     <string name="help_thermic_pressure_levels_line">Серый пунктир — исходные уровни давления</string>
 
     <!-- Help dialog - Skew-T -->
@@ -253,6 +276,7 @@
     <string name="help_wind_title">Справка по прогнозу ветра</string>
     <string name="help_wind_summary">Цвета скорости ветра идут от синего через зелёный к красному; красный отмечает максимум шкалы ({unit}):</string>
     <string name="help_wind_model_levels_info">Маркеры справа показывают высоты с прямыми данными ветра из модели. Значения между ними интерполируются для выбранного часа.</string>
+    <string name="help_wind_surface_row">Строка «10 m» показывает прогноз ветра на высоте 10 м над землёй в той же цветовой шкале. Прочерк — нет данных, штиль или 0 — безветрие. Нажмите на строку, чтобы увидеть точное значение за час.</string>
     <string name="help_wind_moisture_title">Признаки влажности:</string>
     <string name="help_wind_ccl_line">Оранжевая линия CCL — оценочная база кучевых облаков при достаточном прогреве.</string>
 
@@ -273,6 +297,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Метеомодель</string>
     <string name="help_data_downloaded_label">Данные загружены</string>
+    <string name="help_model_run_label">Расчёт модели</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Ошибка базы данных</string>

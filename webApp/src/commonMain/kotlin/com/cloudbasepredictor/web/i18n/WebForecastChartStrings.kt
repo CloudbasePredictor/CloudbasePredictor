@@ -9,6 +9,7 @@ val englishForecastChartStrings = ForecastChartStrings(
     cloudLow = "Low",
     rain = "Rain",
     windNoData = "No wind data at these heights.",
+    windCalm = "calm",
     parcel = "Parcel",
     altitude = "Alt",
     airLift = "Air lift",
@@ -32,6 +33,7 @@ val englishForecastChartStrings = ForecastChartStrings(
     heatDry = "dry",
     cloudLayer = "Cloud layer",
     cloudBase = "Cloud base",
+    cumulusPossibleFrom = "Cumulus possible from",
     diagnostics = "Diag",
 )
 
@@ -41,6 +43,7 @@ val germanForecastChartStrings = ForecastChartStrings(
     cloudLow = "Tief",
     rain = "Regen",
     windNoData = "Keine Winddaten in diesen Höhen.",
+    windCalm = "Stille",
     parcel = "Paket",
     altitude = "Höhe",
     airLift = "Steigen",
@@ -64,6 +67,7 @@ val germanForecastChartStrings = ForecastChartStrings(
     heatDry = "trocken",
     cloudLayer = "Wolkenschicht",
     cloudBase = "Wolkenbasis",
+    cumulusPossibleFrom = "Cumulus möglich ab",
     diagnostics = "Diagnose",
 )
 
@@ -73,6 +77,7 @@ val spanishForecastChartStrings = ForecastChartStrings(
     cloudLow = "Bajas",
     rain = "Lluvia",
     windNoData = "Sin datos de viento a estas alturas.",
+    windCalm = "calma",
     parcel = "Parcela",
     altitude = "Alt.",
     airLift = "Ascenso",
@@ -96,6 +101,7 @@ val spanishForecastChartStrings = ForecastChartStrings(
     heatDry = "seco",
     cloudLayer = "Capa de nubes",
     cloudBase = "Base de nubes",
+    cumulusPossibleFrom = "Cúmulos posibles desde",
     diagnostics = "Diagn.",
 )
 
@@ -105,6 +111,7 @@ val frenchForecastChartStrings = ForecastChartStrings(
     cloudLow = "Bas",
     rain = "Pluie",
     windNoData = "Pas de données de vent à ces altitudes.",
+    windCalm = "calme",
     parcel = "Parcelle",
     altitude = "Alt.",
     airLift = "Ascendance",
@@ -128,6 +135,7 @@ val frenchForecastChartStrings = ForecastChartStrings(
     heatDry = "sec",
     cloudLayer = "Couche nuageuse",
     cloudBase = "Base des nuages",
+    cumulusPossibleFrom = "Cumulus possibles à partir de",
     diagnostics = "Diagn.",
 )
 
@@ -137,6 +145,7 @@ val portugueseForecastChartStrings = ForecastChartStrings(
     cloudLow = "Baixas",
     rain = "Chuva",
     windNoData = "Sem dados de vento a estas altitudes.",
+    windCalm = "calma",
     parcel = "Parcela",
     altitude = "Alt.",
     airLift = "Ascendente",
@@ -160,6 +169,7 @@ val portugueseForecastChartStrings = ForecastChartStrings(
     heatDry = "seco",
     cloudLayer = "Camada de nuvens",
     cloudBase = "Base das nuvens",
+    cumulusPossibleFrom = "Cúmulos possíveis a partir de",
     diagnostics = "Diagn.",
 )
 
@@ -169,6 +179,7 @@ val russianForecastChartStrings = ForecastChartStrings(
     cloudLow = "Нижн.",
     rain = "Дождь",
     windNoData = "Нет данных о ветре на этих высотах.",
+    windCalm = "штиль",
     parcel = "Частица",
     altitude = "Выс.",
     airLift = "Подъём",
@@ -192,5 +203,6 @@ val russianForecastChartStrings = ForecastChartStrings(
     heatDry = "сухой",
     cloudLayer = "Слой облаков",
     cloudBase = "База облаков",
+    cumulusPossibleFrom = "Возможны кучевые от",
     diagnostics = "Диагн.",
 )

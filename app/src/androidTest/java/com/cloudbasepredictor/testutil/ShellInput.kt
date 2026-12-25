@@ -4,14 +4,15 @@ import android.app.Activity
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.TimeoutException
 
 /**
  * Shell-injected input (`input swipe`) goes to whatever window is on top when the system
  * dispatches it, not to the composable under test. [swipe] waits until the activity window has
- * input focus, closing a system dialog that covers it, and [logWindows] records which window
- * had focus when a gesture had no effect.
+ * input focus, answering "Wait" to a system dialog about an app that does not respond, and
+ * [logWindows] records which window had focus when a gesture had no effect.
  */
 object ShellInput {
     private const val TAG = "ShellInput"
@@ -20,7 +21,9 @@ object ShellInput {
     private const val SYSTEM_IDLE_MILLIS = 300L
     private const val SYSTEM_IDLE_TIMEOUT_MILLIS = 5_000L
     private const val SWIPE_DURATION_MILLIS = 500
+    private const val WAIT_BUTTON_ID = "android:id/aerr_wait"
     private val focusLine = Regex("mCurrentFocus|mFocusedApp")
+    private val notRespondingTitle = Regex("mCurrentFocus=.*Application Not Responding: ([\\w.:]+)")
 
     /** Swipes once [activity]'s window has input focus and the system is idle. */
     fun swipe(activity: Activity, startX: Int, startY: Int, endX: Int, endY: Int) {
@@ -30,7 +33,7 @@ object ShellInput {
 
     /** Logs the focused window and app under [TAG], and returns them for a failure message. */
     fun logWindows(reason: String): String {
-        val windows = shell("dumpsys window windows").lineSequence()
+        val windows = shell("dumpsys window displays").lineSequence()
             .map(String::trim)
             .filter { focusLine.containsMatchIn(it) }
             .distinct()
@@ -42,7 +45,6 @@ object ShellInput {
     private fun awaitWindowReady(activity: Activity) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val deadline = SystemClock.uptimeMillis() + FOCUS_TIMEOUT_MILLIS
-        var dialogsClosed = false
         while (!hasFocus(activity)) {
             if (SystemClock.uptimeMillis() >= deadline) {
                 val windows = logWindows("activity window has no input focus")
@@ -50,11 +52,7 @@ object ShellInput {
                     "Activity window did not get input focus within $FOCUS_TIMEOUT_MILLIS ms; $windows",
                 )
             }
-            if (!dialogsClosed) {
-                // A system dialog (for example an ANR of another app) holds the focus.
-                shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
-                dialogsClosed = true
-            }
+            answerNotRespondingDialog(activity.packageName)
             SystemClock.sleep(FOCUS_POLL_MILLIS)
         }
         try {
@@ -67,6 +65,25 @@ object ShellInput {
             )
         }
         instrumentation.waitForIdleSync()
+    }
+
+    /**
+     * Presses "Wait" in the dialog about another app, and fails when it is about [testedPackage].
+     *
+     * Not CLOSE_SYSTEM_DIALOGS: it ends the app in the dialog, and without the System UI the
+     * device goes to the lock screen, which stops the activity under test.
+     */
+    private fun answerNotRespondingDialog(testedPackage: String) {
+        val waitButton = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
+            ?.findAccessibilityNodeInfosByViewId(WAIT_BUTTON_ID)
+            ?.firstOrNull() ?: return
+        val windows = logWindows("a dialog about an app that does not respond has the focus")
+        // The system names the process in the window title, in every language.
+        val process = notRespondingTitle.find(windows)?.groupValues?.get(1) ?: return
+        if (process.substringBefore(':') == testedPackage) {
+            throw AssertionError("The app under test does not respond; $windows")
+        }
+        waitButton.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     private fun hasFocus(activity: Activity): Boolean {

@@ -16,9 +16,14 @@ Real Open-Meteo API responses saved as JSON for deterministic testing and screen
 | `minutely_15`| 96      | 15 min   | Surface T, Td, precip, wind, radiation, is_day   |
 | `daily`      | 1       | —        | Tmax, Tmin, weather_code, sunrise, sunset         |
 
+## brauneck_terrain_heights.json
+
+The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the
+place itself and then 8 directions clockwise from north at 2, 5 and 10 km.
+
 ### Usage
 
-When `DataSourcePreference.SIMULATED` is selected in settings, the app reads this
-JSON via the Android AssetManager and converts it to `HourlyForecastData` — the same
+When `DataSourcePreference.SIMULATED` is selected in settings, the app reads both
+files via the Android AssetManager and converts them to `HourlyForecastData` — the same
 model the real API path produces. This gives deterministic, network-free forecasts for
 all chart views, unit tests, instrumentation tests, and screenshot captures.

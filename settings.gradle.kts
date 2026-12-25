@@ -82,6 +82,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Cloudbase predictor"
 include(":app")
+include(":baselineprofile")
 include(":engine")
 include(":shared")
 include(":webApp")

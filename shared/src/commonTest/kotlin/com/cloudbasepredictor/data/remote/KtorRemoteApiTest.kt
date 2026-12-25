@@ -28,11 +28,11 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class KtorRemoteApiTest {
     @Test
-    fun openMeteoApi_buildsDailyForecastRequestAndDecodesResponse() = runTest {
+    fun openMeteoApi_buildsForecastRequestAndDecodesResponse() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         val engine = MockEngine { request ->
             requests += request
-            respondJson(DAILY_FORECAST_RESPONSE)
+            respondJson(FORECAST_RESPONSE)
         }
         val client = createCloudbaseHttpClient(
             engine = engine,
@@ -44,17 +44,17 @@ class KtorRemoteApiTest {
             val response = KtorOpenMeteoApi(
                 httpClient = client,
                 baseUrl = TEST_OPEN_METEO_BASE_URL,
-            ).getForecast(
+            ).getHourlyForecast(
                 latitude = 46.5,
                 longitude = 7.8,
             )
 
-            assertEquals(listOf("2026-07-11"), response.daily.time)
+            assertEquals(listOf("2026-07-11"), response.daily?.time)
             val request = requests.single()
             assertEquals("/v1/forecast", request.url.encodedPath)
             assertEquals("46.5", request.url.parameters["latitude"])
             assertEquals("7.8", request.url.parameters["longitude"])
-            assertEquals("14", request.url.parameters["forecast_days"])
+            assertEquals("7", request.url.parameters["forecast_days"])
             assertEquals("auto", request.url.parameters["timezone"])
             assertEquals(TEST_USER_AGENT, request.headers[HttpHeaders.UserAgent])
         } finally {
@@ -300,6 +300,8 @@ class KtorRemoteApiTest {
         assertEquals(ForecastModel.ICON_D2, model)
         assertEquals(2, requests.size)
         assertTrue(requests[1].url.parameters["hourly"].orEmpty().contains("temperature_850hPa"))
+        // The repeated request is for the same model, so it keeps its days.
+        assertEquals(requests[0].url.parameters["forecast_days"], requests[1].url.parameters["forecast_days"])
 
         requests.clear()
         rejectedNames += "temperature_850hPa"
@@ -310,6 +312,32 @@ class KtorRemoteApiTest {
         assertEquals(2, requests.size)
         assertEquals(ForecastLoadError.InvalidData, error.toForecastLoadError())
         assertTrue(error.cause?.message.orEmpty().contains("temperature_850hPa"))
+    }
+
+    @Test
+    fun aFallbackModelIsAskedForItsOwnHorizon() = runTest {
+        val requests = mutableListOf<Pair<String?, String?>>()
+        val rejectedModels = setOf(ForecastModel.ICON_D2.apiName, ForecastModel.ECMWF_IFS.apiName)
+        val api = api { request ->
+            val model = request.url.parameters["models"]
+            requests += model to request.url.parameters["forecast_days"]
+            if (model in rejectedModels) {
+                respondJson(ERROR_RESPONSE, HttpStatusCode.BadRequest)
+            } else {
+                respondJson(HOURLY_FORECAST_RESPONSE)
+            }
+        }
+        val dataSource = OpenMeteoRemoteDataSource(api)
+
+        val (longer, _) = dataSource.getHourlyForecastWithFallback(46.5, 7.8, ForecastModel.ICON_D2, forecastDays = 2)
+        assertEquals(ForecastModel.ICON_EU, longer)
+        assertEquals(listOf<Pair<String?, String?>>("icon_d2" to "2", "icon_eu" to "5"), requests)
+
+        requests.clear()
+        val (shorter, _) =
+            dataSource.getHourlyForecastWithFallback(46.5, 7.8, ForecastModel.ECMWF_IFS, forecastDays = 10)
+        assertEquals(ForecastModel.BEST_MATCH, shorter)
+        assertEquals(listOf<Pair<String?, String?>>("ecmwf_ifs025" to "10", null to "7"), requests)
     }
 
     @Test
@@ -342,8 +370,8 @@ class KtorRemoteApiTest {
 
         const val TEST_USER_AGENT = "CloudbasePredictor/test"
         const val TEST_OPEN_METEO_BASE_URL = "https://open-meteo.test"
-        const val DAILY_FORECAST_RESPONSE =
-            """{"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
+        const val FORECAST_RESPONSE =
+            """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]},"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
         const val HOURLY_FORECAST_RESPONSE =
             """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]}}"""
         const val ERROR_RESPONSE = """{"error":true}"""

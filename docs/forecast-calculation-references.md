@@ -14,6 +14,9 @@ equations stable; later MetPy releases can use different saturation/LCL formulat
 - [Unidata MetPy 1.6 dry lapse example](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.dry_lapse.html):
   a 15 °C parcel at 1000 hPa cools to 8.65249458, 1.92593808, and -12.91786723 °C at
   925, 850, and 700 hPa. These are published values, not newly generated engine snapshots.
+- [Unidata MetPy 1.6 moist lapse example](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.moist_lapse.html):
+  a saturated 5 °C parcel at 925 hPa cools to 0.99716773, -8.88545598, -28.37637988, and
+  -60.11086751 °C at 850, 700, 500, and 300 hPa.
 - [Unidata MetPy 1.6 potential temperature](https://unidata.github.io/MetPy/v1.6/api/generated/metpy.calc.potential_temperature.html):
   Poisson's equation is `theta = T * (p0 / p)^kappa`, with absolute temperature in K.
   The published 273 K, 800 hPa example gives 290.972015 K. Here `p0 = 1000 hPa`.
@@ -33,9 +36,9 @@ equations stable; later MetPy releases can use different saturation/LCL formulat
   buoyant energy integrates the parcel/environment temperature difference. Its virtual
   temperature formulation reduces in the dry approximation to
   `B = g * (Tparcel - Tenv) / Tenv` and energy `integral(B dz)`.
-  The engine uses actual temperature and reports CIN as a positive magnitude. For a wholly
-  inhibited column with no LFC it accumulates inhibition through the supplied profile top;
-  the stable-column case verifies that convention, not MetPy's no-LFC return convention.
+  The engine integrates the dry parcel with actual temperature and reports CIN as a positive
+  magnitude. A column without positive buoyancy accumulates inhibition through the supplied profile
+  top; the stable-column case verifies that convention, not MetPy's no-LFC return convention.
 
 ## Corpus and tolerances
 
@@ -45,15 +48,17 @@ that the forecast is meteorologically accurate to that precision.
 | Case | Reference | Tolerance | Reason |
 | --- | --- | --- | --- |
 | Published dry ascent | Four temperatures above | 0.03 °C | Engine `kappa = 0.286` versus reference `2/7`; maximum difference is about 0.027 °C |
+| Published moist ascent | Four temperatures above | 0.05 °C to 700 hPa, 0.15 °C at 500 hPa, 0.3 °C at 300 hPa | The engine's constants, temperature-dependent latent heat and virtual temperature; the difference grows with height to about 0.2 °C |
+| Relative humidity | 0.525116545 (20/10 °C), 0.192964046 (25/0 °C) | 0.000001 | Float arithmetic |
+| Standard-atmosphere surface pressure | 1013.25, 954.605969, 845.553532, 701.074448 hPa at 0, 500, 1500, 3000 m | 0.001 hPa | Rounded literals and Float result |
 | Published potential temperature | 290.972015 K | 0.02 K | Rounded kappa contributes about 0.019 K |
 | Identity at 1000 hPa | 20 °C = 293.15 K | 0.0001 K/°C | Float arithmetic only |
 | Vapor pressure | Humidity table below | 0.00002 hPa | Rounded literals and Float exponential |
 | Mixing ratio | Humidity table below | 0.00002 g/kg; 0.00000003 kg/kg | Unit conversion and Float arithmetic |
 | Inverse dew point | -20, 0, 10, 25 °C | 0.0001 °C | Rounded independent ratios and Float logarithm |
-| LCL pressure | 877.563323, 861.725118, 677.456602 hPa | 0.3 hPa | Rounded kappa shifts roots by 0.079–0.186 hPa; 2 hPa input spacing adds interpolation error |
-| LCL MSL height | `1.5 + (pSurface - pLcl)*0.01` km | 0.003 km | Same root tolerance mapped onto the prescribed geometry |
-| Neutral dry column | CAPE = CIN = 0 J/kg | CAPE 0.0001; CIN 0.01 J/kg | No saturation/free moist convection; pressure midpoint and Float roundoff |
-| Stable dry column | CAPE = 0; CIN = 194.257426 J/kg | CAPE 0.0001; CIN 0.1 J/kg | Pressure-midpoint quadrature differs from the analytic integral by about 0.072 J/kg |
+| LCL MSL height | `1.5 + (pSurface - pLcl)*0.01` km for `pLcl` = 877.563323, 861.725118, 677.456602 hPa | 0.003 km, which is 0.3 hPa | Rounded kappa shifts roots by 0.079–0.186 hPa; 2 hPa input spacing adds interpolation error |
+| Neutral dry column | CIN = 0 J/kg | 0.01 J/kg | Pressure midpoint and Float roundoff |
+| Stable dry column | CIN = 189.417045 J/kg | 0.1 J/kg | Pressure-midpoint quadrature differs from the analytic value by about 0.07 J/kg |
 
 | Dew point (°C) | Pressure (hPa) | Vapor pressure (hPa) | Mixing ratio (g/kg) |
 | --- | --- | --- | --- |
@@ -71,11 +76,280 @@ The dry-column input contains 21 levels at 100 m spacing, from 0 to 2000 m. Its 
 parcel has `Tparcel(z) = 293.15 - (9.81/1004)*z` K and
 `p(z) = 1000*(Tparcel(z)/293.15)^(1/0.286)` hPa. This is an idealized test column with
 the stated rounded constants. The neutral environment equals that parcel. The stable
-environment is `1.01*Tparcel` in K while the launch parcel remains 20 °C, so the negative
-buoyancy is constant: `B = -9.81*0.01/1.01 m/s²`. Its exact integrated magnitude is
-`9.81*0.01/1.01*2000 = 194.257425742574 J/kg`. Both use -60 °C dew point and no heating,
+environment is `1.01*Tparcel` in K while the launch parcel remains 20 °C. The engine puts the
+launch in place of the lowest level, so the buoyancy is constant only above 100 m,
+`B = -9.81*0.01/1.01 m/s²`, which gives `9.81*0.01/1.01*1900 J/kg`. In the lowest 100 m the
+environment is the mean of 293.15 K and the level above; that layer adds 4.872489 J/kg, and the sum
+is 189.417045 J/kg. Both use -60 °C dew point and no heating,
 so the parcel stays unsaturated over the supplied column. The stable environment is a
 prescribed perturbation, not an independently hydrostatically rebalanced sounding.
+
+## Surface heating and solar time
+
+`estimateSurfaceHeating` scales the heating with a triangle: 1 at solar noon, 0 eight hours away, and no
+heating more than seven hours from solar noon. That window holds 15 forecast hours when solar noon falls
+on a whole hour and 14 otherwise. The hour is mean local solar time,
+`clock hour - whole hours of the UTC offset + longitude / 15`, so the same sun gives the same heating
+whatever the clocks say.
+
+The fraction of the UTC offset is dropped (truncated toward zero) because Open-Meteo labels the hours with
+the full offset but fills them with the values of whole UTC hours. Three days of temperature, radiation and
+pressure requested with `timezone=auto` and with `timezone=GMT` match with a shift of exactly 5 h for Bir
+(+5:30) and Pokhara (+5:45), -3 h for St John's (-3:30) and -9 h for the Marquesas (-9:30).
+
+The equation of time (at most 16 minutes) is left out. It changes the factor by at most 0.034; on the
+recorded Brauneck day the full 16 minutes move the tops of the drawn thermals by at most 25 m.
+
+## Thermal top and strength
+
+`ThermalForecastEngine` lifts a parcel from the place until it is as cold as the air around it. The heating at the
+ground (the trigger excess `H` of the section above) decides when thermals start; the parcel starts with less.
+
+### Start of the thermal
+
+| Line | Excess over the 2 m air |
+|---|---|
+| nominal | `min(1.0, 0.55 H)` °C |
+| low | nominal x 0.35 / 0.55 |
+| high | nominal x 0.80 / 0.55, or nominal when the hour is too stable |
+
+`ThermalTerrain` describes the place with 25 terrain heights: the place and 8 directions at 2, 5 and 10 km.
+
+- Valley depth is the 90th percentile of the 24 heights around minus the height of the place. The valley weight grows
+  from 0 at 500 m to 1 at 800 m.
+- Crest height is the height of the place minus the mean of the 16 heights within 5 km. The crest weight grows from 0
+  at 150 m to 1 at 450 m.
+
+With both weights 0 the table above is all. Otherwise (`ThermalStart`):
+
+- The start follows the free air at slope height plus `min(1.5, 0.55 H)` °C. At a valley floor it lies between the
+  excess of the table and that of the formula without terrain. On a crest it can be up to 3 °C colder than the 2 m
+  air. After that it is limited to 1 °C above a slope thermal in the free air, which can make it colder still when the
+  2 m air is very warm.
+- Above a valley floor a second thermal starts at slope height; the higher top counts. It needs `H >= 5` °C, or
+  `H >= 2` °C on a day whose largest `H` is at least 6 °C, and valley air at most 6 °C colder than the slope air.
+
+### Strength
+
+A column has one strength, `0.70 w*`, with 0.75 and 1.25 times that as the low and high value (`ColumnUpdraft`).
+`w* = (g / T * F * depth)^(1/3)` is the convective velocity scale of Deardorff. `F` is the radiation that heats the
+ground, after the penalties for low cloud and rain, divided by the density and heat capacity of the air. The factor
+0.70 also holds the share of the radiation that becomes heat in the air. The depth is the nominal top above the place;
+on a crest the crest height is added. Without radiation data the strength comes from the buoyancy in each layer.
+
+Thermals are drawn only in hours in which the formula without terrain would draw one below the new top.
+
+### Without terrain heights
+
+The older formula applies as a whole: excess `min(3, 0.55 H)` °C and strength from the buoyancy in each layer. The new
+rules without terrain would be worse at valley floors.
+
+The heights come from the Open-Meteo elevation API, in one request per place. The service counts its 25 points as 25
+calls, more than a whole forecast, so the app saves the heights on their own (`TerrainHeightsRepository`): under the
+coordinates rounded to four decimals, apart from the forecasts and without an end date. All models and refreshes of the
+place use them. The newest 200 places are kept, favorites before others.
+
+The forecast never waits for the heights. They are asked for when the forecast of a place has been shown for two
+seconds, so a map that is moved from place to place asks for none on the way. The chart of a new place therefore starts
+with the older formula and changes once when the heights come. After a failure the next refreshed forecast asks again.
+
+### Measured accuracy
+
+Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
+flight sites, from spring and summer of 2024 to 2026. The formula was fixed before they were looked at.
+
+| | Older formula | This formula |
+|---|---|---|
+| Top, airports | 492 m | 308 m |
+| Top, flight sites | 768 m | 374 m |
+| Top, valley floors among them | 728 m | 405 m |
+| Top, crests among them | 928 m | 318 m |
+| Strength, flight sites | 0.95 m/s | 0.51 m/s |
+| Strength, crests among them | 1.20 m/s | 0.77 m/s |
+
+On crests the top is mostly 200 to 300 m too high; at valley floors it can be off either way. The hours with thermals
+are practically the same and the cloud bases at the airports identical. On crests fewer cloud bases are drawn, and more
+of them are right: 19 of 28 instead of 17 of 63 are within 300 m of the flight ceiling.
+
+The largest known miss at valley floors is in October, on the earlier data: 79 cases at 5 places, on average about
+1,290 m too low. The older formula was about 1,360 m too low there.
+
+Limits: there are no unused winter data. On the earlier data the December top over European lowland got slightly worse,
+from 199 m to 232 m, mostly too low. Few stations are in the eastern USA, and no soundings come from Alpine airports.
+
+### Sources
+
+Consulted on 2026-12-24.
+
+- Deardorff, J. W., 1970: Convective Velocity and Temperature Scales for the Unstable Planetary Boundary Layer and for
+  Rayleigh Convection. J. Atmos. Sci., 27, 1211-1213,
+  [doi:10.1175/1520-0469(1970)027<1211:CVATSF>2.0.CO;2](https://doi.org/10.1175/1520-0469%281970%29027%3C1211%3ACVATSF%3E2.0.CO%3B2).
+- Flights: Korner, J., 2026: Paraglider flight logs as hypsometers: derived data and code,
+  [doi:10.5281/zenodo.23474337](https://doi.org/10.5281/zenodo.23474337), CC BY 4.0.
+- Terrain: [Open-Meteo elevation API](https://open-meteo.com/en/docs/elevation-api), Copernicus DEM GLO-90.
+
+`ThermalTerrainForecastTest` holds reference numbers from the implementation the formula was developed with.
+
+## Cumulus possible
+
+The thermic chart draws a cumulus where the nominal thermal reaches the convective condensation level (CCL): from that
+cloud base up to the moist top. In about half of the hours in which airports report cumulus no base is drawn, so the
+engine adds a mark, `ThermalForecastResult.cumulusPossibleKm`:
+
+- only in an hour with drawn thermals and without a drawn cloud base;
+- when the upper edge of the top range (`topHighKm`) comes within 300 m of the condensation level of the 2 m air (its
+  LCL without the heating excess);
+- at the lower of that level and the CCL.
+
+The chart draws the mark as the dashed outline of a small cloud of fixed height, because the top of such a cloud is not
+known. It can lie inside the thermal cells.
+
+The mark changes nothing else. Test J1 (`GoldenFixtureTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`)
+runs every hour of the golden fixture without terrain and with the terrain of a flat place, a valley floor and a crest,
+with and without the mark: base, cells, top and hours are identical, and the mark comes only in hours with thermals
+and without a drawn base. `ThermalTerrainForecastTest` checks the 300 m rule on a made-up sounding against the
+condensation height of the 2 m air by Espy's rule of 125 m per degree of dew point spread.
+
+## Foehn in the Alps
+
+No open foehn forecast for the Alps was found, so the app estimates foehn itself from the sea-level pressure on both
+sides of the main ridge. The code is `engine/.../domain/foehn` (rule, ridge, region) and `shared/.../data/foehn`
+(request and storage). The rule describes the flow over the Alps, not whether foehn reaches a given valley: no signal
+does not mean that a place is safe, and the levels do not say "dangerous".
+
+### Rule
+
+`D` = sea-level pressure (`pressure_msl`, model `icon_seamless`) at the south point minus the north point of the
+sector, hPa, hour by hour. North of the ridge a positive `D` means south foehn; south of it a negative `D` means north
+foehn. A level holds from the limit on, on the size of `D` towards the place:
+
+| Distance from the main ridge | possible | likely | likely, November to February | strong |
+|---|---|---|---|---|
+| North, 0 to 65 km | none | 2 | 2 | 6 |
+| North, over 65 km | 2 | 4 | 4 | 8 |
+| South, 0 to 15 km | 2 | 3 | 3.5 | 6 |
+| South, 15 to 50 km | 3 | 4 | 7 | 10 |
+| South, over 50 km | 4 | 5 | 6 | 12 |
+
+- A missing value of either point gives "no data" for that hour, never an empty hour.
+- Levels exist for today and the next 4 days. At 5 to 6 days most zones found only 58 to 79 % of the foehn days.
+- The month is that of the local hour.
+
+### Region
+
+| Longitude | North of the ridge | South of the ridge | Pair, south - north |
+|---|---|---|---|
+| 6.8 to 9.8 E | up to 85 km | up to 85 km | Lugano 46.00 N 8.96 E - Zurich-Kloten 47.48 N 8.54 E |
+| 9.8 to 12.8 E | up to 85 km | not shown | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+
+- 85 km holds the Bavarian mountains (Brauneck 72, Tegelberg 76, Kampenwand 75, Hochfelln 76 km) and the Saentis
+  (82 km), and leaves out Munich (123), Kempten (101) and Zurich (91 km).
+- West of 7.0 E only north of 46.15 N: around Chamonix and Mont Blanc the rule does not work. West of 6.8 E and east
+  of 12.8 E nothing is shown; south of the ridge between 9.8 and 12.8 E (South Tyrol) neither, for now.
+- Outside the region nothing about foehn is asked for or shown.
+
+The main ridge is an own line, latitude and longitude from west to east: 45.83 6.86, 45.87 7.17, 45.98 7.66,
+45.94 7.87, 46.25 8.03, 46.48 8.39, 46.56 8.56, 46.56 8.80, 46.50 9.17, 46.51 9.33, 46.40 9.70, 46.41 10.02,
+46.83 10.51, 46.90 11.10, 47.00 11.51, 47.08 12.19, 47.07 12.69, 47.12 13.10, 47.25 13.56, 47.27 14.07, 47.45 14.67,
+47.60 15.50. The distance is to the nearest segment, on a plane through the place (111.195 km per degree of latitude,
+the degree of longitude shortened by the cosine of the latitude); the side is the side of that segment. The limits
+were scored with this line.
+
+### Western exception
+
+In the west of the Swiss sector foehn rarely reaches the valley floors. North of the ridge two boxes take the limits
+of "North, over 65 km" at any distance:
+
+| Box | South | North | West | East |
+|---|---|---|---|---|
+| Lower Valais from Sion down, Chablais | - | 46.45 N | 6.8 E | 7.42 E |
+| Lowland valleys of the Bernese Oberland, lakes of Thun and Brienz | 46.65 N | - | 6.8 E | 8.10 E |
+
+`FoehnRegionTest` checks them with these places (coordinates of the centre from Wikipedia, rounded):
+
+| Place | Latitude, longitude | Distance | Limits |
+|---|---|---|---|
+| Visp | 46.293 N 7.882 E | 12 km | North, 0 to 65 km |
+| Crans-Montana | 46.313 N 7.488 E | 39 km | North, 0 to 65 km |
+| Adelboden | 46.492 N 7.560 E | 45 km | North, 0 to 65 km |
+| Sion | 46.231 N 7.359 E | 34 km | North, over 65 km |
+| Evionnaz | 46.182 N 7.023 E | 36 km | North, over 65 km |
+| Aigle | 46.318 N 6.971 E | 52 km | North, over 65 km |
+| Interlaken | 46.686 N 7.863 E | 44 km | North, over 65 km |
+
+Grindelwald, Lauterbrunnen and Meiringen, valleys with frequent foehn, stay outside. The far-zone limits for Sion,
+Evionnaz, Aigle and Interlaken were chosen because foehn is rare there; this choice has no unseen test.
+
+### Request and storage
+
+One request per sector asks Open-Meteo for `pressure_msl` of `icon_seamless` at its two fixed points, 5 days in the
+time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2 weighted calls. It holds no
+coordinate of the user and is not sent with the setting off, outside the region or with simulated data. All places of
+a sector share the answer. It is saved with the forecasts (Room on Android, IndexedDB in the browser), one small row
+per sector that does not count against the limit of saved forecasts. While a place is shown it is asked for again at
+the next expected model run (3 hours for ICON) or at the end of the local day, and after a failed download with the
+backoff of the forecast; meanwhile a saved answer up to 72 hours old is shown, marked as old. A current saved answer
+is shown at once, without a loading state.
+
+### Checks
+
+Limits tuned on 2024 and 2026, scored once on 2025 (351 days) against the foehn index of MeteoSwiss:
+
+| Zone | Foehn days found | False alarms, days without foehn | False alarms, winter |
+|---|---|---|---|
+| North, 0 to 40 km | 81 % (99 % with gusts of 50 km/h or more) | 14 % | 27 % |
+| North, 40 to 65 km | 90 % | 15 % | 27 % |
+| North, over 65 km | 87 % | 12 % | 20 % |
+| South, 0 to 15 km (scored on 2023) | 90 % | 24 % | 22 % |
+| South, 15 to 50 km | 96 % | 22 % | 9 % |
+| South, over 50 km | 94 % | 18 % | 15 % |
+
+- South within 15 km a level is shown on 49 % of all days, because north foehn is measured there on 39 % of the days;
+  70 % of the shown days are foehn days. "Strong" is shown on 24 % of the days, 81 of 88 of them foehn days.
+- Far from the ridge only 35 to 42 % of the "likely" days are foehn days at the stations.
+- Western Switzerland, 2023: Lugano - Zurich works there too, no other pair is clearly better. Visp, Crans-Montana and
+  Adelboden: 87 to 93 % found, 27 to 34 % false alarms.
+- Bolzano - Innsbruck on 2025 against the Innsbruck foehn diagnosis (325 days, 43 foehn days): from 2 hPa all 43 found,
+  false alarms on 20 % of the other days (winter 40 %, spring and summer 9 %, autumn 25 %). Ten Tyrolean stations with
+  derived foehn days: 83 to 100 % found, 12 to 29 % false alarms.
+- Bavarian edge from 4 hPa, from Reutte and Tannheim only: 16 of 18 derived days found, a level on 21 % of the days,
+  about one in ten of them with foehn in the valley. Launch heights and stations in Bavaria are not checked.
+- Not checked: night hours, places between the stations, other models.
+
+East of 12.8 E the pair Klagenfurt - Salzburg has no measured check and would show south foehn on 64 % of the winter
+days. At the French and Slovenian edges of the Alps the Swiss rule is on for 65 to 89 % of the foehn days and for 30 %
+of the others; no pair found there reaches 80 %. Crest wind and cold-air measures improved the rule too little and are
+not used.
+
+### Sources
+
+Consulted on 2026-12-24.
+
+- Forecasts and archived forecasts: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0, model `icon_seamless`
+  of DWD.
+- Foehn index of the Swiss automatic stations: [MeteoSwiss open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
+- Innsbruck foehn diagnosis: [ACINN, University of Innsbruck](https://acinn-data.uibk.ac.at/station/1/FOEHN/),
+  CC BY 4.0.
+- Foehn days at stations without a foehn index are derived from wind, gust, humidity and temperature after Dürr, B.,
+  2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. At
+  Swiss stations this finds 97 % of the measured foehn days, and 90 % of the days it finds are right.
+
+## Moist adiabats of the Stüve grid
+
+The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from
+round temperatures at 1000 hPa. `StuveMoistAdiabatTest` compares them with table 4 of the U.S. Weather
+Bureau's [Technical Paper No. 14](https://www.weather.gov/media/owp/oh/hdsc/docs/TP14.pdf) (1951), the
+temperature on pseudo-adiabats by pressure and 1000 hPa temperature. The table is in 0.1 °F; its columns
+32, 50, 68 and 77 °F are exactly 0, 10, 20 and 25 °C.
+
+| Pressure (hPa) | Largest difference (°C) | Tolerance (°C) |
+| --- | --- | --- |
+| 850 | 0.08 | 0.1 |
+| 700 | 0.20 | 0.25 |
+| 500 | 0.33 | 0.4 |
+| 300 | 0.49 | 0.6 |
+
+The table rests on vapor pressure data of 1934 and 1939 and is rounded to 0.1 °F.
 
 ## Independent reproduction
 
@@ -113,12 +387,20 @@ for z in range(0, 2001, 100):
     p = 1000 * (tk / 293.15) ** (1 / 0.286)
     print(f"DryLevel({p:.6f}f, {tk - 273.15:.6f}f, {z / 1000:.1f}f),")
 
-print("Stable CIN", 9.81 * 0.01 / 1.01 * 2000)
+t_100 = 293.15 - (9.81 / 1004) * 100
+parcel = (293.15 + t_100) / 2
+environment = (293.15 + 1.01 * t_100) / 2
+print("Stable CIN", 9.81 * 0.01 / 1.01 * 1900 + 9.81 * (environment - parcel) / environment * 100)
+
+for t, td in [(20, 10), (25, 0)]:
+    print("Relative humidity", t, td, vapor_pressure(td) / vapor_pressure(t))
+
+for z in [0, 500, 1500, 3000]:
+    print("Surface pressure", z, 1013.25 * (1 - 0.0065 * z / 288.15) ** 5.2561)
 ```
 
 These cases detect temperature-offset, pressure-ratio/exponent, mixing-ratio unit,
 saturation-coefficient, LCL crossing/interpolation, altitude-unit, and negative-buoyancy
-sign/scaling regressions. They do not independently validate the saturated ascent integrator,
-positive CAPE/LFC/EL selection, CCL selection, thermal-strength calibration, or forecast skill
-against observed soundings. Differences in those model assumptions need separate review;
+sign/scaling regressions. They do not independently validate cloud-top selection, CCL
+selection, thermal-strength calibration, or forecast skill against observed soundings. Differences in those model assumptions need separate review;
 production equations must not be changed merely to force reference agreement.

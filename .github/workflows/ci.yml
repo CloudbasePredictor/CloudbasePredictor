@@ -68,6 +68,18 @@ jobs:
       - name: Test repository scripts
         run: npm test
 
+      # Android and the web keep separate text catalogs. A report, not a gate: many texts belong to
+      # one platform only (docs/ci.md). It fails only when a catalog cannot be found.
+      - name: Report texts of one platform only
+        run: |
+          set -o pipefail
+          {
+            echo '### Texts of one platform only'
+            echo '```text'
+            node scripts/i18n/compare-catalogs.mjs
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
   android:
     name: Android
     permissions:
