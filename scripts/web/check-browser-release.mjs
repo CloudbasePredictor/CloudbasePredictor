@@ -20,6 +20,12 @@ const reportPath = resolve(
   process.env.WEB_RELEASE_REPORT_DIR ?? "webApp/build/reports/release-gates",
   "browser.json",
 );
+// Opt-in: WEB_GATE_CPU_THROTTLE=<rate> slows the CPU of the page by that factor during the checks that
+// resize the window (place history, panes, phone landscape), to reproduce a busy machine. Off by default.
+const cpuThrottleRate = Number(process.env.WEB_GATE_CPU_THROTTLE ?? 1);
+if (!Number.isFinite(cpuThrottleRate) || cpuThrottleRate < 1) {
+  throw new Error(`WEB_GATE_CPU_THROTTLE must be a number of at least 1, not ${process.env.WEB_GATE_CPU_THROTTLE}`);
+}
 const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
@@ -998,9 +1004,11 @@ try {
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
   await exerciseLicenseDialog(browser, baseUrl);
+  if (cpuThrottleRate > 1) await browser.send("Emulation.setCPUThrottlingRate", { rate: cpuThrottleRate });
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
+  if (cpuThrottleRate > 1) await browser.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
   const startup = await exerciseStartup(launched.debuggerUrl, baseUrl);
@@ -1102,6 +1110,7 @@ try {
 
   console.log(`Startup: ${startupMillis} ms`);
   console.log(`Forecast ready: ${forecastReadyMillis} ms`);
+  if (cpuThrottleRate > 1) console.log(`CPU throttled ${cpuThrottleRate}x in the window resize checks`);
   console.log(
     `Initial transfer: ${formatBytes(initialTransferBytes)} raw, ` +
       `${formatBytes(initialTransferGzipBytes)} gzip`,

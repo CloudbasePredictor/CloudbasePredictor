@@ -20,6 +20,14 @@ The single Binaryen worker keeps peak production-optimization behavior stable
 across local machines and GitHub-hosted runners; it does not change the emitted
 optimization level or release artifact.
 
+To check the gate itself on a busy machine, `WEB_GATE_CPU_THROTTLE=<rate>` (for
+example `4`) makes Chromium slow the page down by that factor
+(`Emulation.setCPUThrottlingRate`) during the checks that resize the window: the
+place history, the panes and phone landscape. It is off by default and no workflow
+sets it; to try it in CI, set it on the `Run browser release gates` step of
+`web-verify.yml` in a commit of a branch of its own and start `CI` there with
+`gh workflow run ci.yml --ref <branch>`.
+
 `check-bundle.mjs` records the uncompressed and gzip-compressed distribution
 size, prevents MapLibre from being linked into a script loaded directly by
 `index.html`, and requires the privacy policy page. `check-browser-release.mjs` serves the production files with
