@@ -381,8 +381,8 @@ class ScreenLayoutTest {
         // Four tabs share what the 48 dp buttons leave of a 320 dp screen.
         val NARROW_MODE_TAB = DpSize(42.dp, 48.dp)
 
-        // Back, four menus, two switches, About.
-        const val SETTINGS_CONTROL_COUNT = 8
+        // Back, four menus, three switches (launch sites, favorites, foehn), About.
+        const val SETTINGS_CONTROL_COUNT = 9
 
         // Back, three app links, ten source links, the license of the forecast data and the library licenses.
         const val ABOUT_CONTROL_COUNT = 16
