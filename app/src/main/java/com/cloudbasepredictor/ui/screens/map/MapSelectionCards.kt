@@ -265,19 +265,27 @@ internal fun SelectedPointCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SelectionCardTitle(title = selectedPlace.name)
-            // A bare point is named by its coordinates already.
-            if (!selectedPlace.isNamedByCoordinates()) {
-                Text(
-                    text = String.format(
-                        Locale.US,
-                        stringResource(R.string.coordinates_lat_lon_format),
-                        selectedPlace.latitude,
-                        selectedPlace.longitude,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // A long name scrolls on a short screen or at a large font scale; the buttons stay visible.
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                SelectionCardTitle(title = selectedPlace.name)
+                // A bare point is named by its coordinates already.
+                if (!selectedPlace.isNamedByCoordinates()) {
+                    Text(
+                        text = String.format(
+                            Locale.US,
+                            stringResource(R.string.coordinates_lat_lon_format),
+                            selectedPlace.latitude,
+                            selectedPlace.longitude,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             SelectionCardActions(
                 onDismiss = onDismiss,

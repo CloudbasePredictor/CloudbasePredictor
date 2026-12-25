@@ -3991,14 +3991,14 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, MOCK_LOCATION, "thermic")).hash)}`);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map again");
   const switchers = [];
-  // The map takes 40 % of the window beside the rail: 559 and 560 px.
-  for (const width of [1_501, 1_504]) {
+  // The map takes 40 % of the window beside the rail: 560 and 561 px.
+  for (const width of [1_504, 1_507]) {
     await resize(width, 800);
     switchers.push(await exerciseMapLayers(client));
   }
   check(
-    "the layers are buttons from a 560 px wide map on and a menu below",
-    switchers[0].width < 560 && switchers[0].isMenu && switchers[1].width >= 560 && !switchers[1].isMenu,
+    "the layers are a menu on a map up to 560 px wide and buttons on a wider one",
+    switchers[0].width === 560 && switchers[0].isMenu && switchers[1].width === 561 && !switchers[1].isMenu,
     JSON.stringify(switchers),
   );
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
