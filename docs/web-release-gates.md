@@ -20,6 +20,14 @@ The single Binaryen worker keeps peak production-optimization behavior stable
 across local machines and GitHub-hosted runners; it does not change the emitted
 optimization level or release artifact.
 
+To check the gate itself on a busy machine, `WEB_GATE_CPU_THROTTLE=<rate>` (for
+example `4`) makes Chromium slow the page down by that factor
+(`Emulation.setCPUThrottlingRate`) during the checks that resize the window: the
+place history, the panes and phone landscape. It is off by default and no workflow
+sets it; to try it in CI, set it on the `Run browser release gates` step of
+`web-verify.yml` in a commit of a branch of its own and start `CI` there with
+`gh workflow run ci.yml --ref <branch>`.
+
 `check-bundle.mjs` records the uncompressed and gzip-compressed distribution
 size, prevents MapLibre from being linked into a script loaded directly by
 `index.html`, and requires the privacy policy page. `check-browser-release.mjs` serves the production files with
@@ -254,6 +262,19 @@ So, in every gate:
 `checkEventually` in `check-webkit-input.mjs` is that pattern. It still fails a
 genuine regression — with the stale value in the report — but it no longer fails
 a slow machine.
+
+The same holds for the layout. After a window resize, a dragged border or a new pane
+the app lays out again in its own time, so `check-browser-release.mjs` waits for the
+page to report the new window size and then for readings that three times in a row,
+a quarter of a second apart, agree (`resizeWindow`, `settledReading`), for at most
+8 seconds, and never less than the 700 ms it used to sleep; the check that follows
+still decides. The reading is the DOM layout (window size and element boxes, the
+accessibility nodes of Compose included), not the pixels on the canvas. Compose also
+replaces the DOM node of a control when it lays out again, so a bounds read looks the
+control up again, by its exact role and name, when its node is gone (`findBounds`); a
+control that is not there at all counts as missing after 2 seconds. The gate prints
+how many such waits it made, their total and longest time, and how many still saw the
+layout move.
 
 The focused WebKit input gate runs the same production distribution with
 Playwright's `iPhone 15` Mobile Safari device profile. It opens a forecast link with the
