@@ -28,11 +28,13 @@ import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
 import io.ktor.client.HttpClient
+import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.Json
 import org.w3c.dom.StorageEvent
 import org.w3c.dom.events.Event
@@ -58,8 +60,10 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val terrainScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
+    val isPageVisible = MutableStateFlow(isDocumentVisible())
+    val onVisibilityChange: (Event) -> Unit = { isPageVisible.value = isDocumentVisible() }
+    document.addEventListener("visibilitychange", onVisibilityChange)
     val preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions)
-    val forecastRepository = webForecastRepository(httpClient, remoteDataSource, cacheStore, json)
     val terrainHeightsRepository = TerrainHeightsRepository(
         // A document of its own keeps the preferences small, which are read as a whole each time.
         storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
@@ -67,12 +71,15 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         favoritePlaces = favoritePlaceStore::readAll,
         scope = terrainScope,
     )
+    val forecastRepository =
+        webForecastRepository(httpClient, remoteDataSource, cacheStore, json, terrainHeightsRepository)
     return WebAppEnvironment(
         forecastRepository = forecastRepository,
         terrainHeightsRepository = terrainHeightsRepository,
         placesOverviewSource = forecastRepository.placesOverviewSource(terrainHeightsRepository) {
             !browserAsksToSaveData()
         },
+        isPageVisible = isPageVisible,
         foehnRepository = foehnRepository(cacheStore, remoteDataSource, preferences, json),
         preferences = preferences,
         favoritePlaceStore = favoritePlaceStore,
@@ -91,6 +98,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         offersAndroidAppForLinks = isAndroidDevice(window.navigator.userAgent),
         closeAction = {
             window.removeEventListener("storage", onStorageEvent)
+            document.removeEventListener("visibilitychange", onVisibilityChange)
             terrainScope.cancel()
             httpClient.close()
         },
@@ -102,6 +110,7 @@ private fun webForecastRepository(
     remoteDataSource: OpenMeteoRemoteDataSource,
     cacheStore: BrowserIndexedDbForecastCacheStore,
     json: Json,
+    terrainHeights: TerrainHeightsRepository,
 ) = WebForecastRepository(
     source = WebForecastSource { location, requestedModel, forecastDays ->
         remoteDataSource.getHourlyForecastWithFallback(
@@ -118,6 +127,7 @@ private fun webForecastRepository(
         fetch = KtorModelRunApi(httpClient, cacheBustingMillis = ::browserCurrentTimeMillis)::latestRun,
         nowMillis = ::browserCurrentTimeMillis,
     ),
+    terrainHeights = terrainHeights::saved,
 )
 
 /** Saved with the forecasts; asked for only while the setting is on. */
@@ -142,3 +152,6 @@ private fun browserCurrentTimeMillisAsDouble(): Double = js("Date.now()")
 
 /** Data saver of the browser, where it tells it (Chromium); the near places then load only by a tap. */
 private fun browserAsksToSaveData(): Boolean = js("globalThis.navigator?.connection?.saveData === true")
+
+/** False in a hidden tab or a minimized window. */
+private fun isDocumentVisible(): Boolean = js("globalThis.document?.visibilityState !== 'hidden'")

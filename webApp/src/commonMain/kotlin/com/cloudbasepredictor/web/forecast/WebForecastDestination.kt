@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -110,6 +112,8 @@ fun WebForecastDestination(
     placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     /** Foehn at the point; asks for nothing outside the region. */
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
+    /** True while the page is seen; the list of places loads only then. */
+    isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
 ) {
     val location = routeState.location
     if (location == null) {
@@ -170,6 +174,7 @@ fun WebForecastDestination(
     val dayRowScrollState = rememberScrollState()
     val placesOverview = rememberPlacesOverview(
         source = placesOverviewSource,
+        isPageVisible = isPageVisible,
         current = location.resolveWebForecastPlace(favoritePlaces),
         favoritePlaces = favoritePlaces,
         model = routeState.model,
@@ -267,6 +272,7 @@ private class WebPlacesOverview(
 @Composable
 private fun rememberPlacesOverview(
     source: PlacesOverviewSource,
+    isPageVisible: StateFlow<Boolean>,
     current: SavedPlace,
     favoritePlaces: List<SavedPlace>,
     model: ForecastModel,
@@ -275,9 +281,10 @@ private fun rememberPlacesOverview(
 ): WebPlacesOverview {
     val controller = remember(source) { PlacesOverviewController(source, nowMillis) }
     var isShown by remember { mutableStateOf(false) }
+    val isVisible by isPageVisible.collectAsState()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(controller, isShown, current, favoritePlaces, model, shownForecastAtMillis) {
-        if (!isShown) return@LaunchedEffect
+    LaunchedEffect(controller, isShown, isVisible, current, favoritePlaces, model, shownForecastAtMillis) {
+        if (!isShown || !isVisible) return@LaunchedEffect
         while (true) {
             controller.show(current, favoritePlaces, model)
             delay(PLACES_OVERVIEW_READ_MILLIS)

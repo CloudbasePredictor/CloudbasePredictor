@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMode
@@ -52,6 +53,12 @@ fun ForecastRoute(
 
     LaunchedEffect(viewModel, placeLocation) {
         viewModel.setPlaceLocation(placeLocation)
+    }
+
+    // The list of places loads only while it is seen: not with the app in the background.
+    LifecycleStartEffect(viewModel) {
+        viewModel.setScreenStarted(true)
+        onStopOrDispose { viewModel.setScreenStarted(false) }
     }
 
     LaunchedEffect(viewModel) {

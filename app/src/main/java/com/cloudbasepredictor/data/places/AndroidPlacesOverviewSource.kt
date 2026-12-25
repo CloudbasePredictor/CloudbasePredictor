@@ -17,23 +17,46 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.Json
 
+/** The forecasts of the list of places in the app, see [AppPlacesOverviewSource]; on data saver none loads unasked. */
+@SingleIn(AppScope::class)
+class AndroidPlacesOverviewSource @Inject constructor(
+    forecastRepository: ForecastRepository,
+    dataSourceRepository: DataSourceRepository,
+    forecastCacheStore: ForecastCacheStore,
+    databaseErrorManager: DatabaseErrorManager,
+    terrainHeightsRepository: TerrainHeightsRepository,
+    json: Json,
+    context: Context,
+) : PlacesOverviewSource by AppPlacesOverviewSource(
+    forecastRepository = forecastRepository,
+    dataSourceRepository = dataSourceRepository,
+    cacheStore = DatabaseGuardedForecastCacheStore(forecastCacheStore, databaseErrorManager),
+    terrainHeightsRepository = terrainHeightsRepository,
+    json = json,
+    allowsBackgroundData = { context.allowsBackgroundData() },
+)
+
+/** Not on data saver: Android asks apps to keep background data then, and the near places load unasked. */
+private fun Context.allowsBackgroundData(): Boolean {
+    val connectivity = getSystemService(ConnectivityManager::class.java) ?: return true
+    return connectivity.restrictBackgroundStatus != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+}
+
 /**
  * The forecasts of the list of places in the app. Real forecasts come from the saved ones, which keep their
  * summaries, and download through [ForecastRepository] as the forecast screen does. The simulated and fake ones
  * are never saved: the list shows those in memory and makes them on a tap.
  */
-@SingleIn(AppScope::class)
-class AndroidPlacesOverviewSource @Inject constructor(
+class AppPlacesOverviewSource(
     private val forecastRepository: ForecastRepository,
     private val dataSourceRepository: DataSourceRepository,
-    forecastCacheStore: ForecastCacheStore,
-    databaseErrorManager: DatabaseErrorManager,
+    cacheStore: ForecastCacheStore,
     private val terrainHeightsRepository: TerrainHeightsRepository,
     json: Json,
-    private val context: Context,
+    private val allowsBackgroundData: () -> Boolean,
 ) : PlacesOverviewSource {
     private val summaries = ForecastSummaryStore(
-        store = DatabaseGuardedForecastCacheStore(forecastCacheStore, databaseErrorManager),
+        store = cacheStore,
         json = json,
         terrainHeights = { latitude, longitude ->
             terrainHeightsRepository.saved(latitude, longitude).takeIf { isReal }
@@ -60,11 +83,7 @@ class AndroidPlacesOverviewSource @Inject constructor(
         return summaries.summarize(place, model, forecast, keep = real)
     }
 
-    /** Not on data saver: Android asks apps to keep background data then, and the near places load unasked. */
-    override fun mayLoadByItself(): Boolean {
-        val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return true
-        return connectivity.restrictBackgroundStatus != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
-    }
+    override fun mayLoadByItself(): Boolean = allowsBackgroundData()
 
     private fun inMemory(place: SavedPlace, model: ForecastModel): LoadedForecast? =
         forecastRepository.peek(place, model)?.toLoadedForecast()

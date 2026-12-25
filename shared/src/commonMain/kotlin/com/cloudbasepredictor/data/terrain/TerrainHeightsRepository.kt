@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.terrain
 
+import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import com.cloudbasepredictor.model.SavedPlace
@@ -9,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -39,6 +41,8 @@ class TerrainHeightsRepository(
 ) {
     private val known by lazy { MutableStateFlow(readStorage()) }
     private val requests = mutableMapOf<String, TerrainRequest>()
+    /** The answers 429 of the last request of a place, by its key; the list of places stops on one. */
+    private val rateLimited = MutableStateFlow<Map<String, RemoteApiException>>(emptyMap())
     private val mutex = Mutex()
 
     /** The heights that are there already; null means that [observe] has to ask for them. */
@@ -63,15 +67,24 @@ class TerrainHeightsRepository(
 
     /**
      * The heights of a place whose forecast is not on the screen, such as one the list of places loads: asked for
-     * like in [observe], waited for at most [timeoutMillis]; null when they did not come.
+     * like in [observe], waited for at most [timeoutMillis]; null when they did not come. Throws the answer 429 of
+     * the service when it gave one, so that the caller waits as well.
      */
     suspend fun awaitHeights(
         latitude: Double,
         longitude: Double,
         forecastFetchedAtMillis: Long,
         timeoutMillis: Long = AWAIT_MILLIS,
-    ): List<Double>? = saved(latitude, longitude) ?: withTimeoutOrNull(timeoutMillis) {
-        observe(latitude, longitude, forecastFetchedAtMillis).filterNotNull().first()
+    ): List<Double>? = saved(latitude, longitude) ?: run {
+        val key = placeKey(latitude, longitude)
+        rateLimited.value = rateLimited.value - key
+        val answer = withTimeoutOrNull(timeoutMillis) {
+            combine(observe(latitude, longitude, forecastFetchedAtMillis), rateLimited) { heights, failures ->
+                heights to failures[key]
+            }.first { (heights, failure) -> heights != null || failure != null }
+        }
+        answer?.second?.let { throw it }
+        answer?.first
     }
 
     private suspend fun request(key: String, fetchedAtMillis: Long, fetchHeights: suspend () -> List<Double>?) =
@@ -79,7 +92,13 @@ class TerrainHeightsRepository(
             val last = requests[key]
             val isAsked = last != null && (last.job.isActive || last.forecastFetchedAtMillis >= fetchedAtMillis)
             if (key !in known.value && !isAsked) {
-                val job = scope.launch { fetchHeights()?.let { heights -> save(key, heights) } }
+                val job = scope.launch {
+                    try {
+                        fetchHeights()?.let { heights -> save(key, heights) }
+                    } catch (exception: RemoteApiException) {
+                        rateLimited.value = rateLimited.value + (key to exception)
+                    }
+                }
                 requests[key] = TerrainRequest(fetchedAtMillis, job)
             }
         }

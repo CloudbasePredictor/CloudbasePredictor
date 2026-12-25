@@ -26,7 +26,6 @@ import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
-import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewController
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewState
@@ -93,7 +92,7 @@ class ForecastViewModel(
     private val clock: AppClock,
     /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
     @Assisted savedState: SavedStateHandle,
-    placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
+    placesOverviewSource: PlacesOverviewSource,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -306,8 +305,11 @@ class ForecastViewModel(
 
     private val placesOverviewController = PlacesOverviewController(placesOverviewSource, clock::nowMillis)
 
-    /** True while the list of places is open; only then it reads and loads forecasts. */
+    /** True while the list of places is open; only then, and while the screen is seen, it reads and loads. */
     private val isPlacesListShown = MutableStateFlow(false)
+
+    /** True while the screen is started: with the app in the background nothing loads. */
+    private val isScreenStarted = MutableStateFlow(false)
 
     /** The list of places, with the time that tells which of its forecasts are out of date. */
     val placesOverview: StateFlow<ForecastPlacesOverview> = combine(
@@ -395,7 +397,7 @@ class ForecastViewModel(
         val shownForecast = targetLoad.map { it.state.value?.updatedAtUtcMillis }.distinctUntilChanged()
         var previousGeneration: ForecastCacheGeneration? = null
         combine(
-            isPlacesListShown,
+            combine(isPlacesListShown, isScreenStarted) { shown, started -> shown && started },
             combine(selectedPlace, favoritePlaces, ::Pair),
             forecastModelRepository.selectedModel,
             forecastRepository.cacheGeneration,
@@ -418,16 +420,15 @@ class ForecastViewModel(
         isPlacesListShown.value = isShown
     }
 
+    /** The screen started (true) or stopped, such as when the app went to the background. */
+    fun setScreenStarted(isStarted: Boolean) {
+        isScreenStarted.value = isStarted
+    }
+
     /** A tap on Load forecast in the list of places. */
     fun loadPlaceForecast(place: SavedPlace) {
         val model = forecastModelRepository.selectedModel.value
         viewModelScope.launch { placesOverviewController.load(place, model) }
-    }
-
-    /** Another place on [date] (yyyy-MM-dd); the view, the hour and the map panel stay. */
-    fun selectPlaceDay(place: SavedPlace, date: String) {
-        selectedDate.value = date
-        selectFavoritePlace(place)
     }
 
     fun setPlaceLocation(location: PlaceLocation) {

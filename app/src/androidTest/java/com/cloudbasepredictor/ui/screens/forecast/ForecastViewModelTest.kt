@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
@@ -188,6 +189,7 @@ class ForecastViewModelTest {
                     stringResources = FakeAppStringResources(),
                     clock = System::currentTimeMillis,
                     savedState = SavedStateHandle(),
+                    placesOverviewSource = NoPlacesOverviewSource,
                 ) as T
             }
         }
@@ -307,6 +309,7 @@ class ForecastRouteInstrumentedTest {
         stringResources = FakeAppStringResources(),
         clock = { nowMillis },
         savedState = SavedStateHandle(),
+        placesOverviewSource = NoPlacesOverviewSource,
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */

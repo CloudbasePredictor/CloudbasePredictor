@@ -7,6 +7,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 
 class PlacesOverviewControllerTest {
@@ -94,6 +95,86 @@ class PlacesOverviewControllerTest {
         assertEquals(now, controller.state.value.entries.getValue(far.first().id).forecast?.fetchedAtMillis)
     }
 
+    /** A late run: the download is the old run again and out of date after half an hour, all through the update. */
+    @Test
+    fun aLateModelRunDoesNotLoadThePlacesAgainInTheSameUpdate() = runTest {
+        val window = model.updateIntervalMillis
+        now = START / window * window + MINUTE_MILLIS
+        val source = FakeSource(saved = outdated(near), lateRunMillis = 30 * MINUTE_MILLIS)
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+
+        while (now < START / window * window + window - MINUTE_MILLIS) {
+            controller.show(current, near, model)
+            now += 10 * MINUTE_MILLIS
+        }
+        assertEquals(MAX_PLACES_LOADED_BY_THEMSELVES, source.loads.size)
+
+        // The next update may try again.
+        now = START / window * window + window + MINUTE_MILLIS
+        controller.show(current, near, model)
+        assertEquals(2 * MAX_PLACES_LOADED_BY_THEMSELVES, source.loads.size)
+    }
+
+    /** Moving from place to place within one model update loads at most six places by themselves in all. */
+    @Test
+    fun placesShownOneAfterAnotherShareTheSixOfAnUpdate() = runTest {
+        val alps = (1..25).map { place("alp$it", distanceKm = it * 6.0) }
+        val source = FakeSource(saved = outdated(alps))
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+
+        listOf(alps[0], alps[8], alps[16], alps[24]).forEach { shown ->
+            controller.show(shown, alps, model)
+            now += MINUTE_MILLIS
+        }
+
+        assertEquals(MAX_PLACES_LOADED_BY_THEMSELVES, source.loads.size)
+        assertEquals(source.loads.toSet().size, source.loads.size)
+    }
+
+    @Test
+    fun aPlaceExactly200KmAwayIsNearAndOneJustFartherIsNot() = runTest {
+        val origin = SavedPlace("origin", "origin", latitude = 47.0, longitude = 11.0, isFavorite = true)
+        val atLimit = placeAtMeters("atLimit", origin, NEAR_PLACE_DISTANCE_METERS - 1.0)
+        val beyond = placeAtMeters("beyond", origin, NEAR_PLACE_DISTANCE_METERS + 50.0)
+        val source = FakeSource(saved = outdated(listOf(atLimit, beyond)))
+
+        PlacesOverviewController(source, nowMillis = { now }).show(origin, listOf(atLimit, beyond), model)
+
+        assertEquals(listOf(atLimit.id), source.loads)
+    }
+
+    @Test
+    fun aPlaceIsReadingUntilItsSavedForecastWasRead() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val source = FakeSource(saved = fresh(far), readGate = gate)
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+
+        val shown = launch { controller.show(current, far, model) }
+        testScheduler.runCurrent()
+        assertTrue(controller.state.value.entries.values.all { it.isReading && it.forecast == null })
+
+        gate.complete(Unit)
+        shown.join()
+        assertTrue(controller.state.value.entries.values.none { it.isReading })
+        assertTrue(far.all { controller.state.value.entries.getValue(it.id).forecast != null })
+    }
+
+    @Test
+    fun aFailedDownloadOfTheModelBeforeIsNotShownForTheNewOne() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val source = FakeSource(saved = emptyMap(), failWith = RemoteApiException(503, "Unavailable"), loadGate = gate)
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+        controller.show(current, far, model)
+
+        val tap = launch { controller.load(far.first(), model) }
+        testScheduler.runCurrent()
+        controller.show(current, far, ForecastModel.ECMWF_IFS)
+        gate.complete(Unit)
+        tap.join()
+
+        assertEquals(null, controller.state.value.entries.getValue(far.first().id).error)
+    }
+
     /**
      * The measure of the task: ten near favourites, a list that stays open all day, a model run every three hours.
      * Six places load per run: 48 forecasts a day, each 15.4 weighted Open-Meteo calls, 739 calls.
@@ -134,21 +215,28 @@ class PlacesOverviewControllerTest {
         private val mayLoad: Boolean = true,
         /** The time between model runs: a download expires at the next one. */
         private val runMillis: Long = HOUR,
+        /** When set, the next run is late: a download is out of date so long after it. */
+        private val lateRunMillis: Long? = null,
+        private val readGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null,
+        private val loadGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null,
     ) : PlacesOverviewSource {
         val loads = mutableListOf<String>()
         var mostAtOnce = 0
         private var running = 0
 
-        override suspend fun saved(places: List<SavedPlace>, model: ForecastModel) =
-            saved.filterKeys { id -> places.any { it.id == id } }
+        override suspend fun saved(places: List<SavedPlace>, model: ForecastModel): Map<String, PlaceForecastSummary> {
+            readGate?.await()
+            return saved.filterKeys { id -> places.any { it.id == id } }
+        }
 
         override suspend fun load(place: SavedPlace, model: ForecastModel): PlaceForecastSummary {
             running++
             mostAtOnce = maxOf(mostAtOnce, running)
             loads += place.id
             try {
+                loadGate?.await()
                 failWith?.let { throw it }
-                val nextRun = (now / runMillis + 1) * runMillis
+                val nextRun = lateRunMillis?.let { now + it } ?: ((now / runMillis + 1) * runMillis)
                 return summary(fetchedAt = now, expiresAt = nextRun).also { saved = saved + (place.id to it) }
             } finally {
                 running--
@@ -174,6 +262,18 @@ class PlacesOverviewControllerTest {
         const val DAY_MILLIS = 24 * HOUR
         const val WEIGHTED_CALLS_PER_FORECAST = 15.4
         const val MAX_WEIGHTED_CALLS_A_DAY = 740.0
+
+        /** A place [meters] north of [origin], by the distance the list measures. */
+        fun placeAtMeters(id: String, origin: SavedPlace, meters: Double): SavedPlace {
+            var latitude = origin.latitude + meters / 111_195.0
+            // Corrects the guess by the distance function itself.
+            repeat(3) {
+                val measured = SavedPlace(id, id, latitude, origin.longitude)
+                    .distanceMetersTo(origin.latitude, origin.longitude)
+                latitude += (meters - measured) / 111_195.0
+            }
+            return SavedPlace(id, id, latitude = latitude, longitude = origin.longitude, isFavorite = true)
+        }
 
         /** A place [distanceKm] north of the current one, about. */
         fun place(id: String, distanceKm: Double) =
