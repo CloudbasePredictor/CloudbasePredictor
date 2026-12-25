@@ -32,6 +32,11 @@
     <string name="cd_mode_wind">Ветер</string>
     <string name="cd_mode_thermic">Термичность</string>
     <string name="cd_mode_cloud">Облачность</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Ветер</string>
+    <string name="label_mode_thermic">Термики</string>
+    <string name="label_mode_cloud">Облака</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Изменить избранное</string>

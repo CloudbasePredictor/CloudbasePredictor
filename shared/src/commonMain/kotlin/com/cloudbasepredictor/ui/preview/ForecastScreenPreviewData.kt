@@ -46,6 +46,7 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override fun loadError(error: ForecastLoadError) = "The forecast service did not answer in time. Try again."
     override fun fellBackTo(modelName: String) = "Fell back to $modelName"
     override fun age(age: ForecastAge) = "${age.value} h old"
+    override fun modeLabel(mode: ForecastMode) = ForecastPreviewData.modeLabels.getValue(mode)
     override fun favoriteButtonName(isFavorite: Boolean) = "Favorites"
     override fun modeName(mode: ForecastMode, selected: Boolean) = mode.name
     override fun placeName(name: String): String? = null

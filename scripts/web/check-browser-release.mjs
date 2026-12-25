@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -51,8 +51,8 @@ const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
 const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
-// The caption below the model button; an outdated forecast is spoken as such.
-const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+// The caption below the model button: the source, and the age only of an outdated forecast, which is spoken as such.
+const FORECAST_CAPTION = /by open-meteo\.com(?: · \d+\s(?:min|h|days)\sold)?$/u;
 // Open-Meteo's metadata file of one model, for example /data/dwd_icon_d2/static/meta.json.
 const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
 // The help row with the run the mock answers for Brauneck: ICON Seamless takes its ICON D2 member there.
@@ -985,6 +985,7 @@ try {
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
+  const placeName = await exercisePlaceName(browser, baseUrl);
   const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
   const dayRow = await exerciseDayRow(browser, baseUrl, apiMocks);
   // After the day row: the swipe loads the same model, and its saved forecast has no warmer day.
@@ -1055,6 +1056,7 @@ try {
       narrowScreen,
       storageNotice,
       portrait,
+      placeName,
       mapTap,
       touch,
       dayRow,
@@ -1506,7 +1508,7 @@ async function exerciseForecastModes(client) {
     );
     if (mode.routeValue === "cloud") {
       check(
-        "Cloud chart starts with the sunshine row right below the model button and its caption",
+        "Cloud chart starts with the sunshine row at the top of the chart",
         visual.topLeftSunPixels > 0,
         `${visual.topLeftSunPixels} sun-colored pixels in the first row label`,
       );
@@ -1858,7 +1860,20 @@ async function exerciseDialogsOverMap(client, appUrl) {
     const asks = (snapshot) => asksToDelete(snapshot, removed);
     const before = await storedFavorites();
     const brightness = async () => (await readPixels(client, cardArea)).pixels.flat().reduce((a, b) => Math.max(a, b));
-    const listBrightness = await brightness();
+    // Dialogs and scrims fade in: a reading counts once two in a row agree, for at most 3 seconds.
+    const settledBrightness = async () => {
+      const deadline = performance.now() + 3_000;
+      let previous = await brightness();
+      while (performance.now() < deadline) {
+        await delay(150);
+        const current = await brightness();
+        if (Math.abs(current - previous) <= 2) return current;
+        previous = current;
+      }
+      return previous;
+    };
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before the question`);
+    const listBrightness = await settledBrightness();
     // Cancel, Escape and a click outside each close only the question.
     for (const [way, dismiss] of [
       ["Cancel", () => clickControlWithMouse(client, "Cancel", timeout)],
@@ -1867,9 +1882,8 @@ async function exerciseDialogsOverMap(client, appUrl) {
     ]) {
       await clickControlWithMouse(client, bin, timeout);
       await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
-      await delay(300);
       // Behind one scrim; the map in its place would be behind two.
-      const dimmed = await brightness();
+      const dimmed = await settledBrightness();
       check(
         `${label} the list stays in sight below the question before ${way}`,
         Math.abs(dimmed - listBrightness / 2) < 12,
@@ -2536,6 +2550,7 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
     check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
     const chart = await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
     check(`${label} chart gets the height`, chart.height >= minimumHeight, JSON.stringify(chart));
+    // A phone has the place above the views, and there help stays in the place row.
     const names = [
       "Edit favorite", ...config.browser.forecastModes.map(({ controlName }) => controlName), "Refresh", "Open map",
       "Open forecast help", "Forecast model: ICON Seamless", "Today",
@@ -2592,6 +2607,52 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   apiMocks.offline = false;
   apiMocks.location = MOCK_LOCATION;
   return charts;
+}
+
+// A name too long for its room shrinks before it is cut: on a phone and beside the map of a wide window
+// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis.
+async function exercisePlaceName(client, appUrl) {
+  const results = {};
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const label = `${size.width}x${size.height}`;
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
+    const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
+    await delay(500);
+    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Edit favorite: ${MOCK_LOCATION.name}`);
+    const bounds = button && await nodeBounds(client, button.backendDOMNodeId, "border");
+    const ending = bounds && await textEnding(client, bounds);
+    check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
+    results[label] = ending;
+  }
+  return results;
+}
+
+/**
+ * How the dark text inside [clip] ends: an ellipsis ends in three dots on the baseline, far lower than
+ * the text, while every letter of a name is at least as high as an "e".
+ */
+async function textEnding(client, clip) {
+  const { width, pixels } = await readPixels(client, clip);
+  const inkRowsOfColumn = Array.from({ length: width }, () => []);
+  pixels.forEach((pixel, index) => {
+    if (Math.max(...pixel) < 110) inkRowsOfColumn[index % width].push(Math.floor(index / width));
+  });
+  const marks = [];
+  inkRowsOfColumn.forEach((rows, column) => {
+    if (rows.length === 0) return;
+    const last = marks[marks.length - 1];
+    if (last !== undefined && last.end === column - 1) {
+      last.end = column;
+      last.rows.push(...rows);
+    } else {
+      marks.push({ end: column, rows: [...rows] });
+    }
+  });
+  if (marks.length === 0) return { isWhole: false, marks: 0 };
+  const span = (rows) => Math.max(...rows) - Math.min(...rows) + 1;
+  const textHeight = span(marks.flatMap(({ rows }) => rows));
+  const lastHeight = span(marks[marks.length - 1].rows);
+  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight };
 }
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
@@ -3857,7 +3918,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const caption = (await accessibilitySnapshot(client)).find((node) => FORECAST_CAPTION.test(node.name.trim()));
   const captionBounds = caption && await nodeBounds(client, caption.backendDOMNodeId);
   check(
-    "740x360 open map leaves the age of the forecast in sight",
+    "740x360 open map leaves the source of the forecast in sight",
     captionBounds?.height >= 12 && captionBounds.x + captionBounds.width <= map.x,
     JSON.stringify({ captionBounds, map }),
   );
@@ -4096,14 +4157,16 @@ function isForecastReadyAccessibility(nodes) {
   const hasModeControls = config.browser.forecastModes.every(
     (mode) => findAccessibleControl(nodes, mode.controlName) !== undefined,
   );
-  const hasHelpAndModel = ["Open forecast help", "Forecast model:"].every(
-    (name) => findAccessibleControl(nodes, name) !== undefined,
-  );
+  // Help stands in the header, or in the model list where a single row needs its room.
+  const hasModel = findAccessibleControl(nodes, "Forecast model:") !== undefined;
   const hasFavorite = ["Save favorite", "Edit favorite"].some(
     (name) => findAccessibleControl(nodes, name) !== undefined,
   );
   const hasCaption = nodes.some((node) => FORECAST_CAPTION.test(node.name.trim()));
-  return hasModeControls && hasHelpAndModel && hasFavorite && hasCaption;
+  // A fresh forecast shows no age, so the caption is there before the data; a chart says when it has them.
+  // Day chips would do too, but some arrangements show the chosen day only.
+  const hasChart = config.browser.forecastModes.some(({ rendererName }) => findChart(nodes, rendererName) !== undefined);
+  return hasModeControls && hasModel && hasFavorite && hasCaption && hasChart;
 }
 
 async function selectAndVerifyPreferences(client) {
@@ -4315,7 +4378,7 @@ async function captureRendererVisualMetrics(client, backendDOMNodeId) {
     captureBeyondViewport: false,
     clip: { x: left, y: top, width, height, scale: 1 },
   });
-  const measured = { base64Png: screenshot.data, cssWidth: width, skippedTop: CHART_BUTTONS_HEIGHT };
+  const measured = { base64Png: screenshot.data, cssWidth: width };
   const pixels = await evaluate(client, `(${measureChartPixels})(${JSON.stringify(measured)})`);
   return {
     bounds: { x: left, y: top, width, height },

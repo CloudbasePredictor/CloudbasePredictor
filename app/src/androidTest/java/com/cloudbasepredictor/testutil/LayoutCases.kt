@@ -125,8 +125,8 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
     fun node(matcher: SemanticsMatcher, useUnmergedTree: Boolean = false): SemanticsNode =
         rule.onNode(matcher, useUnmergedTree).fetchSemanticsNode()
 
-    fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
-        rule.onAllNodes(matcher).fetchSemanticsNodes()
+    fun nodes(matcher: SemanticsMatcher, useUnmergedTree: Boolean = false): List<SemanticsNode> =
+        rule.onAllNodes(matcher, useUnmergedTree).fetchSemanticsNodes()
 
     /**
      * Every control lies inside the screen and has at least [minTarget] to itself. Compose extends

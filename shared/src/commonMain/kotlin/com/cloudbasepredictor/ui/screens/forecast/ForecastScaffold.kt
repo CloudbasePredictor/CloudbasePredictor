@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,14 +45,15 @@ import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandl
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
- * The forecast screen of both apps: the header, the chart with help and model over it, the map
- * panel pulled up from below, and the days.
+ * The forecast screen of both apps: the header, the chart, the map panel pulled up from below, and the
+ * days. Nothing lies over the chart but what the chart draws itself and passing [messages].
  *
  * [controls] says where the header and the days stand. [mapPanel] is left out where the map has its own
  * pane; otherwise it fills the chart area and reports in pixels how much of its bottom it covers.
  * [altitudeChartModifier] goes to the charts with an altitude axis, [dayRowModifier] to the row
  * of days, which [dayRowScrollState] scrolls. [messages] stand at the bottom of the chart for a moment.
  */
+@Suppress("LongMethod")
 @Composable
 fun ForecastScaffold(
     uiState: ForecastUiState,
@@ -72,6 +71,9 @@ fun ForecastScaffold(
     // A dialog belongs to the place it was opened for: going back in the browser changes the place below it.
     var openDialog by rememberSaveable(uiState.selectedPlace?.id) { mutableStateOf<ForecastDialog?>(null) }
     val openPlaceDialog = { openDialog = ForecastDialog.PLACE }
+    // The header, or the views beside the chart, say whether they had room for the help button; where they
+    // had not, the model list has it.
+    var isHelpInModelList by remember { mutableStateOf(false) }
 
     // Keep the day picker on screen across loading transitions (e.g. when moving
     // the map panel or switching day) so its row doesn't disappear and shift the
@@ -93,7 +95,15 @@ fun ForecastScaffold(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
         ) {
             if (controls == ForecastControls.BESIDE_CHART) {
-                ForecastSideControls(uiState, lastDayChips, strings, actions, openPlaceDialog)
+                ForecastSideControls(
+                    uiState = uiState,
+                    dayChips = lastDayChips,
+                    strings = strings,
+                    actions = actions,
+                    onOpenPlaceDialog = openPlaceDialog,
+                    onOpenModels = { openDialog = ForecastDialog.MODEL },
+                    onOpenHelp = { openDialog = ForecastDialog.HELP },
+                )
             }
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 ForecastHeader(
@@ -103,24 +113,35 @@ fun ForecastScaffold(
                     strings = strings,
                     actions = actions,
                     onOpenDialog = { openDialog = it },
+                    onHelpPlacementChanged = { isInHeader -> isHelpInModelList = !isInHeader },
                 )
-                ForecastChartArea(
-                    uiState = uiState,
-                    strings = strings,
-                    actions = actions,
-                    platform = platform,
-                    onOpenDialog = { openDialog = it },
-                    mapPanel = mapPanel,
-                    messages = messages,
-                    altitudeChartModifier = altitudeChartModifier,
-                    // Beside the controls nothing above the chart keeps it from under the status bar.
-                    topInsets = if (controls == ForecastControls.BESIDE_CHART) {
-                        WindowInsets.statusBars
-                    } else {
-                        WindowInsets(0)
-                    },
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                )
+                Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    if (controls == ForecastControls.ONE_ROW) {
+                        ForecastSideViews(
+                            uiState = uiState,
+                            strings = strings,
+                            actions = actions,
+                            onOpenHelp = { openDialog = ForecastDialog.HELP },
+                            onHelpPlacementChanged = { isHere -> isHelpInModelList = !isHere },
+                        )
+                    }
+                    ForecastChartArea(
+                        uiState = uiState,
+                        strings = strings,
+                        actions = actions,
+                        platform = platform,
+                        mapPanel = mapPanel,
+                        messages = messages,
+                        altitudeChartModifier = altitudeChartModifier,
+                        // Beside the controls nothing above the chart keeps it from under the status bar.
+                        topInsets = if (controls == ForecastControls.BESIDE_CHART) {
+                            WindowInsets.statusBars
+                        } else {
+                            WindowInsets(0)
+                        },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
                 if (controls == ForecastControls.AROUND_CHART && lastDayChips.isNotEmpty()) {
                     ForecastDatePicker(
                         dayChips = lastDayChips,
@@ -133,7 +154,17 @@ fun ForecastScaffold(
             }
         }
 
-        ForecastDialogs(openDialog, uiState, lastDayChips, strings, actions, platform, onOpen = { openDialog = it })
+        ForecastDialogs(
+            openDialog = openDialog,
+            uiState = uiState,
+            dayChips = lastDayChips,
+            strings = strings,
+            actions = actions,
+            platform = platform,
+            // The column beside the chart always has room for help.
+            isHelpInModelList = isHelpInModelList && controls != ForecastControls.BESIDE_CHART,
+            onOpen = { openDialog = it },
+        )
     }
 }
 
@@ -145,7 +176,10 @@ enum class ForecastControls {
     /** Everything in a column before the chart, for a screen with too little height. */
     BESIDE_CHART,
 
-    /** One low row above the chart, for a screen that is too low for the bars and too narrow for the column. */
+    /**
+     * One low row above the chart and the views in a strip beside it, for a screen that is too low for the
+     * bars and too narrow for the column.
+     */
     ONE_ROW,
 }
 
@@ -160,7 +194,9 @@ private fun ForecastHeader(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     onOpenDialog: (ForecastDialog) -> Unit,
+    onHelpPlacementChanged: (Boolean) -> Unit,
 ) {
+    val ready = uiState as? ForecastReadyUiState
     when (controls) {
         ForecastControls.AROUND_CHART -> ForecastTopBar(
             strings = strings,
@@ -169,11 +205,19 @@ private fun ForecastHeader(
             selectedMode = uiState.selectedForecastMode,
             onModeSelected = actions.onModeSelected,
             onFavoriteClick = { onOpenDialog(ForecastDialog.PLACE) },
+            selectedModel = uiState.selectedModel,
+            resolvedModel = uiState.resolvedModel,
+            age = ready?.age,
+            isOutdated = ready?.isOutdated == true,
+            onModelClick = { onOpenDialog(ForecastDialog.MODEL) },
+            isHelpEnabled = ready != null,
+            onHelpClick = { onOpenDialog(ForecastDialog.HELP) },
             isRefreshEnabled = uiState.canRefresh,
             isRefreshing = uiState.isRefreshing,
             onRefresh = actions.onRefresh,
             onOpenMap = actions.onOpenMap,
             onClose = actions.onClose,
+            onHelpPlacementChanged = onHelpPlacementChanged,
         )
         ForecastControls.ONE_ROW -> ForecastCompactBar(
             uiState = uiState,
@@ -181,6 +225,8 @@ private fun ForecastHeader(
             strings = strings,
             actions = actions,
             onOpenDays = { onOpenDialog(ForecastDialog.DAYS) },
+            onOpenPlaceDialog = { onOpenDialog(ForecastDialog.PLACE) },
+            onOpenModels = { onOpenDialog(ForecastDialog.MODEL) },
         )
         ForecastControls.BESIDE_CHART -> Unit
     }
@@ -217,7 +263,6 @@ private fun ForecastChartArea(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
-    onOpenDialog: (ForecastDialog) -> Unit,
     mapPanel: ForecastMapPanelSlot?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
@@ -227,7 +272,6 @@ private fun ForecastChartArea(
 ) {
     val density = LocalDensity.current
     var mapPanelHeightPx by remember { mutableFloatStateOf(0f) }
-    var modelButtonBottomPx by remember { mutableIntStateOf(0) }
     // The overlay lies on top, so Back closes it before the map panel; the order of the handlers
     // in the dispatcher would depend on which of them was composed last.
     var isChartOverlayOpen by remember { mutableStateOf(false) }
@@ -249,16 +293,8 @@ private fun ForecastChartArea(
                     description = strings.chartDescription(uiState.forecastText),
                     strings = strings,
                     overlayBackHandler = chartOverlayBackHandler,
-                    topOverlayClearance = with(density) { modelButtonBottomPx.toDp() },
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
-                )
-                ForecastHelpButton(
-                    strings = strings,
-                    onClick = { onOpenDialog(ForecastDialog.HELP) },
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = HELP_BUTTON_START, top = 8.dp),
                 )
             }
         }
@@ -273,19 +309,6 @@ private fun ForecastChartArea(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = with(density) { mapPanelHeightPx.toDp() }),
         ) { messages() }
-
-        ForecastModelButton(
-            strings = strings,
-            selectedModel = uiState.selectedModel,
-            resolvedModel = uiState.resolvedModel,
-            onClick = { onOpenDialog(ForecastDialog.MODEL) },
-            age = (uiState as? ForecastReadyUiState)?.age,
-            isOutdated = (uiState as? ForecastReadyUiState)?.isOutdated == true,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .onSizeChanged { modelButtonBottomPx = it.height }
-                .padding(start = HELP_BUTTON_END, top = 8.dp, end = 8.dp),
-        )
     }
 }
 
@@ -317,6 +340,7 @@ private fun ForecastDialogs(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
+    isHelpInModelList: Boolean,
     onOpen: (ForecastDialog?) -> Unit,
 ) {
     val onDismiss = { onOpen(null) }
@@ -346,6 +370,11 @@ private fun ForecastDialogs(
                     actions.onModelSelected(model)
                     onDismiss()
                 },
+                onOpenHelp = if (isHelpInModelList && uiState is ForecastReadyUiState) {
+                    { onOpen(ForecastDialog.HELP) }
+                } else {
+                    null
+                },
             )
         }
         ForecastDialog.HELP -> if (uiState is ForecastReadyUiState) {
@@ -372,11 +401,6 @@ internal val ForecastUiState.canRefresh: Boolean
 
 internal val ForecastUiState.isRefreshing: Boolean
     get() = (this as? ForecastReadyUiState)?.isRefreshing == true
-
-private val HELP_BUTTON_START = 40.dp
-
-// The help button is 48 dp wide; the model button wraps its label instead of covering it.
-private val HELP_BUTTON_END = HELP_BUTTON_START + 48.dp + 4.dp
 
 @Preview(name = "Forecast", showBackground = true, widthDp = 360, heightDp = 740)
 @Composable

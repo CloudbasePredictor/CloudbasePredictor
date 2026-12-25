@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
-import { CHART_BUTTONS_HEIGHT, fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
+import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import { forecastFixtureForToday } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -356,7 +356,6 @@ async function readChart(page, mode, previousFingerprint) {
   const metrics = await page.evaluate(measureChartPixels, {
     base64Png,
     cssWidth: clip.width,
-    skippedTop: CHART_BUTTONS_HEIGHT,
   });
   const difference = previousFingerprint === null ? 1 : fingerprintDifferenceRatio(metrics.fingerprint, previousFingerprint);
   const percent = (ratio) => `${(ratio * 100).toFixed(1)}%`;

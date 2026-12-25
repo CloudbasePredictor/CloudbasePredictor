@@ -43,10 +43,10 @@ The browser gate verifies:
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
-  drawing region, nonblank screenshot pixels below the buttons over the chart, and a visual fingerprint distinct
+  drawing region, nonblank screenshot pixels across the chart, and a visual fingerprint distinct
   from the other three renderers;
-- the Cloud chart starting right below the model button and its caption with the
-  sunshine row and its sun symbol;
+- the Cloud chart starting with the sunshine row and its sun symbol at the top
+  of the chart, with no controls over it;
 - the DOM-hosted MapLibre adapter, its visibly sized real canvas,
   accessibility-tree layer and geolocation controls, and its lazy chunk after
   startup (by stable name when available, otherwise by a MapLibre content
@@ -81,7 +81,7 @@ The browser gate verifies:
   at 480 px of height, the rail gives way to the map button of the header below
   600 px of width, an open dialog and the loaded forecast survive turning the
   phone, the forecast is alone at first, the map that the rail opens beside it
-  leaves a readable chart, the age of the forecast and every control in sight and is
+  leaves a readable chart, the source of the forecast and every control in sight and is
   back after turning the phone twice, also the narrowest map keeps its controls apart and
   offers every layer, and Settings, About and the map with its manual form work
   beside the rail;
@@ -94,9 +94,11 @@ The browser gate verifies:
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, and one step back leads
   from a map that was moved several times to the place before;
+- the place name at 390x844 and beside the map at 1440x900: a name too long for its
+  room shrinks and is drawn whole, it does not end in an ellipsis;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
-  gets the height, every control whole and on screen, the way to the map, the
-  settings, About and back with real mouse clicks, and the favorites in reach
+  gets the height, every control whole and on screen, help in the place row, the
+  way to the map, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
   request for exactly the coordinates that the card names;

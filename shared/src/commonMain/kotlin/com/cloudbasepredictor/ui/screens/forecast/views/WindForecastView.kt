@@ -634,8 +634,14 @@ private fun WindChartCanvas(
         )
 
         val timeBaseline = size.height - 4.dp.toPx()
+        val labelStepHours = timeLabelStepMinutes(
+            baseMinutes = 3 * MINUTES_IN_HOUR,
+            widthPerMinute = columnWidth / MINUTES_IN_HOUR,
+            labelWidth = textMeasurer.measureCanvasText("00", timeLabelStyle).size.width.toFloat(),
+            gap = TIME_LABEL_GAP.toPx(),
+        ) / MINUTES_IN_HOUR
         chart.hours.forEachIndexed { index, hour ->
-            if ((hour - chart.hours.first()) % 3 != 0) return@forEachIndexed
+            if ((hour - chart.hours.first()) % labelStepHours != 0) return@forEachIndexed
             val x = plotLeft + index * columnWidth + columnWidth / 2f
             drawCanvasText(
                 textMeasurer = textMeasurer,

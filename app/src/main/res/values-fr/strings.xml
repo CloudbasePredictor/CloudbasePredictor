@@ -32,6 +32,11 @@
     <string name="cd_mode_wind">Vent</string>
     <string name="cd_mode_thermic">Thermique</string>
     <string name="cd_mode_cloud">Nuages</string>
+    <!-- The names under the icons of the views; short, as they share a phone's width. -->
+    <string name="label_mode_stuve">Stüve</string>
+    <string name="label_mode_wind">Vent</string>
+    <string name="label_mode_thermic">Thermique</string>
+    <string name="label_mode_cloud">Nuages</string>
 
     <!-- SaveFavoriteDialog -->
     <string name="dialog_title_edit_favorite">Modifier le favori</string>

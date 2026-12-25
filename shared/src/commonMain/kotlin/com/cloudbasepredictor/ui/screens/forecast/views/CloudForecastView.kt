@@ -63,7 +63,7 @@ import kotlin.math.max
 import kotlin.math.sin
 import androidx.compose.ui.tooling.preview.Preview
 
-/** The first row starts [topOverlayClearance] below the top, clear of controls drawn over the chart. */
+/** The rows from the top of the chart down to the time axis; they scroll where the height is too small. */
 @Composable
 fun CloudForecastView(
     uiState: ForecastReadyUiState,
@@ -71,7 +71,6 @@ fun CloudForecastView(
     modifier: Modifier = Modifier,
     description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
-    topOverlayClearance: Dp = CLOUD_TOP_OVERLAY_CLEARANCE,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -86,8 +85,7 @@ fun CloudForecastView(
             )
         }
         val sunshineRowHeight = with(density) { sunshineLayout.height.toDp() }
-        val minimumRowsHeight = topOverlayClearance +
-            sunshineRowHeight +
+        val minimumRowsHeight = sunshineRowHeight +
             RADIATION_ROW_HEIGHT +
             CLOUD_LAYERS_HEIGHT +
             RAIN_ROW_HEIGHT
@@ -113,8 +111,6 @@ fun CloudForecastView(
                     .fillMaxWidth()
                     .height(scrollContentHeight),
             ) {
-                Spacer(modifier = Modifier.height(topOverlayClearance))
-
                 // Sunshine duration row (short)
                 CloudSunshineCanvas(
                     chart = uiState.cloudChart,
@@ -666,8 +662,14 @@ private fun CloudTimeAxisCanvas(
 
         val columnWidth = plotWidth / chart.hours.size
 
+        val labelStepHours = timeLabelStepMinutes(
+            baseMinutes = 3 * MINUTES_IN_HOUR,
+            widthPerMinute = columnWidth / MINUTES_IN_HOUR,
+            labelWidth = textMeasurer.measureCanvasText("00", hourLabelStyle).size.width.toFloat(),
+            gap = TIME_LABEL_GAP.toPx(),
+        ) / MINUTES_IN_HOUR
         chart.hours.forEachIndexed { index, hour ->
-            if ((hour - chart.hours.first()) % 3 != 0) return@forEachIndexed
+            if ((hour - chart.hours.first()) % labelStepHours != 0) return@forEachIndexed
             val labelCenterX = plotLeft + index * columnWidth + columnWidth / 2f
             drawCanvasText(
                 textMeasurer = textMeasurer,
@@ -770,7 +772,6 @@ private fun radiationColor(wm2: Float): Color {
 private val CLOUD_COLOR = Color(0xFF78909C)
 
 private val LEFT_AXIS_WIDTH = 60.dp
-private val CLOUD_TOP_OVERLAY_CLEARANCE = 64.dp
 private const val CLOUD_ROW_GAP_COUNT = 4
 private val SUNSHINE_ROW_MIN_HEIGHT = 32.dp
 private val SUNSHINE_VALUE_FONT_SIZE = 9.sp

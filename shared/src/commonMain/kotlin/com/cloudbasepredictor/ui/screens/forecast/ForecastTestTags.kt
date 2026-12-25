@@ -36,6 +36,9 @@ object ForecastTestTags {
 
     const val HELP_BUTTON = "forecast_help_button"
 
+    /** The help in the model list, where the header has no room for [HELP_BUTTON]. */
+    const val MODEL_LIST_HELP = "forecast_model_list_help"
+
     const val MODEL_SELECTOR_BUTTON = "forecast_model_selector_button"
     const val FORECAST_CAPTION = "forecast_caption"
     const val FORECAST_CAPTION_LINK = "forecast_caption_link"

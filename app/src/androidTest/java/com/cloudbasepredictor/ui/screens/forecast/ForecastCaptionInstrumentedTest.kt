@@ -42,9 +42,9 @@ class ForecastCaptionInstrumentedTest {
             CompositionLocalProvider(LocalUriHandler provides uriHandler) {
                 CloudbasePredictorTheme {
                     ForecastScreen(
-                        // No chart lies under this caption, so nothing else takes a tap beside the words.
+                        // Outdated, so the age stands in red on a line below the words.
                         uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD)
-                            .copy(age = ForecastAge(3, ForecastAgeUnit.HOURS)),
+                            .copy(age = ForecastAge(3, ForecastAgeUnit.HOURS), isStale = true),
                         onDateSelected = {},
                         onOpenMap = {},
                     )
@@ -53,13 +53,11 @@ class ForecastCaptionInstrumentedTest {
         }
 
         val link = composeRule.onNodeWithTag(ForecastTestTags.FORECAST_CAPTION_LINK)
-        val caption = composeRule.onNodeWithTag(ForecastTestTags.FORECAST_CAPTION)
-        // Between the button and the words, and on the other words of the caption.
+        // Between the button and the words, beside them and on the age below them.
         val nearMisses = mapOf<String, () -> Unit>(
             "above the words" to { link.performTouchInput { click(Offset(centerX, -1.dp.toPx())) } },
             "left of the words" to { link.performTouchInput { click(Offset(-3.dp.toPx(), centerY)) } },
-            "start of the caption" to { caption.performTouchInput { click(Offset(1f, centerY)) } },
-            "age of the forecast" to { caption.performTouchInput { click(Offset(right - 1f, centerY)) } },
+            "age of the forecast" to { link.performTouchInput { click(Offset(centerX, bottom + 4.dp.toPx())) } },
         )
         nearMisses.forEach { (name, tap) ->
             tap()
