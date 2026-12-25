@@ -513,6 +513,7 @@ fun buildWindChartFromData(
                 hour = hp.hour,
                 speedKmh = hp.windSpeed10mKmh?.toFloat(),
                 directionDeg = hp.windDirection10mDeg?.toFloat(),
+                gustKmh = hp.windGusts10mKmh?.toFloat(),
             )
         },
     )

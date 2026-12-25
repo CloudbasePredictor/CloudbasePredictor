@@ -42,6 +42,8 @@ data class WindSurfaceSample(
     val speedKmh: Float?,
     /** Wind direction, degrees (meteorological: the direction the wind comes FROM). */
     val directionDeg: Float?,
+    /** Strongest gust 10 m above the terrain in the hour, km/h; null when the model or the saved forecast has none. */
+    val gustKmh: Float? = null,
 )
 
 /** Band boundaries around a data level for wind chart display. */
@@ -135,18 +137,21 @@ fun buildPlaceholderWindForecastChart(
 
 /**
  * 10 m wind for the row under the placeholder chart. Hours without a value and calm hours span a few
- * hours so that a glyph column shows them at every column width.
+ * hours so that a glyph column shows them at every column width. Gusts rise to a peak in the afternoon
+ * and are missing in the last hours, so the gust strip shows its whole scale and its hatching.
  */
 @Suppress("MagicNumber")
 private fun placeholderSurfaceWind(hours: List<Int>, dayPhase: Float): List<WindSurfaceSample> = hours.map { hour ->
     val timeNorm = (hour - 6f) / 16f
+    val gustKmh = if (hour >= 21) null else 6f + sin(timeNorm * PI.toFloat() + dayPhase).coerceAtLeast(0f) * 34f
     when (hour) {
-        in 9..10 -> WindSurfaceSample(hour = hour, speedKmh = null, directionDeg = null)
-        in 15..20 -> WindSurfaceSample(hour = hour, speedKmh = 0.4f, directionDeg = 90f)
+        in 9..10 -> WindSurfaceSample(hour = hour, speedKmh = null, directionDeg = null, gustKmh = gustKmh)
+        in 15..20 -> WindSurfaceSample(hour = hour, speedKmh = 0.4f, directionDeg = 90f, gustKmh = gustKmh)
         else -> WindSurfaceSample(
             hour = hour,
             speedKmh = (4f + sin(timeNorm * PI.toFloat() + dayPhase) * 9f).coerceAtLeast(1.5f),
             directionDeg = (200f + timeNorm * 120f) % 360f,
+            gustKmh = gustKmh,
         )
     }
 }

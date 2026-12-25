@@ -54,6 +54,17 @@ class TranslatedHelpTest {
         }
     }
 
+    /** The gust strip is named in the altitude axis column, 52 dp wide, which holds 10 characters at 8 sp. */
+    @Test
+    fun gustLabelFitsTheAxisColumnAndHelpExplainsTheStrip() {
+        translations().forEach { file ->
+            val gusts = file.string("chart_wind_gusts")
+            val message = "${file.parentFile?.name}: $gusts"
+            assertTrue(message, gusts.isNotBlank() && gusts.drawnLength() <= GUST_LABEL_CHARACTERS)
+            assertTrue(message, file.string("help_wind_gusts").contains("10 m"))
+        }
+    }
+
     /** Thai marks above and below a letter take no width. */
     private fun String.drawnLength(): Int = count { it.category != CharCategory.NON_SPACING_MARK }
 
@@ -76,6 +87,7 @@ class TranslatedHelpTest {
 
     private companion object {
         const val PANEL_CHARACTERS = 37
+        const val GUST_LABEL_CHARACTERS = 10
         val LIMIT_REASONS = listOf(
             "heating", "inversion", "cloud_base", "profile_top", "rain", "weak_sun", "wind_shear", "missing_data",
         )

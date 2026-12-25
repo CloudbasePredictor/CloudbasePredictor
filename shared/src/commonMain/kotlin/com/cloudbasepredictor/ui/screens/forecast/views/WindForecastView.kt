@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -75,6 +76,9 @@ import com.cloudbasepredictor.ui.screens.forecast.placeWindSurfaceRowTexts
 import com.cloudbasepredictor.ui.screens.forecast.windHourClusterSize
 import com.cloudbasepredictor.ui.screens.forecast.windSurfaceRowCell
 import com.cloudbasepredictor.ui.screens.forecast.windSurfaceTooltipValue
+import com.cloudbasepredictor.ui.screens.forecast.windGustStripColor
+import com.cloudbasepredictor.ui.screens.forecast.windGustTooltipValue
+import com.cloudbasepredictor.ui.screens.forecast.hasWindGustStrip
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
 import com.cloudbasepredictor.ui.screens.forecast.buildWindProfiles
 import com.cloudbasepredictor.ui.screens.forecast.interpolateWind
@@ -84,6 +88,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -109,6 +114,7 @@ fun WindForecastView(
             elevationKm = uiState.elevationKm,
             displayUnits = uiState.displayUnits,
             calmText = strings.windCalm,
+            gustsText = strings.windGusts,
             onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
             overlayBackHandler = overlayBackHandler,
             description = description,
@@ -135,6 +141,7 @@ private fun WindChartCanvas(
     elevationKm: Float,
     displayUnits: DisplayUnits,
     calmText: String,
+    gustsText: String,
     onVisibleTopAltitudeChange: (Float) -> Unit,
     description: String,
     modifier: Modifier = Modifier,
@@ -190,6 +197,13 @@ private fun WindChartCanvas(
             fontWeight = FontWeight.Bold,
         )
     }
+    val gustLabelStyle = remember(axisLabelColor) {
+        TextStyle(
+            color = axisLabelColor,
+            fontSize = 8.sp,
+            fontFamily = FontFamily.Monospace,
+        )
+    }
     val legendLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -227,6 +241,9 @@ private fun WindChartCanvas(
     val surfaceTextLayouts = remember(textMeasurer, surfaceValueStyle, density) { HashMap<String, TextLayoutResult>() }
     val surfaceTextLayout: (String) -> TextLayoutResult = { text ->
         surfaceTextLayouts.getOrPut(text) { textMeasurer.measureCanvasText(text, surfaceValueStyle) }
+    }
+    val gustLabelLayout = remember(textMeasurer, gustsText, gustLabelStyle, density) {
+        textMeasurer.measureCanvasText(gustsText, gustLabelStyle)
     }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
@@ -280,12 +297,21 @@ private fun WindChartCanvas(
             val valueHeight = surfaceTextLayout(WIND_SURFACE_CALM_NUMBER).size.height
             max(WIND_SURFACE_ROW_HEIGHT.toPx(), valueHeight + 1.dp.toPx())
         }
+        // The gust strip goes with the 10 m row when at least one hour has a gust. Its label may reach into the
+        // space above the legend; only a larger font scale makes the slot grow.
+        val showGustStrip = surfaceRowHeight > 0f && hasWindGustStrip(chart.surfaceWind)
+        val gustSlotHeight = if (!showGustStrip) {
+            0f
+        } else {
+            max(WIND_GUST_SLOT_HEIGHT.toPx(), gustLabelLayout.size.height - WIND_GUST_LABEL_OVERHANG.toPx())
+        }
 
         val plotLeft = axisWidth
         val plotTop = 0f
         val plotRight = size.width
-        val plotBottom = size.height - bottomAxisHeight - surfaceRowHeight
+        val plotBottom = size.height - bottomAxisHeight - surfaceRowHeight - gustSlotHeight
         val surfaceRowBottom = plotBottom + surfaceRowHeight
+        val gustSlotBottom = surfaceRowBottom + gustSlotHeight
         val plotWidth = plotRight - plotLeft
         val plotHeight = plotBottom - plotTop
 
@@ -552,6 +578,24 @@ private fun WindChartCanvas(
                 baselineY = titleBaseline,
                 style = unitLabelStyle,
             ).verticalSpanAt(titleBaseline)
+            if (showGustStrip) {
+                val stripTop = surfaceRowBottom + WIND_GUST_STRIP_GAP.toPx()
+                val stripHeight = WIND_GUST_STRIP_HEIGHT.toPx()
+                drawWindGustStrip(
+                    hours = chart.hours,
+                    surfaceByHour = surfaceByHour,
+                    plotLeft = plotLeft,
+                    top = stripTop,
+                    height = stripHeight,
+                    columnWidth = columnWidth,
+                    hatchBackground = lerp(surfaceColor, onSurfaceColor, 0.1f),
+                    hatchLine = lerp(surfaceColor, onSurfaceColor, 0.3f),
+                )
+                drawText(
+                    textLayoutResult = gustLabelLayout,
+                    topLeft = Offset(8.dp.toPx(), stripTop + stripHeight / 2f - gustLabelLayout.size.height / 2f),
+                )
+            }
         }
 
         // Axis labels
@@ -602,7 +646,7 @@ private fun WindChartCanvas(
 
         // Wind speed color legend and time axis at bottom.
         val legendSteps = listOf(0f, 5f, 10f, 15f, 20f, 30f, 40f, 50f, 60f)
-        val legendY = surfaceRowBottom + 4.dp.toPx()
+        val legendY = gustSlotBottom + 4.dp.toPx()
         val swatchH = 6.dp.toPx()
         val legendItemWidth = (plotWidth) / legendSteps.size
         val legendBaseline = legendY + swatchH + with(density) { 9.sp.toPx() } + 1.dp.toPx()
@@ -690,8 +734,9 @@ private fun WindChartCanvas(
 
         // ── Crosshair overlay ──────────────────────────────────
         crosshairPos?.let { pos ->
-            // In the row the cursor reads the exact 10 m value of the hour; below it, as before, the plot bottom.
-            val inSurfaceRow = isInWindSurfaceRow(pos.y, plotBottom, surfaceRowBottom)
+            // In the row and its gust strip the cursor reads the exact 10 m values of the hour; below them, as
+            // before, the plot bottom.
+            val inSurfaceRow = isInWindSurfaceRow(pos.y, plotBottom, gustSlotBottom)
             val cx = pos.x.coerceIn(plotLeft, plotRight)
             val cy = if (inSurfaceRow) plotBottom + surfaceRowHeight / 2f else pos.y.coerceIn(plotTop, plotBottom)
 
@@ -751,6 +796,9 @@ private fun WindChartCanvas(
             if (inSurfaceRow) {
                 tooltipLines += "$hourText  $WIND_SURFACE_ROW_TITLE"
                 tooltipLines += windSurfaceTooltipValue(surfaceByHour[hour], displayUnits, calmText)
+                if (showGustStrip) {
+                    tooltipLines += windGustTooltipValue(surfaceByHour[hour], displayUnits, gustsText)
+                }
             } else {
                 val sample = profileByHour[hour]?.let { profile -> interpolateWind(profile, altKm) }
                 tooltipLines += "$hourText  ${formatAltitudeKm(altKm, displayUnits)}"
@@ -1108,6 +1156,41 @@ private fun DrawScope.drawWindSurfaceRow(
     }
 }
 
+/**
+ * The strip of the forecast 10 m gusts under the 10 m row: each hour column in the color of its gust on the
+ * scale of the chart, hatched in grey where the hour has no gust value.
+ */
+private fun DrawScope.drawWindGustStrip(
+    hours: List<Int>,
+    surfaceByHour: Map<Int, WindSurfaceSample>,
+    plotLeft: Float,
+    top: Float,
+    height: Float,
+    columnWidth: Float,
+    hatchBackground: Color,
+    hatchLine: Color,
+) {
+    val hatchStep = WIND_GUST_HATCH_STEP.toPx()
+    val hatchWidth = 1.dp.toPx()
+    hours.forEachIndexed { index, hour ->
+        val left = plotLeft + index * columnWidth
+        val color = windGustStripColor(surfaceByHour[hour]?.gustKmh)
+        if (color != null) {
+            drawRect(color = color, topLeft = Offset(left, top), size = Size(columnWidth, height))
+            return@forEachIndexed
+        }
+        drawRect(color = hatchBackground, topLeft = Offset(left, top), size = Size(columnWidth, height))
+        // Lines rising to the right at 45°, on one pattern across neighboring columns, clipped to this column.
+        clipRect(left = left, top = top, right = left + columnWidth, bottom = top + height) {
+            var x = floor((left - height - plotLeft) / hatchStep) * hatchStep + plotLeft
+            while (x < left + columnWidth) {
+                drawLine(hatchLine, Offset(x, top + height), Offset(x + height, top), hatchWidth)
+                x += hatchStep
+            }
+        }
+    }
+}
+
 /** Background color for interpolated wind samples. */
 private fun windSpeedBgColor(speedKmh: Float): Color {
     return windSpeedColor(speedKmh).copy(alpha = 0.68f)
@@ -1143,6 +1226,15 @@ private val WIND_BOTTOM_AXIS_HEIGHT = 48.dp
 private val WIND_TIME_AXIS_HEIGHT = 16.dp
 private val WIND_SURFACE_ROW_HEIGHT = 14.dp
 private val WIND_SURFACE_ARROW_LENGTH = 10.dp
+
+/** The gust strip: a 1 dp gap under the 10 m row and the 6 dp strip, so the chart grows by 7 dp. */
+private val WIND_GUST_STRIP_GAP = 1.dp
+private val WIND_GUST_STRIP_HEIGHT = 6.dp
+private val WIND_GUST_SLOT_HEIGHT = WIND_GUST_STRIP_GAP + WIND_GUST_STRIP_HEIGHT
+
+/** How far the gust label may reach below the slot, into the space above the legend. */
+private val WIND_GUST_LABEL_OVERHANG = 4.dp
+private val WIND_GUST_HATCH_STEP = 4.dp
 private val MODEL_LEVEL_MARKER_HALF_HEIGHT = 4.dp
 
 @Preview(name = "Wind Default", showBackground = true, widthDp = 420, heightDp = 720)
@@ -1204,6 +1296,17 @@ private fun WindForecastViewNarrowPreview() {
         WindForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.WIND),
+        )
+    }
+}
+
+@Preview(name = "Wind Saved Without Gusts", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun WindForecastViewWithoutGustsPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.windWithoutGustsState,
         )
     }
 }

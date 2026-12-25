@@ -231,4 +231,55 @@ class WindSurfaceRowTest {
         const val DIGIT_WIDTH_EM = 0.6f
         const val EPSILON = 0.001f
     }
+
+    @Test
+    fun theGustOfTheTappedHourShowsInTheChosenUnit() {
+        val gusty = WindSurfaceSample(14, speedKmh = 12f, directionDeg = 330f, gustKmh = 33f)
+
+        assertEquals("gusts 33 km/h", windGustTooltipValue(gusty, kmh, "gusts"))
+        assertEquals("gusts 9.2 m/s", windGustTooltipValue(gusty, mps, "gusts"))
+        assertEquals("Böen 18 kt", windGustTooltipValue(gusty, UnitPreset.AVIATION.resolveDisplayUnits(), "Böen"))
+        assertEquals("gusts 21 mph", windGustTooltipValue(gusty, UnitPreset.IMPERIAL.resolveDisplayUnits(), "gusts"))
+    }
+
+    @Test
+    fun anHourWithoutAGustShowsADashAndAHatchedStrip() {
+        val withoutGust = sample(speedKmh = 12f, directionDeg = 330f)
+
+        assertEquals("gusts $WIND_SURFACE_NO_VALUE", windGustTooltipValue(withoutGust, kmh, "gusts"))
+        assertEquals("gusts $WIND_SURFACE_NO_VALUE", windGustTooltipValue(null, kmh, "gusts"))
+        assertEquals(null, windGustStripColor(withoutGust.gustKmh))
+    }
+
+    @Test
+    fun aForecastWithoutAnyGustDrawsNoStrip() {
+        // Saved before gusts were requested, or from a model without them: the chart keeps its old height.
+        val noGusts = listOf(9, 12, 15).map { WindSurfaceSample(it, speedKmh = 12f, directionDeg = 330f) }
+        assertFalse(hasWindGustStrip(noGusts))
+        assertFalse(hasWindGustStrip(emptyList()))
+    }
+
+    @Test
+    fun aForecastWithSomeGustsDrawsTheStripAndHatchesOnlyTheHoursWithoutOne() {
+        val partly = listOf(
+            WindSurfaceSample(9, speedKmh = 8f, directionDeg = 300f, gustKmh = 18f),
+            WindSurfaceSample(12, speedKmh = 12f, directionDeg = 330f),
+            WindSurfaceSample(15, speedKmh = 15f, directionDeg = 340f, gustKmh = 31.7f),
+        )
+        assertTrue(hasWindGustStrip(partly))
+        val colors = partly.map { windGustStripColor(it.gustKmh) }
+        assertEquals(listOf(true, false, true), colors.map { it != null })
+    }
+
+    @Test
+    fun theGustStripUsesTheWindColorScaleOfTheChart() {
+        assertEquals(windSpeedColor(33f).copy(alpha = WIND_GUST_STRIP_ALPHA), windGustStripColor(33f))
+        // Calm gusts are the blue of the scale start, gusts above the scale the red of its maximum.
+        assertEquals(windSpeedColor(0f).copy(alpha = WIND_GUST_STRIP_ALPHA), windGustStripColor(0f))
+        assertEquals(windGustStripColor(WIND_SPEED_COLOR_SCALE_MAX_KMH), windGustStripColor(95f))
+        // A gust of 33 km/h is not drawn like the 12 km/h mean wind beside it.
+        assertTrue(windGustStripColor(33f) != windGustStripColor(12f))
+        val gust = requireNotNull(windGustStripColor(33f))
+        assertTrue(gust.green > gust.blue, "33 km/h lies between the green and the yellow of the scale: $gust")
+    }
 }

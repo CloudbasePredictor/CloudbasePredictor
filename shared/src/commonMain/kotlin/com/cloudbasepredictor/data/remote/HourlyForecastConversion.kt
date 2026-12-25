@@ -74,6 +74,7 @@ fun OpenMeteoHourlyForecastResponse.toHourlyForecastData(): HourlyForecastData {
             liftedIndexC = hourly.liftedIndex?.getOrNull(i),
             convectiveInhibitionJKg = hourly.convectiveInhibition?.getOrNull(i),
             boundaryLayerHeightM = hourly.boundaryLayerHeight?.getOrNull(i),
+            windGusts10mKmh = hourly.windGusts10m?.getOrNull(i),
         )
     }
 
@@ -163,6 +164,11 @@ data class HourlyPoint(
     val convectiveInhibitionJKg: Double? = null,
     /** Model-supplied boundary-layer height, metres above ground. */
     val boundaryLayerHeightM: Double? = null,
+    /**
+     * Strongest gust 10 m above the ground in the preceding hour, km/h. Null when the model gives none and in
+     * forecasts saved before gusts were requested.
+     */
+    val windGusts10mKmh: Double? = null,
 )
 
 /**

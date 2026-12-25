@@ -56,6 +56,8 @@ data class OpenMeteoHourlyResponse(
     val windSpeed10m: List<Double?>? = null,
     @SerialName("wind_direction_10m")
     val windDirection10m: List<Double?>? = null,
+    @SerialName("wind_gusts_10m")
+    val windGusts10m: List<Double?>? = null,
 
     // --- CAPE ---
     val cape: List<Double?>? = null,

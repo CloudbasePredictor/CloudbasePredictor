@@ -241,6 +241,24 @@ class ForecastChartBuildersWindTest {
         assertEquals(chart.hours, chart.surfaceWind.map { it.hour })
     }
 
+    @Test
+    fun buildWindChartFromData_keepsTheGustOfEveryHourAndItsGaps() {
+        val levels = listOf(level(500, -20.0, -25.0, 20.0, 90.0, 5_600.0))
+        val hours = listOf(
+            openMeteoFozaHour(10, 12.5, 270.0, levels).copy(windGusts10mKmh = 31.7),
+            // A gust without a 10 m mean wind is still shown, and a mean wind without a gust is hatched.
+            openMeteoFozaHour(12, null, null, levels).copy(windGusts10mKmh = 22.0),
+            openMeteoFozaHour(14, 8.0, 180.0, levels),
+        )
+        val chart = buildWindChartFromData(
+            hourlyData = HourlyForecastData(45.9, 6.13, 500.0, hours, dailyForecasts = emptyList()),
+            dayIndex = 0,
+            maxAltitudeKm = 6.5f,
+        )
+
+        assertEquals(listOf(31.7f, 22f, null), chart.surfaceWind.map { it.gustKmh })
+    }
+
     private fun openMeteoFozaIconSeamlessWindData(): HourlyForecastData {
         return HourlyForecastData(
             latitude = 45.82,

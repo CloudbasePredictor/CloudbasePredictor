@@ -247,4 +247,73 @@ class HourlyForecastConversionTest {
         assertNull(level850.relativeHumidityPercent)
         assertNull(level850.cloudCoverPercent)
     }
+
+    @Test
+    fun gustsAreRequestedAndMappedPerHourWithGapsKept() {
+        assertTrue("wind_gusts_10m" in HOURLY_VARIABLES.split(","))
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
+        val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(
+            """
+            {
+              "latitude": 47.66,
+              "longitude": 11.5,
+              "hourly": {
+                "time": ["2026-04-18T12:00", "2026-04-18T13:00", "2026-04-18T14:00"],
+                "wind_speed_10m": [11.0, 12.0, 9.0],
+                "wind_gusts_10m": [29.5, null, 33.1]
+              }
+            }
+            """.trimIndent(),
+        )
+
+        val gusts = response.toHourlyForecastData().hourlyPoints.map { it.windGusts10mKmh }
+
+        assertEquals(listOf(29.5, null, 33.1), gusts)
+        val withoutGusts = response.copy(hourly = response.hourly.copy(windGusts10m = null))
+        val missing = withoutGusts.toHourlyForecastData().hourlyPoints.map { it.windGusts10mKmh }
+        assertEquals(listOf(null, null, null), missing)
+    }
+
+    @Test
+    fun aForecastSavedBeforeGustsWereRequestedStillDecodesWithoutGusts() {
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
+        val saved = json.decodeFromString<HourlyForecastData>(
+            """
+            {
+              "latitude": 47.66,
+              "longitude": 11.5,
+              "elevation": 1523.0,
+              "hourlyPoints": [
+                {
+                  "date": "2026-04-18",
+                  "hour": 12,
+                  "temperature2mC": 10.8,
+                  "dewPoint2mC": 1.8,
+                  "cloudCoverLowPercent": 0.0,
+                  "cloudCoverMidPercent": 0.0,
+                  "cloudCoverHighPercent": 0.0,
+                  "precipitationMm": 0.0,
+                  "precipitationProbabilityPercent": 0.0,
+                  "windSpeed10mKmh": 11.0,
+                  "windDirection10mDeg": 330.0,
+                  "capeJKg": 0.0,
+                  "freezingLevelHeightM": 2600.0,
+                  "pressureLevels": []
+                }
+              ],
+              "dailyForecasts": []
+            }
+            """.trimIndent(),
+        )
+
+        val point = saved.hourlyPoints.single()
+        assertEquals(11.0, point.windSpeed10mKmh)
+        assertNull(point.windGusts10mKmh)
+    }
 }

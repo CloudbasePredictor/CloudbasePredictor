@@ -218,6 +218,7 @@
     <string name="chart_rain">Lluvia</string>
     <string name="chart_wind_no_data">Sin datos de viento a estas alturas.</string>
     <string name="chart_wind_calm">calma</string>
+    <string name="chart_wind_gusts">ráfagas</string>
     <string name="chart_parcel">Parcela</string>
     <string name="chart_altitude">Alt.</string>
     <string name="chart_air_lift">Ascenso</string>
@@ -276,6 +277,7 @@
     <string name="help_wind_summary">Los colores de la velocidad del viento van del azul al rojo pasando por el verde; el rojo marca el máximo de la escala ({unit}):</string>
     <string name="help_wind_model_levels_info">Los marcadores del borde derecho indican alturas con datos de viento directos del modelo. Los valores intermedios se interpolan para la hora seleccionada.</string>
     <string name="help_wind_surface_row">La fila «10 m» muestra el viento previsto a 10 m sobre el suelo con la misma escala de colores. Un guion indica que no hay datos; calma o 0, que no hay viento. Toca la fila para ver el valor exacto de la hora.</string>
+    <string name="help_wind_gusts">La franja estrecha bajo la fila «10 m» muestra las ráfagas previstas a 10 m sobre el suelo con la misma escala de colores; el rayado gris indica que el modelo no da ráfaga para esa hora. Toca la fila o la franja para ver la ráfaga exacta.</string>
     <string name="help_wind_moisture_title">Indicadores de humedad:</string>
     <string name="help_wind_ccl_line">Línea CCL naranja: base estimada de los cúmulos cuando el calentamiento es suficiente.</string>
 

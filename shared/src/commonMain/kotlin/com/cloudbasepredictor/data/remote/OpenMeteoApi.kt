@@ -151,7 +151,7 @@ internal const val HOURLY_VARIABLES =
     "temperature_2m,dew_point_2m," +
     "cloud_cover_low,cloud_cover_mid,cloud_cover_high," +
     "precipitation,precipitation_probability," +
-    "wind_speed_10m,wind_direction_10m," +
+    "wind_speed_10m,wind_direction_10m,wind_gusts_10m," +
     "cape,lifted_index,convective_inhibition,boundary_layer_height,freezing_level_height," +
     "surface_pressure,shortwave_radiation,sunshine_duration,is_day," +
     "temperature_1000hPa,temperature_975hPa,temperature_950hPa,temperature_925hPa,temperature_900hPa," +

@@ -93,6 +93,14 @@ object ForecastPreviewData {
     /** A place without a name: its coordinates stand in the header, the longest usual name. */
     val coordinatesName = "${savedPlace.latitude}, ${savedPlace.longitude}"
 
+    /** A forecast saved before gusts were requested: the strip under the 10 m row is hatched throughout. */
+    val windWithoutGustsState = readyState.copy(
+        selectedForecastMode = ForecastMode.WIND,
+        windChart = readyState.windChart.copy(
+            surfaceWind = readyState.windChart.surfaceWind.map { it.copy(gustKmh = null) },
+        ),
+    )
+
     val windWithoutLevelsState = readyState.copy(
         selectedForecastMode = ForecastMode.WIND,
         windChart = readyState.windChart.copy(
@@ -132,6 +140,7 @@ object ForecastPreviewData {
         windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):",
         windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
         windSurfaceRowInfo = "The “10 m” row shows the forecast wind 10 m above the ground on the same color scale. A dash means no data; calm or 0 means no wind. Tap the row for the exact value of the hour.",
+        windGustsInfo = "The thin strip under the “10 m” row shows the forecast gusts 10 m above the ground on the same color scale; grey hatching means the model gives no gust for that hour. Tap the row or the strip for the exact gust.",
         windMoistureTitle = "Moisture cues:",
         windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",
         cloudTitle = "Cloud forecast help",
@@ -156,6 +165,7 @@ object ForecastPreviewData {
         rain = "Rain",
         windNoData = "No wind data at these heights.",
         windCalm = "calm",
+        windGusts = "gusts",
         parcel = "Parcel",
         altitude = "Alt",
         airLift = "Air lift",
