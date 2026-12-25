@@ -151,6 +151,38 @@ class ThermalTerrainForecastTest {
         assertEquals(970f, terrain.valleyDepthM, 0.01f)
     }
 
+    @Test
+    fun cumulusArePossibleWhenTheTopRangeComesWithin300mOfTheCondensationLevel() {
+        fun noon(spreadC: Float) =
+            analyze(flatNoon.copy(surfaceDewPointC = flatNoon.surfaceTemperatureC - spreadC), FLAT)
+
+        // The 2 m air condenses about 125 m higher per degree of dew point spread (Espy), here from 100 m.
+        val far = noon(spreadC = 14f)
+        assertTops(far, lowM = 988.0f, nominalM = 1191.6f, highM = 1351.7f)
+        assertNull(far.cloudBaseKm)
+        assertNull(far.cumulusPossibleKm, "condensation near 1850 m, 500 m above the top range")
+
+        val near = noon(spreadC = 11f)
+        assertTops(near, lowM = 988.0f, nominalM = 1191.6f, highM = 1351.7f)
+        assertNull(near.cloudBaseKm)
+        val markKm = assertNotNull(near.cumulusPossibleKm, "condensation near 1475 m, 125 m above the top range")
+        assertEquals(1475f, markKm * 1000f, 60f)
+        near.cclKm?.let { assertTrue(markKm <= it, "the lower of the two levels") }
+    }
+
+    @Test
+    fun cumulusPossibleIsNotMarkedWithoutThermalsOrWithADrawnBase() {
+        val evening = flatEvening.copy(surfaceDewPointC = flatEvening.surfaceTemperatureC - 1f)
+        val result = analyze(evening, FLAT)
+
+        assertTrue(result.layers.isEmpty())
+        assertNull(result.cumulusPossibleKm)
+
+        val moist = analyze(flatNoon.copy(surfaceDewPointC = flatNoon.surfaceTemperatureC - 1f), FLAT)
+        assertNotNull(moist.cloudBaseKm)
+        assertNull(moist.cumulusPossibleKm)
+    }
+
     private fun analyze(input: ThermalForecastInput, terrain: ThermalTerrain?): ThermalForecastResult =
         assertNotNull(ThermalForecastEngine.analyze(input.copy(terrain = terrain)))
 

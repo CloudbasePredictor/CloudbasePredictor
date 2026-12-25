@@ -219,6 +219,7 @@
     <string name="chart_heat_dry">მშრალი</string>
     <string name="chart_cloud_layer">ღრუბლის შრე</string>
     <string name="chart_cloud_base">ღრუბლის ფუძე</string>
+    <string name="chart_cumulus_possible_from">შესაძლო გროვა ღრუბლები, სიმაღლიდან</string>
     <string name="chart_diagnostics">დიაგნ.</string>
 
     <!-- Help dialog - Thermic -->
@@ -229,8 +230,8 @@
     <string name="help_thermic_typical_deviation">ზონდირებებთან და ფრენებთან შედარებით თერმიკის მწვერვალი ჩვეულებრივ {typical}-ით განსხვავდება. მთის მწვერვალებზე ის უმეტესად {summit}-ით მაღალია. ხეობების ძირზე გადახრა ორივე მიმართულებით შეიძლება იყოს. ვაკეზე ნოემბერსა და დეკემბერში ის უმეტესად {winter}-ით დაბალია.</string>
     <string name="help_thermic_dashed_lines_title">ხაზები, ზოლები და დიაგნოსტიკა:</string>
     <string name="help_thermic_dry_top_line">ნარინჯისფერი დაშტრიხვა – თერმიკის მწვერვალის გაურკვევლობა</string>
-    <string name="help_thermic_cloud_base_line">ლურჯი გამჭვირვალე არე – შესაძლო ღრუბლის შრე, არა მშრალი აწევა</string>
-    <string name="help_thermic_moist_top_line">იისფერი – ნოტიო/ღრუბლის მწვერვალი</string>
+    <string name="help_thermic_cumulus">ნაცრისფერი ღრუბელი – გროვა ღრუბლები ფუძიდან მწვერვალამდე, აპის თერმიკების გათვლით</string>
+    <string name="help_thermic_cumulus_possible">წყვეტილი ღრუბელი – გროვა ღრუბლები შესაძლებელია ამ სიმაღლიდან; ფუძე გარანტირებული არ არის, დახატული სიმაღლე პროგნოზი არ არის</string>
     <string name="help_thermic_pressure_levels_line">ნაცრისფერი წყვეტილი – წნევის დაუმუშავებელი დონეები</string>
 
     <!-- Help dialog - Skew-T -->

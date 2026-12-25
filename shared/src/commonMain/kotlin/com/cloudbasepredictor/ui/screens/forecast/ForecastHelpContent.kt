@@ -37,6 +37,8 @@ import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudKind
+import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudLegendIcon
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** Title of the help dialog for the selected chart. */
@@ -291,23 +293,28 @@ private fun ThermicDiagnosticLineLegend(strings: ForecastHelpStrings) {
             dashOffDp = 0f,
             label = strings.thermicDryTopLine,
         )
-        ForecastLineLegendRow(
-            color = Color(0xFF2088E0),
-            dashOnDp = 10f,
-            dashOffDp = 4f,
-            label = strings.thermicCloudBaseLine,
-        )
-        ForecastLineLegendRow(
-            color = Color(0xFFA040C0),
-            dashOnDp = 4f,
-            dashOffDp = 6f,
-            label = strings.thermicMoistTopLine,
-        )
+        ThermicCloudLegendRow(kind = ThermicCloudKind.CUMULUS, label = strings.thermicCumulusLegend)
+        ThermicCloudLegendRow(kind = ThermicCloudKind.POSSIBLE, label = strings.thermicCumulusPossibleLegend)
         ForecastLineLegendRow(
             color = MaterialTheme.colorScheme.outline,
             dashOnDp = 2f,
             dashOffDp = 6f,
             label = strings.thermicPressureLevelsLine,
+        )
+    }
+}
+
+@Composable
+private fun ThermicCloudLegendRow(kind: ThermicCloudKind, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ThermicCloudLegendIcon(kind = kind)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

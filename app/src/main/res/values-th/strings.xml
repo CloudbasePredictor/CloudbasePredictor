@@ -218,6 +218,7 @@
     <string name="chart_heat_dry">แห้ง</string>
     <string name="chart_cloud_layer">ชั้นเมฆ</string>
     <string name="chart_cloud_base">ฐานเมฆ</string>
+    <string name="chart_cumulus_possible_from">อาจมีเมฆคิวมูลัสตั้งแต่</string>
     <string name="chart_diagnostics">วินิจฉัย</string>
 
     <!-- Help dialog - Thermic -->
@@ -228,8 +229,8 @@
     <string name="help_thermic_typical_deviation">เมื่อเทียบกับการหยั่งอากาศและการบินจริง ยอดกระแสอากาศร้อนมักคลาดเคลื่อนประมาณ {typical} เหนือยอดเขาส่วนใหญ่สูงเกินไป {summit} เหนือพื้นหุบเขาอาจคลาดเคลื่อนได้ทั้งสองทาง บนพื้นที่ราบในเดือนพฤศจิกายนและธันวาคมส่วนใหญ่ต่ำเกินไป {winter}</string>
     <string name="help_thermic_dashed_lines_title">เส้น แถบ และข้อมูลวินิจฉัย:</string>
     <string name="help_thermic_dry_top_line">ลายเส้นสีส้ม – ความไม่แน่นอนของยอดกระแสอากาศร้อน</string>
-    <string name="help_thermic_cloud_base_line">พื้นที่สีฟ้าโปร่งแสง – ชั้นเมฆที่เป็นไปได้ ไม่ใช่การยกตัวแบบแห้ง</string>
-    <string name="help_thermic_moist_top_line">สีม่วง – ยอดชื้น/ยอดเมฆ</string>
+    <string name="help_thermic_cumulus">เมฆสีเทา – เมฆคิวมูลัสจากฐานเมฆถึงยอดเมฆ ตามการคำนวณเทอร์มอลของแอป</string>
+    <string name="help_thermic_cumulus_possible">เมฆเส้นประ – อาจมีเมฆคิวมูลัสตั้งแต่ความสูงนี้ ฐานเมฆไม่แน่นอน และความสูงที่วาดไม่ใช่การพยากรณ์</string>
     <string name="help_thermic_pressure_levels_line">เส้นประสีเทา – ระดับความกดอากาศดิบ</string>
 
     <!-- Help dialog - Skew-T -->

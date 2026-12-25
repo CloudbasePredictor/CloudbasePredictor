@@ -19,6 +19,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
@@ -57,6 +58,33 @@ class ScreenshotCaptureTest {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.THERMIC),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    /** The cases of the cumulus drawing side by side, from the preview data; not a forecast. */
+    @Test
+    fun captureThermicCloudCases() {
+        captureScreen("forecast_thermic_cloud_cases") {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun captureThermicCloudCasesDark() {
+        captureScreen("forecast_thermic_cloud_cases_dark") {
+            CloudbasePredictorTheme(darkTheme = true) {
+                ForecastScreen(
+                    uiState = ForecastPreviewData.thermicCloudEdgeCasesState,
                     onDateSelected = {},
                     onOpenMap = {},
                 )

@@ -219,6 +219,7 @@
     <string name="chart_heat_dry">trocken</string>
     <string name="chart_cloud_layer">Wolkenschicht</string>
     <string name="chart_cloud_base">Wolkenbasis</string>
+    <string name="chart_cumulus_possible_from">Cumulus möglich ab</string>
     <string name="chart_diagnostics">Diagnose</string>
 
     <!-- Help dialog - Thermic -->
@@ -229,8 +230,8 @@
     <string name="help_thermic_typical_deviation">Im Vergleich mit Radiosonden und Flügen weicht die Thermikobergrenze typischerweise um {typical} ab. Über Gipfeln liegt sie meist {summit} zu hoch. Über Talböden kann sie in beide Richtungen abweichen. Im Flachland liegt sie im November und Dezember meist {winter} zu tief.</string>
     <string name="help_thermic_dashed_lines_title">Linien, Bänder und Diagnose:</string>
     <string name="help_thermic_dry_top_line">Orange Schraffur – Unsicherheit der Thermikobergrenze</string>
-    <string name="help_thermic_cloud_base_line">Blaue durchscheinende Fläche – mögliche Wolkenschicht, kein trockenes Steigen</string>
-    <string name="help_thermic_moist_top_line">Violett – feuchte/Wolkenobergrenze</string>
+    <string name="help_thermic_cumulus">Graue Wolke – Cumulus von der Basis bis zur Wolkenobergrenze, aus der Thermikberechnung der App</string>
+    <string name="help_thermic_cumulus_possible">Gestrichelte Wolke – Cumulus ab dieser Höhe möglich; die Basis ist nicht sicher, die gezeichnete Höhe ist keine Vorhersage</string>
     <string name="help_thermic_pressure_levels_line">Grau gestrichelt – rohe Druckniveaus</string>
 
     <!-- Help dialog - Skew-T -->

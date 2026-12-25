@@ -36,5 +36,7 @@ class ForecastChartStrings(
     val heatDry: String,
     val cloudLayer: String,
     val cloudBase: String,
+    // Followed by a height: cumulus are possible from there; no cloud base is drawn for the hour.
+    val cumulusPossibleFrom: String,
     val diagnostics: String,
 )

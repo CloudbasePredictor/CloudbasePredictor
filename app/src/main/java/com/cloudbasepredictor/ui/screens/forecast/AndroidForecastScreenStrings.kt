@@ -99,8 +99,8 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     thermicTypicalDeviation = getString(R.string.help_thermic_typical_deviation),
     thermicDashedLinesTitle = getString(R.string.help_thermic_dashed_lines_title),
     thermicDryTopLine = getString(R.string.help_thermic_dry_top_line),
-    thermicCloudBaseLine = getString(R.string.help_thermic_cloud_base_line),
-    thermicMoistTopLine = getString(R.string.help_thermic_moist_top_line),
+    thermicCumulusLegend = getString(R.string.help_thermic_cumulus),
+    thermicCumulusPossibleLegend = getString(R.string.help_thermic_cumulus_possible),
     thermicPressureLevelsLine = getString(R.string.help_thermic_pressure_levels_line),
     stuveTitle = getString(R.string.help_stuve_title),
     stuveSummary = getString(R.string.help_stuve_summary),
@@ -165,5 +165,6 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     heatDry = getString(R.string.chart_heat_dry),
     cloudLayer = getString(R.string.chart_cloud_layer),
     cloudBase = getString(R.string.chart_cloud_base),
+    cumulusPossibleFrom = getString(R.string.chart_cumulus_possible_from),
     diagnostics = getString(R.string.chart_diagnostics),
 )

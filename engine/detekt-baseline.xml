@@ -5,13 +5,13 @@
     <ID>ComplexCondition:ParcelAnalysis.kt:(direction &lt; 0f &amp;&amp; pressureHpa &gt; targetPressureHpa + 0.01f) || (direction &gt; 0f &amp;&amp; pressureHpa &lt; targetPressureHpa - 0.01f)</ID>
     <ID>ComplexCondition:ThermalForecastEngine.kt:ThermalForecastEngine$pblSanity.exceeded &amp;&amp; !pblSanity.mountainOrographicOverride &amp;&amp; pblSanity.pblTopKm != null &amp;&amp; endKm &gt; pblSanity.pblTopKm</ID>
     <ID>CyclomaticComplexMethod:ParcelAnalysis.kt:fun estimateSurfaceHeating: Float</ID>
-    <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$fun analyze: ThermalForecastResult?</ID>
+    <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$internal fun analyze: ThermalForecastResult?</ID>
     <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun buildLayers: List&lt;ThermalForecastLayer&gt;</ID>
     <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun dampingFactor: ThermalDamping</ID>
     <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun diagnosticUpdraftCapMps: Float</ID>
     <ID>CyclomaticComplexMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun resolveConfidence: ThermalForecastConfidence</ID>
     <ID>LargeClass:ThermalForecastEngine.kt:ThermalForecastEngine</ID>
-    <ID>LongMethod:ThermalForecastEngine.kt:ThermalForecastEngine$fun analyze: ThermalForecastResult?</ID>
+    <ID>LongMethod:ThermalForecastEngine.kt:ThermalForecastEngine$internal fun analyze: ThermalForecastResult?</ID>
     <ID>LongMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun buildLayers: List&lt;ThermalForecastLayer&gt;</ID>
     <ID>LongMethod:ThermalForecastEngine.kt:ThermalForecastEngine$private fun dampingFactor: ThermalDamping</ID>
     <ID>LoopWithTooManyJumpStatements:ThermalForecastEngine.kt:ThermalForecastEngine$for</ID>

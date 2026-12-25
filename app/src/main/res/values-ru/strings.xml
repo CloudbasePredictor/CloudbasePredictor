@@ -221,6 +221,7 @@
     <string name="chart_heat_dry">сухой</string>
     <string name="chart_cloud_layer">Слой облаков</string>
     <string name="chart_cloud_base">База облаков</string>
+    <string name="chart_cumulus_possible_from">Возможны кучевые от</string>
     <string name="chart_diagnostics">Диагн.</string>
 
     <!-- Help dialog - Thermic -->
@@ -231,8 +232,8 @@
     <string name="help_thermic_typical_deviation">По сравнению с зондами и полётами вершина термика обычно отличается на {typical}. Над вершинами гор она чаще всего завышена на {summit}. Над дном долин она может отличаться в обе стороны. На равнине в ноябре и декабре она чаще всего занижена на {winter}.</string>
     <string name="help_thermic_dashed_lines_title">Линии, полосы и диагностика:</string>
     <string name="help_thermic_dry_top_line">Оранжевая штриховка — неопределённость вершины термика</string>
-    <string name="help_thermic_cloud_base_line">Полупрозрачная синяя область — возможный слой облаков, а не сухой поток</string>
-    <string name="help_thermic_moist_top_line">Фиолетовый — влажная/облачная вершина</string>
+    <string name="help_thermic_cumulus">Серое облако — кучевые от базы до верхней границы облака, по расчёту термиков в приложении</string>
+    <string name="help_thermic_cumulus_possible">Пунктирное облако — кучевые возможны с этой высоты; база не гарантирована, нарисованная высота — не прогноз</string>
     <string name="help_thermic_pressure_levels_line">Серый пунктир — исходные уровни давления</string>
 
     <!-- Help dialog - Skew-T -->
