@@ -67,10 +67,12 @@ class ForecastFoehnInstrumentedTest {
     fun aTapOnTheLowestRowOfTheThermicPlot_showsTheCursor_notTheSheet() {
         show()
 
-        // The strip's touch area starts at the bottom of the plot; just above it lies the lowest row of cells.
-        val strip = composeRule.onNodeWithTag(FOEHN_STRIP).fetchSemanticsNode().boundsInRoot
+        // The plot ends 60 dp above the bottom of the view: the time axis (38 dp) and the strip (22 dp) lie below
+        // it. A tap 6 dp above that end hits the lowest row of cells.
+        composeRule.onNodeWithTag(FOEHN_STRIP).assertIsDisplayed()
         val view = composeRule.onNodeWithTag(THERMIC_VIEW).fetchSemanticsNode().boundsInRoot
-        val lowestRow = Offset(x = view.width / 2f, y = strip.top - view.top - 4f * composeRule.density.density)
+        val dp = composeRule.density.density
+        val lowestRow = Offset(x = view.width / 2f, y = view.height - (PLOT_BOTTOM_ABOVE_VIEW_BOTTOM_DP + 6f) * dp)
         composeRule.onNodeWithTag(THERMIC_VIEW).performTouchInput { click(lowestRow) }
         composeRule.waitForIdle()
 
@@ -147,5 +149,6 @@ class ForecastFoehnInstrumentedTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 5_000L
+        const val PLOT_BOTTOM_ABOVE_VIEW_BOTTOM_DP = 60f
     }
 }
