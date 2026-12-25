@@ -52,6 +52,19 @@
     <string name="manual_favorite_error_coordinates_format">请输入两个坐标，例如 47.3769, 8.5417。</string>
     <string name="manual_favorite_error_latitude_range">纬度必须在 -90 到 90 之间。</string>
     <string name="manual_favorite_error_longitude_range">经度必须在 -180 到 180 之间。</string>
+    <string name="favorites_share_title">分享收藏</string>
+    <string name="favorites_share_note">把链接发送到你的另一台设备或其他飞行员。链接包含你收藏地点的名称和坐标。</string>
+    <string name="favorites_show_qr_code">显示二维码</string>
+    <string name="favorites_hide_qr_code">隐藏二维码</string>
+    <string name="favorites_qr_code_note">用另一部手机的相机扫描。</string>
+    <string name="favorites_qr_code_too_large">地点太多，无法生成二维码。请改为分享链接。</string>
+    <string name="cd_favorites_qr_code">链接的二维码</string>
+    <string name="dialog_title_add_shared_favorites">添加收藏</string>
+    <string name="favorites_from_link">来自链接的地点</string>
+    <string name="action_add_shared_favorites" formatted="false">添加 %s 个</string>
+    <string name="favorites_already_saved" formatted="false">已保存：%s</string>
+    <string name="favorites_all_already_saved">此链接中的所有地点都已保存。</string>
+    <string name="favorites_link_incomplete">此链接不完整，因此未添加任何地点。请重新索取链接。</string>
 
     <!-- Settings -->
     <string name="title_settings">设置</string>

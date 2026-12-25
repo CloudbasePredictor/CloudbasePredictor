@@ -52,6 +52,19 @@
     <string name="manual_favorite_error_coordinates_format">ป้อนพิกัดสองค่า เช่น 47.3769, 8.5417</string>
     <string name="manual_favorite_error_latitude_range">ละติจูดต้องอยู่ระหว่าง -90 ถึง 90</string>
     <string name="manual_favorite_error_longitude_range">ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180</string>
+    <string name="favorites_share_title">แชร์รายการโปรด</string>
+    <string name="favorites_share_note">ส่งลิงก์ไปยังอุปกรณ์อื่นของคุณหรือให้นักบินคนอื่น ลิงก์นี้มีชื่อและพิกัดของสถานที่โปรดของคุณ</string>
+    <string name="favorites_show_qr_code">แสดงคิวอาร์โค้ด</string>
+    <string name="favorites_hide_qr_code">ซ่อนคิวอาร์โค้ด</string>
+    <string name="favorites_qr_code_note">สแกนด้วยกล้องของโทรศัพท์เครื่องอื่น</string>
+    <string name="favorites_qr_code_too_large">สถานที่มากเกินไปสำหรับคิวอาร์โค้ด แชร์ลิงก์แทน</string>
+    <string name="cd_favorites_qr_code">คิวอาร์โค้ดของลิงก์</string>
+    <string name="dialog_title_add_shared_favorites">เพิ่มรายการโปรด</string>
+    <string name="favorites_from_link">สถานที่จากลิงก์</string>
+    <string name="action_add_shared_favorites" formatted="false">เพิ่ม %s</string>
+    <string name="favorites_already_saved" formatted="false">บันทึกไว้แล้ว: %s</string>
+    <string name="favorites_all_already_saved">สถานที่ทั้งหมดในลิงก์นี้บันทึกไว้แล้ว</string>
+    <string name="favorites_link_incomplete">ลิงก์นี้ไม่สมบูรณ์ จึงไม่ได้เพิ่มสถานที่ใด ขอลิงก์ใหม่อีกครั้ง</string>
 
     <!-- Settings -->
     <string name="title_settings">การตั้งค่า</string>

@@ -34,10 +34,11 @@ data class ForecastLink(
         const val DEFAULT_HOUR = 12
         val DAY_INDICES = 0..13
         val HOURS = 6..22
-
-        private const val WEB_APP_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/"
     }
 }
+
+/** The published web app. */
+internal const val WEB_APP_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/"
 
 private fun percentEncode(value: String): String = buildString {
     value.encodeToByteArray().forEach { byte ->

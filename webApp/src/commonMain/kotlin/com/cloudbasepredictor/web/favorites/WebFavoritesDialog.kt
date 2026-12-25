@@ -65,6 +65,7 @@ fun WebFavoritesDialog(
     onPlaceDeleted: (SavedPlace) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onShareClick: (() -> Unit)? = null,
 ) {
     val strings = LocalWebStrings.current
     BoxWithConstraints(modifier = modifier) {
@@ -118,6 +119,11 @@ fun WebFavoritesDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ActionSpacing, Alignment.End),
             ) {
+                if (onShareClick != null && savedPlaces.isNotEmpty()) {
+                    TextButton(onClick = onShareClick) {
+                        Text(strings.favoritesShare.share.shareFavorites)
+                    }
+                }
                 TextButton(onClick = onDismiss) {
                     Text(strings.actionClose)
                 }

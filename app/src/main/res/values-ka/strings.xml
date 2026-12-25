@@ -52,6 +52,19 @@
     <string name="manual_favorite_error_coordinates_format">შეიყვანეთ ორი კოორდინატი, მაგალითად, 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">განედი უნდა იყოს -90-სა და 90-ს შორის.</string>
     <string name="manual_favorite_error_longitude_range">გრძედი უნდა იყოს -180-სა და 180-ს შორის.</string>
+    <string name="favorites_share_title">რჩეულების გაზიარება</string>
+    <string name="favorites_share_note">გაუგზავნეთ ბმული თქვენს სხვა მოწყობილობას ან სხვა პილოტს. მასში თქვენი რჩეული ადგილების სახელები და კოორდინატებია.</string>
+    <string name="favorites_show_qr_code">QR კოდის ჩვენება</string>
+    <string name="favorites_hide_qr_code">QR კოდის დამალვა</string>
+    <string name="favorites_qr_code_note">დაასკანერეთ სხვა ტელეფონის კამერით.</string>
+    <string name="favorites_qr_code_too_large">QR კოდისთვის ძალიან ბევრი ადგილია. გააზიარეთ ბმული.</string>
+    <string name="cd_favorites_qr_code">ბმულის QR კოდი</string>
+    <string name="dialog_title_add_shared_favorites">რჩეულების დამატება</string>
+    <string name="favorites_from_link">ადგილები ბმულიდან</string>
+    <string name="action_add_shared_favorites" formatted="false">დამატება: %s</string>
+    <string name="favorites_already_saved" formatted="false">უკვე შენახულია: %s</string>
+    <string name="favorites_all_already_saved">ამ ბმულის ყველა ადგილი უკვე შენახულია.</string>
+    <string name="favorites_link_incomplete">ეს ბმული არასრულია, ამიტომ არაფერი დაემატა. ბმული ხელახლა მოითხოვეთ.</string>
 
     <!-- Settings -->
     <string name="title_settings">პარამეტრები</string>

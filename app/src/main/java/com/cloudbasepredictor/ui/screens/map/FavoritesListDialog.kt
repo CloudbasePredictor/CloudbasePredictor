@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,13 +14,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,12 +43,26 @@ internal fun FavoritesListDialog(
     onAddManualClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onShareClick: () -> Unit = {},
 ) {
     AlertDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = {
-            Text(text = stringResource(R.string.dialog_title_favorites))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = stringResource(R.string.dialog_title_favorites), modifier = Modifier.weight(1f))
+                if (favorites.isNotEmpty()) {
+                    IconButton(
+                        onClick = onShareClick,
+                        modifier = Modifier.testTag(MapTestTags.SHARE_FAVORITES_BUTTON),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.favorites_share_title),
+                        )
+                    }
+                }
+            }
         },
         text = {
             if (favorites.isEmpty()) {

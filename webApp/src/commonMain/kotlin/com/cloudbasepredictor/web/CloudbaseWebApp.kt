@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.panes.ForecastMapPanes
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
@@ -29,7 +30,11 @@ import com.cloudbasepredictor.ui.panes.windowLayout
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.about.WebAboutDestination
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
+import com.cloudbasepredictor.web.favorites.IncomingFavoritesDialog
+import com.cloudbasepredictor.web.favorites.IncomingFavoritesState
+import com.cloudbasepredictor.web.favorites.addShared
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
+import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -86,7 +91,17 @@ fun CloudbaseWebApp(
     }
     val overlayState = remember { WebOverlayState() }
     var showFavorites by remember { mutableStateOf(false) }
-    var autoOpenHandled by remember { mutableStateOf(false) }
+    var showShareFavorites by remember { mutableStateOf(false) }
+    val incoming = remember { IncomingFavoritesState(environment.incomingFavorites) }
+    // A link of favorites opened the page for its places, not for the list.
+    var autoOpenHandled by remember { mutableStateOf(incoming.places != null) }
+    val addSharedFavorites: (List<SharedFavorite>) -> Unit = { places ->
+        incoming.close()
+        scope.launch {
+            environment.favoritePlaceStore.addShared(places)
+            storageNotice.onFavoriteSaved(isDurable = environment.favoritePlaceStore.isDurable)
+        }
+    }
 
     // Auto-open the favorites dialog on the map when the user opted in and has at least two saved
     // locations, once per app load — matching the Android app's startup behavior.
@@ -146,6 +161,19 @@ fun CloudbaseWebApp(
                             offersAndroidApp = storageNotice.offersAndroidApp,
                             onDismiss = storageNotice::dismiss,
                         )
+                    } else if (incoming.places != null) {
+                        IncomingFavoritesDialog(
+                            state = incoming,
+                            store = environment.favoritePlaceStore,
+                            favoritePlaces = favoritePlaces,
+                            offersAndroidApp = environment.offersAndroidAppForLinks,
+                            onAdd = addSharedFavorites,
+                        )
+                    } else if (showShareFavorites) {
+                        WebShareFavoritesDialog(
+                            favorites = favoritePlaces,
+                            onDismiss = { showShareFavorites = false },
+                        )
                     } else if (showFavorites) {
                         WebFavoritesDialog(
                             savedPlaces = favoritePlaces,
@@ -155,6 +183,10 @@ fun CloudbaseWebApp(
                             },
                             onPlaceDeleted = deleteFavorite,
                             onDismiss = { showFavorites = false },
+                            onShareClick = {
+                                showFavorites = false
+                                showShareFavorites = true
+                            },
                         )
                     }
                     WebOverlayHost(overlayState)

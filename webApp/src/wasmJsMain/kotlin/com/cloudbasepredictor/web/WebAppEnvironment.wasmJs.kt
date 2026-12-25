@@ -13,6 +13,7 @@ import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
+import com.cloudbasepredictor.web.favorites.isAndroidDevice
 import com.cloudbasepredictor.web.favorites.isAppleDevice
 import com.cloudbasepredictor.web.forecast.WebForecastRepository
 import com.cloudbasepredictor.web.forecast.WebForecastSource
@@ -75,6 +76,8 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             ),
         ),
         systemLanguageTag = browserLanguageTag(),
+        incomingFavorites = SharedFavoritesRoute.decode(window.location.hash),
+        offersAndroidAppForLinks = isAndroidDevice(window.navigator.userAgent),
         closeAction = {
             window.removeEventListener("storage", onStorageEvent)
             terrainScope.cancel()

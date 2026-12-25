@@ -52,6 +52,19 @@
     <string name="manual_favorite_error_coordinates_format">Введите две координаты, например 47.3769, 8.5417.</string>
     <string name="manual_favorite_error_latitude_range">Широта должна быть от -90 до 90.</string>
     <string name="manual_favorite_error_longitude_range">Долгота должна быть от -180 до 180.</string>
+    <string name="favorites_share_title">Поделиться избранным</string>
+    <string name="favorites_share_note">Отправьте ссылку на другое своё устройство или другому пилоту. В ней названия и координаты ваших избранных мест.</string>
+    <string name="favorites_show_qr_code">Показать QR-код</string>
+    <string name="favorites_hide_qr_code">Скрыть QR-код</string>
+    <string name="favorites_qr_code_note">Отсканируйте его камерой другого телефона.</string>
+    <string name="favorites_qr_code_too_large">Слишком много мест для QR-кода. Поделитесь ссылкой.</string>
+    <string name="cd_favorites_qr_code">QR-код ссылки</string>
+    <string name="dialog_title_add_shared_favorites">Добавить в избранное</string>
+    <string name="favorites_from_link">Места из ссылки</string>
+    <string name="action_add_shared_favorites" formatted="false">Добавить %s</string>
+    <string name="favorites_already_saved" formatted="false">Уже сохранены: %s</string>
+    <string name="favorites_all_already_saved">Все места из этой ссылки уже сохранены.</string>
+    <string name="favorites_link_incomplete">Ссылка неполная, поэтому ничего не добавлено. Попросите прислать её ещё раз.</string>
 
     <!-- Settings -->
     <string name="title_settings">Настройки</string>

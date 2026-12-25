@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Shared favorites - Cloudbase Predictor</title>
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32" />
+<meta name="theme-color" content="#0f4c81" />
+<script>
+// A link of shared favorites (FavoritesShareLink): the places stand after #, which never reaches a server.
+// The web app reads them from the parameter "favorites" of its map page (WebRouteStateCodec), asks before
+// it adds them and takes them out of the address again.
+(function () {
+  var places = location.hash.replace(/^#/, "");
+  location.replace("../#/map" + (places ? "?favorites=" + encodeURIComponent(places) : ""));
+})();
+</script>
+</head>
+<body>
+<p><a href="../">Open Cloudbase Predictor</a></p>
+</body>
+</html>

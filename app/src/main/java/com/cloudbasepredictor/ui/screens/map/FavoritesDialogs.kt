@@ -13,8 +13,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -30,11 +32,15 @@ internal fun FavoritesDialogsRoute(
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sharedFavoritesImport by viewModel.sharedFavoritesImport.collectAsStateWithLifecycle()
     ReportFavoriteFailures(viewModel)
     FavoritesDialogs(
         state = state,
         favorites = uiState.favoritePlaces,
         opensAtStart = uiState.startWithFavorites,
+        sharedFavoritesImport = sharedFavoritesImport,
+        onAddSharedFavorites = viewModel::addSharedFavorites,
+        onDismissSharedFavorites = viewModel::dismissSharedFavorites,
         onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
         onManualFavoriteSave = { place ->
             viewModel.addManualFavorite(place)
@@ -55,7 +61,10 @@ private fun ReportFavoriteFailures(viewModel: MapViewModel) {
     }
 }
 
-/** The list of the favorites and the form that adds one by its coordinates. */
+/**
+ * The list of the favorites, the form that adds one by its coordinates, the link that shares them and
+ * the question whether to add the places of a received link.
+ */
 @Composable
 internal fun FavoritesDialogs(
     state: FavoritesDialogsState,
@@ -63,10 +72,19 @@ internal fun FavoritesDialogs(
     opensAtStart: Boolean,
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
+    sharedFavoritesImport: FavoritesImportPlan? = null,
+    onAddSharedFavorites: (List<SharedFavorite>) -> Unit = {},
+    onDismissSharedFavorites: () -> Unit = {},
 ) {
-    LaunchedEffect(opensAtStart, favorites.size, state.isStartOver) {
-        if (opensAtStart && !state.isStartOver && favorites.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG) {
-            state.open()
+    LaunchedEffect(opensAtStart, favorites.size, state.isStartOver, sharedFavoritesImport) {
+        when {
+            // A link opened the app for its places, not for the list; its question replaces the list.
+            sharedFavoritesImport != null -> {
+                state.endStart()
+                state.isListOpen = false
+                state.isShareOpen = false
+            }
+            opensAtStart && !state.isStartOver && favorites.size >= MIN_FAVORITES_FOR_STARTUP_DIALOG -> state.open()
         }
     }
 
@@ -80,6 +98,22 @@ internal fun FavoritesDialogs(
             },
             onDismiss = { state.isListOpen = false },
             modifier = Modifier.testTag(MapTestTags.FAVORITES_DIALOG),
+            onShareClick = {
+                state.isListOpen = false
+                state.isShareOpen = true
+            },
+        )
+    }
+
+    if (state.isShareOpen) {
+        AndroidShareFavoritesDialog(favorites = favorites, onDismiss = { state.isShareOpen = false })
+    }
+
+    if (sharedFavoritesImport != null) {
+        AndroidAddSharedFavoritesDialog(
+            plan = sharedFavoritesImport,
+            onAdd = onAddSharedFavorites,
+            onDismiss = onDismissSharedFavorites,
         )
     }
 
@@ -104,6 +138,21 @@ private fun FavoritesDialogsPreview() {
             opensAtStart = false,
             onPlaceClick = {},
             onManualFavoriteSave = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FavoritesDialogsSharedLinkPreview() {
+    CloudbasePredictorTheme {
+        FavoritesDialogs(
+            state = FavoritesDialogsState(),
+            favorites = PreviewData.favoritePlaces,
+            opensAtStart = true,
+            onPlaceClick = {},
+            onManualFavoriteSave = {},
+            sharedFavoritesImport = PreviewData.sharedFavoritesImport,
         )
     }
 }
