@@ -2140,13 +2140,16 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
     deltaX: 0,
     deltaY: 5_000,
   });
-  await delay(500);
-  const last = findAccessibleControl(await accessibilitySnapshot(client), openFavorite(places.at(-1).name));
-  const lastBounds = last === undefined ? null : await nodeBounds(client, last.backendDOMNodeId);
-  check(
+  // The list scrolls and lays out the row in its own time, later on a busy machine.
+  let lastBounds = null;
+  await checkEventually(
     `${label} favorites list scrolls its rows into reach`,
-    lastBounds !== null && isReachable(lastBounds),
-    JSON.stringify(lastBounds),
+    async () => (lastBounds = await findBounds(
+      client,
+      (snapshot) => findAccessibleControl(snapshot, openFavorite(places.at(-1).name)),
+      { absentMillis: 0 },
+    )),
+    (bounds) => bounds !== null && isReachable(bounds),
   );
   results.push({ dialog: "favorites row", bounds: [firstBounds, lastBounds] });
   return results;
@@ -2159,39 +2162,40 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   apiMocks.location = NEARBY_LOCATION;
   await openWithFavorites(client, forecastUrl(appUrl, NEARBY_LOCATION, "wind"), { width: 360, height: 740 });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast near a favorite");
-  const boundsOf = async (mode) => {
+  // The chart moves and is drawn in its own time, later on a busy machine: each reading looks up the
+  // place of the chart again, and a reading counts once three in a row agree.
+  const settledInk = async (mode, readInk) => {
     const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === mode);
-    const nodes = await waitForAccessibility(
+    await waitForAccessibility(
       client,
       (snapshot) => findChart(snapshot, rendererName) !== undefined,
       timeout,
       `${mode} on a narrow screen`,
     );
-    await delay(500);
-    return nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
+    return settledReading(client, async () => {
+      const chart = await findBounds(client, (snapshot) => findChart(snapshot, rendererName));
+      return chart === null ? null : { chart, ...await readInk(chart) };
+    });
   };
 
-  const wind = await boundsOf("wind");
-  // The altitude axis column, 60 px wide, where the orange and the cyan label stand. The chart is
-  // drawn in its own time, later on a busy machine, so the reading counts once it has settled.
-  const { ccl, freezingLevel } = await settledReading(client, async () => {
+  // The altitude axis column, 60 px wide, where the orange and the cyan label stand.
+  const { ccl, freezingLevel } = await settledInk("wind", async (wind) => {
     const axis = await readPixels(client, { x: wind.x, y: wind.y, width: 59, height: wind.height });
     return {
       ccl: inkRows(axis, ([red, , blue]) => red - blue > 110),
       freezingLevel: inkRows(axis, ([red, , blue]) => blue - red > 110),
     };
-  });
+  }) ?? {};
   check(
     "CCL and 0 °C labels do not overlap",
-    ccl !== null && freezingLevel !== null && (ccl.bottom < freezingLevel.top || freezingLevel.bottom < ccl.top),
+    ccl != null && freezingLevel != null && (ccl.bottom < freezingLevel.top || freezingLevel.bottom < ccl.top),
     JSON.stringify({ ccl, freezingLevel }),
   );
 
   const stuveControl = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve").controlName;
   await clickAccessibleControl(client, stuveControl, timeout);
-  const stuve = await boundsOf("stuve");
-  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds, once drawn.
-  const { barbInk, gapInk, speedInk } = await settledReading(client, async () => {
+  // The wind column, 58 px wide at the right edge: barbs, a gap, then the speeds.
+  const { barbInk, gapInk, speedInk } = await settledInk("stuve", async (stuve) => {
     const column = await readPixels(client, {
       x: stuve.x + stuve.width - 58,
       y: stuve.y,
@@ -2205,7 +2209,7 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
       gapInk: sum(inkPerColumn.slice(27, 30)),
       speedInk: sum(inkPerColumn.slice(30)),
     };
-  });
+  }) ?? {};
   check(
     "Stüve wind speeds stand clear of the barbs",
     barbInk > 50 && speedInk > 20 && gapInk === 0,
