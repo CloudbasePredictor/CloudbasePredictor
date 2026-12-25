@@ -126,8 +126,9 @@ The browser gate verifies:
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, one step back leads
   from a map that was moved several times to the place before, and a map beside the
-  forecast from 480 to 598 px wide, in English and Russian, offers every layer whole: as
-  a row of buttons where they fit and in a menu behind one button where they do not;
+  forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
+  controls apart and offer every layer in the menu of the layer button among the map
+  buttons at the bottom right, which stays on the map;
 - desktop and cramped windows, 1920x1080, 841x701 (the narrowest with the panes side
   by side) and 1001x479 (the lowest that is not short): the four rail items within
   80 px, the chart and then a map of at least 280 px apart, the forecast's controls
@@ -140,7 +141,8 @@ The browser gate verifies:
   tells that it opens the list of places;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
   gets the height, every control whole and on screen, help in the place row, the
-  way to the map, the settings, About and back with real mouse clicks, and the favorites in reach
+  way to the map, whose Favorites chip, layer, location and add buttons, settings and
+  card are whole on screen at 320x568, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
   request for exactly the coordinates that the card names;

@@ -419,7 +419,6 @@ private class MapLibreBinding(
         attributionButton = null
         attributionDetail = null
         launchAttribution = null
-        layerSwitcher?.release()
         layerSwitcher = null
     }
 
@@ -441,25 +440,33 @@ private class MapLibreBinding(
         mapContainer = canvasHost
         host.appendChild(canvasHost)
 
-        layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(host) }
         buildNavigation(host)
-        buildMapButtons(host)
         buildManualAddForm(host)
 
         host.appendChild(status.element)
 
-        // The card stands on the credits, however many lines they take.
+        // The card stands on the credits, however many lines they take, and the map buttons on the
+        // card, or beside it on a short map.
         val bottom = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-bottom" }
-        buildSelectionCard(bottom)
+        val aboveCredits = (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-above-credits"
+        }
+        buildMapButtons(aboveCredits, host)
+        buildSelectionCard(aboveCredits)
+        bottom.appendChild(aboveCredits)
         buildAttribution(bottom)
         host.appendChild(bottom)
     }
 
-    /** What styles.css shows depends on the window and on the forecast beside the map. */
+    /**
+     * The chips that lead to places at the top left, settings and the close button at the top right;
+     * what styles.css shows of those depends on the window and on the forecast beside the map.
+     */
     private fun buildNavigation(host: HTMLDivElement) {
-        host.appendChild(
-            domIconButton(STAR_ICON_PATH, strings.favoriteLocations, "cloudbase-map-favorites", onFavoritesClick),
-        )
+        (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-chips"
+            appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
+        }.also(host::appendChild)
         host.appendChild(
             domIconButton(SETTINGS_ICON_PATH, strings.navSettings, "cloudbase-map-settings", onSettingsClick),
         )
@@ -475,14 +482,16 @@ private class MapLibreBinding(
         )
     }
 
-    private fun buildMapButtons(host: HTMLDivElement) {
-        val geolocate = domButton("◎", "cloudbase-map-geolocate") {
-            deviceLocation.request()
+    /** From the top: add a place, north while the map is turned, the layers and, lowest, my location. */
+    private fun buildMapButtons(parent: HTMLDivElement, host: HTMLDivElement) {
+        val group = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-buttons" }
+        val addPoint = domButton("＋", "cloudbase-map-add-point") {
+            showManualForm()
         }.apply {
-            title = strings.useMyLocation
-            setAttribute("aria-label", strings.useMyLocation)
+            title = strings.addLocationManually
+            setAttribute("aria-label", strings.addLocationManually)
         }
-        host.appendChild(geolocate)
+        group.appendChild(addPoint)
 
         northResetButton = domButton("N", "cloudbase-map-north-reset") {
             map?.resetNorth()
@@ -491,15 +500,18 @@ private class MapLibreBinding(
             setAttribute("aria-label", strings.resetNorthContentDescription)
             style.display = "none"
         }
-        host.appendChild(requireNotNull(northResetButton))
+        group.appendChild(requireNotNull(northResetButton))
 
-        val addPoint = domButton("＋", "cloudbase-map-add-point") {
-            showManualForm()
+        layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(group, host) }
+
+        val geolocate = domButton("◎", "cloudbase-map-geolocate") {
+            deviceLocation.request()
         }.apply {
-            title = strings.addLocationManually
-            setAttribute("aria-label", strings.addLocationManually)
+            title = strings.useMyLocation
+            setAttribute("aria-label", strings.useMyLocation)
         }
-        host.appendChild(addPoint)
+        group.appendChild(geolocate)
+        parent.appendChild(group)
     }
 
     private fun buildSelectionCard(parent: HTMLDivElement) {

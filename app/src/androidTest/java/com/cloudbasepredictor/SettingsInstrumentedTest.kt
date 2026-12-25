@@ -75,9 +75,9 @@ class SettingsInstrumentedTest {
         openSettings()
         choose("Imperial (mph, ft)", insteadOf = "Metric (km/h)")
         composeRule.onNodeWithContentDescription(string(R.string.cd_back)).performClick()
-        waitFor(MapTestTags.FAVORITES_BUTTON)
+        waitFor(MapTestTags.FAVORITES_CHIP)
 
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) { isShown(PLACE.name) }
         composeRule.onNodeWithText(PLACE.name).performClick()
         waitFor(ForecastTestTags.THERMIC_VIEW)
@@ -99,8 +99,8 @@ class SettingsInstrumentedTest {
 
         composeRule.waitUntil(TIMEOUT_MILLIS) { isShown(german.getString(R.string.title_settings)) }
         composeRule.onNodeWithContentDescription(german.getString(R.string.cd_back)).performClick()
-        waitFor(MapTestTags.FAVORITES_BUTTON)
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        waitFor(MapTestTags.FAVORITES_CHIP)
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.onNodeWithText(german.getString(R.string.action_add_manually)).assertIsDisplayed()
     }
 

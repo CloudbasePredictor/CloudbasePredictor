@@ -187,7 +187,7 @@ step tap content-desc Back
 adb exec-out screencap -p > "$OUT/map.png"
 
 # Favorites -> add by coordinates in the open Atlantic, away from any launch site.
-step tap content-desc Favorites
+step tap text Favorites
 step tap text "Add manually"
 type_into Name Smoke
 type_into Coordinates "45.0,-30.0"
@@ -195,7 +195,7 @@ step tap text Save
 
 # Picking the favorite opens its forecast; visit every view. It is found by its coordinates, which
 # Favorites lists under the name.
-step tap content-desc Favorites
+step tap text Favorites
 step tap text "45.0000, -30.0000"
 step see content-desc Stuve 60
 for mode in Stuve Wind Cloud Thermic; do

@@ -1281,7 +1281,7 @@ class DesignSystemScreenshotCaptureTest {
     ) {
         showMapWithFavorites(PreviewData.mapUiState, darkTheme)
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitForIdle()
         captureCurrentWindow(name)
     }
@@ -1292,7 +1292,7 @@ class DesignSystemScreenshotCaptureTest {
     ) {
         showMapWithFavorites(PreviewData.mapUiState.copy(selectedPlace = null, favoritePlaces = emptyList()), darkTheme)
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitForIdle()
         captureCurrentWindow(name)
     }
@@ -1303,7 +1303,7 @@ class DesignSystemScreenshotCaptureTest {
     ) {
         showMapWithFavorites(PreviewData.mapUiState, darkTheme)
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(MapTestTags.ADD_MANUAL_FAVORITE_BUTTON).performClick()
         composeRule.waitForIdle()

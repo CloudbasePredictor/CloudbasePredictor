@@ -36,7 +36,7 @@ class MapTouchAreaTest {
             MapChrome(
                 mapLayer = MapLayerPreference.OPENFREEMAP,
                 bearing = 32.0,
-                onFavoritesClick = { clicks += MapTestTags.FAVORITES_BUTTON },
+                onFavoritesClick = { clicks += MapTestTags.FAVORITES_CHIP },
                 onSettingsClick = { clicks += MapTestTags.SETTINGS_BUTTON },
                 onCurrentLocationClick = { clicks += MapTestTags.CURRENT_LOCATION_BUTTON },
                 onResetNorthClick = { clicks += MapTestTags.NORTH_BUTTON },
@@ -45,7 +45,7 @@ class MapTouchAreaTest {
         }
 
         val buttons = listOf(
-            MapTestTags.FAVORITES_BUTTON,
+            MapTestTags.FAVORITES_CHIP,
             MapTestTags.SETTINGS_BUTTON,
             MapTestTags.CURRENT_LOCATION_BUTTON,
             MapTestTags.NORTH_BUTTON,
@@ -87,9 +87,9 @@ class MapTouchAreaTest {
         }
         assertTrue("north above the layers", north.bottom < layer.top)
         assertTrue("layers above the location", layer.bottom < location.top)
-        // Settings and favorites stay at the top.
+        // The favorites chip and settings stay at the top.
         assertTrue(touchArea(MapTestTags.SETTINGS_BUTTON).bottom < root.center.y)
-        assertTrue(touchArea(MapTestTags.FAVORITES_BUTTON).bottom < root.center.y)
+        assertTrue(touchArea(MapTestTags.FAVORITES_CHIP).bottom < root.center.y)
     }
 
     private fun showOverMap(content: @Composable () -> Unit) {

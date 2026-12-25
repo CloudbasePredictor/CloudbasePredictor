@@ -66,7 +66,7 @@ class MapScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).assertIsDisplayed()
     }
 
     @Test

@@ -425,7 +425,7 @@ class ScreenLayoutTest {
             },
         ) { uiState ->
             val hasCard = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
-            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_BUTTON, MapTestTags.SETTINGS_BUTTON), hasCard)
+            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.SETTINGS_BUTTON), hasCard)
             if (!hasCard) return@checkLayouts
 
             val cardControls = listOf(
@@ -479,14 +479,14 @@ class ScreenLayoutTest {
             },
         ) { uiState ->
             val hasCard = uiState.selectedLaunchSite != null
-            checkMapChrome(topTags = listOf(MapTestTags.CLOSE_BUTTON), hasCard)
+            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard)
             if (hasCard) checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
         }
     }
 
     /**
-     * The buttons at the top, named by [topTags] from the left with the lowest at the right edge
-     * last, and the layer and location buttons below them. Those two are either whole on screen,
+     * The row at the top, named by [topTags] from the left with the one at the right edge last, and
+     * the layer and location buttons below them. Those two are either whole on screen,
      * or both left out while a card needs their room: a button the card covers in part would
      * keep a sliver that still takes taps.
      */

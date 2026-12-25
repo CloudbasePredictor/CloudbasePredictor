@@ -475,7 +475,7 @@ try {
   }
   check("map camera is persisted to durable storage after opening the map", cameraPersisted);
 
-  // A narrow map offers its layers in a menu behind one button.
+  // The map offers its layers in a menu behind one of its buttons at the bottom right.
   const hasLayerMenu = findAccessibleControl(await accessibilitySnapshot(browser), "Map layer") !== undefined;
   if (hasLayerMenu) await clickAccessibleControl(browser, "Map layer", config.browser.interactionTimeoutMillis);
   const mapAccessibility = await accessibilitySnapshot(browser);
@@ -637,10 +637,10 @@ try {
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
-  // On a phone the list of favorites opens from the star on the map, as in the Android app.
+  // On a phone the list of favorites opens from the Favorites chip on the map, as in the Android app.
   const favoriteOpenControlName = `Open forecast for ${MOCK_LOCATION.name}`;
   await clickAccessibleControl(browser, "Open map", config.browser.interactionTimeoutMillis);
-  await clickAccessibleControl(browser, "Favorite locations", config.browser.interactionTimeoutMillis);
+  await clickAccessibleControl(browser, "Favorites", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
     browser,
     favoriteOpenControlName,
@@ -652,7 +652,7 @@ try {
   await clickAccessibleControl(browser, "Close", config.browser.interactionTimeoutMillis);
 
   await reloadCurrentPage(browser);
-  await clickAccessibleControl(browser, "Favorite locations", config.browser.interactionTimeoutMillis);
+  await clickAccessibleControl(browser, "Favorites", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
     browser,
     favoriteOpenControlName,
@@ -1896,7 +1896,7 @@ async function exerciseDialogsOverMap(client, appUrl) {
   const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
   const results = [];
   for (const { star, removed, ...size } of [
-    { star: "Favorite locations", removed: "Middle", width: 390, height: 844, mobile: true },
+    { star: "Favorites", removed: "Middle", width: 390, height: 844, mobile: true },
     { star: "Favorites", removed: "Upper", width: 1280, height: 800, mobile: false },
   ]) {
     const label = `${size.width}x${size.height}`;
@@ -2725,7 +2725,7 @@ async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const size = { width: 390, height: 844 };
   await openWithFavorites(client, `${appUrl}#/map`, size);
-  await clickAccessibleControl(client, "Favorite locations", timeout);
+  await clickAccessibleControl(client, "Favorites", timeout);
   await clickAccessibleControl(client, "Share favorites", timeout);
   // Through the accessibility tree, as a screen reader clicks: the dialog must stay open.
   await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
@@ -2890,10 +2890,10 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
 
   const size = { width: 320, height: 568 };
   await clickControlWithMouse(client, "Open map", timeout);
-  await waitForAccessibleControl(client, "Favorite locations", timeout, "star on the map");
+  await waitForAccessibleControl(client, "Favorites", timeout, "Favorites chip on the map");
   const cutOnMap = await cutControls(
     client,
-    ["Favorite locations", "Map layer", "Settings", "Use my location", "Add a location manually", "Show forecast"],
+    ["Favorites", "Map layer", "Settings", "Use my location", "Add a location manually", "Show forecast"],
     size,
   );
   check("320x568 map controls are whole and on screen", cutOnMap.length === 0, cutOnMap.join("; "));
@@ -4427,9 +4427,9 @@ async function exercisePanes(client, appUrl, apiMocks) {
   // The map has its close button beside a forecast of a place.
   await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, MOCK_LOCATION, "thermic")).hash)}`);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map again");
-  // The layers are buttons while the row fits and a menu otherwise; exerciseMapLayers fails on a row
-  // that does not fit. The map beside the forecast takes 40 % of the window less the rail:
-  // 480, 481, 518, 560 and 598 px. Alone, a narrow map has the navigation buttons beside the row.
+  // The layers are a menu behind one of the map buttons at the bottom right; exerciseMapLayers fails
+  // on a menu that leaves the map or controls that cover each other. The map beside the forecast
+  // takes 40 % of the window less the rail: 480, 481, 518, 560 and 598 px, and 260 px at the least.
   const switchers = {};
   for (const language of ["English", "Русский"]) {
     if (language !== "English") {
@@ -4448,46 +4448,20 @@ async function exercisePanes(client, appUrl, apiMocks) {
     }
   }
   await resize(1_400, 800);
-  check(
-    "an English map beside the forecast of a desktop window shows the layers as buttons",
-    !switchers.English[2].isMenu,
-    JSON.stringify(switchers.English[2]),
-  );
-  // A map that narrows offers the menu; once it grows back, an open menu closes and the row returns.
-  const layerMenuState = () => evaluate(client, `(() => {
-    const menuButton = document.querySelector(".cloudbase-map-layer-menu-button");
-    return {
-      isMenu: getComputedStyle(menuButton).display !== "none",
-      menuShown: getComputedStyle(document.querySelector(".cloudbase-map-layer-menu")).display !== "none",
-      expanded: menuButton.getAttribute("aria-expanded"),
-      rowShown: getComputedStyle(document.querySelector(".cloudbase-map-layer-toolbar")).display !== "none",
-    };
-  })()`);
   await evaluate(client, `document.querySelector(".cloudbase-map-root").style.width = "260px"`);
   await settleLayout(client);
-  const narrowed = await layerMenuState();
-  await evaluate(client, `document.querySelector(".cloudbase-map-layer-menu-button").click()`);
-  await settleLayout(client);
-  const opened = await layerMenuState();
+  switchers.narrow = await exerciseMapLayers(client);
   await evaluate(client, `document.querySelector(".cloudbase-map-root").style.width = ""`);
   await settleLayout(client);
-  const grown = await layerMenuState();
-  const menuOnGrow = { narrowed, opened, grown };
-  check(
-    "an open layer menu closes once the map grows and the row fits again",
-    narrowed.isMenu && opened.menuShown && opened.expanded === "true" &&
-      !grown.menuShown && grown.expanded === "false" && grown.rowShown,
-    JSON.stringify(menuOnGrow),
-  );
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
 }
 
-/** Every layer of a narrow map can be chosen, and none of its controls covers another one. */
+/** Every layer of a narrow map can be chosen from the menu, and none of its controls covers another one. */
 async function exerciseMapLayers(client) {
   const state = await evaluate(client, `(async () => {
     const root = document.querySelector(".cloudbase-map-root").getBoundingClientRect();
     const controls = [...document.querySelectorAll(
-      ".cloudbase-map-root :is(button, select), .cloudbase-map-layer-toolbar, .cloudbase-map-credits"
+      ".cloudbase-map-root :is(button, select), .cloudbase-map-credits"
     )].map((element) => {
       const { left, top, right, bottom } = element.getBoundingClientRect();
       return { name: element.className, element, left, top, right, bottom };
@@ -4499,26 +4473,20 @@ async function exerciseMapLayers(client) {
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
       .map((b) => a.name + " / " + b.name));
     const menuButton = document.querySelector(".cloudbase-map-layer-menu-button");
-    const isMenu = getComputedStyle(menuButton).display !== "none";
-    const toolbar = document.querySelector(".cloudbase-map-layer-toolbar");
-    const isWhole = isMenu || toolbar.scrollWidth <= toolbar.clientWidth;
-    const names = [...toolbar.children].map((button) => button.textContent).reverse();
+    const options = [...document.querySelectorAll(".cloudbase-map-layer-option")];
+    const names = options.map((option) => option.textContent).reverse();
     const layers = [];
     const menuOutside = [];
-    for (let index = isWhole ? toolbar.children.length - 1 : -1; index >= 0; index--) {
-      const chosen = toolbar.children[index].textContent;
-      if (isMenu) {
-        menuButton.click();
-        const menu = document.querySelector(".cloudbase-map-layer-menu").getBoundingClientRect();
-        if (menu.left < root.left || menu.right > root.right || menu.top < root.top || menu.bottom > root.bottom) {
-          menuOutside.push(JSON.stringify(menu));
-        }
-        document.querySelectorAll(".cloudbase-map-layer-option")[index].click();
-      } else {
-        toolbar.children[index].click();
+    for (let index = options.length - 1; index >= 0; index--) {
+      const chosen = options[index].textContent;
+      menuButton.click();
+      const menu = document.querySelector(".cloudbase-map-layer-menu").getBoundingClientRect();
+      if (menu.left < root.left || menu.right > root.right || menu.top < root.top || menu.bottom > root.bottom) {
+        menuOutside.push(JSON.stringify(menu));
       }
+      options[index].click();
       // The map switches its layer in its own time, later on a busy machine: up to 3 seconds.
-      const active = () => document.querySelector(".cloudbase-map-layer-button.active").textContent;
+      const active = () => document.querySelector(".cloudbase-map-layer-option.active")?.textContent;
       for (let waited = 0; waited < 3000 && active() !== chosen; waited += 50) {
         await new Promise((done) => setTimeout(done, 50));
       }
@@ -4526,12 +4494,11 @@ async function exerciseMapLayers(client) {
     }
     const isMenuClosed = getComputedStyle(document.querySelector(".cloudbase-map-layer-menu")).display === "none";
     return {
-      isMenu, isMenuClosed, menuOutside, width: root.width, outside: outside.map(({ name }) => name), covered, layers,
-      names,
+      isMenuClosed, menuOutside, width: root.width, outside: outside.map(({ name }) => name), covered, layers, names,
     };
   })()`);
   check(
-    `a map ${state.width} px wide (${state.names.at(-1)}, ${state.isMenu ? "menu" : "buttons"}) keeps its controls apart and offers every layer`,
+    `a map ${state.width} px wide (${state.names.at(-1)}) keeps its controls apart and offers every layer`,
     state.outside.length === 0 && state.covered.length === 0 && state.menuOutside.length === 0 && state.isMenuClosed &&
       state.layers.length === 4 && state.layers.join() === state.names.join(),
     JSON.stringify(state),
