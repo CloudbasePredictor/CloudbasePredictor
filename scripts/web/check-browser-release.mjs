@@ -4015,6 +4015,31 @@ async function exercisePanes(client, appUrl, apiMocks) {
     !switchers.English[2].isMenu,
     JSON.stringify(switchers.English[2]),
   );
+  // A map that narrows offers the menu; once it grows back, an open menu closes and the row returns.
+  const menuOnGrow = await evaluate(client, `(async () => {
+    const root = document.querySelector(".cloudbase-map-root");
+    const menuButton = document.querySelector(".cloudbase-map-layer-menu-button");
+    const menu = document.querySelector(".cloudbase-map-layer-menu");
+    const toolbar = document.querySelector(".cloudbase-map-layer-toolbar");
+    const settle = () => new Promise((done) => setTimeout(done, 500));
+    root.style.width = "260px";
+    await settle();
+    const isMenu = getComputedStyle(menuButton).display !== "none";
+    menuButton.click();
+    const opened = getComputedStyle(menu).display !== "none";
+    root.style.width = "";
+    await settle();
+    return {
+      isMenu, opened, menuShown: getComputedStyle(menu).display !== "none",
+      expanded: menuButton.getAttribute("aria-expanded"), rowShown: getComputedStyle(toolbar).display !== "none",
+    };
+  })()`);
+  check(
+    "an open layer menu closes once the map grows and the row fits again",
+    menuOnGrow.isMenu && menuOnGrow.opened && !menuOnGrow.menuShown && menuOnGrow.expanded === "false" &&
+      menuOnGrow.rowShown,
+    JSON.stringify(menuOnGrow),
+  );
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
 }
 

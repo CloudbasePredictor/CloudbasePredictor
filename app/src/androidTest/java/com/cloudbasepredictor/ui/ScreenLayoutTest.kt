@@ -549,6 +549,13 @@ class ScreenLayoutTest {
         }
         if (bottom.all { it.isEmpty() }) {
             require(hasCard) { "the layer and location buttons are missing without a card" }
+            // They give way only to a card that leaves them no room between the top buttons and the
+            // card slot, which starts its top padding above the card.
+            val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
+            val room = card.top - MAP_CARD_SLOT_TOP_PADDING_DP - (top.last().boundsDp().bottom + MAP_BUTTON_GAP_DP)
+            require(room < MAP_BUTTON_GROUP_DP - 1) {
+                "the layer and location buttons are missing although $room dp above the card would hold them"
+            }
             checkControls(top)
             return
         }
@@ -767,6 +774,10 @@ class ScreenLayoutTest {
         const val MAP_EDGE_DP = 12f
         const val MAP_BUTTON_GAP_DP = 8f
         const val MAP_BUTTONS_ABOVE_ATTRIBUTION_DP = 32f
+
+        // The layer and location buttons with the gaps below each: 48 + 8 + 48 + 8 dp.
+        const val MAP_BUTTON_GROUP_DP = 112f
+        const val MAP_CARD_SLOT_TOP_PADDING_DP = 8f
 
         /** The map beside the forecast on a phone on its side: 800 x 360 dp less the rail and the forecast. */
         val MAP_PANE_BESIDE_FORECAST = DpSize(264.dp, 320.dp)
