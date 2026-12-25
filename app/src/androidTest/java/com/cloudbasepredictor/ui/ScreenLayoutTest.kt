@@ -62,11 +62,12 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTopBar
-import com.cloudbasepredictor.ui.screens.forecast.buildDayChip
+import com.cloudbasepredictor.ui.screens.forecast.buildForecastDayChip
 import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.screens.map.MapUiState
 import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
+import com.cloudbasepredictor.ui.text.AndroidForecastTexts
 import com.cloudbasepredictor.ui.text.AndroidStringResources
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.abs
@@ -275,8 +276,8 @@ class ScreenLayoutTest {
         val variants = SIDE_COLUMN_LANGUAGES.flatMap { language ->
             val configuration = Configuration(context.resources.configuration)
             configuration.setLocales(LocaleList.forLanguageTags(language))
-            val resources = AndroidStringResources(context.createConfigurationContext(configuration))
-            val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildDayChip(resources, date, index == 0) }
+            val texts = AndroidForecastTexts(AndroidStringResources(context.createConfigurationContext(configuration)))
+            val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildForecastDayChip(date, index == 0, texts) }
             listOf(0, chips.lastIndex).map { day ->
                 Named("$language, day $day", base.copy(dayChips = chips, selectedDayIndex = day))
             }
@@ -309,8 +310,8 @@ class ScreenLayoutTest {
     @Test
     fun sideColumn_bringsANewlyChosenDayIntoSight() {
         val base = SimulatedTestData.forecastUiState(context)
-        val resources = AndroidStringResources(context)
-        val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildDayChip(resources, date, index == 0) }
+        val texts = AndroidForecastTexts(AndroidStringResources(context))
+        val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildForecastDayChip(date, index == 0, texts) }
         var state by mutableStateOf(base.copy(dayChips = chips, selectedDayIndex = 0))
         val short = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null)
         composeRule.setContent {
