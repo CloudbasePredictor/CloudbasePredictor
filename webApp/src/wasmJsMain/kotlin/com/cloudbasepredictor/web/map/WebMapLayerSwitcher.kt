@@ -12,7 +12,7 @@ import org.w3c.dom.Node
 
 /**
  * A button for each layer where they fit, or one button with a menu of them: styles.css shows the
- * menu button on a narrow map. Both name the layers alike, as the settings and the Android app do.
+ * menu button on a map up to 480 px wide. Both name the layers alike, as the settings and the Android app do.
  */
 internal class WebMapLayerSwitcher(strings: WebStrings, onLayerSelected: (MapLayerPreference) -> Unit) {
     private val layers = MapLayerPreference.entries
