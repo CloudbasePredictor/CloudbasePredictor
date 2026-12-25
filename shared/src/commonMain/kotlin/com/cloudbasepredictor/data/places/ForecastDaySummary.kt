@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * The version of [summarizeForecast]. A stored summary of another version is calculated again, so raise it
  * with every change to the rule below or to the thermal calculation behind the thermic chart.
  */
-const val PLACES_SUMMARY_VERSION = 1
+const val PLACES_SUMMARY_VERSION = 2
 
 /** The first and the last hour, local time, that count for a day. */
 const val SUMMARY_FIRST_HOUR = 8
@@ -88,7 +88,7 @@ enum class DayKind {
     NONE,
 }
 
-/** What kept most hours of a day from being good. */
+/** What kept most daylight hours of a day from being good; see [summarizeForecast]. */
 enum class NoFlyingReason { RAIN, WIND, LOW, WEAK }
 
 /**
@@ -98,6 +98,10 @@ enum class NoFlyingReason { RAIN, WIND, LOW, WEAK }
  * [GOOD_HOUR_MIN_CLIMB_MPS], the wind is at most [GOOD_HOUR_MAX_WIND_KMH], the gusts at most
  * [GOOD_HOUR_MAX_GUST_KMH] and the rain at most [GOOD_HOUR_MAX_RAIN_MM]. A value the forecast does not have
  * does not count against an hour. A day without the data of the chart is left out.
+ *
+ * A day without a good hour names the reason of most of its daylight hours: those the forecast marks as day, as the
+ * surface heating of the chart does, so that the dark hours of a winter evening do not make every day "low". Hours
+ * without that mark count as day.
  */
 fun summarizeForecast(hourlyData: HourlyForecastData, maxDays: Int = SUMMARY_MAX_DAYS): ForecastSummary {
     val pointsByDate = hourlyData.pointsByDate()
@@ -130,7 +134,8 @@ private fun summarizeDay(
         pointsByHour[hour]?.let { scoreHour(hour, it, chart, elevationKm) }
     }
     val good = scores.filter { it.reason == null }
-    val reason = if (good.isEmpty()) dayReason(scores) else null
+    val daylight = scores.filter { pointsByHour[it.hour]?.isDay?.let { isDay -> isDay > HALF } != false }
+    val reason = if (good.isEmpty()) dayReason(daylight.ifEmpty { scores }) else null
     return DaySummary(
         date = date,
         goodHours = good.map { GoodHour(it.hour, (it.climbMps * TENTHS).roundToInt() / TENTHS) },
@@ -210,3 +215,4 @@ private fun longestRun(hours: List<Int>): Int {
 private const val KM_IN_M = 1000f
 private const val MINUTES_PER_HOUR = 60
 private const val TENTHS = 10f
+private const val HALF = 0.5

@@ -61,6 +61,39 @@ class ForecastSummaryFixtureTest {
         assertEquals(38, gusty.windKmh)
     }
 
+    /**
+     * A December day: light from 10:00 to 13:00 only, all of it too windy. The dark hours have no thermals; they
+     * must not make it a "low" day.
+     */
+    @Test
+    fun onADecemberDayOnlyTheDaylightHoursNameTheReason() {
+        val daylight = 10..13
+        val december = forecast.copy(
+            dailyForecasts = forecast.dailyForecasts.map { it.copy(date = DECEMBER_DAY) },
+            hourlyPoints = forecast.hourlyPoints.map { point ->
+                val isDay = point.hour in daylight
+                point.copy(
+                    date = DECEMBER_DAY,
+                    isDay = if (isDay) 1.0 else 0.0,
+                    shortwaveRadiationWm2 = if (isDay) point.shortwaveRadiationWm2 else 0.0,
+                    windSpeed10mKmh = if (isDay) 26.0 else 5.0,
+                    windGusts10mKmh = if (isDay) 34.0 else 8.0,
+                    precipitationMm = 0.0,
+                )
+            },
+        )
+
+        val day = summarizeForecast(december).days.single()
+        assertEquals(DECEMBER_DAY, day.date)
+        assertEquals(DayKind.NONE, day.kind)
+        assertEquals(NoFlyingReason.WIND, day.reason)
+        assertEquals(34, day.windKmh)
+
+        // Counted over all hours the dark ones would win.
+        val unmarked = december.withEveryHour { it.copy(isDay = null) }
+        assertNotEquals(NoFlyingReason.WIND, summarizeForecast(unmarked).days.single().reason)
+    }
+
     @Test
     fun aMissingGustDoesNotCountAgainstAnHour() {
         val withoutGusts = summarizeForecast(forecast.withEveryHour { it.copy(windGusts10mKmh = null) }).days.single()
@@ -185,7 +218,11 @@ class ForecastSummaryFixtureTest {
         const val FETCHED_AT = 1_776_495_600_000L
         const val HOUR_MILLIS = 3_600_000L
         const val TIMED_RUNS = 20
-        /** The terrain makes a crest of the place; its thermals climb 2.0 m/s at 15:00 only. */
+        const val DECEMBER_DAY = "2026-12-18"
+        /**
+         * The terrain makes a crest of the place; its thermals climb 2.0 m/s at 15:00 only. When a change of the
+         * thermal calculation moves these numbers, raise PLACES_SUMMARY_VERSION too: saved summaries are kept by it.
+         */
         val EXPECTED_GOOD_HOURS = listOf(15)
         const val EXPECTED_BEST_HEIGHT_M = 1138
     }
