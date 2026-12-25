@@ -4257,6 +4257,8 @@ async function exerciseWideWindows(client, appUrl) {
   const save = async (name) => writeFileSync(resolve(pictures, `${name}.png`), Buffer.from(await capturePixels(client), "base64"));
   const results = [];
   // Below the header the row of days; the header has two rows and the name above them in a narrow pane.
+  // The Stüve chart gives up a row more to its hour slider.
+  const stuveHourRow = 80;
   const windows = [
     { width: 1_920, height: 1_080, chartBudget: 170 },
     { width: 841, height: 701, chartBudget: 210 },
@@ -4301,7 +4303,8 @@ async function exerciseWideWindows(client, appUrl) {
     );
     check(
       `${label} chart gets the height and draws in every view`,
-      views.every(({ chart, drawn }) => drawn && chart.height >= height - chartBudget),
+      views.every(({ view, chart, drawn }) =>
+        drawn && chart.height >= height - chartBudget - (view === "stuve" ? stuveHourRow : 0)),
       JSON.stringify(views),
     );
     const cut = await cutControls(client, PANE_CONTROL_NAMES, forecastPane);
@@ -4317,7 +4320,8 @@ async function exerciseWideWindows(client, appUrl) {
   }
 
   // The settings and About of a desktop: a band of at most 1,080 px in the middle beside the rail, the
-  // settings in two columns.
+  // settings in two columns. Text lines end where they end, so the band shows in where the content starts.
+  const bandLeft = 80 + (1_920 - 80 - 1_080) / 2;
   for (const slug of ["settings", "about"]) {
     await evaluate(client, `location.hash = "#/${slug}"`);
     await waitForExpression(client, `location.hash.startsWith("#/${slug}")`, timeout, `${slug} page`);
@@ -4335,11 +4339,10 @@ async function exerciseWideWindows(client, appUrl) {
     const left = Math.min(...bounds.map((box) => box.x));
     const right = Math.max(...bounds.map((box) => box.x + box.width));
     const columns = new Set(bounds.filter((box) => box.width >= 200).map((box) => Math.round(box.x / 20))).size;
-    const margins = [left - 80, 1_920 - right];
     check(
       `the ${slug} of a desktop stay in a band of at most 1,080 px in the middle`,
-      bounds.length >= 3 && right - left <= 1_080 + 1 && left >= 80 && Math.abs(margins[0] - margins[1]) <= 80,
-      JSON.stringify({ left, right, margins }),
+      bounds.length >= 3 && left >= bandLeft - 1 && right <= 1_920 - (bandLeft - 80) + 1,
+      JSON.stringify({ left, right, band: [bandLeft, 1_920 - (bandLeft - 80)] }),
     );
     if (slug === "settings") check("the settings of a desktop stand in two columns", columns >= 2, JSON.stringify(bounds));
     const cut = bounds.filter((box) => box.y < 0 || box.x + box.width > 1_920);

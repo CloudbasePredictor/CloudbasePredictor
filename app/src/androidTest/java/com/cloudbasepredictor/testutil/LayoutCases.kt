@@ -163,7 +163,8 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
             require(inside) { "${control.label()} is outside ${if (area == screen) "the screen" else area}: $bounds" }
 
             // A control squeezed out by its neighbours keeps a touch area but is not visible.
-            require(bounds.width >= MIN_VISIBLE_SIZE_DP && bounds.height >= MIN_VISIBLE_SIZE_DP) {
+            val minSize = MIN_VISIBLE_SIZE_DP - FLOAT_SLACK_DP
+            require(bounds.width >= minSize && bounds.height >= minSize) {
                 "${control.label()} is only ${bounds.width} x ${bounds.height} dp"
             }
 
@@ -227,6 +228,9 @@ internal val TOUCH_TARGET = DpSize(48.dp, 48.dp)
 
 internal const val LAYOUT_SCREEN_TAG = "layout_screen"
 private const val MIN_VISIBLE_SIZE_DP = 16f
+
+// A line exactly 16 dp high may come out a few millionths short after the conversion from pixels.
+private const val FLOAT_SLACK_DP = 0.01f
 
 // Rounding to whole pixels moves an edge by up to one pixel on each side.
 private const val TOLERANCE_DP = 1f
