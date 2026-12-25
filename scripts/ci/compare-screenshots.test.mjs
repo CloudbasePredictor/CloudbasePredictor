@@ -50,10 +50,19 @@ test('lists every image that is not identical, skips the named ones and writes a
   write(current, 'changed.png', image(10, 10, (x) => (x < 5 ? [0, 0, 0, 255] : [10, 20, 30, 255])));
   write(base, 'map__731x411.png', image(4, 4));
   write(current, 'map__731x411.png', image(4, 4, () => [0, 0, 0, 255]));
+  fs.mkdirSync(path.join(base, 'shots')); fs.mkdirSync(path.join(current, 'shots'));
+  write(base, 'shots/map_selected_point.png', image(4, 4));
+  write(current, 'shots/map_selected_point.png', image(4, 4, () => [0, 0, 0, 255]));
+  // Only a whole file name is skipped, never a part of one or a pattern.
+  write(base, 'shots/map_selected_point_dark.png', image(4, 4));
+  write(current, 'shots/map_selected_point_dark.png', image(4, 4, () => [0, 0, 0, 255]));
   write(base, 'removed.png', image(4, 4));
   write(current, 'added.png', image(4, 4));
 
-  const report = compareDirectories(base, current, { outDir: out, skip: /^map__/ });
+  const report = compareDirectories(base, current, {
+    outDir: out,
+    skip: ['map__731x411.png', 'map_selected_point.png', '.*'],
+  });
   const status = Object.fromEntries(report.entries.map((e) => [e.name, e.status]));
   assert.deepEqual(status, {
     'added.png': 'added',
@@ -61,6 +70,8 @@ test('lists every image that is not identical, skips the named ones and writes a
     'map__731x411.png': 'not compared',
     'removed.png': 'removed',
     'same__800x1280__en.png': 'same',
+    'shots/map_selected_point.png': 'not compared',
+    'shots/map_selected_point_dark.png': 'changed',
     'slight.png': 'slightly changed',
   });
   assert.ok(fs.existsSync(path.join(out, 'diff', 'changed.png')));
@@ -69,7 +80,7 @@ test('lists every image that is not identical, skips the named ones and writes a
   assert.match(html, /<h2>800x1280<\/h2>/);
   assert.match(html, /<h2>731x411<\/h2>/);
   const summary = fs.readFileSync(path.join(out, 'summary.md'), 'utf8');
-  assert.match(summary, /1 changed, 1 slightly changed .*, 1 added, 1 removed, 1 identical, 1 not compared/);
+  assert.match(summary, /2 changed, 1 slightly changed .*, 1 added, 1 removed, 1 identical, 2 not compared/);
   assert.match(summary, /\| slight\.png \| slightly changed \|/);
 });
 

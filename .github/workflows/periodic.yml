@@ -191,7 +191,8 @@ jobs:
           bash scripts/ci/screenshot-baseline.sh "$NAME" "$RUNNER_TEMP/baseline" >> "$GITHUB_STEP_SUMMARY"
           node scripts/ci/compare-screenshots.mjs "$RUNNER_TEMP/baseline" app/screenshots \
             "$RUNNER_TEMP/screenshot-report" \
-            --skip '(^|/)(map_selected_point|forecast_(thermic|wind|cloud|stuve)_map)\.png$' >> "$GITHUB_STEP_SUMMARY"
+            --skip map_selected_point.png --skip forecast_thermic_map.png --skip forecast_wind_map.png \
+            --skip forecast_cloud_map.png --skip forecast_stuve_map.png >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the screenshot report
         if: endsWith(matrix.id, 'screenshots') && !cancelled()

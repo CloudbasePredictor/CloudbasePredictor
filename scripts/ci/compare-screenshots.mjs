@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Report-only difference between two directories of PNG screenshots, with a contact sheet.
 // Usage: node scripts/ci/compare-screenshots.mjs <baseline dir> <current dir> <out dir>
-//          [--threshold 0.001] [--tolerance 0] [--skip <regular expression>]
+//          [--threshold 0.001] [--tolerance 0] [--skip <file name>]...
 // Every image that is not byte-identical is listed: above the threshold (a share of the pixels) as
-// changed, at or below it as slightly changed. Images whose name matches --skip (a real map, whose
-// tiles arrive at different times) are shown but not compared. A missing baseline directory is
+// changed, at or below it as slightly changed. Images whose file name, in any folder, is given with
+// --skip (a real map, whose tiles arrive at different times) are shown but not compared. A missing baseline directory is
 // reported and passes. The script never fails on a difference.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -161,21 +161,25 @@ function listPngs(dir) {
   return out.sort();
 }
 
-/** Compares [baselineDir] with [currentDir]; returns the entries and, with [outDir], writes the report. */
+/**
+ * Compares [baselineDir] with [currentDir]; returns the entries and, with [outDir], writes the report.
+ * [skip] lists file names, without their folders, that are shown but not compared.
+ */
 export function compareDirectories(
   baselineDir,
   currentDir,
-  { threshold = 0.001, tolerance = 0, outDir = null, skip = null } = {},
+  { threshold = 0.001, tolerance = 0, outDir = null, skip = [] } = {},
 ) {
   const baseline = listPngs(baselineDir);
   const current = listPngs(currentDir) ?? [];
   const entries = [];
+  const skipped = new Set(skip);
   const names = new Set([...(baseline ?? []), ...current]);
   for (const name of [...names].sort()) {
     const inBase = baseline?.includes(name);
     const inCurrent = current.includes(name);
     if (!baseline) { entries.push({ name, status: 'current' }); continue; }
-    if (skip && skip.test(name) && inCurrent) { entries.push({ name, status: 'not compared' }); continue; }
+    if (skipped.has(path.basename(name)) && inCurrent) { entries.push({ name, status: 'not compared' }); continue; }
     if (!inBase) { entries.push({ name, status: 'added' }); continue; }
     if (!inCurrent) { entries.push({ name, status: 'removed' }); continue; }
     const a = fs.readFileSync(path.join(baselineDir, name));
@@ -267,15 +271,15 @@ ${sections}
 
 function main(argv) {
   const positional = [];
-  const options = {};
+  const options = { skip: [] };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--threshold') options.threshold = Number(argv[++i]);
     else if (argv[i] === '--tolerance') options.tolerance = Number(argv[++i]);
-    else if (argv[i] === '--skip') options.skip = new RegExp(argv[++i]);
+    else if (argv[i] === '--skip') options.skip.push(argv[++i]);
     else positional.push(argv[i]);
   }
   if (positional.length !== 3) {
-    console.error('usage: compare-screenshots.mjs <baseline dir> <current dir> <out dir> [--threshold 0.001] [--tolerance 0] [--skip <regex>]');
+    console.error('usage: compare-screenshots.mjs <baseline dir> <current dir> <out dir> [--threshold 0.001] [--tolerance 0] [--skip <file name>]...');
     process.exit(2);
   }
   const [baselineDir, currentDir, outDir] = positional;
