@@ -5,6 +5,8 @@ package com.cloudbasepredictor.web
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.preferences.UserPreferences
+import com.cloudbasepredictor.data.forecast.ModelRunRepository
+import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
@@ -22,6 +24,7 @@ import com.cloudbasepredictor.web.map.WebMapCameraStore
 import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageKeyValueStorage
+import io.ktor.client.HttpClient
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,19 +54,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
     return WebAppEnvironment(
-        forecastRepository = WebForecastRepository(
-            source = WebForecastSource { location, requestedModel, forecastDays ->
-                remoteDataSource.getHourlyForecastWithFallback(
-                    latitude = location.latitude,
-                    longitude = location.longitude,
-                    requestedModel = requestedModel,
-                    forecastDays = forecastDays,
-                )
-            },
-            cacheStore = cacheStore,
-            json = json,
-            nowMillis = ::browserCurrentTimeMillis,
-        ),
+        forecastRepository = webForecastRepository(httpClient, remoteDataSource, cacheStore, json),
         terrainHeightsRepository = TerrainHeightsRepository(
             // A document of its own keeps the preferences small, which are read as a whole each time.
             storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
@@ -91,6 +82,29 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         },
     )
 }
+
+private fun webForecastRepository(
+    httpClient: HttpClient,
+    remoteDataSource: OpenMeteoRemoteDataSource,
+    cacheStore: BrowserIndexedDbForecastCacheStore,
+    json: Json,
+) = WebForecastRepository(
+    source = WebForecastSource { location, requestedModel, forecastDays ->
+        remoteDataSource.getHourlyForecastWithFallback(
+            latitude = location.latitude,
+            longitude = location.longitude,
+            requestedModel = requestedModel,
+            forecastDays = forecastDays,
+        )
+    },
+    cacheStore = cacheStore,
+    json = json,
+    nowMillis = ::browserCurrentTimeMillis,
+    modelRuns = ModelRunRepository(
+        fetch = KtorModelRunApi(httpClient, cacheBustingMillis = ::browserCurrentTimeMillis)::latestRun,
+        nowMillis = ::browserCurrentTimeMillis,
+    ),
+)
 
 private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 

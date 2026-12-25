@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
         SavedPlaceEntity::class,
         CachedForecastEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

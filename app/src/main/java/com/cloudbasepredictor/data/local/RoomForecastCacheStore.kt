@@ -3,6 +3,8 @@ package com.cloudbasepredictor.data.local
 import com.cloudbasepredictor.data.forecast.CLOCK_TOLERANCE_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 
 class RoomForecastCacheStore(
     private val dao: ForecastCacheDao,
@@ -50,8 +52,23 @@ private fun CachedForecastEntity.toStoreRecord(): ForecastCacheRecord {
         hourlyDataJson = hourlyDataJson,
         fetchedAtMillis = fetchedAtMillis,
         nextExpectedUpdateMillis = nextExpectedUpdateMillis,
+        modelRun = toModelRun(),
     )
 }
+
+/** The saved run, or null when the row has none or names a model this version does not know. */
+private fun CachedForecastEntity.toModelRun(): ModelRun? {
+    val keyModel = modelRunModel?.let(KeyModel::fromMetaPath)
+    val times = listOfNotNull(modelRunInitialisedAtMillis, modelRunAvailableAtMillis, modelRunUpdateIntervalMillis)
+    return if (keyModel == null || times.size != RUN_TIME_COLUMNS) {
+        null
+    } else {
+        val (initialisedAt, availableAt, interval) = times
+        ModelRun(keyModel, initialisedAt, availableAt, interval)
+    }
+}
+
+private const val RUN_TIME_COLUMNS = 3
 
 private fun ForecastCacheRecord.toRoomEntity(): CachedForecastEntity {
     return CachedForecastEntity(
@@ -62,5 +79,9 @@ private fun ForecastCacheRecord.toRoomEntity(): CachedForecastEntity {
         hourlyDataJson = hourlyDataJson,
         fetchedAtMillis = fetchedAtMillis,
         nextExpectedUpdateMillis = nextExpectedUpdateMillis,
+        modelRunModel = modelRun?.keyModel?.metaPath,
+        modelRunInitialisedAtMillis = modelRun?.initialisedAtMillis,
+        modelRunAvailableAtMillis = modelRun?.availableAtMillis,
+        modelRunUpdateIntervalMillis = modelRun?.updateIntervalMillis,
     )
 }

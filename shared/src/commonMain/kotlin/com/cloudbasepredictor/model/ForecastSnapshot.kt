@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.model
 
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 
 const val DEFAULT_FORECAST_DAYS = 14
@@ -23,4 +24,6 @@ data class ForecastSnapshot(
     val resolvedModel: ForecastModel? = null,
     /** The days the download asked for; days after a gap in the data are missing from [hourlyData]. */
     val forecastDays: Int = DEFAULT_FORECAST_DAYS,
+    /** The model run of the data, or null when it is not known. */
+    val modelRun: ModelRun? = null,
 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.cloudbasepredictor.data.forecast.FIRST_LATER_DAY_INDEX
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
@@ -18,6 +19,7 @@ import com.cloudbasepredictor.data.forecast.expiresAtMillis
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.forecastClock
+import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
@@ -185,13 +187,23 @@ class ForecastViewModel(
         } else {
             val expiresAtMillis = snapshot.expiresAtMillis(forecast.target.model)
             val tooOldAtMillis = snapshot.updatedAtUtcMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
+            val laterDaysOutdatedAtMillis = snapshot.modelRun?.laterDaysOutdatedAtMillis ?: Long.MAX_VALUE
             forecastClock(clock::nowMillis) { now ->
-                listOf(expiresAtMillis, tooOldAtMillis, hourlyData.nextLocalMidnightMillis(now))
-                    .filter { it > now }.min()
+                listOf(
+                    expiresAtMillis,
+                    laterDaysOutdatedAtMillis,
+                    tooOldAtMillis,
+                    hourlyData.nextLocalMidnightMillis(now),
+                ).filter { it > now }.min()
             }
                 .distinctUntilChangedBy { now ->
-                    val isStale = now >= snapshot.refreshAtMillis(forecast.target.model, now)
-                    Triple(hourlyData.localDateAt(now), isStale, now >= tooOldAtMillis)
+                    val model = forecast.target.model
+                    listOf(
+                        hourlyData.localDateAt(now),
+                        snapshot.isOutdatedFor(model, dayIndex = 0, nowMillis = now),
+                        snapshot.isOutdatedFor(model, dayIndex = FIRST_LATER_DAY_INDEX, nowMillis = now),
+                        now >= tooOldAtMillis,
+                    )
                 }
                 .map { now ->
                     DatedForecast(if (now >= tooOldAtMillis) forecast.copy(snapshot = null) else forecast, now)

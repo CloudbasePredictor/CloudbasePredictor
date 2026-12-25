@@ -3,11 +3,15 @@ package com.cloudbasepredictor.web.forecast
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ModelRun
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.SavedForecast
+import com.cloudbasepredictor.data.forecast.acceptedForecastWindow
+import com.cloudbasepredictor.data.forecast.fetchWithModelRun
 import com.cloudbasepredictor.data.forecast.forecastExpiresAtMillis
 import com.cloudbasepredictor.data.forecast.forecastRefreshAtMillis
-import com.cloudbasepredictor.data.forecast.acceptedForecastWindow
-import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
+import com.cloudbasepredictor.data.forecast.isForecastOutdated
+import com.cloudbasepredictor.data.forecast.nextExpectedRunMillis
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
@@ -33,9 +37,15 @@ data class WebForecastResult(
     val fromCache: Boolean,
     /** The next expected model update or midnight at the forecast location. */
     val expiresAtMillis: Long = Long.MAX_VALUE,
+    /** The model run of the data, or null when it is not known. */
+    val modelRun: ModelRun? = null,
 ) {
     /** When a refresh is due, seen at [nowMillis]; see [forecastRefreshAtMillis]. */
     fun refreshAtMillis(nowMillis: Long): Long = forecastRefreshAtMillis(fetchedAtMillis, expiresAtMillis, nowMillis)
+
+    /** True when the day [dayIndex] days after today is outdated at [nowMillis]; see [isForecastOutdated]. */
+    fun isOutdatedFor(dayIndex: Int, nowMillis: Long): Boolean =
+        isForecastOutdated(nowMillis, fetchedAtMillis, expiresAtMillis, modelRun, dayIndex)
 }
 
 /**
@@ -49,6 +59,7 @@ class WebForecastRepository(
     private val cacheStore: ForecastCacheStore,
     private val json: Json,
     private val nowMillis: () -> Long,
+    private val modelRuns: ModelRunLookup = ModelRunLookup.NONE,
 ) {
     fun now(): Long = nowMillis()
 
@@ -63,7 +74,12 @@ class WebForecastRepository(
             readUsableCache(placeId, requestedModel, forecastDays)?.let { return it }
         }
 
-        val (resolvedModel, downloaded) = source.fetch(location, requestedModel, forecastDays)
+        val (resolvedModel, downloaded, modelRun) = fetchWithModelRun(
+            lookup = modelRuns,
+            requestedModel = requestedModel,
+            latitude = location.latitude,
+            longitude = location.longitude,
+        ) { source.fetch(location, requestedModel, forecastDays) }
         val daysAsked = forecastDaysAsked(requestedModel, resolvedModel, forecastDays)
         val hourlyData = downloaded.acceptedForecastWindow(daysAsked) { shownDays(placeId, requestedModel) }
         val fetchedAtMillis = nowMillis()
@@ -75,10 +91,8 @@ class WebForecastRepository(
                 forecastDays = daysAsked,
                 hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
                 fetchedAtMillis = fetchedAtMillis,
-                nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(
-                    fetchedAtMillis = fetchedAtMillis,
-                    model = resolvedModel,
-                ),
+                nextExpectedUpdateMillis = nextExpectedRunMillis(fetchedAtMillis, resolvedModel, modelRun),
+                modelRun = modelRun,
             ),
         )
         runCatchingPreservingCancellation {
@@ -89,7 +103,8 @@ class WebForecastRepository(
             resolvedModel = resolvedModel,
             fetchedAtMillis = fetchedAtMillis,
             fromCache = false,
-            expiresAtMillis = forecastExpiresAtMillis(hourlyData, fetchedAtMillis, resolvedModel),
+            expiresAtMillis = forecastExpiresAtMillis(hourlyData, fetchedAtMillis, resolvedModel, modelRun),
+            modelRun = modelRun,
         )
     }
 
@@ -124,6 +139,7 @@ private fun SavedForecast.toResult() = WebForecastResult(
     fetchedAtMillis = fetchedAtMillis,
     fromCache = true,
     expiresAtMillis = expiresAtMillis,
+    modelRun = modelRun,
 )
 
 private fun PlaceLocation.cachePlaceId(): String {

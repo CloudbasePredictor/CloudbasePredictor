@@ -577,6 +577,7 @@ class ForecastRepositoryConcurrencyTest {
                 favoritePlaces = { emptyList() },
                 scope = CoroutineScope(Dispatchers.Unconfined),
             ),
+            modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = errors,
             json = Json,
             clock = { nowMillis },

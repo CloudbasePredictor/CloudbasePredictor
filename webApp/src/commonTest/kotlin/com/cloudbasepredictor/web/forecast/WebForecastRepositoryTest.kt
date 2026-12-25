@@ -3,6 +3,9 @@ package com.cloudbasepredictor.web.forecast
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.model.DailyForecast
@@ -252,6 +255,67 @@ class WebForecastRepositoryTest {
         val result = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 2)
 
         assertEquals(NOW_MILLIS + 10 * HOUR_MILLIS, result.expiresAtMillis)
+    }
+
+    @Test
+    fun theModelRunIsSavedWithTheForecastAndDecidesWhenItIsOutdated() = kotlinx.coroutines.test.runTest {
+        var now = NOW_MILLIS
+        val run = ModelRun(
+            keyModel = KeyModel.ICON_D2,
+            initialisedAtMillis = NOW_MILLIS - 3 * HOUR_MILLIS,
+            availableAtMillis = NOW_MILLIS - HOUR_MILLIS,
+            updateIntervalMillis = 3 * HOUR_MILLIS,
+        )
+        val asked = mutableListOf<ForecastModel>()
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, model, forecastDays -> model to sampleHourlyData(forecastDays) },
+            cacheStore = InMemoryForecastCacheStore(),
+            json = Json,
+            nowMillis = { now },
+            modelRuns = ModelRunLookup { model, _, _ -> asked += model; run },
+        )
+
+        val downloaded = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 2)
+        now += HOUR_MILLIS
+        val cached = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 2)
+
+        assertEquals(listOf(ForecastModel.ICON_SEAMLESS), asked)
+        assertEquals(run, downloaded.modelRun)
+        assertTrue(cached.fromCache)
+        assertEquals(run, cached.modelRun)
+        val due = run.nextRunExpectedAtMillis(NOW_MILLIS)
+        assertEquals(due, cached.expiresAtMillis)
+        assertFalse(cached.isOutdatedFor(dayIndex = 0, nowMillis = due - 1))
+        assertTrue(cached.isOutdatedFor(dayIndex = 1, nowMillis = due))
+        assertFalse(cached.isOutdatedFor(dayIndex = 2, nowMillis = due))
+    }
+
+    @Test
+    fun aForecastSavedWithoutARunStillOpens() = kotlinx.coroutines.test.runTest {
+        val cache = InMemoryForecastCacheStore()
+        cache.upsert(
+            ForecastCacheRecord(
+                placeId = SavedPlace.fromCoordinates(TEST_LOCATION.latitude, TEST_LOCATION.longitude).id,
+                requestedModelApiName = ForecastModel.ICON_SEAMLESS.apiName,
+                resolvedModelApiName = ForecastModel.ICON_SEAMLESS.apiName,
+                forecastDays = 2,
+                hourlyDataJson = Json.encodeToString(HourlyForecastData.serializer(), sampleHourlyData(dayCount = 2)),
+                fetchedAtMillis = NOW_MILLIS,
+                nextExpectedUpdateMillis = NOW_MILLIS + HOUR_MILLIS,
+            ),
+        )
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, _, _ -> error("offline") },
+            cacheStore = cache,
+            json = Json,
+            nowMillis = { NOW_MILLIS },
+        )
+
+        val cached = repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 2)
+
+        assertTrue(cached.fromCache)
+        assertNull(cached.modelRun)
+        assertEquals(NOW_MILLIS + HOUR_MILLIS, cached.expiresAtMillis)
     }
 
     private fun sampleHourlyData(dayCount: Int): HourlyForecastData {

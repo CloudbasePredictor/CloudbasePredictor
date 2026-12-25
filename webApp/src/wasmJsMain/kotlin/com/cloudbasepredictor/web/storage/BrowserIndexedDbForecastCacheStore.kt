@@ -5,6 +5,8 @@ package com.cloudbasepredictor.web.storage
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.forecast.ResilientForecastCacheStore
 import com.cloudbasepredictor.data.storage.StorageUnavailableException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -320,7 +322,31 @@ private fun encodeForecastCacheRecord(record: ForecastCacheRecord): String {
         put("hourlyDataJson", JsonPrimitive(record.hourlyDataJson))
         put("fetchedAtMillis", JsonPrimitive(record.fetchedAtMillis))
         put("nextExpectedUpdateMillis", JsonPrimitive(record.nextExpectedUpdateMillis))
+        record.modelRun?.let { run ->
+            put(
+                "modelRun",
+                buildJsonObject {
+                    put("model", JsonPrimitive(run.keyModel.metaPath))
+                    put("initialisedAtMillis", JsonPrimitive(run.initialisedAtMillis))
+                    put("availableAtMillis", JsonPrimitive(run.availableAtMillis))
+                    put("updateIntervalMillis", JsonPrimitive(run.updateIntervalMillis))
+                },
+            )
+        }
     }.toString()
+}
+
+/** The saved run, or null when the record has none (saved before) or it cannot be read. */
+private fun JsonObject.optionalModelRun(): ModelRun? {
+    val run = this["modelRun"] as? JsonObject ?: return null
+    val keyModel = (run["model"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.contentOrNull
+        ?.let(KeyModel::fromMetaPath) ?: return null
+    return ModelRun(
+        keyModel = keyModel,
+        initialisedAtMillis = (run["initialisedAtMillis"] as? JsonPrimitive)?.longOrNull ?: return null,
+        availableAtMillis = (run["availableAtMillis"] as? JsonPrimitive)?.longOrNull ?: return null,
+        updateIntervalMillis = (run["updateIntervalMillis"] as? JsonPrimitive)?.longOrNull ?: return null,
+    )
 }
 
 private fun decodeForecastCacheRecordOrNull(raw: String): ForecastCacheRecord? {
@@ -334,6 +360,7 @@ private fun decodeForecastCacheRecordOrNull(raw: String): ForecastCacheRecord? {
             hourlyDataJson = root.requiredString("hourlyDataJson"),
             fetchedAtMillis = root["fetchedAtMillis"]?.jsonPrimitive?.longOrNull ?: return null,
             nextExpectedUpdateMillis = root["nextExpectedUpdateMillis"]?.jsonPrimitive?.longOrNull ?: return null,
+            modelRun = root.optionalModelRun(),
         )
     } catch (_: IllegalArgumentException) {
         null

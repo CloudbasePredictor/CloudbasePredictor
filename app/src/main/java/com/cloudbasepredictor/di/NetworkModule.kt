@@ -1,16 +1,20 @@
 package com.cloudbasepredictor.di
 
 import android.content.Context
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
+import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.launch.BundledLaunchSiteSnapshot
 import com.cloudbasepredictor.data.launch.CachingLaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
+import com.cloudbasepredictor.data.time.AppClock
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -47,6 +51,13 @@ object NetworkModule {
     fun provideOpenMeteoApi(
         httpClient: HttpClient,
     ): OpenMeteoApi = KtorOpenMeteoApi(httpClient)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideModelRunLookup(
+        httpClient: HttpClient,
+        clock: AppClock,
+    ): ModelRunLookup = ModelRunRepository(fetch = KtorModelRunApi(httpClient)::latestRun, nowMillis = clock::nowMillis)
 
     @Provides
     @SingleIn(AppScope::class)

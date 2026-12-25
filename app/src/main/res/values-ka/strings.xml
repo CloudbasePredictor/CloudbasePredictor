@@ -274,6 +274,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">ამინდის მოდელი</string>
     <string name="help_data_downloaded_label">მონაცემები ჩამოტვირთულია</string>
+    <string name="help_model_run_label">მოდელის გაშვება</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">მონაცემთა ბაზის შეცდომა</string>

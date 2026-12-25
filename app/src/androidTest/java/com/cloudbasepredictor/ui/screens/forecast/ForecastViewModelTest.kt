@@ -29,6 +29,7 @@ import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
@@ -328,6 +329,7 @@ class ForecastRouteInstrumentedTest {
                 favoritePlaces = { emptyList() },
                 scope = CoroutineScope(Dispatchers.IO),
             ),
+            modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = DatabaseErrorManager(context, healthPrefs),
             json = json,
             clock = { nowMillis },
