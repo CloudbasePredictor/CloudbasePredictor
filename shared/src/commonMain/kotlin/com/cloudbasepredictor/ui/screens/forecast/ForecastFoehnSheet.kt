@@ -129,7 +129,7 @@ internal fun ForecastFoehnSheet(
             }
             Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(
-                    text = strings.sheetTitle(foehn.side, mark),
+                    text = strings.sheetTitle(foehn.side, mark, foehn.note),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -584,6 +584,18 @@ private fun ForecastFoehnSheetSouthTyrolPreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.southTyrolFoehn,
             dayTitle = ForecastFoehnPreviewData.dayChips[ForecastFoehnPreviewData.NORTH_FOEHN_DAY].title,
+            strings = englishForecastFoehnStrings,
+        )
+    }
+}
+
+@Preview(name = "Foehn sheet, launch height in South Tyrol", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnSheetSouthTyrolLaunchPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnSheet(
+            foehn = ForecastFoehnPreviewData.southTyrolLaunchFoehn,
+            dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
             strings = englishForecastFoehnStrings,
         )
     }

@@ -291,8 +291,10 @@ foehn. A level holds from the limit on, on the size of `D` towards the place:
 ### Rules of Tyrol
 
 Calibrated on 2024 to 2026 and scored once on 2022-11-13 to 2023-12-31. All terms hold at the same hour. Gust,
-humidity and wind direction are the model's values at the place, from its own forecast (humidity from temperature
-and dew point by the Magnus formula); theta is the 2 m temperature in kelvin times (1000 / p)^0.2857, p the standard
+humidity and wind direction are the values at the place from the place's own forecast, that is from the model the
+user chose for it (by default Open-Meteo's best match), not always from `icon_seamless`, on which the rules were
+calibrated; a model with fewer days leaves these terms missing on the later days. Humidity comes from temperature
+and dew point by the Magnus formula; theta is the 2 m temperature in kelvin times (1000 / p)^0.2857, p the standard
 pressure at the height of the model's answer for the point. Points: Bolzano 46.50 N 11.35 E, Innsbruck 47.26 N
 11.39 E, Brenner 47.00 N 11.51 E, Patscherkofel 47.21 N 11.46 E, Landeck 47.14 N 10.57 E, Merano 46.67 N 11.16 E.
 
@@ -316,6 +318,12 @@ where the same pair reaches 8 hPa (not scored; about 4 % of the days of 2025):
 | From 1,550 m, by the height of the place | a gust of at least 35 km/h (0 to 15 km) or 40 km/h, wind from 270 to 90 degrees | no level |
 
 - Within 15 km south of the ridge no level from April to September, not even "no data": no station gives truth there.
+  This holds at launch height too.
+- The Puster valley box counts only beyond 15 km from the ridge; closer in, the 0 to 15 km rule applies.
+- The height of the place is the one of its forecast. Without it south of the ridge the rule cannot choose between a
+  valley and a launch, so every hour reads "no data" and the sheet says why.
+- At launch height the level comes from the wind at the place, not from the pressure, so the sheet's title names no
+  direction there and its curve has only the "strong" band.
 - A pressure difference that is there with another term missing gives the level the pressure alone proves; "no data"
   only where the missing term decides between no foehn and a level.
 - The zone borders are hard, as scored.

@@ -265,6 +265,16 @@ class TyrolFoehnRuleTest {
             tyrolPlace(RidgeSide.SOUTH, 25.0) to south(JANUARY, 0, direction = 0.0, elevation = 2_000.0),
             tyrolPlace(RidgeSide.SOUTH, 25.0) to south(JANUARY, 3),
             tyrolPlace(RidgeSide.SOUTH, 10.0) to south(JANUARY, 0, humidity = 30.0),
+            // Without a height the rule cannot tell a valley from a launch, whatever the other values say.
+            tyrolPlace(RidgeSide.SOUTH, 25.0) to south(
+                JANUARY,
+                0,
+                innsbruckMinusBolzano = 9.0,
+                gust = 50.0,
+                direction = 0.0,
+                elevation = null,
+            ),
+            tyrolPlace(RidgeSide.SOUTH, 50.0) to south(JANUARY, 3, innsbruckMinusBolzano = 1.0, elevation = null),
         )
         cases.forEach { (place, hour) -> assertEquals(NO_DATA, place.signal(hour), "${place.zone} $hour") }
         // A value below the limit decides without the other.
@@ -333,7 +343,7 @@ class TyrolFoehnRuleTest {
         gust: Double? = null,
         humidity: Double? = null,
         direction: Double? = null,
-        elevation: Double? = null,
+        elevation: Double? = VALLEY_M,
     ): FoehnHourInput {
         val pressure = buildMap {
             if (innsbruckMinusBolzano != null) {
@@ -366,6 +376,7 @@ class TyrolFoehnRuleTest {
     }
 
     private companion object {
+        const val VALLEY_M = 500.0
         const val JANUARY = 1
         const val FEBRUARY = 2
         const val MARCH = 3

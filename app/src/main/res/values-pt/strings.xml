@@ -345,7 +345,9 @@
     <string name="forecast_foehn_help_days">As barras de um dia mostram o seu nível mais forte, de uma a três; um ponto de interrogação indica que faltam valores.</string>
     <string name="forecast_foehn_help_rule">A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON. Descreve o escoamento sobre os Alpes, não se o foehn chega a um vale concreto, e sem marca não significa que seja seguro.</string>
     <string name="forecast_foehn_two_steps_note">Aqui «possível» vem só da pressão. «Provável» precisa também de rajadas neste local perto da crista ou, mais longe, de não haver ar frio parado no vale; por isso a curva não tem faixa para ele.</string>
-    <string name="forecast_foehn_south_tyrol_note">A sul da crista principal a app avisa de foehn do norte. Nos vales usa a pressão de Innsbruck e Bolzano, perto da crista a de Landeck e Merano, com a rajada, a humidade ou as temperaturas; acima de cerca de 1550 m, a rajada e vento de norte neste local, só para hoje e amanhã. A menos de 15 km da crista não há níveis de abril a setembro.</string>
+    <string name="forecast_foehn_south_tyrol_note">A sul da crista principal a app avisa de foehn do norte, por isso a curva desce abaixo de zero. Nos vales usa Bolzano − Innsbruck, perto da crista Merano − Landeck, com a rajada, a humidade ou as temperaturas. A menos de 15 km da crista não há níveis de abril a setembro.</string>
+    <string name="forecast_foehn_launch_height_note">A sul da crista principal, acima de cerca de 1.550 m, o nível vem da rajada e de um vento entre oeste e leste passando pelo norte neste local, só para hoje e amanhã, e não da curva; só «forte» precisa também de Bolzano − Innsbruck a −8 hPa ou menos. A menos de 15 km da crista não há níveis de abril a setembro.</string>
+    <string name="forecast_foehn_height_unknown_note">A previsão não dá altitude para este local, por isso a app não consegue distinguir um vale de uma descolagem acima de cerca de 1.550 m e não mostra níveis a sul da crista principal.</string>
 
     <!-- The list of places -->
     <string name="places_title">Locais</string>

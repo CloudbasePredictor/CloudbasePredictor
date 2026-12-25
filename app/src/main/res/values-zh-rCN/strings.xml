@@ -343,7 +343,9 @@
     <string name="forecast_foehn_help_days">日期上的竖条表示当天最强的等级，一到三条；问号表示缺少数值。</string>
     <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压。它描述越过阿尔卑斯山的气流，而不是焚风是否到达某个山谷；没有标记并不意味着安全。</string>
     <string name="forecast_foehn_two_steps_note">这里的“可能”只看气压。“较可能”还需要：靠近山脊时此处有阵风，离山脊较远时山谷中没有冷空气滞留；因此曲线上没有它的色带。</string>
-    <string name="forecast_foehn_south_tyrol_note">在主山脊以南，应用提示北焚风。在山谷中，它使用因斯布鲁克与博尔扎诺的气压，靠近山脊时使用兰德克与梅拉诺的气压，并结合阵风、湿度或气温；海拔约 1550 米以上则看此处的阵风和北风，且只针对今天和明天。距山脊 15 公里以内，4 月至 9 月不显示等级。</string>
+    <string name="forecast_foehn_south_tyrol_note">在主山脊以南，应用提示北焚风，因此曲线会降到零以下。在山谷中，它使用博尔扎诺 − 因斯布鲁克，靠近山脊时使用梅拉诺 − 兰德克，并结合阵风、湿度或气温。距山脊 15 公里以内，4 月至 9 月不显示等级。</string>
+    <string name="forecast_foehn_launch_height_note">在主山脊以南、海拔约 1550 米以上，等级来自此处的阵风和自西经北至东的风，仅限今天和明天，而不是来自曲线；只有“强”还需要博尔扎诺 − 因斯布鲁克达到 −8 hPa 或更低。距山脊 15 公里以内，4 月至 9 月不显示等级。</string>
+    <string name="forecast_foehn_height_unknown_note">预报没有给出此处的海拔，因此应用无法区分山谷与海拔约 1550 米以上的起飞点，在主山脊以南不显示等级。</string>
 
     <!-- The list of places -->
     <string name="places_title">地点</string>

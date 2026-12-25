@@ -6,11 +6,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.foehn.FoehnDay
+import com.cloudbasepredictor.data.foehn.FoehnPlaceWeather
 import com.cloudbasepredictor.data.foehn.FoehnPointHour
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
+import com.cloudbasepredictor.domain.foehn.FoehnPlaceHour
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.model.ForecastMode
@@ -63,9 +65,31 @@ object ForecastFoehnPreviewData {
     fun presentation(selectedDayIndex: Int) =
         requireNotNull(buildForecastFoehn(state, dayChipsWithoutMarks, selectedDayIndex))
 
+    /** The height of Bolzano in its forecast; the rules south of the ridge need it. */
+    private const val BOLZANO_ELEVATION_M = 262.0
+
     /** Bolzano on the day of north foehn. */
-    fun southTyrolPresentation(selectedDayIndex: Int = NORTH_FOEHN_DAY) =
-        requireNotNull(buildForecastFoehn(southTyrolState, dayChipsWithoutMarks, selectedDayIndex))
+    fun southTyrolPresentation(selectedDayIndex: Int = NORTH_FOEHN_DAY) = requireNotNull(
+        buildForecastFoehn(
+            southTyrolState,
+            dayChipsWithoutMarks,
+            selectedDayIndex,
+            FoehnPlaceWeather(BOLZANO_ELEVATION_M, emptyMap()),
+        ),
+    )
+
+    /**
+     * A launch at 2,000 m above Bolzano today: gusts of 45 km/h from the north from 10 to 17, so the level comes from
+     * the wind at the place.
+     */
+    val southTyrolLaunchFoehn: ForecastFoehnUiModel by lazy {
+        val today = dayChipsWithoutMarks.first().date
+        val hours = (0..23).associateWith { hour ->
+            FoehnPlaceHour(gustKmh = if (hour in 10..17) 45.0 else 15.0, windDirectionDeg = 0.0)
+        }
+        val weather = FoehnPlaceWeather(elevationM = 2_000.0, hours = mapOf(today to hours))
+        requireNotNull(buildForecastFoehn(southTyrolState, dayChipsWithoutMarks, 0, weather)).foehn
+    }
 
     /** Bolzano on the day of north foehn: likely through the day. */
     val southTyrolFoehn: ForecastFoehnUiModel by lazy { southTyrolPresentation().foehn }

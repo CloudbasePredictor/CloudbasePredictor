@@ -35,6 +35,9 @@ class ForecastFoehnTest {
     private val today = "2026-07-11"
     private val nowMillis = requireNotNull(epochDayOfIsoDate(today)) * DAY_MILLIS + 10 * HOUR_MILLIS
 
+    /** A valley place without its own hours: the rules south of the ridge need a height. */
+    private val valley = FoehnPlaceWeather(300.0, emptyMap())
+
     /** A week of days from today; the foehn has levels for the first five. */
     private val week = (0 until 7).map { index ->
         val date = isoDateOfEpochDay(requireNotNull(epochDayOfIsoDate(today)) + index)
@@ -207,7 +210,8 @@ class ForecastFoehnTest {
     @Test
     fun southTyrolShowsNorthFoehnWithThePairOfThePlace() = runTest {
         // Bolzano, beyond 40 km: on the fourth day the pressure alone decides.
-        val bolzano = assertNotNull(buildForecastFoehn(simulatedState(46.4983, 11.3548), week, selectedDayIndex = 3))
+        val bolzanoState = simulatedState(46.4983, 11.3548)
+        val bolzano = assertNotNull(buildForecastFoehn(bolzanoState, week, selectedDayIndex = 3, weather = valley))
 
         assertEquals(RidgeSide.SOUTH, bolzano.foehn.side)
         assertEquals(FoehnSignal.LIKELY, bolzano.dayChips[3].foehnMark)
@@ -225,9 +229,35 @@ class ForecastFoehnTest {
 
         // Merano, 15 to 40 km: today and tomorrow need a gust at the place; the fourth day does not.
         val meranoState = simulatedState(46.6713, 11.1525)
-        val merano = assertNotNull(buildForecastFoehn(meranoState, week, selectedDayIndex = 3))
+        val merano = assertNotNull(buildForecastFoehn(meranoState, week, selectedDayIndex = 3, weather = valley))
         assertEquals(FoehnSignal.LIKELY, merano.dayChips[3].foehnMark)
         assertEquals(-6.5, merano.foehn.days[3].differencesHpa[12])
+
+        // Without the height of the place no rule can be chosen: missing values on every day, and a note.
+        val unknown = assertNotNull(buildForecastFoehn(bolzanoState, week, selectedDayIndex = 3))
+        assertEquals(List(FOEHN_FORECAST_DAYS) { FoehnSignal.NO_DATA }, unknown.dayChips.take(5).map { it.foehnMark })
+        assertEquals(ForecastFoehnNote.HEIGHT_UNKNOWN, unknown.foehn.note)
+        assertEquals("No foehn data", englishForecastFoehnStrings.sheetTitle(RidgeSide.SOUTH, FoehnSignal.NO_DATA))
+    }
+
+    @Test
+    fun atLaunchHeightSouthOfTheRidgeTheTitleNamesNoDirection() = runTest {
+        // 2,000 m above Bolzano, a west wind with strong gusts today on a day of south foehn (Bolzano above Innsbruck).
+        val state = simulatedState(46.4983, 11.3548)
+        val today = week.first().date
+        val gusty = (0..23).associateWith { FoehnPlaceHour(gustKmh = 45.0, windDirectionDeg = 270.0) }
+        val launch = FoehnPlaceWeather(2_000.0, mapOf(today to gusty))
+        val foehn = assertNotNull(buildForecastFoehn(state, week, selectedDayIndex = 0, weather = launch)).foehn
+
+        assertEquals(FoehnSignal.LIKELY, foehn.selectedDayMark)
+        assertEquals(ForecastFoehnNote.LAUNCH_HEIGHT, foehn.note)
+        assertEquals(
+            "Foehn likely",
+            englishForecastFoehnStrings.sheetTitle(foehn.side, foehn.selectedDayMark, foehn.note),
+        )
+        assertEquals(englishForecastFoehnStrings.launchHeightNote, englishForecastFoehnStrings.note(foehn.note))
+        val bands = foehn.days.first().let { listOf(it.possibleHpa, it.likelyHpa, it.strongHpa) }
+        assertEquals(listOf(null, null, 8.0), bands)
     }
 
     @Test

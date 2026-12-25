@@ -12,6 +12,7 @@ import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.FoehnZone
 import com.cloudbasepredictor.domain.foehn.RidgeSide
+import com.cloudbasepredictor.domain.foehn.TyrolFoehnRule
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
@@ -25,6 +26,12 @@ enum class ForecastFoehnNote {
 
     /** South of the ridge in the Tyrol sector: north foehn by its own rules. */
     SOUTH_TYROL,
+
+    /** South of the ridge in Tyrol from the launch height up: the level comes from the gust and wind at the place. */
+    LAUNCH_HEIGHT,
+
+    /** South of the ridge in Tyrol without the height of the place: no rule can be chosen, so no levels. */
+    HEIGHT_UNKNOWN,
 }
 
 /**
@@ -126,7 +133,7 @@ fun buildForecastFoehn(
             days = days,
             isStale = (state as? FoehnState.Ready)?.isStale == true,
             isUnavailable = state is FoehnState.Unavailable,
-            note = place.note,
+            note = place.note(weather.elevationM),
         ),
     )
 }
@@ -144,10 +151,16 @@ private fun FoehnState.levelDays(
     }
 }
 
-private val FoehnPlace.note: ForecastFoehnNote?
-    get() = when (zone) {
-        FoehnZone.TYROL_NORTH_RIDGE, FoehnZone.TYROL_NORTH_VALLEY -> ForecastFoehnNote.TWO_STEPS
-        else -> ForecastFoehnNote.SOUTH_TYROL.takeIf { sector == FoehnSector.TYROL && ridge.side == RidgeSide.SOUTH }
+private fun FoehnPlace.note(elevationM: Double?): ForecastFoehnNote? = when {
+    sector != FoehnSector.TYROL || ridge.side != RidgeSide.SOUTH -> northNote
+    elevationM == null -> ForecastFoehnNote.HEIGHT_UNKNOWN
+    TyrolFoehnRule.isLaunchHeight(elevationM) -> ForecastFoehnNote.LAUNCH_HEIGHT
+    else -> ForecastFoehnNote.SOUTH_TYROL
+}
+
+private val FoehnPlace.northNote: ForecastFoehnNote?
+    get() = ForecastFoehnNote.TWO_STEPS.takeIf {
+        zone == FoehnZone.TYROL_NORTH_RIDGE || zone == FoehnZone.TYROL_NORTH_VALLEY
     }
 
 /**

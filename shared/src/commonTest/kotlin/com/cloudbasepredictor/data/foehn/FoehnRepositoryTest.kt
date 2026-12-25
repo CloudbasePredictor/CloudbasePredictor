@@ -226,8 +226,11 @@ class FoehnRepositoryTest {
 
         assertEquals(FoehnZone.TYROL_SOUTH_FAR, bolzano.place.zone)
         // Today needs the temperatures: one height and one temperature at all points, a mixed atmosphere.
-        assertEquals(FoehnSignal.LIKELY, bolzano.signalAt("2026-12-24", 12))
-        assertEquals(-5.0, bolzano.levelDays()[0].hours[12].pressureDifferenceHpa)
+        val valley = FoehnPlaceWeather(elevationM = 262.0, hours = emptyMap())
+        assertEquals(FoehnSignal.LIKELY, bolzano.signalAt("2026-12-24", 12, valley))
+        assertEquals(-5.0, bolzano.levelDays(valley)[0].hours[12].pressureDifferenceHpa)
+        // Without the height of the place the rule cannot choose between a valley and a launch.
+        assertEquals(FoehnSignal.NO_DATA, bolzano.signalAt("2026-12-24", 12))
     }
 
     @Test

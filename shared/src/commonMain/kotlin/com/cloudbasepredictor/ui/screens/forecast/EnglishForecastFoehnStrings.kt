@@ -41,8 +41,13 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
         "over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.",
     twoStepsNote = "Here “possible” comes from the pressure alone. “Likely” also needs gusts at this place near " +
         "the ridge, or farther away no cold air lying in the valley, so the curve has no band for it.",
-    southTyrolNote = "South of the main ridge the app warns of north foehn. In the valleys it takes the pressure " +
-        "of Innsbruck and Bolzano, near the ridge of Landeck and Merano, with the gust, the humidity or the " +
-        "temperatures; above about 1,550 m the gust and a north wind at this place, for today and tomorrow only. " +
-        "Within 15 km of the ridge there are no levels from April to September.",
+    southTyrolNote = "South of the main ridge the app warns of north foehn, so the curve falls below zero. In the " +
+        "valleys it takes Bolzano − Innsbruck, near the ridge Merano − Landeck, with the gust, the humidity or the " +
+        "temperatures. Within 15 km of the ridge there are no levels from April to September.",
+    launchHeightNote = "South of the main ridge above about 1,550 m the level comes from the gust and a wind between " +
+        "west and east over north at this place, for today and tomorrow only, not from the curve; only “strong” also " +
+        "needs Bolzano − Innsbruck at −8 hPa or lower. Within 15 km of the ridge there are no levels from April to " +
+        "September.",
+    heightUnknownNote = "The forecast gives no height for this place, so the app cannot tell a valley from a launch " +
+        "above about 1,550 m and shows no levels south of the main ridge.",
 )

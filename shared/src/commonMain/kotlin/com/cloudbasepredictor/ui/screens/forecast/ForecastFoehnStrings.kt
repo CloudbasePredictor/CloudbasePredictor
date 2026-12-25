@@ -59,11 +59,17 @@ class ForecastFoehnStrings(
     val twoStepsNote: String,
     /** South of the ridge in Tyrol, in the sheet and the help: north foehn, its terms and the summer gap. */
     val southTyrolNote: String,
+    /** South of the ridge in Tyrol from about 1,550 m: the level comes from the gust and wind at the place. */
+    val launchHeightNote: String,
+    /** South of the ridge in Tyrol when the forecast gives no height for the place. */
+    val heightUnknownNote: String,
 ) {
     /** The text of [note], or null without one. */
     fun note(note: ForecastFoehnNote?): String? = when (note) {
         ForecastFoehnNote.TWO_STEPS -> twoStepsNote
         ForecastFoehnNote.SOUTH_TYROL -> southTyrolNote
+        ForecastFoehnNote.LAUNCH_HEIGHT -> launchHeightNote
+        ForecastFoehnNote.HEIGHT_UNKNOWN -> heightUnknownNote
         null -> null
     }
 
@@ -78,10 +84,15 @@ class ForecastFoehnStrings(
 
     /**
      * The title of the sheet for a place on [side] of the ridge on a day with [mark]: the strongest level with the
-     * foehn the place gets, "no foehn data" without a level but with missing values, else the foehn alone.
+     * foehn the place gets, "no foehn data" without a level but with missing values, else the foehn alone. With
+     * [note] [ForecastFoehnNote.LAUNCH_HEIGHT] the level comes from the wind at the place, not from the pressure, so
+     * the title names no direction.
      */
-    fun sheetTitle(side: RidgeSide, mark: FoehnSignal?): String {
+    fun sheetTitle(side: RidgeSide, mark: FoehnSignal?, note: ForecastFoehnNote? = null): String {
         val north = side == RidgeSide.NORTH
+        if (note == ForecastFoehnNote.LAUNCH_HEIGHT && mark != null && mark != FoehnSignal.NONE) {
+            return dayMark(mark) ?: noFoehnData
+        }
         return when (mark) {
             FoehnSignal.POSSIBLE -> if (north) possibleSouthFoehn else possibleNorthFoehn
             FoehnSignal.LIKELY -> if (north) likelySouthFoehn else likelyNorthFoehn

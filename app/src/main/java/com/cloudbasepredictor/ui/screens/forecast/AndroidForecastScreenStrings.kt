@@ -219,6 +219,8 @@ private fun Resources.forecastFoehnStrings(): ForecastFoehnStrings = ForecastFoe
     helpRule = getString(R.string.forecast_foehn_help_rule),
     twoStepsNote = getString(R.string.forecast_foehn_two_steps_note),
     southTyrolNote = getString(R.string.forecast_foehn_south_tyrol_note),
+    launchHeightNote = getString(R.string.forecast_foehn_launch_height_note),
+    heightUnknownNote = getString(R.string.forecast_foehn_height_unknown_note),
 )
 
 /** The list of places. A `%s` stays for the value the shared list puts in. */

@@ -31,6 +31,7 @@ object TyrolFoehnPoints {
  * - From [LAUNCH_HEIGHT_MIN_M] up: a gust of at least 35 km/h (0 to 15 km) or 40 km/h (farther) with the model's
  *   10 m wind from 270 to 90 degrees; today and tomorrow only.
  * - Within 15 km of the ridge no level from April to September: no station gives truth there.
+ * - Without the height of the place the rule cannot choose between a valley and a launch: [FoehnSignal.NO_DATA].
  */
 object TyrolFoehnRule : FoehnRule {
     /**
@@ -83,7 +84,11 @@ object TyrolFoehnRule : FoehnRule {
     override fun signal(place: FoehnPlace, hour: FoehnHourInput): FoehnSignal = when (place.zone) {
         FoehnZone.TYROL_NORTH_RIDGE, FoehnZone.TYROL_NORTH_VALLEY -> north(place.zone, hour)
         FoehnZone.NORTH_FAR -> PressureDifferenceFoehnRule.signal(place, hour)
-        else -> if (hour.day.atLaunchHeight) launch(place.zone, hour) else southValley(place.zone, hour)
+        else -> when {
+            hour.placeElevationM == null -> FoehnSignal.NO_DATA
+            hour.day.atLaunchHeight -> launch(place.zone, hour)
+            else -> southValley(place.zone, hour)
+        }
     }
 
     override fun chart(place: FoehnPlace, day: FoehnDayInput): FoehnChart {
@@ -112,8 +117,11 @@ object TyrolFoehnRule : FoehnRule {
         }
     }
 
+    /** Whether a place of [elevationM] south of the ridge takes the launch rule; false without a height. */
+    fun isLaunchHeight(elevationM: Double?): Boolean = elevationM?.let { it >= LAUNCH_HEIGHT_MIN_M } == true
+
     private val FoehnDayInput.atLaunchHeight: Boolean
-        get() = placeElevationM?.let { it >= LAUNCH_HEIGHT_MIN_M } == true
+        get() = isLaunchHeight(placeElevationM)
 
     private fun north(zone: FoehnZone, hour: FoehnHourInput): FoehnSignal {
         val d = hour.pressureDifferenceHpa?.takeIf(Double::isFinite) ?: return FoehnSignal.NO_DATA
