@@ -140,7 +140,9 @@ class WebForecastRepositoryTest {
     fun aGapInALaterDayKeepsTheDaysBeforeItUnlessMoreDaysAreShown() = kotlinx.coroutines.test.runTest {
         val complete = sampleHourlyData(dayCount = 3)
         val withGap = complete.copy(
-            hourlyPoints = complete.hourlyPoints.map { if (it.date == "2026-07-13") it.copy(dewPoint2mC = null) else it },
+            hourlyPoints = complete.hourlyPoints.map { point ->
+                if (point.date == "2026-07-13") point.copy(dewPoint2mC = null) else point
+            },
         )
         var response = withGap
         val cache = InMemoryForecastCacheStore()
