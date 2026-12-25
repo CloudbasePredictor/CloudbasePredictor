@@ -320,12 +320,12 @@ async function exerciseForecastViews(page) {
   return results;
 }
 
-// The forecast asked for its model run past the redirect, and the help names that run with the
-// member of ICON Seamless at Brauneck.
+// The forecast asked for the ICON D2 run, and the help names that run with the member of ICON
+// Seamless at Brauneck.
 async function exerciseModelRunHelp(page) {
   check(
-    "the forecast download asks for the ICON D2 run past the redirect",
-    apiState.modelRunPaths.length > 0 && apiState.modelRunPaths.every((path) => path === "dwd_icon_d2_native"),
+    "the forecast download asks for the ICON D2 run",
+    apiState.modelRunPaths.length > 0 && apiState.modelRunPaths.every((path) => path === "dwd_icon_d2"),
     apiState.modelRunPaths.join(", "),
   );
   const tapButton = async (name) => {
@@ -402,7 +402,7 @@ async function installDeterministicRoutes(browserContext) {
     }
     const modelRunPath = url.pathname.match(MODEL_RUN_PATH);
     if (modelRunPath !== null) {
-      await fulfillModelRun(route, url, method, modelRunPath[1]);
+      await fulfillModelRun(route, method, modelRunPath[1]);
       return;
     }
     if (url.pathname !== "/v1/forecast") {
@@ -423,19 +423,10 @@ async function installDeterministicRoutes(browserContext) {
   });
 }
 
-// Like Open-Meteo: the DWD paths redirect to their native grid, and the file names the latest run,
-// which came 90 minutes after it started and half an hour ago.
-async function fulfillModelRun(route, url, method, metaPath) {
-  if (method !== "OPTIONS" && metaPath.startsWith("dwd_") && !metaPath.endsWith("_native")) {
-    const target = new URL(url);
-    target.pathname = `/data/${metaPath}_native/static/meta.json`;
-    await route.fulfill({
-      status: 307,
-      headers: { "Access-Control-Allow-Origin": "*", Location: target.href },
-      body: "",
-    });
-    return;
-  }
+// Like Open-Meteo, the file names the latest run, which came 90 minutes after it started and half an
+// hour ago. Playwright's WebKit cannot fulfill a redirect, so the 307 from the DWD paths to their
+// native grid is checked only by the Chromium gate; here the first path answers directly.
+async function fulfillModelRun(route, method, metaPath) {
   if (method === "GET") apiState.modelRunPaths.push(metaPath);
   const availableAt = Math.floor(Date.now() / 1_000) - 30 * 60;
   await fulfillJson(route, method === "OPTIONS" ? "{}" : JSON.stringify({
