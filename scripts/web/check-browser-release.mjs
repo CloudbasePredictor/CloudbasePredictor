@@ -2809,6 +2809,13 @@ async function exerciseTerrainRequests(client, appUrl, apiMocks) {
     setTimeout(() => { location.hash = ${JSON.stringify(new URL(at(last)).hash)}; }, 1_500);
   })()`);
   await checkEventually("the place after it asks for its terrain heights", () => requestsFor(last), (count) => count === 1);
+  // A reload before the answer is stored would ask again.
+  await waitForExpression(
+    client,
+    `(localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(`place:${last}`)})`,
+    timeout,
+    "terrain heights of the last place",
+  );
   await reopen("last place with saved terrain heights");
   check(
     "a place left early loads its forecast but no terrain heights",
