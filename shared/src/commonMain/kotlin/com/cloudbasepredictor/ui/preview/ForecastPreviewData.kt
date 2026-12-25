@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
@@ -91,6 +92,14 @@ object ForecastPreviewData {
         ForecastMode.WIND to "Wind",
         ForecastMode.THERMIC to "Thermic",
         ForecastMode.CLOUD to "Clouds",
+    )
+
+    /** The German names in the navigation rail, the longest of the translations. */
+    val germanNavigationLabels = mapOf(
+        MainNavigationItem.FAVORITES to "Favoriten",
+        MainNavigationItem.MAP to "Karte",
+        MainNavigationItem.FORECAST to "Vorhersage",
+        MainNavigationItem.SETTINGS to "Einstellungen",
     )
 
     /** A place without a name: its coordinates stand in the header, the longest usual name. */

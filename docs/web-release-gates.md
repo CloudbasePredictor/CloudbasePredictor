@@ -106,8 +106,11 @@ The browser gate verifies:
   dragging the border far into the map moves neither the map nor the forecast and
   asks for no data, an arrow key moves the border, resizing the window keeps the same
   map and the loaded forecast, each arrangement keeps its own border also after a
-  reload, either pane closes and comes back from the rail or with the browser's Back,
-  the only pane has no close button, a forecast without a place can be closed too, a
+  reload, the forecast is the page: the rail highlights only Forecast and only the map
+  has a close button, Map in the rail leaves the map beside it as it is, the closed map
+  comes back from the rail, the map alone at its address and the forecast after the
+  browser's Back, the only pane has no close button, beside a forecast without a place
+  the map is the page and only that forecast closes, a
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, and one step back leads
   from a map that was moved several times to the place before;

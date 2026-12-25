@@ -320,7 +320,8 @@ private fun WebPanes(content: WebAppContent) {
                 onClose = {
                     content.onForecastClosed()
                     navigation.closeForecast()
-                }.takeIf { visible.areBoth },
+                }.takeIf { navigation.canClose(MainNavigationItem.FORECAST) },
+                isBesideMap = visible.areBoth,
             )
         },
         map = {
@@ -339,7 +340,10 @@ private fun WebPanes(content: WebAppContent) {
                 onSettingsClick = { navigation.open(WebDestination.Settings) },
                 modifier = Modifier.fillMaxSize(),
                 pane = arrangement?.let {
-                    WebMapPane(forecastPlace = route.location.takeIf { visible.forecast }, canClose = visible.areBoth)
+                    WebMapPane(
+                        forecastPlace = route.location.takeIf { visible.forecast },
+                        canClose = navigation.canClose(MainNavigationItem.MAP),
+                    )
                 },
                 onClose = navigation::closeMap,
             )

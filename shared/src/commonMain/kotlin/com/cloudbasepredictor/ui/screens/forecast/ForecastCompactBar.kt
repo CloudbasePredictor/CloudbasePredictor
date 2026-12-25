@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
@@ -199,12 +200,19 @@ private fun PlaceAndDay(
             .padding(start = 8.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Like the name in the header: smaller before it is cut.
+        BoxWithConstraints {
+            val measurer = rememberTextMeasurer()
+            val style = MaterialTheme.typography.titleSmall
+            val room = constraints.maxWidth
+            val fontSize = remember(measurer, name, style, room) { placeNameFontSize(measurer, name, style, room) }
+            Text(
+                text = name,
+                style = style.copy(fontSize = fontSize),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         DayLine(day)
     }
 }

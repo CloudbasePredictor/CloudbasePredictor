@@ -2,6 +2,21 @@ package com.cloudbasepredictor.screenshot
 
 import android.graphics.Bitmap
 import android.os.Environment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
+import com.cloudbasepredictor.ui.panes.MainNavigationRail
+import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -420,6 +435,100 @@ class ScreenshotCaptureTest {
                     initiallyExpandedMap = true,
                 )
             }
+        }
+    }
+
+    // ── Large screens ───────────────────────────────────
+
+    /** The forecast pane above the map of a tablet in portrait, 800 x 1280 dp less the rail. */
+    @Test
+    fun captureCloudForecastTabletPortrait() {
+        captureScreen("large_cloud_tablet_portrait") {
+            Sized(DpSize(720.dp, 816.dp)) {
+                ForecastScreen(uiState = simulatedState(ForecastMode.CLOUD), onDateSelected = {}, onOpenMap = {})
+            }
+        }
+    }
+
+    /** The rail of a phone on its side in German at font scale 1.3, beside the forecast. */
+    @Test
+    fun captureRailGermanLargeFont() {
+        captureScreen("large_rail_de_font130") {
+            Sized(DpSize(731.dp, 411.dp), fontScale = 1.3f, language = "de") {
+                val labels = listOf(
+                    R.string.cd_favorites,
+                    R.string.settings_map,
+                    R.string.title_forecast,
+                    R.string.cd_settings,
+                ).map { stringResource(it) }
+                Row {
+                    MainNavigationRail(
+                        label = { labels[it.ordinal] },
+                        selected = setOf(MainNavigationItem.FORECAST),
+                        onClick = {},
+                    )
+                    ForecastScreen(
+                        uiState = simulatedState(ForecastMode.THERMIC),
+                        onDateSelected = {},
+                        onOpenMap = {},
+                        layout = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null),
+                    )
+                }
+            }
+        }
+    }
+
+    /** The one-row bar of the forecast beside the map of a phone on its side, in German at font scale 1.3. */
+    @Test
+    fun captureCompactBarGermanLargeFont() {
+        captureScreen("large_compact_bar_de_font130") {
+            Sized(DpSize(412.dp, 411.dp), fontScale = 1.3f, language = "de") {
+                ForecastScreen(
+                    uiState = simulatedState(ForecastMode.THERMIC),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null),
+                    onClose = {},
+                )
+            }
+        }
+    }
+
+    /** A tap in the middle of a narrow wind chart, where the read-out has room on neither side. */
+    @Test
+    fun captureWindReadOutNarrow() {
+        composeRule.setContent {
+            Sized(DpSize(320.dp, 411.dp), fontScale = 1.3f) {
+                ForecastScreen(
+                    uiState = simulatedState(ForecastMode.WIND),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null),
+                    onClose = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(WIND_CHART_CANVAS).performTouchInput {
+            click(Offset(width * 0.6f, height * 0.45f))
+        }
+        composeRule.waitForIdle()
+        captureCurrentContent("large_wind_readout_narrow")
+    }
+
+    @Composable
+    private fun Sized(
+        size: DpSize,
+        fontScale: Float = 1f,
+        language: String = "en",
+        content: @Composable () -> Unit,
+    ) {
+        DeviceConfigurationOverride(
+            DeviceConfigurationOverride.ForcedSize(size) then
+                DeviceConfigurationOverride.FontScale(fontScale) then
+                DeviceConfigurationOverride.Locales(LocaleList(language)),
+        ) {
+            CloudbasePredictorTheme { content() }
         }
     }
 

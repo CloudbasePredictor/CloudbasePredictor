@@ -70,6 +70,17 @@ data class VisiblePanes(val forecast: Boolean, val map: Boolean) {
     val areBoth: Boolean get() = forecast && map
 }
 
+/**
+ * The pane that the rail highlights, the only one. With both on the screen the forecast is the page and the
+ * map a panel beside it; a forecast that still waits for a place is only a prompt beside the map, which is
+ * then the page.
+ */
+fun VisiblePanes.page(hasPlace: Boolean): MainNavigationItem =
+    if (forecast && (hasPlace || !map)) MainNavigationItem.FORECAST else MainNavigationItem.MAP
+
+/** Only the panel beside the page has a close button; the page and a pane alone have none. */
+fun VisiblePanes.canClose(pane: MainNavigationItem, hasPlace: Boolean): Boolean = areBoth && page(hasPlace) != pane
+
 /** The map leaves an open forecast where there is no room for both. */
 fun WindowLayout.visiblePanes(isForecastOpen: Boolean, isMapOpen: Boolean, hasPlace: Boolean = true): VisiblePanes {
     // On a phone on its side there is no room to say that the forecast still waits for a place.

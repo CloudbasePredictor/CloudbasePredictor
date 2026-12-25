@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -55,6 +56,9 @@ import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
+import com.cloudbasepredictor.ui.panes.MainNavigationItem
+import com.cloudbasepredictor.ui.panes.MainNavigationRail
+import com.cloudbasepredictor.ui.panes.NAVIGATION_RAIL_WIDTH_DP
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
@@ -263,6 +267,33 @@ class ScreenLayoutTest {
             )
             checkNothingOnThePlot()
             checkCaption()
+        }
+    }
+
+    /** The one row of controls beside the map of a phone on its side keeps its touch targets apart. */
+    @Test
+    fun compactBar_keepsTouchTargetsApart() {
+        val state = SimulatedTestData.forecastUiState(context).copy(selectedModel = ForecastModel.BEST_MATCH)
+        val short = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null)
+        composeRule.checkLayouts(
+            cases = LANGUAGES.flatMap { language -> LANDSCAPE_CASES.map { it.copy(language = language) } },
+            variants = listOf(Unit),
+            content = {
+                ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}, layout = short, onClose = {})
+            },
+        ) {
+            val row = node(hasTestTag(ForecastTestTags.DAY_BUTTON)).boundsDp()
+            // The source under the model button is a link in running text, which needs no 48 dp (WCAG 2.5.8).
+            val bar = nodes(hasClickAction() and !hasTestTag(ForecastTestTags.FORECAST_CAPTION_LINK))
+                .filter { it.boundsDp().center.y in row.top..row.bottom }
+            require(bar.size >= COMPACT_BAR_MIN_CONTROLS) { "${bar.size} controls in the bar" }
+            checkControls(bar)
+            // The name shrinks before it is cut.
+            val name = node(hasText(checkNotNull(state.selectedPlace).name), useUnmergedTree = true).textLayout()
+            val isCut = name.isLineEllipsized(0) || name.getLineRight(0) > name.size.width + 1
+            require(!isCut || name.layoutInput.style.fontSize == MIN_NAME_FONT_SIZE) {
+                "name is cut at ${name.layoutInput.style.fontSize}"
+            }
         }
     }
 
@@ -518,6 +549,41 @@ class ScreenLayoutTest {
         }
     }
 
+    /** The rail keeps its width in every language and at every font size, and each label stays whole. */
+    @Test
+    fun navigationRail_keepsItsWidthAndWholeLabels() {
+        composeRule.checkLayouts(
+            cases = RAIL_LANGUAGES.flatMap { language ->
+                listOf(DpSize(800.dp, 360.dp), DpSize(800.dp, 1280.dp)).flatMap { size ->
+                    listOf(1f, 1.3f, 2f).map { LayoutCase(size, it, language) }
+                }
+            },
+            variants = listOf(Unit),
+            content = {
+                val labels = RAIL_LABELS.mapValues { (_, id) -> stringResource(id) }
+                MainNavigationRail(
+                    label = { labels.getValue(it) },
+                    selected = setOf(MainNavigationItem.FORECAST),
+                    onClick = {},
+                    modifier = Modifier.testTag(RAIL_TAG),
+                )
+            },
+        ) {
+            val rail = node(hasTestTag(RAIL_TAG)).boundsDp()
+            require(abs(rail.width - NAVIGATION_RAIL_WIDTH_DP) <= 1) { "the rail is ${rail.width} dp wide" }
+            RAIL_LABELS.forEach { (item, id) ->
+                val label = node(hasText(string(id)), useUnmergedTree = true)
+                val layout = label.textLayout()
+                // Rounding to whole pixels may leave the line one pixel wider than its box.
+                require(layout.lineCount == 1 && layout.getLineRight(0) <= layout.size.width + 1) {
+                    "${item.name} is cut at ${layout.layoutInput.style.fontSize}"
+                }
+                require(label.boundsDp().right <= rail.right + 1) { "${item.name} leaves the rail" }
+            }
+            checkControls(MainNavigationItem.entries.map { node(hasTestTag(it.testTag)) }, scrolling = true)
+        }
+    }
+
     /** The text that the screen shows in the language of the case. */
     private fun LayoutCheck.string(@StringRes id: Int): String {
         val configuration = Configuration(context.resources.configuration)
@@ -548,6 +614,16 @@ class ScreenLayoutTest {
     private companion object {
         val LANGUAGES = arrayOf("en", "de", "ru")
 
+        // Every language of the app; German and Georgian have the longest names.
+        val RAIL_LANGUAGES = listOf("en", "de", "ru", "fr", "es", "pt", "ka", "th", "zh-CN")
+        val RAIL_LABELS = mapOf(
+            MainNavigationItem.FAVORITES to R.string.cd_favorites,
+            MainNavigationItem.MAP to R.string.settings_map,
+            MainNavigationItem.FORECAST to R.string.title_forecast,
+            MainNavigationItem.SETTINGS to R.string.cd_settings,
+        )
+        const val RAIL_TAG = "rail"
+
         // Phones, a foldable pane, a tablet pane beside the map and a desktop window, at every font scale.
         val HEADER_CASES = listOf(320, 360, 412, 442, 706, 1000).flatMap { width ->
             listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(width.dp, 800.dp), it) }
@@ -575,6 +651,9 @@ class ScreenLayoutTest {
         }
 
         const val HEADER_TAG = "header"
+
+        // Star, place and day, model, refresh, close.
+        const val COMPACT_BAR_MIN_CONTROLS = 5
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

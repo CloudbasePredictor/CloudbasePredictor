@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -123,31 +125,40 @@ class MainPanesTest {
         assertEquals(dragged.left.value, bounds(MAP).left.value, 1f)
     }
 
+    /** The forecast is the page and the map a panel beside it: one item in the rail, one close button. */
     @Test
-    fun eitherPane_closesAndComesBack() {
+    fun forecastIsThePage_andOnlyTheMapCloses() {
         show()
         openForecast()
+        assertThePage(MainNavigationItem.FORECAST)
+        composeRule.onAllNodesWithTag(CLOSE_FORECAST).assertCountEquals(0)
+        composeRule.onNodeWithTag(CLOSE_MAP).assertIsDisplayed()
+
+        // The map is already there: the rail leaves it as it is.
+        clickRail(MainNavigationItem.MAP)
+        assertBeside()
+        assertThePage(MainNavigationItem.FORECAST)
 
         composeRule.onNodeWithTag(CLOSE_MAP).performClick()
         composeRule.onAllNodesWithTag(MAP).assertCountEquals(0)
         composeRule.onAllNodesWithTag(CLOSE_FORECAST).assertCountEquals(0)
+        assertThePage(MainNavigationItem.FORECAST)
         clickRail(MainNavigationItem.MAP)
         assertBeside()
 
-        composeRule.onNodeWithTag(CLOSE_FORECAST).performClick()
-        composeRule.onAllNodesWithTag(FORECAST).assertCountEquals(0)
-        composeRule.onAllNodesWithTag(CLOSE_MAP).assertCountEquals(0)
-        clickRail(MainNavigationItem.FORECAST)
-        assertBeside()
-
-        composeRule.onNodeWithTag(CLOSE_FORECAST).performClick()
-        composeRule.waitForIdle()
-        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
-        assertBeside()
-        composeRule.onNodeWithTag(CLOSE_FORECAST).performClick()
         openForecast(OTHER)
         assertBeside()
         composeRule.onNodeWithText(OTHER).assertIsDisplayed()
+        assertThePage(MainNavigationItem.FORECAST)
+    }
+
+    /** Without a place the map is the page; the prompt beside it closes, the map does not. */
+    @Test
+    fun mapIsThePage_besideAForecastWithoutPlace() {
+        show()
+        assertThePage(MainNavigationItem.MAP)
+        composeRule.onAllNodesWithTag(CLOSE_MAP).assertCountEquals(0)
+        composeRule.onNodeWithTag(ForecastTestTags.CLOSE_BUTTON).assertIsDisplayed()
     }
 
     @Test
@@ -179,7 +190,8 @@ class MainPanesTest {
     fun narrowWindow_keepsMap_whenForecastWasClosed() {
         show()
         openForecast()
-        composeRule.onNodeWithTag(CLOSE_FORECAST).performClick()
+        // Closed beside the map before a restart: the forecast has no close button of its own now.
+        composeRule.runOnUiThread { preferences.isForecastOpen = false }
 
         window = PhoneInPortrait
 
@@ -278,6 +290,14 @@ class MainPanesTest {
         val map = bounds(MAP)
         assertTrue("$forecast $map", forecast.right <= map.left && forecast.width > map.width)
         assertEquals(forecast.height.value, map.height.value, 1f)
+    }
+
+    private fun assertThePage(item: MainNavigationItem) {
+        composeRule.waitForIdle()
+        MainNavigationItem.entries.forEach { other ->
+            val node = composeRule.onNodeWithTag(rail(other))
+            if (other == item) node.assertIsSelected() else node.assertIsNotSelected()
+        }
     }
 
     private fun bounds(tag: String): DpRect = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()

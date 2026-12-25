@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -821,15 +822,14 @@ private fun WindChartCanvas(
             val padV = with(density) { 6.dp.toPx() }
             val ttW = maxTextW + padH * 2
             val ttH = lineH * tooltipLines.size + padV * 2
-            val ttX = if (cx + reticleR + ttW + 8.dp.toPx() < plotRight)
-                cx + reticleR + 8.dp.toPx()
-            else
-                cx - reticleR - ttW - 8.dp.toPx()
-            val ttY = if (inSurfaceRow) {
-                (plotBottom - ttH - 4.dp.toPx()).coerceAtLeast(plotTop)
-            } else {
-                (cy - ttH / 2f).coerceIn(plotTop, plotBottom - ttH)
-            }
+            val (ttX, ttY) = windTooltipTopLeft(
+                reticle = Offset(cx, cy),
+                reticleRadius = reticleR,
+                tooltip = Size(ttW, ttH),
+                plot = Rect(plotLeft, plotTop, plotRight, plotBottom),
+                gap = 8.dp.toPx(),
+                inSurfaceRow = inSurfaceRow,
+            )
 
             drawRoundRect(
                 color = gridBackgroundColor.copy(alpha = 0.92f),
@@ -855,6 +855,38 @@ private fun WindChartCanvas(
             }
         }
     }
+}
+
+/**
+ * Where the read-out of a tap goes: beside the [reticle], right or else left, inside the [plot] so it never
+ * covers the altitude labels left of it. Where neither side has room it stands above or below the reticle.
+ * In the 10 m row it stands just above the row.
+ */
+internal fun windTooltipTopLeft(
+    reticle: Offset,
+    reticleRadius: Float,
+    tooltip: Size,
+    plot: Rect,
+    gap: Float,
+    inSurfaceRow: Boolean,
+): Offset {
+    val right = reticle.x + reticleRadius + gap
+    val left = reticle.x - reticleRadius - gap - tooltip.width
+    val maxX = (plot.right - tooltip.width).coerceAtLeast(plot.left)
+    val maxY = (plot.bottom - tooltip.height).coerceAtLeast(plot.top)
+    val isBeside = right + tooltip.width <= plot.right || left >= plot.left
+    val x = when {
+        right + tooltip.width <= plot.right -> right
+        left >= plot.left -> left
+        else -> (reticle.x - tooltip.width / 2f).coerceIn(plot.left, maxX)
+    }
+    val y = when {
+        inSurfaceRow -> (plot.bottom - tooltip.height - gap / 2f).coerceAtLeast(plot.top)
+        isBeside -> (reticle.y - tooltip.height / 2f).coerceIn(plot.top, maxY)
+        reticle.y - reticleRadius - gap - tooltip.height >= plot.top -> reticle.y - reticleRadius - gap - tooltip.height
+        else -> (reticle.y + reticleRadius + gap).coerceAtMost(maxY)
+    }
+    return Offset(x, y)
 }
 
 /** Names the CCL and 0 °C lines in the altitude axis column; the labels never cover each other. */
