@@ -3,9 +3,14 @@
 package com.cloudbasepredictor.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
@@ -92,6 +97,8 @@ fun MapAttributionStrip(
     text: String,
     modifier: Modifier = Modifier,
     detailText: String? = null,
+    /** Kept clear by the text only: the strip itself reaches the bottom edge, behind the navigation bar. */
+    textInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
 ) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
     Surface(
@@ -105,7 +112,9 @@ fun MapAttributionStrip(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = MapAttributionStripFontSize),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier
+                .windowInsetsPadding(textInsets)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
 

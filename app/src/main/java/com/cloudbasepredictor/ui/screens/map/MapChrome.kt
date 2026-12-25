@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -151,9 +154,16 @@ internal fun MapChrome(
             },
             card = card,
             attribution = attribution,
+            // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
+            // itself; at the sides the bars and cutouts keep everything clear.
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars)),
+                .windowInsetsPadding(
+                    WindowInsets.statusBars.union(
+                        WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                            .only(WindowInsetsSides.Horizontal),
+                    ),
+                ),
         )
     }
 }
