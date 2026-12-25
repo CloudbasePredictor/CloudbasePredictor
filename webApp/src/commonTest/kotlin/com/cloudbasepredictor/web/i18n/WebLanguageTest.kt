@@ -313,6 +313,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     statusNoPlace,
     modelLabel,
     dataDownloadedLabel,
+    modelRunLabel,
     thermicScaleStart,
     windScaleStart,
     scaleMaximum,

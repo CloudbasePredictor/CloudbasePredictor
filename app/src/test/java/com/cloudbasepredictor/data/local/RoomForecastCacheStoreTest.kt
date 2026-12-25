@@ -1,6 +1,8 @@
 package com.cloudbasepredictor.data.local
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -62,6 +64,22 @@ class RoomForecastCacheStoreTest {
             ),
             dao.upserted,
         )
+    }
+
+    @Test
+    fun theModelRunSurvivesTheRoundTripAndAnUnknownModelDropsIt() = runBlocking {
+        val dao = FakeForecastCacheDao()
+        val store = RoomForecastCacheStore(dao)
+        val run = ModelRun(KeyModel.ICON_EU, initialisedAtMillis = 10, availableAtMillis = 20, updateIntervalMillis = 3)
+        val record = record(placeId = "stuve", requestedModelApiName = "best_match", fetchedAtMillis = 500)
+            .copy(modelRun = run)
+
+        store.upsert(record)
+        dao.entities += requireNotNull(dao.upserted)
+        assertEquals(run, store.read("stuve", "best_match")?.modelRun)
+
+        dao.entities[0] = dao.entities[0].copy(modelRunModel = "a_future_model")
+        assertNull(store.read("stuve", "best_match")?.modelRun)
     }
 
     @Test

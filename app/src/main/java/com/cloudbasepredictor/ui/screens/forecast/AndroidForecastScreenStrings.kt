@@ -130,6 +130,7 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     statusNoPlace = getString(R.string.help_status_no_place),
     modelLabel = getString(R.string.help_model_label),
     dataDownloadedLabel = getString(R.string.help_data_downloaded_label),
+    modelRunLabel = getString(R.string.help_model_run_label),
     thermicScaleStart = getString(R.string.help_thermic_scale_start),
     windScaleStart = getString(R.string.help_wind_scale_start),
     scaleMaximum = getString(R.string.help_scale_maximum),

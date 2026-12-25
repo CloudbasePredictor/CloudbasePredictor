@@ -2,6 +2,8 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
@@ -156,6 +158,32 @@ class ForecastReducerTest {
         assertEquals(1, nextMorning.dayChips.count { it.title == "today" })
         assertTrue(nextMorning.isStale)
         assertEquals(NOW, nextMorning.forecastUpdatedAtMillis)
+    }
+
+    @Test
+    fun theModelRunMarksTodayAndTomorrowOutdatedBeforeTheLaterDays() {
+        // ICON D2 10:00 UTC came at 11:30 and was downloaded at noon; 13:00 should be there by 15:00.
+        val run = ModelRun(KeyModel.ICON_D2, NOW - 2 * HOUR, NOW - HOUR / 2, 3 * HOUR)
+        val snapshot = snapshot(hourly = forecastData()).copy(modelRun = run)
+        fun isStale(date: String, nowMillis: Long): Boolean {
+            val state = reduce(inputs(place, snapshot, selectedDate = date, nowMillis = nowMillis))
+            return (state as ForecastReadyUiState).isStale
+        }
+
+        val beforeNextRun = NOW + 3 * HOUR - 1
+        assertFalse(FORECAST_DATES.any { isStale(it, beforeNextRun) })
+
+        val afterNextRun = NOW + 3 * HOUR
+        assertEquals(
+            listOf(true, true, false, false),
+            FORECAST_DATES.take(4).map { isStale(it, afterNextRun) },
+        )
+        val shown = reduce(inputs(place, snapshot, nowMillis = afterNextRun)) as ForecastReadyUiState
+        assertEquals(run, shown.modelRun)
+
+        // A day after the run, the days after tomorrow are outdated too.
+        assertTrue(isStale("2026-07-14", run.initialisedAtMillis + DAY))
+        assertFalse(isStale("2026-07-14", run.initialisedAtMillis + DAY - 1))
     }
 
     @Test

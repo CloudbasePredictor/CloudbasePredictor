@@ -78,6 +78,7 @@ class InMemoryForecastRepository @Inject constructor(
     private val simulatedForecastDataSource: SimulatedForecastDataSource,
     private val forecastCacheStore: ForecastCacheStore,
     private val terrainHeightsRepository: TerrainHeightsRepository,
+    private val modelRunLookup: ModelRunLookup,
     private val databaseErrorManager: DatabaseErrorManager,
     private val json: Json,
     private val clock: AppClock,
@@ -167,6 +168,7 @@ class InMemoryForecastRepository @Inject constructor(
                     forecastDays = snapshot.forecastDays,
                     hourlyData = requireNotNull(snapshot.hourlyData),
                     fetchedAtMillis = snapshot.updatedAtUtcMillis,
+                    modelRun = snapshot.modelRun,
                 )
             }
 
@@ -236,12 +238,19 @@ class InMemoryForecastRepository @Inject constructor(
                 )
             }
             DataSourcePreference.REAL -> {
-                val (resolvedModel, downloaded) = openMeteoRemoteDataSource.getHourlyForecastWithFallback(
+                val (resolvedModel, downloaded, modelRun) = fetchWithModelRun(
+                    lookup = modelRunLookup,
+                    requestedModel = model,
                     latitude = place.latitude,
                     longitude = place.longitude,
-                    requestedModel = model,
-                    forecastDays = forecastDays,
-                )
+                ) {
+                    openMeteoRemoteDataSource.getHourlyForecastWithFallback(
+                        latitude = place.latitude,
+                        longitude = place.longitude,
+                        requestedModel = model,
+                        forecastDays = forecastDays,
+                    )
+                }
                 val daysAsked = forecastDaysAsked(model, resolvedModel, forecastDays)
                 val hourlyData = downloaded.acceptedForecastWindow(daysAsked) { shownDays(place.id, model) }
                 ForecastSnapshot(
@@ -249,6 +258,7 @@ class InMemoryForecastRepository @Inject constructor(
                     hourlyData = hourlyData,
                     resolvedModel = resolvedModel,
                     forecastDays = daysAsked,
+                    modelRun = modelRun,
                 )
             }
         }
@@ -290,6 +300,7 @@ class InMemoryForecastRepository @Inject constructor(
         forecastDays: Int,
         hourlyData: HourlyForecastData,
         fetchedAtMillis: Long,
+        modelRun: ModelRun?,
     ) {
         if (!databaseErrorManager.isCacheAvailable) return
         val entity = ForecastCacheRecord(
@@ -299,7 +310,8 @@ class InMemoryForecastRepository @Inject constructor(
             forecastDays = forecastDays,
             hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
             fetchedAtMillis = fetchedAtMillis,
-            nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(fetchedAtMillis, resolvedModel),
+            nextExpectedUpdateMillis = nextExpectedRunMillis(fetchedAtMillis, resolvedModel, modelRun),
+            modelRun = modelRun,
         )
         try {
             forecastCacheStore.upsert(entity)
@@ -325,11 +337,15 @@ private fun cacheKey(placeId: String, model: ForecastModel): String {
 
 /** When this forecast expires, see [forecastExpiresAtMillis]. */
 internal fun ForecastSnapshot.expiresAtMillis(requestedModel: ForecastModel): Long =
-    forecastExpiresAtMillis(hourlyData, updatedAtUtcMillis, resolvedModel ?: requestedModel)
+    forecastExpiresAtMillis(hourlyData, updatedAtUtcMillis, resolvedModel ?: requestedModel, modelRun)
 
 /** When this forecast needs a refresh, seen at [nowMillis]; see [forecastRefreshAtMillis]. */
 internal fun ForecastSnapshot.refreshAtMillis(requestedModel: ForecastModel, nowMillis: Long): Long =
     forecastRefreshAtMillis(updatedAtUtcMillis, expiresAtMillis(requestedModel), nowMillis)
+
+/** True when the day [dayIndex] days after today is outdated at [nowMillis]; see [isForecastOutdated]. */
+internal fun ForecastSnapshot.isOutdatedFor(requestedModel: ForecastModel, dayIndex: Int, nowMillis: Long): Boolean =
+    isForecastOutdated(nowMillis, updatedAtUtcMillis, expiresAtMillis(requestedModel), modelRun, dayIndex)
 
 /** True when this forecast serves a request for [minimumForecastDays] of [requestedModel] at [nowMillis]. */
 internal fun ForecastSnapshot.isCurrent(
@@ -344,4 +360,5 @@ private fun SavedForecast.toSnapshot() = ForecastSnapshot(
     hourlyData = hourlyData,
     resolvedModel = resolvedModel,
     forecastDays = forecastDays,
+    modelRun = modelRun,
 )

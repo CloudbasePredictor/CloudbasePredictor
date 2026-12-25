@@ -24,24 +24,52 @@ fun isForecastTooOld(fetchedAtMillis: Long, nowMillis: Long): Boolean =
 const val SAVED_FORECAST_GRACE_MILLIS = 3_000L
 
 /**
- * The end of the model's update interval that holds the download. Open-Meteo does not report the
- * model run with the forecast, so this only guesses when a newer one is worth asking for.
+ * The end of the model's update interval that holds the download: a guess of when a newer run is
+ * worth asking for, used when the run of the forecast is not known.
  */
 fun nextExpectedModelUpdateMillis(fetchedAtMillis: Long, model: ForecastModel): Long =
     (fetchedAtMillis.floorDiv(model.updateIntervalMillis) + 1) * model.updateIntervalMillis
 
+/** When a newer run than the one of the download is expected: from [modelRun] when known, else guessed. */
+fun nextExpectedRunMillis(fetchedAtMillis: Long, model: ForecastModel, modelRun: ModelRun?): Long =
+    modelRun.usableFor(fetchedAtMillis)?.nextRunExpectedAtMillis(fetchedAtMillis)
+        ?: nextExpectedModelUpdateMillis(fetchedAtMillis, model)
+
 /**
- * When a downloaded forecast needs a refresh: at the next expected model update, or earlier when
+ * When a downloaded forecast needs a refresh: when a newer model run is expected, or earlier when
  * its first day ends at the forecast location.
  */
 fun forecastExpiresAtMillis(
     hourlyData: HourlyForecastData?,
     fetchedAtMillis: Long,
     model: ForecastModel,
+    modelRun: ModelRun? = null,
 ): Long = minOf(
-    nextExpectedModelUpdateMillis(fetchedAtMillis, model),
+    nextExpectedRunMillis(fetchedAtMillis, model, modelRun),
     hourlyData?.endOfFirstDayMillis() ?: Long.MAX_VALUE,
 )
+
+/**
+ * True when the forecast of the day [dayIndex] days after today is outdated at [nowMillis]. Today
+ * and tomorrow are from [expiresAtMillis] on. Later days, when the run is known and fits the
+ * download, only once the run is older than [LATER_DAYS_MAX_RUN_AGE_MILLIS]: there a few hours make
+ * no difference.
+ */
+fun isForecastOutdated(
+    nowMillis: Long,
+    fetchedAtMillis: Long,
+    expiresAtMillis: Long,
+    modelRun: ModelRun?,
+    dayIndex: Int,
+): Boolean {
+    val run = modelRun.usableFor(fetchedAtMillis)
+    val outdatedAtMillis = if (run != null && dayIndex >= FIRST_LATER_DAY_INDEX) {
+        maxOf(run.laterDaysOutdatedAtMillis, fetchedAtMillis + MODEL_RUN_MARGIN_MILLIS)
+    } else {
+        expiresAtMillis
+    }
+    return nowMillis >= forecastRefreshAtMillis(fetchedAtMillis, outdatedAtMillis, nowMillis)
+}
 
 /**
  * When a forecast needs a refresh, seen at [nowMillis]: when it expires, or at once when it was
@@ -64,6 +92,7 @@ data class SavedForecast(
     val fetchedAtMillis: Long,
     val forecastDays: Int,
     val expiresAtMillis: Long,
+    val modelRun: ModelRun? = null,
 ) {
     /** True when this record can be shown instead of downloading a new forecast. */
     fun isCurrent(minimumForecastDays: Int, nowMillis: Long): Boolean =
@@ -94,8 +123,9 @@ fun ForecastCacheRecord.toSavedForecast(json: Json): SavedForecast? {
         forecastDays = forecastDays,
         expiresAtMillis = minOf(
             nextExpectedUpdateMillis,
-            forecastExpiresAtMillis(hourlyData, fetchedAtMillis, model),
+            forecastExpiresAtMillis(hourlyData, fetchedAtMillis, model, modelRun),
         ),
+        modelRun = modelRun,
     )
 }
 

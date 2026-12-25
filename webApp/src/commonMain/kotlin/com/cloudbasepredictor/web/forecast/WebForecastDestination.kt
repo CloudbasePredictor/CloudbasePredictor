@@ -56,6 +56,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
+import com.cloudbasepredictor.data.forecast.FIRST_LATER_DAY_INDEX
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
@@ -407,12 +408,18 @@ private fun messageState(
 private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
     forecastClock(::now) { now ->
         val tooOldAtMillis = result.fetchedAtMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
-        listOf(result.expiresAtMillis, tooOldAtMillis, result.hourlyData.nextLocalMidnightMillis(now))
-            .filter { it > now }.min()
+        val laterDaysOutdatedAtMillis = result.modelRun?.laterDaysOutdatedAtMillis ?: Long.MAX_VALUE
+        listOf(
+            result.expiresAtMillis,
+            laterDaysOutdatedAtMillis,
+            tooOldAtMillis,
+            result.hourlyData.nextLocalMidnightMillis(now),
+        ).filter { it > now }.min()
     }.distinctUntilChangedBy { now ->
-        Triple(
+        listOf(
             result.hourlyData.localDateAt(now),
-            now >= result.refreshAtMillis(now),
+            result.isOutdatedFor(dayIndex = 0, nowMillis = now),
+            result.isOutdatedFor(dayIndex = FIRST_LATER_DAY_INDEX, nowMillis = now),
             isForecastTooOld(result.fetchedAtMillis, now),
         )
     }

@@ -9,6 +9,8 @@ data class ForecastCacheRecord(
     val hourlyDataJson: String,
     val fetchedAtMillis: Long,
     val nextExpectedUpdateMillis: Long,
+    /** The run the forecast comes from; null when it was not known or the record is older. */
+    val modelRun: ModelRun? = null,
 )
 
 interface ForecastCacheStore {

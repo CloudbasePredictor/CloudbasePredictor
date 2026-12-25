@@ -66,7 +66,7 @@ enum class ForecastModel(
         description = "1.3 km, France, 2 days",
         availableForecastDays = 2,
         fallback = null,
-        updateIntervalMillis = 6 * 3_600_000L, // 6 hours
+        updateIntervalMillis = 3 * 3_600_000L, // 3 hours
     ),
 
     /** Météo-France ARPEGE: 11 km Europe / 25 km global, ~4 days. */
@@ -96,7 +96,7 @@ enum class ForecastModel(
         description = "7 km, Europe, 5 days",
         availableForecastDays = 5,
         fallback = null,
-        updateIntervalMillis = 6 * 3_600_000L, // 6 hours
+        updateIntervalMillis = 3 * 3_600_000L, // 3 hours
     ),
 
     /** DWD ICON Global: 11 km, worldwide, ~7 days. */

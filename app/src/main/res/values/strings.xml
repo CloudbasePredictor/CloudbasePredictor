@@ -274,6 +274,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Weather model</string>
     <string name="help_data_downloaded_label">Data downloaded</string>
+    <string name="help_model_run_label">Model run</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Database Error</string>

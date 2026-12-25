@@ -72,7 +72,8 @@ fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastRea
                 selectedDayIndex = safeDayIndex,
                 today = today,
             ),
-            isStale = input.nowMillis >= input.result.refreshAtMillis(input.nowMillis),
+            modelRun = input.result.modelRun,
+            isStale = input.result.isOutdatedFor(safeDayIndex, input.nowMillis),
             refreshError = input.refreshError,
         ),
     )

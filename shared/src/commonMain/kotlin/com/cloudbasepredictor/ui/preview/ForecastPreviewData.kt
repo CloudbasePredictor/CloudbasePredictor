@@ -4,6 +4,8 @@ package com.cloudbasepredictor.ui.preview
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.domain.forecast.ThermalLimitingReason
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +69,12 @@ object ForecastPreviewData {
         selectedModel = ForecastModel.ICON_D2,
         resolvedModel = ForecastModel.ICON_D2,
         forecastUpdatedAtMillis = 1_752_220_800_000L,
+        modelRun = ModelRun(
+            keyModel = KeyModel.ICON_D2,
+            initialisedAtMillis = 1_752_202_800_000L,
+            availableAtMillis = 1_752_209_280_000L,
+            updateIntervalMillis = 3 * 3_600_000L,
+        ),
         age = ForecastAge(1, ForecastAgeUnit.HOURS),
         elevationKm = 0.58f,
         favoritePlaces = favoritePlaces,
@@ -124,6 +132,7 @@ object ForecastPreviewData {
         statusNoPlace = "No place is selected yet. Open a point from the map to load forecast context for this screen.",
         modelLabel = "Weather model",
         dataDownloadedLabel = "Data downloaded",
+        modelRunLabel = "Model run",
         thermicScaleStart = "weak air lift",
         windScaleStart = "calm",
         scaleMaximum = "scale maximum",

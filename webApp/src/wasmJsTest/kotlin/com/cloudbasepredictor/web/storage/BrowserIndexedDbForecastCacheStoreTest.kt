@@ -4,6 +4,8 @@
 
 package com.cloudbasepredictor.web.storage
 
+import com.cloudbasepredictor.data.forecast.KeyModel
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -43,7 +45,9 @@ class BrowserIndexedDbForecastCacheStoreTest {
             val store = BrowserIndexedDbForecastCacheStore(databaseName)
             val old = testRecord("old", fetchedAtMillis = 99)
             val boundary = testRecord("boundary", fetchedAtMillis = 100)
-            val recent = testRecord("recent", fetchedAtMillis = 101)
+            val recent = testRecord("recent", fetchedAtMillis = 101).copy(
+                modelRun = ModelRun(KeyModel.ICON_D2, initialisedAtMillis = 50, availableAtMillis = 80, 3_600_000),
+            )
             store.upsert(old)
             store.upsert(boundary)
             store.upsert(recent)

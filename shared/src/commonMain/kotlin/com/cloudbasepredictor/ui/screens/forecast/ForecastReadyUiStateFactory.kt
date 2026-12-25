@@ -10,6 +10,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.forecast.validatedSelection
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.remote.HourlyForecastData
@@ -33,6 +34,7 @@ data class ForecastRenderInput(
     val unitPreset: UnitPreset = UnitPreset.METRIC_KMH,
     val displayUnits: DisplayUnits = unitPreset.resolveDisplayUnits(),
     val fetchedAtMillis: Long,
+    val modelRun: ModelRun? = null,
     val favoritePlaces: List<SavedPlace> = emptyList(),
     val mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     /** Date (yyyy-MM-dd) at the forecast location now; only this day is called "Today". */
@@ -91,6 +93,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
         selectedModel = input.requestedModel,
         resolvedModel = input.resolvedModel,
         forecastUpdatedAtMillis = input.fetchedAtMillis,
+        modelRun = input.modelRun,
         elevationKm = (input.hourlyData.elevation ?: 0.0).toFloat() / METERS_PER_KILOMETER,
         favoritePlaces = input.favoritePlaces,
         mapLayer = input.mapLayer,

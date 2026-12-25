@@ -31,11 +31,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.data.forecast.ModelRun
+import com.cloudbasepredictor.data.forecast.componentNameFor
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudKind
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudLegendIcon
@@ -162,6 +165,12 @@ private fun ForecastHelpModelInfo(
             label = strings.modelLabel,
             value = modelText,
         )
+        uiState.modelRun?.let { run ->
+            ForecastHelpInfoRow(
+                label = strings.modelRunLabel,
+                value = forecastHelpModelRunText(run, resolvedModel, formatDateTime),
+            )
+        }
         uiState.forecastUpdatedAtMillis?.let { downloadedAtMillis ->
             ForecastHelpInfoRow(
                 label = strings.dataDownloadedLabel,
@@ -169,6 +178,12 @@ private fun ForecastHelpModelInfo(
             )
         }
     }
+}
+
+/** The run time, with the component model in brackets when the shown model is a blend. */
+fun forecastHelpModelRunText(run: ModelRun, shownModel: ForecastModel, formatDateTime: (Long) -> String): String {
+    val time = formatDateTime(run.initialisedAtMillis)
+    return run.componentNameFor(shownModel)?.let { "$time ($it)" } ?: time
 }
 
 @Composable

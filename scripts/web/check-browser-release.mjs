@@ -53,6 +53,10 @@ const FORECAST_LOAD_ERROR =
 const REFRESH_FAILED_OFFLINE = "Could not refresh: no connection.";
 // The caption below the model button; an outdated forecast is spoken as such.
 const FORECAST_CAPTION = /by open-meteo\.com · \d+\s(?:min|h|days)\sold$/u;
+// Open-Meteo's metadata file of one model, for example /data/dwd_icon_d2/static/meta.json.
+const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
+// The help row with the run the mock answers for Brauneck: ICON Seamless takes its ICON D2 member there.
+const MODEL_RUN_ROW = /^Model run - .+ \(ICON D2\)$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const TERRAIN_STORAGE_KEY = "cbp.kmp.terrain-heights";
@@ -345,6 +349,11 @@ try {
     "deterministic forecast fixture was requested",
     apiMocks.forecastRequests > 0,
     String(apiMocks.forecastRequests),
+  );
+  check(
+    "the forecast download asks for the ICON D2 run past the redirect",
+    apiMocks.modelRunPaths.length > 0 && apiMocks.modelRunPaths.every((path) => path === "dwd_icon_d2_native"),
+    apiMocks.modelRunPaths.join(", "),
   );
 
   const forecastModeResults = await exerciseForecastModes(browser);
@@ -868,10 +877,44 @@ try {
   const earlierClock = await browser.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
   });
+  apiMocks.modelRunClockOffsetMillis = -3 * 3_600_000;
+  // A week, so that the saved forecast has a day after tomorrow.
+  apiMocks.repeatsDay = true;
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   await waitForForecastReady(browser, config.browser.forecastReadyTimeoutMillis, "forecast to save");
   await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
+  apiMocks.modelRunClockOffsetMillis = 0;
+  apiMocks.repeatsDay = false;
   await leaveApp();
+  // Its run is due for today and tomorrow, but not a day old: while the refresh is on its way, the
+  // day after tomorrow is current and today outdated. A download time alone would age both.
+  let answerRefresh;
+  apiMocks.forecastGate = new Promise((resolve) => { answerRefresh = resolve; });
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash.replace("day=0", "day=2")}` });
+  const captionOf = (nodes) => nodes.find((node) => FORECAST_CAPTION.test(node.name.trim()))?.name.trim();
+  const laterDayCaption = captionOf(await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && captionOf(nodes) !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "the day after tomorrow of the saved forecast",
+  ));
+  await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
+  const todayCaption = captionOf(await waitForAccessibility(
+    browser,
+    (nodes) => isForecastReadyAccessibility(nodes) && OUTDATED_CAPTION.test(captionOf(nodes) ?? ""),
+    config.browser.forecastReadyTimeoutMillis,
+    "today of the saved forecast",
+  ));
+  offlineState.runAgesDays = { laterDayCaption, todayCaption };
+  check(
+    "the run keeps the day after tomorrow current while today is outdated",
+    !OUTDATED_CAPTION.test(laterDayCaption) && OUTDATED_CAPTION.test(todayCaption),
+    `${laterDayCaption} / ${todayCaption}`,
+  );
+  await leaveApp();
+  answerRefresh();
+  apiMocks.forecastGate = undefined;
+  await delay(500);
   apiMocks.offline = true;
   await browser.send("Page.navigate", { url: `${baseUrl}${shareableHash}` });
   const savedNodes = await waitForAccessibility(
@@ -1149,6 +1192,11 @@ function installDeterministicApiMocks(client) {
   const state = {
     forecastRequests: 0,
     forecastRequestParams: [],
+    // Requests for the metadata file of a model, which names its latest run, and their paths.
+    modelRunRequests: 0,
+    modelRunPaths: [],
+    // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
+    modelRunClockOffsetMillis: 0,
     // The place of each request for terrain heights: { latitude, longitude }.
     terrainRequests: [],
     failures: [],
@@ -1194,6 +1242,48 @@ function installDeterministicApiMocks(client) {
   return state;
 }
 
+// Like Open-Meteo: the DWD paths redirect to their native grid, and the file names the latest run.
+// The run came 90 minutes after it started, half an hour before the page clock, shifted by
+// modelRunClockOffsetMillis, so the next one is due three hours later.
+async function fulfillModelRunRequest(client, params, url, state) {
+  const method = params.request.method;
+  const [, metaPath] = url.pathname.match(MODEL_RUN_PATH);
+  const corsHeaders = [
+    { name: "Access-Control-Allow-Headers", value: "*" },
+    { name: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
+    { name: "Access-Control-Allow-Origin", value: "*" },
+  ];
+  const answer = (responseCode, responsePhrase, headers, body = "") => client.send("Fetch.fulfillRequest", {
+    requestId: params.requestId,
+    responseCode,
+    responsePhrase,
+    responseHeaders: [...corsHeaders, ...headers],
+    body: Buffer.from(body, "utf8").toString("base64"),
+  });
+  if (method === "OPTIONS") {
+    await answer(200, "OK", []);
+    return;
+  }
+  if (metaPath.startsWith("dwd_") && !metaPath.endsWith("_native")) {
+    const target = new URL(url);
+    target.pathname = `/data/${metaPath}_native/static/meta.json`;
+    await answer(307, "Temporary Redirect", [{ name: "Location", value: target.href }]);
+    return;
+  }
+  state.modelRunRequests++;
+  state.modelRunPaths.push(metaPath);
+  const nowSeconds = Math.floor((Date.now() + state.modelRunClockOffsetMillis) / 1_000);
+  const availableAt = nowSeconds - 30 * 60;
+  const metadata = {
+    last_run_initialisation_time: availableAt - 90 * 60,
+    last_run_availability_time: availableAt,
+    last_run_modification_time: availableAt,
+    update_interval_seconds: 3 * 3_600,
+    temporal_resolution_seconds: 3_600,
+  };
+  await answer(200, "OK", [{ name: "Content-Type", value: "application/json; charset=utf-8" }], JSON.stringify(metadata));
+}
+
 async function fulfillDeterministicApiRequest(client, params, forecastBody, state) {
   const url = new URL(params.request.url);
   if (url.pathname.endsWith(".wasm")) {
@@ -1203,6 +1293,10 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   const method = params.request.method;
   const isPreflight = method === "OPTIONS";
   let body;
+  if (url.hostname === "api.open-meteo.com" && MODEL_RUN_PATH.test(url.pathname)) {
+    await fulfillModelRunRequest(client, params, url, state);
+    return;
+  }
   if (url.hostname === "api.open-meteo.com") {
     const isElevation = url.pathname === "/v1/elevation";
     if (isElevation) recordTerrainRequest(url, method, state);
@@ -1449,6 +1543,10 @@ async function exerciseChartControls(client) {
       `${mode.controlName} help`,
     );
     check(`${mode.controlName} help opens with its own content`, absentBefore, mode.helpTitle);
+    if (helpTitles.length === 0) {
+      const runRow = (await accessibilitySnapshot(client)).filter((node) => MODEL_RUN_ROW.test(node.name.trim()));
+      check("the help names the model run with its member", runRow.length > 0, runRow.map((node) => node.name).join("; "));
+    }
     helpTitles.push(mode.helpTitle);
     await clickControlWithMouse(client, "Close", timeout);
     await waitForAccessibility(

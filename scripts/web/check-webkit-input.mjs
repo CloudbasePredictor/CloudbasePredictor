@@ -35,6 +35,8 @@ const MOCK_LOCATION = Object.freeze({
 });
 const TYPED_COORDINATES = `${MOCK_LOCATION.latitude}, ${MOCK_LOCATION.longitude}`;
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
+const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
+const MODEL_RUN_ROW = /^Model run - .+ \(ICON D2\)$/u;
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
@@ -54,6 +56,7 @@ const runtimeErrors = [];
 const consoleErrors = [];
 const apiState = {
   forecastRequests: [],
+  modelRunPaths: [],
   failures: [],
 };
 let browser;
@@ -116,6 +119,7 @@ try {
   );
 
   forecastViews = await exerciseForecastViews(page);
+  await exerciseModelRunHelp(page);
 
   const mapControl = page.getByRole("button", { name: "Open map", exact: true });
   await mapControl.waitFor({
@@ -316,6 +320,28 @@ async function exerciseForecastViews(page) {
   return results;
 }
 
+// The forecast asked for its model run past the redirect, and the help names that run with the
+// member of ICON Seamless at Brauneck.
+async function exerciseModelRunHelp(page) {
+  check(
+    "the forecast download asks for the ICON D2 run past the redirect",
+    apiState.modelRunPaths.length > 0 && apiState.modelRunPaths.every((path) => path === "dwd_icon_d2_native"),
+    apiState.modelRunPaths.join(", "),
+  );
+  const tapButton = async (name) => {
+    const bounds = await page.getByRole("button", { name, exact: true }).boundingBox();
+    await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  };
+  await tapButton("Open forecast help");
+  const runRow = page.getByText(MODEL_RUN_ROW).or(page.getByLabel(MODEL_RUN_ROW));
+  await checkEventually(
+    "the help names the model run with its member",
+    async () => ({ passed: await runRow.count() > 0, detail: `${await runRow.count()} rows` }),
+    config.browser.interactionTimeoutMillis,
+  );
+  await tapButton("Close");
+}
+
 async function readChart(page, mode, previousFingerprint) {
   // The previous chart fades out, so both are there for a moment.
   const names = [];
@@ -374,6 +400,11 @@ async function installDeterministicRoutes(browserContext) {
       await fulfillJson(route, method === "OPTIONS" ? "{}" : terrainHeightsBody);
       return;
     }
+    const modelRunPath = url.pathname.match(MODEL_RUN_PATH);
+    if (modelRunPath !== null) {
+      await fulfillModelRun(route, url, method, modelRunPath[1]);
+      return;
+    }
     if (url.pathname !== "/v1/forecast") {
       apiState.failures.push(`Unexpected forecast endpoint: ${url.pathname}`);
     }
@@ -390,6 +421,30 @@ async function installDeterministicRoutes(browserContext) {
   await browserContext.route("https://tiles.openfreemap.org/styles/liberty**", async (route) => {
     await fulfillJson(route, JSON.stringify({ version: 8, sources: {}, layers: [] }));
   });
+}
+
+// Like Open-Meteo: the DWD paths redirect to their native grid, and the file names the latest run,
+// which came 90 minutes after it started and half an hour ago.
+async function fulfillModelRun(route, url, method, metaPath) {
+  if (method !== "OPTIONS" && metaPath.startsWith("dwd_") && !metaPath.endsWith("_native")) {
+    const target = new URL(url);
+    target.pathname = `/data/${metaPath}_native/static/meta.json`;
+    await route.fulfill({
+      status: 307,
+      headers: { "Access-Control-Allow-Origin": "*", Location: target.href },
+      body: "",
+    });
+    return;
+  }
+  if (method === "GET") apiState.modelRunPaths.push(metaPath);
+  const availableAt = Math.floor(Date.now() / 1_000) - 30 * 60;
+  await fulfillJson(route, method === "OPTIONS" ? "{}" : JSON.stringify({
+    last_run_initialisation_time: availableAt - 90 * 60,
+    last_run_availability_time: availableAt,
+    last_run_modification_time: availableAt,
+    update_interval_seconds: 3 * 3_600,
+    temporal_resolution_seconds: 3_600,
+  }));
 }
 
 async function fulfillJson(route, body) {

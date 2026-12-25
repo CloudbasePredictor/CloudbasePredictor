@@ -275,6 +275,7 @@
     <!-- Help dialog - Model info -->
     <string name="help_model_label">Modelo meteorológico</string>
     <string name="help_data_downloaded_label">Dados transferidos</string>
+    <string name="help_model_run_label">Execução do modelo</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Erro da base de dados</string>

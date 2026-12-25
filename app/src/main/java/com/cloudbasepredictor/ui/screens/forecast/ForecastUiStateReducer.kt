@@ -4,7 +4,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.localDateAt
-import com.cloudbasepredictor.data.forecast.refreshAtMillis
+import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.selectedDayIndex
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -126,8 +126,8 @@ private fun reduceReadyState(
             fetchedAtMillis = snapshot.updatedAtUtcMillis,
             favoritePlaces = favoritePlaces,
             mapLayer = preferences.mapLayer,
-            isStale = inputs.nowMillis >=
-                snapshot.refreshAtMillis(inputs.chartRequestedModel ?: selectedModel, inputs.nowMillis),
+            modelRun = snapshot.modelRun,
+            isStale = snapshot.isOutdatedFor(inputs.chartRequestedModel ?: selectedModel, dayIndex, inputs.nowMillis),
             refreshError = inputs.error,
             dayChips = dayChips,
             forecastText = buildSummary(chartContext.selectedForecastMode, place, days, dayIndex, today),
