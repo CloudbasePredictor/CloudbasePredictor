@@ -130,7 +130,11 @@ fun ThermicForecastView(
                     strings = foehnStrings,
                     plotStart = THERMIC_AXIS_WIDTH,
                     onClick = onOpenFoehn,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_MARGIN),
+                    // All the extra touch height lies over the time axis: the plot keeps its taps and drags.
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA),
+                    touchBelow = FOEHN_STRIP_TOUCH_EXTRA,
                 )
             }
             if (uiState.thermicChart.cells.isEmpty()) {

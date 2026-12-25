@@ -9,13 +9,18 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_DAY_MARK_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_SHEET
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_STRIP
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -56,6 +61,21 @@ class ForecastFoehnInstrumentedTest {
         assertEquals(0, count(FOEHN_SHEET))
         composeRule.onNodeWithTag(FOEHN_STRIP).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) { count(FOEHN_SHEET) == 1 }
+    }
+
+    @Test
+    fun aTapOnTheLowestRowOfTheThermicPlot_showsTheCursor_notTheSheet() {
+        show()
+
+        // The strip's touch area starts at the bottom of the plot; just above it lies the lowest row of cells.
+        val strip = composeRule.onNodeWithTag(FOEHN_STRIP).fetchSemanticsNode().boundsInRoot
+        val view = composeRule.onNodeWithTag(THERMIC_VIEW).fetchSemanticsNode().boundsInRoot
+        val lowestRow = Offset(x = view.width / 2f, y = strip.top - view.top - 4f * composeRule.density.density)
+        composeRule.onNodeWithTag(THERMIC_VIEW).performTouchInput { click(lowestRow) }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(THERMIC_CURSOR_PANEL).assertExists()
+        assertEquals(0, count(FOEHN_SHEET))
     }
 
     @Test

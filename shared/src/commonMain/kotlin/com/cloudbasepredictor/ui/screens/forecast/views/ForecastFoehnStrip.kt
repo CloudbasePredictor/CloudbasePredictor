@@ -54,10 +54,10 @@ import kotlin.math.sqrt
 val FOEHN_STRIP_HEIGHT: Dp = 22.dp
 
 /**
- * The strip's touch area reaches this far above and below the drawn strip, for a target of 48 dp. A chart places
- * the strip this much lower than its drawn place, over its time axis.
+ * The strip's touch area is this much taller than the drawn strip, for a target of 48 dp. Each chart splits it
+ * above and below the strip so that it covers no part of its plot, and places the strip by the part below.
  */
-val FOEHN_STRIP_TOUCH_MARGIN: Dp = 13.dp
+val FOEHN_STRIP_TOUCH_EXTRA: Dp = 26.dp
 
 /** The colours of the levels; shape and count carry the level, the colour repeats it. */
 data class FoehnColors(
@@ -159,6 +159,7 @@ fun ForecastFoehnStrip(
     plotStart: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    touchBelow: Dp = FOEHN_STRIP_TOUCH_EXTRA / 2,
 ) {
     val colors = foehnColors()
     val wordStyle = remember(colors) {
@@ -170,17 +171,25 @@ fun ForecastFoehnStrip(
         val text = foehnRunsText(foehnStripRuns(hourColumns, signals), hourColumns, strings)
         "${strings.title}: $text"
     }
-    // The touch area is taller than the drawn strip, by FOEHN_STRIP_TOUCH_MARGIN above and below.
+    // The touch area is taller than the drawn strip: by touchBelow below it and the rest of the extra above it.
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(FOEHN_STRIP_HEIGHT + FOEHN_STRIP_TOUCH_MARGIN * 2)
+            .height(FOEHN_STRIP_HEIGHT + FOEHN_STRIP_TOUCH_EXTRA)
             .testTag(ForecastTestTags.FOEHN_STRIP)
             .clickable(onClickLabel = strings.openDetails, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopStart,
     ) {
-        FoehnStripCanvas(signals, columnsForWidth, strings, plotStart, colors, wordStyle)
+        FoehnStripCanvas(
+            signals = signals,
+            columnsForWidth = columnsForWidth,
+            strings = strings,
+            plotStart = plotStart,
+            colors = colors,
+            wordStyle = wordStyle,
+            modifier = Modifier.padding(top = FOEHN_STRIP_TOUCH_EXTRA - touchBelow),
+        )
     }
 }
 
@@ -192,9 +201,10 @@ private fun FoehnStripCanvas(
     plotStart: Dp,
     colors: FoehnColors,
     wordStyle: TextStyle,
+    modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    Canvas(modifier = Modifier.fillMaxWidth().height(FOEHN_STRIP_HEIGHT)) {
+    Canvas(modifier = modifier.fillMaxWidth().height(FOEHN_STRIP_HEIGHT)) {
         val plotLeft = plotStart.toPx()
         val plotWidth = size.width - plotLeft
         if (plotWidth <= 0f) return@Canvas

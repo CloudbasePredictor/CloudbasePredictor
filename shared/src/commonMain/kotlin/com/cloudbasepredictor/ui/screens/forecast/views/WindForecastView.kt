@@ -140,7 +140,8 @@ fun WindForecastView(
                 onClick = onOpenFoehn,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_MARGIN),
+                    // Half the extra touch height reaches over the speed legend, the other half over the time axis.
+                    .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA / 2),
             )
         }
         if (uiState.windChart.cells.isEmpty()) {
