@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,12 +61,16 @@ fun MainNavigationRail(
                 NavigationRailItem(
                     selected = isSelected,
                     onClick = { onClick(item) },
-                    // A name of its own replaces the label for assistive technology.
-                    icon = { Icon(imageVector = item.icon, contentDescription = name) },
+                    icon = { Icon(imageVector = item.icon, contentDescription = null) },
+                    // The item hears only of its label, so a name of its own replaces the label's text.
                     label = {
                         RailLabel(
                             text = label(item),
-                            modifier = if (name == null) Modifier else Modifier.clearAndSetSemantics {},
+                            modifier = if (name == null) {
+                                Modifier
+                            } else {
+                                Modifier.clearAndSetSemantics { contentDescription = name }
+                            },
                         )
                     },
                     modifier = Modifier.testTag(item.testTag),
