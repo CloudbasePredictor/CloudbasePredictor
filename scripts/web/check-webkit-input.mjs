@@ -6,7 +6,7 @@ import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
 import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
-import { forecastFixtureForToday } from "./forecast-fixture.mjs";
+import { foehnPressureBody, forecastFixtureForToday, isFoehnPressureRequest } from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -398,6 +398,11 @@ async function installDeterministicRoutes(browserContext) {
     }
     if (url.pathname === "/v1/elevation") {
       await fulfillJson(route, method === "OPTIONS" ? "{}" : terrainHeightsBody);
+      return;
+    }
+    // The forecast near the Alps also asks for the foehn pressure; it is no forecast request.
+    if (isFoehnPressureRequest(url)) {
+      await fulfillJson(route, method === "OPTIONS" ? "{}" : foehnPressureBody(url));
       return;
     }
     const modelRunPath = url.pathname.match(MODEL_RUN_PATH);

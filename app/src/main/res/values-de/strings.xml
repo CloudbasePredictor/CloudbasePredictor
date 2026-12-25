@@ -306,4 +306,39 @@
     <string name="db_error_clear">Datenbank löschen</string>
     <string name="db_error_close_app">App schließen</string>
     <string name="favorite_update_failed">Gespeicherte Orte konnten nicht aktualisiert werden. Versuche es erneut.</string>
+
+    <!-- Foehn in the forecast -->
+    <string name="forecast_foehn_title">Föhn</string>
+    <string name="forecast_foehn_possible">möglich</string>
+    <string name="forecast_foehn_likely">wahrscheinlich</string>
+    <string name="forecast_foehn_strong">stark</string>
+    <string name="forecast_foehn_no_data">keine Daten</string>
+    <string name="forecast_foehn_open_details">Föhn-Details</string>
+    <string name="forecast_foehn_day_mark_possible">Föhn möglich</string>
+    <string name="forecast_foehn_day_mark_likely">Föhn wahrscheinlich</string>
+    <string name="forecast_foehn_day_mark_strong">Starker Föhn</string>
+    <string name="forecast_foehn_day_mark_no_data">Keine Föhndaten</string>
+    <string name="forecast_foehn_south_foehn">Südföhn</string>
+    <string name="forecast_foehn_north_foehn">Nordföhn</string>
+    <string name="forecast_foehn_possible_south_foehn">Südföhn möglich</string>
+    <string name="forecast_foehn_likely_south_foehn">Südföhn wahrscheinlich</string>
+    <string name="forecast_foehn_strong_south_foehn">Starker Südföhn</string>
+    <string name="forecast_foehn_possible_north_foehn">Nordföhn möglich</string>
+    <string name="forecast_foehn_likely_north_foehn">Nordföhn wahrscheinlich</string>
+    <string name="forecast_foehn_strong_north_foehn">Starker Nordföhn</string>
+    <string name="forecast_foehn_no_foehn_data">Keine Föhndaten</string>
+    <string name="forecast_foehn_download_failed">Der Luftdruck konnte nicht geladen werden. Versuche es später erneut.</string>
+    <string name="forecast_foehn_pressure_difference">Druck Süd − Nord, hPa</string>
+    <string name="forecast_foehn_side_label">Seite des Hauptkamms</string>
+    <string name="forecast_foehn_side_north">Nord</string>
+    <string name="forecast_foehn_side_south">Süd</string>
+    <string name="forecast_foehn_distance_label">Abstand zum Hauptkamm</string>
+    <string name="forecast_foehn_source_label">Schätzung aus</string>
+    <string name="forecast_foehn_valley_note">Hier weht der Föhn oft über die Berge, ohne das Tal zu erreichen.</string>
+    <string name="forecast_foehn_not_safe_note">Die Schätzung beschreibt die Strömung über die Alpen, nicht den Wind an einem Startplatz. Keine Markierung heißt nicht, dass das Fliegen sicher ist.</string>
+    <string name="forecast_foehn_stale_note">Ein neuerer Download ist fehlgeschlagen; das sind die zuletzt gespeicherten Werte.</string>
+    <string name="forecast_foehn_help_strip">Der Streifen über der Zeitachse markiert die Föhnstunden: Punkte für möglich, Schraffur für wahrscheinlich, voll für stark. Tippe darauf für die Druckkurve der nächsten Tage.</string>
+    <string name="forecast_foehn_help_thermals">Bei wahrscheinlichem und starkem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie zerreißen.</string>
+    <string name="forecast_foehn_help_days">Die Balken an einem Tag zeigen seine stärkste Stufe, eins bis drei; ein Fragezeichen heißt, dass Werte fehlen.</string>
+    <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Das beschreibt die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine Markierung heißt nicht, dass es sicher ist.</string>
 </resources>

@@ -48,3 +48,47 @@ export function withDailyHigh(body, celsius) {
   forecast.daily.temperature_2m_max = forecast.daily.time.map(() => celsius);
   return JSON.stringify(forecast);
 }
+
+/** The fixed points of the foehn sectors, south first, as the app asks for them. */
+export const FOEHN_SECTOR_POINTS = Object.freeze([
+  { south: [46.0, 8.96], north: [47.48, 8.54] },
+  { south: [46.5, 11.35], north: [47.26, 11.39] },
+]);
+
+/**
+ * The answer to a foehn pressure request ([url] asks for the sea-level pressure of two points): the invented
+ * series of the app's simulated source, for today and the next 4 days in Central Europe. Strong south foehn
+ * today, likely tomorrow, none on day 2, north foehn on day 3 and no values on the afternoon of day 4.
+ */
+export function foehnPressureBody(url, now = new Date()) {
+  const days = Number(url.searchParams.get("forecast_days") ?? 5);
+  const dayFormat = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit",
+  });
+  const today = Date.parse(dayFormat.format(now));
+  const differences = [
+    (hour) => (hour < 9 ? 1.0 : hour < 11 ? 2.6 : hour < 15 ? 5.4 : 9.4),
+    (hour) => (hour < 6 ? 8.6 : hour < 11 ? 5.0 : hour < 16 ? 2.8 : 0.8),
+    () => -0.4,
+    (hour) => (hour >= 8 && hour <= 18 ? -6.5 : -2.5),
+    (hour) => (hour < 12 ? 0.6 : null),
+  ];
+  const time = [];
+  const values = [];
+  for (let day = 0; day < days; day++) {
+    const date = new Date(today + day * 86_400_000).toISOString().slice(0, 10);
+    for (let hour = 0; hour < 24; hour++) {
+      time.push(`${date}T${String(hour).padStart(2, "0")}:00`);
+      values.push(differences[day]?.(hour) ?? null);
+    }
+  }
+  const point = (sign) => ({
+    hourly: { time, pressure_msl: values.map((value) => (value === null ? null : 1013 + (sign * value) / 2)) },
+  });
+  return JSON.stringify([point(1), point(-1)]);
+}
+
+/** Whether [url] is the foehn pressure request rather than a forecast. */
+export function isFoehnPressureRequest(url) {
+  return url.pathname === "/v1/forecast" && url.searchParams.get("hourly") === "pressure_msl";
+}

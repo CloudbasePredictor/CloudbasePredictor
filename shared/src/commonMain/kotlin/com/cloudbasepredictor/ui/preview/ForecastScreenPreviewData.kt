@@ -9,7 +9,9 @@ import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
+import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
+import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenPlatform
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenStrings
@@ -38,6 +40,7 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override val openHelp = "Open forecast help"
     override val help: ForecastHelpStrings = ForecastPreviewData.helpStrings
     override val chart: ForecastChartStrings = ForecastPreviewData.chartStrings
+    override val foehn: ForecastFoehnStrings = englishForecastFoehnStrings
     override val openPlaceDialog = "Favorites"
 
     override fun placeDialogTitle(isFavorite: Boolean) = if (isFavorite) "Edit Favorite" else "Save Favorite"

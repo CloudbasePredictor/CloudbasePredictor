@@ -51,6 +51,7 @@ internal fun ForecastHelpDialog(
             uiState = uiState,
             strings = strings.help,
             formatDateTime = platform::formatDateTime,
+            foehnStrings = strings.foehn,
         )
     }
 }

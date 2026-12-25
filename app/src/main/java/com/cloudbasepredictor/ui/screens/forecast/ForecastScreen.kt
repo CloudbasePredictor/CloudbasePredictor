@@ -4,6 +4,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -119,45 +120,48 @@ fun ForecastScreen(
     isBesideMap: Boolean = onClose != null,
     modifier: Modifier = Modifier,
 ) {
-    ForecastScaffold(
-        uiState = uiState,
-        strings = forecastScreenStrings(),
-        actions = ForecastScreenActions(
-            onDateSelected = onDateSelected,
-            onModeSelected = onForecastModeSelected,
-            onVisibleTopAltitudeChanged = onForecastViewportTopChanged,
-            onStuveHourChanged = onStuveHourChanged,
-            onSaveFavorite = onSaveFavorite,
-            onDeleteFavorite = onDeleteFavorite,
-            onFavoriteSelected = onFavoriteSelected,
-            onShareLink = onShareLink,
-            onRefresh = onRetryLoad,
-            onModelSelected = onModelSelected,
-            onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
-            onClose = onClose,
-        ),
-        platform = AndroidForecastScreenPlatform,
-        // Beside the rail the map is a pane of its own.
-        mapPanel = if (layout.hasNavigationRail) {
-            null
-        } else {
-            { onHeightChanged, chartTakesBack ->
-                ForecastMapPanel(
-                    currentPlace = uiState.selectedPlace,
-                    favoritePlaces = uiState.favoritePlaces,
-                    mapLayer = uiState.mapLayer,
-                    onLocationChanged = onMapLocationChanged,
-                    initiallyExpanded = initiallyExpandedMap,
-                    onExpandedChanged = onMapExpandedChanged,
-                    onPanelHeightChanged = onHeightChanged,
-                    chartTakesBack = chartTakesBack,
-                    modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
-                )
-            }
-        },
-        controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-        modifier = modifier,
-    )
+    val screenStrings = forecastScreenStrings()
+    CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
+        ForecastScaffold(
+            uiState = uiState,
+            strings = screenStrings,
+            actions = ForecastScreenActions(
+                onDateSelected = onDateSelected,
+                onModeSelected = onForecastModeSelected,
+                onVisibleTopAltitudeChanged = onForecastViewportTopChanged,
+                onStuveHourChanged = onStuveHourChanged,
+                onSaveFavorite = onSaveFavorite,
+                onDeleteFavorite = onDeleteFavorite,
+                onFavoriteSelected = onFavoriteSelected,
+                onShareLink = onShareLink,
+                onRefresh = onRetryLoad,
+                onModelSelected = onModelSelected,
+                onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
+                onClose = onClose,
+            ),
+            platform = AndroidForecastScreenPlatform,
+            // Beside the rail the map is a pane of its own.
+            mapPanel = if (layout.hasNavigationRail) {
+                null
+            } else {
+                { onHeightChanged, chartTakesBack ->
+                    ForecastMapPanel(
+                        currentPlace = uiState.selectedPlace,
+                        favoritePlaces = uiState.favoritePlaces,
+                        mapLayer = uiState.mapLayer,
+                        onLocationChanged = onMapLocationChanged,
+                        initiallyExpanded = initiallyExpandedMap,
+                        onExpandedChanged = onMapExpandedChanged,
+                        onPanelHeightChanged = onHeightChanged,
+                        chartTakesBack = chartTakesBack,
+                        modifier = Modifier.fillMaxSize().testTag(ForecastTestTags.MAP_PANEL),
+                    )
+                }
+            },
+            controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
+            modifier = modifier,
+        )
+    }
 }
 
 @Preview(showBackground = true)

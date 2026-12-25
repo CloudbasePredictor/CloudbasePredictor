@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
@@ -16,6 +17,8 @@ data class ForecastDayChipUiModel(
     val subtitle: String,
     /** The calendar date (yyyy-MM-dd). */
     val date: String,
+    /** The foehn mark of the day, see [foehnDayMark]; null without one. */
+    val foehnMark: FoehnSignal? = null,
 )
 
 /**
@@ -138,6 +141,8 @@ data class ForecastReadyUiState(
     val refreshError: ForecastLoadError? = null,
     /** Age of the forecast now, or null while the shell does not show one. */
     val age: ForecastAge? = null,
+    /** Foehn at the place, or null where and while none is shown. */
+    val foehn: ForecastFoehnUiModel? = null,
 ) : ForecastUiState {
     override val selectedDate: String? get() = dayChips.getOrNull(selectedDayIndex)?.date
 

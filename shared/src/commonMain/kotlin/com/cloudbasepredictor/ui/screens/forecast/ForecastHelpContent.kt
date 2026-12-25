@@ -39,6 +39,7 @@ import com.cloudbasepredictor.data.units.formatVerticalSpeed
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudKind
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudLegendIcon
@@ -62,6 +63,7 @@ fun ForecastHelpContent(
     strings: ForecastHelpStrings,
     formatDateTime: (Long) -> String,
     modifier: Modifier = Modifier,
+    foehnStrings: ForecastFoehnStrings? = null,
 ) {
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -116,6 +118,15 @@ fun ForecastHelpContent(
                 WindMoistureLegend(strings)
             }
             ForecastMode.CLOUD -> CloudForecastLegend(strings)
+        }
+
+        // Only where the place has foehn and the chart its strip.
+        val foehn = uiState.foehn
+        val hasFoehnStrip = uiState.selectedForecastMode == ForecastMode.THERMIC ||
+            uiState.selectedForecastMode == ForecastMode.WIND
+        if (foehn != null && foehnStrings != null && hasFoehnStrip) {
+            HorizontalDivider()
+            ForecastFoehnHelp(foehn = foehn, strings = foehnStrings)
         }
 
         if (uiState.selectedPlace == null) {
@@ -553,6 +564,19 @@ private fun ForecastHelpContentPreview() {
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
             strings = ForecastPreviewData.helpStrings,
             formatDateTime = { "12.07.2025 9:00AM" },
+        )
+    }
+}
+
+@Preview(name = "Forecast help content with foehn", showBackground = true, widthDp = 360, heightDp = 900)
+@Composable
+private fun ForecastHelpContentFoehnPreview() {
+    CloudbasePredictorTheme {
+        ForecastHelpContent(
+            uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND),
+            strings = ForecastPreviewData.helpStrings,
+            formatDateTime = { "12.07.2025 9:00AM" },
+            foehnStrings = englishForecastFoehnStrings,
         )
     }
 }

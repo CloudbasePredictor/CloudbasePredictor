@@ -77,7 +77,7 @@ class FoehnRepository(
     private val enabled: Flow<Boolean>,
     private val nowMillis: () -> Long,
     private val json: Json = Json { ignoreUnknownKeys = true },
-) {
+) : FoehnStateSource {
     private val mutex = Mutex()
     private val loaded = mutableMapOf<FoehnSector, SavedFoehnPressure>()
 
@@ -87,7 +87,7 @@ class FoehnRepository(
      * the local day ends, and after a failure with the backoff of the forecast, so the days always start today.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observe(latitude: Double, longitude: Double): Flow<FoehnState?> {
+    override fun observe(latitude: Double, longitude: Double): Flow<FoehnState?> {
         val place = FoehnRegion.locate(latitude, longitude) ?: return flowOf(null)
         return enabled.distinctUntilChanged().flatMapLatest { isEnabled ->
             if (isEnabled) checkedStates(place) else flowOf(null)
@@ -149,13 +149,13 @@ class FoehnRepository(
         val now = nowMillis()
         val checkAt = minOf(
             forecastRefreshAtMillis(saved.fetchedAtMillis, saved.expiresAtMillis, now),
-            startOfLocalDayMillis(localEpochDay(now) + 1),
+            startOfLocalDayMillis(foehnLocalEpochDay(now) + 1),
         )
         return Checked(stateOf(saved, isStale = false), checkAt, failed = false)
     }
 
     private fun FoehnPlace.stateOf(saved: SavedFoehnPressure, isStale: Boolean): FoehnState.Ready {
-        val today = localEpochDay(nowMillis())
+        val today = foehnLocalEpochDay(nowMillis())
         val hoursByDate = saved.series.hours.groupBy { it.date }
         val days = (0 until FOEHN_FORECAST_DAYS).map { dayIndex ->
             val date = isoDateOfEpochDay(today + dayIndex)
@@ -217,7 +217,7 @@ class FoehnRepository(
 
         /** Not too old and still holding hours of today. */
         fun isUsableOffline(nowMillis: Long): Boolean {
-            val today = isoDateOfEpochDay(localEpochDay(nowMillis))
+            val today = isoDateOfEpochDay(foehnLocalEpochDay(nowMillis))
             return !isForecastTooOld(fetchedAtMillis, nowMillis) && series.hours.any { it.date == today }
         }
 
@@ -228,7 +228,7 @@ class FoehnRepository(
                 fetchedAtMillis = fetchedAtMillis,
                 expiresAtMillis = minOf(
                     nextExpectedModelUpdateMillis(fetchedAtMillis, ForecastModel.ICON_SEAMLESS),
-                    startOfLocalDayMillis(localEpochDay(fetchedAtMillis) + 1),
+                    startOfLocalDayMillis(foehnLocalEpochDay(fetchedAtMillis) + 1),
                 ),
             )
         }
@@ -241,7 +241,9 @@ internal val FoehnSector.storageId: String get() = "foehn:$key"
 private fun offsetMillisAt(epochMillis: Long): Long =
     (utcOffsetSecondsAt(FOEHN_TIME_ZONE, epochMillis) ?: CENTRAL_EUROPEAN_OFFSET_SECONDS) * SECOND_MILLIS
 
-private fun localEpochDay(epochMillis: Long): Long = (epochMillis + offsetMillisAt(epochMillis)).floorDiv(DAY_MILLIS)
+/** The day in [FOEHN_TIME_ZONE] at [epochMillis], counted from 1970-01-01. */
+internal fun foehnLocalEpochDay(epochMillis: Long): Long =
+    (epochMillis + offsetMillisAt(epochMillis)).floorDiv(DAY_MILLIS)
 
 /** Clocks in the Alps change at 2 or 3 at night, so midnight has one offset. */
 private fun startOfLocalDayMillis(epochDay: Long): Long {

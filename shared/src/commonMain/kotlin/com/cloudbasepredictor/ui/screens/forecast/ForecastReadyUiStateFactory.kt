@@ -8,6 +8,7 @@
 
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.ModelRun
@@ -45,6 +46,8 @@ data class ForecastRenderInput(
     val dayChips: List<ForecastDayChipUiModel>? = null,
     /** Optional localized shell summary; defaults to a deterministic English summary. */
     val forecastText: String? = null,
+    /** Foehn at the place; null outside the region or with the setting off. */
+    val foehn: FoehnState? = null,
 )
 
 /** Builds a validated ready-state, or throws [IncompleteForecastDataException]. */
@@ -63,6 +66,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
     if (resolvedDayChips.isEmpty()) return null
     val safeDayIndex = input.selectedDayIndex.coerceIn(0, resolvedDayChips.lastIndex)
     val selection = input.hourlyData.validatedSelection(safeDayIndex, input.stuveHour) ?: return null
+    val foehn = buildForecastFoehn(input.foehn, resolvedDayChips, safeDayIndex)
 
     return ForecastReadyUiState(
         selectedPlace = input.place,
@@ -81,7 +85,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
             maxAltitudeKm = input.chartViewport.visibleTopAltitudeKm,
         ),
         cloudChart = buildCloudChartFromData(input.hourlyData, dayIndex = selection.hourlyDayIndex),
-        dayChips = resolvedDayChips,
+        dayChips = foehn?.dayChips ?: resolvedDayChips,
         forecastText = input.forecastText ?: buildForecastSummary(
             texts = EnglishForecastTexts,
             mode = input.selectedForecastMode,
@@ -101,6 +105,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
         displayUnits = input.displayUnits,
         isStale = input.isStale,
         refreshError = input.refreshError,
+        foehn = foehn?.foehn,
     )
 }
 

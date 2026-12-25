@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +61,7 @@ import com.cloudbasepredictor.data.units.formatAltitudeKm
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_RENDERER_DESCRIPTION
@@ -71,7 +73,9 @@ import com.cloudbasepredictor.ui.screens.forecast.WindForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.WindHourCluster
 import com.cloudbasepredictor.ui.screens.forecast.WindSurfaceSample
 import com.cloudbasepredictor.ui.screens.forecast.WIND_SURFACE_CALM_NUMBER
+import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.WindSurfaceRowSlot
+import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.isInWindSurfaceRow
 import com.cloudbasepredictor.ui.screens.forecast.placeWindSurfaceRowTexts
 import com.cloudbasepredictor.ui.screens.forecast.windHourClusterSize
@@ -103,7 +107,10 @@ fun WindForecastView(
     description: String = WIND_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
+    foehnStrings: ForecastFoehnStrings = englishForecastFoehnStrings,
+    onOpenFoehn: () -> Unit = {},
 ) {
+    val foehnHours = uiState.foehn?.selectedDayHours
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -120,8 +127,23 @@ fun WindForecastView(
             onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
             overlayBackHandler = overlayBackHandler,
             description = description,
+            hasFoehnStrip = foehnHours != null,
             modifier = Modifier.fillMaxSize(),
         )
+        // Between the legend and the time axis, only on a day that has one.
+        foehnHours?.let { hours ->
+            ForecastFoehnStrip(
+                signals = hours,
+                columnsForWidth = { _ -> uiState.windChart.hours.map(::listOf) },
+                strings = foehnStrings,
+                plotStart = WIND_AXIS_WIDTH,
+                onClick = onOpenFoehn,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    // Half the extra touch height reaches over the speed legend, the other half over the time axis.
+                    .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA / 2),
+            )
+        }
         if (uiState.windChart.cells.isEmpty()) {
             ForecastInformationView(message = strings.windNoData)
         }
@@ -148,6 +170,7 @@ private fun WindChartCanvas(
     description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
+    hasFoehnStrip: Boolean = false,
 ) {
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -314,7 +337,8 @@ private fun WindChartCanvas(
         val plotLeft = axisWidth
         val plotTop = 0f
         val plotRight = size.width
-        val plotBottom = size.height - bottomAxisHeight - surfaceRowHeight - gustSlotHeight
+        val foehnStripHeight = if (hasFoehnStrip) FOEHN_STRIP_HEIGHT.toPx() else 0f
+        val plotBottom = size.height - bottomAxisHeight - surfaceRowHeight - gustSlotHeight - foehnStripHeight
         val surfaceRowBottom = plotBottom + surfaceRowHeight
         val gustSlotBottom = surfaceRowBottom + gustSlotHeight
         val plotWidth = plotRight - plotLeft
@@ -1375,6 +1399,17 @@ private fun WindForecastViewPartlyGustyDarkPreview() {
         WindForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.windPartlyGustyState,
+        )
+    }
+}
+
+@Preview(name = "Wind with missing foehn data", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun WindForecastViewFoehnPreview() {
+    CloudbasePredictorTheme {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND, selectedDayIndex = 4),
         )
     }
 }

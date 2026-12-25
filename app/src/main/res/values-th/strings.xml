@@ -305,4 +305,39 @@
     <string name="db_error_clear">ล้างฐานข้อมูล</string>
     <string name="db_error_close_app">ปิดแอป</string>
     <string name="favorite_update_failed">ไม่สามารถอัปเดตสถานที่ที่บันทึกไว้ได้ ลองอีกครั้ง</string>
+
+    <!-- Foehn in the forecast -->
+    <string name="forecast_foehn_title">ลมเฟิน</string>
+    <string name="forecast_foehn_possible">อาจเกิด</string>
+    <string name="forecast_foehn_likely">น่าจะเกิด</string>
+    <string name="forecast_foehn_strong">รุนแรง</string>
+    <string name="forecast_foehn_no_data">ไม่มีข้อมูล</string>
+    <string name="forecast_foehn_open_details">รายละเอียดลมเฟิน</string>
+    <string name="forecast_foehn_day_mark_possible">ลมเฟินอาจเกิด</string>
+    <string name="forecast_foehn_day_mark_likely">ลมเฟินน่าจะเกิด</string>
+    <string name="forecast_foehn_day_mark_strong">ลมเฟินรุนแรง</string>
+    <string name="forecast_foehn_day_mark_no_data">ไม่มีข้อมูลลมเฟิน</string>
+    <string name="forecast_foehn_south_foehn">ลมเฟินจากทิศใต้</string>
+    <string name="forecast_foehn_north_foehn">ลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_possible_south_foehn">อาจมีลมเฟินจากทิศใต้</string>
+    <string name="forecast_foehn_likely_south_foehn">น่าจะมีลมเฟินจากทิศใต้</string>
+    <string name="forecast_foehn_strong_south_foehn">ลมเฟินจากทิศใต้แรง</string>
+    <string name="forecast_foehn_possible_north_foehn">อาจมีลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_likely_north_foehn">น่าจะมีลมเฟินจากทิศเหนือ</string>
+    <string name="forecast_foehn_strong_north_foehn">ลมเฟินจากทิศเหนือแรง</string>
+    <string name="forecast_foehn_no_foehn_data">ไม่มีข้อมูลลมเฟิน</string>
+    <string name="forecast_foehn_download_failed">ดาวน์โหลดความกดอากาศไม่สำเร็จ ลองอีกครั้งภายหลัง</string>
+    <string name="forecast_foehn_pressure_difference">ความกดอากาศ ใต้ − เหนือ, hPa</string>
+    <string name="forecast_foehn_side_label">ฝั่งของสันเขาหลัก</string>
+    <string name="forecast_foehn_side_north">เหนือ</string>
+    <string name="forecast_foehn_side_south">ใต้</string>
+    <string name="forecast_foehn_distance_label">ระยะห่างจากสันเขาหลัก</string>
+    <string name="forecast_foehn_source_label">ประมาณจาก</string>
+    <string name="forecast_foehn_valley_note">ที่นี่ลมเฟินมักพัดข้ามภูเขาไปโดยไม่ลงถึงหุบเขา</string>
+    <string name="forecast_foehn_not_safe_note">การประมาณนี้อธิบายกระแสลมเหนือเทือกเขาแอลป์ ไม่ใช่ลมที่จุดบินขึ้นแห่งใดแห่งหนึ่ง การไม่มีเครื่องหมายไม่ได้แปลว่าบินได้อย่างปลอดภัย</string>
+    <string name="forecast_foehn_stale_note">การดาวน์โหลดครั้งใหม่ล้มเหลว นี่คือค่าที่บันทึกไว้ล่าสุด</string>
+    <string name="forecast_foehn_help_strip">แถบเหนือแกนเวลาแสดงชั่วโมงที่มีลมเฟิน: จุดคืออาจเกิด ลายเส้นคือน่าจะเกิด สีทึบคือรุนแรง แตะที่แถบเพื่อดูกราฟความกดอากาศของวันถัดไป</string>
+    <string name="forecast_foehn_help_thermals">เมื่อลมเฟินน่าจะเกิดหรือรุนแรง เทอร์มอลจะมีลายเส้นด้วย เพราะลมเฟินอาจทำให้เทอร์มอลแตกกระจาย</string>
+    <string name="forecast_foehn_help_days">แท่งบนวันแสดงระดับที่แรงที่สุดของวันนั้น หนึ่งถึงสามแท่ง เครื่องหมายคำถามหมายถึงข้อมูลขาดหาย</string>
+    <string name="forecast_foehn_help_rule">แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON ซึ่งอธิบายกระแสลมเหนือเทือกเขาแอลป์ ไม่ได้บอกว่าลมเฟินจะลงถึงหุบเขาใด และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย</string>
 </resources>

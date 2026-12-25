@@ -324,6 +324,7 @@ private fun WebPanes(content: WebAppContent) {
                     navigation.closeForecast()
                 }.takeIf { navigation.canClose(MainNavigationItem.FORECAST) },
                 isBesideMap = visible.areBoth,
+                foehnStates = environment.foehnRepository,
             )
         },
         map = {

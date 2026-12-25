@@ -9,7 +9,14 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
-import { forecastFixtureForToday, repeatForecastDay, withDailyHigh } from "./forecast-fixture.mjs";
+import {
+  FOEHN_SECTOR_POINTS,
+  foehnPressureBody,
+  forecastFixtureForToday,
+  isFoehnPressureRequest,
+  repeatForecastDay,
+  withDailyHigh,
+} from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -1008,6 +1015,8 @@ try {
   const touch = await exerciseTouch(browser, baseUrl, apiMocks);
   const modelChoice = await exerciseModelChoice(browser, baseUrl, apiMocks);
   const terrainRequests = await exerciseTerrainRequests(browser, baseUrl, apiMocks);
+  // Drops the saved forecasts at the end; the checks before it rely on theirs.
+  const foehn = await exerciseFoehn(browser, baseUrl, apiMocks);
   await exerciseStuveHour(browser, baseUrl);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
@@ -1080,6 +1089,7 @@ try {
       mapTap,
       touch,
       dayRow,
+      foehn,
       modelChoice,
       terrainRequests,
       aboutLinks,
@@ -1233,6 +1243,8 @@ function installDeterministicApiMocks(client) {
     modelRunClockOffsetMillis: 0,
     // The place of each request for terrain heights: { latitude, longitude }.
     terrainRequests: [],
+    // The points of each foehn pressure request: [[latitude, longitude], ...].
+    foehnRequests: [],
     failures: [],
     offline: false,
     offlineRequests: 0,
@@ -1331,7 +1343,14 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     await fulfillModelRunRequest(client, params, url, state);
     return;
   }
-  if (url.hostname === "api.open-meteo.com") {
+  if (url.hostname === "api.open-meteo.com" && isFoehnPressureRequest(url)) {
+    if (method !== "OPTIONS") recordFoehnRequest(url, state);
+    if (state.offline) {
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
+    body = isPreflight ? "{}" : foehnPressureBody(url);
+  } else if (url.hostname === "api.open-meteo.com") {
     const isElevation = url.pathname === "/v1/elevation";
     if (isElevation) recordTerrainRequest(url, method, state);
     else validateForecastMockRequest(url, method, state);
@@ -1390,6 +1409,24 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     ],
     body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
+}
+
+/** The foehn request names only the fixed points of one sector, never the place of the user. */
+function recordFoehnRequest(url, state) {
+  const [latitudes, longitudes] = ["latitude", "longitude"]
+    .map((name) => (url.searchParams.get(name) ?? "").split(",").map(Number));
+  const points = latitudes.map((latitude, index) => [latitude, longitudes[index]]);
+  state.foehnRequests.push(points);
+  const isSector = FOEHN_SECTOR_POINTS.some(({ south, north }) =>
+    points.length === 2 && [south, north].every((point, index) =>
+      Math.abs(point[0] - points[index][0]) < 1e-6 && Math.abs(point[1] - points[index][1]) < 1e-6));
+  if (!isSector) state.failures.push(`Unexpected foehn points: ${JSON.stringify(points)}`);
+  const expected = { models: "icon_seamless", forecast_days: "5", timezone: "Europe/Zurich" };
+  for (const [name, value] of Object.entries(expected)) {
+    if (url.searchParams.get(name) !== value) {
+      state.failures.push(`Unexpected foehn ${name}: ${url.searchParams.get(name)}`);
+    }
+  }
 }
 
 function recordTerrainRequest(url, method, state) {
@@ -3007,6 +3044,104 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   apiMocks.forecastDays = 7;
   apiMocks.warmDay = undefined;
   return { late, last, chartName, lastDate };
+}
+
+// Foehn near the Alps: the strip above the time axis on a day with a level, Thermic and Wind alike, the sheet
+// behind it, the marks of the days, no strip on a day without foehn, and nothing at all at a place outside the
+// region, which asks for no pressure either. The answer is the invented series of forecast-fixture.mjs.
+async function exerciseFoehn(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { stripNamePrefix, sheetTitle, sheetChartNamePrefix, dayMarkNames, expectedDayMarks, outsideLocation } =
+    config.browser.foehn;
+  const size = { width: 390, height: 844 };
+  const stripOf = (nodes) =>
+    nodes.find(({ role, name }) => INTERACTIVE_ROLES.has(role) && name.trim().startsWith(stripNamePrefix));
+  const marksOf = (nodes) => nodes.map(({ name }) => name.trim()).filter((name) => dayMarkNames.includes(name));
+  const open = async (location, view, day) => {
+    await openWithFavorites(client, forecastUrl(appUrl, location, view).replace("day=0", `day=${day}`), size);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `foehn ${view} day ${day}`);
+  };
+
+  // The recorded forecast has one day; the marks need the next days too. A saved forecast of one day
+  // would be shown instead, so the forecasts saved before are dropped, here and again at the end.
+  const clearSavedForecasts = async () => {
+    await client.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+    const { origin } = new URL(appUrl);
+    await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+    // A page of the origin, whose storage the next opening prepares.
+    await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
+    await waitForExpression(client, `location.origin === ${JSON.stringify(origin)}`, timeout, "origin");
+  };
+  await clearSavedForecasts();
+  apiMocks.repeatsDay = true;
+  for (const view of ["thermic", "wind"]) {
+    await open(MOCK_LOCATION, view, 0);
+    await checkEventually(
+      `${view}: a day with strong foehn has the strip above the time axis`,
+      async () => stripOf(await accessibilitySnapshot(client))?.name,
+      (name) => name?.includes("strong") === true,
+    );
+  }
+  await checkEventually(
+    "the days near the Alps carry their foehn marks",
+    async () => marksOf(await accessibilitySnapshot(client)),
+    (marks) => JSON.stringify(marks) === JSON.stringify(expectedDayMarks),
+  );
+  check(
+    "the foehn pressure is asked for with the fixed points of a sector",
+    apiMocks.foehnRequests.length >= 1,
+    JSON.stringify(apiMocks.foehnRequests.at(-1)),
+  );
+
+  check("the foehn sheet is closed at first", findAccessibleNode(await accessibilitySnapshot(client), sheetTitle) === undefined);
+  await clickControlWithMouse(client, stripNamePrefix.trim(), timeout);
+  await checkEventually(
+    "a click on the strip opens the foehn sheet with its pressure curve",
+    async () => {
+      const nodes = await accessibilitySnapshot(client);
+      return findAccessibleNode(nodes, sheetTitle) !== undefined &&
+        nodes.some(({ name }) => name.trim().startsWith(sheetChartNamePrefix));
+    },
+    (open) => open,
+  );
+  await pressKey(client, "Escape", 27);
+  await checkEventually(
+    "Escape closes the foehn sheet",
+    async () => findAccessibleNode(await accessibilitySnapshot(client), sheetTitle) === undefined,
+    (closed) => closed,
+  );
+
+  // Day 2 has no foehn: no strip, while the marks show that the foehn is known.
+  await open(MOCK_LOCATION, "thermic", 2);
+  await checkEventually(
+    "a day without foehn knows the foehn of the other days",
+    async () => marksOf(await accessibilitySnapshot(client)),
+    (marks) => marks.length === expectedDayMarks.length,
+  );
+  check("a day without foehn has no strip", stripOf(await accessibilitySnapshot(client)) === undefined);
+
+  // Munich lies too far from the main ridge.
+  const requestsBefore = apiMocks.foehnRequests.length;
+  apiMocks.location = outsideLocation;
+  await open(outsideLocation, "thermic", 0);
+  // Read again until the strip and the marks stay the same, so that a late foehn state would still be seen.
+  await settledReading(client, async () => {
+    const nodes = await accessibilitySnapshot(client);
+    return [stripOf(nodes)?.name ?? null, marksOf(nodes)];
+  });
+  const outside = await accessibilitySnapshot(client);
+  check("a place outside the region has no foehn strip", stripOf(outside) === undefined);
+  check("a place outside the region has no foehn marks", marksOf(outside).length === 0, JSON.stringify(marksOf(outside)));
+  check(
+    "a place outside the region asks for no foehn pressure",
+    apiMocks.foehnRequests.length === requestsBefore,
+    `${apiMocks.foehnRequests.length - requestsBefore} requests`,
+  );
+  apiMocks.location = MOCK_LOCATION;
+  apiMocks.repeatsDay = false;
+  await clearSavedForecasts();
+  return { foehnRequests: apiMocks.foehnRequests.length };
 }
 
 // Choosing a model in the sheet must request the forecast of that model and show it. The answer for
