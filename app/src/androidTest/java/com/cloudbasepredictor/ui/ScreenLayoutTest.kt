@@ -2,12 +2,17 @@ package com.cloudbasepredictor.ui
 
 import android.content.res.Configuration
 import android.os.LocaleList
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -15,12 +20,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
@@ -45,18 +55,25 @@ import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
+import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
+import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTopBar
+import com.cloudbasepredictor.ui.screens.forecast.buildForecastDayChip
 import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
 import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.screens.map.MapUiState
 import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
+import com.cloudbasepredictor.ui.text.AndroidForecastTexts
+import com.cloudbasepredictor.ui.text.AndroidStringResources
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import org.junit.Rule
 import org.junit.Test
-import kotlin.math.abs
 
 /** Main controls on the narrowest and widest screens and at large font scales. */
 class ScreenLayoutTest {
@@ -72,9 +89,13 @@ class ScreenLayoutTest {
 
     @Test
     fun forecastHeader_keepsNameReadableAndStaysLow() {
+        val state = SimulatedTestData.forecastUiState(context).copy(
+            selectedModel = ForecastModel.ICON_SEAMLESS,
+            resolvedModel = ForecastModel.ICON_SEAMLESS,
+        )
         composeRule.checkLayouts(
-            cases = layoutCases(),
-            variants = listOf(SHORT_NAME, COORDINATE_NAME, LONG_NAME),
+            cases = HEADER_CASES,
+            variants = listOf(SHORT_NAME, COORDINATE_NAME, MEDIUM_NAME, MEDIUM_LONG_NAME, LONG_NAME),
             content = { name ->
                 Box(Modifier.testTag(HEADER_TAG).consumeWindowInsets(WindowInsets.statusBars)) {
                     ForecastTopBar(
@@ -84,6 +105,13 @@ class ScreenLayoutTest {
                         selectedMode = ForecastMode.THERMIC,
                         onModeSelected = {},
                         onFavoriteClick = {},
+                        selectedModel = state.selectedModel,
+                        resolvedModel = state.resolvedModel,
+                        age = state.age,
+                        isOutdated = false,
+                        onModelClick = {},
+                        isHelpEnabled = true,
+                        onHelpClick = {},
                         isRefreshEnabled = true,
                         isRefreshing = false,
                         onRefresh = {},
@@ -93,54 +121,83 @@ class ScreenLayoutTest {
             },
         ) { name ->
             val buttons = listOf(R.string.cd_favorites, R.string.action_refresh, R.string.cd_open_map)
-                .map { node(hasContentDescription(context.getString(it))) }
+                .map { node(hasContentDescription(context.getString(it))) } +
+                nodes(hasTestTag(ForecastTestTags.HELP_BUTTON)) +
+                node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON))
             val modeTabs = listOf(
                 ForecastTestTags.STUVE_MODE_TAB,
                 ForecastTestTags.WIND_MODE_TAB,
                 ForecastTestTags.THERMIC_MODE_TAB,
                 ForecastTestTags.CLOUD_MODE_TAB,
             ).map { node(hasTestTag(it)) }
-            checkControls(buttons)
-            checkControls(
-                buttons + modeTabs,
-                minTarget = if (case.size.width < 360.dp) NARROW_MODE_TAB else TOUCH_TARGET,
-            )
-
-            checkName(name)
-
-            val height = node(hasTestTag(HEADER_TAG)).boundsDp().height
-            val maxHeight = if (case.size.width < 600.dp) {
-                NAME_STRIP_HEIGHT_DP * case.fontScale + CONTROLS_HEIGHT_DP
-            } else {
-                SINGLE_ROW_HEIGHT_DP
+            checkControls(buttons + modeTabs)
+            val isOneRow = abs(modeTabs.first().boundsDp().center.y - buttons.first().boundsDp().center.y) < 1
+            // Help leaves for the model list only from a single row; in two rows the name gives way instead.
+            if (!isOneRow) {
+                require(nodes(hasTestTag(ForecastTestTags.HELP_BUTTON)).isNotEmpty()) { "help left the place row" }
             }
-            require(height <= maxHeight + 1) { "header is $height dp high, more than $maxHeight dp" }
+
+            val nameOnOwnLine = node(hasText(name), useUnmergedTree = true).boundsDp().bottom <=
+                modeTabs.first().boundsDp().top - PLACE_ROW_HEIGHT_DP + 1
+            checkName(name, isOnOwnLine = nameOnOwnLine)
+            checkCaption()
+
+            val header = node(hasTestTag(HEADER_TAG)).boundsDp()
+            val textGrowth = (case.fontScale - 1f) * TEXT_GROWTH_PER_FONT_SCALE_DP
+            val maxHeight = (if (nameOnOwnLine) NAME_STRIP_HEIGHT_DP * case.fontScale else 0f) +
+                (if (isOneRow) ONE_ROW_HEIGHT_DP else PLACE_ROW_HEIGHT_DP + VIEW_ROW_HEIGHT_DP) + textGrowth
+            require(header.height <= maxHeight + 1) { "header is ${header.height} dp high, more than $maxHeight dp" }
         }
     }
 
-    private fun LayoutCheck.checkName(name: String) {
+    /** The source line stands whole under the model button and is never wider than it. */
+    private fun LayoutCheck.checkCaption() {
+        val button = node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)).boundsDp()
+        val caption = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION), useUnmergedTree = true)
+        val bounds = caption.boundsDp()
+        require(bounds.left >= button.left - 1 && bounds.right <= button.right + 1) {
+            "caption $bounds is wider than the model button $button"
+        }
+        require(bounds.top >= button.top - 1 && bounds.bottom <= button.bottom + 1) { "caption leaves the button" }
+        val layout = caption.textLayout()
+        require((0 until layout.lineCount).none(layout::isLineEllipsized)) { "caption is cut" }
+        require(bounds.right <= case.size.width.value + 1) { "caption leaves the screen" }
+    }
+
+    /**
+     * The name is on one line, at its full size or at the largest size that fits. In the place row it is
+     * always whole: it stays there only where it fits. On its own line it is cut only where it does not
+     * fit even at the smallest size.
+     */
+    private fun LayoutCheck.checkName(name: String, isOnOwnLine: Boolean) {
+        val fullSize = if (isOnOwnLine) OWN_LINE_NAME_FONT_SIZE else ROW_NAME_FONT_SIZE
         val nameNode = node(hasText(name), useUnmergedTree = true)
         val layout = nameNode.textLayout()
         require(layout.lineCount == 1) { "name takes ${layout.lineCount} lines" }
-
-        // Auto-sized text reports the requested font size, so its drawn width shows the real one.
-        val minFontSize = if (name == SHORT_NAME) NAME_FONT_SIZE else MIN_NAME_FONT_SIZE
-        val drawn = layout.getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
-        val smallest = textMeasurer.measure(
+        val room = layout.layoutInput.constraints.maxWidth
+        fun widthAt(size: Float) = textMeasurer.measure(
             text = name,
-            style = layout.layoutInput.style.copy(fontSize = minFontSize),
+            style = layout.layoutInput.style.copy(fontSize = size.sp),
+            softWrap = false,
+            maxLines = 1,
             density = layout.layoutInput.density,
-        ).getHorizontalPosition(NAME_SAMPLE_LENGTH, usePrimaryDirection = true)
-        require(drawn >= smallest - 1) { "name is drawn smaller than $minFontSize: $drawn < $smallest px" }
+        ).size.width
+
+        val size = layout.layoutInput.style.fontSize
+        require(size.value in MIN_NAME_FONT_SIZE.value..fullSize.value) { "name is drawn at $size" }
+        if (size < fullSize) {
+            require(widthAt(size.value + NAME_FONT_SIZE_STEP) > room) { "name at $size would fit larger" }
+        }
 
         val header = node(hasTestTag(HEADER_TAG)).boundsDp()
         require(header.inflate(1f).contains(nameNode.boundsDp().topLeft)) { "name starts outside the header" }
         require(header.inflate(1f).contains(nameNode.boundsDp().bottomRight)) { "name ends outside the header" }
 
         // API 34 reports an ellipsized line wider than it is drawn, so its width is not compared.
-        val fits = layout.getLineRight(0) <= layout.size.width + 1
-        require(if (name == LONG_NAME) fits || layout.isLineEllipsized(0) else fits && !layout.isLineEllipsized(0)) {
-            "name is cut"
+        val isWhole = layout.getLineRight(0) <= layout.size.width + 1 && !layout.isLineEllipsized(0)
+        val isTooLongEverywhere = size == MIN_NAME_FONT_SIZE && widthAt(MIN_NAME_FONT_SIZE.value) > room
+        require(isWhole || isOnOwnLine && isTooLongEverywhere) {
+            if (isOnOwnLine) "name is cut on its own line" else "name is cut in the place row"
         }
     }
 
@@ -162,17 +219,142 @@ class ScreenLayoutTest {
             },
         ) {
             checkControls(
-                listOf(
-                    ForecastTestTags.HELP_BUTTON,
-                    ForecastTestTags.MODEL_SELECTOR_BUTTON,
-                    "${ForecastTestTags.DAY_CHIP_PREFIX}0",
-                ).map { node(hasTestTag(it)) },
+                nodes(hasTestTag(ForecastTestTags.HELP_BUTTON)) +
+                    listOf(
+                        ForecastTestTags.MODEL_SELECTOR_BUTTON,
+                        "${ForecastTestTags.DAY_CHIP_PREFIX}0",
+                    ).map { node(hasTestTag(it)) },
             )
+            checkNothingOnThePlot()
         }
     }
 
+    /** Help, the model button and its caption stay off the chart in every arrangement and view. */
     @Test
-    fun forecastCaption_fitsBesideTheHelpButtonAndKeepsTheModelButtonInPlace() {
+    fun forecastControls_stayOffThePlot() {
+        val base = SimulatedTestData.forecastUiState(context).copy(selectedModel = ForecastModel.ICON_D2)
+        val states = ForecastMode.entries.flatMap { mode ->
+            listOf(
+                base.copy(selectedForecastMode = mode),
+                base.copy(selectedForecastMode = mode, isStale = true, age = ForecastAge(3, ForecastAgeUnit.DAYS)),
+            )
+        }
+        val short = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null)
+        // Alone, and beside the map, where the bar also holds the close button.
+        val variants = listOf(false, true).flatMap { besideMap -> states.map { ControlsCase(besideMap, it) } }
+        composeRule.checkLayouts(
+            cases = LANDSCAPE_CASES,
+            variants = variants,
+            content = { (state, besideMap) ->
+                ForecastScreen(
+                    uiState = state,
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = short,
+                    onClose = if (besideMap) ({}) else null,
+                )
+            },
+        ) {
+            // Help goes into the model list where the views leave no room for it.
+            checkControls(
+                nodes(hasTestTag(ForecastTestTags.HELP_BUTTON)) +
+                    node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)),
+                scrolling = true,
+            )
+            checkNothingOnThePlot()
+            checkCaption()
+        }
+    }
+
+    /**
+     * On a phone on its side without the map, the column beside the chart keeps the chosen day in sight,
+     * also the last one, and at the normal font holds all six days where three fit in a row.
+     */
+    @Test
+    fun sideColumn_keepsTheChosenDayInSight() {
+        val base = SimulatedTestData.forecastUiState(context)
+        val variants = SIDE_COLUMN_LANGUAGES.flatMap { language ->
+            val configuration = Configuration(context.resources.configuration)
+            configuration.setLocales(LocaleList.forLanguageTags(language))
+            val texts = AndroidForecastTexts(AndroidStringResources(context.createConfigurationContext(configuration)))
+            val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildForecastDayChip(date, index == 0, texts) }
+            listOf(0, chips.lastIndex).map { day ->
+                Named("$language, day $day", base.copy(dayChips = chips, selectedDayIndex = day))
+            }
+        }
+        val short = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null)
+        composeRule.checkLayouts(
+            cases = SIDE_COLUMN_CASES,
+            variants = variants,
+            // The cases are the height below the status bar, so the bar of the test device takes none of it.
+            content = {
+                Box(Modifier.consumeWindowInsets(WindowInsets.statusBars)) {
+                    ForecastScreen(uiState = it.value, onDateSelected = {}, onOpenMap = {}, layout = short)
+                }
+            },
+        ) { variant ->
+            val chips = variant.value.dayChips.indices
+                .map { node(hasTestTag("${ForecastTestTags.DAY_CHIP_PREFIX}$it")) }
+            checkControls(listOf(chips[variant.value.selectedDayIndex]))
+            val rows = chips.map { it.boundsDp().top.roundToInt() }.distinct().size
+            Log.i(SIDE_COLUMN_LOG_TAG, "$case, $variant: $rows rows of days")
+            // Three days to a row, so at the normal font all six are in sight without a scroll.
+            if (case.fontScale == 1f) {
+                require(rows == 2) { "the days take $rows rows" }
+                checkControls(chips)
+            }
+        }
+    }
+
+    /** A day chosen after the column was shown, out of sight below, is scrolled into sight. */
+    @Test
+    fun sideColumn_bringsANewlyChosenDayIntoSight() {
+        val base = SimulatedTestData.forecastUiState(context)
+        val texts = AndroidForecastTexts(AndroidStringResources(context))
+        val chips = SIDE_COLUMN_DATES.mapIndexed { index, date -> buildForecastDayChip(date, index == 0, texts) }
+        var state by mutableStateOf(base.copy(dayChips = chips, selectedDayIndex = 0))
+        val short = WindowLayout(hasNavigationRail = true, isShort = true, arrangement = null)
+        composeRule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(DpSize(651.dp, 312.dp)) then
+                    DeviceConfigurationOverride.FontScale(1.3f),
+            ) {
+                CloudbasePredictorTheme {
+                    Box(Modifier.fillMaxSize().testTag(SIDE_SCREEN_TAG).consumeWindowInsets(WindowInsets.statusBars)) {
+                        ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}, layout = short)
+                    }
+                }
+            }
+        }
+        val last = "${ForecastTestTags.DAY_CHIP_PREFIX}${chips.lastIndex}"
+        fun lastDayBottom(): Float {
+            val node = composeRule.onNodeWithTag(last).fetchSemanticsNode()
+            val screen = composeRule.onNodeWithTag(SIDE_SCREEN_TAG).fetchSemanticsNode()
+            // Not boundsInRoot: that is cut to the visible part of the column.
+            val bottom = node.positionInRoot.y + node.size.height - screen.positionInRoot.y
+            return bottom / node.layoutInfo.density.density
+        }
+        // At this font the days take three rows, and the last one starts below the column.
+        check(lastDayBottom() > 312f) { "the last day is in sight before it is chosen: ${lastDayBottom()} dp" }
+
+        composeRule.runOnIdle { state = state.copy(selectedDayIndex = chips.lastIndex) }
+        composeRule.waitForIdle()
+
+        check(lastDayBottom() <= 312f + 1) { "the chosen last day ends at ${lastDayBottom()} dp, below the column" }
+    }
+
+    private fun LayoutCheck.checkNothingOnThePlot() {
+        val chart = node(hasTestTag(ForecastTestTags.FORECAST_CHART_AREA)).boundsDp()
+        listOf(ForecastTestTags.HELP_BUTTON, ForecastTestTags.MODEL_SELECTOR_BUTTON, ForecastTestTags.FORECAST_CAPTION)
+            .flatMap { tag -> nodes(hasTestTag(tag), useUnmergedTree = true).map { tag to it.boundsDp() } }
+            .forEach { (tag, bounds) ->
+                val shared = bounds.intersect(chart)
+                require(shared.width <= 1 || shared.height <= 1) { "$tag lies on the chart: $bounds over $chart" }
+            }
+    }
+
+    @Test
+    fun forecastCaption_keepsTheSourceAndTheAgeWholeAndTheModelButtonInPlace() {
         val ages = listOf(
             null,
             ForecastAge(59, ForecastAgeUnit.MINUTES),
@@ -180,28 +362,39 @@ class ScreenLayoutTest {
             ForecastAge(3, ForecastAgeUnit.DAYS),
         )
         val base = SimulatedTestData.forecastUiState(context).copy(selectedModel = ForecastModel.ICON_D2)
-        val states = ages.map { base.copy(age = it) } + ages.map { base.copy(age = it, isStale = true) }
-        val buttons = mutableMapOf<LayoutCase, Rect>()
+        val states = (ages.map { base.copy(age = it) } + ages.map { base.copy(age = it, isStale = true) })
+            .map { Named("age ${it.age?.value} ${it.age?.unit}${if (it.isStale) " outdated" else ""}", it) }
+        val buttons = mutableMapOf<Pair<LayoutCase, Boolean>, Rect>()
         composeRule.checkLayouts(
             cases = layoutCases(*LANGUAGES),
             variants = states,
-            content = { state -> ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}) },
-        ) { state ->
+            content = { (_, state) -> ForecastScreen(uiState = state, onDateSelected = {}, onOpenMap = {}) },
+        ) { (_, state) ->
+            // Whatever the age, the button keeps its top and end; the line of an outdated age may widen it
+            // towards the views and centre it a little higher, so each kind is compared with its own.
             val button = node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)).boundsDp()
-            val expected = buttons.getOrPut(case) { button }
-            require(button == expected) { "model button moved from $expected to $button" }
+            val expected = buttons.getOrPut(case to (state.isOutdated && state.age != null)) { button }
+            require(abs(button.top - expected.top) <= 1 && abs(button.right - expected.right) <= 1) {
+                "model button moved from $expected to $button"
+            }
+            checkCaption()
 
-            val caption = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION))
-            val help = node(hasTestTag(ForecastTestTags.HELP_BUTTON)).boundsDp()
-            require(caption.boundsDp().left >= help.right) { "caption covers the help button" }
-            require(caption.boundsDp().right <= case.size.width.value) { "caption leaves the screen" }
-            val spoken = caption.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
-            require((spoken != null) == state.isOutdated) { "screen reader text is $spoken" }
+            val caption = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION), useUnmergedTree = true)
+            val shown = caption.config.getOrNull(SemanticsProperties.Text)?.joinToString().orEmpty()
+            val spoken = caption.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: shown
+            require(spoken.contains(string(R.string.model_selector_attribution))) { "screen reader text is $spoken" }
+            require(spoken.contains(string(R.string.cd_forecast_outdated)) == state.isOutdated) {
+                "screen reader text is $spoken"
+            }
+            val age = state.age
+            require(age == null || state.isOutdated == shown.contains(age.value.toString())) {
+                "the age is ${if (state.isOutdated) "missing" else "shown"}: $shown"
+            }
         }
     }
 
     @Test
-    fun cloudForecast_startsBelowModelCredit() {
+    fun cloudForecast_startsAtTheTopOfTheChart() {
         val uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD)
         composeRule.checkLayouts(
             cases = CLOUD_CASES,
@@ -214,11 +407,9 @@ class ScreenLayoutTest {
                 )
             },
         ) {
-            val creditBottom = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION)).boundsDp().bottom
+            val chartTop = node(hasTestTag(ForecastTestTags.FORECAST_CHART_AREA)).boundsDp().top
             val firstRowTop = node(hasTestTag(ForecastTestTags.CLOUD_SUNSHINE_ROW)).boundsDp().top
-            require(firstRowTop >= creditBottom - 1) {
-                "credit ends at $creditBottom, first row starts at $firstRowTop"
-            }
+            require(abs(firstRowTop - chartTop) <= 1) { "chart starts at $chartTop, first row at $firstRowTop" }
 
             if (case.size == DpSize(360.dp, 740.dp) && case.fontScale == 1f) {
                 val scroll = node(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
@@ -357,6 +548,27 @@ class ScreenLayoutTest {
     private companion object {
         val LANGUAGES = arrayOf("en", "de", "ru")
 
+        // Phones, a foldable pane, a tablet pane beside the map and a desktop window, at every font scale.
+        val HEADER_CASES = listOf(320, 360, 412, 442, 706, 1000).flatMap { width ->
+            listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(width.dp, 800.dp), it) }
+        }
+
+        // A phone on its side, alone and beside the map (731 x 411 dp less the rail, the map pane of a
+        // 914 x 411 dp phone).
+        val LANDSCAPE_CASES = listOf(DpSize(651.dp, 411.dp), DpSize(412.dp, 411.dp)).flatMap { size ->
+            listOf(1f, 1.3f).map { LayoutCase(size, it) }
+        }
+
+        // The column beside the chart of a phone on its side, 360 and 412 dp high: the window less the
+        // status and navigation bars (24 dp each), beside the rail.
+        val SIDE_COLUMN_CASES = listOf(312.dp, 364.dp).flatMap { height ->
+            listOf(1f, 1.3f).map { LayoutCase(DpSize(651.dp, height), it) }
+        }
+        val SIDE_COLUMN_LANGUAGES = listOf("en", "de", "ru")
+        val SIDE_COLUMN_DATES = (25..30).map { "2026-12-$it" }
+        const val SIDE_COLUMN_LOG_TAG = "SideColumnDays"
+        const val SIDE_SCREEN_TAG = "side_screen"
+
         // Every form factor, landscape included, at normal and slightly enlarged fonts.
         val CLOUD_CASES = layoutCases().filter { it.fontScale <= 1.3f }.flatMap { case ->
             listOf(case, case.copy(size = DpSize(case.size.height, case.size.width)))
@@ -368,18 +580,23 @@ class ScreenLayoutTest {
         const val COORDINATE_NAME = "-47.6523, -111.5210"
         const val LONG_NAME = "Донаудинген-Айзенбах Südstartplatz am Schwarzwaldhochstraßenrand"
 
-        // 16 sp less one auto-size step: 0.5 sp, or 1 sp with non-linear font scaling at 2.0.
-        val NAME_FONT_SIZE = 15.sp
+        // About as wide as the room beside star, help, refresh and map on 320 and 360 dp phones.
+        const val MEDIUM_NAME = "Brauneck, Bavaria"
+        const val MEDIUM_LONG_NAME = "Brauneck, Bavaria, Germany"
+
+        // The title styles of the place row and of the name on its own line, and the steps between.
+        val ROW_NAME_FONT_SIZE = 22.sp
+        val OWN_LINE_NAME_FONT_SIZE = 16.sp
         val MIN_NAME_FONT_SIZE = 12.sp
-        const val NAME_SAMPLE_LENGTH = 8
+        const val NAME_FONT_SIZE_STEP = 0.5f
 
-        // The chart needs the height: only the name strip may grow, and only with the font.
+        // The chart needs the height: the place row, the views with their names and the model with its
+        // caption; the name strip and the text grow only with the font.
         const val NAME_STRIP_HEIGHT_DP = 22f
-        const val CONTROLS_HEIGHT_DP = 50f
-        const val SINGLE_ROW_HEIGHT_DP = 64f
-
-        // Four tabs share what the 48 dp buttons leave of a 320 dp screen.
-        val NARROW_MODE_TAB = DpSize(42.dp, 48.dp)
+        const val PLACE_ROW_HEIGHT_DP = 48f
+        const val VIEW_ROW_HEIGHT_DP = 60f
+        const val ONE_ROW_HEIGHT_DP = 64f
+        const val TEXT_GROWTH_PER_FONT_SCALE_DP = 24f
 
         // Back, four menus, three switches (launch sites, favorites, foehn), About.
         const val SETTINGS_CONTROL_COUNT = 9
@@ -387,4 +604,19 @@ class ScreenLayoutTest {
         // Back, three app links, ten source links, the license of the forecast data and the library licenses.
         const val ABOUT_CONTROL_COUNT = 16
     }
+}
+
+private class ControlsCase(val besideMap: Boolean, val state: ForecastReadyUiState) {
+    operator fun component1() = state
+    operator fun component2() = besideMap
+    override fun toString() = listOfNotNull(
+        state.selectedForecastMode.name,
+        "outdated".takeIf { state.isStale },
+        "beside the map".takeIf { besideMap },
+    ).joinToString(" ")
+}
+
+/** A variant whose [label] stands for it in the problems, instead of the whole state. */
+private data class Named<T>(val label: String, val value: T) {
+    override fun toString() = label
 }

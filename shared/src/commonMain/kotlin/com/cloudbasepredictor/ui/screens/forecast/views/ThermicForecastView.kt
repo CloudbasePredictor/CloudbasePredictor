@@ -575,14 +575,16 @@ private fun ThermicForecastGrid(
                 )
             }
 
-            displayChart.timeSlots.forEachIndexed { index, startMinute ->
-                if (!shouldDrawTimeLabel(
-                        startMinuteOfDayLocal = startMinute,
-                        displayedSlotCount = displayChart.timeSlots.size,
-                    )
-                ) {
-                    return@forEachIndexed
-                }
+            val slots = displayChart.timeSlots
+            val slotMinutes = if (slots.size > 1) slots[1] - slots[0] else MINUTES_IN_HOUR
+            val labelStep = timeLabelStepMinutes(
+                baseMinutes = if (slots.size <= ALL_TIME_LABELS_SLOT_COUNT) slotMinutes else THERMIC_MAJOR_TIME_STEP_MINUTES,
+                widthPerMinute = columnWidth / slotMinutes,
+                labelWidth = textMeasurer.measureCanvasText("00:00", hourLabelStyle).size.width.toFloat(),
+                gap = TIME_LABEL_GAP.toPx(),
+            )
+            slots.forEachIndexed { index, startMinute ->
+                if (labelStep != slotMinutes && startMinute % labelStep != 0) return@forEachIndexed
 
                 drawCanvasText(
                     textMeasurer = textMeasurer,
@@ -925,17 +927,6 @@ private fun resolveAltitudeBucketStepKm(
     return rawAltitudeStepKm * bucketRowCount
 }
 
-private fun shouldDrawTimeLabel(
-    startMinuteOfDayLocal: Int,
-    displayedSlotCount: Int,
-): Boolean {
-    return if (displayedSlotCount <= 8) {
-        true
-    } else {
-        startMinuteOfDayLocal % THERMIC_MAJOR_TIME_STEP_MINUTES == 0
-    }
-}
-
 private fun thermicMajorAltitudeStepKm(maxAltitudeKm: Float): Float {
     return if (maxAltitudeKm <= 3.5f) 0.5f else 1f
 }
@@ -1032,6 +1023,7 @@ private const val MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f
 private const val ALTITUDE_EPSILON = 0.001f
 private const val THERMIC_DATA_ALTITUDE_STEP_KM = 0.05f
 private const val THERMIC_MAJOR_TIME_STEP_MINUTES = 180
+private const val ALL_TIME_LABELS_SLOT_COUNT = 8
 private const val MIN_TIME_BUCKET_WIDTH_PX = 28f
 private const val MIN_ALTITUDE_BUCKET_HEIGHT_PX = 20f
 private val THERMIC_AXIS_WIDTH = 60.dp

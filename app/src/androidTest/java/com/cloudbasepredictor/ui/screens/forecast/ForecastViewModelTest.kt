@@ -5,9 +5,11 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -264,8 +266,10 @@ class ForecastRouteInstrumentedTest {
 
         waitForChartOf(ForecastModel.GFS_SEAMLESS)
         assertEquals(ForecastModel.GFS_SEAMLESS.apiName, requestedModels.last())
+        // A narrow header shows the short code and speaks the full name.
+        val name = ForecastModel.GFS_SEAMLESS.displayName
         composeRule.onNodeWithTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)
-            .assertTextContains(ForecastModel.GFS_SEAMLESS.displayName)
+            .assert(hasText(name, substring = true) or hasContentDescription(name, substring = true))
     }
 
     private fun waitForChartOf(model: ForecastModel) {

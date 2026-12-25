@@ -82,6 +82,17 @@ object ForecastPreviewData {
 
     val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
+    /** The English names of the views, as they stand under the icons. */
+    val modeLabels = mapOf(
+        ForecastMode.STUVE to "Stüve",
+        ForecastMode.WIND to "Wind",
+        ForecastMode.THERMIC to "Thermic",
+        ForecastMode.CLOUD to "Clouds",
+    )
+
+    /** A place without a name: its coordinates stand in the header, the longest usual name. */
+    val coordinatesName = "${savedPlace.latitude}, ${savedPlace.longitude}"
+
     val windWithoutLevelsState = readyState.copy(
         selectedForecastMode = ForecastMode.WIND,
         windChart = readyState.windChart.copy(

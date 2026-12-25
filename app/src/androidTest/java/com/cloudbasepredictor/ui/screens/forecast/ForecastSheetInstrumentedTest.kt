@@ -80,6 +80,16 @@ class ForecastSheetInstrumentedTest {
         assertEquals(null, selectedModel)
     }
 
+    @Test
+    fun help_isBesideTheViewsOrInTheModelList() {
+        if (exists(ForecastTestTags.HELP_BUTTON)) {
+            composeRule.onNodeWithTag(ForecastTestTags.HELP_BUTTON).assertIsDisplayed()
+        } else {
+            composeRule.onNodeWithTag(MODEL_SELECTOR_BUTTON).performClick()
+            composeRule.onNodeWithTag(ForecastTestTags.MODEL_LIST_HELP).assertIsDisplayed()
+        }
+    }
+
     private fun dragSheet(from: String, dragUp: Boolean) {
         composeRule.onNodeWithTag(from).performTouchInput {
             val distance = DRAG_DISTANCE.toPx()

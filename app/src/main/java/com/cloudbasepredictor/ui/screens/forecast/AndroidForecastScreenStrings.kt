@@ -65,6 +65,15 @@ private class AndroidForecastScreenStrings(private val resources: Resources) : F
         ForecastAgeUnit.DAYS -> resources.getQuantityString(R.plurals.forecast_age_days, age.value, age.value)
     }
 
+    override fun modeLabel(mode: ForecastMode): String = resources.getString(
+        when (mode) {
+            ForecastMode.STUVE -> R.string.label_mode_stuve
+            ForecastMode.WIND -> R.string.label_mode_wind
+            ForecastMode.THERMIC -> R.string.label_mode_thermic
+            ForecastMode.CLOUD -> R.string.label_mode_cloud
+        },
+    )
+
     override fun favoriteButtonName(isFavorite: Boolean): String = openPlaceDialog
 
     override fun modeName(mode: ForecastMode, selected: Boolean): String = resources.getString(

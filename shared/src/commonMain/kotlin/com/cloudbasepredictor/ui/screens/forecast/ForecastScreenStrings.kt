@@ -39,6 +39,9 @@ interface ForecastScreenStrings {
     fun fellBackTo(modelName: String): String
     fun age(age: ForecastAge): String
 
+    /** The short name under or beside the icon of a view. */
+    fun modeLabel(mode: ForecastMode): String
+
     // Names for screen readers. Null leaves the visible text.
 
     /** Of the check mark beside the selected model. */

@@ -59,6 +59,9 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     // The age stays on one line.
     override fun age(age: ForecastAge): String = strings.forecastAge.text(age).replace(' ', '\u00A0')
 
+    override fun modeLabel(mode: ForecastMode): String =
+        strings.forecastViewLabels[VIEW_LABEL_ORDER.indexOf(mode)]
+
     override fun favoriteButtonName(isFavorite: Boolean): String =
         if (isFavorite) strings.editFavorite else strings.saveFavorite
 
@@ -89,3 +92,6 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
 
     private fun selectionState(selected: Boolean) = if (selected) "selected" else "not selected"
 }
+
+/** The order of [WebStrings.forecastViewLabels]. */
+private val VIEW_LABEL_ORDER = listOf(ForecastMode.STUVE, ForecastMode.WIND, ForecastMode.THERMIC, ForecastMode.CLOUD)
