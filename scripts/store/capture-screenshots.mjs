@@ -394,7 +394,7 @@ function captureForecastViews(theme) {
 
 function captureLightForecasts() {
   setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
-  tapLabel("Open");
+  tapLabel("Show forecast");
   captureForecastViews("light");
 
   // Save Brauneck as a favourite from the forecast screen star.
