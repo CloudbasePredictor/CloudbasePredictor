@@ -419,6 +419,7 @@ private class MapLibreBinding(
         attributionButton = null
         attributionDetail = null
         launchAttribution = null
+        layerSwitcher?.release()
         layerSwitcher = null
     }
 

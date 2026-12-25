@@ -3990,16 +3990,30 @@ async function exercisePanes(client, appUrl, apiMocks) {
   // The map has its close button beside a forecast of a place.
   await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, MOCK_LOCATION, "thermic")).hash)}`);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map again");
-  const switchers = [];
-  // The map takes 40 % of the window beside the rail: 480 and 481 px.
-  for (const width of [1_304, 1_307]) {
-    await resize(width, 800);
-    switchers.push(await exerciseMapLayers(client));
+  // The layers are buttons while the row fits and a menu otherwise; exerciseMapLayers fails on a row
+  // that does not fit. The map beside the forecast takes 40 % of the window less the rail:
+  // 480, 481, 518, 560 and 598 px. Alone, a narrow map has the navigation buttons beside the row.
+  const switchers = {};
+  for (const language of ["English", "Русский"]) {
+    if (language !== "English") {
+      await clickControlWithMouse(client, "Settings", timeout);
+      await waitForPage("settings");
+      await clickAccessibleControl(client, `Language option: ${language}`, timeout);
+      await evaluate(client, "history.back()");
+      await waitForPage("forecast");
+      await waitForMap(client, "map beside the forecast in Russian");
+    }
+    switchers[language] = [];
+    for (const width of [1_304, 1_307, 1_400, 1_504, 1_600]) {
+      await resize(width, 800);
+      switchers[language].push(await exerciseMapLayers(client));
+    }
   }
+  await resize(1_400, 800);
   check(
-    "the layers are a menu on a map up to 480 px wide and buttons on a wider one",
-    switchers[0].width === 480 && switchers[0].isMenu && switchers[1].width === 481 && !switchers[1].isMenu,
-    JSON.stringify(switchers),
+    "an English map beside the forecast of a desktop window shows the layers as buttons",
+    !switchers.English[2].isMenu,
+    JSON.stringify(switchers.English[2]),
   );
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
 }
@@ -4024,6 +4038,7 @@ async function exerciseMapLayers(client) {
     const isMenu = getComputedStyle(menuButton).display !== "none";
     const toolbar = document.querySelector(".cloudbase-map-layer-toolbar");
     const isWhole = isMenu || toolbar.scrollWidth <= toolbar.clientWidth;
+    const names = [...toolbar.children].map((button) => button.textContent).reverse();
     const layers = [];
     const menuOutside = [];
     for (let index = isWhole ? toolbar.children.length - 1 : -1; index >= 0; index--) {
@@ -4051,9 +4066,9 @@ async function exerciseMapLayers(client) {
     };
   })()`);
   check(
-    `a map ${state.width} px wide keeps its controls apart and offers every layer`,
+    `a map ${state.width} px wide (${state.names.at(-1)}, ${state.isMenu ? "menu" : "buttons"}) keeps its controls apart and offers every layer`,
     state.outside.length === 0 && state.covered.length === 0 && state.menuOutside.length === 0 && state.isMenuClosed &&
-      state.layers.join() === "Satellite (Esri),Satellite (GIBS),Topo,Streets",
+      state.layers.length === 4 && state.layers.join() === state.names.join(),
     JSON.stringify(state),
   );
   return state;

@@ -19,6 +19,8 @@ internal data class WebMapColors(
     val primary: String,
     val onPrimary: String,
     val outline: String,
+    /** Error text on the surface, such as that of the form for a place by coordinates. */
+    val error: String,
 )
 
 internal fun ColorScheme.toWebMapColors() = WebMapColors(
@@ -29,6 +31,7 @@ internal fun ColorScheme.toWebMapColors() = WebMapColors(
     primary = primary.toCssRgba(),
     onPrimary = onPrimary.toCssRgba(),
     outline = outlineVariant.toCssRgba(),
+    error = error.toCssRgba(),
 )
 
 internal fun WebMapColors.applyTo(host: HTMLElement) {
@@ -39,6 +42,7 @@ internal fun WebMapColors.applyTo(host: HTMLElement) {
     host.style.setProperty("--map-primary", primary)
     host.style.setProperty("--map-on-primary", onPrimary)
     host.style.setProperty("--map-outline", outline)
+    host.style.setProperty("--map-error", error)
 }
 
 private fun Color.toCssRgba(): String {

@@ -114,8 +114,9 @@ The browser gate verifies:
   page and only that forecast closes, a
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, one step back leads
-  from a map that was moved several times to the place before, and a map up to 480 px
-  wide offers its layers in a menu behind one button, a wider one as a row of buttons;
+  from a map that was moved several times to the place before, and a map beside the
+  forecast from 480 to 598 px wide, in English and Russian, offers every layer whole: as
+  a row of buttons where they fit and in a menu behind one button where they do not;
 - the place name at 390x844 and beside the map at 1440x900: a name too long for its
   room shrinks and is drawn whole, it does not end in an ellipsis;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
