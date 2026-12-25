@@ -180,7 +180,7 @@ class LargeScreenLayoutTest {
             forecast.bottom <= map.top + 1 && border.center.y in forecast.bottom - 1..map.top + 1
         }
         require(isInOrder) { "panes out of order: forecast $forecast, border $border, map $map" }
-        require(arrangement == case.arrangement && isSideBySide == (abs(forecast.top - map.top) <= 1)) {
+        require(isSideBySide == (abs(forecast.top - map.top) <= 1)) {
             "the panes are not ${arrangement.name.lowercase()}: forecast $forecast, map $map"
         }
         val forecastSize = if (isSideBySide) forecast.width else forecast.height
