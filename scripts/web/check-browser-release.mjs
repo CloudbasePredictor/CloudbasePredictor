@@ -3117,7 +3117,11 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
   const requestsBefore = apiMocks.foehnRequests.length;
   apiMocks.location = outsideLocation;
   await open(outsideLocation, "thermic", 0);
-  await delay(1_500);
+  // Read again until the strip and the marks stay the same, so that a late foehn state would still be seen.
+  await settledReading(client, async () => {
+    const nodes = await accessibilitySnapshot(client);
+    return [stripOf(nodes)?.name ?? null, marksOf(nodes)];
+  });
   const outside = await accessibilitySnapshot(client);
   check("a place outside the region has no foehn strip", stripOf(outside) === undefined);
   check("a place outside the region has no foehn marks", marksOf(outside).length === 0, JSON.stringify(marksOf(outside)));
