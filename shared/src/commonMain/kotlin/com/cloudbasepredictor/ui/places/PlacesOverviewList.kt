@@ -34,10 +34,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -55,6 +58,7 @@ import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.places.DayKind
 import com.cloudbasepredictor.data.places.DaySummary
+import com.cloudbasepredictor.data.places.GoodHour
 import com.cloudbasepredictor.data.places.NoFlyingReason
 import com.cloudbasepredictor.data.places.SUMMARY_FIRST_HOUR
 import com.cloudbasepredictor.data.places.SUMMARY_LAST_HOUR
@@ -435,12 +439,35 @@ private fun HoursBar(summary: DaySummary, isOld: Boolean, modifier: Modifier = M
             cornerRadius = CornerRadius(trackHeight / 2f),
         )
         val hourWidth = size.width / HOURS
-        summary.goodHours.forEach { good ->
-            val left = (good.hour - SUMMARY_FIRST_HOUR) * hourWidth
-            drawHour(left, hourWidth, thermicStrengthColor(good.climbMps), hollow.takeIf { isOld })
+        hourRuns(summary.goodHours).forEach { run ->
+            val left = (run.first().hour - SUMMARY_FIRST_HOUR) * hourWidth
+            val width = run.size * hourWidth
+            if (isOld) {
+                drawHour(left, width, thermicStrengthColor(run.maxOf { it.climbMps }), hollow)
+            } else {
+                // One bar per run of hours, each hour in the colour of its climb.
+                val bar = Path().apply {
+                    addRoundRect(RoundRect(left, 0f, left + width, size.height, CornerRadius(2.dp.toPx())))
+                }
+                clipPath(bar) {
+                    run.forEach { good ->
+                        val hourLeft = (good.hour - SUMMARY_FIRST_HOUR) * hourWidth
+                        val color = thermicStrengthColor(good.climbMps)
+                        drawRect(color, Offset(hourLeft, 0f), Size(hourWidth, size.height))
+                    }
+                }
+            }
         }
     }
 }
+
+/** The good hours in runs of hours that follow each other. */
+private fun hourRuns(hours: List<GoodHour>): List<List<GoodHour>> =
+    hours.sortedBy(GoodHour::hour).fold(mutableListOf<MutableList<GoodHour>>()) { runs, good ->
+        val last = runs.lastOrNull()
+        if (last != null && last.last().hour == good.hour - 1) last += good else runs += mutableListOf(good)
+        runs
+    }
 
 private fun DrawScope.drawHour(left: Float, width: Float, color: Color, hollow: Color?) {
     val radius = CornerRadius(2.dp.toPx())
