@@ -45,7 +45,7 @@ on:
       webkit-runner:
         description: >
           Runner for the mobile WebKit input gate. Linux by default, so pull requests, deploys and
-          releases never wait for the macOS pool; the nightly run uses macOS, whose WebKit port is
+          releases never wait for the macOS pool; the scheduled run uses macOS, whose WebKit port is
           closer to Safari.
         type: string
         default: ubuntu-latest

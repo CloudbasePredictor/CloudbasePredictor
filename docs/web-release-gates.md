@@ -259,7 +259,7 @@ system dependencies with `npx playwright install --with-deps webkit`, or run the
 the image that CI uses, `mcr.microsoft.com/playwright:v<version>-noble`. Pull requests,
 deploys and releases run this gate on Linux so they never wait for the macOS runner
 pool. There it runs in that image, with the Playwright version of `package-lock.json`, so
-a slow Ubuntu mirror cannot use up the job limit. The nightly Periodic run uses macOS,
+a slow Ubuntu mirror cannot use up the job limit. The scheduled Periodic run uses macOS,
 the closest automated approximation of
 shipping Safari. Both are WebKit engine and Mobile Safari device emulation,
 not a physical-iPhone or App Store Safari test.
