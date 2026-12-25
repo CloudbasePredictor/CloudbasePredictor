@@ -24,7 +24,9 @@ weekly. Its results go to the Security tab; it is not part of `Required checks`.
 
 ## Periodic checks (`.github/workflows/periodic.yml`)
 
-Runs daily on `master` and is skipped when the head commit already passed a scheduled run. A failed
+Runs on `master` every four hours and is skipped when the head commit already passed a scheduled
+run, or failed one in the last 24 hours, so it checks only new commits and retries a red one once a
+day. A failed
 scheduled run opens the issue `Periodic checks are failing`; the next passing run closes it.
 
 | Check id | What it runs |

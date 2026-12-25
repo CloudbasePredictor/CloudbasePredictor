@@ -7,9 +7,10 @@ run-name: >-
 # suites, both screenshot sets, the release smoke test of the minified APK, the F-Droid scanner and
 # build, and the CodeQL Kotlin analysis. Live backend tests (real Open-Meteo API) are manual only:
 # they run only when selected (`-f checks=live-backend`), never on the schedule, in the default
-# selection or on a ci-probe push, because upstream slowness fails them. A scheduled run on master
-# is skipped when that commit already passed a scheduled run; a failed scheduled run opens an alert
-# issue, and the next passing one closes it.
+# selection or on a ci-probe push, because upstream slowness fails them. The schedule fires every
+# four hours; a scheduled run on master is skipped when that commit already passed a scheduled run,
+# or failed one in the last 24 hours (so a red commit is retried once a day, not six times). A
+# failed scheduled run opens an alert issue, and the next passing one closes it.
 #
 # Run a subset on any branch (docs/ci.md):
 #   gh workflow run periodic.yml --ref <branch> -f checks="instrumented" -f tests="<Class[#method]>"
@@ -21,7 +22,7 @@ run-name: >-
 # a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
 on:
   schedule:
-    - cron: "41 2 * * *"
+    - cron: "41 */4 * * *"
   workflow_dispatch:
     inputs:
       checks:
@@ -48,7 +49,7 @@ env:
 permissions:
   contents: read
 
-# A manual run and the nightly run on the same branch have separate groups and never cancel each
+# A manual run and a scheduled run on the same branch have separate groups and never cancel each
 # other; only a newer run of the same kind and selection replaces an unfinished one.
 concurrency:
   group: periodic-${{ github.event_name }}-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}
@@ -86,10 +87,13 @@ jobs:
             esac
           done
           if [ "$EVENT" = schedule ]; then
-            passed="$(gh run list --workflow periodic.yml --commit "$HEAD" --event schedule \
-              --status success --limit 1 --json databaseId --jq length)"
-            if [ "$passed" != 0 ]; then
-              echo "A scheduled run already passed on ${HEAD}; nothing to check." >> "$GITHUB_STEP_SUMMARY"
+            since="$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+            done_before="$(gh run list --workflow periodic.yml --commit "$HEAD" --event schedule \
+              --status completed --limit 20 --json conclusion,createdAt \
+              | jq --arg since "$since" \
+                '[.[] | select(.conclusion == "success" or (.conclusion == "failure" and .createdAt >= $since))] | length')"
+            if [ "$done_before" != 0 ]; then
+              echo "A scheduled run already passed on ${HEAD}, or failed on it in the last 24 hours; nothing to check." >> "$GITHUB_STEP_SUMMARY"
               selected=""
             fi
           fi
