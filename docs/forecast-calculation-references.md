@@ -153,10 +153,38 @@ The forecast never waits for the heights. They are asked for when the forecast o
 seconds, so a map that is moved from place to place asks for none on the way. The chart of a new place therefore starts
 with the older formula and changes once when the heights come. After a failure the next refreshed forecast asks again.
 
+### Missing model values
+
+Not every model delivers lifted index, convective inhibition and boundary-layer height. On Open-Meteo (checked
+2026-12-25 for Brauneck) GFS gives all three; ICON Seamless gives inhibition in its live forecast and none of them in
+its archive; ECMWF IFS, AROME and ARPEGE give none.
+
+A missing value never lowers the top or the strength. A check that needs it is skipped, not failed:
+
+- without boundary-layer height the strength has no boundary-layer factor, the clear dry day of zero CAPE is judged
+  by radiation, low cloud and rain alone, and no top is checked against the boundary layer;
+- without inhibition or lifted index the high line of the top is allowed as when they are low.
+
+Any of the three missing lowers the confidence score by one point, once, and caps nothing: a good day can still have
+high confidence. A delivered value works as before.
+
+Recounted on archived forecasts of 61 days, June and July 2025, at Brauneck, Innsbruck, Eggishorn and Warsaw (daytime
+hours, with and without terrain heights). GFS did not change in a single hour. ICON Seamless changed as follows:
+
+- nominal top: unchanged;
+- high line of the top: 17 m higher on average with terrain heights, at most 1,011 m; 70 m without them;
+- strength with terrain heights: unchanged, apart from one evening hour that now shows a thermal of 0.9 m/s;
+  without them 0.16 m/s stronger on average, at most 1.2 m/s, and 171 more of 4,148 hours show thermals, mostly weak
+  ones;
+- confidence of the hours with thermals and terrain heights, high / medium / low: 0 / 1,484 / 933 before,
+  314 / 1,987 / 116 now. GFS at the same places and days: 1,425 / 766 / 59.
+
 ### Measured accuracy
 
 Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
 flight sites, from spring and summer of 2024 to 2026. The formula was fixed before they were looked at.
+The nominal top and the strength with terrain heights do not use lifted index, inhibition or boundary-layer height, so
+the rule for missing model values above leaves these numbers as they are.
 
 | | Older formula | This formula |
 |---|---|---|

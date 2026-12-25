@@ -710,7 +710,6 @@ object ThermalForecastEngine {
             heavyLowCloud = (input.heatingInput.cloudCoverLowPercent ?: 0f) >= HEAVY_LOW_CLOUD_PERCENT,
             shallowBoundaryLayer = input.boundaryLayerHeightM != null &&
                 input.boundaryLayerHeightM < SHALLOW_BOUNDARY_LAYER_M,
-            missingBoundaryLayer = input.boundaryLayerHeightM == null,
         )
     }
 
@@ -741,15 +740,16 @@ object ThermalForecastEngine {
         }
     }
 
+    /** A boundary-layer height the model does not deliver is not checked. */
     private fun hasClearDryThermalSupport(input: ThermalForecastInput): Boolean {
         val radiation = input.heatingInput.shortwaveRadiationWm2 ?: return false
         val lowCloud = input.heatingInput.cloudCoverLowPercent ?: 100f
         val precipitation = input.heatingInput.precipitationMm ?: 0f
-        val boundaryLayer = input.boundaryLayerHeightM ?: return false
+        val boundaryLayer = input.boundaryLayerHeightM
         return radiation >= DRY_THERMAL_SUPPORT_RADIATION_WM2 &&
             lowCloud <= DRY_THERMAL_SUPPORT_LOW_CLOUD_PERCENT &&
             precipitation <= 0.1f &&
-            boundaryLayer >= DRY_THERMAL_SUPPORT_BOUNDARY_LAYER_M
+            (boundaryLayer == null || boundaryLayer >= DRY_THERMAL_SUPPORT_BOUNDARY_LAYER_M)
     }
 
     private fun modelCinStrengthFactor(modelCinJKg: Float?): Float {
@@ -775,7 +775,7 @@ object ThermalForecastEngine {
     }
 
     private fun boundaryLayerStrengthFactor(boundaryLayerHeightM: Float?): Float {
-        val boundaryLayer = boundaryLayerHeightM ?: return 0.95f
+        val boundaryLayer = boundaryLayerHeightM ?: return 1f
         return when {
             boundaryLayer < 300f -> 0.60f
             boundaryLayer < SHALLOW_BOUNDARY_LAYER_M -> 0.85f
@@ -852,15 +852,15 @@ object ThermalForecastEngine {
         if (damping.strongCin) score -= 1
         if (damping.heavyLowCloud) score -= 1
         if (damping.shallowBoundaryLayer) score -= 1
-        if (damping.missingBoundaryLayer) score -= 1
-        if (input.modelCinJKg == null || input.liftedIndexC == null) score -= 1
+        // Values the model does not deliver lower the score by one together and cap nothing.
+        if (input.modelCinJKg == null || input.liftedIndexC == null || input.boundaryLayerHeightM == null) score -= 1
 
         var confidence = when {
             score >= 3 -> ThermalForecastConfidence.HIGH
             score >= 1 -> ThermalForecastConfidence.MEDIUM
             else -> ThermalForecastConfidence.LOW
         }
-        if (!hasTopMoistureContext || damping.missingBoundaryLayer) {
+        if (!hasTopMoistureContext) {
             confidence = confidence.capAt(ThermalForecastConfidence.MEDIUM)
         }
         return confidence
@@ -969,17 +969,15 @@ object ThermalForecastEngine {
         return if (foundBuoyancy) aboveCloud.last().heightKm else null
     }
 
+    /** Inhibition and lifted index the model does not deliver are not checked. */
     private fun optimisticDryTopAllowed(input: ThermalForecastInput, normalizedCinJKg: Float?): Boolean {
         val lowCloud = input.heatingInput.cloudCoverLowPercent ?: return false
         val precipitation = input.heatingInput.precipitationMm ?: 0f
-        val liftedIndex = input.liftedIndexC ?: return false
+        val liftedIndex = input.liftedIndexC
         return precipitation <= 0.1f &&
             lowCloud < 40f &&
-            input.boundaryLayerHeightM != null &&
-            input.modelCinJKg != null &&
-            normalizedCinJKg != null &&
-            normalizedCinJKg < STRONG_CIN_JKG &&
-            liftedIndex < 6f
+            (normalizedCinJKg == null || normalizedCinJKg < STRONG_CIN_JKG) &&
+            (liftedIndex == null || liftedIndex < 6f)
     }
 
     private fun resolveCloudBaseStatus(
@@ -1201,7 +1199,6 @@ object ThermalForecastEngine {
         val strongCin: Boolean,
         val heavyLowCloud: Boolean,
         val shallowBoundaryLayer: Boolean,
-        val missingBoundaryLayer: Boolean,
     )
 
     private data class ValidatedThermalProfile(

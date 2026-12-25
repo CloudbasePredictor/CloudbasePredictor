@@ -176,15 +176,20 @@ class ThermalForecastEngineTest {
     }
 
     @Test
-    fun analyze_missingNewOpenMeteoFieldsStillProducesLowerConfidenceForecast() {
+    fun analyze_missingNewOpenMeteoFieldsStillProducesAForecastThatIsNotMoreConfident() {
+        val complete = analyze(profile = crossingProfileWithoutSurface())
         val result = analyze(
             profile = crossingProfileWithoutSurface(includeMoistureDiagnostics = false),
             boundaryLayerHeightM = null,
         )
 
+        assertNotNull(complete)
         assertNotNull(result)
         assertTrue(result.topNominalKm > ELEVATION_KM, "Forecast should still have a usable top")
-        assertTrue(result.confidence.ordinal > 0, "Missing raw humidity/cloud/PBL fields should lower confidence")
+        assertTrue(
+            result.confidence.ordinal >= complete.confidence.ordinal,
+            "Missing raw humidity/cloud/PBL fields should not raise confidence",
+        )
     }
 
     @Test
@@ -290,7 +295,7 @@ class ThermalForecastEngineTest {
     }
 
     @Test
-    fun missingPblCinAndLiftedIndex_notNeutral() {
+    fun missingPblCinAndLiftedIndex_areWarnedAbout() {
         val result = analyze(
             profile = crossingProfileWithoutSurface(),
             modelCinJKg = null,
@@ -302,7 +307,97 @@ class ThermalForecastEngineTest {
         assertTrue(result.warnings.contains(ThermalForecastWarning.MISSING_PBL))
         assertTrue(result.warnings.contains(ThermalForecastWarning.MISSING_CIN))
         assertTrue(result.warnings.contains(ThermalForecastWarning.MISSING_LIFTED_INDEX))
-        assertTrue(result.confidence.ordinal > 0, "Missing model diagnostics should prevent high confidence")
+    }
+
+    /**
+     * A model without lifted index, inhibition or boundary-layer height (ICON, AROME) gets the tops, strengths and
+     * layers of one that delivers neutral values: checks that need a missing value are skipped, not failed.
+     */
+    @Test
+    fun missingModelValues_giveTheTopsAndStrengthsOfNeutralOnes() {
+        val clearNoon = heatingInput.copy(
+            shortwaveRadiationWm2 = 820f,
+            previousShortwaveRadiationWm2 = 780f,
+            cloudCoverLowPercent = 0f,
+            cloudCoverMidPercent = 0f,
+            cloudCoverHighPercent = 0f,
+        )
+        val hours = listOf(
+            Triple("crossing, CAPE", crossingProfileWithoutSurface(), 500f),
+            Triple("deep dry, zero CAPE", deepDryThermalProfile(), 0f),
+            Triple("dense, small CAPE", denseCrossingProfile(), 50f),
+        )
+        val terrains = listOf(
+            null,
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f),
+            ThermalTerrain(valleyDepthM = 1200f, crestHeightM = -700f),
+            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 700f),
+        )
+        hours.forEach { (name, profile, capeJKg) ->
+            terrains.forEach { terrain ->
+                fun hour(cin: Float?, liftedIndex: Float?, boundaryLayer: Float?) = assertNotNull(
+                    ThermalForecastEngine.analyze(
+                        ThermalForecastInput(
+                            profile = profile,
+                            surfaceTemperatureC = SURFACE_TEMPERATURE_C,
+                            surfaceDewPointC = SURFACE_DEW_POINT_C,
+                            surfacePressureHpa = SURFACE_PRESSURE_HPA,
+                            elevationKm = ELEVATION_KM,
+                            heatingInput = clearNoon,
+                            modelCapeJKg = capeJKg,
+                            modelCinJKg = cin,
+                            liftedIndexC = liftedIndex,
+                            boundaryLayerHeightM = boundaryLayer,
+                            terrain = terrain,
+                            dayMaxTriggerExcessC = 7f,
+                        ),
+                    ),
+                )
+                val neutral = hour(cin = 0f, liftedIndex = 0f, boundaryLayer = NEUTRAL_BOUNDARY_LAYER_M)
+                val variants = mapOf(
+                    "all missing" to hour(cin = null, liftedIndex = null, boundaryLayer = null),
+                    "CIN missing" to hour(cin = null, liftedIndex = 0f, boundaryLayer = NEUTRAL_BOUNDARY_LAYER_M),
+                    "LI missing" to hour(cin = 0f, liftedIndex = null, boundaryLayer = NEUTRAL_BOUNDARY_LAYER_M),
+                    "PBL missing" to hour(cin = 0f, liftedIndex = 0f, boundaryLayer = null),
+                )
+                assertFalse(ThermalForecastWarning.PBL_EXCEEDED in neutral.warnings, "$name: the neutral PBL is high")
+                variants.forEach { (variant, missing) ->
+                    val label = "$name, terrain $terrain, $variant"
+                    assertEquals(neutral.topLowKm, missing.topLowKm, label)
+                    assertEquals(neutral.topNominalKm, missing.topNominalKm, label)
+                    assertEquals(neutral.topHighKm, missing.topHighKm, label)
+                    assertEquals(neutral.updraftLowMps, missing.updraftLowMps, label)
+                    assertEquals(neutral.updraftNominalMps, missing.updraftNominalMps, label)
+                    assertEquals(neutral.updraftHighMps, missing.updraftHighMps, label)
+                    assertEquals(neutral.layers, missing.layers, label)
+                    assertTrue(
+                        missing.confidence.ordinal - neutral.confidence.ordinal in 0..1,
+                        "$label: missing values lower the confidence by one step at most",
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun goodDayOfAModelWithoutLiCinAndPbl_canReachHighConfidence() {
+        val result = analyze(
+            profile = denseCrossingProfile(),
+            heatingInput = heatingInput.copy(
+                shortwaveRadiationWm2 = 820f,
+                previousShortwaveRadiationWm2 = 780f,
+                cloudCoverLowPercent = 0f,
+                cloudCoverMidPercent = 0f,
+                cloudCoverHighPercent = 0f,
+            ),
+            modelCapeJKg = 400f,
+            modelCinJKg = null,
+            liftedIndexC = null,
+            boundaryLayerHeightM = null,
+        )
+
+        assertNotNull(result)
+        assertEquals(ThermalForecastConfidence.HIGH, result.confidence)
     }
 
     @Test
@@ -507,5 +602,8 @@ class ThermalForecastEngineTest {
         const val SURFACE_DEW_POINT_C = 10f
         const val SURFACE_PRESSURE_HPA = 955f
         const val ELEVATION_KM = 0.58f
+
+        /** Neither weakens nor strengthens, and high enough that no top of these profiles exceeds it. */
+        const val NEUTRAL_BOUNDARY_LAYER_M = 1800f
     }
 }
