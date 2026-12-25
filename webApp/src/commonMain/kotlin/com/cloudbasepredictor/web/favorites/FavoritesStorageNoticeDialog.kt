@@ -62,7 +62,7 @@ internal fun FavoritesStorageNoticeDialog(
     }
 }
 
-private const val ANDROID_APP_URL = "https://heyvasily.com/#cloudbase-predictor"
+private const val ANDROID_APP_URL = "https://cloudbasepredictor.github.io/landing/#install"
 
 @Preview(name = "Favorites storage notice", showBackground = true, widthDp = 360, heightDp = 480)
 @Composable

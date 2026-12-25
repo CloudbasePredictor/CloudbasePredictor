@@ -77,7 +77,12 @@ class AboutScreenTest {
         composeRule.onNodeWithText(context.getString(R.string.about_feedback_detail))
             .performScrollTo()
             .assertIsDisplayed()
-        listOf(R.string.about_source_code, R.string.about_privacy_policy, R.string.about_feedback).forEach { link ->
+        listOf(
+            R.string.about_website,
+            R.string.about_source_code,
+            R.string.about_privacy_policy,
+            R.string.about_feedback,
+        ).forEach { link ->
             composeRule.onNodeWithText(context.getString(link))
                 .performScrollTo()
                 .performClick()
@@ -85,6 +90,7 @@ class AboutScreenTest {
 
         assertEquals(
             listOf(
+                websiteUrlFor(context.resources.configuration.locales[0]),
                 "https://github.com/CloudbasePredictor/CloudbasePredictor",
                 "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/",
                 feedbackChatUrlFor(context.resources.configuration.locales[0]),
@@ -121,6 +127,20 @@ class AboutScreenTest {
         assertEquals(ENGLISH_CHAT_URL, feedbackChatUrlFor(Locale.forLanguageTag("zh-CN")))
     }
 
+    @Test
+    fun websiteUrl_followsUiLanguageWhereTheLandingHasIt() {
+        assertEquals(LANDING_URL + "?lang=ru", websiteUrlFor(Locale.forLanguageTag("ru")))
+        assertEquals(LANDING_URL + "?lang=de", websiteUrlFor(Locale.forLanguageTag("de")))
+        assertEquals(LANDING_URL + "?lang=en", websiteUrlFor(Locale.forLanguageTag("en")))
+        assertEquals(LANDING_URL + "?lang=en", websiteUrlFor(Locale.forLanguageTag("fr")))
+    }
+
+    private fun websiteUrlFor(locale: Locale): String {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
+        return context.createConfigurationContext(configuration).getString(R.string.about_website_url)
+    }
+
     private fun feedbackChatUrlFor(locale: Locale): String {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
@@ -131,5 +151,6 @@ class AboutScreenTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val ENGLISH_CHAT_URL = "https://t.me/cloudbasepredictor_en"
         const val RUSSIAN_CHAT_URL = "https://t.me/cloudbasepredictor_ru"
+        const val LANDING_URL = "https://cloudbasepredictor.github.io/landing/"
     }
 }

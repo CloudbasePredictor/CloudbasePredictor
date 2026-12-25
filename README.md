@@ -1,4 +1,4 @@
-# [Cloudbase Predictor](https://heyvasily.com/#cloudbase-predictor)
+# [Cloudbase Predictor](https://cloudbasepredictor.github.io/landing/#install)
 
 <p>
   <a href="https://f-droid.org/packages/com.cloudbasepredictor/">
@@ -15,6 +15,8 @@
 Weather forecast app for soaring and free-flight pilots (paragliding, hang-gliding, sailplanes).
 
 Built with Jetpack Compose, it visualises atmospheric sounding data from [Open-Meteo](https://open-meteo.com/) so you can quickly assess thermic conditions, wind profiles, and cloud cover for your flying site.
+
+Website: [cloudbasepredictor.github.io/landing/](https://cloudbasepredictor.github.io/landing/)
 
 Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepredictor.github.io/CloudbasePredictor/)
 

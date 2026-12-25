@@ -141,7 +141,7 @@ private fun String.encodeForIntentExtra(): String = buildString {
 }
 
 private const val ANDROID_PACKAGE = "com.cloudbasepredictor"
-private const val ANDROID_APP_PAGE_URL = "https://heyvasily.com/#cloudbase-predictor"
+private const val ANDROID_APP_PAGE_URL = "https://cloudbasepredictor.github.io/landing/#install"
 private const val BYTE_MASK = 0xFF
 private const val ASCII_LIMIT = 0x80
 private const val HEX_RADIX = 16

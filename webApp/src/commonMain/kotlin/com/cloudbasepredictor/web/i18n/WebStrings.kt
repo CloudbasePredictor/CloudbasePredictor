@@ -120,6 +120,9 @@ class WebStrings(
     val aboutVersionPrefix: String,
     val aboutPlatformWeb: String,
     val aboutFreeSoftware: String,
+    val aboutWebsite: String,
+    /** Project website in this language: English, Russian and German pages, the English page otherwise. */
+    val aboutWebsiteUrl: String,
     val aboutSourceCode: String,
     val aboutPrivacyPolicy: String,
     val aboutFeedback: String,
@@ -193,6 +196,9 @@ class WebStrings(
 
 private const val FEEDBACK_CHAT_URL_ENGLISH = "https://t.me/cloudbasepredictor_en"
 private const val FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_ru"
+private const val WEBSITE_URL_ENGLISH = "https://cloudbasepredictor.github.io/landing/?lang=en"
+private const val WEBSITE_URL_RUSSIAN = "https://cloudbasepredictor.github.io/landing/?lang=ru"
+private const val WEBSITE_URL_GERMAN = "https://cloudbasepredictor.github.io/landing/?lang=de"
 
 val LocalWebStrings = staticCompositionLocalOf { englishWebStrings }
 
@@ -289,6 +295,8 @@ val englishWebStrings = WebStrings(
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "web",
     aboutFreeSoftware = "Free and open-source software.",
+    aboutWebsite = "Project website",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "Source code on GitHub",
     aboutPrivacyPolicy = "Privacy policy",
     aboutFeedback = "Feedback and discussion",
@@ -441,6 +449,8 @@ val germanWebStrings = WebStrings(
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "Web",
     aboutFreeSoftware = "Freie und quelloffene Software.",
+    aboutWebsite = "Projektwebsite",
+    aboutWebsiteUrl = WEBSITE_URL_GERMAN,
     aboutSourceCode = "Quellcode auf GitHub",
     aboutPrivacyPolicy = "Datenschutzerklärung",
     aboutFeedback = "Feedback und Diskussion",
@@ -594,6 +604,8 @@ val spanishWebStrings = WebStrings(
     aboutVersionPrefix = "Versión",
     aboutPlatformWeb = "web",
     aboutFreeSoftware = "Software libre y de código abierto.",
+    aboutWebsite = "Sitio web del proyecto",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "Código fuente en GitHub",
     aboutPrivacyPolicy = "Política de privacidad",
     aboutFeedback = "Comentarios y debate",
@@ -749,6 +761,8 @@ val frenchWebStrings = WebStrings(
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "web",
     aboutFreeSoftware = "Logiciel libre et open source.",
+    aboutWebsite = "Site du projet",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "Code source sur GitHub",
     aboutPrivacyPolicy = "Politique de confidentialité",
     aboutFeedback = "Avis et discussion",
@@ -902,6 +916,8 @@ val portugueseWebStrings = WebStrings(
     aboutVersionPrefix = "Versão",
     aboutPlatformWeb = "web",
     aboutFreeSoftware = "Software livre e de código aberto.",
+    aboutWebsite = "Site do projeto",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "Código-fonte no GitHub",
     aboutPrivacyPolicy = "Política de privacidade",
     aboutFeedback = "Feedback e discussão",
@@ -1054,6 +1070,8 @@ val russianWebStrings = WebStrings(
     aboutVersionPrefix = "Версия",
     aboutPlatformWeb = "веб",
     aboutFreeSoftware = "Свободное программное обеспечение с открытым исходным кодом.",
+    aboutWebsite = "Сайт проекта",
+    aboutWebsiteUrl = WEBSITE_URL_RUSSIAN,
     aboutSourceCode = "Исходный код на GitHub",
     aboutPrivacyPolicy = "Политика конфиденциальности",
     aboutFeedback = "Отзывы и обсуждение",
@@ -1207,6 +1225,8 @@ val georgianWebStrings = WebStrings(
     aboutVersionPrefix = "ვერსია",
     aboutPlatformWeb = "ვები",
     aboutFreeSoftware = "თავისუფალი და ღია წყაროს პროგრამა.",
+    aboutWebsite = "პროექტის ვებსაიტი",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "საწყისი კოდი GitHub-ზე",
     aboutPrivacyPolicy = "კონფიდენციალურობის პოლიტიკა",
     aboutFeedback = "გამოხმაურება და განხილვა",
@@ -1359,6 +1379,8 @@ val thaiWebStrings = WebStrings(
     aboutVersionPrefix = "เวอร์ชัน",
     aboutPlatformWeb = "เว็บ",
     aboutFreeSoftware = "ซอฟต์แวร์เสรีและโอเพนซอร์ส",
+    aboutWebsite = "เว็บไซต์โครงการ",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "ซอร์สโค้ดบน GitHub",
     aboutPrivacyPolicy = "นโยบายความเป็นส่วนตัว",
     aboutFeedback = "ข้อเสนอแนะและการพูดคุย",
@@ -1511,6 +1533,8 @@ val chineseWebStrings = WebStrings(
     aboutVersionPrefix = "版本",
     aboutPlatformWeb = "网页版",
     aboutFreeSoftware = "自由开源软件。",
+    aboutWebsite = "项目网站",
+    aboutWebsiteUrl = WEBSITE_URL_ENGLISH,
     aboutSourceCode = "GitHub 上的源代码",
     aboutPrivacyPolicy = "隐私政策",
     aboutFeedback = "反馈与讨论",

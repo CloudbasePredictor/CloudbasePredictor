@@ -93,6 +93,7 @@ fun WebAboutDestination(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                AboutLink(title = strings.aboutWebsite, url = strings.aboutWebsiteUrl, onOpenUrl = openUrl)
                 AboutLink(title = strings.aboutSourceCode, url = SOURCE_CODE_URL, onOpenUrl = openUrl)
                 AboutLink(title = strings.aboutPrivacyPolicy, url = PRIVACY_POLICY_URL, onOpenUrl = openUrl)
                 AboutLink(title = strings.aboutFeedback, url = strings.aboutFeedbackUrl, onOpenUrl = openUrl)

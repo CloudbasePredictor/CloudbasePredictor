@@ -281,6 +281,22 @@ class WebLanguageTest {
             assertEquals(expected, webStringsFor(language).aboutFeedbackUrl, language.name)
         }
     }
+
+    @Test
+    fun websiteOpensTheLandingPageInTheUiLanguageWhereOneExists() {
+        AppLanguage.entries.forEach { language ->
+            val pageLanguage = when (language) {
+                AppLanguage.RUSSIAN -> "ru"
+                AppLanguage.GERMAN -> "de"
+                else -> "en"
+            }
+            assertEquals(
+                "https://cloudbasepredictor.github.io/landing/?lang=$pageLanguage",
+                webStringsFor(language).aboutWebsiteUrl,
+                language.name,
+            )
+        }
+    }
 }
 
 private fun ForecastHelpStrings.allTexts(): List<String> = listOf(

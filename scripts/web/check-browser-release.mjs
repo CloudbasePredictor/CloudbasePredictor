@@ -2317,7 +2317,7 @@ async function exerciseStorageNotice(client, appUrl) {
       const opened = JSON.stringify(await evaluate(client, "globalThis.__cloudbaseOpened"));
       check(
         `${label} Android app opens in a new tab`,
-        opened === JSON.stringify([["https://heyvasily.com/#cloudbase-predictor", "_blank"]]),
+        opened === JSON.stringify([["https://cloudbasepredictor.github.io/landing/#install", "_blank"]]),
         opened,
       );
     } else {
@@ -3185,6 +3185,7 @@ async function exerciseAboutLinks(client, appUrl) {
   };
 
   await openWithFavorites(client, `${appUrl}#/about`, size);
+  await expectLink("Project website", "https://cloudbasepredictor.github.io/landing/?lang=en");
   await expectLink("Source code on GitHub", "https://github.com/CloudbasePredictor/CloudbasePredictor");
   await expectLink("Privacy policy", "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/");
   const privacy = await fetch(`${appUrl}privacy/`);
@@ -3195,6 +3196,7 @@ async function exerciseAboutLinks(client, appUrl) {
   await openWithFavorites(client, `${appUrl}#/settings`, size);
   await clickAccessibleControl(client, "Language option: Русский", timeout);
   await clickAccessibleControl(client, "О программе", timeout);
+  await expectLink("Сайт проекта", "https://cloudbasepredictor.github.io/landing/?lang=ru");
   await expectLink("Отзывы и обсуждение", "https://t.me/cloudbasepredictor_ru");
   return results;
 }

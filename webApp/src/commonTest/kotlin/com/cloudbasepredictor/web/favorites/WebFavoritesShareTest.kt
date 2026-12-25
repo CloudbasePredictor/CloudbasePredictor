@@ -44,7 +44,7 @@ class WebFavoritesShareTest {
             "intent://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
                 "?p=1~46.9792,8.2555,Pilatus+Kulm~47.1,8.2,Grüne+Wiese%2B~n2" +
                 "#Intent;scheme=https;package=com.cloudbasepredictor;" +
-                "S.browser_fallback_url=https%3A%2F%2Fheyvasily.com%2F%23cloudbase-predictor;end",
+                "S.browser_fallback_url=https%3A%2F%2Fcloudbasepredictor.github.io%2Flanding%2F%23install;end",
             url,
         )
         // The app reads the address that Chrome makes of it.
