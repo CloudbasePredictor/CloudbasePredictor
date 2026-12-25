@@ -28,6 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.cloudbasepredictor.ui.screens.forecast.fittingFontSize
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -415,14 +420,24 @@ private fun DayCell(
             return@Column
         }
         HoursBar(summary, isOld)
+        val fontWeight = if (kind == DayKind.FULL && !isOld) FontWeight.Bold else FontWeight.Normal
+        val style = MaterialTheme.typography.labelSmall.copy(fontWeight = fontWeight)
+        // Smaller rather than cut where a language says it longer, such as "ветер 38".
+        val measurer = rememberTextMeasurer()
+        val room = with(LocalDensity.current) { (CELL_WIDTH - VALUE_PADDING * 2).roundToPx() }
+        val text = value.orEmpty()
+        val fontSize = remember(measurer, text, style, room) {
+            fittingFontSize(maxSize = style.fontSize.value, minSize = MIN_VALUE_FONT_SIZE, step = VALUE_FONT_STEP) {
+                measurer.measure(text, style.copy(fontSize = it.sp), softWrap = false, maxLines = 1).size.width <= room
+            }.sp
+        }
         Text(
-            text = value.orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (kind == DayKind.FULL && !isOld) FontWeight.Bold else FontWeight.Normal,
+            text = text,
+            style = style.copy(fontSize = fontSize),
             color = if (summary.goodHours.isEmpty() || isOld) colors.onSurfaceVariant else colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 2.dp),
+            modifier = Modifier.padding(horizontal = VALUE_PADDING),
         )
     }
 }
@@ -603,6 +618,9 @@ private val CELL_GAP = 4.dp
 private val ROW_HEIGHT = 54.dp
 private val BAR_WIDTH = 40.dp
 private val BAR_HEIGHT = 9.dp
+private val VALUE_PADDING = 2.dp
+private const val MIN_VALUE_FONT_SIZE = 8f
+private const val VALUE_FONT_STEP = 0.5f
 
 @Composable
 private fun PreviewList() {
