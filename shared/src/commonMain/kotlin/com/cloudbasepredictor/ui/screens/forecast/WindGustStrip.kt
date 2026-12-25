@@ -26,3 +26,19 @@ internal fun windGustTooltipValue(sample: WindSurfaceSample?, units: DisplayUnit
     val gust = sample?.gustKmh
     return "$gustsWord ${if (gust == null) WIND_SURFACE_NO_VALUE else formatWindSpeed(gust, units)}"
 }
+
+/**
+ * Height of the gust label in the axis column, in dp. The label does not grow with the font scale: the column
+ * and the 6 dp strip it names do not grow either.
+ */
+internal const val WIND_GUST_LABEL_SIZE_DP = 8f
+
+/**
+ * The font size of the gust label in dp: [WIND_GUST_LABEL_SIZE_DP], or smaller so that the label is at most
+ * [maxWidthDp] wide. [widthDpAt] gives the width of the label at a font size in dp; text width grows in
+ * proportion to the font size.
+ */
+internal fun windGustLabelSizeDp(maxWidthDp: Float, widthDpAt: (sizeDp: Float) -> Float): Float {
+    val width = widthDpAt(WIND_GUST_LABEL_SIZE_DP)
+    return if (width <= maxWidthDp) WIND_GUST_LABEL_SIZE_DP else WIND_GUST_LABEL_SIZE_DP * maxWidthDp / width
+}

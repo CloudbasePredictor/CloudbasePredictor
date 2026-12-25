@@ -79,6 +79,7 @@ import com.cloudbasepredictor.ui.screens.forecast.windSurfaceTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.windGustStripColor
 import com.cloudbasepredictor.ui.screens.forecast.windGustTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.hasWindGustStrip
+import com.cloudbasepredictor.ui.screens.forecast.windGustLabelSizeDp
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
 import com.cloudbasepredictor.ui.screens.forecast.buildWindProfiles
 import com.cloudbasepredictor.ui.screens.forecast.interpolateWind
@@ -197,13 +198,6 @@ private fun WindChartCanvas(
             fontWeight = FontWeight.Bold,
         )
     }
-    val gustLabelStyle = remember(axisLabelColor) {
-        TextStyle(
-            color = axisLabelColor,
-            fontSize = 8.sp,
-            fontFamily = FontFamily.Monospace,
-        )
-    }
     val legendLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -242,8 +236,18 @@ private fun WindChartCanvas(
     val surfaceTextLayout: (String) -> TextLayoutResult = { text ->
         surfaceTextLayouts.getOrPut(text) { textMeasurer.measureCanvasText(text, surfaceValueStyle) }
     }
-    val gustLabelLayout = remember(textMeasurer, gustsText, gustLabelStyle, density) {
-        textMeasurer.measureCanvasText(gustsText, gustLabelStyle)
+    // The gust label keeps its dp size at any font scale and shrinks to stay inside the axis column.
+    val gustLabelLayout = remember(textMeasurer, gustsText, axisLabelColor, density) {
+        fun layoutAt(sizeDp: Float) = textMeasurer.measureCanvasText(
+            gustsText,
+            TextStyle(
+                color = axisLabelColor,
+                fontSize = with(density) { sizeDp.dp.toSp() },
+                fontFamily = FontFamily.Monospace,
+            ),
+        )
+        val maxWidthDp = (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).value
+        layoutAt(windGustLabelSizeDp(maxWidthDp) { layoutAt(it).size.width / density.density })
     }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
@@ -593,7 +597,10 @@ private fun WindChartCanvas(
                 )
                 drawText(
                     textLayoutResult = gustLabelLayout,
-                    topLeft = Offset(8.dp.toPx(), stripTop + stripHeight / 2f - gustLabelLayout.size.height / 2f),
+                    topLeft = Offset(
+                        WIND_GUST_LABEL_START.toPx(),
+                        stripTop + stripHeight / 2f - gustLabelLayout.size.height / 2f,
+                    ),
                 )
             }
         }
@@ -1235,6 +1242,12 @@ private val WIND_GUST_SLOT_HEIGHT = WIND_GUST_STRIP_GAP + WIND_GUST_STRIP_HEIGHT
 /** How far the gust label may reach below the slot, into the space above the legend. */
 private val WIND_GUST_LABEL_OVERHANG = 4.dp
 private val WIND_GUST_HATCH_STEP = 4.dp
+
+/** Where the gust label starts in the axis column, the same as the "10 m" title above it. */
+private val WIND_GUST_LABEL_START = 8.dp
+
+/** Space the gust label leaves before the plot. */
+private val WIND_GUST_LABEL_END_MARGIN = 4.dp
 private val MODEL_LEVEL_MARKER_HALF_HEIGHT = 4.dp
 
 @Preview(name = "Wind Default", showBackground = true, widthDp = 420, heightDp = 720)
@@ -1300,13 +1313,36 @@ private fun WindForecastViewNarrowPreview() {
     }
 }
 
-@Preview(name = "Wind Saved Without Gusts", showBackground = true, widthDp = 360, heightDp = 640)
+/** A forecast saved before gusts were requested: no gust strip, the chart keeps its old height. */
+@Preview(name = "Wind Saved Without Gusts (No Strip)", showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun WindForecastViewWithoutGustsPreview() {
     CloudbasePredictorTheme(darkTheme = true) {
         WindForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.windWithoutGustsState,
+        )
+    }
+}
+
+@Preview(name = "Wind Gusts Partly Missing", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun WindForecastViewPartlyGustyPreview() {
+    CloudbasePredictorTheme {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.windPartlyGustyState,
+        )
+    }
+}
+
+@Preview(name = "Wind Gusts Partly Missing Dark", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun WindForecastViewPartlyGustyDarkPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        WindForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.windPartlyGustyState,
         )
     }
 }
