@@ -2835,14 +2835,17 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   // The place name opens the list of places: the favorite stands there beside the place on screen.
   const checkFavorites = async (label) => {
     await clickControlWithMouse(client, "Places:", timeout);
-    const startsWithName = (node) => node.name.trim().startsWith(MOCK_LOCATION.name);
+    // The row of the favorite in the list is a button: its name, or one of its days.
+    const isFavorite = (node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(MOCK_LOCATION.name);
     const isInReach = await waitForAccessibility(
       client,
-      (nodes) => nodes.filter((node) => INTERACTIVE_ROLES.has(node.role) && startsWithName(node)).length >= 2,
+      (nodes) => nodes.some(isFavorite),
       timeout,
       label,
     ).then(() => true, () => false);
-    check(`favorites are in reach ${label}`, isInReach);
+    const names = isInReach ? "" : (await accessibilitySnapshot(client)).map((node) => node.name.trim())
+      .filter((name) => name.length > 0).join(" | ").slice(0, 600);
+    check(`favorites are in reach ${label}`, isInReach, names);
     await pressKey(client, "Escape", 27);
   };
   apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };

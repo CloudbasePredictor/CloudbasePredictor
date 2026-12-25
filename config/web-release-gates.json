@@ -38,7 +38,7 @@
       "minimumPairwiseFingerprintDifferenceRatio": 0.08
     },
     "requiredNavigationNames": [
-      "Edit favorite: Release Gate",
+      "Places: Release Gate",
       "Refresh",
       "Open map"
     ],
