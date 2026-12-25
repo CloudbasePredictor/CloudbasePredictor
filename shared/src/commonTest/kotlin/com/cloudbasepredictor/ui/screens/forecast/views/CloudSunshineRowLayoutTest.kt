@@ -25,6 +25,26 @@ class CloudSunshineRowLayoutTest {
     }
 
     @Test
+    fun aGrownRowKeepsTheValueAboveTheDotAndBothInside() {
+        for (rowScale in listOf(1.2f, 1.6f, 2.5f)) {
+            val layout = with(Density(density = 1f)) {
+                cloudSunshineRowLayout(
+                    columnWidth = (720 - AXIS_WIDTH).dp.toPx() / HOURS,
+                    valueFontScale = rowScale.coerceAtMost(1.3f),
+                    rowScale = rowScale,
+                )
+            }
+            val case = "rows x$rowScale: $layout"
+            assertTrue(
+                layout.dotCenterY - layout.maxDotRadius >= layout.valueBaselineY + 1f,
+                "Dot touches the value at $case",
+            )
+            assertTrue(layout.dotCenterY + layout.maxDotRadius <= layout.height, "Dot is cut at $case")
+            assertTrue(layout.maxDotRadius > rowLayout(720, 1f).maxDotRadius, "Dot does not grow at $case")
+        }
+    }
+
+    @Test
     fun phoneRowKeepsItsHeight() {
         assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1f).height)
         assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1.3f).height)

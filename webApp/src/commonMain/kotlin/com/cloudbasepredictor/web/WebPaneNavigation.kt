@@ -5,6 +5,8 @@ import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.panes.canClose
+import com.cloudbasepredictor.ui.panes.page
 import com.cloudbasepredictor.ui.panes.visiblePanes
 
 /**
@@ -30,15 +32,20 @@ internal class WebPaneNavigation(
             hasPlace = route.location != null,
         )
 
+    /** The one pane, or page, that the rail highlights. */
     val selectedItems: Set<MainNavigationItem>
         get() = when (route.destination) {
-            WebDestination.Map, WebDestination.Forecast -> buildSet {
-                if (visiblePanes.map) add(MainNavigationItem.MAP)
-                if (visiblePanes.forecast) add(MainNavigationItem.FORECAST)
-            }
+            WebDestination.Map, WebDestination.Forecast -> setOf(visiblePanes.page(hasPlace = route.location != null))
             // About is a part of the settings.
             WebDestination.Settings, WebDestination.About -> setOf(MainNavigationItem.SETTINGS)
         }
+
+    /**
+     * Whether [pane] has a close button. Unlike on Android, the forecast beside the map closes too, as Back
+     * does: a browser window has no other way to the map alone.
+     */
+    fun canClose(pane: MainNavigationItem): Boolean = visiblePanes.canClose(pane, hasPlace = route.location != null) ||
+        (pane == MainNavigationItem.FORECAST && visiblePanes.areBoth)
 
     fun open(destination: WebDestination) {
         if (destination != route.destination) onNavigate(route.copy(destination = destination))

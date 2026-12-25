@@ -40,6 +40,7 @@ fun ForecastRoute(
     onMapLocationChanged: (PlaceLocation) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
+    isBesideMap: Boolean = onClose != null,
     viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -89,6 +90,7 @@ fun ForecastRoute(
         onMapExpandedChanged = viewModel::setMapPanelExpanded,
         layout = layout,
         onClose = onClose,
+        isBesideMap = isBesideMap,
     )
 }
 
@@ -113,6 +115,8 @@ fun ForecastScreen(
     onMapExpandedChanged: (Boolean) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
+    /** The map stands beside the forecast as a pane of its own. */
+    isBesideMap: Boolean = onClose != null,
     modifier: Modifier = Modifier,
 ) {
     ForecastScaffold(
@@ -151,7 +155,7 @@ fun ForecastScreen(
                 )
             }
         },
-        controls = layout.forecastControls(VisiblePanes(forecast = true, map = onClose != null)),
+        controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
         modifier = modifier,
     )
 }

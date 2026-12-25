@@ -153,6 +153,9 @@ class WebStrings(
     val chooseLocationPrompt: String,
     val loadingForecastFor: String,
     val selectedLocationFallback: String,
+    /** What assistive technology hears after a choice that is, or is not, taken. */
+    val stateSelected: String,
+    val stateNotSelected: String,
     val forecastErrors: WebForecastErrorStrings,
     val editFavoriteContentDescription: String,
     /** Below the title of the model list; `%s` is the model in use. */
@@ -323,6 +326,8 @@ val englishWebStrings = WebStrings(
     chooseLocationPrompt = "Choose a location to load a soaring forecast.",
     loadingForecastFor = "Loading forecast for %s…",
     selectedLocationFallback = "selected location",
+    stateSelected = "selected",
+    stateNotSelected = "not selected",
     forecastErrors = WebForecastErrorStrings(
         offline = "No connection to the forecast service. Check your internet connection and try again.",
         timeout = "The forecast service did not answer in time. Try again.",
@@ -477,6 +482,8 @@ val germanWebStrings = WebStrings(
     chooseLocationPrompt = "Wähle einen Ort, um eine Soaring-Vorhersage zu laden.",
     loadingForecastFor = "Vorhersage für %s wird geladen…",
     selectedLocationFallback = "ausgewählter Ort",
+    stateSelected = "ausgewählt",
+    stateNotSelected = "nicht ausgewählt",
     forecastErrors = WebForecastErrorStrings(
         offline = "Keine Verbindung zum Vorhersagedienst. Prüfe deine Internetverbindung und versuche es erneut.",
         timeout = "Der Vorhersagedienst hat nicht rechtzeitig geantwortet. Versuche es erneut.",
@@ -632,6 +639,8 @@ val spanishWebStrings = WebStrings(
     chooseLocationPrompt = "Elige una ubicación para cargar un pronóstico de vuelo.",
     loadingForecastFor = "Cargando el pronóstico de %s…",
     selectedLocationFallback = "la ubicación seleccionada",
+    stateSelected = "seleccionado",
+    stateNotSelected = "no seleccionado",
     forecastErrors = WebForecastErrorStrings(
         offline = "No hay conexión con el servicio de pronóstico. Comprueba tu conexión a Internet " +
             "e inténtalo de nuevo.",
@@ -790,6 +799,8 @@ val frenchWebStrings = WebStrings(
     chooseLocationPrompt = "Choisissez un lieu pour charger des prévisions de vol.",
     loadingForecastFor = "Chargement des prévisions pour %s…",
     selectedLocationFallback = "le lieu sélectionné",
+    stateSelected = "sélectionné",
+    stateNotSelected = "non sélectionné",
     forecastErrors = WebForecastErrorStrings(
         offline = "Pas de connexion au service de prévisions. Vérifiez votre connexion Internet et réessayez.",
         timeout = "Le service de prévisions n'a pas répondu à temps. Réessayez.",
@@ -944,6 +955,8 @@ val portugueseWebStrings = WebStrings(
     chooseLocationPrompt = "Escolha um local para carregar uma previsão de voo.",
     loadingForecastFor = "A carregar a previsão para %s…",
     selectedLocationFallback = "o local selecionado",
+    stateSelected = "selecionado",
+    stateNotSelected = "não selecionado",
     forecastErrors = WebForecastErrorStrings(
         offline = "Sem ligação ao serviço de previsão. Verifique a ligação à Internet e tente novamente.",
         timeout = "O serviço de previsão não respondeu a tempo. Tente novamente.",
@@ -1098,6 +1111,8 @@ val russianWebStrings = WebStrings(
     chooseLocationPrompt = "Выберите место, чтобы загрузить прогноз для полётов.",
     loadingForecastFor = "Загрузка прогноза для %s…",
     selectedLocationFallback = "выбранное место",
+    stateSelected = "выбрано",
+    stateNotSelected = "не выбрано",
     forecastErrors = WebForecastErrorStrings(
         offline = "Нет связи с сервисом прогнозов. Проверьте подключение к интернету и повторите попытку.",
         timeout = "Сервис прогнозов не ответил вовремя. Повторите попытку.",
@@ -1253,6 +1268,8 @@ val georgianWebStrings = WebStrings(
     chooseLocationPrompt = "აირჩიე ადგილი, რომ ჩაიტვირთოს ფრენის პროგნოზი.",
     loadingForecastFor = "იტვირთება პროგნოზი %s-ისთვის…",
     selectedLocationFallback = "არჩეული ადგილი",
+    stateSelected = "არჩეულია",
+    stateNotSelected = "არ არის არჩეული",
     forecastErrors = WebForecastErrorStrings(
         offline = "პროგნოზის სერვისთან კავშირი არ არის. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.",
         timeout = "პროგნოზის სერვისმა დროულად არ უპასუხა. სცადეთ ხელახლა.",
@@ -1407,6 +1424,8 @@ val thaiWebStrings = WebStrings(
     chooseLocationPrompt = "เลือกสถานที่เพื่อโหลดการพยากรณ์สำหรับการบิน",
     loadingForecastFor = "กำลังโหลดการพยากรณ์สำหรับ %s…",
     selectedLocationFallback = "สถานที่ที่เลือก",
+    stateSelected = "เลือกอยู่",
+    stateNotSelected = "ไม่ได้เลือก",
     forecastErrors = WebForecastErrorStrings(
         offline = "ไม่มีการเชื่อมต่อกับบริการพยากรณ์ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
         timeout = "บริการพยากรณ์ไม่ตอบสนองทันเวลา ลองอีกครั้ง",
@@ -1560,6 +1579,8 @@ val chineseWebStrings = WebStrings(
     chooseLocationPrompt = "选择一个地点以加载翱翔预报。",
     loadingForecastFor = "正在加载 %s 的预报…",
     selectedLocationFallback = "所选地点",
+    stateSelected = "已选择",
+    stateNotSelected = "未选择",
     forecastErrors = WebForecastErrorStrings(
         offline = "无法连接预报服务。请检查网络连接后重试。",
         timeout = "预报服务未及时响应。请重试。",

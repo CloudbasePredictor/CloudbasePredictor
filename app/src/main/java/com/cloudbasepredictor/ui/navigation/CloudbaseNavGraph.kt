@@ -66,8 +66,9 @@ class ForecastDestinationState internal constructor(
     /** Moves the forecast that is open. */
     val onMapLocationChanged: (PlaceLocation) -> Unit,
     val layout: WindowLayout,
-    /** Closes the forecast beside the map; null where it is the only pane. */
+    /** Closes the forecast; null where it is the page or the only pane. */
     val onClose: (() -> Unit)?,
+    val isBesideMap: Boolean = false,
 )
 
 /** The favorites over the pages. */
@@ -99,6 +100,7 @@ fun CloudbaseNavGraph(
             onMapLocationChanged = state.onMapLocationChanged,
             layout = state.layout,
             onClose = state.onClose,
+            isBesideMap = state.isBesideMap,
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->

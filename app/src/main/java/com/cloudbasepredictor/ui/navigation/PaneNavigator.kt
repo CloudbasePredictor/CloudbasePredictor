@@ -24,6 +24,8 @@ import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.panes.canClose
+import com.cloudbasepredictor.ui.panes.page
 import com.cloudbasepredictor.ui.panes.visiblePanes
 import com.cloudbasepredictor.ui.panes.windowLayout
 
@@ -61,17 +63,18 @@ internal class PaneNavigator(
             hasPlace = place != null,
         )
 
+    /** The one pane, or page, that the rail highlights. */
     val selectedItems: Set<MainNavigationItem>
         get() = when {
             topRoute == null -> emptySet()
             // About is a part of the settings.
             !isPanePageOnTop -> setOf(MainNavigationItem.SETTINGS)
             !hasPanes -> setOf(if (isForecastOnTop) MainNavigationItem.FORECAST else MainNavigationItem.MAP)
-            else -> buildSet {
-                if (visiblePanes.map) add(MainNavigationItem.MAP)
-                if (visiblePanes.forecast) add(MainNavigationItem.FORECAST)
-            }
+            else -> setOf(visiblePanes.page(hasPlace = place != null))
         }
+
+    /** Whether [pane] has a close button, for [hasPanes]. */
+    fun canClose(pane: MainNavigationItem): Boolean = visiblePanes.canClose(pane, hasPlace = place != null)
 
     fun openMap() {
         if (hasPanes) {

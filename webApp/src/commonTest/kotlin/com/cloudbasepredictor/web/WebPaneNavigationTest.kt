@@ -25,7 +25,6 @@ class WebPaneNavigationTest {
     @Test
     fun closedPanesComeBackFromTheRail() {
         assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
-        assertEquals(setOf(MainNavigationItem.MAP, MainNavigationItem.FORECAST), navigation().selectedItems)
 
         navigation().closeMap()
         assertEquals(VisiblePanes(forecast = true, map = false), navigation().visiblePanes)
@@ -37,6 +36,36 @@ class WebPaneNavigationTest {
         assertEquals(VisiblePanes(forecast = false, map = true), navigation().visiblePanes)
         navigation().openForecast()
         assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+    }
+
+    /**
+     * Beside the map the forecast is the page: the rail highlights it alone. Both close, the forecast too, unlike
+     * on Android: a browser window has no other way to the map alone.
+     */
+    @Test
+    fun forecastIsThePageBesideTheMap() {
+        assertEquals(setOf(MainNavigationItem.FORECAST), navigation().selectedItems)
+        assertEquals(true, navigation().canClose(MainNavigationItem.MAP))
+        assertEquals(true, navigation().canClose(MainNavigationItem.FORECAST))
+
+        // The map is there already, so the rail leaves it as it is.
+        navigation().openMap()
+        assertEquals(WebDestination.Forecast, route.destination)
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+
+        navigation().closeMap()
+        assertEquals(setOf(MainNavigationItem.FORECAST), navigation().selectedItems)
+        assertEquals(false, navigation().canClose(MainNavigationItem.FORECAST))
+    }
+
+    /** A forecast that still waits for a place is a prompt beside the map, which is the page then. */
+    @Test
+    fun mapIsThePageBesideAForecastWithoutPlace() {
+        route = route.copy(location = null)
+        assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
+        assertEquals(setOf(MainNavigationItem.MAP), navigation().selectedItems)
+        assertEquals(true, navigation().canClose(MainNavigationItem.FORECAST))
+        assertEquals(false, navigation().canClose(MainNavigationItem.MAP))
     }
 
     @Test

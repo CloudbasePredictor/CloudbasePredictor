@@ -92,13 +92,15 @@ fun WebForecastDestination(
     onTopAltitudeChanged: (Float) -> Unit,
     onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Closes the forecast beside the map; null where it is the only pane. */
+    /** Closes the forecast; null where it is the page or the only pane. */
     onClose: (() -> Unit)? = null,
+    /** The map stands beside the forecast as a pane of its own. */
+    isBesideMap: Boolean = onClose != null,
 ) {
     val location = routeState.location
     if (location == null) {
         WebForecastNoLocation(
-            onOpenMap = onOpenMap.takeIf { onClose == null },
+            onOpenMap = onOpenMap.takeUnless { isBesideMap },
             onClose = onClose,
             onFavoriteLocationsClick = onFavoriteLocationsClick,
             modifier = modifier,
@@ -204,7 +206,7 @@ fun WebForecastDestination(
                 )
             }
         },
-        controls = layout.forecastControls(VisiblePanes(forecast = true, map = onClose != null)),
+        controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
         altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
         dayRowScrollState = dayRowScrollState,
         dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),

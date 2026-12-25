@@ -124,7 +124,7 @@ internal fun PanesOverPages(
             ),
             forecast = {
                 Box(Modifier.withoutInsets(WindowInsetsSides.Bottom, isStacked)) {
-                    ForecastPane(navigator, pages, canClose = visible.areBoth)
+                    ForecastPane(navigator, pages, canClose = navigator.canClose(MainNavigationItem.FORECAST))
                 }
             },
             map = {
@@ -143,7 +143,7 @@ private fun PaneNavigator.mapPane(arrangement: PaneArrangement) = MapPane(
     place = place,
     isForecastOpen = visiblePanes.forecast,
     isBelowForecast = visiblePanes.areBoth && !arrangement.isSideBySide,
-    onClose = ::closeMap.takeIf { visiblePanes.areBoth },
+    onClose = ::closeMap.takeIf { canClose(MainNavigationItem.MAP) },
     onPlaceMoved = { location -> forecastEntry?.moveForecastTo(location) },
 )
 
@@ -158,7 +158,7 @@ private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boole
     val place = navigator.place
     if (entry == null || place == null) {
         ForecastWithoutPlace(
-            onOpenMap = navigator::openMap.takeUnless { canClose },
+            onOpenMap = navigator::openMap.takeUnless { navigator.visiblePanes.map },
             onClose = navigator::closeForecast.takeIf { canClose },
         )
         return
@@ -173,6 +173,7 @@ private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boole
                 onMapLocationChanged = entry::moveForecastTo,
                 layout = navigator.layout,
                 onClose = navigator::closeForecast.takeIf { canClose },
+                isBesideMap = navigator.visiblePanes.areBoth,
             ),
         )
     }

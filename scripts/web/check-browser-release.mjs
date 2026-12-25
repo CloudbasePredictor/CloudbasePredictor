@@ -53,6 +53,7 @@ const PANE_BORDER_WIDTH = 24;
 const PANE_BORDER_NAME = "Resize map and forecast";
 const PANE_CONTROL_NAMES = ["Close forecast", "Refresh", "Open forecast help", "Forecast model: ICON Seamless"];
 const NAVIGATION_NAMES = ["Favorites", "Map", "Forecast", "Settings"];
+const STATE_SUFFIXES = ["selected", "not selected"];
 const FAVORITES_STORAGE_KEY = "cbp.kmp.favorites";
 const FORECAST_LOAD_ERROR =
   "No connection to the forecast service. Check your internet connection and try again.";
@@ -974,7 +975,7 @@ try {
   languageState.germanAfterSelection = hasGermanNavigation(await waitForAccessibility(
     browser,
     (nodes) => hasGermanNavigation(nodes) &&
-      findAccessibleControl(nodes, "Sprache option: Deutsch selected") !== undefined,
+      findAccessibleControl(nodes, "Sprache option: Deutsch ausgewählt") !== undefined,
     config.browser.interactionTimeoutMillis,
     "German interface",
   ));
@@ -3730,6 +3731,12 @@ async function exercisePanes(client, appUrl, apiMocks) {
   );
   const cut = await cutControls(client, PANE_CONTROL_NAMES, { width: start.x, height: 800 });
   check("1280x800 controls of the forecast are whole beside the map", cut.length === 0, cut.join("; "));
+  const page = await railPage(client);
+  check(
+    "beside the map the forecast is the page, which the rail highlights alone, and both panes close",
+    page.forecast && !page.map && page.closesForecast && page.closesMap,
+    JSON.stringify(page),
+  );
 
   // The pointer runs far into the map, which must not move with it.
   const border = { x: start.x - PANE_BORDER_WIDTH / 2, y: 500 };
@@ -3794,6 +3801,13 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await waitForMap(client, "map from the rail");
   const reopened = await mapBounds(client);
   check("the border is remembered after a reload", Math.abs(reopened.x - stepped.x) <= 1, JSON.stringify(reopened));
+  await clickControlWithMouse(client, "Map", timeout);
+  const mapAgain = await settledReading(client, () => mapBounds(client));
+  check(
+    "Map in the rail leaves the map beside the forecast as it is",
+    Math.abs(mapAgain.x - reopened.x) <= 1 && await evaluate(client, `location.hash.startsWith("#/forecast")`),
+    JSON.stringify(mapAgain),
+  );
 
   await clickControlWithMouse(client, "Close forecast", timeout);
   await waitForPage("map");
@@ -3958,6 +3972,16 @@ async function exercisePanes(client, appUrl, apiMocks) {
   check("a forecast without a place can be closed for the map", (await mapBounds(client)).width === 1_200);
   await clickControlWithMouse(client, "Forecast", timeout);
   await waitForPage("forecast");
+  await waitForAccessibleControl(client, "Close forecast", timeout);
+  const promptPage = await railPage(client);
+  check(
+    "beside a forecast without a place the map is the page and only the prompt closes",
+    promptPage.map && !promptPage.forecast && promptPage.closesForecast && !promptPage.closesMap,
+    JSON.stringify(promptPage),
+  );
+  // The map has its close button beside a forecast of a place.
+  await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, MOCK_LOCATION, "thermic")).hash)}`);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map again");
   const switchers = [];
   for (const width of [1_154, 1_157]) {
     await resize(width, 800);
@@ -4015,6 +4039,23 @@ async function exerciseMapLayers(client) {
     JSON.stringify(state),
   );
   return state;
+}
+
+/** What the rail highlights, by the state in the names of its items, and which pane has a close button. */
+async function railPage(client) {
+  const nodes = await accessibilitySnapshot(client);
+  const isSelected = (name) => findAccessibleControl(nodes, `${name} selected`)?.name.trim() === `${name} selected`;
+  const closesMap = await evaluate(
+    client,
+    `(() => { const close = document.querySelector(".cloudbase-map-close");
+      return close !== null && getComputedStyle(close).display !== "none"; })()`,
+  );
+  return {
+    forecast: isSelected("Forecast"),
+    map: isSelected("Map"),
+    closesForecast: findAccessibleControl(nodes, "Close forecast") !== undefined,
+    closesMap,
+  };
 }
 
 function hasMap(client) {
@@ -4579,7 +4620,9 @@ async function clickAccessibleControl(client, name, timeoutMillis) {
 
 function findAccessibleControl(nodes, name) {
   const controls = nodes.filter((node) => INTERACTIVE_ROLES.has(node.role));
+  // A name with its state, such as "Forecast selected" in the rail, before others that only begin alike.
   return controls.find((node) => node.name.trim() === name) ??
+    controls.find((node) => STATE_SUFFIXES.some((state) => node.name.trim() === `${name} ${state}`)) ??
     controls.find((node) => node.name.trim().startsWith(`${name} `));
 }
 

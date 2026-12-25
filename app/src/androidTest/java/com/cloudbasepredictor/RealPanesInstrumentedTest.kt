@@ -4,12 +4,14 @@ import android.content.pm.ActivityInfo
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -76,7 +78,9 @@ class RealPanesInstrumentedTest {
         repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
         composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertIsDisplayed()
 
-        composeRule.onNodeWithTag(ForecastTestTags.CLOSE_BUTTON).performClick()
+        // Beside the map only the map has a close button; the forecast is closed as a restart would find it.
+        composeRule.onAllNodesWithTag(ForecastTestTags.CLOSE_BUTTON).assertCountEquals(0)
+        composeRule.runOnUiThread { graph.panePreferences.isForecastOpen = false }
         composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertDoesNotExist()
         openForecastFromMap()
         composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertIsDisplayed()

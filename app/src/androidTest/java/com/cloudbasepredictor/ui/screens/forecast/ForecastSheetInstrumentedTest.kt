@@ -3,7 +3,15 @@ package com.cloudbasepredictor.ui.screens.forecast
 import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.panes.WindowLayout
@@ -20,6 +29,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_OPTION_
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTOR_BUTTON
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -90,6 +100,28 @@ class ForecastSheetInstrumentedTest {
         }
     }
 
+    /** On a window 411 dp high or lower the help shows more than its first lines and scrolls to its end. */
+    @Test
+    fun help_scrollsToItsEnd() {
+        if (exists(ForecastTestTags.HELP_BUTTON)) {
+            composeRule.onNodeWithTag(ForecastTestTags.HELP_BUTTON).performClick()
+        } else {
+            composeRule.onNodeWithTag(MODEL_SELECTOR_BUTTON).performClick()
+            composeRule.onNodeWithTag(ForecastTestTags.MODEL_LIST_HELP).performClick()
+        }
+        val body = composeRule.onNode(hasAnyAncestor(isDialog()) and hasScrollAction())
+        body.assertIsDisplayed()
+        val shownDp = with(composeRule.density) { body.fetchSemanticsNode().boundsInRoot.height.toDp() }
+        assertTrue("the help shows only $shownDp", shownDp >= MIN_HELP_HEIGHT)
+
+        val range = body.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        body.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, range.maxValue()) }
+        composeRule.waitForIdle()
+        assertEquals(range.maxValue(), range.value(), 1f)
+        val close = composeRule.activity.getString(R.string.action_close)
+        composeRule.onNode(hasAnyAncestor(isDialog()) and hasClickAction() and hasText(close)).assertIsDisplayed()
+    }
+
     private fun dragSheet(from: String, dragUp: Boolean) {
         composeRule.onNodeWithTag(from).performTouchInput {
             val distance = DRAG_DISTANCE.toPx()
@@ -105,5 +137,9 @@ class ForecastSheetInstrumentedTest {
         const val FIRST_DAY = DAY_CHIP_PREFIX + "0"
         val DRAG_DISTANCE = 600.dp
         const val TIMEOUT_MILLIS = 10_000L
+
+        // Six lines of the body text.
+        val MIN_HELP_HEIGHT = 120.dp
+
     }
 }
