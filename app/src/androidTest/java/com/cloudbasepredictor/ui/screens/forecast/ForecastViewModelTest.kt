@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsMatcher
@@ -351,22 +353,12 @@ private class BlockingForecastRepository : ForecastRepository {
     val nextRequestStarted = CountDownLatch(1)
     val requestedModels = CopyOnWriteArrayList<ForecastModel>()
 
-    override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> {
-        return flowOf(null)
-    }
-
-    override fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int,
-    ): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
         model: ForecastModel,
         forecastDays: Int,
-    ) {
+    ): ForecastSnapshot {
         requestedModels.add(model)
         if (model == ForecastModel.ICON_SEAMLESS) {
             initialRequestStarted.countDown()
@@ -378,9 +370,19 @@ private class BlockingForecastRepository : ForecastRepository {
         } else {
             nextRequestStarted.countDown()
         }
+        return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+    override val cacheGeneration: Flow<ForecastCacheGeneration> =
+        flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+    override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> = flowOf(snapshot)
 
     override suspend fun clearAllCaches() = Unit
 }
@@ -390,22 +392,12 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
     val secondRequestStarted = CountDownLatch(1)
     val requestCount = AtomicInteger(0)
 
-    override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> {
-        return flowOf(null)
-    }
-
-    override fun isCached(
-        placeId: String,
-        model: ForecastModel,
-        minimumForecastDays: Int,
-    ): Boolean = false
-
     override suspend fun loadForecast(
         place: SavedPlace,
         forceRefresh: Boolean,
         model: ForecastModel,
         forecastDays: Int,
-    ) {
+    ): ForecastSnapshot {
         val startedRequestCount = requestCount.incrementAndGet()
         if (startedRequestCount == 1) {
             initialRequestStarted.countDown()
@@ -413,9 +405,19 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
         } else {
             secondRequestStarted.countDown()
         }
+        return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
 
     override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
+
+    override val cacheGeneration: Flow<ForecastCacheGeneration> =
+        flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+    override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+    override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> = flowOf(snapshot)
 
     override suspend fun clearAllCaches() = Unit
 }
@@ -479,9 +481,9 @@ private class FakeAppStringResources : AppStringResources {
     override fun getString(resId: Int, vararg formatArgs: Any): String =
         "res:$resId${formatArgs.joinToString(prefix = "(", postfix = ")")}"
 
-    override fun formatWeekday(isoDate: String): String = "weekday:$isoDate"
+    override fun formatWeekday(date: ForecastDate): String = "weekday:${date.toIsoString()}"
 
-    override fun formatDayMonth(isoDate: String): String = "date:$isoDate"
+    override fun formatDayMonth(date: ForecastDate): String = "date:${date.toIsoString()}"
 }
 
 private class FakeUnitSettingsRepository : UnitSettingsRepository {

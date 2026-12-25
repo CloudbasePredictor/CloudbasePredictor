@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.remote
 
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.forecastDaysAsked
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.IOException
 
@@ -66,6 +67,9 @@ class OpenMeteoRemoteDataSource(
      * if the requested model is not available for that location. When the service rejects a
      * variable name instead, the request is repeated once with the reduced variable list.
      *
+     * The requested model is asked for [forecastDays]; a fallback model for its own horizon, so the days
+     * follow the model that answers (see [forecastDaysAsked]).
+     *
      * Returns a pair of (actualModel, forecastData).
      */
     @Suppress("ThrowsCount")
@@ -79,7 +83,8 @@ class OpenMeteoRemoteDataSource(
         var variables = ForecastVariables()
         while (true) {
             try {
-                val data = getHourlyForecast(latitude, longitude, currentModel, forecastDays, variables)
+                val days = forecastDaysAsked(requestedModel, currentModel, forecastDays)
+                val data = getHourlyForecast(latitude, longitude, currentModel, days, variables)
                 return currentModel to data
             } catch (exception: RemoteApiException) {
                 if (exception.statusCode != HttpStatusCode.BadRequest.value) throw exception

@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.forecastHorizonDays
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
@@ -49,6 +50,13 @@ fun forecastExpiresAtMillis(
 fun forecastRefreshAtMillis(fetchedAtMillis: Long, expiresAtMillis: Long, nowMillis: Long): Long =
     if (fetchedAtMillis > nowMillis + CLOCK_TOLERANCE_MILLIS) nowMillis else expiresAtMillis
 
+/**
+ * True when a forecast that asked for [forecastDays] of [resolvedModel] serves a request for
+ * [minimumForecastDays]: a fallback model with a shorter horizon was asked for all of its days.
+ */
+fun coversForecastDays(forecastDays: Int, resolvedModel: ForecastModel?, minimumForecastDays: Int): Boolean =
+    forecastDays >= minOf(minimumForecastDays, resolvedModel?.forecastHorizonDays ?: minimumForecastDays)
+
 /** A durable cache record decoded for display. */
 data class SavedForecast(
     val hourlyData: HourlyForecastData,
@@ -60,9 +68,9 @@ data class SavedForecast(
     /** True when this record can be shown instead of downloading a new forecast. */
     fun isCurrent(minimumForecastDays: Int, nowMillis: Long): Boolean =
         nowMillis < forecastRefreshAtMillis(fetchedAtMillis, expiresAtMillis, nowMillis) &&
-            forecastDays >= minimumForecastDays &&
-            hourlyData.dailyForecasts.size >= minimumForecastDays &&
-            hourlyData.hasRequiredForecastWindow(minimumForecastDays)
+            coversForecastDays(forecastDays, resolvedModel, minimumForecastDays) &&
+            // Every day kept must still be complete: an older version could save one with a gap.
+            hourlyData.hasRequiredForecastWindow(minOf(forecastDays, hourlyData.dailyForecasts.size))
 
     /** True when this record is still worth showing after a failed download. */
     fun isUsableOffline(nowMillis: Long): Boolean =

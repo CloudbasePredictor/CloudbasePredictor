@@ -83,7 +83,7 @@ class HardcodedUiTextTest {
             "TopLevelDestination.kt",
             "ForecastTestTags.kt",
             "MapLayerStyle.kt",
-            "ForecastReadyUiStateFactory.kt",
+            "EnglishForecastTexts.kt",
         )
 
         /** Settled abbreviations, formats, data keys and the chart states that screen readers speak in English. */

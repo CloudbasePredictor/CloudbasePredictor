@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.settings
 
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
@@ -128,20 +129,24 @@ class SettingsViewModelTest {
         var clearAllCachesCallCount = 0
         var mapTileCacheCleared = false // Always false: map tiles are external
 
-        override fun observeForecast(place: SavedPlace, model: ForecastModel): Flow<ForecastSnapshot?> =
-            flowOf(null)
-
-        override fun isCached(placeId: String, model: ForecastModel, minimumForecastDays: Int): Boolean =
-            false
-
         override suspend fun loadForecast(
             place: SavedPlace,
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ) {}
+        ): ForecastSnapshot = throw UnsupportedOperationException()
 
         override suspend fun cleanupOldForecasts(cutoffMillis: Long) {}
+
+        override val cacheGeneration: Flow<ForecastCacheGeneration> =
+            flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
+            flowOf(snapshot)
 
         override suspend fun clearAllCaches() {
             clearAllCachesCallCount++

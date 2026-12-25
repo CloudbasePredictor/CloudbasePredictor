@@ -3,17 +3,18 @@ package com.cloudbasepredictor.web.forecast
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
-import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.SavedForecast
 import com.cloudbasepredictor.data.forecast.forecastExpiresAtMillis
 import com.cloudbasepredictor.data.forecast.forecastRefreshAtMillis
-import com.cloudbasepredictor.data.forecast.hasRequiredForecastWindow
+import com.cloudbasepredictor.data.forecast.acceptedForecastWindow
 import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
 import com.cloudbasepredictor.data.forecast.toSavedForecast
+import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.forecastDaysAsked
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
@@ -62,15 +63,16 @@ class WebForecastRepository(
             readUsableCache(placeId, requestedModel, forecastDays)?.let { return it }
         }
 
-        val (resolvedModel, hourlyData) = source.fetch(location, requestedModel, forecastDays)
-        if (!hourlyData.hasRequiredForecastWindow(forecastDays)) throw IncompleteForecastDataException()
+        val (resolvedModel, downloaded) = source.fetch(location, requestedModel, forecastDays)
+        val daysAsked = forecastDaysAsked(requestedModel, resolvedModel, forecastDays)
+        val hourlyData = downloaded.acceptedForecastWindow(daysAsked) { shownDays(placeId, requestedModel) }
         val fetchedAtMillis = nowMillis()
         cacheStore.upsert(
             ForecastCacheRecord(
                 placeId = placeId,
                 requestedModelApiName = requestedModel.apiName,
                 resolvedModelApiName = resolvedModel.apiName,
-                forecastDays = hourlyData.dailyForecasts.size.coerceAtMost(forecastDays),
+                forecastDays = daysAsked,
                 hourlyDataJson = json.encodeToString(HourlyForecastData.serializer(), hourlyData),
                 fetchedAtMillis = fetchedAtMillis,
                 nextExpectedUpdateMillis = nextExpectedModelUpdateMillis(
@@ -97,6 +99,14 @@ class WebForecastRepository(
             ?.toSavedForecast(json)
             ?.takeIf { it.isUsableOffline(nowMillis()) }
             ?.toResult()
+
+    /** The days from today on of the saved forecast that a download would replace. */
+    private suspend fun shownDays(placeId: String, requestedModel: ForecastModel): Int =
+        cacheStore.read(placeId, requestedModel.apiName)
+            ?.toSavedForecast(json)
+            ?.takeIf { it.isUsableOffline(nowMillis()) }
+            ?.hourlyData?.withoutPastDays(nowMillis())?.dailyForecasts?.size
+            ?: 0
 
     private suspend fun readUsableCache(
         placeId: String,

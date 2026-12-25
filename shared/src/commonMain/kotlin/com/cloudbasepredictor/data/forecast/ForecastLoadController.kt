@@ -14,6 +14,8 @@ import kotlinx.coroutines.sync.Mutex
 /**
  * One forecast target's load state. Platform adapters supply fetching, clocks, expiry, and the
  * saved forecast shown while a download is slow or after it failed.
+ *
+ * Not thread-safe: call it from one thread, such as the main one.
  */
 class ForecastLoadController<T : Any>(
     private val fetch: suspend (forceRefresh: Boolean) -> T,
@@ -21,6 +23,8 @@ class ForecastLoadController<T : Any>(
     private val nowMillis: () -> Long,
     private val readSaved: suspend () -> T? = { null },
     private val timeSource: TimeSource = TimeSource.Monotonic,
+    /** A forecast shown from the start, such as one still in memory; [runAutoRefresh] refreshes it when due. */
+    initial: T? = null,
 ) {
     data class State<T>(
         val value: T? = null,
@@ -33,10 +37,12 @@ class ForecastLoadController<T : Any>(
         internal fun loading() = copy(isLoading = true, error = if (value == null) null else error)
     }
 
-    private val mutableState = MutableStateFlow(State<T>())
+    private val mutableState = MutableStateFlow(State(value = initial))
     val state = mutableState.asStateFlow()
     private val requestMutex = Mutex()
-    private val scheduledRefresh = MutableStateFlow<Schedule?>(null)
+    private val scheduledRefresh = MutableStateFlow(
+        initial?.let { value -> Schedule(generation = 0, deadlineMillis = { now -> refreshAtMillis(value, now) }) },
+    )
     private var scheduleGeneration = 0L
     private var failures = 0
     private var serverWait: RetryWait? = null
