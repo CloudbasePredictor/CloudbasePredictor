@@ -11,6 +11,8 @@ class ForecastChartStrings(
     val windNoData: String,
     // In the 10 m row of the wind chart for calm air: a short word; "0" where it does not fit.
     val windCalm: String,
+    // Names the gust strip under the 10 m row (in the narrow axis column) and its value at the tapped hour.
+    val windGusts: String,
     // Beside the temperature of the air parcel in the Stüve diagram.
     val parcel: String,
     // Values at the tapped point of the thermic chart.

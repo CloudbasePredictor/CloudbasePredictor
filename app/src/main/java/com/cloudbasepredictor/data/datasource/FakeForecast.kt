@@ -70,6 +70,7 @@ private fun fakeHour(day: DailyForecast, hour: Int): HourlyPoint {
         sunshineDurationS = if (isDay) 3_000.0 else 0.0,
         isDay = if (isDay) 1.0 else 0.0,
         pressureLevels = PRESSURE_LEVELS_HPA.map { pressureHpa -> fakeLevel(pressureHpa, meanC) },
+        windGusts10mKmh = SURFACE_GUST_KMH,
     )
 }
 
@@ -92,5 +93,6 @@ private const val GROUND_M = 500.0
 private const val LAPSE_C_PER_M = 0.0065
 private const val DEW_POINT_SPREAD_C = 1.0
 private const val SURFACE_WIND_KMH = 8.0
+private const val SURFACE_GUST_KMH = 18.0
 private const val WEST_DEG = 270.0
 private val PRESSURE_LEVELS_HPA = listOf(950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250)

@@ -165,6 +165,15 @@ class WebLanguageTest {
         }
     }
 
+    /** The gust strip is named in the altitude axis column, 52 dp wide, which holds 10 characters at 8 sp. */
+    @Test
+    fun gustLabelFitsTheAxisColumn() {
+        AppLanguage.entries.forEach { language ->
+            val gusts = webStringsFor(language).forecastChart.windGusts
+            assertTrue(gusts.isNotBlank() && gusts.length <= GUST_LABEL_CHARACTERS, "$language: $gusts")
+        }
+    }
+
     @Test
     fun forecastAgeIsTranslatedAndDrawable() {
         assertEquals("12 h old", englishWebStrings.forecastAge.text(ForecastAge(12, ForecastAgeUnit.HOURS)))
@@ -302,6 +311,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     windSummary,
     windModelLevelsInfo,
     windSurfaceRowInfo,
+    windGustsInfo,
     windMoistureTitle,
     windCclLine,
     cloudTitle,
@@ -318,3 +328,5 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     windScaleStart,
     scaleMaximum,
 )
+
+private const val GUST_LABEL_CHARACTERS = 10

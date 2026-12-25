@@ -21,6 +21,9 @@ Real Open-Meteo API responses saved as JSON for deterministic testing and screen
 The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the
 place itself and then 8 directions clockwise from north at 2, 5 and 10 km.
 
+The hourly `wind_gusts_10m` values were added later from the Open-Meteo historical forecast API for
+the same day and model (`icon_seamless`), since the snapshot predates the gust request.
+
 ### Usage
 
 When `DataSourcePreference.SIMULATED` is selected in settings, the app reads both

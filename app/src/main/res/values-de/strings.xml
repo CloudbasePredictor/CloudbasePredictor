@@ -217,6 +217,7 @@
     <string name="chart_rain">Regen</string>
     <string name="chart_wind_no_data">Keine Winddaten in diesen Höhen.</string>
     <string name="chart_wind_calm">Stille</string>
+    <string name="chart_wind_gusts">Böen</string>
     <string name="chart_parcel">Paket</string>
     <string name="chart_altitude">Höhe</string>
     <string name="chart_air_lift">Steigen</string>
@@ -275,6 +276,7 @@
     <string name="help_wind_summary">Die Farben der Windgeschwindigkeit reichen von blau über grün bis rot; rot markiert das Skalenmaximum ({unit}):</string>
     <string name="help_wind_model_levels_info">Markierungen am rechten Rand zeigen Höhen mit direkten Winddaten des Modells. Werte dazwischen werden für die gewählte Stunde interpoliert.</string>
     <string name="help_wind_surface_row">Die Zeile „10 m“ zeigt den vorhergesagten Wind 10 m über dem Boden in derselben Farbskala. Ein Strich bedeutet keine Daten; „Stille“ oder 0 bedeutet Windstille. Tippe auf die Zeile für den genauen Wert der Stunde.</string>
+    <string name="help_wind_gusts">Der schmale Streifen unter der Zeile „10 m“ zeigt die vorhergesagten Böen 10 m über dem Boden in derselben Farbskala; graue Schraffur bedeutet, dass das Modell für diese Stunde keine Böe angibt. Tippe auf die Zeile oder den Streifen für die genaue Böe.</string>
     <string name="help_wind_moisture_title">Feuchtigkeitshinweise:</string>
     <string name="help_wind_ccl_line">Orange CCL-Linie – geschätzte Cumulus-Basis bei ausreichender Erwärmung.</string>
 

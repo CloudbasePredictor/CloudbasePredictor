@@ -361,6 +361,16 @@ class DesignSystemScreenshotCaptureTest {
     }
 
     @Test
+    fun captureForecastWindGustsPartlyMissing() {
+        captureWindWithEveningGustsMissing("forecast_wind_gusts_partly_missing", darkTheme = false)
+    }
+
+    @Test
+    fun captureForecastWindGustsPartlyMissingDark() {
+        captureWindWithEveningGustsMissing("forecast_wind_gusts_partly_missing_dark", darkTheme = true)
+    }
+
+    @Test
     fun captureForecastLoadingLight() {
         captureScreen("forecast_loading_light") {
             CloudbasePredictorTheme {
@@ -926,6 +936,23 @@ class DesignSystemScreenshotCaptureTest {
         }
     }
 
+    /** The gust strip with the evening hours missing, which it hatches in grey. */
+    private fun captureWindWithEveningGustsMissing(name: String, darkTheme: Boolean) {
+        val state = simulatedState(mode = ForecastMode.WIND)
+        val surfaceWind = state.windChart.surfaceWind.map { sample ->
+            if (sample.hour >= GUSTS_MISSING_FROM_HOUR) sample.copy(gustKmh = null) else sample
+        }
+        captureScreen(name) {
+            CloudbasePredictorTheme(darkTheme = darkTheme) {
+                ForecastScreen(
+                    uiState = state.copy(windChart = state.windChart.copy(surfaceWind = surfaceWind)),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
     private fun simulatedState(
         mode: ForecastMode,
         dayIndex: Int = 0,
@@ -1294,5 +1321,8 @@ class DesignSystemScreenshotCaptureTest {
 
     private companion object {
         const val OUTPUT_DIR = "CloudbaseDesignSystemScreenshots"
+
+        /** From this hour on the partly gusty forecast has no gust values. */
+        const val GUSTS_MISSING_FROM_HOUR = 18
     }
 }

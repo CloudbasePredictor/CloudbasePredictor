@@ -27,6 +27,9 @@ import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderWindForecastCh
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
+/** Gusts of the partly gusty preview where the placeholder chart has none, as a multiple of the mean wind. */
+private const val GUST_FACTOR = 1.6f
+
 /** Realistic, deterministic forecast fixtures shared by all forecast UI previews. */
 object ForecastPreviewData {
     const val noThermalsMessage = "Unfortunately, no thermals are expected."
@@ -93,6 +96,28 @@ object ForecastPreviewData {
     /** A place without a name: its coordinates stand in the header, the longest usual name. */
     val coordinatesName = "${savedPlace.latitude}, ${savedPlace.longitude}"
 
+    /**
+     * A forecast saved before gusts were requested: no hour has a gust, so the chart draws no gust strip and
+     * keeps its old height.
+     */
+    val windWithoutGustsState = readyState.copy(
+        selectedForecastMode = ForecastMode.WIND,
+        windChart = readyState.windChart.copy(
+            surfaceWind = readyState.windChart.surfaceWind.map { it.copy(gustKmh = null) },
+        ),
+    )
+
+    /** A forecast where every third hour has no gust: the gust strip hatches those hours in grey. */
+    val windPartlyGustyState = readyState.copy(
+        selectedForecastMode = ForecastMode.WIND,
+        windChart = readyState.windChart.copy(
+            surfaceWind = readyState.windChart.surfaceWind.mapIndexed { index, sample ->
+                val gustKmh = sample.gustKmh ?: (sample.speedKmh ?: 0f) * GUST_FACTOR
+                sample.copy(gustKmh = if (index % 3 == 2) null else gustKmh)
+            },
+        ),
+    )
+
     val windWithoutLevelsState = readyState.copy(
         selectedForecastMode = ForecastMode.WIND,
         windChart = readyState.windChart.copy(
@@ -132,6 +157,7 @@ object ForecastPreviewData {
         windSummary = "Wind speed colors run from blue through green to red; red marks the scale maximum ({unit}):",
         windModelLevelsInfo = "Right-edge markers show heights with direct model wind data. Values between them are interpolated for the selected hour.",
         windSurfaceRowInfo = "The “10 m” row shows the forecast wind 10 m above the ground on the same color scale. A dash means no data; calm or 0 means no wind. Tap the row for the exact value of the hour.",
+        windGustsInfo = "The thin strip under the “10 m” row shows the forecast gusts 10 m above the ground on the same color scale; grey hatching means the model gives no gust for that hour. Tap the row or the strip for the exact gust.",
         windMoistureTitle = "Moisture cues:",
         windCclLine = "Orange CCL line - estimated cumulus base when heating is sufficient.",
         cloudTitle = "Cloud forecast help",
@@ -156,6 +182,7 @@ object ForecastPreviewData {
         rain = "Rain",
         windNoData = "No wind data at these heights.",
         windCalm = "calm",
+        windGusts = "gusts",
         parcel = "Parcel",
         altitude = "Alt",
         airLift = "Air lift",
