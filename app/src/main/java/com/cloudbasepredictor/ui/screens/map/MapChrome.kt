@@ -230,8 +230,9 @@ private fun MapButtonGroup(
 
 /**
  * Stacks the attribution at the bottom, the card above it and the buttons above the card. Where the
- * card leaves room at the right edge, the buttons stay at the bottom beside it. A card taller than the
- * room above it covers the buttons, which do not climb past [groupTop].
+ * card leaves room at the right edge, the buttons stay at the bottom beside it. Where the buttons do
+ * not fit whole between [groupTop] and the card, they are not placed until the card goes away: a
+ * button that the card covers only in part would keep a sliver that still takes taps.
  */
 @Composable
 private fun MapBottomLayout(
@@ -260,17 +261,20 @@ private fun MapBottomLayout(
         val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
         val isBesideCard = (width - cardWidth) / 2 >= buttonsWidth
         val lowest = aboveAttribution - buttonsHeight
-        val buttonsY = if (isBesideCard) {
-            lowest
-        } else {
-            (aboveAttribution - cardHeight - buttonsHeight).coerceIn(minOf(groupTop.roundToPx(), lowest), lowest)
+        val aboveCard = aboveAttribution - cardHeight - buttonsHeight
+        val buttonsY = when {
+            isBesideCard || cardHeight == 0 -> lowest
+            aboveCard >= groupTop.roundToPx() -> minOf(aboveCard, lowest)
+            else -> null
         }
 
         layout(width, height) {
-            var y = buttonsY
-            buttonPlaceables.forEach { placeable ->
-                placeable.place(width - placeable.width, y)
-                y += placeable.height
+            var y = buttonsY ?: 0
+            if (buttonsY != null) {
+                buttonPlaceables.forEach { placeable ->
+                    placeable.place(width - placeable.width, y)
+                    y += placeable.height
+                }
             }
             cardPlaceables.forEach { it.place((width - it.width) / 2, aboveAttribution - it.height) }
             attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
