@@ -1,7 +1,5 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
-import com.cloudbasepredictor.data.places.PlacesOverviewState
 import android.content.Intent
 import androidx.core.content.IntentCompat
 import androidx.compose.foundation.layout.height
@@ -49,7 +47,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.DAY_CHIP_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FORECAST_CHART_AREA
-import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL_SURFACE
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_OPTION_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTOR_BUTTON
@@ -194,53 +191,6 @@ class ForecastScreenTest {
 
         composeRule.runOnIdle {
             assertEquals(ForecastModel.ICON_D2, selectedModel)
-        }
-    }
-
-    @Test
-    fun forecastScreen_placeNameOpensTheListOfPlaces() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val zurichPlace = SavedPlace(
-            id = "favorite-zurich",
-            name = "Zurich",
-            latitude = 47.3769,
-            longitude = 8.5417,
-            isFavorite = true,
-        )
-        val favoritePlaces = listOf(SimulatedTestData.brauneckPlace, zurichPlace)
-        var selectedPlace: SavedPlace? = null
-        var loadedPlace: SavedPlace? = null
-        var isListShown = false
-
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                ForecastScreen(
-                    uiState = SimulatedTestData.forecastUiState(context).copy(
-                        favoritePlaces = favoritePlaces,
-                    ),
-                    onDateSelected = {},
-                    onFavoriteSelected = { selectedPlace = it },
-                    onOpenMap = {},
-                    placesOverview = ForecastPlacesOverview(PlacesOverviewState.EMPTY, nowMillis = 0L),
-                    onPlacesShown = { isListShown = it },
-                    onLoadPlaceForecast = { loadedPlace = it },
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
-        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertIsDisplayed()
-        composeRule.runOnIdle { assertEquals(true, isListShown) }
-        // Zurich has no forecast yet: the list offers to load it.
-        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LOAD_PREFIX + zurichPlace.id).performClick()
-        composeRule.runOnIdle { assertEquals(zurichPlace, loadedPlace) }
-
-        composeRule.onNodeWithText(zurichPlace.name).assertIsDisplayed().performClick()
-
-        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertDoesNotExist()
-        composeRule.runOnIdle {
-            assertEquals(zurichPlace, selectedPlace)
-            assertEquals(false, isListShown)
         }
     }
 

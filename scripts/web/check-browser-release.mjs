@@ -3540,10 +3540,19 @@ async function exerciseHistory(client, appUrl, apiMocks) {
   const name = `Places: ${MOCK_LOCATION.name}`;
   const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
   check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
-  // The place name opens the list of places, where a tap on another place opens it.
+  // The place name opens the list of places. The second favorite has no saved forecast: the list offers to
+  // load it, then a tap on one of its days opens that place on that day.
   await clickControlWithMouse(client, name, timeout);
   apiMocks.location = second;
-  await clickControlWithMouse(client, "Second", timeout);
+  await clickControlWithMouse(client, "Load forecast", timeout);
+  const secondDay = await waitForAccessibility(
+    client,
+    (snapshot) => snapshot.some((node) => node.role === "button" && node.name.trim().startsWith("Second, ")),
+    timeout,
+    "days of the second favorite",
+  ).then(() => true, () => false);
+  check("a forecast loaded in the list of places shows its days", secondDay);
+  await clickControlWithMouse(client, "Second,", timeout);
   await waitForAccessibleControl(client, "Places: Second", timeout, "second favorite");
   await clickControlWithMouse(client, "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");

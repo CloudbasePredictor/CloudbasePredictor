@@ -556,6 +556,7 @@ class ScreenshotCaptureTest {
                     PlacesOverviewList(
                         strings = forecastScreenStrings().places,
                         formatAge = PlacesOverviewPreviewData::age,
+                        errorText = forecastScreenStrings()::loadError,
                         rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
                         days = data.dayChips,
                         selectedDate = data.dayChips.first().date,

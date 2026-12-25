@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.places.DayKind
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.places.DaySummary
 import com.cloudbasepredictor.data.places.GoodHour
 import com.cloudbasepredictor.data.places.NoFlyingReason
@@ -86,6 +88,8 @@ import kotlin.math.roundToInt
 fun PlacesOverviewList(
     strings: PlacesOverviewStrings,
     formatAge: (ForecastAge) -> String,
+    /** What a failed download says at its place, as on the forecast screen. */
+    errorText: (ForecastLoadError) -> String,
     rows: PlacesOverviewRows,
     days: List<ForecastDayChipUiModel>,
     selectedDate: String?,
@@ -101,7 +105,7 @@ fun PlacesOverviewList(
         val columns = ((maxWidth - SIDE_PADDING * 2 - MIN_NAME_WIDTH) / (CELL_WIDTH + CELL_GAP)).toInt()
             .coerceIn(1, MAX_DAY_COLUMNS)
         val shownDays = days.take(columns)
-        val context = CellContext(strings, units, nowMillis, formatAge)
+        val context = CellContext(strings, units, nowMillis, formatAge, errorText)
         Column(modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(bottom = 12.dp)) {
             PlacesTitle(strings.title, modelName)
             DayHeader(shownDays, selectedDate)
@@ -109,13 +113,13 @@ fun PlacesOverviewList(
             if (rows.near.isNotEmpty() && currentName != null) {
                 SectionTitle(strings.nearSection.replace("%s", currentName))
                 rows.near.forEach {
-                    PlaceRow(it, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                    PlaceRow(it, false, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
                 }
             }
             if (rows.farther.isNotEmpty()) {
                 SectionTitle(strings.fartherSection)
                 rows.farther.forEach {
-                    PlaceRow(it, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                    PlaceRow(it, true, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
                 }
             }
             if (rows.near.size + rows.farther.size <= 1) {
@@ -137,6 +141,7 @@ private class CellContext(
     val units: DisplayUnits,
     val nowMillis: Long,
     val formatAge: (ForecastAge) -> String,
+    val errorText: (ForecastLoadError) -> String,
 )
 
 @Composable
@@ -168,22 +173,23 @@ private fun DayHeader(days: List<ForecastDayChipUiModel>, selectedDate: String?)
     ) {
         Spacer(Modifier.weight(1f))
         days.forEach { day ->
-            val selected = day.date == selectedDate
+            val isSelected = day.date == selectedDate
             val colors = MaterialTheme.colorScheme
             Column(
                 modifier = Modifier
+                    .semantics(mergeDescendants = true) { selected = isSelected }
                     .width(CELL_WIDTH)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) colors.secondaryContainer else Color.Transparent)
+                    .background(if (isSelected) colors.secondaryContainer else Color.Transparent)
                     .padding(vertical = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val color = if (selected) colors.onSecondaryContainer else colors.onSurface
+                val color = if (isSelected) colors.onSecondaryContainer else colors.onSurface
                 Text(day.title, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
                 Text(
                     text = day.date.takeLast(2).trimStart('0'),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
@@ -205,6 +211,8 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun PlaceRow(
     row: PlacesOverviewRow,
+    /** A farther place always tells how old its forecast is: it does not load by itself. */
+    isFarther: Boolean,
     days: List<ForecastDayChipUiModel>,
     selectedDate: String?,
     context: CellContext,
@@ -214,7 +222,6 @@ private fun PlaceRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val forecast = row.entry.forecast
-    val isOld = forecast?.isOutdated(context.nowMillis) == true
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,24 +232,29 @@ private fun PlaceRow(
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlaceName(row, context, onPlaceSelected, modifier = Modifier.weight(1f))
-        if (forecast == null) {
+        PlaceName(row, isFarther, context, onPlaceSelected, modifier = Modifier.weight(1f))
+        val cellsWidth = CELL_WIDTH * days.size + CELL_GAP * (days.size - 1).coerceAtLeast(0)
+        if (forecast == null && row.entry.isReading) {
+            // Not read yet: a forecast may be saved, so nothing offers to load one.
+            Spacer(Modifier.width(cellsWidth).height(CELL_HEIGHT))
+        } else if (forecast == null) {
             LoadButton(
                 label = context.strings.loadForecast,
                 isLoading = row.entry.isLoading,
                 onClick = { onLoad(row.place) },
                 modifier = Modifier
-                    .width(CELL_WIDTH * days.size + CELL_GAP * (days.size - 1).coerceAtLeast(0))
+                    .width(cellsWidth)
                     .testTag("${ForecastTestTags.PLACES_LOAD_PREFIX}${row.place.id}"),
             )
         } else {
             val byDate = forecast.summary.days.associateBy(DaySummary::date)
-            days.forEach { day ->
+            // The days start today; a later day is out of date as late as the chart marks it.
+            days.forEachIndexed { dayIndex, day ->
                 DayCell(
                     place = row.place,
                     dayTitle = day.title,
                     summary = byDate[day.date],
-                    isOld = isOld,
+                    isOld = forecast.isOutdated(context.nowMillis, dayIndex),
                     isSelected = day.date == selectedDate,
                     context = context,
                     onClick = { onDaySelected(row.place, day.date) },
@@ -256,6 +268,7 @@ private fun PlaceRow(
 @Composable
 private fun PlaceName(
     row: PlacesOverviewRow,
+    isFarther: Boolean,
     context: CellContext,
     onPlaceSelected: (SavedPlace) -> Unit,
     modifier: Modifier = Modifier,
@@ -263,16 +276,18 @@ private fun PlaceName(
     val colors = MaterialTheme.colorScheme
     val contentColor = if (row.isCurrent) colors.onPrimaryContainer else colors.onSurface
     val forecast = row.entry.forecast
+    val error = row.entry.error
     val details = when {
         row.isCurrent -> context.strings.shownNow
         else -> listOfNotNull(
             row.distanceMeters?.let { formatDistance(it, context.units, context.strings) },
-            forecast?.takeIf { it.isOutdated(context.nowMillis) }
+            forecast?.takeIf { isFarther || it.isOutdated(context.nowMillis) }
                 ?.let { context.formatAge(forecastAge(it.fetchedAtMillis, context.nowMillis)) },
         ).joinToString(" · ")
     }
     Column(
         modifier = modifier
+            .heightIn(min = MIN_TOUCH)
             .clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button) { onPlaceSelected(row.place) }
             .padding(vertical = 4.dp),
@@ -300,6 +315,16 @@ private fun PlaceName(
                 CircularProgressIndicator(modifier = Modifier.padding(start = 4.dp).size(10.dp), strokeWidth = 1.5.dp)
             }
         }
+        if (error != null && !row.entry.isLoading) {
+            // Also the wait that Open-Meteo asked for: a tap changes nothing until it is over.
+            Text(
+                text = context.errorText(error),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.error,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -308,10 +333,12 @@ private fun LoadButton(label: String, isLoading: Boolean, onClick: () -> Unit, m
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier
-            .height(34.dp)
+            .height(MIN_TOUCH)
             .clip(RoundedCornerShape(8.dp))
             .dashedBorder(colors.outline, 8.dp)
-            .clickable(enabled = !isLoading, role = Role.Button, onClick = onClick),
+            .clickable(enabled = !isLoading, role = Role.Button, onClick = onClick)
+            // Named also while it loads, when it shows only the spinner.
+            .semantics { contentDescription = label },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -368,6 +395,7 @@ private fun DayCell(
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
+                selected = isSelected
             },
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -383,7 +411,8 @@ private fun DayCell(
             fontWeight = if (kind == DayKind.FULL && !isOld) FontWeight.Bold else FontWeight.Normal,
             color = if (summary.goodHours.isEmpty() || isOld) colors.onSurfaceVariant else colors.onSurface,
             maxLines = 1,
-            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 2.dp),
         )
     }
 }
@@ -558,9 +587,10 @@ private const val METERS_PER_MILE = 1609.344
 private val SIDE_PADDING = 12.dp
 private val MIN_NAME_WIDTH = 92.dp
 private val CELL_WIDTH = 48.dp
-private val CELL_HEIGHT = 40.dp
+private val CELL_HEIGHT = 48.dp
+private val MIN_TOUCH = 48.dp
 private val CELL_GAP = 4.dp
-private val ROW_HEIGHT = 46.dp
+private val ROW_HEIGHT = 54.dp
 private val BAR_WIDTH = 40.dp
 private val BAR_HEIGHT = 9.dp
 
@@ -570,6 +600,7 @@ private fun PreviewList() {
     PlacesOverviewList(
         strings = data.strings,
         formatAge = data::age,
+        errorText = data::errorText,
         rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
         days = data.dayChips,
         selectedDate = data.dayChips[1].date,

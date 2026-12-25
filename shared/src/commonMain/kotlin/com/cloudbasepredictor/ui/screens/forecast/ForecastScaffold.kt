@@ -442,6 +442,7 @@ private fun ForecastPlaces(
     PlacesOverviewList(
         strings = strings.places,
         formatAge = strings::age,
+        errorText = strings::loadError,
         rows = buildPlacesOverviewRows(current, uiState.favoritePlaces, placesOverview.state),
         days = dayChips,
         selectedDate = dayChips.getOrNull(uiState.selectedDayIndex)?.date,

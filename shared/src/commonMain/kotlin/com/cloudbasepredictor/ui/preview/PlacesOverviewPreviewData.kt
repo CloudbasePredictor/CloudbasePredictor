@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.places.DaySummary
 import com.cloudbasepredictor.data.places.ForecastSummary
@@ -90,6 +91,8 @@ object PlacesOverviewPreviewData {
                 short(13..14, 1.9f, 900),
                 rain(),
                 wind(38),
+                short(12..13, 2.0f, 800),
+                full(10..16, 2.7f, 1900),
             ),
             blomberg.id to fresh(
                 full(10..15, 2.2f, 1400),
@@ -97,14 +100,26 @@ object PlacesOverviewPreviewData {
                 short(13..13, 1.8f, 700),
                 rain(),
                 wind(36),
+                short(12..14, 1.9f, 700),
+                full(10..16, 2.5f, 1700),
             ),
-            herzogstand.id to fresh(full(10..14, 2.1f, 1200), full(9..16, 3.2f, 2200), low(), rain(), wind(41)),
+            herzogstand.id to fresh(
+                full(10..14, 2.1f, 1200),
+                full(9..16, 3.2f, 2200),
+                low(),
+                rain(),
+                wind(41),
+                low(),
+                full(10..15, 2.4f, 1600),
+            ),
             wallberg.id to fresh(
                 full(9..15, 2.6f, 1300),
                 full(9..17, 2.9f, 2100),
                 short(13..14, 1.9f, 800),
                 rain(),
                 wind(35),
+                short(13..14, 2.0f, 900),
+                full(10..16, 2.6f, 1800),
             ),
             hochries.id to fresh(
                 short(13..14, 1.9f, 1000),
@@ -112,6 +127,8 @@ object PlacesOverviewPreviewData {
                 full(11..14, 2.0f, 1200),
                 rain(),
                 weak(),
+                weak(),
+                full(11..15, 2.3f, 1500),
             ),
             koessen.id to fresh(
                 short(14..15, 1.9f, 900),
@@ -119,9 +136,20 @@ object PlacesOverviewPreviewData {
                 full(11..15, 2.2f, 1400),
                 rain(),
                 weak(),
+                short(13..14, 1.9f, 800),
+                full(11..16, 2.4f, 1500),
             ),
-            nebelhorn.id to fresh(full(10..15, 2.4f, 1300), full(9..16, 3.4f, 1800), wind(33), rain(), wind(44)),
-            bischling.id to PlaceOverviewEntry(),
+            nebelhorn.id to fresh(
+                full(10..15, 2.4f, 1300),
+                full(9..16, 3.4f, 1800),
+                wind(33),
+                rain(),
+                wind(44),
+                wind(29),
+                full(10..15, 2.6f, 1700),
+            ),
+            // A tap on Load forecast while offline.
+            bischling.id to PlaceOverviewEntry(error = ForecastLoadError.Offline),
             greifenburg.id to old(
                 full(10..16, 3.1f, 2000),
                 full(10..16, 3.4f, 2200),
@@ -137,6 +165,13 @@ object PlacesOverviewPreviewData {
         ForecastAgeUnit.MINUTES -> "${age.value} min old"
         ForecastAgeUnit.HOURS -> "${age.value} h old"
         ForecastAgeUnit.DAYS -> "${age.value} days old"
+    }
+
+    /** As the forecast screen names the errors. */
+    fun errorText(error: ForecastLoadError): String = when (error) {
+        ForecastLoadError.Offline -> "No connection to the forecast service."
+        is ForecastLoadError.RateLimited -> "Too many forecast requests right now. Wait a few minutes."
+        else -> "The forecast could not be loaded."
     }
 
     private fun favorite(name: String, latitude: Double, longitude: Double) =
