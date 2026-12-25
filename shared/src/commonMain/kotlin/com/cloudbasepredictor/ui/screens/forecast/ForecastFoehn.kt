@@ -90,7 +90,8 @@ fun buildForecastFoehn(
             days = readyDays.map { day ->
                 ForecastFoehnDay(
                     date = day.date,
-                    label = chipTitles[day.date] ?: day.date,
+                    // A day after the last day of the forecast has no chip: its day of the month stands for it.
+                    label = chipTitles[day.date] ?: day.date.dayOfMonthLabel(),
                     differencesHpa = day.hours.associate { it.hour to it.pressureDifferenceHpa },
                 )
             },
@@ -136,8 +137,13 @@ private fun FoehnPlace.toUiModel(
     )
 }
 
+private fun String.dayOfMonthLabel(): String =
+    takeIf { length >= DAY_END }?.substring(DAY_START, DAY_END)?.trimStart('0') ?: this
+
 private fun String.monthOfIsoDate(): Int? =
     takeIf { length >= MONTH_END }?.substring(MONTH_START, MONTH_END)?.toIntOrNull()
 
+private const val DAY_START = 8
+private const val DAY_END = 10
 private const val MONTH_START = 5
 private const val MONTH_END = 7

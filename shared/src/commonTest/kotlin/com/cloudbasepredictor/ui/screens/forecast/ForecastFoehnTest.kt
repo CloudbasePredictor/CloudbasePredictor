@@ -90,6 +90,15 @@ class ForecastFoehnTest {
     }
 
     @Test
+    fun daysAfterTheForecastAreNamedByTheirDayOfTheMonth() = runTest {
+        val state = simulatedState(BRAUNECK_LATITUDE, BRAUNECK_LONGITUDE)
+
+        val foehn = assertNotNull(buildForecastFoehn(state, week.take(2), selectedDayIndex = 0)).foehn
+
+        assertEquals(listOf("Day 0", "Day 1", "13", "14", "15"), foehn.days.map { it.label })
+    }
+
+    @Test
     fun missingValuesAreNoDataInTheStrip() = runTest {
         val foehn = assertNotNull(
             buildForecastFoehn(simulatedState(BRAUNECK_LATITUDE, BRAUNECK_LONGITUDE), week, selectedDayIndex = 4),

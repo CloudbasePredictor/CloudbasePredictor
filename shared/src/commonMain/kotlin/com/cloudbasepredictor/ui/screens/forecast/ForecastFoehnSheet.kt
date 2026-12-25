@@ -50,6 +50,7 @@ import com.cloudbasepredictor.ui.screens.forecast.views.drawCanvasText
 import com.cloudbasepredictor.ui.screens.forecast.views.drawFoehnFill
 import com.cloudbasepredictor.ui.screens.forecast.views.drawFoehnIcon
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnColors
+import com.cloudbasepredictor.ui.screens.forecast.views.measureCanvasText
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnRunsText
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnStripRuns
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -279,10 +280,11 @@ private fun DrawScope.drawLevelBands(
         drawCanvasText(
             textMeasurer = textMeasurer,
             text = strings.level(level),
-            x = plot.area.right - 4.dp.toPx(),
+            // At the start, where today is: the hours without values lie at the end.
+            x = plot.area.left + 4.dp.toPx(),
             baselineY = if (sign > 0) a - 3.dp.toPx() else a + 11.dp.toPx(),
             style = style.word,
-            anchor = CanvasTextAnchor.END,
+            anchor = CanvasTextAnchor.START,
         )
     }
 }
@@ -344,7 +346,8 @@ private fun DrawScope.drawMissingHours(
     missingSlotRuns(foehn).forEach { (first, count) ->
         val rect = Rect(plot.x(first.toDouble()), plot.area.top, plot.x((first + count).toDouble()), plot.area.bottom)
         drawFoehnFill(FoehnSignal.NO_DATA, rect, colors)
-        if (count >= NO_DATA_LABEL_MIN_HOURS) {
+        val fits = textMeasurer.measureCanvasText(strings.noData, style.noData).size.width + 4.dp.toPx() <= rect.width
+        if (count >= NO_DATA_LABEL_MIN_HOURS && fits) {
             drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = strings.noData,
