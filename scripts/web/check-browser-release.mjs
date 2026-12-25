@@ -981,6 +981,7 @@ try {
   check("interface language survives reload", languageState.germanAfterReload);
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
+  const accessibleDialogs = await exerciseDialogsThroughAccessibility(browser, baseUrl);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
@@ -1054,6 +1055,7 @@ try {
       favoriteRename,
       mapPanel,
       mapDialogs,
+      accessibleDialogs,
       shortScreenDialogs,
       narrowScreen,
       storageNotice,
@@ -1842,6 +1844,10 @@ async function exerciseDialogsOverMap(client, appUrl) {
     const actions = firstAction ? await nodeBounds(client, firstAction.backendDOMNodeId) : close;
     const cardArea = { x: actions.x - 60, y: close.y + 8, width: 24, height: 24 };
     const withDialog = await capturePixels(client, cardArea);
+    // A click on the card where it has no control is no click outside.
+    await clickPoint(client, { x: cardArea.x + cardArea.width / 2, y: cardArea.y + cardArea.height / 2 });
+    await delay(500);
+    check(`${label} a click on the empty card keeps the favorites list`, isDialogOpen(await accessibilitySnapshot(client)));
     await clickPoint(client, { x: close.x + close.width / 2, y: close.y + close.height / 2 });
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Close takes the click`);
     await delay(500);
@@ -1885,7 +1891,16 @@ async function exerciseDialogsOverMap(client, appUrl) {
       ["a click outside", () => clickPoint(client, { x: size.width / 2, y: size.height - 20 })],
     ]) {
       await clickControlWithMouse(client, bin, timeout);
-      await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+      const asking = await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+      if (way === "Cancel") {
+        // A click on the text of the question is no answer.
+        await delay(300);
+        const text = await nodeBounds(client, findAccessibleNode(asking, `Delete ${removed} from favorites?`).backendDOMNodeId);
+        await clickPoint(client, { x: text.x + text.width / 2, y: text.y + text.height / 2 });
+        await delay(500);
+        const after = await accessibilitySnapshot(client);
+        check(`${label} a click on the text of the question keeps the question and the list`, asks(after) && isDialogOpen(after));
+      }
       // Behind one scrim; the map in its place would be behind two.
       const dimmed = await settledBrightness();
       check(
@@ -1952,6 +1967,80 @@ async function exerciseDialogsOverMap(client, appUrl) {
     results.push({ viewport: label, visible: withDialog !== withoutDialog, hash });
   }
   return results;
+}
+
+// A screen reader or voice access clicks the element of a control in the accessibility tree, and
+// that click bubbles up through the elements of the card and of the scrim behind it. It must work
+// the control and leave the dialog open, as a mouse click does.
+async function exerciseDialogsThroughAccessibility(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const places = [
+    { id: "place:47.8000:11.7000", name: "Upper", latitude: 47.8, longitude: 11.7, isFavorite: true },
+    { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true },
+  ];
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      ${JSON.stringify(FAVORITES_STORAGE_KEY)},
+      ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
+    );
+  })()`);
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+  await client.send("Page.navigate", { url: appUrl });
+  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
+  const isListOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
+  const bin = "Delete Upper from favorites";
+  const asks = (snapshot) => asksToDelete(snapshot, "Upper");
+  const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+  await waitForAccessibility(client, isListOpen, config.browser.forecastReadyTimeoutMillis, "favorites at start");
+  const before = await storedFavorites();
+  const clickQuestionButton = async (name) =>
+    clickBackendNode(client, questionButton(await accessibilitySnapshot(client), name).backendDOMNodeId);
+  // Polls until the click has had its effect on the list, then reports whether the list is still open.
+  const listAfter = async (done, label) => {
+    const nodes = await waitForAccessibility(client, (snapshot) => done(snapshot) || !isListOpen(snapshot), timeout, label);
+    await delay(300);
+    return isListOpen(await accessibilitySnapshot(client)) && done(nodes);
+  };
+
+  const result = {};
+  await clickAccessibleControl(client, bin, timeout);
+  result.binKeepsList = await listAfter(asks, "the question from the bin");
+  check("an accessibility click on the bin asks and keeps the favorites list", result.binKeepsList);
+
+  if (result.binKeepsList) {
+    await clickQuestionButton("Cancel");
+    result.cancelKeepsList = await listAfter((snapshot) => !asks(snapshot), "Cancel of the question");
+    result.cancelKeepsFavorite = await storedFavorites() === before;
+    check(
+      "an accessibility click on Cancel keeps the favorite and the list",
+      result.cancelKeepsList && result.cancelKeepsFavorite,
+    );
+
+    await clickAccessibleControl(client, bin, timeout);
+    await waitForAccessibility(client, asks, timeout, "the question from the bin again");
+    await clickQuestionButton("Delete");
+    result.deleteKeepsList = await listAfter(
+      (snapshot) => !asks(snapshot) && findAccessibleControl(snapshot, bin) === undefined,
+      "Delete of the question",
+    );
+    const stored = await storedFavorites();
+    check(
+      "an accessibility click on Delete removes only its favorite and keeps the list",
+      result.deleteKeepsList && !stored.includes("Upper") && stored.includes(MOCK_LOCATION.name),
+      stored,
+    );
+  }
+
+  if (isListOpen(await accessibilitySnapshot(client))) {
+    await clickAccessibleControl(client, "Close", timeout);
+    result.closeCloses = await waitForAccessibility(client, (snapshot) => !isListOpen(snapshot), timeout, "Close")
+      .then(() => true, () => false);
+    check("an accessibility click on Close closes the favorites list", result.closeCloses);
+  }
+  return result;
 }
 
 // A phone in landscape is too short for a whole dialog. The content must give way, not the buttons:
@@ -2243,11 +2332,10 @@ async function exerciseStorageNotice(client, appUrl) {
   }
   await client.send("Emulation.setUserAgentOverride", { userAgent });
 
-  // With the keyboard: the card itself takes the first Tab, the app button the second.
+  // With the keyboard: the app button takes the first Tab; the card itself is no stop.
   await saveAgain({ width: 360, height: 740 });
   await save();
   await waitForAccessibility(client, hasStorageNotice, timeout, "storage notice for the keyboard");
-  await pressKey("Tab", 9);
   await pressKey("Tab", 9);
   await pressKey("Enter", 13, "\r");
   await closed("keyboard");

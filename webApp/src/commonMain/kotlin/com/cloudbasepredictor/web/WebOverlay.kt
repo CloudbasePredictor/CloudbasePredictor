@@ -3,7 +3,8 @@
 package com.cloudbasepredictor.web
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.toSvg
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -117,7 +120,7 @@ private fun WebOverlayCard(
     content: @Composable WebOverlayScope.() -> Unit,
 ) {
     val scrimInteraction = remember { MutableInteractionSource() }
-    val cardInteraction = remember { MutableInteractionSource() }
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     val density = LocalDensity.current.density
     val overlayState = LocalWebOverlayState.current
     val isTopmost = overlayState.top.let { it == null || it === entry }
@@ -126,7 +129,11 @@ private fun WebOverlayCard(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = SCRIM_ALPHA))
             .dismissibleOverlay(onDismiss, isTopmost)
-            .clickable(interactionSource = scrimInteraction, indication = null, onClick = onDismiss),
+            .focusable(interactionSource = scrimInteraction)
+            // Taps only, not `clickable`: a click action makes the scrim and the card controls of the
+            // accessibility tree that hold the controls of the card. The click of a screen reader on one of
+            // those bubbles up to them in the browser, and the scrim would close the dialog.
+            .pointerInput(Unit) { detectTapGestures(onTap = { currentOnDismiss() }) },
         contentAlignment = style.alignment,
     ) {
         Surface(
@@ -139,7 +146,7 @@ private fun WebOverlayCard(
                     entry.cardBounds = Rect(bounds.topLeft / density, bounds.size / density)
                 }
                 // Consume taps on the card so they do not fall through to the scrim.
-                .clickable(interactionSource = cardInteraction, indication = null, onClick = {}),
+                .pointerInput(Unit) { detectTapGestures(onTap = {}) },
             shape = RoundedCornerShape(WebOverlayCornerRadius),
             tonalElevation = OverlayElevation,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,

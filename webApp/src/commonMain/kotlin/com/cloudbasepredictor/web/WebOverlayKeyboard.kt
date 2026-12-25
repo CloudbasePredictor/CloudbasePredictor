@@ -22,7 +22,7 @@ import androidx.compose.ui.input.key.type
  * `Dialog`/`Popup` (unreliable on wasmJs), so they do not get the platform dialog's Escape handling
  * or focus move for free.
  *
- * Apply this immediately before the scrim's `clickable`: the requester binds to that focus target, so
+ * Apply this immediately before the scrim's `focusable`: the requester binds to that focus target, so
  * opening the overlay moves focus into it (off the content behind the scrim) and Escape closes it via
  * a preview key handler that sees the event before any focused child consumes it. When an overlay
  * above it closes and leaves the focus nowhere, this one takes it back.
