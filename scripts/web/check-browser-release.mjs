@@ -127,6 +127,8 @@ let server;
 let profileDirectory;
 let manualInputValues = null;
 let selectionState = null;
+// How long the waits for a settled reading took; a wait that ran out shows a layout that kept moving.
+const settledReadings = { count: 0, longestMillis: 0, unsettled: 0 };
 
 class CdpClient {
   static async connect(url) {
@@ -1111,6 +1113,10 @@ try {
   console.log(`Startup: ${startupMillis} ms`);
   console.log(`Forecast ready: ${forecastReadyMillis} ms`);
   if (cpuThrottleRate > 1) console.log(`CPU throttled ${cpuThrottleRate}x in the window resize checks`);
+  console.log(
+    `Settled readings: ${settledReadings.count}, longest ${settledReadings.longestMillis} ms, ` +
+      `${settledReadings.unsettled} still moving after 8 s`,
+  );
   console.log(
     `Initial transfer: ${formatBytes(initialTransferBytes)} raw, ` +
       `${formatBytes(initialTransferGzipBytes)} gzip`,
@@ -2951,8 +2957,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   await checkEventually("a click on the ordinary day draws its chart again", readChart, (chart) => chart === ordinaryDay);
 
   // With mobile emulation Chromium does not always pass the wheel on to the page.
-  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
-  await delay(800);
+  await resizeWindow(client, { ...size, mobile: false });
   // The days end where the forecast ends: at the border before the map.
   const paneEnd = (await mapBounds(client)).x - PANE_BORDER_WIDTH;
   const overDays = { x: paneEnd / 2, y: first.y + first.height / 2 };
@@ -3671,11 +3676,9 @@ function firstShownDay(nodes, today) {
 
 /** The controls in [names] that are missing, too small to press, or not wholly inside the screen. */
 async function cutControls(client, names, { width, height }) {
-  const nodes = await accessibilitySnapshot(client);
   const cut = [];
   for (const name of names) {
-    const node = findAccessibleControl(nodes, name);
-    const bounds = node === undefined ? null : await nodeBounds(client, node.backendDOMNodeId, "border");
+    const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), "border");
     const isWhole = bounds !== null && bounds.width >= 30 && bounds.height >= 30 &&
       bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height;
     if (!isWhole) cut.push(`${name} ${JSON.stringify(bounds)}`);
@@ -3687,14 +3690,8 @@ async function cutControls(client, names, { width, height }) {
 async function exercisePanes(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
-  const resize = async (width, height) => {
-    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-    await delay(700);
-  };
-  const chartBounds = async () => {
-    const chart = findChart(await accessibilitySnapshot(client), rendererName);
-    return chart && nodeBounds(client, chart.backendDOMNodeId);
-  };
+  const resize = (width, height) => resizeWindow(client, { width, height, mobile: false });
+  const chartBounds = () => findBounds(client, (nodes) => findChart(nodes, rendererName));
   const isSameMap = () => evaluate(client, `document.querySelector(".cloudbase-map-root")?.dataset.first === "yes"`);
   const waitForPage = (slug) =>
     waitForExpression(client, `location.hash.startsWith("#/${slug}")`, timeout, `${slug} page`);
@@ -4027,14 +4024,8 @@ async function pressKey(client, key, windowsVirtualKeyCode, modifiers = 0) {
 async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
-  const resize = async (width, height) => {
-    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
-    await delay(700);
-  };
-  const boundsOf = async (name, find = findAccessibleControl) => {
-    const node = find(await accessibilitySnapshot(client), name);
-    return node === undefined ? null : nodeBounds(client, node.backendDOMNodeId);
-  };
+  const resize = (width, height) => resizeWindow(client, { width, height, mobile: true });
+  const boundsOf = (name, find = findAccessibleControl) => findBounds(client, (nodes) => find(nodes, name));
   const results = [];
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 640, height: 320 });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast in phone landscape");
@@ -4049,21 +4040,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
     results.push({ label, chart, cut });
   }
 
-  // After a resize the app lays out again in its own time, later on a busy machine; a reading counts
-  // once three in a row, a quarter of a second apart, agree.
-  const settled = async (read) => {
-    const deadline = performance.now() + 8_000;
-    let previous = JSON.stringify(await read());
-    let agreeing = 1;
-    while (performance.now() < deadline && agreeing < 3) {
-      await delay(250);
-      await waitForBrowserPaint(client);
-      const current = JSON.stringify(await read());
-      agreeing = current === previous ? agreeing + 1 : 1;
-      previous = current;
-    }
-    return JSON.parse(previous);
-  };
+  const settled = (read) => settledReading(client, read);
   await resize(740, 480);
   const chartBelowHeader = await settled(() => boundsOf(rendererName, findChart));
   await resize(740, 479);
@@ -4099,7 +4076,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   check("a phone in landscape starts with the forecast alone", !await hasMap(client));
   await clickControlWithMouse(client, "Map", timeout);
   await waitForMap(client, "map beside the forecast in phone landscape");
-  await delay(500);
+  await settleLayout(client);
   const chartBesideMap = await boundsOf(rendererName, findChart);
   const map = await mapBounds(client);
   check(
@@ -4120,7 +4097,7 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const mapControls = await exerciseMapLayers(client);
   const narrowest = { x: map.x - PANE_BORDER_WIDTH / 2, y: 200 };
   await dragMouse(client, narrowest, { x: 735, y: 200 });
-  await delay(700);
+  await settleLayout(client);
   const narrowControls = await exerciseMapLayers(client);
   check("the narrowest map is 200 px wide", narrowControls.width === 200, JSON.stringify(narrowControls));
   await resize(360, 740);
@@ -4245,13 +4222,94 @@ async function nodeBounds(client, backendDOMNodeId, box = "content") {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
+// Compose replaces the DOM node of a control when it lays out again, so a node of the last snapshot
+// can be gone, or not laid out yet, when its box is read.
+const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
+
+/**
+ * The bounds of the node that [find] picks from a fresh snapshot. A node that is missing or that
+ * Compose replaces before its box is read is looked up again; null when none is there by the deadline.
+ */
+async function findBounds(client, find, box = "content", timeoutMillis = config.browser.interactionTimeoutMillis) {
+  const deadline = performance.now() + timeoutMillis;
+  for (;;) {
+    const node = find(await accessibilitySnapshot(client));
+    if (node?.backendDOMNodeId !== undefined) {
+      try {
+        return await nodeBounds(client, node.backendDOMNodeId, box);
+      } catch (error) {
+        if (!GONE_NODE.test(error?.message ?? "") || performance.now() > deadline) throw error;
+      }
+    }
+    if (performance.now() > deadline) return null;
+    await delay(100);
+  }
+}
+
+/**
+ * The value of [read] once the app has stopped changing it: after a resize, a drag or a new pane the
+ * app lays out again in its own time, later on a busy machine. A reading counts once three in a row,
+ * a quarter of a second apart, agree; after 8 seconds the last one counts, and the check that uses it
+ * decides.
+ */
+async function settledReading(client, read, timeoutMillis = 8_000) {
+  const start = performance.now();
+  const deadline = start + timeoutMillis;
+  let previous = JSON.stringify(await read());
+  let agreeing = 1;
+  while (performance.now() < deadline && agreeing < 3) {
+    await delay(250);
+    await waitForBrowserPaint(client);
+    const current = JSON.stringify(await read());
+    agreeing = current === previous ? agreeing + 1 : 1;
+    previous = current;
+  }
+  settledReadings.count++;
+  settledReadings.longestMillis = Math.max(settledReadings.longestMillis, Math.round(performance.now() - start));
+  if (agreeing < 3) settledReadings.unsettled++;
+  return previous === undefined ? undefined : JSON.parse(previous);
+}
+
+/**
+ * Waits until the page has stopped laying out: the window size and the place of every element of the
+ * app, also in shadow roots, stay the same. The insides of the map are left out: tiles and markers
+ * move by themselves.
+ */
+function settleLayout(client) {
+  return settledReading(client, () => evaluate(client, `(() => {
+    const places = [innerWidth, innerHeight];
+    const visit = (root) => {
+      for (const element of root.querySelectorAll("*")) {
+        if (element.parentElement?.closest(".maplibregl-map, .cloudbase-map-canvas")) continue;
+        const { x, y, width, height } = element.getBoundingClientRect();
+        places.push(x, y, width, height);
+        if (element.shadowRoot) visit(element.shadowRoot);
+      }
+    };
+    visit(document.body);
+    return places.map(Math.round).join();
+  })()`));
+}
+
+/** Gives the page a new window size and waits until it has seen it and laid out again. */
+async function resizeWindow(client, { width, height, mobile }) {
+  await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+  await waitForExpression(
+    client,
+    `innerWidth === ${width} && innerHeight === ${height}`,
+    config.browser.interactionTimeoutMillis,
+    `window of ${width}x${height}`,
+  );
+  await settleLayout(client);
+}
+
 /** Waits until the control, for example in a sheet that slides in, has stopped moving. */
 async function waitForStillControl(client, name, timeoutMillis) {
   const deadline = performance.now() + timeoutMillis;
   let previous;
   while (performance.now() < deadline) {
-    const { backendDOMNodeId } = await waitForAccessibleControl(client, name, timeoutMillis);
-    const place = JSON.stringify(await nodeBounds(client, backendDOMNodeId));
+    await waitForAccessibleControl(client, name, timeoutMillis);
+    const place = JSON.stringify(await findBounds(client, (nodes) => findAccessibleControl(nodes, name)));
     if (place === previous) return;
     previous = place;
     await delay(100);
@@ -4263,8 +4321,8 @@ async function waitForStillControl(client, name, timeoutMillis) {
 async function clickControlWithMouse(client, name, timeoutMillis) {
   await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
   await waitForBrowserPaint(client);
-  const node = await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
-  const bounds = await nodeBounds(client, node.backendDOMNodeId);
+  const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), "content", timeoutMillis);
+  if (bounds === null) throw new Error(`${name} control did not complete within ${timeoutMillis} ms`);
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
 }
 
@@ -4306,7 +4364,9 @@ async function capturePixels(client, clip) {
 }
 
 async function chartBounds(client, rendererName) {
-  return nodeBounds(client, findChart(await accessibilitySnapshot(client), rendererName).backendDOMNodeId);
+  const bounds = await findBounds(client, (nodes) => findChart(nodes, rendererName));
+  if (bounds === null) throw new Error(`No ${rendererName} chart`);
+  return bounds;
 }
 
 /** The pixels of the shown chart, or of its left [width] pixels. */

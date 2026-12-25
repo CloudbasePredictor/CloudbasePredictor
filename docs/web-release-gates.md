@@ -263,6 +263,15 @@ So, in every gate:
 genuine regression — with the stale value in the report — but it no longer fails
 a slow machine.
 
+The same holds for the layout. After a window resize, a dragged border or a new pane
+the app lays out again in its own time, so `check-browser-release.mjs` waits for the
+page to report the new window size and then for readings that three times in a row,
+a quarter of a second apart, agree (`resizeWindow`, `settledReading`), for at most
+8 seconds, instead of sleeping a fixed time; the check that follows still decides.
+Compose also replaces the DOM node of a control when it lays out again, so a bounds
+read looks the control up again when its node is gone (`findBounds`). The gate prints
+how many such waits it made, the longest one, and how many still saw the layout move.
+
 The focused WebKit input gate runs the same production distribution with
 Playwright's `iPhone 15` Mobile Safari device profile. It opens a forecast link with the
 recorded forecast and taps through the four views: each chart is absent before the tap,
