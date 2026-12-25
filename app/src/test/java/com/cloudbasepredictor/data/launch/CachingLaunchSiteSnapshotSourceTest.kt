@@ -85,6 +85,54 @@ class CachingLaunchSiteSnapshotSourceTest {
         assertEquals(listOf("Beatenberg"), source.loadTile(manifest.tiles.single()).siteNames())
     }
 
+    @Test
+    fun nameIndex_bundledCopyWithThePublishedHashIsUsedWithoutDownload() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        val bundled = bundledSnapshot("v1", tiles, namesTsv("Beatenberg"))
+
+        val source = source(bundled)
+        val index = source.loadNameIndex(checkNotNull(source.loadManifest().nameIndex))
+
+        assertEquals(namesTsv("Beatenberg"), index)
+        assertEquals(0, server.tileRequests.count { it == NAMES })
+    }
+
+    @Test
+    fun nameIndex_aNewerPublishedIndexIsDownloadedStoredAndReadOffline() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        val bundled = bundledSnapshot("v0", tiles, namesTsv("Old name"))
+        server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        val online = source(bundled)
+        assertEquals(namesTsv("Beatenberg"), online.loadNameIndex(checkNotNull(online.loadManifest().nameIndex)))
+
+        server.offline = true
+        val offline = source(bundled)
+        val index = offline.loadNameIndex(checkNotNull(offline.loadManifest().nameIndex))
+
+        assertEquals(namesTsv("Beatenberg"), index)
+        assertEquals(1, server.tileRequests.count { it == NAMES })
+    }
+
+    @Test
+    fun nameIndex_firstLaunchOfflineUsesTheBundledIndex() = runBlocking {
+        server.offline = true
+        val source = source(bundledSnapshot("bundled", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Beatenberg")))
+
+        val index = source.loadNameIndex(checkNotNull(source.loadManifest().nameIndex))
+
+        assertEquals(namesTsv("Beatenberg"), index)
+    }
+
+    private fun bundledSnapshot(dataset: String, tiles: Map<String, String>, names: String): BundledLaunchSiteSnapshot {
+        val files = tiles.mapValues { it.value.encodeToByteArray() } +
+            mapOf(
+                "manifest.json" to manifestJson(dataset, tiles, names).encodeToByteArray(),
+                NAMES to names.encodeToByteArray(),
+            )
+        return BundledLaunchSiteSnapshot { files[it] }
+    }
+
     private fun source(bundled: BundledLaunchSiteSnapshot = BundledLaunchSiteSnapshot { null }) =
         CachingLaunchSiteSnapshotSource(
             httpClient = createCloudbaseHttpClient(server.engine, json),
@@ -105,10 +153,10 @@ class CachingLaunchSiteSnapshotSourceTest {
         private var manifest = ""
         private var tiles = emptyMap<String, String>()
 
-        fun publish(dataset: String, tiles: Map<String, String>) {
+        fun publish(dataset: String, tiles: Map<String, String>, names: String? = null) {
             this.dataset = dataset
-            this.tiles = tiles
-            manifest = manifestJson(dataset, tiles)
+            this.tiles = if (names == null) tiles else tiles + (NAMES to names)
+            manifest = manifestJson(dataset, tiles, names)
         }
 
         val engine = MockEngine { request ->
@@ -129,16 +177,22 @@ class CachingLaunchSiteSnapshotSourceTest {
         const val BASE_URL = "https://snapshot.test$BASE_PATH"
         const val ALPS = "tiles/68/93.json"
         const val BERLIN = "tiles/71/96.json"
+        const val NAMES = "names.tsv"
+
+        fun namesTsv(name: String): String =
+            "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n$name\t46.7\t7.8\tch\t$name\n"
 
         fun tileJson(name: String): String =
             """{"features":[{"id":"$name","geometry":{"coordinates":[7.8,46.7]},""" +
                 """"properties":{"pge_site_id":"$name","name":"$name"}}]}"""
 
-        fun manifestJson(dataset: String, tiles: Map<String, String>): String {
+        fun manifestJson(dataset: String, tiles: Map<String, String>, names: String? = null): String {
             val entries = tiles.entries.joinToString(",") { (path, body) ->
                 """{"path":"$path","sha256":"${sha256(body)}","south":46,"west":6,"north":48,"east":8}"""
             }
-            return """{"schemaVersion":1,"datasetId":"$dataset","generatedAt":"$dataset","tiles":[$entries]}"""
+            val nameIndex = names?.let { ""","nameIndex":{"path":"$NAMES","sha256":"${sha256(it)}"}""" }.orEmpty()
+            return """{"schemaVersion":1,"datasetId":"$dataset","generatedAt":"$dataset"""" +
+                """$nameIndex,"tiles":[$entries]}"""
         }
 
         fun sha256(body: String): String = MessageDigest.getInstance("SHA-256")

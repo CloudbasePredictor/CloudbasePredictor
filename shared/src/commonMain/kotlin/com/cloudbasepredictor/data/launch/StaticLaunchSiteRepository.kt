@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
  *
  * All state is guarded so overlapping viewport requests do not fetch the same tile twice; a single
  * failing tile degrades to a partial result instead of failing the whole map.
+ *
+ * [getNameIndex] reads the snapshot's name index on first use only, for search by name.
  */
 class StaticLaunchSiteRepository(
     private val source: LaunchSiteSnapshotSource,
@@ -30,6 +32,9 @@ class StaticLaunchSiteRepository(
 ) : LaunchSiteRepository {
     private val manifestMutex = Mutex()
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
+
+    private val nameIndexMutex = Mutex()
+    private var cachedNameIndex: LaunchSiteNameIndex? = null
 
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<String, List<ParaglidingLaunchSite>>()
@@ -44,6 +49,30 @@ class StaticLaunchSiteRepository(
             tiles.map { tile -> async { loadTileSites(tile) } }.awaitAll()
         }.flatten()
         return selectVisibleSites(bounds, loaded)
+    }
+
+    /**
+     * The name index of the snapshot, loaded and parsed once. Null while it cannot be read (no network on the
+     * web, a snapshot without an index, a damaged file); the next call tries again.
+     */
+    suspend fun getNameIndex(): LaunchSiteNameIndex? {
+        cachedNameIndex?.let { return it }
+        return nameIndexMutex.withLock {
+            cachedNameIndex ?: loadNameIndex()?.also { cachedNameIndex = it }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun loadNameIndex(): LaunchSiteNameIndex? {
+        val file = loadManifestOnce()?.nameIndex ?: return null
+        return try {
+            LaunchSiteNameIndex.parse(source.loadNameIndex(file))
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Throwable) {
+            if (error.isFatalRuntimeError()) throw error
+            null
+        }
     }
 
     private fun selectVisibleSites(

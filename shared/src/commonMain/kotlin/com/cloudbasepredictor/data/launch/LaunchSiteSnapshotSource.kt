@@ -11,4 +11,7 @@ interface LaunchSiteSnapshotSource {
     suspend fun loadManifest(): LaunchSiteSnapshotManifest
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection
+
+    /** The text of the name index the manifest lists, for [LaunchSiteNameIndex.parse]. */
+    suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String
 }

@@ -34,6 +34,7 @@ fun interface BundledLaunchSiteSnapshot {
  *   dataset invalidates exactly the tiles that changed. The APK carries a compact copy of every tile;
  *   it is used while the bundled manifest lists the same hash, which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
+ * - The name index (`names.tsv`) is kept the same way as a tile, against the hash the manifest lists for it.
  *
  * Callers run this on an IO dispatcher.
  */
@@ -69,36 +70,65 @@ class CachingLaunchSiteSnapshotSource(
 
     override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
         require(TILE_PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
-        val storedFile = File(cacheDir, tile.path)
-        val stored = readOrNull(storedFile)
-        val current = stored?.takeIf { sha256(it) == tile.sha256 }?.let(::parseTileOrNull)
-            ?: if (bundledHash(tile.path) == tile.sha256) bundledTile(tile.path) else null
-        return current ?: downloadTile(tile, storedFile, stored)
+        return loadSnapshotFile(
+            path = tile.path,
+            sha256 = tile.sha256,
+            bundledSha256 = { loadBundledManifest()?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
+            parse = ::parseTileOrNull,
+        )
     }
 
-    private suspend fun downloadTile(
-        tile: LaunchSiteSnapshotTile,
+    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String {
+        require(NAME_INDEX_PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
+        return loadSnapshotFile(
+            path = file.path,
+            sha256 = file.sha256,
+            bundledSha256 = { loadBundledManifest()?.nameIndex?.takeIf { it.path == file.path }?.sha256 },
+            parse = ByteArray::decodeToString,
+        )
+    }
+
+    /**
+     * One file of the snapshot: the stored copy when its hash is current, else the bundled one when the bundled
+     * manifest lists the same hash, else a download, which is stored when it matches [sha256].
+     */
+    private suspend fun <T : Any> loadSnapshotFile(
+        path: String,
+        sha256: String,
+        bundledSha256: suspend () -> String?,
+        parse: (ByteArray) -> T?,
+    ): T {
+        val storedFile = File(cacheDir, path)
+        val stored = readOrNull(storedFile)
+        val current = stored?.takeIf { sha256(it) == sha256 }?.let(parse)
+            ?: if (bundledSha256() == sha256) bundled.read(path)?.let(parse) else null
+        return current ?: downloadFile(path, sha256, storedFile, stored, parse)
+    }
+
+    private suspend fun <T : Any> downloadFile(
+        path: String,
+        sha256: String,
         storedFile: File,
         stored: ByteArray?,
-    ): ParaglidingEarthFeatureCollection {
+        parse: (ByteArray) -> T?,
+    ): T {
         return try {
-            val response = httpClient.get("$normalizedBaseUrl${tile.path}")
+            val response = httpClient.get("$normalizedBaseUrl$path")
             ensureSuccess(response)
             val bytes = response.bodyAsBytes()
-            json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString())
-                .also {
-                    // A tile from another dataset (the site changed mid-session) serves this request
-                    // only; storing it would never match the manifest and force a download each time.
-                    if (sha256(bytes) == tile.sha256) writeAtomically(storedFile, bytes)
-                }
+            val parsed = requireNotNull(parse(bytes)) { "Launch-site snapshot file $path is unreadable." }
+            // A file from another dataset (the site changed mid-session) serves this request only; storing
+            // it would never match the manifest and force a download each time.
+            if (sha256(bytes) == sha256) writeAtomically(storedFile, bytes)
+            parsed
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: IOException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         } catch (error: RemoteApiException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         } catch (error: IllegalArgumentException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         }
     }
 
@@ -134,13 +164,14 @@ class CachingLaunchSiteSnapshotSource(
         return fallback
     }
 
-    private suspend fun offlineTile(
+    private fun <T : Any> offlineFile(
         path: String,
         stored: ByteArray?,
         error: Exception,
-    ): ParaglidingEarthFeatureCollection {
-        val fallback = stored?.let(::parseTileOrNull) ?: bundledTile(path) ?: throw error
-        Timber.w(error, "Using a local launch-site tile")
+        parse: (ByteArray) -> T?,
+    ): T {
+        val fallback = stored?.let(parse) ?: bundled.read(path)?.let(parse) ?: throw error
+        Timber.w(error, "Using a local launch-site snapshot file")
         return fallback
     }
 
@@ -151,12 +182,6 @@ class CachingLaunchSiteSnapshotSource(
         }
         bundledManifest
     }
-
-    private suspend fun bundledHash(path: String): String? =
-        loadBundledManifest()?.tiles?.firstOrNull { it.path == path }?.sha256
-
-    private fun bundledTile(path: String): ParaglidingEarthFeatureCollection? =
-        bundled.read(path)?.let(::parseTileOrNull)
 
     private fun parseManifestOrNull(bytes: ByteArray): LaunchSiteSnapshotManifest? =
         runCatching { json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString()) }
@@ -178,6 +203,7 @@ class CachingLaunchSiteSnapshotSource(
         private const val ETAG_LINE = 0
         private const val LAST_MODIFIED_LINE = 1
         private val TILE_PATH_PATTERN = Regex("""tiles/\d{1,3}/\d{1,3}\.json""")
+        private val NAME_INDEX_PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
     }
 }
 

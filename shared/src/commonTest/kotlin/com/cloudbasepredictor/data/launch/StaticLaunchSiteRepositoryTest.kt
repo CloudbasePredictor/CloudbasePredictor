@@ -9,6 +9,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class StaticLaunchSiteRepositoryTest {
@@ -144,8 +146,12 @@ class StaticLaunchSiteRepositoryTest {
             feature("1002", 7.75, 46.71),
         ),
         private val tileGate: CompletableDeferred<Unit>? = null,
+        private val nameIndexFile: LaunchSiteNameIndexFile? = LaunchSiteNameIndexFile(path = "names.tsv"),
+        var nameIndexText: () -> String = { NAME_INDEX_TEXT },
     ) : LaunchSiteSnapshotSource {
         var manifestLoads = 0
+            private set
+        var nameIndexLoads = 0
             private set
         private val tileLoads = mutableMapOf<String, Int>()
 
@@ -159,6 +165,7 @@ class StaticLaunchSiteRepositoryTest {
                 siteCount = 3,
                 tileSizeDegrees = 2,
                 source = LaunchSiteSnapshotAttribution("ParaglidingEarth", "CC BY-SA 3.0"),
+                nameIndex = nameIndexFile,
                 tiles = listOf(
                     LaunchSiteSnapshotTile(
                         key = "68:93",
@@ -191,9 +198,55 @@ class StaticLaunchSiteRepositoryTest {
             }
             return ParaglidingEarthFeatureCollection(features = features)
         }
+
+        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String {
+            nameIndexLoads++
+            return nameIndexText()
+        }
+    }
+
+    @Test
+    fun readsTheNameIndexOnceOnFirstUse() = runTest {
+        val source = FakeSnapshotSource()
+        val repository = StaticLaunchSiteRepository(source)
+
+        repository.getLaunchSites(alpsBounds)
+        assertEquals(0, source.nameIndexLoads, "the map alone does not load the index")
+
+        val first = repository.getNameIndex()
+        val second = repository.getNameIndex()
+
+        assertEquals(listOf("Beatenberg"), first?.entries?.map { it.name })
+        assertSame(first, second)
+        assertEquals(1, source.nameIndexLoads)
+        assertEquals(1, source.manifestLoads)
+    }
+
+    @Test
+    fun aSnapshotWithoutNameIndexGivesNone() = runTest {
+        val source = FakeSnapshotSource(nameIndexFile = null)
+
+        assertNull(StaticLaunchSiteRepository(source).getNameIndex())
+        assertEquals(0, source.nameIndexLoads)
+    }
+
+    @Test
+    fun aFailedNameIndexLoadIsTriedAgain() = runTest {
+        val source = FakeSnapshotSource(nameIndexText = { throw IllegalStateException("offline") })
+        val repository = StaticLaunchSiteRepository(source)
+
+        assertNull(repository.getNameIndex())
+        source.nameIndexText = { "not an index" }
+        assertNull(repository.getNameIndex(), "a file of another format is no index")
+        source.nameIndexText = { NAME_INDEX_TEXT }
+
+        assertEquals(1, repository.getNameIndex()?.entries?.size)
+        assertEquals(3, source.nameIndexLoads)
     }
 
     private companion object {
+        const val NAME_INDEX_TEXT = "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
+            "1001\t46.696\t7.7986\tch\tBeatenberg\n"
         const val ALPS_TILE = "tiles/68/93.json"
         const val BERLIN_TILE = "tiles/71/96.json"
         val alpsBounds = LaunchSiteBounds(north = 47.0, south = 46.0, west = 7.0, east = 8.0)

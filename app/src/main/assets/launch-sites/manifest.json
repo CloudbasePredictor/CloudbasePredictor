@@ -12626,5 +12626,11 @@
       "bytes": 1133,
       "sha256": "709a2a98e6ab48968fa7b79d41c18082d901ace97110e647d671dcf1441f4354"
     }
-  ]
+  ],
+  "nameIndex": {
+    "path": "names.tsv",
+    "entryCount": 11500,
+    "bytes": 455688,
+    "sha256": "e021af29cb2bd5730a7a67fbba9ad07ca5006cf15d85a3080cb73664bd702cfe"
+  }
 }
