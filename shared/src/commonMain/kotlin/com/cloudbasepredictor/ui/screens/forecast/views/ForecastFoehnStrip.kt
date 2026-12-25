@@ -264,36 +264,56 @@ fun DrawScope.drawFoehnFill(signal: FoehnSignal, rect: Rect, colors: FoehnColors
 }
 
 /**
- * A light hatch over the hours of likely and strong foehn of a plot whose [columns] fill [plot]; denser at strong.
+ * The columns whose thermals get the hatch: those with thermals ([hasThermals]) in a run of likely or strong
+ * foehn, each with the level of its run. The strip stays the main signal; the hatch only marks the thermals.
+ */
+fun foehnThermalHatchColumns(
+    columns: List<List<Int>>,
+    signals: Map<Int, FoehnSignal>,
+    hasThermals: (Int) -> Boolean,
+): List<Pair<Int, FoehnSignal>> = foehnStripRuns(columns, signals)
+    .filter { it.signal.hatchesThermals }
+    .flatMap { run -> (run.first until run.first + run.count).map { it to run.signal } }
+    .filter { (column, _) -> hasThermals(column) }
+
+/**
+ * A light hatch over the thermals of likely and strong foehn: in each column of [columns], from the top of its
+ * thermals ([thermalTops], null without thermals; cut at the cloud base like the cells) down to [plot]'s bottom.
  * The foehn can tear the thermals apart.
  */
 fun DrawScope.drawFoehnThermalHatch(
     columns: List<List<Int>>,
     signals: Map<Int, FoehnSignal>,
+    thermalTops: List<Float?>,
     plot: Rect,
     colors: FoehnColors,
 ) {
-    if (columns.isEmpty()) return
+    if (columns.isEmpty() || thermalTops.size != columns.size) return
     val columnWidth = plot.width / columns.size
-    foehnStripRuns(columns, signals).filter { it.signal.hatchesThermals }.forEach { run ->
+    foehnThermalHatchColumns(columns, signals) { thermalTops[it] != null }.forEach { (column, signal) ->
+        val top = thermalTops[column] ?: return@forEach
         val rect = Rect(
-            left = plot.left + run.first * columnWidth,
-            top = plot.top,
-            right = plot.left + (run.first + run.count) * columnWidth,
+            left = plot.left + column * columnWidth,
+            top = top,
+            right = plot.left + (column + 1) * columnWidth,
             bottom = plot.bottom,
         )
-        val isStrong = run.signal == FoehnSignal.STRONG
         clipRect(rect.left, rect.top, rect.right, rect.bottom) {
             drawStripes(
-                rect = rect,
-                color = colors.of(run.signal).copy(alpha = if (isStrong) 0.36f else 0.30f),
-                step = (if (isStrong) 6 else 9).dp.toPx(),
-                width = (if (isStrong) 1.8 else 1.6).dp.toPx(),
-                rising = true,
+                // Anchored at the plot, so that the stripes of neighbouring columns meet.
+                rect = Rect(plot.left, rect.top, plot.right, rect.bottom),
+                color = colors.of(signal).copy(alpha = thermalHatchAlpha(signal)),
+                step = 6.dp.toPx(),
+                width = 1.dp.toPx(),
+                // Falling, unlike the rising stripes of the range of the thermal top.
+                rising = false,
             )
         }
     }
 }
+
+// The hatch over the thermals stays light: the strip is the main signal.
+private fun thermalHatchAlpha(signal: FoehnSignal): Float = if (signal == FoehnSignal.STRONG) 0.25f else 0.18f
 
 private fun DrawScope.drawDots(rect: Rect, color: Color, step: Float, radius: Float) {
     var y = rect.top + step / 2f

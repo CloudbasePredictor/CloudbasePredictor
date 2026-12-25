@@ -14,6 +14,7 @@ import com.cloudbasepredictor.ui.screens.forecast.views.FoehnStripFill
 import com.cloudbasepredictor.ui.screens.forecast.views.FoehnStripRun
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnRunsText
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnStripRuns
+import com.cloudbasepredictor.ui.screens.forecast.views.foehnThermalHatchColumns
 import com.cloudbasepredictor.ui.screens.forecast.views.hatchesThermals
 import com.cloudbasepredictor.ui.screens.forecast.views.stripFill
 import kotlinx.coroutines.flow.first
@@ -173,6 +174,25 @@ class ForecastFoehnTest {
             listOf(FoehnSignal.POSSIBLE, FoehnSignal.LIKELY, FoehnSignal.STRONG, FoehnSignal.NO_DATA)
                 .map(::foehnMarkBars),
         )
+    }
+
+    @Test
+    fun onlyThermalsInLikelyAndStrongHoursAreHatched() {
+        val signals = mapOf(
+            9 to FoehnSignal.POSSIBLE,
+            10 to FoehnSignal.LIKELY,
+            11 to FoehnSignal.LIKELY,
+            12 to FoehnSignal.STRONG,
+            13 to FoehnSignal.NO_DATA,
+            14 to FoehnSignal.STRONG,
+        )
+        val columns = signals.keys.sorted().map(::listOf)
+        // No thermals at 11:00 and 14:00.
+        val withThermals = setOf(0, 1, 3, 4)
+
+        val hatched = foehnThermalHatchColumns(columns, signals) { it in withThermals }
+
+        assertEquals(listOf(1 to FoehnSignal.LIKELY, 3 to FoehnSignal.STRONG), hatched)
     }
 
     @Test

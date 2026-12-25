@@ -87,6 +87,7 @@ import com.cloudbasepredictor.ui.screens.forecast.visibleSegment
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.ui.tooling.preview.Preview
@@ -440,6 +441,8 @@ private fun ThermicForecastGrid(
                 }
             }
 
+            // The top of the drawn thermals of each column, for the foehn hatch.
+            val thermalTops = arrayOfNulls<Float>(displayChart.timeSlots.size)
             displayChart.cells.forEach { cell ->
                 val timeIndex = timeIndexLookup[cell.startMinuteOfDayLocal] ?: return@forEach
                 val cloudAlt = cloudAltitudeBySlot[cell.startMinuteOfDayLocal]
@@ -468,6 +471,7 @@ private fun ThermicForecastGrid(
                 if (cellHeight <= tileInset * 2f) {
                     return@forEach
                 }
+                thermalTops[timeIndex] = min(thermalTops[timeIndex] ?: topY, topY)
 
                 drawRoundRect(
                     color = thermicStrengthColor(cell.strengthMps),
@@ -530,6 +534,7 @@ private fun ThermicForecastGrid(
                 drawFoehnThermalHatch(
                     columns = thermicFoehnColumns(chart, plotWidth),
                     signals = hours,
+                    thermalTops = thermalTops.toList(),
                     plot = Rect(plotLeft, plotTop, plotRight, plotBottom),
                     colors = foehnColors,
                 )
