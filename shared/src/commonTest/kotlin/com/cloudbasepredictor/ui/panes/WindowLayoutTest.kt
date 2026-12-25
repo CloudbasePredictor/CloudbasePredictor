@@ -110,4 +110,26 @@ class WindowLayoutTest {
         assertEquals(VisiblePanes(forecast = true, map = true), wide.visiblePanes(true, true, hasPlace = false))
         assertFailsWith<IllegalArgumentException> { VisiblePanes(forecast = false, map = false) }
     }
+
+    @Test
+    fun theRailHighlightsOnePage_andOnlyThePanelBesideItCloses() {
+        val both = VisiblePanes(forecast = true, map = true)
+        assertEquals(MainNavigationItem.FORECAST, both.page(hasPlace = true))
+        assertTrue(both.canClose(MainNavigationItem.MAP, hasPlace = true))
+        assertTrue(!both.canClose(MainNavigationItem.FORECAST, hasPlace = true))
+
+        // Without a place the forecast is only a prompt beside the map, which is the page then.
+        assertEquals(MainNavigationItem.MAP, both.page(hasPlace = false))
+        assertTrue(both.canClose(MainNavigationItem.FORECAST, hasPlace = false))
+        assertTrue(!both.canClose(MainNavigationItem.MAP, hasPlace = false))
+
+        // A pane alone is the page and has nothing to close.
+        for (alone in listOf(VisiblePanes(forecast = true, map = false), VisiblePanes(forecast = false, map = true))) {
+            val page = if (alone.forecast) MainNavigationItem.FORECAST else MainNavigationItem.MAP
+            for (hasPlace in listOf(true, false)) {
+                assertEquals(page, alone.page(hasPlace))
+                assertTrue(MainNavigationItem.entries.none { alone.canClose(it, hasPlace) })
+            }
+        }
+    }
 }
