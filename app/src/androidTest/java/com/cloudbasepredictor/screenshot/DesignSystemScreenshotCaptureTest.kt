@@ -1166,6 +1166,8 @@ class DesignSystemScreenshotCaptureTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = true,
                     onStartWithFavoritesChanged = {},
+                    showFoehn = true,
+                    onShowFoehnChanged = {},
                     onBack = {},
                     onOpenAbout = {},
                 )
@@ -1196,6 +1198,8 @@ class DesignSystemScreenshotCaptureTest {
                     onShowLaunchSitesChanged = {},
                     startWithFavorites = true,
                     onStartWithFavoritesChanged = {},
+                    showFoehn = true,
+                    onShowFoehnChanged = {},
                     onBack = {},
                     onOpenAbout = {},
                 )

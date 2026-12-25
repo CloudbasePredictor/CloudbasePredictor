@@ -1,5 +1,10 @@
 package com.cloudbasepredictor.data.remote
 
+import com.cloudbasepredictor.data.foehn.FOEHN_TIME_ZONE
+import com.cloudbasepredictor.data.foehn.FoehnPressureSeries
+import com.cloudbasepredictor.data.foehn.toFoehnPressureSeries
+import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
+import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.forecastDaysAsked
 import io.ktor.http.HttpStatusCode
@@ -60,6 +65,26 @@ class OpenMeteoRemoteDataSource(
             emptyList()
         }
         return answer.filterNotNull().filter(Double::isFinite).takeIf { it.size == points.size }
+    }
+
+    /**
+     * The sea-level pressure at the two fixed points of [sector] for the days with foehn levels, from `icon_seamless`.
+     * No coordinate of the user goes into this request.
+     */
+    suspend fun getFoehnPressure(sector: FoehnSector): FoehnPressureSeries {
+        val answers = openMeteoApi.getSeaLevelPressure(
+            points = listOf(sector.south, sector.north).map { point ->
+                GeoPoint(point.coordinate.latitude, point.coordinate.longitude)
+            },
+            model = ForecastModel.ICON_SEAMLESS.apiName,
+            forecastDays = FOEHN_FORECAST_DAYS,
+            timezone = FOEHN_TIME_ZONE,
+        )
+        return try {
+            answers.toFoehnPressureSeries(sector)
+        } catch (exception: IllegalArgumentException) {
+            throw InvalidRemoteDataException(exception)
+        }
     }
 
     /**

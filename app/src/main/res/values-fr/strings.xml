@@ -80,6 +80,9 @@
     <string name="settings_map">Carte</string>
     <string name="settings_show_launch_sites">Afficher les sites de décollage</string>
     <string name="settings_start_with_favorites">Démarrer avec les favoris</string>
+    <string name="settings_forecast">Prévisions</string>
+    <string name="settings_show_foehn">Afficher le foehn dans les Alpes</string>
+    <string name="settings_show_foehn_description">Différence de pression de part et d\'autre de la crête principale</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Par défaut du système</string>
     <string name="settings_theme">Thème</string>

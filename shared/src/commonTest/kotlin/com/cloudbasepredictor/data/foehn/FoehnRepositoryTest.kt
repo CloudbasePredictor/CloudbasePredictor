@@ -1,0 +1,345 @@
+package com.cloudbasepredictor.data.foehn
+
+import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
+import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.domain.foehn.FoehnSector
+import com.cloudbasepredictor.domain.foehn.FoehnSignal
+import com.cloudbasepredictor.domain.foehn.FoehnZone
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
+
+class FoehnRepositoryTest {
+    private val store = InMemoryForecastCacheStore()
+    private val enabled = MutableStateFlow(true)
+    private val requests = mutableListOf<FoehnSector>()
+    private var now = DECEMBER_24_10_H
+    private var difference = 2.5
+    private var failure: Exception? = null
+
+    private fun repository() = FoehnRepository(
+        store = store,
+        fetch = { sector ->
+            requests += sector
+            failure?.let { throw it }
+            series(sector, difference)
+        },
+        enabled = enabled,
+        nowMillis = { now },
+    )
+
+    @Test
+    fun placesOfTheRegionAskForTheirSectorAndGetAState() = runTest {
+        listOf(
+            Triple("Brauneck", BRAUNECK, FoehnSector.TYROL),
+            Triple("Innsbruck", INNSBRUCK, FoehnSector.TYROL),
+            Triple("Altdorf", ALTDORF, FoehnSector.SWISS),
+            Triple("Locarno", LOCARNO, FoehnSector.SWISS),
+        ).forEach { (name, point, sector) ->
+            requests.clear()
+            store.deleteAll()
+
+            val states = repository().observe(point.first, point.second).take(2).toList()
+
+            assertIs<FoehnState.Loading>(states.first(), name)
+            val ready = assertIs<FoehnState.Ready>(states.last(), name)
+            assertEquals(sector, ready.place.sector, name)
+            assertEquals(listOf(sector), requests, name)
+        }
+    }
+
+    @Test
+    fun placesOutsideTheRegionAskForNothingAndHaveNoState() = runTest {
+        listOf(COLOMBIA, MUNICH, BOLZANO, CHAMONIX).forEach { point ->
+            assertEquals(listOf(null), repository().observe(point.first, point.second).toList(), "$point")
+        }
+        assertEquals(emptyList(), requests)
+    }
+
+    @Test
+    fun switchOffSendsNoRequestAndHidesTheState() = runTest {
+        enabled.value = false
+
+        assertNull(repository().observe(INNSBRUCK.first, INNSBRUCK.second).first())
+        assertEquals(emptyList(), requests)
+
+        enabled.value = true
+        val state = repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+
+        assertIs<FoehnState.Ready>(state)
+        assertEquals(listOf(FoehnSector.TYROL), requests)
+    }
+
+    @Test
+    fun turningTheSwitchOffWhileShownHidesTheState() = runTest {
+        val repository = repository()
+        val states = mutableListOf<FoehnState?>()
+        val flow = repository.observe(INNSBRUCK.first, INNSBRUCK.second)
+
+        flow.take(2).toList(states)
+        enabled.value = false
+        states += flow.first()
+
+        assertIs<FoehnState.Ready>(states[1])
+        assertNull(states[2])
+    }
+
+    @Test
+    fun placesOfASectorShareOneRequest() = runTest {
+        val repository = repository()
+
+        repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        repository.observe(BRAUNECK.first, BRAUNECK.second).settled()
+
+        assertEquals(listOf(FoehnSector.TYROL), requests)
+    }
+
+    @Test
+    fun levelsCoverTodayAndTheNextFourDays() = runTest {
+        val ready = assertIs<FoehnState.Ready>(repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled())
+
+        assertEquals(
+            listOf("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"),
+            ready.days.map { it.date },
+        )
+        assertEquals(FoehnZone.NORTH_NEAR, ready.place.zone)
+        assertEquals(FoehnSignal.LIKELY, ready.signalAt("2026-12-24", 14))
+        assertEquals(2.5, ready.days[0].hours[14].pressureDifferenceHpa)
+        assertNull(ready.signalAt("2026-12-29", 14), "a sixth day has no levels")
+        assertFalse(ready.isStale)
+    }
+
+    @Test
+    fun aMissingValueIsNoData() = runTest {
+        val repository = FoehnRepository(
+            store = store,
+            fetch = { sector ->
+                val full = series(sector, 2.5)
+                full.copy(
+                    hours = full.hours
+                        .filterNot { it.date == "2026-12-25" && it.hour == 3 }
+                        .map { if (it.date == "2026-12-24" && it.hour == 15) it.copy(northHpa = null) else it },
+                )
+            },
+            enabled = enabled,
+            nowMillis = { now },
+        )
+
+        val ready = assertIs<FoehnState.Ready>(repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled())
+
+        assertEquals(FoehnSignal.NO_DATA, ready.signalAt("2026-12-24", 15))
+        assertNull(ready.days[0].hours[15].pressureDifferenceHpa)
+        assertEquals(FoehnSignal.NO_DATA, ready.signalAt("2026-12-25", 3), "an hour missing from the answer")
+    }
+
+    @Test
+    fun theWinterLimitsFollowTheDateOfTheHour() = runTest {
+        difference = -5.0
+
+        val december = assertIs<FoehnState.Ready>(repository().observe(LOCARNO.first, LOCARNO.second).settled())
+        store.deleteAll()
+        now = JUNE_15_11_H
+        val june = assertIs<FoehnState.Ready>(repository().observe(LOCARNO.first, LOCARNO.second).settled())
+
+        assertEquals(FoehnZone.SOUTH_MIDDLE, june.place.zone)
+        assertEquals(FoehnSignal.POSSIBLE, december.signalAt("2026-12-24", 12))
+        assertEquals(FoehnSignal.LIKELY, june.signalAt("2026-06-15", 12))
+    }
+
+    @Test
+    fun theSavedAnswerOpensInANewSessionWithoutARequest() = runTest {
+        repository().observe(ALTDORF.first, ALTDORF.second).settled()
+        requests.clear()
+        failure = IOException("offline")
+
+        val ready = assertIs<FoehnState.Ready>(repository().observe(LOCARNO.first, LOCARNO.second).settled())
+
+        assertEquals(emptyList(), requests)
+        assertFalse(ready.isStale)
+        assertEquals(DECEMBER_24_10_H, ready.fetchedAtMillis)
+        assertEquals(24, ready.days[0].hours.size)
+    }
+
+    @Test
+    fun aCurrentSavedAnswerIsShownWithoutLoading() = runTest {
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+
+        val first = repository().observe(BRAUNECK.first, BRAUNECK.second).first()
+
+        assertIs<FoehnState.Ready>(first)
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun whileShownTheDaysMoveOnAtMidnightAndExpiredAnswersAreAskedForAgain() = runTest {
+        val repository = FoehnRepository(
+            store = store,
+            fetch = { sector ->
+                requests += sector
+                series(sector, difference)
+            },
+            enabled = enabled,
+            nowMillis = { DECEMBER_24_10_H + testScheduler.currentTime },
+        )
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        runCurrent()
+        assertEquals("2026-12-24", assertIs<FoehnState.Ready>(states.last()).days.first().date)
+
+        advanceTimeBy(3 * HOUR_MILLIS + 1)
+        runCurrent()
+        assertEquals(2, requests.size, "the next icon run after 12 UTC is asked for")
+
+        advanceTimeBy(12 * HOUR_MILLIS)
+        runCurrent()
+        assertEquals("2026-12-25", assertIs<FoehnState.Ready>(states.last()).days.first().date)
+        assertEquals(1, states.count { it is FoehnState.Loading }, "only the first answer shows loading")
+    }
+
+    @Test
+    fun whileShownAFailureIsTriedAgain() = runTest {
+        failure = IOException("offline")
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository().observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        runCurrent()
+        assertIs<FoehnState.Unavailable>(states.last())
+
+        failure = null
+        advanceTimeBy(31_000)
+        runCurrent()
+
+        assertIs<FoehnState.Ready>(states.last())
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun oldStoredDataWithoutFoehnStillOpens() = runTest {
+        val placeForecast = ForecastCacheRecord(
+            placeId = "47.2692,11.4041",
+            requestedModelApiName = "icon_seamless",
+            resolvedModelApiName = "icon_seamless",
+            forecastDays = 7,
+            hourlyDataJson = """{"latitude":47.27,"longitude":11.4,"hourlyPoints":[],"dailyForecasts":[]}""",
+            fetchedAtMillis = now,
+            nextExpectedUpdateMillis = now + 1,
+        )
+        store.upsert(placeForecast)
+
+        val ready = repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+
+        assertIs<FoehnState.Ready>(ready)
+        assertEquals(placeForecast, store.read(placeForecast.placeId, "icon_seamless"))
+    }
+
+    @Test
+    fun anUnreadableSavedAnswerIsAskedForAgain() = runTest {
+        store.upsert(
+            ForecastCacheRecord(
+                placeId = "foehn:bolzano-innsbruck",
+                requestedModelApiName = "icon_seamless",
+                resolvedModelApiName = "icon_seamless",
+                forecastDays = 5,
+                hourlyDataJson = "not json",
+                fetchedAtMillis = now,
+                nextExpectedUpdateMillis = now + 3_600_000,
+            ),
+        )
+
+        assertIs<FoehnState.Ready>(repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled())
+        assertEquals(listOf(FoehnSector.TYROL), requests)
+    }
+
+    @Test
+    fun anExpiredAnswerIsAskedForAgain() = runTest {
+        val repository = repository()
+        repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+
+        now += 2 * HOUR_MILLIS
+        repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        assertEquals(1, requests.size, "fetched at 09 UTC, the next icon run is expected after 12 UTC")
+
+        now += HOUR_MILLIS
+        repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aFailedRefreshShowsTheSavedAnswerAsStale() = runTest {
+        val repository = repository()
+        repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        now += 4 * HOUR_MILLIS
+        failure = IOException("offline")
+
+        val ready = assertIs<FoehnState.Ready>(repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled())
+
+        assertTrue(ready.isStale)
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aFailureWithoutASavedAnswerIsUnavailable() = runTest {
+        failure = IOException("offline")
+
+        val state = repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+
+        assertIs<FoehnState.Unavailable>(state)
+    }
+
+    @Test
+    fun anAnswerOlderThanThreeDaysIsNotShownAfterAFailure() = runTest {
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        now += 6 * DAY_MILLIS
+        failure = IOException("offline")
+
+        assertIs<FoehnState.Unavailable>(repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled())
+    }
+
+    /** The first state after loading; the flow itself goes on while it is collected. */
+    private suspend fun Flow<FoehnState?>.settled(): FoehnState? = first { it !is FoehnState.Loading }
+
+    /** Five local days from the date of [now], every hour with the same [difference]. */
+    private fun series(sector: FoehnSector, difference: Double): FoehnPressureSeries {
+        val firstDay = if (now >= DECEMBER_24_10_H) 24 else 15
+        val month = if (now >= DECEMBER_24_10_H) "12" else "06"
+        val hours = (0 until 5).flatMap { day ->
+            (0..23).map { hour ->
+                val date = "2026-$month-${firstDay + day}"
+                FoehnPressureHour(date, hour, southHpa = 1_015.0 + difference, northHpa = 1_015.0)
+            }
+        }
+        return FoehnPressureSeries(sector.key, hours)
+    }
+
+    private companion object {
+        const val HOUR_MILLIS = 3_600_000L
+        const val DAY_MILLIS = 24 * HOUR_MILLIS
+
+        /** 2026-12-24 09:00 UTC, 10:00 in Central Europe. */
+        const val DECEMBER_24_10_H = 1_798_102_800_000L
+
+        /** 2026-06-15 09:00 UTC, 11:00 in Central Europe. */
+        const val JUNE_15_11_H = 1_781_514_000_000L
+
+        val BRAUNECK = 47.6656 to 11.5214
+        val INNSBRUCK = 47.2692 to 11.4041
+        val ALTDORF = 46.8804 to 8.6444
+        val LOCARNO = 46.1670 to 8.7943
+        val COLOMBIA = 4.4125 to -76.1547
+        val MUNICH = 48.1372 to 11.5755
+        val BOLZANO = 46.4983 to 11.3548
+        val CHAMONIX = 45.9237 to 6.8694
+    }
+}

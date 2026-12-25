@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
@@ -15,6 +16,7 @@ import com.cloudbasepredictor.web.forecast.WebForecastRepository
 class WebAppEnvironment(
     val forecastRepository: WebForecastRepository,
     val terrainHeightsRepository: TerrainHeightsRepository,
+    val foehnRepository: FoehnRepository,
     val preferences: UserPreferences,
     val favoritePlaceStore: WebFavoritePlaceStore,
     val favoritesStorageNotice: FavoritesStorageNotice,

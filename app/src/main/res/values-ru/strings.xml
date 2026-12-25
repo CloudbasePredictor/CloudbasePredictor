@@ -80,6 +80,9 @@
     <string name="settings_map">Карта</string>
     <string name="settings_show_launch_sites">Показывать места старта</string>
     <string name="settings_start_with_favorites">Начинать с избранного</string>
+    <string name="settings_forecast">Прогноз</string>
+    <string name="settings_show_foehn">Показывать фён в Альпах</string>
+    <string name="settings_show_foehn_description">Разница давления по обе стороны главного хребта</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системный язык</string>
     <string name="settings_theme">Тема</string>

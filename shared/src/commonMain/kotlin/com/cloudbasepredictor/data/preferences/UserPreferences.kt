@@ -56,6 +56,7 @@ class UserPreferences(
         storage.getString(FORECAST_MODEL_KEY)?.let(ForecastModel::fromApiName) ?: ForecastModel.ICON_SEAMLESS,
     )
     private val mutableShowLaunchSites = MutableStateFlow(storage.getBoolean(SHOW_LAUNCH_SITES_KEY) ?: true)
+    private val mutableShowFoehn = MutableStateFlow(storage.getBoolean(SHOW_FOEHN_KEY) ?: true)
     private val mutableLanguage = MutableStateFlow(
         storage.getString(LANGUAGE_KEY)
             ?.let { value -> offeredLanguages.firstOrNull { it.name == value } }
@@ -69,6 +70,9 @@ class UserPreferences(
     val startWithFavorites: StateFlow<Boolean> = mutableStartWithFavorites.asStateFlow()
     val forecastModel: StateFlow<ForecastModel> = mutableForecastModel.asStateFlow()
     val showLaunchSites: StateFlow<Boolean> = mutableShowLaunchSites.asStateFlow()
+
+    /** Foehn in the forecasts of places in the Alps; on unless the user turned it off. */
+    val showFoehn: StateFlow<Boolean> = mutableShowFoehn.asStateFlow()
     val language: StateFlow<AppLanguage> = mutableLanguage.asStateFlow()
 
     fun selectUnitPreset(value: UnitPreset) {
@@ -106,6 +110,11 @@ class UserPreferences(
         storage.putBoolean(SHOW_LAUNCH_SITES_KEY, value)
     }
 
+    fun setShowFoehn(value: Boolean) {
+        mutableShowFoehn.value = value
+        storage.putBoolean(SHOW_FOEHN_KEY, value)
+    }
+
     fun selectLanguage(value: AppLanguage) {
         mutableLanguage.value = value
         storage.putString(LANGUAGE_KEY, value.name)
@@ -129,6 +138,7 @@ class UserPreferences(
         const val START_WITH_FAVORITES_KEY = "start_with_favorites"
         const val FORECAST_MODEL_KEY = "selected_forecast_model"
         const val SHOW_LAUNCH_SITES_KEY = "show_launch_sites"
+        const val SHOW_FOEHN_KEY = "show_foehn"
         const val LANGUAGE_KEY = "app_language"
     }
 }

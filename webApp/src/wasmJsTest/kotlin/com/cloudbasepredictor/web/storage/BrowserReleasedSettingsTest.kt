@@ -15,6 +15,7 @@ import com.cloudbasepredictor.web.i18n.WebLanguages
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** The user-state document exactly as the released web app wrote it, read by the shared code. */
 class BrowserReleasedSettingsTest {
@@ -32,8 +33,28 @@ class BrowserReleasedSettingsTest {
         assertFalse(preferences.startWithFavorites.value)
         assertEquals(ForecastModel.ECMWF_IFS, preferences.forecastModel.value)
         assertFalse(preferences.showLaunchSites.value)
+        // The released app had no foehn: it starts on.
+        assertTrue(preferences.showFoehn.value)
         assertEquals(AppLanguage.RUSSIAN, preferences.language.value)
         assertEquals(6.5f, ForecastChartViewportStore(keyValueStorage).readTopAltitudeKm())
+    }
+
+    @Test
+    fun foehnTurnedOffStaysOffAfterAReload() {
+        val storage = fakeStorage(isFull = false)
+        storage.setItem("state", RELEASED_USER_STATE)
+        UserPreferences(
+            BrowserLocalStorageKeyValueStorage("state", "legacy", storage),
+            offeredLanguages = WebLanguages.menuOptions,
+        ).setShowFoehn(false)
+
+        val reloaded = UserPreferences(
+            BrowserLocalStorageKeyValueStorage("state", "legacy", storage),
+            offeredLanguages = WebLanguages.menuOptions,
+        )
+
+        assertFalse(reloaded.showFoehn.value)
+        assertFalse(reloaded.showLaunchSites.value, "the other settings are kept")
     }
 
     @Test

@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.foehn.FoehnRepository
+import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -35,6 +37,8 @@ import kotlinx.serialization.json.Json
 import org.w3c.dom.StorageEvent
 import org.w3c.dom.events.Event
 
+/** The composition root of the web app: every dependency is made here, once. */
+@Suppress("LongMethod")
 actual fun createWebAppEnvironment(): WebAppEnvironment {
     val json = Json {
         ignoreUnknownKeys = true
@@ -54,6 +58,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val terrainScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
     window.addEventListener("storage", onStorageEvent)
+    val preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions)
     return WebAppEnvironment(
         forecastRepository = webForecastRepository(httpClient, remoteDataSource, cacheStore, json),
         terrainHeightsRepository = TerrainHeightsRepository(
@@ -63,7 +68,8 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             favoritePlaces = favoritePlaceStore::readAll,
             scope = terrainScope,
         ),
-        preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions),
+        foehnRepository = foehnRepository(cacheStore, remoteDataSource, preferences, json),
+        preferences = preferences,
         favoritePlaceStore = favoritePlaceStore,
         favoritesStorageNotice = favoritesStorageNotice,
         mapCameraStore = WebMapCameraStore(keyValueStorage),
@@ -107,6 +113,20 @@ private fun webForecastRepository(
         fetch = KtorModelRunApi(httpClient, cacheBustingMillis = ::browserCurrentTimeMillis)::latestRun,
         nowMillis = ::browserCurrentTimeMillis,
     ),
+)
+
+/** Saved with the forecasts; asked for only while the setting is on. */
+private fun foehnRepository(
+    cacheStore: ForecastCacheStore,
+    remoteDataSource: OpenMeteoRemoteDataSource,
+    preferences: UserPreferences,
+    json: Json,
+) = FoehnRepository(
+    store = cacheStore,
+    fetch = remoteDataSource::getFoehnPressure,
+    enabled = preferences.showFoehn,
+    nowMillis = ::browserCurrentTimeMillis,
+    json = json,
 )
 
 private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"

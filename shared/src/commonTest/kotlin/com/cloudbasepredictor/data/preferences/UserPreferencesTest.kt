@@ -23,7 +23,17 @@ class UserPreferencesTest {
         assertTrue(preferences.startWithFavorites.value)
         assertEquals(ForecastModel.ICON_SEAMLESS, preferences.forecastModel.value)
         assertTrue(preferences.showLaunchSites.value)
+        assertTrue(preferences.showFoehn.value)
         assertEquals(AppLanguage.SYSTEM, preferences.language.value)
+    }
+
+    @Test
+    fun foehnCanBeTurnedOffAndStaysOff() {
+        val storage = InMemoryKeyValueStorage()
+        UserPreferences(storage).setShowFoehn(false)
+
+        assertEquals(false, storage.getBoolean("show_foehn"))
+        assertFalse(UserPreferences(storage).showFoehn.value)
     }
 
     // The keys and values exactly as the released Android app and the released web app wrote them.

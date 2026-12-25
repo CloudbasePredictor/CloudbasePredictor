@@ -10,6 +10,7 @@ import com.cloudbasepredictor.testing.userPreferences
 import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Settings in `cloudbase_prefs` exactly as the released app wrote them are read by the shared code. */
@@ -36,6 +37,8 @@ class ReleasedAppPreferencesTest {
         assertFalse(preferences.startWithFavorites.value)
         assertEquals(ForecastModel.ICON_D2, preferences.forecastModel.value)
         assertFalse(preferences.showLaunchSites.value)
+        // The released app had no foehn: it starts on.
+        assertTrue(preferences.showFoehn.value)
         assertEquals(7.5f, forecastChartViewportStore(prefs).readTopAltitudeKm())
     }
 

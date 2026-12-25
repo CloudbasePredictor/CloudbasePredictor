@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
+import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
 import com.cloudbasepredictor.data.map.MapStartupRepository
@@ -18,6 +19,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+@Suppress("LongParameterList")
 @ContributesIntoMap(AppScope::class)
 @ViewModelKey
 class SettingsViewModel @Inject constructor(
@@ -27,12 +29,14 @@ class SettingsViewModel @Inject constructor(
     private val launchSiteDisplayRepository: LaunchSiteDisplayRepository,
     private val mapStartupRepository: MapStartupRepository,
     private val forecastRepository: ForecastRepository,
+    private val foehnDisplayRepository: FoehnDisplayRepository,
 ) : ViewModel() {
     val dataSourcePreference: StateFlow<DataSourcePreference> = dataSourceRepository.preference
     val themePreference: StateFlow<ThemePreference> = themeRepository.preference
     val unitPreset: StateFlow<UnitPreset> = unitSettingsRepository.unitPreset
     val showLaunchSites: StateFlow<Boolean> = launchSiteDisplayRepository.showLaunchSites
     val startWithFavorites: StateFlow<Boolean> = mapStartupRepository.startWithFavorites
+    val showFoehn: StateFlow<Boolean> = foehnDisplayRepository.showFoehn
 
     fun setDataSource(preference: DataSourcePreference) {
         val previousPreference = dataSourceRepository.preference.value
@@ -58,5 +62,9 @@ class SettingsViewModel @Inject constructor(
 
     fun setStartWithFavorites(startWithFavorites: Boolean) {
         mapStartupRepository.setStartWithFavorites(startWithFavorites)
+    }
+
+    fun setShowFoehn(showFoehn: Boolean) {
+        foehnDisplayRepository.setShowFoehn(showFoehn)
     }
 }

@@ -80,6 +80,9 @@
     <string name="settings_map">地图</string>
     <string name="settings_show_launch_sites">显示起飞场</string>
     <string name="settings_start_with_favorites">启动时显示收藏</string>
+    <string name="settings_forecast">预报</string>
+    <string name="settings_show_foehn">显示阿尔卑斯山焚风</string>
+    <string name="settings_show_foehn_description">主山脊两侧的气压差</string>
     <string name="settings_language">语言</string>
     <string name="settings_language_system">跟随系统</string>
     <string name="settings_theme">主题</string>

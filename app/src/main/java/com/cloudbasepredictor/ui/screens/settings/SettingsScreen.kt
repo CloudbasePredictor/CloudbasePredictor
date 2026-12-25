@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,7 @@ fun SettingsRoute(
     val unitPreset by viewModel.unitPreset.collectAsStateWithLifecycle()
     val showLaunchSites by viewModel.showLaunchSites.collectAsStateWithLifecycle()
     val startWithFavorites by viewModel.startWithFavorites.collectAsStateWithLifecycle()
+    val showFoehn by viewModel.showFoehn.collectAsStateWithLifecycle()
 
     SettingsScreen(
         dataSource = dataSource,
@@ -79,6 +81,8 @@ fun SettingsRoute(
         onShowLaunchSitesChanged = viewModel::setShowLaunchSites,
         startWithFavorites = startWithFavorites,
         onStartWithFavoritesChanged = viewModel::setStartWithFavorites,
+        showFoehn = showFoehn,
+        onShowFoehnChanged = viewModel::setShowFoehn,
         onBack = onBack,
         onOpenAbout = onOpenAbout,
     )
@@ -99,6 +103,8 @@ fun SettingsScreen(
     onShowLaunchSitesChanged: (Boolean) -> Unit,
     startWithFavorites: Boolean,
     onStartWithFavoritesChanged: (Boolean) -> Unit,
+    showFoehn: Boolean,
+    onShowFoehnChanged: (Boolean) -> Unit,
     onBack: (() -> Unit)?,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -354,6 +360,35 @@ fun SettingsScreen(
                         Switch(
                             checked = startWithFavorites,
                             onCheckedChange = onStartWithFavoritesChanged,
+                            modifier = Modifier.testTag(SettingsTestTags.START_WITH_FAVORITES_SWITCH),
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_forecast),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_show_foehn),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_show_foehn_description),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = showFoehn,
+                            onCheckedChange = onShowFoehnChanged,
                         )
                     }
                 }
@@ -389,6 +424,8 @@ private fun SettingsScreenPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = PreviewData.settingsStartWithFavorites,
             onStartWithFavoritesChanged = {},
+            showFoehn = PreviewData.settingsShowFoehn,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )
@@ -412,6 +449,8 @@ private fun SettingsScreenRealPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = PreviewData.settingsStartWithFavorites,
             onStartWithFavoritesChanged = {},
+            showFoehn = PreviewData.settingsShowFoehn,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )
@@ -438,6 +477,8 @@ private fun SettingsScreenDarkPreview() {
             onShowLaunchSitesChanged = {},
             startWithFavorites = false,
             onStartWithFavoritesChanged = {},
+            showFoehn = false,
+            onShowFoehnChanged = {},
             onBack = {},
             onOpenAbout = {},
         )

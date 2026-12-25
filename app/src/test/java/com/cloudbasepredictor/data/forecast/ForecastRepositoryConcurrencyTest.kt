@@ -12,6 +12,7 @@ import com.cloudbasepredictor.data.remote.OpenMeteoDailyResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyResponse
+import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
@@ -653,6 +654,13 @@ class ForecastRepositoryConcurrencyTest {
             elevationRequests += 1
             return OpenMeteoElevationResponse(HEIGHTS)
         }
+
+        override suspend fun getSeaLevelPressure(
+            points: List<GeoPoint>,
+            model: String,
+            forecastDays: Int,
+            timezone: String,
+        ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
 
         override suspend fun getHourlyForecast(
             latitude: Double,
