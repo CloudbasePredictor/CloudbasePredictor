@@ -464,6 +464,7 @@ class ScreenLayoutTest {
         composeRule.checkLayouts(
             cases = layoutCasesWithRail(*LANGUAGES),
             variants = listOf(
+                MapUiState(),
                 MapUiState(selectedPlace = longNamePlace),
                 MapUiState(selectedLaunchSite = PreviewData.paraglidingLaunchSite),
             ),
@@ -480,18 +481,20 @@ class ScreenLayoutTest {
                     )
                 }
             },
-        ) {
-            checkControls(
-                listOf(
-                    MapTestTags.FAVORITES_BUTTON,
-                    MapTestTags.SETTINGS_BUTTON,
-                    MapTestTags.CURRENT_LOCATION_BUTTON,
-                    MapTestTags.LAYER_BUTTON,
-                ).map { node(hasTestTag(it)) },
-            )
-            // A tall card may cover the map buttons until it is dismissed, so it is checked apart.
+        ) { uiState ->
+            val mapButtons = listOf(
+                MapTestTags.FAVORITES_BUTTON,
+                MapTestTags.SETTINGS_BUTTON,
+                MapTestTags.LAYER_BUTTON,
+                MapTestTags.CURRENT_LOCATION_BUTTON,
+            ).map { node(hasTestTag(it)) }
+            checkControls(mapButtons)
+
+            val hasCard = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
+            checkMapButtonPlaces(mapButtons, hasCard)
+            if (!hasCard) return@checkLayouts
+
             val cardControls = listOf(
-                MapTestTags.SELECTION_CARD_DISMISS_ICON,
                 MapTestTags.SELECTION_CARD_CLOSE_BUTTON,
                 MapTestTags.SELECTION_CARD_OPEN_BUTTON,
             ).map { node(hasTestTag(it)) }
@@ -499,6 +502,40 @@ class ScreenLayoutTest {
             // The buttons sit at the edges of the card, not always at the same distance from them.
             checkReadableWidth(cardControls, isCentred = false)
         }
+    }
+
+    /** The favorites, settings, layer and location buttons, in this order. */
+    private fun LayoutCheck.checkMapButtonPlaces(mapButtons: List<SemanticsNode>, hasCard: Boolean) {
+        // The layers and the current location stand at the right edge, just above the attribution.
+        val (settings, layer, location) = mapButtons.drop(1).map { it.boundsDp() }
+        val attribution = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
+        listOf(layer, location).forEach { button ->
+            require(abs(case.size.width.value - MAP_EDGE_DP - button.right) <= 1) {
+                "a map button ends at ${button.right} dp, not $MAP_EDGE_DP dp before the edge"
+            }
+            require(button.top >= settings.bottom + MAP_BUTTON_GAP_DP - 1) {
+                "a map button at ${button.top} dp climbs over the settings at ${settings.bottom} dp"
+            }
+        }
+        require(attribution.bottom >= case.size.height.value - 1 && location.bottom <= attribution.top) {
+            "the attribution spans ${attribution.top}..${attribution.bottom} dp, " +
+                "the location ends at ${location.bottom} dp"
+        }
+        if (!hasCard) {
+            require(location.bottom >= attribution.top - MAP_BUTTONS_ABOVE_ATTRIBUTION_DP) {
+                "the location ends at ${location.bottom} dp, far above the attribution at ${attribution.top} dp"
+            }
+            return
+        }
+
+        // The buttons stand above the card, or beside it, unless the card is taller than the room
+        // below the settings; then it covers them until it is dismissed.
+        val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
+        val isAbove = location.bottom <= card.top + 1
+        val isBeside = location.left >= card.right - 1
+        val isCovered = layer.top <= settings.bottom + MAP_BUTTON_GAP_DP + 1
+        require(isAbove || isBeside || isCovered) { "the card at $card hides the map buttons only in part" }
+        require(card.bottom <= attribution.top + 1) { "the card at $card covers the attribution at $attribution" }
     }
 
     @Test
@@ -662,6 +699,12 @@ class ScreenLayoutTest {
 
         // Star, place and day, model, refresh.
         const val COMPACT_BAR_MIN_CONTROLS = 4
+
+        // The map buttons: their margin to the edge, the room between them and how far the lowest
+        // stands above the attribution without a card (the empty card's padding and the gap).
+        const val MAP_EDGE_DP = 12f
+        const val MAP_BUTTON_GAP_DP = 8f
+        const val MAP_BUTTONS_ABOVE_ATTRIBUTION_DP = 32f
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

@@ -9,7 +9,7 @@
     <string name="action_retry">ხელახლა ცდა</string>
     <string name="action_refresh">განახლება</string>
     <string name="action_share_link">ბმულის გაზიარება</string>
-    <string name="action_open">გახსნა</string>
+    <string name="action_show_forecast">პროგნოზის ჩვენება</string>
     <string name="action_open_settings">პარამეტრების გახსნა</string>
     <string name="action_add_manually">ხელით დამატება</string>
     <string name="action_about">აპის შესახებ</string>
@@ -184,10 +184,10 @@
     <string name="map_unavailable_title">რუკის პროვაიდერი ამჟამად მიუწვდომელია.</string>
     <string name="map_unavailable_message">რუკის ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ ქსელთან წვდომა ან სცადეთ ხელახლა.</string>
     <string name="coordinates_lat_lon_format" formatted="false">Lat %.4f, Lon %.4f</string>
-    <string name="map_layer_openfreemap">OpenFreeMap</string>
-    <string name="map_layer_opentopomap">OpenTopoMap</string>
-    <string name="map_layer_nasa_gibs">NASA GIBS</string>
-    <string name="map_layer_esri_world_imagery">Esri World Imagery</string>
+    <string name="map_layer_openfreemap">ქუჩები</string>
+    <string name="map_layer_opentopomap">ტოპო</string>
+    <string name="map_layer_nasa_gibs">სატელიტი (GIBS)</string>
+    <string name="map_layer_esri_world_imagery">სატელიტი (Esri)</string>
     <string name="map_attribution_compact">© OpenMapTiles · © OpenStreetMap</string>
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">რუკის მონაცემები: © OpenStreetMap-ის მონაწილეები (ODbL), SRTM\nრუკის სტილი: © OpenTopoMap (CC-BY-SA)</string>

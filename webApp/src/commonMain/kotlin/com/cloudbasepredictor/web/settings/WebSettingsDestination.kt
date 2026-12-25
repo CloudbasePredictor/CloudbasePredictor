@@ -40,6 +40,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
+import com.cloudbasepredictor.web.i18n.mapLayerLabel
 import com.cloudbasepredictor.web.presentation.WebScreenTitle
 import com.cloudbasepredictor.web.i18n.WebLanguages
 import com.cloudbasepredictor.web.i18n.displayName
@@ -224,7 +225,7 @@ private fun MapLayerSection(
         options = MapLayerPreference.entries,
         selected = selected,
         onSelected = onSelected,
-        label = MapLayerPreference::label,
+        label = { strings.mapLayerLabel(it) },
         supportingText = { it.supportingText(strings) },
     )
 }

@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.web.map
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -267,6 +268,7 @@ private fun WebMapSurface(
     }
 
     val overlay = rememberWebMapOverlay()
+    val colors = MaterialTheme.colorScheme.toWebMapColors()
 
     HtmlElementView(
         modifier = modifier.then(overlay.modifier),
@@ -282,6 +284,7 @@ private fun WebMapSurface(
         update = { host ->
             binding.update(host, state)
             overlay.applyTo(host)
+            colors.applyTo(host)
         },
         onRelease = { host -> binding.release(host) },
         onReset = null,
@@ -437,7 +440,7 @@ private class MapLibreBinding(
         mapContainer = canvasHost
         host.appendChild(canvasHost)
 
-        layerSwitcher = WebMapLayerSwitcher(strings.mapLayerTitle, onLayerSelected).also { it.addTo(host) }
+        layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(host) }
         buildNavigation(host)
         buildMapButtons(host)
         buildManualAddForm(host)
@@ -952,9 +955,9 @@ private fun styleFor(layer: MapLayerPreference): kotlin.js.JsAny {
     }
 }
 
-private fun formatCoordinates(location: PlaceLocation): String {
-    return "${location.latitude}, ${location.longitude}"
-}
+/** Rounded like the name of a bare point in the Android app. */
+private fun formatCoordinates(location: PlaceLocation): String =
+    SavedPlace.fromCoordinates(location.latitude, location.longitude).name
 
 private fun SavedPlace.toLocation(): PlaceLocation {
     return PlaceLocation(latitude = latitude, longitude = longitude, name = name)

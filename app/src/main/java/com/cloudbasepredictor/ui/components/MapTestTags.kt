@@ -12,8 +12,8 @@ object MapTestTags {
     const val MAP_CONTENT = "map_content"
     const val MANUAL_FAVORITE_DIALOG = "manual_favorite_dialog"
     const val NORTH_BUTTON = "map_north_button"
+    const val SELECTION_CARD = "map_selection_card"
     const val SELECTION_CARD_CLOSE_BUTTON = "map_selection_card_close_button"
-    const val SELECTION_CARD_DISMISS_ICON = "map_selection_card_dismiss_icon"
     const val SELECTION_CARD_OPEN_BUTTON = "map_selection_card_open_button"
     const val SETTINGS_BUTTON = "map_settings_button"
 }

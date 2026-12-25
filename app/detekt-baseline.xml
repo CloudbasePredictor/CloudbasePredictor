@@ -87,11 +87,6 @@
     <ID>FunctionNaming:ForecastScreen.kt:@Preview(showBackground = true) @Composable private fun ForecastScreenPreview</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Composable internal fun ManualFavoriteDialog</ID>
     <ID>FunctionNaming:ManualFavoriteDialog.kt:@Preview(showBackground = true) @Composable private fun ManualFavoriteDialogPreview</ID>
-    <ID>FunctionNaming:MapAttributionOverlay.kt:@Composable fun MapAttributionOverlay</ID>
-    <ID>FunctionNaming:MapAttributionOverlay.kt:@Preview(showBackground = true) @Composable private fun MapAttributionOverlayPreview</ID>
-    <ID>FunctionNaming:MapChrome.kt:@Composable internal fun MapChrome</ID>
-    <ID>FunctionNaming:MapChrome.kt:@Composable private fun MapChromeIconButton</ID>
-    <ID>FunctionNaming:MapChrome.kt:@Preview(showBackground = true) @Composable private fun MapChromePreview</ID>
     <ID>FunctionNaming:MapContent.kt:@Composable @MaplibreComposable private fun MapMarkerLayers</ID>
     <ID>FunctionNaming:MapContent.kt:@Composable internal fun MapContent</ID>
     <ID>FunctionNaming:MapContent.kt:@Composable private fun MapMarkerPassThroughTouchHandler</ID>
@@ -103,15 +98,6 @@
     <ID>FunctionNaming:MapScreen.kt:@Composable fun MapRoute</ID>
     <ID>FunctionNaming:MapScreen.kt:@Preview(showBackground = true) @Composable private fun MapScreenPreview</ID>
     <ID>FunctionNaming:MapScreen.kt:@SuppressLint("MissingPermission") @Composable fun MapScreen</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable internal fun LaunchSiteCard</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable internal fun MapSelectionCards</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable internal fun MapUnavailableCard</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable internal fun SelectedPointCard</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable private fun SelectionCardActions</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Composable private fun SelectionCardHeader</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun LaunchSiteCardPreview</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun MapSelectionCardsPreview</ID>
-    <ID>FunctionNaming:MapSelectionCards.kt:@Preview(showBackground = true) @Composable private fun SelectedPointCardPreview</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@Composable fun SettingsRoute</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
     <ID>FunctionNaming:SettingsScreen.kt:@Preview( showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun SettingsScreenDarkPreview</ID>

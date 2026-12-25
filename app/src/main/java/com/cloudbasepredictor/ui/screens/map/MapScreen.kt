@@ -19,9 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
@@ -59,7 +58,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.ui.components.MapAttributionOverlay
+import com.cloudbasepredictor.ui.components.MapAttributionStrip
 import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.map.mapLayerAttributionDetailRes
 import com.cloudbasepredictor.ui.map.mapLayerAttributionRes
@@ -393,6 +392,24 @@ fun MapScreen(
 
         if (pane?.isFollowedByForecast == true) MapCrosshair(modifier = Modifier.align(Alignment.Center))
 
+        // System bars draw theme-coloured icons over the map; the scrims keep them visible.
+        if (pane?.isBelowForecast != true) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
+        )
+
         MapChrome(
             mapLayer = uiState.mapLayer,
             bearing = cameraState.position.bearing,
@@ -416,50 +433,29 @@ fun MapScreen(
             onMapLayerSelected = onMapLayerSelected,
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
-        )
-
-        // System bars draw theme-coloured icons over the map; the scrims keep them visible.
-        if (pane?.isBelowForecast != true) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .windowInsetsTopHeight(WindowInsets.statusBars)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .windowInsetsBottomHeight(WindowInsets.tappableElement)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = SYSTEM_BAR_SCRIM_ALPHA)),
-        )
-
-        MapSelectionCards(
-            selectedPlace = uiState.selectedPlace.takeIf { pane == null },
-            selectedLaunchSite = selection.selectedLaunchSite,
-            // In a pane the place of the forecast is always selected; only a tap shows its launch site.
-            selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
-                pane == null || pane.isAtForecast(uiState.selectedPlace) || selection.selectedLaunchSite != null
+            card = {
+                MapSelectionCards(
+                    selectedPlace = uiState.selectedPlace.takeIf { pane == null },
+                    selectedLaunchSite = selection.selectedLaunchSite,
+                    // In a pane the place of the forecast is always selected; only a tap shows its launch site.
+                    selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
+                        pane == null || pane.isAtForecast(uiState.selectedPlace) || selection.selectedLaunchSite != null
+                    },
+                    onOpenForecast = onOpenForecast.takeIf { pane == null },
+                    onDismissSelection = onDismissSelection,
+                    message = {
+                        SnackbarHost(snackbarHostState, Modifier.align(Alignment.CenterHorizontally)) { data ->
+                            Snackbar(data, actionColor = MaterialTheme.colorScheme.primaryContainer)
+                        }
+                    },
+                )
             },
-            onOpenForecast = onOpenForecast.takeIf { pane == null },
-            onDismissSelection = onDismissSelection,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            message = {
-                SnackbarHost(snackbarHostState, Modifier.align(Alignment.CenterHorizontally)) { data ->
-                    Snackbar(data, actionColor = MaterialTheme.colorScheme.primaryContainer)
-                }
+            attribution = {
+                MapAttributionStrip(
+                    text = mapAttributionText,
+                    detailText = mapAttributionDetailText,
+                )
             },
-        )
-
-        MapAttributionOverlay(
-            text = mapAttributionText,
-            detailText = mapAttributionDetailText,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .windowInsetsPadding(WindowInsets.tappableElement)
-                .padding(start = 8.dp, end = 8.dp),
         )
     }
 }

@@ -61,7 +61,7 @@ private fun MacrobenchmarkScope.useSimulatedForecast() {
 private fun MacrobenchmarkScope.openForecastFromMap() {
     device.waitFor(By.descStartsWith(MAP_DESCRIPTION)).click()
     // On a phone the tap selects the point; on a wide screen it opens the forecast beside the map.
-    device.wait(Until.findObject(By.text(OPEN)), SHORT_WAIT_MILLIS)?.click()
+    device.wait(Until.findObject(By.text(SHOW_FORECAST)), SHORT_WAIT_MILLIS)?.click()
     device.waitFor(By.desc(Pattern.compile(".* forecast chart renderer")))
 }
 
@@ -74,6 +74,6 @@ private const val DATA_SOURCE_REAL = "Real"
 private const val DATA_SOURCE_SIMULATED = "Simulated"
 // MapLibre's description of its map view.
 private const val MAP_DESCRIPTION = "Showing a Map"
-private const val OPEN = "Open"
+private const val SHOW_FORECAST = "Show forecast"
 private const val TIMEOUT_MILLIS = 10_000L
 private const val SHORT_WAIT_MILLIS = 2_000L

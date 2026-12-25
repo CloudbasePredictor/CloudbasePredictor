@@ -9,7 +9,7 @@
     <string name="action_retry">重试</string>
     <string name="action_refresh">刷新</string>
     <string name="action_share_link">分享链接</string>
-    <string name="action_open">打开</string>
+    <string name="action_show_forecast">显示预报</string>
     <string name="action_open_settings">打开设置</string>
     <string name="action_add_manually">手动添加</string>
     <string name="action_about">关于应用</string>
@@ -183,10 +183,10 @@
     <string name="map_unavailable_title">地图提供商当前不可用。</string>
     <string name="map_unavailable_message">无法加载地图。请检查网络连接或重试。</string>
     <string name="coordinates_lat_lon_format" formatted="false">纬度 %.4f，经度 %.4f</string>
-    <string name="map_layer_openfreemap">OpenFreeMap</string>
-    <string name="map_layer_opentopomap">OpenTopoMap</string>
-    <string name="map_layer_nasa_gibs">NASA GIBS</string>
-    <string name="map_layer_esri_world_imagery">Esri World Imagery</string>
+    <string name="map_layer_openfreemap">街道</string>
+    <string name="map_layer_opentopomap">地形</string>
+    <string name="map_layer_nasa_gibs">卫星 (GIBS)</string>
+    <string name="map_layer_esri_world_imagery">卫星 (Esri)</string>
     <string name="map_attribution_compact">© OpenMapTiles · © OpenStreetMap</string>
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">地图数据：© OpenStreetMap 贡献者 (ODbL)、SRTM\n地图样式：© OpenTopoMap (CC-BY-SA)</string>

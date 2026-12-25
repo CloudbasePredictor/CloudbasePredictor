@@ -9,7 +9,7 @@
     <string name="action_retry">Reintentar</string>
     <string name="action_refresh">Actualizar</string>
     <string name="action_share_link">Compartir enlace</string>
-    <string name="action_open">Abrir</string>
+    <string name="action_show_forecast">Ver pronóstico</string>
     <string name="action_open_settings">Abrir ajustes</string>
     <string name="action_add_manually">Añadir manualmente</string>
     <string name="action_about">Acerca de la app</string>
@@ -185,10 +185,10 @@
     <string name="map_unavailable_title">El proveedor de mapas no está disponible en este momento.</string>
     <string name="map_unavailable_message">No se pudo cargar el mapa. Comprueba el acceso a la red o inténtalo de nuevo.</string>
     <string name="coordinates_lat_lon_format" formatted="false">Lat %.4f, Lon %.4f</string>
-    <string name="map_layer_openfreemap">OpenFreeMap</string>
-    <string name="map_layer_opentopomap">OpenTopoMap</string>
-    <string name="map_layer_nasa_gibs">NASA GIBS</string>
-    <string name="map_layer_esri_world_imagery">Esri World Imagery</string>
+    <string name="map_layer_openfreemap">Calles</string>
+    <string name="map_layer_opentopomap">Topo</string>
+    <string name="map_layer_nasa_gibs">Satélite (GIBS)</string>
+    <string name="map_layer_esri_world_imagery">Satélite (Esri)</string>
     <string name="map_attribution_compact">© OpenMapTiles · © OpenStreetMap</string>
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">Datos del mapa: © colaboradores de OpenStreetMap (ODbL), SRTM\nEstilo del mapa: © OpenTopoMap (CC-BY-SA)</string>

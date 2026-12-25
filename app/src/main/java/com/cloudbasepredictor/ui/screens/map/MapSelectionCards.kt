@@ -1,35 +1,25 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.screens.map
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,8 +48,7 @@ internal fun MapSelectionCards(
     Column(
         modifier = modifier
             .readableContentWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 32.dp),
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -71,7 +60,7 @@ internal fun MapSelectionCards(
                     favoritePlace = selectedFavoriteLaunchSite.favoritePlace,
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
                 )
             }
             selectedLaunchSite != null -> {
@@ -79,7 +68,7 @@ internal fun MapSelectionCards(
                     launchSite = selectedLaunchSite,
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
                 )
             }
             selectedPlace != null -> {
@@ -87,7 +76,7 @@ internal fun MapSelectionCards(
                     selectedPlace = selectedPlace,
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
                 )
             }
         }
@@ -116,10 +105,7 @@ internal fun LaunchSiteCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SelectionCardHeader(
-                title = cardDisplay.title,
-                onDismiss = onDismiss,
-            )
+            SelectionCardTitle(title = cardDisplay.title)
             // The details scroll on a short screen or at a large font scale; the buttons stay visible.
             Column(
                 modifier = Modifier
@@ -279,20 +265,20 @@ internal fun SelectedPointCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SelectionCardHeader(
-                title = selectedPlace.name,
-                onDismiss = onDismiss,
-            )
-            Text(
-                text = String.format(
-                    Locale.US,
-                    stringResource(R.string.coordinates_lat_lon_format),
-                    selectedPlace.latitude,
-                    selectedPlace.longitude,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SelectionCardTitle(title = selectedPlace.name)
+            // A bare point is named by its coordinates already.
+            if (!selectedPlace.isNamedByCoordinates()) {
+                Text(
+                    text = String.format(
+                        Locale.US,
+                        stringResource(R.string.coordinates_lat_lon_format),
+                        selectedPlace.latitude,
+                        selectedPlace.longitude,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             SelectionCardActions(
                 onDismiss = onDismiss,
                 onOpenForecast = onOpenForecast,
@@ -301,38 +287,19 @@ internal fun SelectedPointCard(
     }
 }
 
+internal fun SavedPlace.isNamedByCoordinates(): Boolean =
+    name == SavedPlace.fromCoordinates(latitude, longitude).name
+
 @Composable
-private fun SelectionCardHeader(
+private fun SelectionCardTitle(
     title: String,
-    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(
-            onClick = onDismiss,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f))
-                .testTag(MapTestTags.SELECTION_CARD_DISMISS_ICON),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.action_close),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
+    )
 }
 
 @Composable
@@ -356,7 +323,7 @@ private fun SelectionCardActions(
                 onClick = onOpenForecast,
                 modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_OPEN_BUTTON),
             ) {
-                Text(text = stringResource(R.string.action_open))
+                Text(text = stringResource(R.string.action_show_forecast))
             }
         }
     }
@@ -400,6 +367,18 @@ private fun SelectedPointCardPreview() {
     CloudbasePredictorTheme {
         SelectedPointCard(
             selectedPlace = PreviewData.mapUiState.selectedPlace ?: PreviewData.savedPlace,
+            onOpenForecast = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TappedPointCardPreview() {
+    CloudbasePredictorTheme {
+        SelectedPointCard(
+            selectedPlace = PreviewData.tappedPoint,
             onOpenForecast = {},
             onDismiss = {},
         )
