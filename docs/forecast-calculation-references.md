@@ -162,29 +162,38 @@ its archive; ECMWF IFS, AROME and ARPEGE give none.
 A missing value never lowers the top or the strength. A check that needs it is skipped, not failed:
 
 - without boundary-layer height the strength has no boundary-layer factor, the clear dry day of zero CAPE is judged
-  by radiation, low cloud and rain alone, and no top is checked against the boundary layer;
+  by radiation, low cloud and rain alone, and neither the top nor the drawn layers are checked against the boundary
+  layer;
 - without inhibition or lifted index the high line of the top is allowed as when they are low.
 
-Any of the three missing lowers the confidence score by one point, once, and caps nothing: a good day can still have
-high confidence. A delivered value works as before.
+The confidence starts at 4 points and loses one for each finding, such as rain, weak sun, wind shear or a coarse
+bracket of pressure levels. It is high from 2.5 points and medium from 1. Any of the three values missing costs half a
+point, once, and caps nothing: it never costs high confidence and only tips a medium hour of 1 point to low. Without a
+missing value the score is a whole number, so the thresholds give the same classes as 3 and 1 did before. A delivered
+value works as before.
 
 Recounted on archived forecasts of 61 days, June and July 2025, at Brauneck, Innsbruck, Eggishorn and Warsaw (daytime
 hours, with and without terrain heights). GFS did not change in a single hour. ICON Seamless changed as follows:
 
 - nominal top: unchanged;
 - high line of the top: 17 m higher on average with terrain heights, at most 1,011 m; 70 m without them;
-- strength with terrain heights: unchanged, apart from one evening hour that now shows a thermal of 0.9 m/s;
+- strength with terrain heights: unchanged, apart from one evening hour that now shows a thermal of 0.9 m/s
+  (whether an hour has thermals is decided by the formula without terrain heights, which uses the three values);
   without them 0.16 m/s stronger on average, at most 1.2 m/s, and 171 more of 4,148 hours show thermals, mostly weak
   ones;
 - confidence of the hours with thermals and terrain heights, high / medium / low: 0 / 1,484 / 933 before,
-  314 / 1,987 / 116 now. GFS at the same places and days: 1,425 / 766 / 59.
+  1,588 / 713 / 116 now; without terrain heights 0 / 1,392 / 1,228 before, 1,586 / 699 / 335 now. GFS at the same
+  places and days, unchanged: 1,425 / 766 / 59 with terrain heights, 1,229 / 989 / 176 without.
 
 ### Measured accuracy
 
 Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
 flight sites, from spring and summer of 2024 to 2026. The formula was fixed before they were looked at.
 The nominal top and the strength with terrain heights do not use lifted index, inhibition or boundary-layer height, so
-the rule for missing model values above leaves these numbers as they are.
+the rule for missing model values above leaves the numbers of this formula as they are, apart from the few hours in
+which those values decide whether thermals are drawn at all. The older formula uses the three values: for a model
+without them its strength is now higher than when its numbers below were measured, 0.16 m/s on average in the recount
+above.
 
 | | Older formula | This formula |
 |---|---|---|

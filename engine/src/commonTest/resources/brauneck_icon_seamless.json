@@ -6439,7 +6439,7 @@
         "updraftLowMps": 1.2999999523162842,
         "updraftNominalMps": 1.5,
         "updraftHighMps": 1.5,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 700.0,
@@ -7053,7 +7053,7 @@
         "updraftLowMps": 1.7000000476837158,
         "updraftNominalMps": 1.899999976158142,
         "updraftHighMps": 1.899999976158142,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 700.0,
@@ -7281,7 +7281,7 @@
         "updraftLowMps": 1.7000000476837158,
         "updraftNominalMps": 1.899999976158142,
         "updraftHighMps": 1.899999976158142,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 700.0,
@@ -7509,7 +7509,7 @@
         "updraftLowMps": 1.600000023841858,
         "updraftNominalMps": 1.7999999523162842,
         "updraftHighMps": 1.7999999523162842,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 700.0,
@@ -7723,7 +7723,7 @@
         "updraftLowMps": 2.0999999046325684,
         "updraftNominalMps": 2.299999952316284,
         "updraftHighMps": 2.4000000953674316,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 700.0,
@@ -7937,7 +7937,7 @@
         "updraftLowMps": 1.2000000476837158,
         "updraftNominalMps": 1.2999999523162842,
         "updraftHighMps": 1.399999976158142,
-        "confidence": "MEDIUM",
+        "confidence": "HIGH",
         "limitingReason": "CLOUD_BASE",
         "lowerSourceLevel": {
           "pressureHpa": 750.0,

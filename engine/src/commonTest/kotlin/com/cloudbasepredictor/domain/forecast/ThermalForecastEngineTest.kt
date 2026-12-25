@@ -176,7 +176,7 @@ class ThermalForecastEngineTest {
     }
 
     @Test
-    fun analyze_missingNewOpenMeteoFieldsStillProducesAForecastThatIsNotMoreConfident() {
+    fun analyze_missingNewOpenMeteoFieldsKeepTheForecastAndCostHalfAPoint() {
         val complete = analyze(profile = crossingProfileWithoutSurface())
         val result = analyze(
             profile = crossingProfileWithoutSurface(includeMoistureDiagnostics = false),
@@ -185,11 +185,14 @@ class ThermalForecastEngineTest {
 
         assertNotNull(complete)
         assertNotNull(result)
-        assertTrue(result.topNominalKm > ELEVATION_KM, "Forecast should still have a usable top")
-        assertTrue(
-            result.confidence.ordinal >= complete.confidence.ordinal,
-            "Missing raw humidity/cloud/PBL fields should not raise confidence",
-        )
+        // Humidity and cloud of the levels only add moisture context, which the dew points already give.
+        assertEquals(complete.topLowKm, result.topLowKm)
+        assertEquals(complete.topNominalKm, result.topNominalKm)
+        assertEquals(complete.topHighKm, result.topHighKm)
+        assertEquals(complete.updraftNominalMps, result.updraftNominalMps)
+        assertEquals(complete.updraftHighMps, result.updraftHighMps)
+        assertEquals(ThermalForecastConfidence.HIGH, complete.confidence)
+        assertEquals(ThermalForecastConfidence.HIGH, result.confidence, "half a point does not cost high confidence")
     }
 
     @Test
@@ -398,6 +401,59 @@ class ThermalForecastEngineTest {
 
         assertNotNull(result)
         assertEquals(ThermalForecastConfidence.HIGH, result.confidence)
+    }
+
+    /** The half point of missing values never costs high confidence, but tips a borderline medium hour to low. */
+    @Test
+    fun missingModelValues_costHalfAPoint() {
+        val clearNoon = heatingInput.copy(
+            shortwaveRadiationWm2 = 820f,
+            previousShortwaveRadiationWm2 = 780f,
+            cloudCoverLowPercent = 0f,
+            cloudCoverMidPercent = 0f,
+            cloudCoverHighPercent = 0f,
+        )
+        fun confidence(heating: SurfaceHeatingInput, missing: Boolean) = assertNotNull(
+            analyze(
+                profile = denseCrossingProfile(),
+                heatingInput = heating,
+                modelCapeJKg = 400f,
+                modelCinJKg = if (missing) null else 0f,
+                liftedIndexC = if (missing) null else 0f,
+                boundaryLayerHeightM = if (missing) null else 1800f,
+            ),
+        ).confidence
+
+        // Three points: rain.
+        val rain = clearNoon.copy(precipitationMm = 1f)
+        assertEquals(ThermalForecastConfidence.HIGH, confidence(rain, missing = false))
+        assertEquals(ThermalForecastConfidence.HIGH, confidence(rain, missing = true))
+        // Two points: rain and weak radiation.
+        val dim = rain.copy(shortwaveRadiationWm2 = 120f, previousShortwaveRadiationWm2 = 110f)
+        assertEquals(ThermalForecastConfidence.MEDIUM, confidence(dim, missing = false))
+        assertEquals(ThermalForecastConfidence.MEDIUM, confidence(dim, missing = true))
+        // One point: rain, weak radiation and heavy low cloud.
+        val dull = dim.copy(cloudCoverLowPercent = 85f)
+        assertEquals(ThermalForecastConfidence.MEDIUM, confidence(dull, missing = false))
+        assertEquals(ThermalForecastConfidence.LOW, confidence(dull, missing = true))
+    }
+
+    /** Without a usable profile a missing boundary layer limits nothing that a neutral one would not. */
+    @Test
+    fun missingBoundaryLayerWithoutCloudBase_drawsTheLayersOfANeutralOne() {
+        val syntheticOnly = deepDryThermalProfile().map { it.copy(isSynthetic = true) }
+        fun hour(boundaryLayer: Float?) = assertNotNull(
+            analyze(profile = syntheticOnly, boundaryLayerHeightM = boundaryLayer, modelCinJKg = 0f, liftedIndexC = 0f),
+        )
+        val neutral = hour(NEUTRAL_BOUNDARY_LAYER_M)
+        val missing = hour(null)
+
+        assertEquals(ThermalCloudBaseStatus.UNKNOWN, missing.cloudBaseStatus)
+        assertTrue(missing.topNominalKm > ELEVATION_KM + 1.2f, "the top lies above the old 1.2 km limit")
+        assertEquals(
+            neutral.copy(boundaryLayerHeightM = null, warnings = emptyList()),
+            missing.copy(warnings = emptyList()),
+        )
     }
 
     @Test

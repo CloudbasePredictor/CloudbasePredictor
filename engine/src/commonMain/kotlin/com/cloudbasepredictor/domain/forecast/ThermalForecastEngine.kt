@@ -837,27 +837,34 @@ object ThermalForecastEngine {
         damping: ThermalDamping,
         input: ThermalForecastInput,
     ): ThermalForecastConfidence {
-        var score = 4
+        // Counted in half points: every finding costs a whole point, missing model values half a point.
+        var halfPoints = CONFIDENCE_START_HALF_POINTS
         val bracketDepthKm = nominalTop.bracketDepthKm
         val hasTopMoistureContext = hasHumidityOrCloudNearTop(profile, nominalTop.topKm)
-        if (bracketDepthKm > 0.5f) score -= 1
-        if (bracketDepthKm > 1.0f) score -= 1
-        if (nominalTop.profileTopLimited) score -= 1
-        if (nominalTop.bracketLower?.isSynthetic == true || nominalTop.bracketUpper?.isSynthetic == true) score -= 1
-        if (!hasTopMoistureContext) score -= 1
-        if (damping.precipitation) score -= 1
-        if (damping.weakRadiation) score -= 1
-        if (damping.strongWindShear) score -= 1
-        if (damping.zeroCape && !hasClearDryThermalSupport(input)) score -= 1
-        if (damping.strongCin) score -= 1
-        if (damping.heavyLowCloud) score -= 1
-        if (damping.shallowBoundaryLayer) score -= 1
-        // Values the model does not deliver lower the score by one together and cap nothing.
-        if (input.modelCinJKg == null || input.liftedIndexC == null || input.boundaryLayerHeightM == null) score -= 1
+        val findings = listOf(
+            bracketDepthKm > 0.5f,
+            bracketDepthKm > 1.0f,
+            nominalTop.profileTopLimited,
+            nominalTop.bracketLower?.isSynthetic == true || nominalTop.bracketUpper?.isSynthetic == true,
+            !hasTopMoistureContext,
+            damping.precipitation,
+            damping.weakRadiation,
+            damping.strongWindShear,
+            damping.zeroCape && !hasClearDryThermalSupport(input),
+            damping.strongCin,
+            damping.heavyLowCloud,
+            damping.shallowBoundaryLayer,
+        )
+        halfPoints -= 2 * findings.count { it }
+        // Values the model does not deliver cost half a point together and cap nothing.
+        if (input.modelCinJKg == null || input.liftedIndexC == null || input.boundaryLayerHeightM == null) {
+            halfPoints -= 1
+        }
 
+        // Without a missing value the score is a whole number, and 2.5 and 3 points give the same class.
         var confidence = when {
-            score >= 3 -> ThermalForecastConfidence.HIGH
-            score >= 1 -> ThermalForecastConfidence.MEDIUM
+            halfPoints >= HIGH_CONFIDENCE_HALF_POINTS -> ThermalForecastConfidence.HIGH
+            halfPoints >= MEDIUM_CONFIDENCE_HALF_POINTS -> ThermalForecastConfidence.MEDIUM
             else -> ThermalForecastConfidence.LOW
         }
         if (!hasTopMoistureContext) {
@@ -1040,12 +1047,14 @@ object ThermalForecastEngine {
         cloudBaseStatus: ThermalCloudBaseStatus,
         pblSanity: PblSanity,
     ): Float {
-        if (cloudBaseStatus != ThermalCloudBaseStatus.UNKNOWN || pblSanity.mountainOrographicOverride) {
+        // A boundary-layer height the model does not deliver is not checked.
+        val boundaryLayer = input.boundaryLayerHeightM
+        if (cloudBaseStatus != ThermalCloudBaseStatus.UNKNOWN || pblSanity.mountainOrographicOverride ||
+            boundaryLayer == null
+        ) {
             return nominalTopKm
         }
-        val pblSanityTopKm = input.boundaryLayerHeightM?.let { boundaryLayer ->
-            input.elevationKm + ((boundaryLayer * PBL_EXCEED_FACTOR) + PBL_EXCEED_MARGIN_M) / 1000f
-        } ?: (input.elevationKm + MISSING_CCL_FALLBACK_DISPLAY_DEPTH_KM)
+        val pblSanityTopKm = input.elevationKm + ((boundaryLayer * PBL_EXCEED_FACTOR) + PBL_EXCEED_MARGIN_M) / 1000f
         return min(nominalTopKm, pblSanityTopKm)
     }
 
@@ -1262,7 +1271,9 @@ object ThermalForecastEngine {
     private const val MOUNTAIN_OVERRIDE_MIN_ELEVATION_KM = 0.8f
     private const val MOUNTAIN_OVERRIDE_MIN_PBL_M = 700f
     private const val MOUNTAIN_OVERRIDE_MIN_POSITIVE_INTERVALS = 2
-    private const val MISSING_CCL_FALLBACK_DISPLAY_DEPTH_KM = 1.2f
+    private const val CONFIDENCE_START_HALF_POINTS = 8
+    private const val HIGH_CONFIDENCE_HALF_POINTS = 5
+    private const val MEDIUM_CONFIDENCE_HALF_POINTS = 2
 }
 
 /** The chart ends the thermals this far below the cloud base, km. */
