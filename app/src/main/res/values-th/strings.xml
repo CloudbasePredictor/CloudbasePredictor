@@ -9,7 +9,7 @@
     <string name="action_retry">ลองอีกครั้ง</string>
     <string name="action_refresh">รีเฟรช</string>
     <string name="action_share_link">แชร์ลิงก์</string>
-    <string name="action_open">เปิด</string>
+    <string name="action_show_forecast">แสดงการพยากรณ์</string>
     <string name="action_open_settings">เปิดการตั้งค่า</string>
     <string name="action_add_manually">เพิ่มด้วยตนเอง</string>
     <string name="action_about">เกี่ยวกับแอป</string>
@@ -183,10 +183,10 @@
     <string name="map_unavailable_title">ผู้ให้บริการแผนที่ไม่พร้อมใช้งานในขณะนี้</string>
     <string name="map_unavailable_message">ไม่สามารถโหลดแผนที่ได้ ตรวจสอบการเข้าถึงเครือข่ายหรือลองอีกครั้ง</string>
     <string name="coordinates_lat_lon_format" formatted="false">Lat %.4f, Lon %.4f</string>
-    <string name="map_layer_openfreemap">OpenFreeMap</string>
-    <string name="map_layer_opentopomap">OpenTopoMap</string>
-    <string name="map_layer_nasa_gibs">NASA GIBS</string>
-    <string name="map_layer_esri_world_imagery">Esri World Imagery</string>
+    <string name="map_layer_openfreemap">ถนน</string>
+    <string name="map_layer_opentopomap">ภูมิประเทศ</string>
+    <string name="map_layer_nasa_gibs">ดาวเทียม (GIBS)</string>
+    <string name="map_layer_esri_world_imagery">ดาวเทียม (Esri)</string>
     <string name="map_attribution_compact">© OpenMapTiles · © OpenStreetMap</string>
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">ข้อมูลแผนที่: © ผู้ร่วมสร้าง OpenStreetMap (ODbL), SRTM\nรูปแบบแผนที่: © OpenTopoMap (CC-BY-SA)</string>

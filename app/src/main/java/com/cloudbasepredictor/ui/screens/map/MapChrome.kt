@@ -1,19 +1,25 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
@@ -23,13 +29,11 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,25 +44,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.ui.components.MapAttributionStrip
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
+import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.min
 
 private const val NORTH_BUTTON_VISIBILITY_THRESHOLD_DEGREES = 1.0
-private val BUTTON_SIZE = 40.dp
-private val TOUCH_SIZE = 48.dp
+private val BUTTON_SIZE = 48.dp
 
-/** What the touch area adds on each side of a button. */
-private val TOUCH_MARGIN = (TOUCH_SIZE - BUTTON_SIZE) / 2
+/** Between two buttons, so a gloved finger does not hit the neighbour. */
+private val BUTTON_GAP = 8.dp
+private val EDGE_MARGIN = 12.dp
 
+/**
+ * The buttons over the map: favorites and settings at the top, where there is no navigation rail, and
+ * the map's own buttons at the bottom right, in thumb reach. Those stand above [card] where there is
+ * room and beside it where the card leaves the edge free; the [attribution] spans the bottom edge.
+ */
 @Composable
 internal fun MapChrome(
     mapLayer: MapLayerPreference,
@@ -73,35 +87,40 @@ internal fun MapChrome(
     showsNavigation: Boolean = true,
     /** Closes the map beside the forecast; null where it is the only pane. */
     onClose: (() -> Unit)? = null,
+    /** The selected place, at most [ReadableContentMaxWidth] wide in the middle. */
+    card: @Composable () -> Unit = {},
+    attribution: @Composable () -> Unit = {},
 ) {
-    var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
-    val normalizedCameraBearing = normalizedBearingDegrees(bearing)
-    val top = (if (showsNavigation) 42.dp else 12.dp) - TOUCH_MARGIN
+    val top = if (showsNavigation) 42.dp else EDGE_MARGIN
+    val topEndButtons = (if (showsNavigation) 1 else 0) + (if (onClose != null) 1 else 0)
+    // The map buttons stay below the top ones, also when a tall card pushes them up.
+    val bottomGroupTop = if (topEndButtons > 0) {
+        top + (BUTTON_SIZE + BUTTON_GAP) * topEndButtons
+    } else {
+        EDGE_MARGIN
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         if (showsNavigation) {
-            Row(
+            MapChromeIconButton(
+                onClick = onFavoritesClick,
+                imageVector = Icons.Filled.Star,
+                contentDescription = stringResource(R.string.cd_favorites),
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 12.dp - TOUCH_MARGIN, top = top),
-            ) {
-                MapChromeIconButton(
-                    onClick = onFavoritesClick,
-                    imageVector = Icons.Filled.Star,
-                    contentDescription = stringResource(R.string.cd_favorites),
-                    modifier = Modifier.testTag(MapTestTags.FAVORITES_BUTTON),
-                    contentColor = Color(0xFFFFD700),
-                )
-            }
+                    .padding(start = EDGE_MARGIN, top = top)
+                    .testTag(MapTestTags.FAVORITES_BUTTON),
+                contentColor = FavoriteStarColor,
+            )
         }
 
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(end = 12.dp - TOUCH_MARGIN, top = top),
-            horizontalAlignment = Alignment.End,
+                .padding(end = EDGE_MARGIN, top = top),
+            verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
         ) {
             if (showsNavigation) {
                 MapChromeIconButton(
@@ -109,7 +128,6 @@ internal fun MapChrome(
                     imageVector = Icons.Outlined.Settings,
                     contentDescription = stringResource(R.string.cd_settings),
                     modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (onClose != null) {
@@ -118,106 +136,201 @@ internal fun MapChrome(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = stringResource(R.string.cd_close_map),
                     modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
 
+        MapBottomLayout(
+            groupTop = bottomGroupTop,
+            buttons = {
+                MapButtonGroup(
+                    mapLayer = mapLayer,
+                    bearing = bearing,
+                    onCurrentLocationClick = onCurrentLocationClick,
+                    onResetNorthClick = onResetNorthClick,
+                    onMapLayerSelected = onMapLayerSelected,
+                    modifier = Modifier.padding(end = EDGE_MARGIN, bottom = BUTTON_GAP),
+                )
+            },
+            card = card,
+            attribution = attribution,
+            // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
+            // itself; at the sides the bars and cutouts keep everything clear.
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(
+                    WindowInsets.statusBars.union(
+                        WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                            .only(WindowInsetsSides.Horizontal),
+                    ),
+                ),
+        )
+    }
+}
+
+/** Nearest to the thumb the current location, above it the layers and, while the map is turned, north. */
+@Composable
+private fun MapButtonGroup(
+    mapLayer: MapLayerPreference,
+    bearing: Double,
+    onCurrentLocationClick: () -> Unit,
+    onResetNorthClick: () -> Unit,
+    onMapLayerSelected: (MapLayerPreference) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+    ) {
+        if (shouldShowNorthButton(bearing)) {
             MapChromeIconButton(
-                onClick = onCurrentLocationClick,
-                imageVector = Icons.Outlined.MyLocation,
-                contentDescription = stringResource(R.string.cd_current_location),
-                modifier = Modifier.testTag(MapTestTags.CURRENT_LOCATION_BUTTON),
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = onResetNorthClick,
+                imageVector = Icons.Outlined.Explore,
+                contentDescription = stringResource(R.string.cd_reset_north),
+                modifier = Modifier.testTag(MapTestTags.NORTH_BUTTON),
+                contentColor = MaterialTheme.colorScheme.primary,
+                iconModifier = Modifier.rotate(-normalizedBearingDegrees(bearing).toFloat()),
             )
+        }
 
-            if (shouldShowNorthButton(bearing)) {
-                MapChromeIconButton(
-                    onClick = onResetNorthClick,
-                    imageVector = Icons.Outlined.Explore,
-                    contentDescription = stringResource(R.string.cd_reset_north),
-                    modifier = Modifier.testTag(MapTestTags.NORTH_BUTTON),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    iconModifier = Modifier.rotate(-normalizedCameraBearing.toFloat()),
-                )
-            }
-
-            Box {
-                MapChromeIconButton(
-                    onClick = { showMapLayerMenu = true },
-                    imageVector = Icons.Outlined.Layers,
-                    contentDescription = stringResource(R.string.cd_map_layer),
-                    modifier = Modifier.testTag(MapTestTags.LAYER_BUTTON),
-                    contentColor = if (mapLayer != MapLayerPreference.OPENFREEMAP) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-
-                // The menu opens at the visible button.
-                Box(Modifier.matchParentSize().padding(TOUCH_MARGIN)) {
-                    DropdownMenu(
-                        expanded = showMapLayerMenu,
-                        onDismissRequest = { showMapLayerMenu = false },
-                    ) {
-                        MapLayerPreference.entries.forEach { layer ->
-                            DropdownMenuItem(
-                                text = { Text(text = stringResource(layer.labelRes())) },
-                                leadingIcon = {
-                                    RadioButton(
-                                        selected = layer == mapLayer,
-                                        onClick = null,
-                                    )
-                                },
-                                onClick = {
-                                    onMapLayerSelected(layer)
-                                    showMapLayerMenu = false
-                                },
+        Box {
+            MapChromeIconButton(
+                onClick = { showMapLayerMenu = true },
+                imageVector = Icons.Outlined.Layers,
+                contentDescription = stringResource(R.string.cd_map_layer),
+                modifier = Modifier.testTag(MapTestTags.LAYER_BUTTON),
+                contentColor = if (mapLayer != MapLayerPreference.OPENFREEMAP) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            DropdownMenu(
+                expanded = showMapLayerMenu,
+                onDismissRequest = { showMapLayerMenu = false },
+            ) {
+                MapLayerPreference.entries.forEach { layer ->
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(layer.labelRes())) },
+                        leadingIcon = {
+                            RadioButton(
+                                selected = layer == mapLayer,
+                                onClick = null,
                             )
-                        }
-                    }
+                        },
+                        onClick = {
+                            onMapLayerSelected(layer)
+                            showMapLayerMenu = false
+                        },
+                    )
                 }
             }
+        }
+
+        MapChromeIconButton(
+            onClick = onCurrentLocationClick,
+            imageVector = Icons.Outlined.MyLocation,
+            contentDescription = stringResource(R.string.cd_current_location),
+            modifier = Modifier.testTag(MapTestTags.CURRENT_LOCATION_BUTTON),
+            contentColor = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/**
+ * Stacks the attribution at the bottom, the card above it and the buttons above the card. Where the
+ * card leaves room at the right edge, the buttons stay at the bottom beside it. Where the buttons do
+ * not fit whole between [groupTop] and the card, they are not placed until the card goes away: a
+ * button that the card covers only in part would keep a sliver that still takes taps.
+ */
+@Composable
+private fun MapBottomLayout(
+    groupTop: Dp,
+    buttons: @Composable () -> Unit,
+    card: @Composable () -> Unit,
+    attribution: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        contents = listOf(buttons, card, attribution),
+        modifier = modifier,
+    ) { (buttonMeasurables, cardMeasurables, attributionMeasurables), constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val attributionPlaceables = attributionMeasurables.map { it.measure(loose) }
+        val attributionHeight = attributionPlaceables.maxOfOrNull { it.height } ?: 0
+        val aboveAttribution = (height - attributionHeight).coerceAtLeast(0)
+        val cardPlaceables = cardMeasurables.map { it.measure(loose.copy(maxHeight = aboveAttribution)) }
+        val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
+        val buttonPlaceables = buttonMeasurables.map { it.measure(loose) }
+        val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
+        val buttonsHeight = buttonPlaceables.sumOf { it.height }
+
+        val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
+        val isBesideCard = (width - cardWidth) / 2 >= buttonsWidth
+        val lowest = aboveAttribution - buttonsHeight
+        val aboveCard = aboveAttribution - cardHeight - buttonsHeight
+        // Without a selection the card slot keeps only its padding, which takes no taps.
+        val hasCard = cardHeight >= BUTTON_SIZE.roundToPx()
+        val buttonsY = when {
+            isBesideCard -> lowest
+            !hasCard -> aboveCard.coerceIn(minOf(groupTop.roundToPx(), lowest), lowest)
+            aboveCard >= groupTop.roundToPx() -> minOf(aboveCard, lowest)
+            else -> null
+        }
+
+        layout(width, height) {
+            var y = buttonsY ?: 0
+            if (buttonsY != null) {
+                buttonPlaceables.forEach { placeable ->
+                    placeable.place(width - placeable.width, y)
+                    y += placeable.height
+                }
+            }
+            cardPlaceables.forEach { it.place((width - it.width) / 2, aboveAttribution - it.height) }
+            attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
         }
     }
 }
 
-/** Takes touches on 48 dp and looks 40 dp large. Neighbors touch each other, so the looks stay 8 dp apart. */
+/** The star of the favorites, gold on a dark surface and darker on a light one to keep 3:1 against it. */
+private val FavoriteStarColor: Color
+    @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+        Color(0xFFFFD700)
+    } else {
+        Color(0xFFA87400)
+    }
+
+/** A round 48 dp button that takes touches on all of itself. */
 @Composable
 private fun MapChromeIconButton(
     imageVector: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconModifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val elevation by animateDpAsState(if (isPressed) 6.dp else 2.dp)
-    Box(
-        modifier = modifier
-            .size(TOUCH_SIZE)
-            .clickable(interactionSource, indication = null, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(BUTTON_SIZE),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        contentColor = contentColor,
+        shadowElevation = elevation,
+        interactionSource = interactionSource,
     ) {
-        Surface(
-            modifier = Modifier.size(BUTTON_SIZE),
-            shape = FloatingActionButtonDefaults.shape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-            contentColor = contentColor,
-            shadowElevation = elevation,
-        ) {
-            Box(
-                modifier = Modifier.indication(interactionSource, ripple()),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = imageVector,
-                    contentDescription = contentDescription,
-                    modifier = iconModifier,
-                )
-            }
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = contentDescription,
+                modifier = iconModifier,
+            )
         }
     }
 }
@@ -245,7 +358,7 @@ internal fun shouldShowNorthButton(
     return distanceToNorth >= thresholdDegrees
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun MapChromePreview() {
     CloudbasePredictorTheme {
@@ -257,7 +370,16 @@ private fun MapChromePreview() {
             onCurrentLocationClick = {},
             onResetNorthClick = {},
             onMapLayerSelected = {},
-            modifier = Modifier.size(width = 320.dp, height = 220.dp),
+            card = {
+                MapSelectionCards(
+                    selectedPlace = PreviewData.savedPlace,
+                    selectedLaunchSite = null,
+                    selectedFavoriteLaunchSite = null,
+                    onOpenForecast = {},
+                    onDismissSelection = {},
+                )
+            },
+            attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
         )
     }
 }

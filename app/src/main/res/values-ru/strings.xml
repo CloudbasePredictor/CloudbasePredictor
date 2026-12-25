@@ -9,7 +9,7 @@
     <string name="action_retry">Повторить</string>
     <string name="action_refresh">Обновить</string>
     <string name="action_share_link">Поделиться ссылкой</string>
-    <string name="action_open">Открыть</string>
+    <string name="action_show_forecast">Показать прогноз</string>
     <string name="action_open_settings">Открыть настройки</string>
     <string name="action_add_manually">Добавить вручную</string>
     <string name="action_about">О приложении</string>
@@ -186,10 +186,10 @@
     <string name="map_unavailable_title">Поставщик карт сейчас недоступен.</string>
     <string name="map_unavailable_message">Не удалось загрузить карту. Проверьте доступ к сети или повторите попытку.</string>
     <string name="coordinates_lat_lon_format" formatted="false">Шир. %.4f, Долг. %.4f</string>
-    <string name="map_layer_openfreemap">OpenFreeMap</string>
-    <string name="map_layer_opentopomap">OpenTopoMap</string>
-    <string name="map_layer_nasa_gibs">NASA GIBS</string>
-    <string name="map_layer_esri_world_imagery">Esri World Imagery</string>
+    <string name="map_layer_openfreemap">Улицы</string>
+    <string name="map_layer_opentopomap">Топокарта</string>
+    <string name="map_layer_nasa_gibs">Спутник (GIBS)</string>
+    <string name="map_layer_esri_world_imagery">Спутник (Esri)</string>
     <string name="map_attribution_compact">© OpenMapTiles · © OpenStreetMap</string>
     <string name="map_attribution_opentopomap_compact">© OpenTopoMap CC-BY-SA · © OpenStreetMap/SRTM</string>
     <string name="map_attribution_opentopomap_full">Данные карты: © участники OpenStreetMap (ODbL), SRTM\nСтиль карты: © OpenTopoMap (CC-BY-SA)</string>

@@ -13,16 +13,19 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
@@ -138,8 +141,8 @@ class MapScreenTest {
     }
 
     @Test
-    fun mapScreen_selectedPlaceDismissIconDismissesSelection() {
-        var dismissed = false
+    fun mapScreen_selectedPlaceHasOneCloseAndShowsTheForecast() {
+        var opened = false
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -148,20 +151,42 @@ class MapScreenTest {
                     onMapTapped = { _, _ -> },
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onDismissSelection = { dismissed = true },
+                    onOpenForecast = { opened = true },
                     onSaveCameraPosition = { _, _, _ -> },
                 )
             }
         }
 
-        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_DISMISS_ICON)
+        val activity = composeRule.activity
+        composeRule.onAllNodesWithText(activity.getString(R.string.action_close)).assertCountEquals(1)
+        composeRule.onNodeWithText(activity.getString(R.string.action_show_forecast))
             .assertIsDisplayed()
             .performClick()
 
         composeRule.runOnIdle {
-            assertTrue(dismissed)
+            assertTrue(opened)
         }
+    }
+
+    @Test
+    fun mapScreen_tappedPointShowsItsCoordinatesOnce() {
+        val point = SavedPlace.fromCoordinates(latitude = 47.65981, longitude = 11.57612)
+
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                MapScreen(
+                    uiState = MapUiState(selectedPlace = point),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("47.6598, 11.5761").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Lat", substring = true).assertCountEquals(0)
     }
 
     @Test

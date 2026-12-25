@@ -182,6 +182,12 @@ object PreviewData {
         launchSites = listOf(paraglidingLaunchSite),
     )
 
+    /** A bare point tapped on the map, named by its coordinates. */
+    val tappedPoint = SavedPlace.fromCoordinates(latitude = 47.6598, longitude = 11.5761)
+
+    const val mapAttributionText = "© OpenMapTiles · © OpenStreetMap · © ParaglidingEarth CC BY-SA"
+    const val mapAttributionDetailText = "Map service: OpenFreeMap\nVector tiles: © OpenMapTiles"
+
     private fun dateOffsetByDays(days: Int): String {
         val calendar = Calendar.getInstance(Locale.US).apply {
             add(Calendar.DAY_OF_YEAR, days)

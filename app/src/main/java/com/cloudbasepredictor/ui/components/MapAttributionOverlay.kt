@@ -1,8 +1,16 @@
+@file:Suppress("FunctionNaming")
+
 package com.cloudbasepredictor.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
@@ -24,10 +32,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 private val MapAttributionMinFontSize = 6.sp
 private val MapAttributionAutoSizeStep = 0.25.sp
+
+/** Small, but not below 10 sp, so the credits stay readable. */
+private val MapAttributionStripFontSize = 11.sp
+
+/** Over any map the theme's text keeps more than 4.5:1 against the band. */
+internal const val MAP_ATTRIBUTION_STRIP_ALPHA = 0.9f
 
 @Composable
 fun MapAttributionOverlay(
@@ -69,17 +84,60 @@ fun MapAttributionOverlay(
     }
 
     if (showDetails && detailText != null) {
-        AlertDialog(
-            onDismissRequest = { showDetails = false },
-            title = { Text(text = stringResource(R.string.map_attribution_title)) },
-            text = { Text(text = detailText) },
-            confirmButton = {
-                TextButton(onClick = { showDetails = false }) {
-                    Text(text = stringResource(R.string.action_close))
-                }
-            },
+        MapAttributionDetails(detailText = detailText, onDismiss = { showDetails = false })
+    }
+}
+
+/**
+ * The attribution of the map screen: a band along the bottom edge in the colors of the theme. The
+ * text keeps its size, also at a large font scale, and wraps instead of shrinking or being cut.
+ */
+@Composable
+fun MapAttributionStrip(
+    text: String,
+    modifier: Modifier = Modifier,
+    detailText: String? = null,
+    /** Kept clear by the text only: the strip itself reaches the bottom edge, behind the navigation bar. */
+    textInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+) {
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(MapTestTags.ATTRIBUTION_OVERLAY)
+            .then(if (detailText != null) Modifier.clickable { showDetails = true } else Modifier),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = MAP_ATTRIBUTION_STRIP_ALPHA),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = MapAttributionStripFontSize),
+            modifier = Modifier
+                .windowInsetsPadding(textInsets)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
+
+    if (showDetails && detailText != null) {
+        MapAttributionDetails(detailText = detailText, onDismiss = { showDetails = false })
+    }
+}
+
+@Composable
+private fun MapAttributionDetails(
+    detailText: String,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.map_attribution_title)) },
+        text = { Text(text = detailText) },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_close))
+            }
+        },
+    )
 }
 
 @Preview(showBackground = true)
@@ -87,5 +145,16 @@ fun MapAttributionOverlay(
 private fun MapAttributionOverlayPreview() {
     CloudbasePredictorTheme {
         MapAttributionOverlay()
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.3f)
+@Composable
+private fun MapAttributionStripPreview() {
+    CloudbasePredictorTheme(darkTheme = true) {
+        MapAttributionStrip(
+            text = PreviewData.mapAttributionText,
+            detailText = PreviewData.mapAttributionDetailText,
+        )
     }
 }

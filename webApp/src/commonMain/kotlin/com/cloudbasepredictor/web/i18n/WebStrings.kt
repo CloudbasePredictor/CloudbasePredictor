@@ -2,6 +2,7 @@ package com.cloudbasepredictor.web.i18n
 
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
@@ -115,6 +116,11 @@ class WebStrings(
     val mapLayerOpenTopoMapDescription: String,
     val mapLayerNasaGibsDescription: String,
     val mapLayerEsriDescription: String,
+    // Map layer names, the same on the map and in the settings
+    val mapLayerStreets: String,
+    val mapLayerTopo: String,
+    val mapLayerSatelliteGibs: String,
+    val mapLayerSatelliteEsri: String,
     // About
     val aboutTitle: String,
     val aboutVersionPrefix: String,
@@ -202,6 +208,14 @@ private const val FEEDBACK_CHAT_URL_RUSSIAN = "https://t.me/cloudbasepredictor_r
 private const val WEBSITE_URL_ENGLISH = "https://cloudbasepredictor.github.io/landing/?lang=en"
 private const val WEBSITE_URL_RUSSIAN = "https://cloudbasepredictor.github.io/landing/?lang=ru"
 private const val WEBSITE_URL_GERMAN = "https://cloudbasepredictor.github.io/landing/?lang=de"
+
+/** The name of a map layer by what it shows; the provider is in the attribution. */
+fun WebStrings.mapLayerLabel(layer: MapLayerPreference): String = when (layer) {
+    MapLayerPreference.OPENFREEMAP -> mapLayerStreets
+    MapLayerPreference.OPENTOPOMAP -> mapLayerTopo
+    MapLayerPreference.NASA_GIBS -> mapLayerSatelliteGibs
+    MapLayerPreference.ESRI_WORLD_IMAGERY -> mapLayerSatelliteEsri
+}
 
 val LocalWebStrings = staticCompositionLocalOf { englishWebStrings }
 
@@ -294,6 +308,10 @@ val englishWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Topographic contours and outdoor detail",
     mapLayerNasaGibsDescription = "Daily NASA satellite imagery",
     mapLayerEsriDescription = "High-resolution Esri satellite imagery",
+    mapLayerStreets = "Streets",
+    mapLayerTopo = "Topo",
+    mapLayerSatelliteGibs = "Satellite (GIBS)",
+    mapLayerSatelliteEsri = "Satellite (Esri)",
     aboutTitle = "About",
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "web",
@@ -450,6 +468,10 @@ val germanWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Topografische Höhenlinien und Outdoor-Details",
     mapLayerNasaGibsDescription = "Tägliche NASA-Satellitenbilder",
     mapLayerEsriDescription = "Hochauflösende Esri-Satellitenbilder",
+    mapLayerStreets = "Straßen",
+    mapLayerTopo = "Topo",
+    mapLayerSatelliteGibs = "Satellit (GIBS)",
+    mapLayerSatelliteEsri = "Satellit (Esri)",
     aboutTitle = "Über",
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "Web",
@@ -607,6 +629,10 @@ val spanishWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Curvas de nivel topográficas y detalle para exteriores",
     mapLayerNasaGibsDescription = "Imágenes satelitales diarias de la NASA",
     mapLayerEsriDescription = "Imágenes satelitales de alta resolución de Esri",
+    mapLayerStreets = "Calles",
+    mapLayerTopo = "Topo",
+    mapLayerSatelliteGibs = "Satélite (GIBS)",
+    mapLayerSatelliteEsri = "Satélite (Esri)",
     aboutTitle = "Acerca de",
     aboutVersionPrefix = "Versión",
     aboutPlatformWeb = "web",
@@ -766,6 +792,10 @@ val frenchWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Courbes de niveau topographiques et détails outdoor",
     mapLayerNasaGibsDescription = "Imagerie satellite quotidienne de la NASA",
     mapLayerEsriDescription = "Imagerie satellite haute résolution d'Esri",
+    mapLayerStreets = "Rues",
+    mapLayerTopo = "Topo",
+    mapLayerSatelliteGibs = "Satellite (GIBS)",
+    mapLayerSatelliteEsri = "Satellite (Esri)",
     aboutTitle = "À propos",
     aboutVersionPrefix = "Version",
     aboutPlatformWeb = "web",
@@ -923,6 +953,10 @@ val portugueseWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Curvas de nível topográficas e detalhe para exteriores",
     mapLayerNasaGibsDescription = "Imagens de satélite diárias da NASA",
     mapLayerEsriDescription = "Imagens de satélite de alta resolução da Esri",
+    mapLayerStreets = "Ruas",
+    mapLayerTopo = "Topo",
+    mapLayerSatelliteGibs = "Satélite (GIBS)",
+    mapLayerSatelliteEsri = "Satélite (Esri)",
     aboutTitle = "Sobre",
     aboutVersionPrefix = "Versão",
     aboutPlatformWeb = "web",
@@ -1079,6 +1113,10 @@ val russianWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "Топографические горизонтали и детали для активного отдыха",
     mapLayerNasaGibsDescription = "Ежедневные спутниковые снимки NASA",
     mapLayerEsriDescription = "Спутниковые снимки Esri высокого разрешения",
+    mapLayerStreets = "Улицы",
+    mapLayerTopo = "Топокарта",
+    mapLayerSatelliteGibs = "Спутник (GIBS)",
+    mapLayerSatelliteEsri = "Спутник (Esri)",
     aboutTitle = "О программе",
     aboutVersionPrefix = "Версия",
     aboutPlatformWeb = "веб",
@@ -1236,6 +1274,10 @@ val georgianWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "ტოპოგრაფიული ჰორიზონტალები და გარე დეტალები",
     mapLayerNasaGibsDescription = "NASA-ს ყოველდღიური სატელიტური გამოსახულებები",
     mapLayerEsriDescription = "Esri-ის მაღალი გარჩევადობის სატელიტური გამოსახულებები",
+    mapLayerStreets = "ქუჩები",
+    mapLayerTopo = "ტოპო",
+    mapLayerSatelliteGibs = "სატელიტი (GIBS)",
+    mapLayerSatelliteEsri = "სატელიტი (Esri)",
     aboutTitle = "შესახებ",
     aboutVersionPrefix = "ვერსია",
     aboutPlatformWeb = "ვები",
@@ -1392,6 +1434,10 @@ val thaiWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "เส้นชั้นความสูงและรายละเอียดกลางแจ้ง",
     mapLayerNasaGibsDescription = "ภาพถ่ายดาวเทียมรายวันของ NASA",
     mapLayerEsriDescription = "ภาพถ่ายดาวเทียมความละเอียดสูงของ Esri",
+    mapLayerStreets = "ถนน",
+    mapLayerTopo = "ภูมิประเทศ",
+    mapLayerSatelliteGibs = "ดาวเทียม (GIBS)",
+    mapLayerSatelliteEsri = "ดาวเทียม (Esri)",
     aboutTitle = "เกี่ยวกับ",
     aboutVersionPrefix = "เวอร์ชัน",
     aboutPlatformWeb = "เว็บ",
@@ -1548,6 +1594,10 @@ val chineseWebStrings = WebStrings(
     mapLayerOpenTopoMapDescription = "地形等高线与户外细节",
     mapLayerNasaGibsDescription = "NASA 每日卫星影像",
     mapLayerEsriDescription = "Esri 高分辨率卫星影像",
+    mapLayerStreets = "街道",
+    mapLayerTopo = "地形",
+    mapLayerSatelliteGibs = "卫星 (GIBS)",
+    mapLayerSatelliteEsri = "卫星 (Esri)",
     aboutTitle = "关于",
     aboutVersionPrefix = "版本",
     aboutPlatformWeb = "网页版",

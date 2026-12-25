@@ -17,7 +17,6 @@ class MapLayerPreferenceTest {
             MapLayerPreference.entries,
         )
         MapLayerPreference.entries.forEach { layer ->
-            assertTrue(layer.label.isNotBlank())
             assertTrue(layer.attributionCompact.isNotBlank())
             assertTrue(layer.attributionFull.isNotBlank())
         }
