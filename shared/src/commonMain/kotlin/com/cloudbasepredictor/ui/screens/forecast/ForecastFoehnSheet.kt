@@ -165,6 +165,7 @@ internal fun ForecastFoehnSheet(
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
         if (foehn.isStale) FoehnNote(strings.staleNote)
         if (foehn.oftenMissesValley) FoehnNote(strings.valleyNote)
+        strings.note(foehn.note)?.let { FoehnNote(it) }
         FoehnNote(strings.notSafeNote)
     }
 }
@@ -237,7 +238,11 @@ private fun ForecastFoehnPressureChart(
     val description = remember(foehn, strings) { pressureChartDescription(foehn, strings) }
     val sign = if (foehn.side == RidgeSide.NORTH) 1.0 else -1.0
     val range = remember(foehn) {
-        foehnChartRange(foehn.days.flatMap { it.differencesHpa.values.filterNotNull() }, foehn.strongHpa * sign)
+        val strongest = foehn.days.mapNotNull { it.strongHpa ?: it.likelyHpa ?: it.possibleHpa }.maxOrNull()
+        foehnChartRange(
+            foehn.days.flatMap { it.differencesHpa.values.filterNotNull() },
+            (strongest ?: DEFAULT_TOP_LIMIT_HPA) * sign,
+        )
     }
     Canvas(
         modifier = Modifier
@@ -278,8 +283,8 @@ private class PressurePlot(val area: Rect, val range: Pair<Double, Double>, val 
 }
 
 /**
- * Bands of the levels towards the place, day by day: the likely limit is lower in winter months. Each band is
- * named on the first day at its edge nearest to zero.
+ * Bands of the levels towards the place, day by day: the limits can change with the month and the day. Each band
+ * is named on the first day at its edge nearest to zero.
  */
 private fun DrawScope.drawLevelBands(
     foehn: ForecastFoehnUiModel,
@@ -293,7 +298,7 @@ private fun DrawScope.drawLevelBands(
     foehn.days.forEachIndexed { index, day ->
         val left = plot.x(index * HOURS_PER_DAY.toDouble())
         val right = plot.x((index + 1) * HOURS_PER_DAY.toDouble())
-        levelBands(foehn, day.likelyHpa).forEach { (from, to, level) ->
+        levelBands(day).forEach { (from, to, level) ->
             val a = plot.y((from * sign).coerceIn(low, high))
             val b = plot.y((to * sign).coerceIn(low, high))
             if (a == b) return@forEach
@@ -307,13 +312,20 @@ private fun DrawScope.drawLevelBands(
     }
 }
 
-/** The bands from the lower to the upper limit of each level, hPa towards the place. */
-private fun levelBands(foehn: ForecastFoehnUiModel, likelyHpa: Double): List<Triple<Double, Double, FoehnSignal>> =
-    listOfNotNull(
-        foehn.possibleHpa?.let { Triple(it, likelyHpa, FoehnSignal.POSSIBLE) },
-        Triple(likelyHpa, foehn.strongHpa, FoehnSignal.LIKELY),
-        Triple(foehn.strongHpa, Double.MAX_VALUE, FoehnSignal.STRONG),
-    )
+/**
+ * The bands from the lower limit of each level to the limit of the next level that has one, hPa towards the place.
+ * A level without a limit has no band.
+ */
+internal fun levelBands(day: ForecastFoehnDay): List<Triple<Double, Double, FoehnSignal>> {
+    val limits = listOf(
+        day.possibleHpa to FoehnSignal.POSSIBLE,
+        day.likelyHpa to FoehnSignal.LIKELY,
+        day.strongHpa to FoehnSignal.STRONG,
+    ).mapNotNull { (limit, level) -> limit?.let { it to level } }
+    return limits.mapIndexed { index, (from, level) ->
+        Triple(from, limits.getOrNull(index + 1)?.first ?: Double.MAX_VALUE, level)
+    }
+}
 
 private fun DrawScope.drawBandName(
     name: String,
@@ -498,6 +510,9 @@ private fun formatHpa(value: Double): String {
 
 private const val HOURS_PER_DAY = 24
 private const val GRID_STEP_HPA = 4.0
+
+/** The chart reaches at least this far towards the place when the days have no limit at all. */
+private const val DEFAULT_TOP_LIMIT_HPA = 4.0
 private const val NO_DATA_LABEL_MIN_HOURS = 6
 
 /** Missing values where "no data" does not fit, as on the marks of the days; a sign, not translated. */
@@ -522,6 +537,7 @@ internal fun ForecastFoehnHelp(
             style = MaterialTheme.typography.bodyMedium,
         )
         if (foehn.oftenMissesValley) Text(text = strings.valleyNote, style = MaterialTheme.typography.bodyMedium)
+        strings.note(foehn.note)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -558,6 +574,26 @@ private fun ForecastFoehnSheetDarkPreview() {
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
             strings = englishForecastFoehnStrings,
         )
+    }
+}
+
+@Preview(name = "Foehn sheet, north foehn in South Tyrol", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnSheetSouthTyrolPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnSheet(
+            foehn = ForecastFoehnPreviewData.southTyrolFoehn,
+            dayTitle = ForecastFoehnPreviewData.dayChips[ForecastFoehnPreviewData.NORTH_FOEHN_DAY].title,
+            strings = englishForecastFoehnStrings,
+        )
+    }
+}
+
+@Preview(name = "Foehn help, South Tyrol", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnHelpSouthTyrolPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnHelp(foehn = ForecastFoehnPreviewData.southTyrolFoehn, strings = englishForecastFoehnStrings)
     }
 }
 

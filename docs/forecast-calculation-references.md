@@ -285,18 +285,52 @@ foehn. A level holds from the limit on, on the size of `D` towards the place:
 - Levels exist for today and the next 4 days; the scores at longer lead times are in
   [How accurate the forecasts are](forecast-accuracy.md#where-the-app-shows-foehn).
 - The month is that of the local hour.
+- Between 9.8 and 12.8 E up to 85 km on both sides, except north of the ridge beyond 65 km, the rules of Tyrol
+  below apply instead (`TyrolFoehnRule`).
+
+### Rules of Tyrol
+
+Calibrated on 2024 to 2026 and scored once on 2022-11-13 to 2023-12-31. All terms hold at the same hour. Gust,
+humidity and wind direction are the model's values at the place, from its own forecast (humidity from temperature
+and dew point by the Magnus formula); theta is the 2 m temperature in kelvin times (1000 / p)^0.2857, p the standard
+pressure at the height of the model's answer for the point. Points: Bolzano 46.50 N 11.35 E, Innsbruck 47.26 N
+11.39 E, Brenner 47.00 N 11.51 E, Patscherkofel 47.21 N 11.46 E, Landeck 47.14 N 10.57 E, Merano 46.67 N 11.16 E.
+
+North of the ridge, south foehn, D = Bolzano - Innsbruck, in two steps:
+
+| Distance | possible | likely | strong |
+|---|---|---|---|
+| 0 to 15 km | D at least 2 | D at least 1 and a gust of at least 20 km/h | D at least 6 |
+| 15 to 65 km | D at least 2 | D at least 2 and theta(Brenner) - theta(Innsbruck) at most 3 K | D at least 6 |
+| 65 to 85 km | the first rule, "North, over 65 km" | | |
+
+Every hour the first rule marked keeps a level. South of the ridge, north foehn, one step "likely" and "strong"
+where the same pair reaches 8 hPa (not scored; about 4 % of the days of 2025):
+
+| Place | Today and tomorrow | Days 3 to 5 |
+|---|---|---|
+| Valley, 0 to 15 km, October to March | Landeck - Merano at least 2.5 and humidity at most 70 % | the same |
+| Valley, 15 to 40 km | Innsbruck - Bolzano at least 3.5 and a gust of at least 15 km/h | at least 3.5, November to February 4.5 |
+| Valley, over 40 km | Innsbruck - Bolzano at least 4 and theta(Patscherkofel) - theta(Bolzano) at most 1 K | at least 4.5 |
+| Puster valley, 46.70 to 46.86 N, 11.66 to 12.37 E | Innsbruck - Bolzano at least 3.5, November to February 4.5 | the same |
+| From 1,550 m, by the height of the place | a gust of at least 35 km/h (0 to 15 km) or 40 km/h, wind from 270 to 90 degrees | no level |
+
+- Within 15 km south of the ridge no level from April to September, not even "no data": no station gives truth there.
+- A pressure difference that is there with another term missing gives the level the pressure alone proves; "no data"
+  only where the missing term decides between no foehn and a level.
+- The zone borders are hard, as scored.
 
 ### Region
 
 | Longitude | North of the ridge | South of the ridge | Pair, south - north |
 |---|---|---|---|
 | 6.8 to 9.8 E | up to 85 km | up to 85 km | Lugano 46.00 N 8.96 E - Zurich-Kloten 47.48 N 8.54 E |
-| 9.8 to 12.8 E | up to 85 km | not shown | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+| 9.8 to 12.8 E | up to 85 km | up to 85 km | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E, see Rules of Tyrol |
 
 - 85 km holds the Bavarian mountains (Brauneck 72, Tegelberg 76, Kampenwand 75, Hochfelln 76 km) and the Saentis
   (82 km), and leaves out Munich (123), Kempten (101) and Zurich (91 km).
 - West of 7.0 E only north of 46.15 N: around Chamonix and Mont Blanc the rule does not work. West of 6.8 E and east
-  of 12.8 E nothing is shown; south of the ridge between 9.8 and 12.8 E (South Tyrol) neither, for now.
+  of 12.8 E nothing is shown.
 - Outside the region nothing about foehn is asked for or shown.
 
 The main ridge is an own line, latitude and longitude from west to east: 45.83 6.86, 45.87 7.17, 45.98 7.66,
@@ -333,8 +367,10 @@ Evionnaz, Aigle and Interlaken were chosen because foehn is rare there; this cho
 
 ### Request and storage
 
-One request per sector asks Open-Meteo for `pressure_msl` of `icon_seamless` at its two fixed points, 5 days in the
-time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2 weighted calls. It holds no
+One request per sector asks Open-Meteo for `pressure_msl` of `icon_seamless` at its fixed points, 5 days in the
+time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2 weighted calls for the
+Swiss sector; for Tyrol `pressure_msl,temperature_2m` at its six points, 6 weighted calls. An answer saved with other
+points is asked for again. It holds no
 coordinate of the user and is not sent with the setting off, outside the region or with simulated data. All places of
 a sector share the answer. It is saved with the forecasts (Room on Android, IndexedDB in the browser), one small row
 per sector that does not count against the limit of saved forecasts. While a place is shown it is asked for again at

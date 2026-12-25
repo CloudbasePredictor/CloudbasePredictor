@@ -73,8 +73,17 @@ class FoehnStorageTest {
 
     private fun series(sector: FoehnSector) = FoehnPressureSeries(
         sectorKey = sector.key,
+        points = sector.points.map { it.name },
+        elevationsM = sector.points.map { 500.0 },
         hours = (24..28).flatMap { day ->
-            (0..23).map { hour -> FoehnPressureHour("2026-12-$day", hour, southHpa = 1_020.0, northHpa = 1_016.0) }
+            (0..23).map { hour ->
+                FoehnPressureHour(
+                    date = "2026-12-$day",
+                    hour = hour,
+                    pressureHpa = sector.points.mapIndexed { index, _ -> if (index == 0) 1_020.0 else 1_016.0 },
+                    temperatureC = sector.points.map { 4.0 },
+                )
+            }
         },
     )
 

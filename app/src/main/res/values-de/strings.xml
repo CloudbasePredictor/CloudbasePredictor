@@ -343,6 +343,8 @@
     <string name="forecast_foehn_help_thermals">Bei wahrscheinlichem und starkem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie zerreißen.</string>
     <string name="forecast_foehn_help_days">Die Balken an einem Tag zeigen seine stärkste Stufe, eins bis drei; ein Fragezeichen heißt, dass Werte fehlen.</string>
     <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Das beschreibt die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine Markierung heißt nicht, dass es sicher ist.</string>
+    <string name="forecast_foehn_two_steps_note">Hier kommt „möglich“ allein aus dem Luftdruck. „Wahrscheinlich“ braucht zusätzlich Böen an diesem Ort nahe dem Kamm oder, weiter entfernt, keine Kaltluft im Tal; deshalb hat die Kurve dafür kein Band.</string>
+    <string name="forecast_foehn_south_tyrol_note">Südlich des Hauptkamms warnt die App vor Nordföhn. In den Tälern nimmt sie den Luftdruck von Innsbruck und Bolzano, nahe dem Kamm von Landeck und Merano, zusammen mit der Böe, der Luftfeuchte oder den Temperaturen; oberhalb von etwa 1.550 m die Böe und Nordwind an diesem Ort, nur für heute und morgen. Innerhalb von 15 km vom Kamm gibt es von April bis September keine Stufen.</string>
 
     <!-- The list of places -->
     <string name="places_title">Orte</string>

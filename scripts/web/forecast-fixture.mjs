@@ -49,16 +49,24 @@ export function withDailyHigh(body, celsius) {
   return JSON.stringify(forecast);
 }
 
-/** The fixed points of the foehn sectors, south first, as the app asks for them. */
+/**
+ * The fixed points of the foehn sectors in the order the app asks for them: the south point, the north point and,
+ * for Tyrol, Brenner, Patscherkofel, Landeck and Merano.
+ */
 export const FOEHN_SECTOR_POINTS = Object.freeze([
-  { south: [46.0, 8.96], north: [47.48, 8.54] },
-  { south: [46.5, 11.35], north: [47.26, 11.39] },
+  [[46.0, 8.96], [47.48, 8.54]],
+  [[46.5, 11.35], [47.26, 11.39], [47.0, 11.51], [47.21, 11.46], [47.14, 10.57], [46.67, 11.16]],
 ]);
 
+/** Points other than the first that lie south of the ridge: Merano. */
+const FOEHN_SOUTH_POINTS = Object.freeze([[46.67, 11.16]]);
+
 /**
- * The answer to a foehn pressure request ([url] asks for the sea-level pressure of two points): the invented
- * series of the app's simulated source, for today and the next 4 days in Central Europe. Strong south foehn
- * today, likely tomorrow, none on day 2, north foehn on day 3 and no values on the afternoon of day 4.
+ * The answer to a foehn pressure request ([url] asks for the sea-level pressure, and for Tyrol the 2 m temperature,
+ * of its points): the invented series of the app's simulated source, for today and the next 4 days in Central
+ * Europe. Strong south foehn today, likely tomorrow, none on day 2, north foehn on day 3 and no values on the
+ * afternoon of day 4. The first point and Merano take the south pressure, the others the north one; all points
+ * stand at 500 m with one temperature, so no cold air lies in a valley.
  */
 export function foehnPressureBody(url, now = new Date()) {
   const days = Number(url.searchParams.get("forecast_days") ?? 5);
@@ -82,15 +90,28 @@ export function foehnPressureBody(url, now = new Date()) {
       values.push(differences[day]?.(hour) ?? null);
     }
   }
+  const withTemperature = (url.searchParams.get("hourly") ?? "").split(",").includes("temperature_2m");
+  const [latitudes, longitudes] = ["latitude", "longitude"]
+    .map((name) => (url.searchParams.get(name) ?? "46.5,47.26").split(",").map(Number));
   const point = (sign) => ({
-    hourly: { time, pressure_msl: values.map((value) => (value === null ? null : 1013 + (sign * value) / 2)) },
+    elevation: 500,
+    hourly: {
+      time,
+      pressure_msl: values.map((value) => (value === null ? null : 1013 + (sign * value) / 2)),
+      ...(withTemperature ? { temperature_2m: values.map((value) => (value === null ? null : 5)) } : {}),
+    },
   });
-  return JSON.stringify([point(1), point(-1)]);
+  const isSouth = (latitude, index) =>
+    index === 0 ||
+    FOEHN_SOUTH_POINTS.some(([lat, lon]) =>
+      Math.abs(lat - latitude) < 1e-6 && Math.abs(lon - longitudes[index]) < 1e-6);
+  return JSON.stringify(latitudes.map((latitude, index) => point(isSouth(latitude, index) ? 1 : -1)));
 }
 
 /** Whether [url] is the foehn pressure request rather than a forecast. */
 export function isFoehnPressureRequest(url) {
-  return url.pathname === "/v1/forecast" && url.searchParams.get("hourly") === "pressure_msl";
+  const hourly = url.searchParams.get("hourly");
+  return url.pathname === "/v1/forecast" && (hourly === "pressure_msl" || hourly === "pressure_msl,temperature_2m");
 }
 
 /** The files of the terrain grid; the groups are the south and the west edge of the cell. */

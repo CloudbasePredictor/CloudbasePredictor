@@ -44,6 +44,13 @@ val germanForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON. Das beschreibt " +
         "die Strömung über die Alpen, nicht ob der Föhn ein bestimmtes Tal erreicht, und keine " +
         "Markierung heißt nicht, dass es sicher ist.",
+    twoStepsNote = "Hier kommt „möglich“ allein aus dem Luftdruck. „Wahrscheinlich“ braucht zusätzlich Böen an " +
+        "diesem Ort nahe dem Kamm oder, weiter entfernt, keine Kaltluft im Tal; deshalb hat die Kurve dafür kein " +
+        "Band.",
+    southTyrolNote = "Südlich des Hauptkamms warnt die App vor Nordföhn. In den Tälern nimmt sie den Luftdruck von " +
+        "Innsbruck und Bolzano, nahe dem Kamm von Landeck und Merano, zusammen mit der Böe, der Luftfeuchte oder den " +
+        "Temperaturen; oberhalb von etwa 1.550 m die Böe und Nordwind an diesem Ort, nur für heute und morgen. " +
+        "Innerhalb von 15 km vom Kamm gibt es von April bis September keine Stufen.",
 )
 
 val spanishForecastFoehnStrings = ForecastFoehnStrings(
@@ -85,6 +92,13 @@ val spanishForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "La app compara la presión a nivel del mar de {south} y {north} según ICON. Describe el flujo " +
         "sobre los Alpes, no si el foehn llega a un valle concreto, y sin marca no significa que sea " +
         "seguro.",
+    twoStepsNote = "Aquí «posible» sale solo de la presión. «Probable» necesita además rachas en este lugar cerca de " +
+        "la cresta o, más lejos, que no haya aire frío estancado en el valle; por eso la curva no tiene banda para " +
+        "él.",
+    southTyrolNote = "Al sur de la cresta principal la app avisa de foehn del norte. En los valles usa la presión de " +
+        "Innsbruck y Bolzano, cerca de la cresta la de Landeck y Merano, junto con la racha, la humedad o las " +
+        "temperaturas; por encima de unos 1.550 m, la racha y el viento del norte en este lugar, solo para hoy y " +
+        "mañana. A menos de 15 km de la cresta no hay niveles de abril a septiembre.",
 )
 
 val frenchForecastFoehnStrings = ForecastFoehnStrings(
@@ -127,6 +141,14 @@ val frenchForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "L'application compare la pression au niveau de la mer de {south} et {north} selon ICON. Elle " +
         "décrit l'écoulement au-dessus des Alpes, pas si le foehn atteint une vallée donnée, et " +
         "l'absence de marque ne veut pas dire que c'est sûr.",
+    twoStepsNote = "Ici, « possible » vient de la seule pression. « Probable » demande aussi des rafales à cet " +
+        "endroit près de la crête ou, plus loin, pas d'air froid stagnant dans la vallée ; la courbe n'a donc pas de " +
+        "bande pour lui.",
+    southTyrolNote = "Au sud de la crête principale, l'application avertit du foehn du nord. Dans les vallées, elle " +
+        "prend la pression d'Innsbruck et de Bolzano, près de la crête celle de Landeck et de Merano, avec la " +
+        "rafale, l'humidité ou les températures ; au-dessus d'environ 1 550 m, la rafale et un vent du nord à cet " +
+        "endroit, pour aujourd'hui et demain seulement. À moins de 15 km de la crête, il n'y a pas de niveaux " +
+        "d'avril à septembre.",
 )
 
 val portugueseForecastFoehnStrings = ForecastFoehnStrings(
@@ -168,6 +190,12 @@ val portugueseForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON. Descreve o " +
         "escoamento sobre os Alpes, não se o foehn chega a um vale concreto, e sem marca não significa " +
         "que seja seguro.",
+    twoStepsNote = "Aqui «possível» vem só da pressão. «Provável» precisa também de rajadas neste local perto da " +
+        "crista ou, mais longe, de não haver ar frio parado no vale; por isso a curva não tem faixa para ele.",
+    southTyrolNote = "A sul da crista principal a app avisa de foehn do norte. Nos vales usa a pressão de Innsbruck " +
+        "e Bolzano, perto da crista a de Landeck e Merano, com a rajada, a humidade ou as temperaturas; acima de " +
+        "cerca de 1550 m, a rajada e vento de norte neste local, só para hoje e amanhã. A menos de 15 km da crista " +
+        "não há níveis de abril a setembro.",
 )
 
 val russianForecastFoehnStrings = ForecastFoehnStrings(
@@ -209,6 +237,13 @@ val russianForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "Приложение сравнивает давление на уровне моря в {south} и {north} по ICON. Оно описывает поток " +
         "над Альпами, а не то, дойдёт ли фён до конкретной долины, и отсутствие отметки не значит, что " +
         "безопасно.",
+    twoStepsNote = "Здесь «возможен» определяется только давлением. Для «вероятен» нужны ещё порывы ветра в этом " +
+        "месте у хребта или, дальше от него, отсутствие холодного воздуха в долине, поэтому для него на кривой нет " +
+        "полосы.",
+    southTyrolNote = "К югу от главного хребта приложение предупреждает о северном фёне. В долинах оно берёт " +
+        "давление Инсбрука и Больцано, у хребта — Ландека и Мерано, вместе с порывами, влажностью или температурами; " +
+        "выше примерно 1550 м — порывы и северный ветер в этом месте, только на сегодня и завтра. В пределах 15 км " +
+        "от хребта с апреля по сентябрь уровней нет.",
 )
 
 val georgianForecastFoehnStrings = ForecastFoehnStrings(
@@ -250,6 +285,12 @@ val georgianForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით. ის აღწერს ნაკადს " +
         "ალპებს ზემოთ და არა იმას, მიაღწევს თუ არა ფიონი კონკრეტულ ხეობას; ნიშნის არარსებობა არ ნიშნავს, " +
         "რომ უსაფრთხოა.",
+    twoStepsNote = "აქ „შესაძლებელია“ მხოლოდ წნევიდან გამოდის. „სავარაუდოა“ ასევე მოითხოვს ქარის ბიძგებს ამ ადგილას " +
+        "ქედთან ახლოს, ან უფრო შორს — ხეობაში ცივი ჰაერის არარსებობას, ამიტომ მრუდზე მისთვის ზოლი არ არის.",
+    southTyrolNote = "მთავარი ქედის სამხრეთით აპი გაფრთხილებთ ჩრდილოეთის ფიონზე. ხეობებში ის იყენებს ინსბრუკისა და " +
+        "ბოლცანოს წნევას, ქედთან ახლოს — ლანდეკისა და მერანოსას, ქარის ბიძგთან, ტენიანობასთან ან ტემპერატურებთან " +
+        "ერთად; დაახლოებით 1550 მ-ზე ზემოთ — ქარის ბიძგს და ჩრდილოეთის ქარს ამ ადგილას, მხოლოდ დღესა და ხვალ. " +
+        "ქედიდან 15 კმ-ის ფარგლებში აპრილიდან სექტემბრამდე დონეები არ არის.",
 )
 
 val thaiForecastFoehnStrings = ForecastFoehnStrings(
@@ -290,6 +331,13 @@ val thaiForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON " +
         "ซึ่งอธิบายกระแสลมเหนือเทือกเขาแอลป์ ไม่ได้บอกว่าลมเฟินจะลงถึงหุบเขาใด " +
         "และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย",
+    twoStepsNote = "ที่นี่ “อาจเกิด” มาจากความกดอากาศเพียงอย่างเดียว ส่วน “น่าจะเกิด” " +
+        "ต้องมีลมกระโชกที่จุดนี้ใกล้สันเขา หรือถ้าอยู่ไกลออกไปต้องไม่มีอากาศเย็นค้างอยู่ในหุบเขาด้วย " +
+        "เส้นกราฟจึงไม่มีแถบสำหรับระดับนี้",
+    southTyrolNote = "ทางใต้ของสันเขาหลัก แอปเตือนลมเฟินจากทิศเหนือ ในหุบเขาแอปใช้ความกดอากาศของอินส์บรุคและโบลซาโน " +
+        "ใกล้สันเขาใช้ของลันเดคและเมราโน ร่วมกับลมกระโชก ความชื้น หรืออุณหภูมิ ที่ความสูงเกินราว 1,550 ม. " +
+        "ใช้ลมกระโชกและลมจากทิศเหนือที่จุดนี้ สำหรับวันนี้และพรุ่งนี้เท่านั้น ภายใน 15 กม. " +
+        "จากสันเขาไม่มีระดับตั้งแต่เดือนเมษายนถึงกันยายน",
 )
 
 val chineseForecastFoehnStrings = ForecastFoehnStrings(
@@ -326,4 +374,7 @@ val chineseForecastFoehnStrings = ForecastFoehnStrings(
     helpThermals = "焚风较可能或强时，热气流也会画上斜线：焚风可能把热气流吹散。",
     helpDays = "日期上的竖条表示当天最强的等级，一到三条；问号表示缺少数值。",
     helpRule = "应用比较 ICON 给出的 {south} 与 {north} 的海平面气压。它描述越过阿尔卑斯山的气流，而不是焚风是否到达某个山谷；没有标记并不意味着安全。",
+    twoStepsNote = "这里的“可能”只看气压。“较可能”还需要：靠近山脊时此处有阵风，离山脊较远时山谷中没有冷空气滞留；因此曲线上没有它的色带。",
+    southTyrolNote = "在主山脊以南，应用提示北焚风。在山谷中，它使用因斯布鲁克与博尔扎诺的气压，靠近山脊时使用兰德克与梅拉诺的气压，并结合阵风、湿度或气温；海拔约 1550 " +
+        "米以上则看此处的阵风和北风，且只针对今天和明天。距山脊 15 公里以内，4 月至 9 月不显示等级。",
 )

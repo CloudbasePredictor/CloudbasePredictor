@@ -82,7 +82,7 @@ class FoehnRepositoryTest {
 
     @Test
     fun placesOutsideTheRegionAskForNothingAndHaveNoState() = runTest {
-        listOf(COLOMBIA, MUNICH, BOLZANO, CHAMONIX).forEach { point ->
+        listOf(COLOMBIA, MUNICH, TRENTO, CHAMONIX).forEach { point ->
             assertEquals(listOf(null), repository().observe(point.first, point.second).toList(), "$point")
         }
         assertEquals(emptyList(), requests)
@@ -134,9 +134,9 @@ class FoehnRepositoryTest {
             listOf("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"),
             ready.days.map { it.date },
         )
-        assertEquals(FoehnZone.NORTH_NEAR, ready.place.zone)
+        assertEquals(FoehnZone.TYROL_NORTH_VALLEY, ready.place.zone)
         assertEquals(FoehnSignal.LIKELY, ready.signalAt("2026-12-24", 14))
-        assertEquals(2.5, ready.days[0].hours[14].pressureDifferenceHpa)
+        assertEquals(2.5, ready.levelDays()[0].hours[14].pressureDifferenceHpa)
         assertNull(ready.signalAt("2026-12-29", 14), "a sixth day has no levels")
         assertFalse(ready.isStale)
     }
@@ -150,7 +150,14 @@ class FoehnRepositoryTest {
                 full.copy(
                     hours = full.hours
                         .filterNot { it.date == "2026-12-25" && it.hour == 3 }
-                        .map { if (it.date == "2026-12-24" && it.hour == 15) it.copy(northHpa = null) else it },
+                        .map {
+                            if (it.date == "2026-12-24" && it.hour == 15) {
+                                val pressure = it.pressureHpa.mapIndexed { index, value -> value.takeIf { index != 1 } }
+                                it.copy(pressureHpa = pressure)
+                            } else {
+                                it
+                            }
+                        },
                 )
             },
             enabled = enabled,
@@ -160,7 +167,7 @@ class FoehnRepositoryTest {
         val ready = assertIs<FoehnState.Ready>(repository.observe(INNSBRUCK.first, INNSBRUCK.second).settled())
 
         assertEquals(FoehnSignal.NO_DATA, ready.signalAt("2026-12-24", 15))
-        assertNull(ready.days[0].hours[15].pressureDifferenceHpa)
+        assertNull(ready.levelDays()[0].hours[15].pressureDifferenceHpa)
         assertEquals(FoehnSignal.NO_DATA, ready.signalAt("2026-12-25", 3), "an hour missing from the answer")
     }
 
@@ -190,6 +197,37 @@ class FoehnRepositoryTest {
         assertFalse(ready.isStale)
         assertEquals(DECEMBER_24_10_H, ready.fetchedAtMillis)
         assertEquals(24, ready.days[0].hours.size)
+    }
+
+    @Test
+    fun anAnswerSavedWithOtherPointsIsAskedForAgain() = runTest {
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        // The first version saved Bolzano and Innsbruck only.
+        val saved = requireNotNull(store.read("foehn:bolzano-innsbruck", "icon_seamless"))
+        store.upsert(
+            saved.copy(
+                hourlyDataJson = """{"sectorKey":"bolzano-innsbruck","hours":[{"date":"2026-12-24","hour":0,""" +
+                    """"southHpa":1016.0,"northHpa":1015.0}]}""",
+            ),
+        )
+        requests.clear()
+
+        val ready = assertIs<FoehnState.Ready>(repository().observe(BOLZANO.first, BOLZANO.second).settled())
+
+        assertEquals(listOf(FoehnSector.TYROL), requests)
+        assertEquals(24, ready.days[0].hours.size)
+    }
+
+    @Test
+    fun southTyrolHasNorthFoehnWithItsOwnPair() = runTest {
+        difference = -5.0
+
+        val bolzano = assertIs<FoehnState.Ready>(repository().observe(BOLZANO.first, BOLZANO.second).settled())
+
+        assertEquals(FoehnZone.TYROL_SOUTH_FAR, bolzano.place.zone)
+        // Today needs the temperatures: one height and one temperature at all points, a mixed atmosphere.
+        assertEquals(FoehnSignal.LIKELY, bolzano.signalAt("2026-12-24", 12))
+        assertEquals(-5.0, bolzano.levelDays()[0].hours[12].pressureDifferenceHpa)
     }
 
     @Test
@@ -342,17 +380,26 @@ class FoehnRepositoryTest {
     /** The first state after loading; the flow itself goes on while it is collected. */
     private suspend fun Flow<FoehnState?>.settled(): FoehnState? = first { it !is FoehnState.Loading }
 
-    /** Five local days from the date of [now], every hour with the same [difference]. */
+    /**
+     * Five local days from the date of [now], every hour with the same [difference] of the pair; the other points
+     * have the north pressure. All points stand at one height with one temperature: no cold air in a valley.
+     */
     private fun series(sector: FoehnSector, difference: Double): FoehnPressureSeries {
         val firstDay = if (now >= DECEMBER_24_10_H) 24 else 15
         val month = if (now >= DECEMBER_24_10_H) "12" else "06"
+        val points = sector.points
         val hours = (0 until 5).flatMap { day ->
             (0..23).map { hour ->
                 val date = "2026-$month-${firstDay + day}"
-                FoehnPressureHour(date, hour, southHpa = 1_015.0 + difference, northHpa = 1_015.0)
+                FoehnPressureHour(
+                    date = date,
+                    hour = hour,
+                    pressureHpa = points.mapIndexed { index, _ -> if (index == 0) 1_015.0 + difference else 1_015.0 },
+                    temperatureC = if (sector.needsTemperature) points.map { 5.0 } else emptyList(),
+                )
             }
         }
-        return FoehnPressureSeries(sector.key, hours)
+        return FoehnPressureSeries(sector.key, points.map { it.name }, points.map { 500.0 }, hours)
     }
 
     private companion object {
@@ -372,6 +419,7 @@ class FoehnRepositoryTest {
         val COLOMBIA = 4.4125 to -76.1547
         val MUNICH = 48.1372 to 11.5755
         val BOLZANO = 46.4983 to 11.3548
+        val TRENTO = 46.0667 to 11.1167
         val CHAMONIX = 45.9237 to 6.8694
     }
 }

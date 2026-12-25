@@ -39,4 +39,10 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
         "are missing.",
     helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON. It describes the flow " +
         "over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.",
+    twoStepsNote = "Here “possible” comes from the pressure alone. “Likely” also needs gusts at this place near " +
+        "the ridge, or farther away no cold air lying in the valley, so the curve has no band for it.",
+    southTyrolNote = "South of the main ridge the app warns of north foehn. In the valleys it takes the pressure " +
+        "of Innsbruck and Bolzano, near the ridge of Landeck and Merano, with the gust, the humidity or the " +
+        "temperatures; above about 1,550 m the gust and a north wind at this place, for today and tomorrow only. " +
+        "Within 15 km of the ridge there are no levels from April to September.",
 )

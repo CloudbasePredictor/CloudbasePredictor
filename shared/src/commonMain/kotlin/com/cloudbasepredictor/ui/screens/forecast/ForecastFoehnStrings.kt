@@ -55,7 +55,18 @@ class ForecastFoehnStrings(
     val helpDays: String,
     /** With [FOEHN_SOUTH_POINT_PLACEHOLDER] and [FOEHN_NORTH_POINT_PLACEHOLDER]. */
     val helpRule: String,
+    /** North Tyrol up to 65 km, in the sheet and the help: what "likely" needs besides the pressure. */
+    val twoStepsNote: String,
+    /** South of the ridge in Tyrol, in the sheet and the help: north foehn, its terms and the summer gap. */
+    val southTyrolNote: String,
 ) {
+    /** The text of [note], or null without one. */
+    fun note(note: ForecastFoehnNote?): String? = when (note) {
+        ForecastFoehnNote.TWO_STEPS -> twoStepsNote
+        ForecastFoehnNote.SOUTH_TYROL -> southTyrolNote
+        null -> null
+    }
+
     /** The word of a level, or of missing data; empty for no foehn. */
     fun level(signal: FoehnSignal): String = when (signal) {
         FoehnSignal.POSSIBLE -> possible

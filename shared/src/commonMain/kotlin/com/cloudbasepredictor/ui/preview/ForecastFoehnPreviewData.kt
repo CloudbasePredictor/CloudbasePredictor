@@ -6,11 +6,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.foehn.FoehnDay
-import com.cloudbasepredictor.data.foehn.FoehnHour
+import com.cloudbasepredictor.data.foehn.FoehnPointHour
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
-import com.cloudbasepredictor.domain.foehn.FoehnHourInput
+import com.cloudbasepredictor.domain.foehn.FoehnPlace
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.model.ForecastMode
@@ -22,12 +22,18 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * Foehn at the preview place, Interlaken, north of the ridge: the invented pressure of the simulated source, from
- * nothing to strong foehn on the first day, falling the day after, and missing values on the last day.
+ * nothing to strong foehn on the first day, falling the day after, and missing values on the last day. Bolzano,
+ * south of the ridge in Tyrol, gets north foehn on the fourth day.
  */
 object ForecastFoehnPreviewData {
     private val place = requireNotNull(
         FoehnRegion.locate(ForecastPreviewData.savedPlace.latitude, ForecastPreviewData.savedPlace.longitude),
     )
+
+    private val bolzano = requireNotNull(FoehnRegion.locate(46.4983, 11.3548))
+
+    /** The day of north foehn for the south side. */
+    const val NORTH_FOEHN_DAY = 3
 
     val dayChipsWithoutMarks: List<ForecastDayChipUiModel> = listOf(
         ForecastDayChipUiModel(title = "Today", subtitle = "11 Jul", date = "2026-07-11"),
@@ -39,24 +45,30 @@ object ForecastFoehnPreviewData {
     )
 
     /** The pressure of the simulated source with the dates of the preview days. */
-    val state: FoehnState.Ready by lazy {
+    val state: FoehnState.Ready by lazy { simulatedState(place) }
+
+    /** The same days for Bolzano. */
+    val southTyrolState: FoehnState.Ready by lazy { simulatedState(bolzano) }
+
+    private fun simulatedState(at: FoehnPlace): FoehnState.Ready {
         val firstDay = requireNotNull(epochDayOfIsoDate(dayChipsWithoutMarks.first().date))
         // Noon of the first day in Central Europe.
-        val series = simulatedFoehnPressureSeries(place.sector, nowMillis = firstDay * 86_400_000L + 10 * 3_600_000L)
+        val series = simulatedFoehnPressureSeries(at.sector, nowMillis = firstDay * 86_400_000L + 10 * 3_600_000L)
         val days = series.hours.groupBy { it.date }.entries.mapIndexed { dayIndex, (date, hours) ->
-            FoehnDay(
-                date = date,
-                hours = hours.map { hour ->
-                    val difference = hour.differenceHpa
-                    FoehnHour(hour.hour, difference, place.signal(FoehnHourInput(difference, month = 7, dayIndex)))
-                },
-            )
+            FoehnDay(date, dayIndex, hours.map { hour -> FoehnPointHour(hour.hour, series.valuesAt(hour)) })
         }
-        FoehnState.Ready(place, days, fetchedAtMillis = 0L, isStale = false)
+        return FoehnState.Ready(at, days, fetchedAtMillis = 0L, isStale = false)
     }
 
     fun presentation(selectedDayIndex: Int) =
         requireNotNull(buildForecastFoehn(state, dayChipsWithoutMarks, selectedDayIndex))
+
+    /** Bolzano on the day of north foehn. */
+    fun southTyrolPresentation(selectedDayIndex: Int = NORTH_FOEHN_DAY) =
+        requireNotNull(buildForecastFoehn(southTyrolState, dayChipsWithoutMarks, selectedDayIndex))
+
+    /** Bolzano on the day of north foehn: likely through the day. */
+    val southTyrolFoehn: ForecastFoehnUiModel by lazy { southTyrolPresentation().foehn }
 
     val dayChips: List<ForecastDayChipUiModel> by lazy { presentation(0).dayChips }
 

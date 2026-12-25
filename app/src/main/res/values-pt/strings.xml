@@ -344,6 +344,8 @@
     <string name="forecast_foehn_help_thermals">Com foehn provável e forte as térmicas também ficam tracejadas: o foehn pode desfazê-las.</string>
     <string name="forecast_foehn_help_days">As barras de um dia mostram o seu nível mais forte, de uma a três; um ponto de interrogação indica que faltam valores.</string>
     <string name="forecast_foehn_help_rule">A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON. Descreve o escoamento sobre os Alpes, não se o foehn chega a um vale concreto, e sem marca não significa que seja seguro.</string>
+    <string name="forecast_foehn_two_steps_note">Aqui «possível» vem só da pressão. «Provável» precisa também de rajadas neste local perto da crista ou, mais longe, de não haver ar frio parado no vale; por isso a curva não tem faixa para ele.</string>
+    <string name="forecast_foehn_south_tyrol_note">A sul da crista principal a app avisa de foehn do norte. Nos vales usa a pressão de Innsbruck e Bolzano, perto da crista a de Landeck e Merano, com a rajada, a humidade ou as temperaturas; acima de cerca de 1550 m, a rajada e vento de norte neste local, só para hoje e amanhã. A menos de 15 km da crista não há níveis de abril a setembro.</string>
 
     <!-- The list of places -->
     <string name="places_title">Locais</string>

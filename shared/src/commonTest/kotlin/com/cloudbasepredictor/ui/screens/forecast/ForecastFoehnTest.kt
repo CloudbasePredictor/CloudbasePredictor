@@ -1,7 +1,8 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.foehn.FoehnDay
-import com.cloudbasepredictor.data.foehn.FoehnHour
+import com.cloudbasepredictor.data.foehn.FoehnPlaceWeather
+import com.cloudbasepredictor.data.foehn.FoehnPointHour
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
@@ -9,6 +10,8 @@ import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
+import com.cloudbasepredictor.domain.foehn.FoehnPlaceHour
+import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
@@ -86,7 +89,7 @@ class ForecastFoehnTest {
         // Brauneck lies far north of the ridge, where the foehn often stays above the valley.
         assertEquals(RidgeSide.NORTH, foehn.side)
         assertTrue(foehn.oftenMissesValley)
-        assertEquals(listOf(2.0, 4.0, 8.0), listOf(foehn.possibleHpa, foehn.days.first().likelyHpa, foehn.strongHpa))
+        assertEquals(listOf(2.0, 4.0, 8.0), foehn.days.first().limits)
         assertEquals("Bolzano", foehn.southPointName)
         assertEquals(FOEHN_FORECAST_DAYS, foehn.days.size)
         assertEquals(week.take(FOEHN_FORECAST_DAYS).map { it.title }, foehn.days.map { it.label })
@@ -156,9 +159,9 @@ class ForecastFoehnTest {
     fun eachDayOfTheSheetHasTheLikelyLimitOfItsMonth() {
         // Locarno, south of the ridge, where winter needs a larger difference for likely foehn.
         val place = requireNotNull(FoehnRegion.locate(46.17, 8.80))
-        val limits = place.zone.limits
-        val days = listOf("2026-10-31", "2026-11-01").map { date ->
-            FoehnDay(date, (0 until 24).map { FoehnHour(it, 1.0, FoehnSignal.NONE) })
+        val limits = requireNotNull(place.zone.limits)
+        val days = listOf("2026-10-31", "2026-11-01").mapIndexed { index, date ->
+            FoehnDay(date, index, (0 until 24).map { FoehnPointHour(it, FoehnPointValues()) })
         }
         val chips = days.map { ForecastDayChipUiModel(title = it.date, subtitle = it.date, date = it.date) }
 
@@ -199,6 +202,87 @@ class ForecastFoehnTest {
         assertNull(presentation.dayChips[0].foehnMark)
         assertTrue(assertNotNull(presentation.dayChips[3].foehnMark).isLevel)
         assertNotNull(presentation.foehn.selectedDayHours)
+    }
+
+    @Test
+    fun southTyrolShowsNorthFoehnWithThePairOfThePlace() = runTest {
+        // Bolzano, beyond 40 km: on the fourth day the pressure alone decides.
+        val bolzano = assertNotNull(buildForecastFoehn(simulatedState(46.4983, 11.3548), week, selectedDayIndex = 3))
+
+        assertEquals(RidgeSide.SOUTH, bolzano.foehn.side)
+        assertEquals(FoehnSignal.LIKELY, bolzano.dayChips[3].foehnMark)
+        assertEquals(FoehnSignal.LIKELY, bolzano.foehn.selectedDayMark)
+        assertEquals(
+            "Likely north foehn",
+            englishForecastFoehnStrings.sheetTitle(bolzano.foehn.side, bolzano.foehn.selectedDayMark),
+        )
+        assertEquals("Bolzano" to "Innsbruck", bolzano.foehn.southPointName to bolzano.foehn.northPointName)
+        assertEquals(ForecastFoehnNote.SOUTH_TYROL, bolzano.foehn.note)
+        assertEquals(englishForecastFoehnStrings.southTyrolNote, englishForecastFoehnStrings.note(bolzano.foehn.note))
+        // Today needs the temperatures, which are mixed in the simulation, but the pressure is southerly.
+        assertNull(bolzano.dayChips[0].foehnMark)
+        assertEquals(listOf(4.0, 4.0, 4.5, 4.5, 4.5), bolzano.foehn.days.map { it.likelyHpa })
+
+        // Merano, 15 to 40 km: today and tomorrow need a gust at the place; the fourth day does not.
+        val meranoState = simulatedState(46.6713, 11.1525)
+        val merano = assertNotNull(buildForecastFoehn(meranoState, week, selectedDayIndex = 3))
+        assertEquals(FoehnSignal.LIKELY, merano.dayChips[3].foehnMark)
+        assertEquals(-6.5, merano.foehn.days[3].differencesHpa[12])
+    }
+
+    @Test
+    fun theRidgeZoneSouthOfTheRidgeShowsMeranoAndLandeckInWinterAndNothingInSummer() = runTest {
+        // Sterzing, about 10 km south of the ridge, in July: no strip, no mark, even after a failed download.
+        val sterzing = requireNotNull(FoehnRegion.locate(46.8967, 11.4306))
+        val july = assertNotNull(buildForecastFoehn(simulatedState(46.8967, 11.4306), week, selectedDayIndex = 3))
+        assertTrue(july.dayChips.all { it.foehnMark == null })
+        assertNull(july.foehn.selectedDayHours)
+        assertEquals(emptyList(), july.foehn.days)
+        assertEquals("Merano" to "Landeck", july.foehn.southPointName to july.foehn.northPointName)
+        val failed = assertNotNull(buildForecastFoehn(FoehnState.Unavailable(sterzing), week, selectedDayIndex = 0))
+        assertTrue(failed.dayChips.all { it.foehnMark == null })
+
+        // In January the same place has levels; the humidity at the place decides.
+        val januaryWeek = week.map { it.copy(date = it.date.replace("2026-07-", "2027-01-")) }
+        val days = januaryWeek.take(FOEHN_FORECAST_DAYS).mapIndexed { index, chip ->
+            FoehnDay(
+                chip.date,
+                index,
+                (0 until 24).map { hour ->
+                    FoehnPointHour(hour, FoehnPointValues(mapOf("Landeck" to 1_015.0, "Merano" to 1_011.0)))
+                },
+            )
+        }
+        val state = FoehnState.Ready(sterzing, days, fetchedAtMillis = 0, isStale = false)
+        val dryHours = (0..23).associateWith { FoehnPlaceHour(relativeHumidityPercent = 40.0) }
+        val dry = FoehnPlaceWeather(948.0, mapOf(januaryWeek[0].date to dryHours))
+        val january = assertNotNull(buildForecastFoehn(state, januaryWeek, selectedDayIndex = 0, weather = dry))
+        assertEquals(FoehnSignal.LIKELY, january.dayChips[0].foehnMark)
+        assertEquals(FoehnSignal.NO_DATA, january.dayChips[1].foehnMark, "no forecast of the place for that day")
+        assertEquals(-4.0, january.foehn.days[0].differencesHpa[12])
+    }
+
+    @Test
+    fun northTyrolHasTwoStepsAndNoLikelyBand() = runTest {
+        val innsbruck = assertNotNull(buildForecastFoehn(simulatedState(47.2692, 11.4041), week, selectedDayIndex = 0))
+
+        assertEquals(ForecastFoehnNote.TWO_STEPS, innsbruck.foehn.note)
+        assertEquals(listOf(2.0, null, 6.0), innsbruck.foehn.days.first().limits)
+        assertEquals(
+            listOf(Triple(2.0, 6.0, FoehnSignal.POSSIBLE), Triple(6.0, Double.MAX_VALUE, FoehnSignal.STRONG)),
+            levelBands(innsbruck.foehn.days.first()),
+        )
+        // The Bavarian mountains keep the first version, without a note.
+        val brauneck = assertNotNull(buildForecastFoehn(simulatedState(BRAUNECK_LATITUDE, BRAUNECK_LONGITUDE), week, 0))
+        assertNull(brauneck.foehn.note)
+        assertEquals(3, levelBands(brauneck.foehn.days.first()).size)
+    }
+
+    @Test
+    fun thePlaceWeatherComesFromTheForecastOfThePlace() {
+        assertEquals(100.0, assertNotNull(relativeHumidityPercent(10.0, 10.0)), 1e-9)
+        assertEquals(52.6, assertNotNull(relativeHumidityPercent(20.0, 10.0)), 0.2)
+        assertNull(relativeHumidityPercent(null, 10.0))
     }
 
     @Test
@@ -273,6 +357,8 @@ class ForecastFoehnTest {
             foehnStripRuns(signals.keys.sorted().chunked(2), signals),
         )
     }
+
+    private val ForecastFoehnDay.limits: List<Double?> get() = listOf(possibleHpa, likelyHpa, strongHpa)
 
     private companion object {
         const val BRAUNECK_LATITUDE = 47.66347

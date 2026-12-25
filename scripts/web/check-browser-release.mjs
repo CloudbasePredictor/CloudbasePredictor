@@ -1421,8 +1421,8 @@ function recordFoehnRequest(url, state) {
     .map((name) => (url.searchParams.get(name) ?? "").split(",").map(Number));
   const points = latitudes.map((latitude, index) => [latitude, longitudes[index]]);
   state.foehnRequests.push(points);
-  const isSector = FOEHN_SECTOR_POINTS.some(({ south, north }) =>
-    points.length === 2 && [south, north].every((point, index) =>
+  const isSector = FOEHN_SECTOR_POINTS.some((sector) =>
+    points.length === sector.length && sector.every((point, index) =>
       Math.abs(point[0] - points[index][0]) < 1e-6 && Math.abs(point[1] - points[index][1]) < 1e-6));
   if (!isSector) state.failures.push(`Unexpected foehn points: ${JSON.stringify(points)}`);
   const expected = { models: "icon_seamless", forecast_days: "5", timezone: "Europe/Zurich" };
