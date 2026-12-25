@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.places
 
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,6 +30,15 @@ class PlacesOverviewRowsTest {
 
         assertEquals(emptyList(), rows.near)
         assertEquals(listOf("Annecy", "Blomberg", "Wallberg"), rows.farther.map { it.place.name })
+    }
+
+    @Test
+    fun thePreviewWeekHasAnEntryForEveryFavorite() {
+        val data = PlacesOverviewPreviewData
+        val rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state)
+
+        assertEquals(data.favoritePlaces.size, rows.near.size + rows.farther.size)
+        assertTrue(data.state.entries.values.mapNotNull { it.forecast }.all { it.summary.days.isNotEmpty() })
     }
 
     private fun place(name: String, latitude: Double, longitude: Double) =

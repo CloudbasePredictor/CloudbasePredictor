@@ -62,6 +62,8 @@ object PlacesOverviewPreviewData {
         ForecastDayChipUiModel(title = "Fri", subtitle = "17 Jul", date = "2026-07-17"),
     )
 
+    private val dates = dayChips.map(ForecastDayChipUiModel::date)
+
     val brauneck = favorite("Brauneck", 47.6635, 11.5237)
     private val blomberg = favorite("Blomberg", 47.7400, 11.5050)
     private val herzogstand = favorite("Herzogstand", 47.6080, 11.3290)
@@ -139,8 +141,6 @@ object PlacesOverviewPreviewData {
 
     private fun favorite(name: String, latitude: Double, longitude: Double) =
         SavedPlace.fromCoordinates(latitude, longitude).copy(name = name, isFavorite = true)
-
-    private val dates = dayChips.map(ForecastDayChipUiModel::date)
 
     private fun fresh(vararg days: (String) -> DaySummary) =
         entry(fetchedAt = nowMillis - 12 * MINUTE, expiresAt = nowMillis + 2 * HOUR, days = days)
