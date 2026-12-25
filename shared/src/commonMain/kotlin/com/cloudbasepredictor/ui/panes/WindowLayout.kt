@@ -61,6 +61,9 @@ fun windowLayout(width: Float, height: Float): WindowLayout {
     return WindowLayout(hasNavigationRail, isShort, candidates.firstOrNull { it.fits(paneWidth, height) })
 }
 
+/** A phone: on its side ([WindowLayout.isShort]) or upright, too narrow for the rail. */
+val WindowLayout.isPhone: Boolean get() = isShort || !hasNavigationRail
+
 /** Which panes are on the screen; one always is. */
 data class VisiblePanes(val forecast: Boolean, val map: Boolean) {
     init {

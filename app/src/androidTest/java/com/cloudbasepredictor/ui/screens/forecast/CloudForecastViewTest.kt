@@ -69,7 +69,7 @@ class CloudForecastViewTest {
     /** A wide phone on its side with the map closed is as wide as a tablet pane; its rows stay as they are. */
     @Test
     fun cloudForecastView_keepsThePhoneRowsOnAWidePhoneOnItsSide() {
-        show(DpSize(664.dp, 380.dp), isShortWindow = true)
+        show(DpSize(664.dp, 380.dp), isPhoneWindow = true)
 
         val rows = rowBounds()
         rows.zipWithNext().forEach { (upper, lower) ->
@@ -80,7 +80,7 @@ class CloudForecastViewTest {
         assertEquals(1f, nodeDensity(CLOUD_LAYERS_ROW).fontScale, 0.001f)
     }
 
-    private fun show(size: DpSize, fontScale: Float = 1f, isShortWindow: Boolean = false) {
+    private fun show(size: DpSize, fontScale: Float = 1f, isPhoneWindow: Boolean = false) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
             // Larger than the phone that runs the test.
@@ -91,7 +91,7 @@ class CloudForecastViewTest {
                     CloudForecastView(
                         strings = ForecastPreviewData.chartStrings,
                         uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
-                        isShortWindow = isShortWindow,
+                        isPhoneWindow = isPhoneWindow,
                     )
                 }
             }
