@@ -1,5 +1,34 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.altitudeAxisUnitLabel
+import com.cloudbasepredictor.data.units.formatAltitudeMeters
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.ui.places.PlacesOverviewList
+import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -131,5 +160,86 @@ class PlacesListScreenTest {
             assertEquals(date, shownDate)
             assertEquals(zurichPlace to date, openedDay)
         }
+    }
+
+    /**
+     * Each of the nine languages on the narrowest phone: no day title is cut, the longest being
+     * "Aujourd'hui", and the heights in the cells are written as the charts write them.
+     */
+    @Test
+    fun placesList_dayTitlesFitAndHeightsMatchTheChartsInEveryLanguage() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val data = PlacesOverviewPreviewData
+        val units = UnitPreset.METRIC_KMH.resolveDisplayUnits()
+        val height = formatAltitudeMeters(BRAUNECK_TODAY_HEIGHT_M, units)
+        var language by mutableStateOf(LANGUAGES.first())
+        composeRule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(language))) {
+                CloudbasePredictorTheme {
+                    Surface(Modifier.width(NARROW_PHONE_WIDTH)) {
+                        val strings = forecastScreenStrings()
+                        PlacesOverviewList(
+                            strings = strings.places,
+                            formatAge = PlacesOverviewPreviewData::age,
+                            errorText = strings::loadError,
+                            rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
+                            days = dayChips(context, language),
+                            selectedDate = data.dayChips.first().date,
+                            modelName = ForecastModel.ICON_SEAMLESS.displayName,
+                            units = units,
+                            nowMillis = data.nowMillis,
+                            onDaySelected = { _, _ -> },
+                            onPlaceSelected = {},
+                            onLoad = {},
+                        )
+                    }
+                }
+            }
+        }
+
+        // The charts keep "km" and "m" in every language, so the cells do too.
+        assertTrue(height.endsWith(altitudeAxisUnitLabel(units)))
+        LANGUAGES.forEach { tag ->
+            composeRule.runOnIdle { language = tag }
+            composeRule.waitForIdle()
+            val titles = dayChips(context, tag).map { it.title }
+            titles.distinct().forEach { title ->
+                composeRule.onAllNodesWithText(title, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                    assertTrue("$tag: no layout of $title", layouts.isNotEmpty())
+                    // A title too wide ends in an ellipsis; the layout's own width overflow is off by rounding.
+                    val layout = layouts.single()
+                    assertFalse("$tag: $title is cut", layout.isLineEllipsized(0) || layout.didOverflowHeight)
+                }
+            }
+            assertTrue(
+                "$tag: no cell says $height",
+                composeRule.onAllNodes(hasContentDescription(height, substring = true))
+                    .fetchSemanticsNodes().isNotEmpty(),
+            )
+        }
+    }
+
+    private fun localizedToday(context: android.content.Context, tag: String): String {
+        val configuration = Configuration(context.resources.configuration)
+        configuration.setLocale(Locale.forLanguageTag(tag))
+        return context.createConfigurationContext(configuration).getString(R.string.forecast_summary_today)
+    }
+
+    /** The days of the preview week as the app titles them in [tag]: today, then short weekdays. */
+    private fun dayChips(context: android.content.Context, tag: String): List<ForecastDayChipUiModel> {
+        val parse = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val weekday = SimpleDateFormat("EEE", Locale.forLanguageTag(tag)).apply { timeZone = parse.timeZone }
+        return PlacesOverviewPreviewData.dayChips.mapIndexed { index, day ->
+            val title = if (index == 0) localizedToday(context, tag) else weekday.format(parse.parse(day.date)!!)
+            day.copy(title = title)
+        }
+    }
+
+    private companion object {
+        val LANGUAGES = listOf("en", "de", "es", "fr", "pt", "ru", "th", "ka", "zh-CN")
+        val NARROW_PHONE_WIDTH = 320.dp
+        const val BRAUNECK_TODAY_HEIGHT_M = 1300f
     }
 }

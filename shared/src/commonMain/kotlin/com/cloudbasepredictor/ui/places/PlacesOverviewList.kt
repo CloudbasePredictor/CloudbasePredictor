@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.cloudbasepredictor.ui.screens.forecast.fittingFontSize
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
@@ -110,7 +111,14 @@ fun PlacesOverviewList(
         val columns = ((maxWidth - SIDE_PADDING * 2 - MIN_NAME_WIDTH) / (CELL_WIDTH + CELL_GAP)).toInt()
             .coerceIn(1, MAX_DAY_COLUMNS)
         val shownDays = days.take(columns)
-        val context = CellContext(strings, units, nowMillis, formatAge, errorText)
+        // One size for every reason in the list, so a long one such as "ветер 38" stands as large as "дождь".
+        val reasons = (rows.near + rows.farther).flatMap { row ->
+            val byDate = row.entry.forecast?.summary?.days?.associateBy(DaySummary::date).orEmpty()
+            shownDays.mapNotNull { day -> byDate[day.date]?.takeIf { it.bestHeightM == null } }
+                .map { cellValue(it, strings, units) }
+        }.distinct()
+        val reasonStyle = rememberFittedStyle(reasons, MaterialTheme.typography.labelSmall, VALUE_WIDTH)
+        val context = CellContext(strings, units, nowMillis, formatAge, errorText, reasonStyle)
         Column(modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(bottom = 12.dp)) {
             PlacesTitle(strings.title, modelName)
             DayHeader(shownDays, selectedDate)
@@ -147,6 +155,8 @@ private class CellContext(
     val nowMillis: Long,
     val formatAge: (ForecastAge) -> String,
     val errorText: (ForecastLoadError) -> String,
+    /** The style of the reasons without good hours, the same in all cells. */
+    val reasonStyle: TextStyle,
 )
 
 @Composable
@@ -190,7 +200,15 @@ private fun DayHeader(days: List<ForecastDayChipUiModel>, selectedDate: String?)
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val color = if (isSelected) colors.onSecondaryContainer else colors.onSurface
-                Text(day.title, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
+                // "Aujourd'hui" and "Сегодня" are wider than the column at the usual size.
+                Text(
+                    text = day.title,
+                    style = rememberFittedStyle(listOf(day.title), MaterialTheme.typography.labelMedium, VALUE_WIDTH),
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     text = day.date.takeLast(2).trimStart('0'),
                     style = MaterialTheme.typography.labelSmall,
@@ -391,7 +409,7 @@ private fun DayCell(
     val colors = MaterialTheme.colorScheme
     val kind = summary?.kind ?: DayKind.NONE
     val shape = RoundedCornerShape(8.dp)
-    val value = summary?.let { cellValue(it, context) }
+    val value = summary?.let { cellValue(it, context.strings, context.units) }
     val description = cellDescription(place.name, dayTitle, value, kind, isOld, context.strings)
     val frame = when (kind) {
         DayKind.FULL -> Modifier
@@ -422,23 +440,40 @@ private fun DayCell(
         HoursBar(summary, isOld)
         val fontWeight = if (kind == DayKind.FULL && !isOld) FontWeight.Bold else FontWeight.Normal
         val style = MaterialTheme.typography.labelSmall.copy(fontWeight = fontWeight)
-        // Smaller rather than cut where a language says it longer, such as "ветер 38".
-        val measurer = rememberTextMeasurer()
-        val room = with(LocalDensity.current) { (CELL_WIDTH - VALUE_PADDING * 2).roundToPx() }
+        // Smaller rather than cut where a language says it longer.
         val text = value.orEmpty()
-        val fontSize = remember(measurer, text, style, room) {
-            fittingFontSize(maxSize = style.fontSize.value, minSize = MIN_VALUE_FONT_SIZE, step = VALUE_FONT_STEP) {
-                measurer.measure(text, style.copy(fontSize = it.sp), softWrap = false, maxLines = 1).size.width <= room
-            }.sp
-        }
+        val fitted = rememberFittedStyle(listOf(text), style, VALUE_WIDTH)
         Text(
             text = text,
-            style = style.copy(fontSize = fontSize),
+            style = if (summary.bestHeightM == null) context.reasonStyle else fitted,
             color = if (summary.goodHours.isEmpty() || isOld) colors.onSurfaceVariant else colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = VALUE_PADDING),
         )
+    }
+}
+
+/**
+ * [style], made smaller where one of [texts] does not fit [width] on one line: first without its letter spacing,
+ * then in steps down to [MIN_VALUE_FONT_SIZE].
+ */
+@Composable
+private fun rememberFittedStyle(texts: List<String>, style: TextStyle, width: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val room = with(LocalDensity.current) { width.roundToPx() }
+    return remember(measurer, texts, style, room) {
+        fun fits(candidate: TextStyle) = texts.all {
+            measurer.measure(it, candidate, softWrap = false, maxLines = 1).size.width <= room
+        }
+        if (fits(style)) return@remember style
+        val tight = style.copy(letterSpacing = 0.sp)
+        val size = fittingFontSize(
+            maxSize = style.fontSize.value,
+            minSize = MIN_VALUE_FONT_SIZE,
+            step = VALUE_FONT_STEP,
+        ) { fits(tight.copy(fontSize = it.sp)) }
+        tight.copy(fontSize = size.sp)
     }
 }
 
@@ -463,15 +498,14 @@ private fun cellDescription(
 ).joinToString(", ")
 
 /** The height above the place, or the reason without good hours. */
-private fun cellValue(summary: DaySummary, context: CellContext): String {
+private fun cellValue(summary: DaySummary, strings: PlacesOverviewStrings, units: DisplayUnits): String {
     val height = summary.bestHeightM
-    if (height != null) return formatAltitudeMeters(height.toFloat(), context.units)
-    val strings = context.strings
+    if (height != null) return formatAltitudeMeters(height.toFloat(), units)
     return when (summary.reason) {
         NoFlyingReason.RAIN -> strings.reasonRain
         NoFlyingReason.WIND -> strings.reasonWind.replace(
             "%s",
-            summary.windKmh?.let { convertWindSpeedKmh(it.toFloat(), context.units.windSpeed).roundToInt().toString() }
+            summary.windKmh?.let { convertWindSpeedKmh(it.toFloat(), units.windSpeed).roundToInt().toString() }
                 .orEmpty(),
         ).trim()
         NoFlyingReason.LOW, null -> strings.reasonLow
@@ -619,6 +653,7 @@ private val ROW_HEIGHT = 54.dp
 private val BAR_WIDTH = 40.dp
 private val BAR_HEIGHT = 9.dp
 private val VALUE_PADDING = 2.dp
+private val VALUE_WIDTH = CELL_WIDTH - VALUE_PADDING * 2
 private const val MIN_VALUE_FONT_SIZE = 8f
 private const val VALUE_FONT_STEP = 0.5f
 
