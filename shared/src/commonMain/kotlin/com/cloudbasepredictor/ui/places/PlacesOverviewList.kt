@@ -143,7 +143,8 @@ fun PlacesOverviewList(
                 }
             }
             if (rows.farther.isNotEmpty()) {
-                SectionTitle(strings.fartherSection)
+                // Farther from the place on screen; without one, as on the map, the favorites are just a list.
+                if (currentName != null) SectionTitle(strings.fartherSection)
                 rows.farther.forEach {
                     PlaceRow(
                         it, true, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad,
