@@ -137,6 +137,18 @@ class ForecastSummaryFixtureTest {
     }
 
     @Test
+    fun aForecastThatBringsItsTerrainKeepsItWhenNoneIsKnown() = runTest {
+        val summaries = ForecastSummaryStore(InMemoryForecastCacheStore(), json) { _, _ -> null }
+        val withTerrain = forecast.copy(terrainHeightsM = terrain)
+        val loaded = LoadedForecast(withTerrain, ForecastModel.ICON_SEAMLESS, FETCHED_AT, modelRun = null)
+
+        val summary = summaries.summarize(place, ForecastModel.ICON_SEAMLESS, loaded, keep = false).summary
+
+        assertEquals(summarizeForecast(withTerrain), summary)
+        assertTrue(summary.terrainKnown)
+    }
+
+    @Test
     fun aSummaryOfAnotherCalculationOrAnotherDownloadIsNotUsed() = runTest {
         val store = InMemoryForecastCacheStore()
         val old = summarizeForecast(forecast.copy(terrainHeightsM = terrain)).copy(version = PLACES_SUMMARY_VERSION - 1)
