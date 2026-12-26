@@ -101,7 +101,7 @@ class InMemoryForecastRepository @Inject constructor(
         if (dataSourceRepository.preference.value != DataSourcePreference.REAL) {
             flowOf(snapshot)
         } else {
-            terrainHeightsRepository.observe(place.latitude, place.longitude, snapshot.updatedAtUtcMillis)
+            terrainHeightsRepository.observe(place.latitude, place.longitude)
                 .map { snapshot.copy(hourlyData = snapshot.hourlyData?.copy(terrainHeightsM = it)) }
         }
 
@@ -246,6 +246,7 @@ class InMemoryForecastRepository @Inject constructor(
                 )
             }
             DataSourcePreference.REAL -> {
+                terrainHeightsRepository.askWithForecast(place.latitude, place.longitude)
                 val (resolvedModel, downloaded, modelRun) = fetchWithModelRun(
                     lookup = modelRunLookup,
                     requestedModel = model,

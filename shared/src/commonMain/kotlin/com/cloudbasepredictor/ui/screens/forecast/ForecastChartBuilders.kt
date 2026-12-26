@@ -5,6 +5,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
+import com.cloudbasepredictor.data.terrain.FLAT_TERRAIN_HEIGHTS
 import com.cloudbasepredictor.domain.forecast.CclHourlyInput
 import com.cloudbasepredictor.domain.forecast.CclHourlyResult
 import com.cloudbasepredictor.domain.forecast.CclPressureLevel
@@ -207,12 +208,16 @@ private fun HourlyPoint.surfaceHeatingInput(
     isDay = isDay?.let { it > 0.5 },
 )
 
-/** The terrain around the place, or null when its heights are unknown. */
+/** The terrain around the place; null when it is unknown, which is not the same to the engine as flat land. */
 private fun HourlyForecastData.thermalTerrain(): ThermalTerrain? = terrainHeightsM?.let { heights ->
-    ThermalTerrain.fromHeights(
-        pointHeightM = (elevation ?: heights.first()).toFloat(),
-        heightsM = heights.map(Double::toFloat),
-    )
+    if (heights == FLAT_TERRAIN_HEIGHTS) {
+        ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f)
+    } else {
+        ThermalTerrain.fromHeights(
+            pointHeightM = (elevation ?: heights.first()).toFloat(),
+            heightsM = heights.map(Double::toFloat),
+        )
+    }
 }
 
 fun buildThermicChartFromData(

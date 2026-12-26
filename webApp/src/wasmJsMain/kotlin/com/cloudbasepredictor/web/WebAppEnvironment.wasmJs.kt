@@ -12,6 +12,8 @@ import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
+import com.cloudbasepredictor.data.terrain.KtorTerrainCellSource
+import com.cloudbasepredictor.data.terrain.TerrainGrid
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
@@ -67,7 +69,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val terrainHeightsRepository = TerrainHeightsRepository(
         // A document of its own keeps the preferences small, which are read as a whole each time.
         storage = BrowserLocalStorageKeyValueStorage(TERRAIN_HEIGHTS_STORAGE_KEY, legacySettingsKey = null),
-        fetch = remoteDataSource::getTerrainHeights,
+        fetch = TerrainGrid(KtorTerrainCellSource(httpClient), terrainScope)::heightsAround,
         favoritePlaces = favoritePlaceStore::readAll,
         scope = terrainScope,
     )
@@ -128,6 +130,7 @@ private fun webForecastRepository(
         nowMillis = ::browserCurrentTimeMillis,
     ),
     terrainHeights = terrainHeights::saved,
+    askForTerrain = terrainHeights::askWithForecast,
 )
 
 /** Saved with the forecasts; asked for only while the setting is on. */

@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -86,4 +87,29 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
+}
+
+// The index of the terrain grid, the published file of its version, goes into the code: the apps read it without a
+// request and without waiting.
+val generateTerrainGridIndex by tasks.registering {
+    val index = layout.projectDirectory.file("terrain-grid/index.json").asFile
+    val outputDir = layout.buildDirectory.dir("generated/terrainGridIndex/commonMain")
+    inputs.file(index).withPathSensitivity(PathSensitivity.NONE)
+    outputs.dir(outputDir)
+    doLast {
+        val cells = (JsonSlurper().parse(index) as Map<*, *>)["cells"].toString()
+        val target = outputDir.get().asFile.resolve("com/cloudbasepredictor/data/terrain/TerrainGridIndex.kt")
+        target.parentFile.mkdirs()
+        target.writeText(
+            "package com.cloudbasepredictor.data.terrain\n\n" +
+                "// Generated from shared/terrain-grid/index.json. Do not edit.\n" +
+                "/** One character per cell, 360 from 180 W in each row, the rows from 90 S. */\n" +
+                "internal const val TERRAIN_GRID_CELLS: String =\n" +
+                cells.chunked(360).joinToString(" +\n") { "    \"$it\"" } + "\n",
+        )
+    }
+}
+
+kotlin.sourceSets.named("commonMain") {
+    kotlin.srcDir(generateTerrainGridIndex)
 }

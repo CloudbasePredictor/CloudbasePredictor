@@ -180,13 +180,13 @@ private fun LoadedForecast.toPlaceSummary(summary: ForecastSummary, nextExpected
 
 /**
  * The [PlacesOverviewSource] of saved forecasts: their summaries come from [summaries], a download from
- * [download], which saves it like the forecast screen does. A place loaded from the list asks for its terrain
- * heights too, as the screen would, so that its summary matches the chart.
+ * [download], which saves it like the forecast screen does. A place loaded from the list waits for its
+ * terrain heights too, for a moment, so that its summary matches the chart.
  */
 class SavedPlacesOverviewSource(
     private val summaries: ForecastSummaryStore,
     private val download: suspend (SavedPlace, ForecastModel) -> LoadedForecast,
-    private val awaitTerrain: suspend (SavedPlace, fetchedAtMillis: Long) -> Unit = { _, _ -> },
+    private val awaitTerrain: suspend (SavedPlace) -> Unit = {},
     private val inMemory: (SavedPlace, ForecastModel) -> LoadedForecast? = { _, _ -> null },
     private val mayLoad: () -> Boolean = { true },
 ) : PlacesOverviewSource {
@@ -198,7 +198,7 @@ class SavedPlacesOverviewSource(
 
     override suspend fun load(place: SavedPlace, model: ForecastModel): PlaceForecastSummary {
         val forecast = download(place, model)
-        awaitTerrain(place, forecast.fetchedAtMillis)
+        awaitTerrain(place)
         return summaries.summarize(place, model, forecast, keep = true)
     }
 

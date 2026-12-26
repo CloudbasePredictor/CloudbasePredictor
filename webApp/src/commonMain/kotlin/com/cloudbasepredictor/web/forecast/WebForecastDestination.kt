@@ -370,7 +370,7 @@ private fun rememberWithTerrain(
 ): WebForecastResult {
     // The key drops the heights of the place before at once, not one composition later.
     val heights = key(result, point, repository) {
-        remember { repository.observe(point.latitude, point.longitude, result.fetchedAtMillis) }
+        remember { repository.observe(point.latitude, point.longitude) }
             .collectAsState(repository.saved(point.latitude, point.longitude)).value
     }
     return remember(result, heights) { result.copy(hourlyData = result.hourlyData.copy(terrainHeightsM = heights)) }

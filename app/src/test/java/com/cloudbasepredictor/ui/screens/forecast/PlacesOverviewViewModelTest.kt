@@ -14,7 +14,6 @@ import com.cloudbasepredictor.data.places.ForecastSummary
 import com.cloudbasepredictor.data.places.summarizeForecast
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
@@ -135,7 +134,7 @@ class PlacesOverviewViewModelTest {
         private val context = ContextWrapper(null)
         private val terrain = TerrainHeightsRepository(
             storage = InMemoryKeyValueStorage(),
-            fetch = OpenMeteoRemoteDataSource(api)::getTerrainHeights,
+            fetch = { _, _ -> HEIGHTS },
             favoritePlaces = { listOf(CURRENT, NEAR, FAR) },
             scope = CoroutineScope(Dispatchers.Unconfined),
         )
@@ -156,7 +155,7 @@ class PlacesOverviewViewModelTest {
 
         suspend fun viewModel(): ForecastViewModel {
             // The terrain of the near place is known, as after its first chart.
-            terrain.awaitHeights(NEAR.latitude, NEAR.longitude, clock.nowMillis())
+            terrain.awaitHeights(NEAR.latitude, NEAR.longitude)
             return ForecastViewModelFixtures.forecastViewModel(
                 repository = repository,
                 clock = clock,
@@ -195,8 +194,6 @@ class PlacesOverviewViewModelTest {
             OpenMeteoHourlyForecastResponse.serializer(),
             File("src/main/assets/simulated/brauneck_icon_seamless_20260418.json").readText(),
         )
-
-        override suspend fun getElevations(points: List<GeoPoint>) = OpenMeteoElevationResponse(HEIGHTS)
 
         override suspend fun getSeaLevelPressure(
             points: List<GeoPoint>,

@@ -5,7 +5,6 @@ import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import dev.zacsweers.metro.AppScope
@@ -37,8 +36,8 @@ class SimulatedForecastDataSource @Inject constructor(
 
     private fun readSnapshot(): HourlyForecastData {
         val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(readAsset(ASSET_PATH))
-        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(readAsset(TERRAIN_ASSET_PATH))
-        val data = response.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull())
+        val terrain = json.decodeFromString<List<Double>>(readAsset(TERRAIN_ASSET_PATH))
+        val data = response.toHourlyForecastData().copy(terrainHeightsM = terrain)
         cached = data
         return data
     }

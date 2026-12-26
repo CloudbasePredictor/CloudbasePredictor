@@ -5,7 +5,6 @@ import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.ForecastMode
@@ -40,10 +39,10 @@ object SimulatedTestData {
         val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(
             context.readAsset(SimulatedForecastDataSource.ASSET_PATH),
         )
-        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(
+        val terrain = json.decodeFromString<List<Double>>(
             context.readAsset(SimulatedForecastDataSource.TERRAIN_ASSET_PATH),
         )
-        return response.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull())
+        return response.toHourlyForecastData().copy(terrainHeightsM = terrain)
     }
 
     private fun Context.readAsset(path: String): String =

@@ -2,6 +2,9 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.data.remote.RemoteApiException
+import com.cloudbasepredictor.data.storage.readOrNull
+import com.cloudbasepredictor.data.storage.rethrowError
+import com.cloudbasepredictor.data.storage.writeAtomically
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -188,23 +191,6 @@ private fun ensureSuccess(response: HttpResponse) {
             message = "Launch-site snapshot request returned HTTP ${response.status.value}.",
         )
     }
-}
-
-private fun readOrNull(file: File): ByteArray? =
-    runCatching { file.takeIf(File::isFile)?.readBytes() }.rethrowError().getOrNull()
-
-/** Only exceptions mean an unusable file; an [Error] such as [OutOfMemoryError] must not be hidden. */
-private fun <T> Result<T>.rethrowError(): Result<T> = onFailure { if (it is Error) throw it }
-
-/** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */
-private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
-    val stored = runCatching {
-        file.parentFile?.mkdirs()
-        val temporary = File(file.parentFile, "${file.name}.tmp")
-        temporary.writeBytes(bytes)
-        temporary.renameTo(file).also { renamed -> if (!renamed) temporary.delete() }
-    }.rethrowError().onFailure { error -> Timber.w(error, "Could not store a launch-site snapshot file") }
-    return stored.getOrDefault(false)
 }
 
 private fun sha256(bytes: ByteArray): String =

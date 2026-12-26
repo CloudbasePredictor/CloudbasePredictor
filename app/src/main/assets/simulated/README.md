@@ -18,7 +18,7 @@ Real Open-Meteo API responses saved as JSON for deterministic testing and screen
 
 ## brauneck_terrain_heights.json
 
-The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the
+25 terrain heights in metres around the same place, recorded from the Open-Meteo elevation API: the
 place itself and then 8 directions clockwise from north at 2, 5 and 10 km.
 
 The hourly `wind_gusts_10m` values were added later from the Open-Meteo historical forecast API for

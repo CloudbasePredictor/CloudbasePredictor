@@ -70,6 +70,8 @@ class WebForecastRepository(
     private val modelRuns: ModelRunLookup = ModelRunLookup.NONE,
     /** The terrain heights known at a place, for the summary that is saved with a download. */
     private val terrainHeights: (latitude: Double, longitude: Double) -> List<Double>? = { _, _ -> null },
+    /** Asks for the terrain heights around a place while its forecast downloads; does not wait for them. */
+    private val askForTerrain: suspend (latitude: Double, longitude: Double) -> Unit = { _, _ -> },
 ) {
     fun now(): Long = nowMillis()
 
@@ -84,6 +86,7 @@ class WebForecastRepository(
             readUsableCache(placeId, requestedModel, forecastDays)?.let { return it }
         }
 
+        askForTerrain(location.latitude, location.longitude)
         val (resolvedModel, downloaded, modelRun) = fetchWithModelRun(
             lookup = modelRuns,
             requestedModel = requestedModel,
@@ -140,9 +143,7 @@ class WebForecastRepository(
                 val result = load(place.toLocation(), model, model.forecastHorizonDays)
                 LoadedForecast(result.hourlyData, result.resolvedModel, result.fetchedAtMillis, result.modelRun)
             },
-            awaitTerrain = { place, fetchedAtMillis ->
-                terrainHeights.awaitHeights(place.latitude, place.longitude, fetchedAtMillis)
-            },
+            awaitTerrain = { place -> terrainHeights.awaitHeights(place.latitude, place.longitude) },
             mayLoad = mayLoadByItself,
         )
         return CachePlaceIdSource(saved)

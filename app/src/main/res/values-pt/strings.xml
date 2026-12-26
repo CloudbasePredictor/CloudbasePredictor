@@ -109,6 +109,7 @@
     <string name="about_forecast_data_label">Dados de previsão</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">O app calcula os gráficos a partir destes dados.</string>
+    <string name="about_terrain_label">Altitudes do terreno</string>
     <string name="about_launch_sites_label">Locais de descolagem</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Os dados dos locais de descolagem são fornecidos pela ParaglidingEarth e licenciados sob a Creative Commons Attribution-ShareAlike 3.0. A aplicação lê uma cópia semanal a partir do site do Cloudbase Predictor.</string>

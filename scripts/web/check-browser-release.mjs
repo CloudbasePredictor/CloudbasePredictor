@@ -15,6 +15,8 @@ import {
   forecastFixtureForToday,
   isFoehnPressureRequest,
   repeatForecastDay,
+  TERRAIN_CELL_URL,
+  terrainCellBody,
   withDailyHigh,
 } from "./forecast-fixture.mjs";
 
@@ -36,10 +38,6 @@ if (!Number.isFinite(cpuThrottleRate) || cpuThrottleRate < 1) {
 const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
-);
-const terrainHeightsBody = readFileSync(
-  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
-  "utf8",
 );
 const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
@@ -74,7 +72,6 @@ const MODEL_RUN_ROW = /^Model run - .+ \(ICON D2\)$/u;
 const OUTDATED_CAPTION = /^Outdated forecast\. by open-meteo\.com · 3\sh\sold$/u;
 const USER_STATE_STORAGE_KEY = "cbp.kmp.user-state";
 const TERRAIN_STORAGE_KEY = "cbp.kmp.terrain-heights";
-const TERRAIN_POINTS = 25;
 const RENAMED_FAVORITE = "Brauneck west launch";
 const STORAGE_NOTICE = "Saved in this browser";
 const NOT_STORED_NOTICE = "Changes not saved";
@@ -1248,7 +1245,7 @@ function installDeterministicApiMocks(client) {
     modelRunPaths: [],
     // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
     modelRunClockOffsetMillis: 0,
-    // The place of each request for terrain heights: { latitude, longitude }.
+    // The cell of each requested file of the terrain grid, such as "47/11".
     terrainRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
     foehnRequests: [],
@@ -1358,27 +1355,27 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : foehnPressureBody(url);
   } else if (url.hostname === "api.open-meteo.com") {
-    const isElevation = url.pathname === "/v1/elevation";
-    if (isElevation) recordTerrainRequest(url, method, state);
-    else validateForecastMockRequest(url, method, state);
-    if (!isPreflight && !isElevation) await state.forecastGate;
+    validateForecastMockRequest(url, method, state);
+    if (!isPreflight) await state.forecastGate;
     if (state.offline) {
-      if (!isPreflight && !isElevation) state.offlineRequests++;
+      if (!isPreflight) state.offlineRequests++;
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    if (isPreflight) {
-      body = "{}";
-    } else if (isElevation) {
-      body = terrainHeightsBody;
-    } else {
-      body = forecastBody();
-    }
-    if (!isPreflight && !isElevation && (state.forecastDays > 7 || state.repeatsDay)) {
+    body = isPreflight ? "{}" : forecastBody();
+    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
       body = repeatForecastDay(body, state.forecastDays, state.warmDay);
     }
     const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
-    if (!isPreflight && !isElevation && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
+    if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
+  } else if (TERRAIN_CELL_URL.test(url.href)) {
+    const [, south, west] = url.href.match(TERRAIN_CELL_URL);
+    if (!isPreflight) state.terrainRequests.push(`${south}/${west}`);
+    if (state.offline) {
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
+    body = isPreflight ? "{}" : terrainCellBody(Number(south), Number(west));
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -1434,16 +1431,6 @@ function recordFoehnRequest(url, state) {
       state.failures.push(`Unexpected foehn ${name}: ${url.searchParams.get(name)}`);
     }
   }
-}
-
-function recordTerrainRequest(url, method, state) {
-  if (method === "OPTIONS") return;
-  const [latitudes, longitudes] = ["latitude", "longitude"]
-    .map((name) => (url.searchParams.get(name) ?? "").split(",").map(Number));
-  if (latitudes.length !== TERRAIN_POINTS || longitudes.length !== TERRAIN_POINTS) {
-    state.failures.push(`Unexpected number of terrain points: ${latitudes.length}, ${longitudes.length}`);
-  }
-  state.terrainRequests.push({ latitude: latitudes[0], longitude: longitudes[0] });
 }
 
 function validateForecastMockRequest(url, method, state) {
@@ -2992,7 +2979,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   const openDay = async (day, size) => {
     await openWithFavorites(client, link(day), size);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `day ${day}`);
-    // The Thermic chart of a new place changes once when its terrain heights come, about two seconds later.
+    // The Thermic chart of a new place changes once when its terrain heights come after the forecast.
     await waitForExpression(
       client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
     );
@@ -3211,51 +3198,49 @@ async function exerciseModelChoice(client, appUrl, apiMocks) {
   return { requested, chartBefore, chartAfter };
 }
 
-// The service counts the heights of one place like more than a whole forecast: a place asks for them once, and
-// one that is left within two seconds, as while the map moves, does not ask at all.
+// Places in one cell of the terrain grid share the request for its file, a place asks once and not again after a
+// reload, and flat land takes no request.
 async function exerciseTerrainRequests(client, appUrl, apiMocks) {
   const at = (latitude) => forecastUrl(appUrl, { ...MOCK_LOCATION, latitude }, "thermic");
-  const [kept, left, last] = [48.11, 48.22, 48.33];
-  const requestsFor = (latitude) => apiMocks.terrainRequests.filter((place) => place.latitude === latitude).length;
+  // The index of the grid has a file for the cell 46/11 and calls 48/11 flat.
+  const [first, second, flat] = [46.11, 46.22, 48.22];
+  const requestsFor = (cell) => apiMocks.terrainRequests.filter((asked) => asked === cell).length;
   const { forecastReadyTimeoutMillis: timeout } = config.browser;
-  const reopen = async (label) => {
-    await client.send("Page.reload");
-    await waitForForecastReady(client, timeout, label);
-    // Longer than a place has to stay before it asks.
-    await delay(3_000);
-  };
-  apiMocks.location = null;
-
-  await openWithFavorites(client, at(kept), { width: 360, height: 740 });
-  await waitForForecastReady(client, timeout, "place with new terrain heights");
-  await waitForExpression(
-    client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
-  );
-  await reopen("place with saved terrain heights");
-  check("a place asks for its terrain heights once", requestsFor(kept) === 1, `${requestsFor(kept)} requests`);
-
-  // The page leaves the place by its own clock, so a slow test machine cannot make the stay longer.
-  await evaluate(client, `(() => {
-    location.hash = ${JSON.stringify(new URL(at(left)).hash)};
-    setTimeout(() => { location.hash = ${JSON.stringify(new URL(at(last)).hash)}; }, 1_500);
-  })()`);
-  await checkEventually("the place after it asks for its terrain heights", () => requestsFor(last), (count) => count === 1);
-  // A reload before the answer is stored would ask again.
-  await waitForExpression(
+  const waitForHeights = (latitude) => waitForExpression(
     client,
-    `(localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(`place:${last}`)})`,
+    `(localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) ?? "").includes(${JSON.stringify(`place:${latitude}`)})`,
     timeout,
-    "terrain heights of the last place",
+    `terrain heights at ${latitude}`,
   );
-  await reopen("last place with saved terrain heights");
-  check(
-    "a place left early loads its forecast but no terrain heights",
-    apiMocks.forecastRequestParams.some(({ latitude }) => Number(latitude) === left) && requestsFor(left) === 0,
-    `${requestsFor(left)} requests`,
+  const goTo = (latitude) =>
+    evaluate(client, `location.hash = ${JSON.stringify(new URL(at(latitude)).hash)}`);
+  apiMocks.location = null;
+  // Other checks open places in these cells too.
+  apiMocks.terrainRequests.length = 0;
+
+  await openWithFavorites(client, at(first), { width: 360, height: 740 });
+  await waitForForecastReady(client, timeout, "place with new terrain heights");
+  await waitForHeights(first);
+  await goTo(second);
+  await waitForHeights(second);
+  check("two places in one cell share its terrain file", requestsFor("46/11") === 1, `${requestsFor("46/11")} requests`);
+
+  await client.send("Page.reload");
+  await waitForForecastReady(client, timeout, "place with saved terrain heights");
+  await delay(1_000);
+  check("a place asks for its terrain once", requestsFor("46/11") === 1, `${requestsFor("46/11")} requests`);
+
+  await goTo(flat);
+  await checkEventually(
+    "the place on flat land loads its forecast",
+    () => apiMocks.forecastRequestParams.some(({ latitude }) => Number(latitude) === flat),
+    Boolean,
   );
-  check("the place after it asks once", requestsFor(last) === 1, `${requestsFor(last)} requests`);
+  await waitForForecastReady(client, timeout, "place on flat land");
+  await delay(1_000);
+  check("flat land takes no terrain request", requestsFor("48/11") === 0, `${requestsFor("48/11")} requests`);
   apiMocks.location = MOCK_LOCATION;
-  return { kept: requestsFor(kept), left: requestsFor(left), last: requestsFor(last) };
+  return { mountains: requestsFor("46/11"), flat: requestsFor("48/11") };
 }
 
 // The slider of Stüve and a link with an hour must both draw the diagram of that hour. The slider

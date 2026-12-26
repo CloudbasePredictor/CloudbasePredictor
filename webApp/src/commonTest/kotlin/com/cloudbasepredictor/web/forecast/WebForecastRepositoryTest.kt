@@ -46,6 +46,25 @@ class WebForecastRepositoryTest {
     }
 
     @Test
+    fun aDownloadAsksForTheTerrainFirstAndASavedForecastDoesNot() = kotlinx.coroutines.test.runTest {
+        val steps = mutableListOf<String>()
+        val repository = WebForecastRepository(
+            source = WebForecastSource { _, requestedModel, forecastDays ->
+                steps += "forecast"
+                requestedModel to sampleHourlyData(forecastDays)
+            },
+            cacheStore = InMemoryForecastCacheStore(),
+            json = Json,
+            nowMillis = { NOW_MILLIS },
+            askForTerrain = { latitude, longitude -> steps += "terrain $latitude $longitude" },
+        )
+
+        repeat(2) { repository.load(TEST_LOCATION, ForecastModel.ICON_SEAMLESS, forecastDays = 1) }
+
+        assertEquals(listOf("terrain ${TEST_LOCATION.latitude} ${TEST_LOCATION.longitude}", "forecast"), steps)
+    }
+
+    @Test
     fun forceRefreshBypassesFreshCache() = kotlinx.coroutines.test.runTest {
         var fetchCount = 0
         val repository = WebForecastRepository(
