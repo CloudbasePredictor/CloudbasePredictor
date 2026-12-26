@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">Launch sites</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Launch site data is provided by ParaglidingEarth and licensed under Creative Commons Attribution-ShareAlike 3.0. The app reads a weekly copy from the Cloudbase Predictor website.</string>
+    <string name="about_town_search_label">Town search</string>
+    <string name="about_town_search_detail">Town names in the map search come from the Open-Meteo geocoding API, which uses GeoNames data.</string>
     <string name="about_map_services_label">Map services and imagery</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -412,4 +414,13 @@
     <string name="places_today">today, %1$s</string>
     <string name="places_yesterday">yesterday, %1$s</string>
     <string name="places_best_directions">best %1$s</string>
+    <string name="map_search_placeholder">Search places</string>
+    <string name="map_search_hint">Favorites, launch sites and towns. Town names are looked up at Open-Meteo.</string>
+    <string name="map_search_searching">Searching…</string>
+    <string name="map_search_nothing_found">Nothing found for “%1$s”</string>
+    <string name="map_search_towns_offline">No connection: favorites and launch sites only</string>
+    <string name="map_search_towns_failed">Towns could not be searched right now</string>
+    <string name="map_search_town">Town</string>
+    <string name="cd_map_search_close">Close search</string>
+    <string name="cd_map_search_clear">Clear search</string>
 </resources>

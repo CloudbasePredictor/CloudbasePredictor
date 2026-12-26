@@ -13,10 +13,13 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 
-/** The sheets that the chips of the map open, besides the favorites. */
+/** The sheets that the chips and the search bar of the map open, besides the favorites. */
 enum class MapPlacesSheet {
     RECENT,
     LAUNCH_SITES,
+
+    /** The search by name, which the bar at the top of the map opens. */
+    SEARCH,
 }
 
 /** Where the distances of a sheet are measured from: the device where it is known, else the map center. */
@@ -39,7 +42,7 @@ data class MapPlacesInputs(
 )
 
 /**
- * The Recent and Launch sites sheets of the map, the same on Android and in the browser: which one is
+ * The Recent, Launch sites and search sheets of the map, the same on Android and in the browser: which one is
  * open, which one the card of one of its places goes back to, where the launch sites are looked for,
  * their rows and the numbers that their flags carry. Only the container differs per platform: a
  * bottom sheet on Android, an overlay in the browser.
@@ -55,6 +58,8 @@ class MapPlacesSheetsState(
     mapCenter: PlaceLocation? = null,
     val recentList: LazyListState = LazyListState(),
     val launchSitesList: LazyListState = LazyListState(),
+    /** The typed text of the search and its results. */
+    val search: MapSearchState = MapSearchState(),
 ) {
     var openSheet by mutableStateOf(openSheet)
         private set
@@ -175,9 +180,19 @@ class MapPlacesSheetsState(
     val reopensOnBack: Boolean
         get() = openSheet == null && behindCard != null
 
-    fun rows(sheet: MapPlacesSheet): List<PlaceSheetRow> = when (sheet) {
-        MapPlacesSheet.LAUNCH_SITES -> launchSiteRows
-        MapPlacesSheet.RECENT -> recentRows
+    /** The results of the search for the text now in its field, while the search is open. */
+    val searchRows: List<PlaceSheetRow>
+        get() {
+            val inputs = inputs?.takeIf { openSheet == MapPlacesSheet.SEARCH } ?: return emptyList()
+            val results = search.current?.results ?: return emptyList()
+            return searchSheetRows(results, inputs.favorites, inputs.altitudeUnit, inputs.texts)
+        }
+
+    /** Opens the search with the text it had, from the top of its results. */
+    fun openSearch() {
+        behindCard = null
+        search.list.requestScrollToItem(0)
+        openSheet = MapPlacesSheet.SEARCH
     }
 
     fun openRecent() {
@@ -231,7 +246,7 @@ class MapPlacesSheetsState(
     companion object {
         /**
          * Turning the device keeps the open sheet, the card that Back leaves, the place the launch sites were
-         * looked for around and the positions of the lists.
+         * looked for around, the text of the search and the positions of the lists.
          */
         val Saver: Saver<MapPlacesSheetsState, Any> = listSaver(
             save = { state ->
@@ -245,6 +260,9 @@ class MapPlacesSheetsState(
                     state.launchSitesList.firstVisibleItemScrollOffset,
                     state.mapCenter?.latitude ?: Double.NaN,
                     state.mapCenter?.longitude ?: Double.NaN,
+                    state.search.text,
+                    state.search.list.firstVisibleItemIndex,
+                    state.search.list.firstVisibleItemScrollOffset,
                 )
             },
             restore = { saved ->
@@ -257,6 +275,10 @@ class MapPlacesSheetsState(
                     mapCenter = (saved[7] as Double).takeUnless { it.isNaN() }?.let { latitude ->
                         PlaceLocation(latitude = latitude, longitude = saved[8] as Double)
                     },
+                    search = MapSearchState(
+                        text = saved[9] as String,
+                        list = LazyListState(saved[10] as Int, saved[11] as Int),
+                    ),
                 )
             },
         )
@@ -278,8 +300,16 @@ private fun PlaceLocation.metersTo(other: PlaceLocation): Double =
 /** How far the device moves before the launch sites near it are looked for again. */
 const val NEAR_ME_MOVE_METERS = 500.0
 
+/** The rows of [sheet]. */
+fun MapPlacesSheetsState.rows(sheet: MapPlacesSheet): List<PlaceSheetRow> = when (sheet) {
+    MapPlacesSheet.LAUNCH_SITES -> launchSiteRows
+    MapPlacesSheet.RECENT -> recentRows
+    MapPlacesSheet.SEARCH -> searchRows
+}
+
 /** Where the list of [sheet] stands. */
 fun MapPlacesSheetsState.listState(sheet: MapPlacesSheet): LazyListState = when (sheet) {
     MapPlacesSheet.LAUNCH_SITES -> launchSitesList
     MapPlacesSheet.RECENT -> recentList
+    MapPlacesSheet.SEARCH -> search.list
 }

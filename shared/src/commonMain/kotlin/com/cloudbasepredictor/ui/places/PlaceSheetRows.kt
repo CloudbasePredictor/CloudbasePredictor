@@ -15,6 +15,9 @@ enum class PlaceSheetRowKind {
     LAUNCH_SITE,
     RECENT,
     FAVORITE,
+
+    /** A town or village that the search found through the geocoder. */
+    TOWN,
 }
 
 /** One row of the Launch sites, Recent or Favorites sheet. [number] matches the flag on the map. */
@@ -28,6 +31,11 @@ data class PlaceSheetRow(
     val number: Int? = null,
     val launchSite: ParaglidingLaunchSite? = null,
     val favorite: SavedPlace? = null,
+    /**
+     * The launch site that the search found by name: only its id and point are known until the map loads
+     * the sites around it ([findSearchedLaunchSite]).
+     */
+    val searchedLaunchSiteId: String? = null,
 )
 
 /** The texts of the rows. [today], [yesterday] and [bestDirections] hold a `%s`. */
@@ -41,6 +49,8 @@ data class PlaceRowTexts(
     val yesterday: String,
     /** `%s` is the list of directions, e.g. "best %s". */
     val bestDirections: String,
+    /** What a town of the search is, in front of its region and country. */
+    val town: String,
 )
 
 /** Local days and times for the recent list, from the platform: the shared code has no time zone. */

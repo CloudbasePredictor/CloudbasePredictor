@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ასაფრენი ადგილების მონაცემებს გთავაზობთ ParaglidingEarth და ლიცენზირებულია Creative Commons Attribution-ShareAlike 3.0-ით. აპი კითხულობს ყოველკვირეულ ასლს Cloudbase Predictor-ის ვებსაიტიდან.</string>
+    <string name="about_town_search_label">დასახლებების ძებნა</string>
+    <string name="about_town_search_detail">რუკის ძებნაში დასახლებების სახელები მოდის Open-Meteo-ს გეოკოდირების API-დან, რომელიც GeoNames-ის მონაცემებს იყენებს.</string>
     <string name="about_map_services_label">რუკის სერვისები და გამოსახულებები</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -412,4 +414,13 @@
     <string name="places_today">დღეს, %1$s</string>
     <string name="places_yesterday">გუშინ, %1$s</string>
     <string name="places_best_directions">საუკეთესო %1$s</string>
+    <string name="map_search_placeholder">ადგილების ძებნა</string>
+    <string name="map_search_hint">რჩეულები, ასაფრენი ადგილები და დასახლებები. დასახლებებს Open-Meteo-ში ვეძებთ.</string>
+    <string name="map_search_searching">ძებნა…</string>
+    <string name="map_search_nothing_found">„%1$s“ ვერ მოიძებნა</string>
+    <string name="map_search_towns_offline">კავშირი არ არის: მხოლოდ რჩეულები და ასაფრენი ადგილები</string>
+    <string name="map_search_towns_failed">დასახლებების ძებნა ახლა ვერ მოხერხდა</string>
+    <string name="map_search_town">დასახლება</string>
+    <string name="cd_map_search_close">ძებნის დახურვა</string>
+    <string name="cd_map_search_clear">ძებნის გასუფთავება</string>
 </resources>
