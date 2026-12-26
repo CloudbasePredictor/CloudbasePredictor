@@ -87,6 +87,10 @@ internal fun MapContent(
     val currentOnFavoriteTapped by rememberUpdatedState(onFavoriteTapped)
     val currentOnLaunchSiteTapped by rememberUpdatedState(onLaunchSiteTapped)
     val suppressNextMapClick = remember { AtomicBoolean(false) }
+    // MapLibre reports a tap only after the time for a double tap. The map may be gone by then, and a
+    // query to its renderer would block the main thread for ever.
+    val isRemoved = remember { AtomicBoolean(false) }
+    DisposableEffect(Unit) { onDispose { isRemoved.set(true) } }
 
     Box(
         modifier = modifier
@@ -103,7 +107,7 @@ internal fun MapContent(
             onMapLoadFailed = onMapLoadFailed,
             onMapLoadFinished = onMapLoadFinished,
             onMapClick = { position, offset ->
-                if (suppressNextMapClick.getAndSet(false)) {
+                if (isRemoved.get() || suppressNextMapClick.getAndSet(false)) {
                     return@MaplibreMap ClickResult.Consume
                 }
 

@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.panes.ForecastMapPanes
@@ -41,6 +43,7 @@ import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.PaneArrangement
 import com.cloudbasepredictor.ui.panes.PaneBorder
+import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.screens.forecast.ForecastCloseButton
 import com.cloudbasepredictor.ui.screens.map.MapPane
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -96,41 +99,62 @@ private fun mainNavigationLabels(): (MainNavigationItem) -> String {
     }
 }
 
-/** The map and the forecast of the back stack together, while neither the settings nor About covers them. */
+/**
+ * The map and the forecast of the back stack together, while neither the settings nor About covers them.
+ * Where they do not fit together, the map alone, behind its page: so the map view stays in the window
+ * when that changes. A map view that leaves the window loses its renderer, and MapLibre 12 crashes when
+ * it is tapped before it has the next one (https://github.com/maplibre/maplibre-native/issues/4549).
+ *
+ * [isMapPageShown]: the page of the map is on the screen, also while a transition brings or takes it.
+ */
 @Composable
-internal fun PanesOverPages(
+internal fun MapAndPanes(
     navigator: PaneNavigator,
-    pages: Pages,
-    mapState: @Composable (MapPane?) -> MapDestinationState,
+    forecasts: ForecastPages,
+    map: @Composable (MapPane?) -> Unit,
+    isMapPageShown: Boolean,
 ) {
-    val arrangement = navigator.layout.arrangement ?: return
+    val arrangement = navigator.layout.arrangement
     val mapEntry = navigator.mapEntry ?: return
+    // With the lifecycle of its page the map stops before it leaves the screen; the pane has no page of its own.
+    val mapLifecycle = if (arrangement == null) mapEntry else LocalLifecycleOwner.current
+    val savedMap = rememberSaveableStateHolder()
+    // The transitions between the pages are those of the back stack.
+    if (arrangement == null && !navigator.isMapOnTop && !isMapPageShown) return
     AnimatedVisibility(
-        visible = navigator.isPanePageOnTop,
+        visible = arrangement == null || navigator.isPanePageOnTop,
         enter = fadeIn(tween(PANES_FADE_MILLIS)),
         exit = fadeOut(tween(PANES_FADE_MILLIS)),
     ) {
-        val visible = navigator.visiblePanes
-        // Back brings a closed forecast back before it leaves it.
-        BackHandler(enabled = navigator.isForecastOnTop && !visible.forecast) { navigator.openForecast() }
-        val isStacked = !arrangement.isSideBySide && visible.areBoth
+        val visible = if (arrangement == null) MapAlone else navigator.visiblePanes
+        // Back brings a closed forecast back before it leaves it. This stands before the NavHost, but it is
+        // composed after it, once the back stack is there, so it is registered later and gets Back first.
+        BackHandler(enabled = navigator.isForecastOnTop && arrangement != null && !visible.forecast) {
+            navigator.openForecast()
+        }
+        val isStacked = arrangement?.isSideBySide == false && visible.areBoth
         ForecastMapPanes(
             arrangement = arrangement,
             visible = visible,
             border = PaneBorder(
                 label = stringResource(R.string.cd_resize_panes),
-                share = navigator.panes.share(arrangement),
-                onShareChanged = { navigator.panes.setShare(arrangement, it) },
+                share = arrangement?.let(navigator.panes::share) ?: 0f,
+                onShareChanged = { share -> arrangement?.let { navigator.panes.setShare(it, share) } },
             ),
             forecast = {
                 Box(Modifier.withoutInsets(WindowInsetsSides.Bottom, isStacked)) {
-                    ForecastPane(navigator, pages, canClose = navigator.canClose(MainNavigationItem.FORECAST))
+                    ForecastPane(navigator, forecasts, canClose = navigator.canClose(MainNavigationItem.FORECAST))
                 }
             },
             map = {
                 Box(Modifier.withoutInsets(WindowInsetsSides.Top, isStacked)) {
-                    CompositionLocalProvider(LocalViewModelStoreOwner provides mapEntry) {
-                        pages.map(mapState(navigator.mapPane(arrangement)))
+                    CompositionLocalProvider(
+                        LocalViewModelStoreOwner provides mapEntry,
+                        LocalLifecycleOwner provides mapLifecycle,
+                    ) {
+                        savedMap.SaveableStateProvider(mapEntry.id) {
+                            map(arrangement?.let(navigator::mapPane))
+                        }
                     }
                 }
             },
@@ -153,7 +177,7 @@ private fun Modifier.withoutInsets(side: WindowInsetsSides, isInner: Boolean): M
 }
 
 @Composable
-private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boolean) {
+private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, canClose: Boolean) {
     val entry = navigator.forecastEntry
     val place = navigator.place
     if (entry == null || place == null) {
@@ -164,7 +188,7 @@ private fun ForecastPane(navigator: PaneNavigator, pages: Pages, canClose: Boole
         return
     }
     CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
-        pages.forecast(
+        forecasts.Page(
             entry,
             ForecastDestinationState(
                 placeLocation = place,
@@ -209,6 +233,7 @@ private fun ForecastWithoutPlace(onOpenMap: (() -> Unit)?, onClose: (() -> Unit)
 }
 
 private const val PANES_FADE_MILLIS = 300
+private val MapAlone = VisiblePanes(forecast = false, map = true)
 
 @Preview(showBackground = true, widthDp = 480, heightDp = 480)
 @Composable

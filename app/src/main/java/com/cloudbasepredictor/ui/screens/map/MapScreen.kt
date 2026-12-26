@@ -186,7 +186,7 @@ fun MapScreen(
             zoom = initialCamera?.zoom ?: 5.5,
         )
     )
-    // The page and the pane keep their own states, and the older one must not win.
+    // The state saved with the page can be older than the last map on the screen, and must not win.
     LaunchedEffect(Unit) {
         if (lastCamera != null) {
             cameraState.position = cameraState.position.copy(
