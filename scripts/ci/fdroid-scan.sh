@@ -31,8 +31,8 @@ export XDG_CACHE_HOME="$scan/cache"
 "$venv/fdroid" scanner --refresh
 status=0
 "$venv/fdroid" scanner "$app" 2>&1 | tee "$work/scan.log" || status=$?
-# fdroidserver 2.4.6 can log a scan exception and still exit 0.
-if grep -Eq 'WARNING: (Could not scan app |VCS error while scanning app )' "$work/scan.log"; then
+# fdroidserver 2.4.6 exits 0 after a source scan, also when it found problems or logged a scan exception.
+if grep -Eq '^[0-9]+ problems found$|WARNING: (Could not scan app |VCS error while scanning app )' "$work/scan.log"; then
   status=1
 fi
 exit "$status"
