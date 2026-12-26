@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +44,8 @@ internal class PaneNavigator(
     private val lastPlace: PlaceLocation?,
     private val navController: NavHostController,
     private val context: Context,
+    /** The user opened the forecast of a place, also of the one that is shown. */
+    private val onPlaceOpened: () -> Unit,
 ) {
     private val topRoute = navController.currentBackStackEntry?.destination?.route
 
@@ -91,6 +94,7 @@ internal class PaneNavigator(
 
     /** Opens the forecast of [location], on the day [date] (yyyy-MM-dd) when there is one. */
     fun openForecast(location: PlaceLocation, date: String? = null) {
+        onPlaceOpened()
         val isMapShown = isPanePageOnTop && visiblePanes.map
         leaveSettings()
         panes.isForecastOpen = true
@@ -113,6 +117,7 @@ internal class PaneNavigator(
      * the rail does not return to later. Gives the id of the entry under it.
      */
     fun openForecastOnce(location: PlaceLocation): String? {
+        onPlaceOpened()
         val isMapShown = isPanePageOnTop && visiblePanes.map
         leaveSettings()
         panes.isForecastOpen = true
@@ -158,7 +163,11 @@ internal class PaneNavigator(
 }
 
 @Composable
-internal fun rememberPaneNavigator(navController: NavHostController, panes: PanePreferences): PaneNavigator {
+internal fun rememberPaneNavigator(
+    navController: NavHostController,
+    panes: PanePreferences,
+    onPlaceOpened: () -> Unit,
+): PaneNavigator {
     val layout = currentWindowLayout()
     // Read, so that a change of the back stack gives a new navigator.
     val top by navController.currentBackStackEntryAsState()
@@ -170,11 +179,12 @@ internal fun rememberPaneNavigator(navController: NavHostController, panes: Pane
         if (place != null && !isOpenedOnce) lastRoute = arrayListOf(place.toRouteValue(), place.name)
     }
     val context = LocalContext.current
+    val currentOnPlaceOpened by rememberUpdatedState(onPlaceOpened)
     val navigator = remember(layout, panes, place, lastRoute, top, navController, context) {
         val lastPlace = lastRoute?.let { (value, name) ->
             value?.let(PlaceLocation::fromRouteValue)?.copy(name = name)
         }
-        PaneNavigator(layout, panes, place, lastPlace, navController, context)
+        PaneNavigator(layout, panes, place, lastPlace, navController, context) { currentOnPlaceOpened() }
     }
     LaunchedEffect(navigator) {
         // The window became too small for both, and the forecast was closed: the map stays on the screen.

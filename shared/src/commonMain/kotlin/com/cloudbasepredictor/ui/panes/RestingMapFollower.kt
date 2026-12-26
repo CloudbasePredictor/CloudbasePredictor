@@ -8,7 +8,7 @@ import com.cloudbasepredictor.model.forecastMapDistanceMeters
  * Lets the forecast follow the center of the map beside it: a forecast loads once the map has rested for a second and
  * the pause of [pace] is over, both counted at the same time. A stop during the pause waits for its end.
  *
- * One for each map with a forecast beside it; when either closes, drop it, and the waiting load is gone with it.
+ * One for each map with a forecast beside it; when the forecast closes, drop it, and the waiting load is gone with it.
  * It has no clock: after [onMapIdle] ask [placeToLoad], and while it gives null, again after the time that [waitAt]
  * tells, until that is null too. Moves of the app itself, to the place of the forecast or by a resize, change nothing.
  */
@@ -20,13 +20,19 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
     /** Where the user left the map, until its forecast loads. */
     private var stop: Stop? = null
 
+    /** Where the map stands while its forecast waits. */
+    val waitingCenter: ForecastMapLocation? get() = stop?.center
+
     /** Since when the map rests there, null while it moves. */
     private var restsSinceMs: Long? = null
 
-    /** The forecast shows [place] now; returns whether a map around [center] has to move there. */
-    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation): Boolean {
+    /**
+     * The forecast shows [place] now; returns whether a map around [center] has to move there. [isOpened] tells that
+     * the user opened it, which ends the wait also when it is the place that was shown before.
+     */
+    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation, isOpened: Boolean = false): Boolean {
         // Known already: the map may be on its way there, or in the middle of the user's next move.
-        if (isUnmoved(this.place, place)) return false
+        if (!isOpened && isUnmoved(this.place, place)) return false
         isFirstPlace = this.place == null
         this.place = place
         lastCenter = center
@@ -63,8 +69,6 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
      */
     fun waitAt(nowMs: Long): ForecastMapWait? {
         val stop = stop ?: return null
-        // After the clock was set back the second starts again.
-        restsSinceMs = restsSinceMs?.coerceAtMost(nowMs)
         val restEndMs = restsSinceMs?.let { it + MAP_REST_MS }
         val pause = pace.pauseAt(nowMs)
         return when {
@@ -85,7 +89,7 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
         return due.center
     }
 
-    /** Ends a waiting load, for a map that is hidden but kept. */
+    /** Ends a waiting load. */
     fun cancelWait() {
         stop = null
     }
@@ -97,7 +101,7 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
 }
 
 /**
- * The time until the forecast loads, for a timer on the map: [leftMs] of [totalMs]. The total is the whole pause since
+ * The time until the forecast loads: [leftMs] of [totalMs]. The total is the whole pause since
  * the last load, or the second of rest when that ends later; a new stop in a pause does not restart it.
  */
 data class ForecastMapWait(val leftMs: Long, val totalMs: Long)

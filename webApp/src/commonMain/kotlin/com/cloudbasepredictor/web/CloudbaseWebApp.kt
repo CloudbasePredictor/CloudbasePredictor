@@ -141,6 +141,7 @@ fun CloudbaseWebApp(
     val language = preferences.language.resolve(environment.systemLanguageTag)
     val strings = webStringsFor(language)
     val mapPlaces = rememberMapPlaces(environment, language)
+    val mapLoads = rememberForecastMapLoads(environment, routeState.model)
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
@@ -151,7 +152,7 @@ fun CloudbaseWebApp(
                 val layout = windowLayout(maxWidth.value, maxHeight.value)
                 CompositionLocalProvider(LocalWindowLayout provides layout) {
                     val navigation = WebPaneNavigation(
-                        layout, environment.panePreferences, routeState, onNavigate, onMapMove,
+                        layout, environment.panePreferences, routeState, onNavigate, onMapMove, mapLoads::placeOpened,
                     )
                     RememberForecastPane(navigation)
                     val content = WebAppContent(
@@ -175,6 +176,7 @@ fun CloudbaseWebApp(
                         onAddFavorite = saveFavorite,
                         onDeleteFavoritePlace = deleteFavorite,
                         mapPlaces = mapPlaces,
+                        mapLoads = mapLoads,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
@@ -321,6 +323,7 @@ private class WebAppContent(
     val onAddFavorite: (SavedPlace) -> Unit,
     val onDeleteFavoritePlace: (SavedPlace) -> Unit,
     val mapPlaces: WebMapPlaces,
+    val mapLoads: ForecastMapLoads,
 )
 
 /** What a link or the browser's Back opened counts like what the user opened here. */
@@ -406,8 +409,6 @@ private fun WebPanes(content: WebAppContent) {
     val environment = content.environment
     val arrangement = navigation.layout.arrangement
     val visible = navigation.visiblePanes
-    val mapLoads = rememberForecastMapLoads(environment, route.model)
-    var isForecastLoading by remember { mutableStateOf(false) }
     ForecastMapPanes(
         arrangement = arrangement,
         visible = visible,
@@ -451,8 +452,7 @@ private fun WebPanes(content: WebAppContent) {
                         copyWebShareUrl(route.copy(location = other, dayIndex = 0, selectedDate = null))
                     },
                 ),
-                mapLoads = mapLoads,
-                onLoadingChanged = { isForecastLoading = it },
+                mapLoads = content.mapLoads,
             )
         },
         map = {
@@ -475,11 +475,11 @@ private fun WebPanes(content: WebAppContent) {
                     WebMapPane(
                         forecastPlace = route.location.takeIf { visible.forecast },
                         canClose = navigation.canClose(MainNavigationItem.MAP),
-                        isForecastLoading = isForecastLoading,
+                        openings = content.mapLoads.openings,
                     )
                 },
                 onClose = navigation::closeMap,
-                forecastLoads = mapLoads,
+                forecastLoads = content.mapLoads,
             )
         },
         modifier = Modifier.fillMaxSize(),

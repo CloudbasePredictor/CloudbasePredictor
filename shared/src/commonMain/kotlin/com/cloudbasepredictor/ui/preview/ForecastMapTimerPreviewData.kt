@@ -2,13 +2,13 @@
 
 package com.cloudbasepredictor.ui.preview
 
-import com.cloudbasepredictor.ui.panes.ForecastMapTimerFace
+import com.cloudbasepredictor.ui.panes.ForecastMapTimer
 
 /** The timer on the map in the pause of ten seconds, for the previews. */
 internal object ForecastMapTimerPreviewData {
-    private val full = ForecastMapTimerFace.Waiting(leftMs = 9_600, totalMs = 10_000, firstSeconds = 10)
-    private val waiting = full.copy(leftMs = 5_700)
-    private val almostOver = full.copy(leftMs = 800)
+    private val waiting = ForecastMapTimer.Waiting(endMs = 10_000, totalMs = 10_000, firstSeconds = 10)
 
-    val faces: List<ForecastMapTimerFace> = listOf(full, waiting, almostOver, ForecastMapTimerFace.Loading)
+    /** What the timer shows, each with the time then. */
+    val moments: List<Pair<ForecastMapTimer, Long>> =
+        listOf(waiting to 400, waiting to 4_300, waiting to 9_200, ForecastMapTimer.Loading to 250)
 }

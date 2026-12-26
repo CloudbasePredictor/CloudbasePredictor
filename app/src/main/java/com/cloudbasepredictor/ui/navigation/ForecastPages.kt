@@ -5,10 +5,8 @@ package com.cloudbasepredictor.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.navigation.NavBackStackEntry
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 
@@ -17,9 +15,6 @@ internal class ForecastPages(
     val mapLoads: ForecastMapLoads,
     private val newForecast: () -> @Composable (ForecastDestinationState) -> Unit,
 ) {
-    /** The forecast on the screen loads: the map beside it shows that. */
-    var isLoading by mutableStateOf(false)
-
     private val forecasts = mutableMapOf<String, @Composable (ForecastDestinationState) -> Unit>()
 
     @Composable

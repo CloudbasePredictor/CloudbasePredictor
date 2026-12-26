@@ -2,11 +2,15 @@ package com.cloudbasepredictor.web.map
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -15,7 +19,7 @@ import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
-import com.cloudbasepredictor.ui.panes.ForecastMapWait
+import com.cloudbasepredictor.ui.panes.ForecastMapTimer
 import com.cloudbasepredictor.ui.panes.RestingMapCallbacks
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
@@ -29,19 +33,25 @@ import kotlin.math.roundToInt
  * forecast; for the map pane and for the small map of the forecast.
  */
 internal class WebMapForecastFollower(
+    private val nowMillis: () -> Long,
     private val strings: () -> WebStrings,
-    private val createLoader: (onWaitChanged: (ForecastMapWait?) -> Unit, onTooClose: () -> Unit) -> RestingMapLoader,
+    private val createLoader: (onTooClose: () -> Unit) -> RestingMapLoader,
 ) {
     /** Not null while there is a forecast beside the map. */
-    private var loader: RestingMapLoader? = null
+    private var loader by mutableStateOf<RestingMapLoader?>(null)
 
-    private var timer: WebForecastMapTimer? = null
-    private var wait: ForecastMapWait? = null
-    private var isLoading = false
+    /** For [render]. Compose sees its changes. */
+    val timer: ForecastMapTimer? get() = loader?.timer
+
+    /** Where a new map has to stand: the forecast comes there next. Null when none waits. */
+    val waitingCenter: ForecastMapLocation? get() = loader?.waitingCenter
+
+    private var disc: WebForecastMapTimer? = null
     private var colors: WebMapColors? = null
 
     /** Where the app itself is moving the map. */
     private var flightTarget: ForecastMapLocation? = null
+    private var isMoving = false
 
     private var message: String? = null
     private var onMessageShown: (String) -> Unit = {}
@@ -51,37 +61,47 @@ internal class WebMapForecastFollower(
     fun attach(host: HTMLElement, onMessageShown: (String) -> Unit, onMessageCleared: (String) -> Unit) {
         this.onMessageShown = onMessageShown
         this.onMessageCleared = onMessageCleared
-        timer?.release()
-        timer = WebForecastMapTimer { strings().forecastMapTimer }.also { it.addTo(host) }
-        updateTimer()
+        disc?.release()
+        disc = WebForecastMapTimer(nowMillis) { strings().forecastMapTimer }.also { it.addTo(host) }
+        updateDisc(timer)
     }
 
-    fun release() {
-        stop()
-        timer?.release()
-        timer = null
+    /** The DOM of the map goes, with [map] when it is there still. A forecast that waits loads all the same. */
+    fun release(map: MapLibreMap? = null) {
+        // A map that goes while the user moves it stops there.
+        if (isMoving && map != null) onMapIdle(map)
+        isMoving = false
+        flightTarget = null
+        clearMessage()
+        disc?.release()
+        disc = null
     }
 
-    /** What the timer needs of the forecast and the theme. */
-    fun render(isLoading: Boolean, colors: WebMapColors) {
-        this.isLoading = isLoading
+    fun render(timer: ForecastMapTimer?, colors: WebMapColors) {
         this.colors = colors
-        updateTimer()
+        updateDisc(timer)
     }
 
-    /** Keeps [place] in the center, with the zoom of the user; null when the map is alone. */
-    fun follow(place: PlaceLocation?, map: MapLibreMap) {
+    /**
+     * Keeps [place] in the center of [map], with the zoom of the user; null when the map is alone. Without a map it
+     * only ends the wait for another place. Not observed: a map that Compose updates would come back here for each
+     * change of the timer, still with the place before.
+     */
+    fun follow(place: PlaceLocation?, map: MapLibreMap?) = Snapshot.withoutReadObservation {
         if (place == null) {
             stop()
-            return
-        }
-        val target = place.toMapLocation()
-        val current = loader ?: createLoader({ wait = it; updateTimer() }, ::onTooClose).also { loader = it }
-        if (!current.showPlace(target, map.centerLocation())) return
-        clearMessage()
-        if (flightTarget != target) {
-            flightTarget = target
-            WebForecastPanelInterop.flyTo(map, place.longitude, place.latitude, current.placeZoom(map.getZoom()))
+        } else {
+            val target = place.toMapLocation()
+            val current = loader ?: createLoader(::onTooClose).also { loader = it }
+            val hasToMove = current.showPlace(target, map?.centerLocation() ?: target)
+            if (hasToMove && map != null) {
+                clearMessage()
+                if (flightTarget != target) {
+                    flightTarget = target
+                    val zoom = current.placeZoom(map.getZoom())
+                    WebForecastPanelInterop.flyTo(map, place.longitude, place.latitude, zoom)
+                }
+            }
         }
     }
 
@@ -92,12 +112,16 @@ internal class WebMapForecastFollower(
 
     /** Listens to the moves of [map]. */
     fun listenTo(map: MapLibreMap): List<MapLibreSubscription> = listOf(
-        map.on("movestart") { loader?.onMapMove() },
+        map.on("movestart") {
+            isMoving = true
+            loader?.onMapMove()
+        },
         map.on("moveend") { onMapIdle(map) },
         map.on("dragstart") { clearMessage() },
         map.on("zoomstart") { clearMessage() },
     )
 
+    /** The forecast or the map closes for good, and the wait with it. */
     fun stop() {
         loader?.cancel()
         loader = null
@@ -106,6 +130,7 @@ internal class WebMapForecastFollower(
     }
 
     private fun onMapIdle(map: MapLibreMap) {
+        isMoving = false
         val center = map.centerLocation()
         val target = flightTarget
         flightTarget = null
@@ -114,10 +139,10 @@ internal class WebMapForecastFollower(
         loader?.onMapIdle(center)
     }
 
-    private fun updateTimer() {
-        val timer = timer ?: return
-        colors?.applyTo(timer.element)
-        timer.update(wait, isLoading)
+    private fun updateDisc(timer: ForecastMapTimer?) {
+        val disc = disc ?: return
+        colors?.applyTo(disc.element)
+        disc.update(timer)
     }
 
     private fun onTooClose() {
@@ -136,7 +161,6 @@ internal class WebMapForecastFollower(
 @Composable
 internal fun rememberWebMapForecastFollower(
     loads: ForecastMapLoads,
-    isForecastLoading: Boolean,
     onLocationChanged: (PlaceLocation) -> Unit,
 ): WebMapForecastFollower {
     val scope = rememberCoroutineScope()
@@ -144,9 +168,8 @@ internal fun rememberWebMapForecastFollower(
     val lifecycle by rememberUpdatedState(LocalLifecycleOwner.current.lifecycle)
     val currentOnLocationChanged by rememberUpdatedState(onLocationChanged)
     val follower = remember(loads) {
-        WebMapForecastFollower({ strings }) { onWaitChanged, onTooClose ->
+        WebMapForecastFollower(loads.nowMillis, { strings }) { onTooClose ->
             val callbacks = RestingMapCallbacks(
-                onWaitChanged = onWaitChanged,
                 onTooClose = onTooClose,
                 onLoad = { currentOnLocationChanged(PlaceLocation(it.latitude, it.longitude)) },
                 // A hidden tab makes no requests.
@@ -156,7 +179,9 @@ internal fun rememberWebMapForecastFollower(
         }
     }
     val colors = MaterialTheme.colorScheme.toWebMapColors()
-    SideEffect { follower.render(isForecastLoading, colors) }
+    val timer = follower.timer
+    SideEffect { follower.render(timer, colors) }
+    DisposableEffect(follower) { onDispose { follower.stop() } }
     return follower
 }
 

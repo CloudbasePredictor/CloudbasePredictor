@@ -24,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ForecastMapLocation
+import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
@@ -65,6 +66,9 @@ class ForecastFollowsMapTest {
         assertEquals(1, loaded.size)
         passTime(1)
         awaitThat { loaded.size == 2 }
+        val loading = composeRule.activity.getString(R.string.loading_forecast)
+        awaitThat { timerText() == loading }
+        composeRule.runOnUiThread { loads.forecastLoaded(loaded.last()) }
         awaitThat { timerText() == null }
     }
 
@@ -92,18 +96,70 @@ class ForecastFollowsMapTest {
     }
 
     @Test
-    fun closingThePanel_endsTheWait() {
+    fun closingThePanel_keepsTheWait_andTheMapStaysWhereTheForecastIs() {
         showOpenPanel()
+        loadFirstPlace()
         swipeMap()
+        dragPanel(down = true)
+        awaitThat { panelHeight() < CLOSED_HEIGHT }
+        assertEquals("it loaded before the panel was closed", 1, loaded.size)
+        passTime(PAUSE_MILLIS)
+        awaitThat { loaded.size == 2 }
+
+        dragPanel(down = false)
+        awaitThat { panelHeight() > OPEN_HEIGHT }
+        // The next move of the same length starts at the place of the forecast.
+        swipeMap()
+        passTime(LONG_MILLIS)
+        awaitThat { loaded.size == 3 }
+        assertSameStep(loaded[0] to loaded[1], loaded[1] to loaded[2])
+    }
+
+    @Test
+    fun openingTheShownPlaceAgain_endsTheWaitAndBringsTheMapBack() {
+        showOpenPanel()
+        loadFirstPlace()
+        openShownPlace()
+        val home = PreviewData.savedPlace.run { ForecastMapLocation(latitude, longitude) }
+        repeat(2) {
+            swipeMap()
+            openShownPlace()
+        }
+        passTime(LONG_MILLIS)
+        assertEquals("a stop loaded after the place was opened again", 1, loaded.size)
+
+        swipeMap()
+        passTime(LONG_MILLIS)
+        awaitThat { loaded.size == 2 }
+        assertSameStep(home to loaded[0], home to loaded[1])
+    }
+
+    /** The user opens it, for example in the list of places; the map then flies there. */
+    private fun openShownPlace() {
+        composeRule.runOnUiThread { loads.placeOpened() }
+        repeat(FLIGHT_FRAMES) {
+            composeRule.mainClock.advanceTimeByFrame()
+            Thread.sleep(FRAME_MILLIS)
+        }
+        assertEquals(null, timerText())
+    }
+
+    private fun assertSameStep(
+        first: Pair<ForecastMapLocation, ForecastMapLocation>,
+        second: Pair<ForecastMapLocation, ForecastMapLocation>,
+    ) {
+        val expected = forecastMapDistanceMeters(first.first, first.second)
+        assertEquals(expected, forecastMapDistanceMeters(second.first, second.second), expected / 4)
+    }
+
+    /** Drags the handle of the panel as far as it goes. */
+    private fun dragPanel(down: Boolean) {
         composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).performTouchInput {
             down(Offset(centerX, HANDLE_MIDDLE.toPx()))
-            repeat(DRAG_STEPS) { moveBy(Offset(0f, height.toFloat() / DRAG_STEPS)) }
+            val step = PANEL_DRAG.toPx() / DRAG_STEPS * if (down) 1 else -1
+            repeat(DRAG_STEPS) { moveBy(Offset(0f, step)) }
             up()
         }
-        awaitThat { panelHeight() < CLOSED_HEIGHT }
-        passTime(LONG_MILLIS)
-
-        assertTrue(loaded.isEmpty())
     }
 
     @Test
@@ -236,6 +292,8 @@ class ForecastFollowsMapTest {
         const val RETRY_MILLIS = 3_000L
         const val FRAME_MILLIS = 16L
         const val DRAG_STEPS = 10
+        const val FLIGHT_FRAMES = 90
+        val PANEL_DRAG = 400.dp
         const val CARD = "card"
         const val ATTRIBUTION = "attribution"
         val SWIPE = 80.dp

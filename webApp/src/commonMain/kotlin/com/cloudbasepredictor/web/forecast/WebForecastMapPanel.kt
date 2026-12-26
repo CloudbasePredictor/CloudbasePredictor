@@ -28,6 +28,5 @@ internal expect fun WebForecastMapPanel(
     onHeightChanged: (Float) -> Unit,
     onLocationChanged: (PlaceLocation) -> Unit,
     loads: ForecastMapLoads,
-    isForecastLoading: Boolean,
     modifier: Modifier,
 )

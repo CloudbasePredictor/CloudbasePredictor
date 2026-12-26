@@ -49,40 +49,37 @@ import com.cloudbasepredictor.ui.preview.ForecastMapTimerPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
- * The small timer on the map: the seconds until the forecast loads, then its loading; see [ForecastMapTimer] for when
- * it shows and which [wait] it needs. It takes no touches: they go to the map below. Keep it in the composition while
- * nothing waits too, or the screen reader misses the first text.
+ * The small timer on the map: the seconds until the forecast loads, then its loading; [nowMillis] is the clock of
+ * [ForecastMapLoads]. It takes no touches: they go to the map below. Keep it in the composition also without a [timer],
+ * or the screen reader misses the first text.
  */
 @Composable
 fun ForecastMapTimerDisc(
-    wait: ForecastMapWait?,
-    isLoading: Boolean,
+    timer: ForecastMapTimer?,
+    nowMillis: () -> Long,
     strings: ForecastMapTimerStrings,
     isMotionReduced: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val timer = remember { ForecastMapTimer() }
     // Read while drawing, so that a frame of the ring composes nothing.
-    var frameMs by remember { mutableLongStateOf(0L) }
-    var face by remember { mutableStateOf<ForecastMapTimerFace?>(null) }
+    var nowMs by remember { mutableLongStateOf(0L) }
     // Stays while the disc fades out.
-    var lastFace by remember { mutableStateOf<ForecastMapTimerFace?>(null) }
-    LaunchedEffect(wait, isLoading) {
-        withFrameMillis { timer.update(wait, isLoading, it) }
-        do {
-            withFrameMillis { now ->
-                frameMs = now
-                face = timer.faceAt(now)
-                face?.let { lastFace = it }
-            }
-        } while (face != null)
+    var shown by remember { mutableStateOf(timer) }
+    LaunchedEffect(timer, nowMillis) {
+        if (timer == null) return@LaunchedEffect
+        shown = timer
+        while (true) {
+            nowMs = nowMillis()
+            withFrameMillis {}
+        }
     }
-    val firstSeconds by remember { derivedStateOf { (face as? ForecastMapTimerFace.Waiting)?.firstSeconds } }
-    val isLoadShown by remember { derivedStateOf { face == ForecastMapTimerFace.Loading } }
-    val announcement = firstSeconds?.let(strings.waiting) ?: strings.loading.takeIf { isLoadShown }
-    val isShown by remember { derivedStateOf { face != null } }
+    val announcement = when (timer) {
+        is ForecastMapTimer.Waiting -> strings.waiting(timer.firstSeconds)
+        ForecastMapTimer.Loading -> strings.loading
+        null -> null
+    }
     val visibility by animateFloatAsState(
-        targetValue = if (isShown) 1f else 0f,
+        targetValue = if (timer != null) 1f else 0f,
         animationSpec = if (isMotionReduced) snap() else tween(FADE_MS),
     )
     val isVisible by remember { derivedStateOf { visibility > 0f } }
@@ -94,8 +91,8 @@ fun ForecastMapTimerDisc(
     ) {
         if (isVisible) {
             Disc(
-                face = { lastFace },
-                spinnerDegrees = { frameMs % SPIN_MS * FULL_CIRCLE / SPIN_MS },
+                timer = shown,
+                nowMillis = { nowMs },
                 isMotionReduced = isMotionReduced,
                 modifier = Modifier.graphicsLayer {
                     alpha = visibility
@@ -109,12 +106,14 @@ fun ForecastMapTimerDisc(
 
 @Composable
 private fun Disc(
-    face: () -> ForecastMapTimerFace?,
-    spinnerDegrees: () -> Float,
+    timer: ForecastMapTimer?,
+    nowMillis: () -> Long,
     isMotionReduced: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val seconds by remember(face) { derivedStateOf { (face() as? ForecastMapTimerFace.Waiting)?.seconds } }
+    val seconds by remember(timer) {
+        derivedStateOf { (timer as? ForecastMapTimer.Waiting)?.secondsAt(nowMillis()) }
+    }
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -125,13 +124,12 @@ private fun Disc(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawRing(colors.outlineVariant, startDegrees = 0f, sweepDegrees = FULL_CIRCLE)
-            val shown = face()
-            if (shown is ForecastMapTimerFace.Waiting) {
-                drawRing(colors.primary, RING_TOP, FULL_CIRCLE * shown.ringPart(inSteps = isMotionReduced))
+            if (timer is ForecastMapTimer.Waiting) {
+                drawRing(colors.primary, RING_TOP, FULL_CIRCLE * timer.ringPartAt(nowMillis(), isMotionReduced))
             } else if (isMotionReduced) {
                 drawDots(colors.onSurface)
             } else {
-                drawRing(colors.primary, RING_TOP + spinnerDegrees(), SPINNER_SWEEP)
+                drawRing(colors.primary, RING_TOP + nowMillis() % SPIN_MS * FULL_CIRCLE / SPIN_MS, SPINNER_SWEEP)
             }
         }
         seconds?.let { Text(text = it.toString(), color = colors.onSurface, style = secondsStyle()) }
@@ -211,8 +209,8 @@ internal fun ForecastMapTimerDiscSample(isDark: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(DISC_SIZE / 2),
         ) {
             for (isMotionReduced in listOf(false, true)) {
-                ForecastMapTimerPreviewData.faces.forEach { face ->
-                    Disc(face = { face }, spinnerDegrees = { SPINNER_SWEEP }, isMotionReduced = isMotionReduced)
+                ForecastMapTimerPreviewData.moments.forEach { (timer, nowMs) ->
+                    Disc(timer = timer, nowMillis = { nowMs }, isMotionReduced = isMotionReduced)
                 }
             }
         }

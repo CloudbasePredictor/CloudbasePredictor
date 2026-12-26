@@ -149,7 +149,9 @@ The browser gate verifies:
   a map opened by its address is still alone after the settings, a move of the map right
   after a load waits for its turn under a timer at the bottom left that takes no touches
   and tells the screen reader the seconds, and its forecast then loads by itself and once,
-  one step back leads
+  a tap on the pin of the shown place during that wait takes it back and the map returns,
+  on a phone a move loads also when the map panel is closed during its wait and the panel
+  opens again at that place, one step back leads
   from a map that was moved several times to the place before, and a map beside the
   forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
   controls apart and offer every layer in the menu of the layer button among the map

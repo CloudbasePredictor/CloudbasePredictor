@@ -1,20 +1,38 @@
 package com.cloudbasepredictor.ui.panes
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.cloudbasepredictor.model.ForecastMapLocation
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
 
-/** What the maps that load forecasts share: one for the whole app. */
+/** What the forecast and the maps that move it tell each other: one for the whole app, on the main thread. */
 class ForecastMapLoads(
     val pace: ForecastMapPace = ForecastMapPace(),
-    /** Time that goes on evenly, also when the wall clock is set; the same for all maps that share the [pace]. */
+    /** Time that only goes forward, also when the wall clock is set; the same for all maps that share the [pace]. */
     val nowMillis: () -> Long = sinceStart,
     /** Tells without a request whether the forecast there shows without a download. */
     val isSaved: suspend (ForecastMapLocation) -> Boolean = { false },
-)
+) {
+    /** Counts [placeOpened]; a map that sees another number asks [RestingMapLoader.showPlace]. */
+    var openings by mutableIntStateOf(0)
+        private set
+
+    /** The place whose forecast was loaded last, or failed to load. A refresh of it changes nothing. */
+    var loadedPlace by mutableStateOf<ForecastMapLocation?>(null)
+        private set
+
+    /** The user opened a place on purpose, also the one that is shown: no forecast that waits may come over it. */
+    fun placeOpened() {
+        openings++
+    }
+
+    /** The forecast of [place] is there, or its load failed. */
+    fun forecastLoaded(place: ForecastMapLocation) {
+        loadedPlace = place
+    }
+}
 
 /** One for the whole app: a [ForecastMapPace] outlives the [ForecastMapLoads] that use it. */
 private val sinceStart = evenClock(TimeSource.Monotonic)
@@ -23,75 +41,4 @@ private val sinceStart = evenClock(TimeSource.Monotonic)
 fun evenClock(timeSource: TimeSource): () -> Long {
     val start = timeSource.markNow()
     return { start.elapsedNow().inWholeMilliseconds }
-}
-
-/** What a map does while its forecast follows it. */
-class RestingMapCallbacks(
-    /** The wait for the timer on the map, see [ForecastMapTimer]. */
-    val onWaitChanged: (ForecastMapWait?) -> Unit,
-    /** The user moved the map less than the minimum distance. */
-    val onTooClose: () -> Unit,
-    val onLoad: (ForecastMapLocation) -> Unit,
-    /** Returns once the app is on the screen: a forecast nobody sees does not load. */
-    val awaitShown: suspend () -> Unit = {},
-)
-
-/**
- * Lets time pass for a [RestingMapFollower]: loads the forecast by itself at the end of the wait. One for each map
- * with a forecast beside it, in the [scope] of that map, on the main thread.
- */
-class RestingMapLoader(
-    private val loads: ForecastMapLoads,
-    private val scope: CoroutineScope,
-    private val callbacks: RestingMapCallbacks,
-) {
-    private val follower = RestingMapFollower(loads.pace)
-    private var waiting: Job? = null
-
-    /** See [RestingMapFollower.showPlace]. A place opened on purpose takes the timer away. */
-    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation): Boolean =
-        follower.showPlace(place, center).also { tellWait() }
-
-    fun placeZoom(zoom: Double): Double = follower.placeZoom(zoom)
-
-    fun onMapMove() {
-        waiting?.cancel()
-        follower.onMapMove()
-        tellWait()
-    }
-
-    fun onMapIdle(center: ForecastMapLocation) {
-        val restsSinceMs = loads.nowMillis()
-        waiting?.cancel()
-        waiting = scope.launch {
-            val isTooClose = follower.onMapIdle(center, restsSinceMs, loads.isSaved(center))
-            tellWait()
-            if (isTooClose) callbacks.onTooClose()
-            loadAfterWait()
-        }
-    }
-
-    /** Ends a waiting load, as when the forecast or the map closes. */
-    fun cancel() {
-        waiting?.cancel()
-        follower.cancelWait()
-        tellWait()
-    }
-
-    private suspend fun loadAfterWait() {
-        while (true) {
-            val wait = follower.waitAt(loads.nowMillis()) ?: return
-            if (wait.leftMs > 0) {
-                delay(wait.leftMs)
-            } else {
-                callbacks.awaitShown()
-                follower.placeToLoad(loads.nowMillis())?.let { place ->
-                    tellWait()
-                    callbacks.onLoad(place)
-                }
-            }
-        }
-    }
-
-    private fun tellWait() = callbacks.onWaitChanged(follower.waitAt(loads.nowMillis()))
 }

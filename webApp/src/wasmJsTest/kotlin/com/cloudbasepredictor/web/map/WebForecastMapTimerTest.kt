@@ -1,6 +1,6 @@
 package com.cloudbasepredictor.web.map
 
-import com.cloudbasepredictor.ui.panes.ForecastMapWait
+import com.cloudbasepredictor.ui.panes.ForecastMapTimer
 import com.cloudbasepredictor.web.i18n.englishForecastMapTimerStrings
 import kotlinx.browser.document
 import org.w3c.dom.HTMLDivElement
@@ -11,7 +11,8 @@ import kotlin.test.assertNull
 
 class WebForecastMapTimerTest {
     private val host = document.createElement("div") as HTMLDivElement
-    private val timer = WebForecastMapTimer { englishForecastMapTimerStrings }
+    private var nowMs = 0L
+    private val timer = WebForecastMapTimer({ nowMs }) { englishForecastMapTimerStrings }
 
     init {
         document.body?.appendChild(host)
@@ -30,21 +31,25 @@ class WebForecastMapTimerTest {
         assertNull(state())
         assertEquals("", spoken())
 
-        timer.update(ForecastMapWait(leftMs = 4_500, totalMs = 5_000), isLoading = false)
-        timer.update(ForecastMapWait(leftMs = 100, totalMs = 5_000), isLoading = false)
+        val waiting = ForecastMapTimer.Waiting(endMs = 4_500, totalMs = 5_000, firstSeconds = 5)
+        timer.update(waiting)
+        assertEquals("5", timer.element.textContent)
+        nowMs = ALMOST_OVER_MS
+        timer.update(waiting)
         assertEquals("waiting", state())
         assertEquals("1", timer.element.textContent)
         assertEquals("The forecast updates in 5 seconds", spoken())
 
-        timer.update(wait = null, isLoading = true)
+        timer.update(ForecastMapTimer.Loading)
         assertEquals("loading", state())
         assertEquals("", timer.element.textContent)
         assertEquals("Loading forecast…", spoken())
     }
 
     @Test
-    fun aLoadWithoutAWaitShowsNothing() {
-        timer.update(wait = null, isLoading = true)
+    fun withoutATimerTheDiscGoes() {
+        timer.update(ForecastMapTimer.Loading)
+        timer.update(null)
 
         assertNull(state())
         assertEquals("", spoken())
@@ -53,4 +58,8 @@ class WebForecastMapTimerTest {
     private fun state() = timer.element.getAttribute("data-state")
 
     private fun spoken() = host.querySelector("[role=status]")?.textContent
+
+    private companion object {
+        const val ALMOST_OVER_MS = 4_400L
+    }
 }

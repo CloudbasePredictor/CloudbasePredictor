@@ -20,7 +20,21 @@ class WebPaneNavigationTest {
     private val portrait = windowLayout(360f, 740f)
 
     private fun navigation(layout: WindowLayout = desktop) =
-        WebPaneNavigation(layout, panes, route, onNavigate = { route = it }, onMapMove = { route = it })
+        WebPaneNavigation(layout, panes, route, { route = it }, onMapMove = { route = it }) { openings++ }
+
+    private var openings = 0
+
+    @Test
+    fun aPlaceOpenedAgainIsToldWithoutANavigation() {
+        val before = route
+        navigation().openForecast(place)
+        assertEquals(1, openings)
+        assertEquals(before, route)
+
+        navigation().openForecast()
+        navigation().followMap(place.copy(latitude = 48.0))
+        assertEquals(1, openings, "the rail and the map open no place")
+    }
 
     @Test
     fun closedPanesComeBackFromTheRail() {

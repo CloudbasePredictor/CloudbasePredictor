@@ -78,7 +78,6 @@ class ForecastDestinationState internal constructor(
     val requestedDate: String? = null,
     val onRequestedDateShown: () -> Unit = {},
     val mapLoads: ForecastMapLoads = ForecastMapLoads(),
-    val onLoadingChanged: (Boolean) -> Unit = {},
 )
 
 /** The favorites over the pages. */
@@ -122,7 +121,6 @@ fun CloudbaseNavGraph(
             requestedDate = state.requestedDate,
             onRequestedDateShown = state.onRequestedDateShown,
             mapLoads = state.mapLoads,
-            onLoadingChanged = state.onLoadingChanged,
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
@@ -134,7 +132,7 @@ fun CloudbaseNavGraph(
         )
     },
 ) {
-    val navigator = rememberPaneNavigator(navController, panePreferences)
+    val navigator = rememberPaneNavigator(navController, panePreferences, forecastMapLoads::placeOpened)
     val layout = navigator.layout
     val dialogs = rememberFavoritesDialogsState()
     LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
@@ -256,7 +254,6 @@ private fun PageNavHost(
                         requestedDate = backStackEntry.requestedForecastDate(),
                         onRequestedDateShown = backStackEntry::forecastDateShown,
                         mapLoads = forecasts.mapLoads,
-                        onLoadingChanged = { forecasts.isLoading = it },
                     ),
                 )
             }

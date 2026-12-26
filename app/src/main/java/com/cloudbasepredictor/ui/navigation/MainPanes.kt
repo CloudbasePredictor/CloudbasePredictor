@@ -170,7 +170,6 @@ private fun PaneNavigator.mapPane(arrangement: PaneArrangement, forecasts: Forec
     onClose = ::closeMap.takeIf { canClose(MainNavigationItem.MAP) },
     onPlaceMoved = { location -> forecastEntry?.moveForecastTo(location) },
     loads = forecasts.mapLoads,
-    isForecastLoading = forecasts.isLoading,
 )
 
 /** That edge of the window belongs to the other pane. */
@@ -203,7 +202,6 @@ private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, can
                 requestedDate = entry.requestedForecastDate(),
                 onRequestedDateShown = entry::forecastDateShown,
                 mapLoads = forecasts.mapLoads,
-                onLoadingChanged = { forecasts.isLoading = it },
             ),
         )
     }

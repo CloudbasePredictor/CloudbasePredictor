@@ -7,7 +7,6 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,9 +26,9 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.ForecastMapTimer
 import com.cloudbasepredictor.ui.panes.ForecastMapTimerDisc
 import com.cloudbasepredictor.ui.panes.ForecastMapTimerStrings
-import com.cloudbasepredictor.ui.panes.ForecastMapWait
 import com.cloudbasepredictor.ui.panes.RestingMapCallbacks
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -37,29 +36,22 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
-/** A map that the forecast follows, and what the timer on it needs. */
-internal class FollowedMap(val loader: RestingMapLoader, wait: State<ForecastMapWait?>) {
-    val wait: ForecastMapWait? by wait
-}
-
 /** The rules for a map beside the forecast, until it leaves the screen or [key] changes: then nothing waits on. */
 @Composable
-internal fun rememberFollowedMap(
+internal fun rememberRestingMapLoader(
     loads: ForecastMapLoads,
     onLoad: (ForecastMapLocation) -> Unit,
     onTooClose: () -> Unit = {},
     key: Any? = Unit,
-): FollowedMap {
+): RestingMapLoader {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current.applicationContext
     val resources by rememberUpdatedState(LocalResources.current)
     val lifecycle by rememberUpdatedState(LocalLifecycleOwner.current.lifecycle)
     val currentOnLoad by rememberUpdatedState(onLoad)
     val currentOnTooClose by rememberUpdatedState(onTooClose)
-    val map = remember(loads, key) {
-        val wait = mutableStateOf<ForecastMapWait?>(null)
+    val loader = remember(loads, key) {
         val callbacks = RestingMapCallbacks(
-            onWaitChanged = { wait.value = it },
             onTooClose = {
                 val message = resources.getString(
                     R.string.forecast_map_update_too_close,
@@ -72,20 +64,15 @@ internal fun rememberFollowedMap(
             // Not while another page comes over the forecast either.
             awaitShown = { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } },
         )
-        FollowedMap(RestingMapLoader(loads, scope, callbacks), wait)
+        RestingMapLoader(loads, scope, callbacks)
     }
-    DisposableEffect(map) { onDispose { map.loader.cancel() } }
-    return map
+    DisposableEffect(loader) { onDispose { loader.cancel() } }
+    return loader
 }
 
-/** The timer of [map] in the texts of the app; keep it in the composition, see [ForecastMapTimerDisc]. */
+/** The [timer] on a map in the texts of the app; keep it in the composition, see [ForecastMapTimerDisc]. */
 @Composable
-internal fun ForecastMapTimer(map: FollowedMap, isLoading: Boolean, modifier: Modifier = Modifier) {
-    ForecastMapTimer(wait = map.wait, isLoading = isLoading, modifier = modifier)
-}
-
-@Composable
-internal fun ForecastMapTimer(wait: ForecastMapWait?, isLoading: Boolean, modifier: Modifier = Modifier) {
+internal fun ForecastMapTimer(timer: ForecastMapTimer?, nowMillis: () -> Long, modifier: Modifier = Modifier) {
     val resources = LocalResources.current
     val strings = remember(resources, LocalConfiguration.current) {
         ForecastMapTimerStrings(
@@ -94,8 +81,8 @@ internal fun ForecastMapTimer(wait: ForecastMapWait?, isLoading: Boolean, modifi
         )
     }
     ForecastMapTimerDisc(
-        wait = wait,
-        isLoading = isLoading,
+        timer = timer,
+        nowMillis = nowMillis,
         strings = strings,
         isMotionReduced = isMotionReduced(),
         modifier = modifier.testTag(MapTestTags.FORECAST_TIMER),
@@ -120,5 +107,5 @@ private fun Context.hasAnimationsOff(): Boolean =
 @Preview(showBackground = true)
 @Composable
 private fun ForecastMapTimerPreview() {
-    CloudbasePredictorTheme { ForecastMapTimer(wait = PreviewData.forecastMapWait, isLoading = false) }
+    CloudbasePredictorTheme { ForecastMapTimer(timer = PreviewData.forecastMapTimer, nowMillis = { 0 }) }
 }

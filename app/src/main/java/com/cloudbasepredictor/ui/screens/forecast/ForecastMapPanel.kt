@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,7 +51,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.ForecastMapTimer
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapCrosshair
-import com.cloudbasepredictor.ui.components.rememberFollowedMap
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.screens.map.FavoriteLabelsLayer
 import com.cloudbasepredictor.ui.map.MapRasterBaseLayer
@@ -94,7 +93,6 @@ fun ForecastMapPanel(
     mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
     onLocationChanged: (latitude: Double, longitude: Double) -> Unit,
     loads: ForecastMapLoads = remember { ForecastMapLoads() },
-    isForecastLoading: Boolean = false,
     modifier: Modifier = Modifier,
     maxFraction: Float = 1f / 3f,
     initiallyExpanded: Boolean = false,
@@ -166,23 +164,20 @@ fun ForecastMapPanel(
         ),
     )
 
-    // Dragged open so far that the map can be moved.
-    val isOpen by remember(handleHeightPx) { derivedStateOf { panelHeightAnim.value > handleHeightPx * 2 } }
     var isTooClose by remember { mutableStateOf(false) }
-    val followedMap = rememberFollowedMap(
+    val loader = rememberRestingMapLoader(
         loads = loads,
         onLoad = { onLocationChanged(it.latitude, it.longitude) },
         onTooClose = { isTooClose = true },
     )
-    val loader = followedMap.loader
     var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
     val mapAttributionText = stringResource(mapLayerAttributionRes(mapLayer))
     val mapAttributionDetailText = mapLayerAttributionDetailRes(mapLayer)?.let { detailRes ->
         stringResource(detailRes)
     }
 
-    // Re-center camera when currentPlace changes
-    LaunchedEffect(loader, currentPlace?.latitude, currentPlace?.longitude) {
+    // Re-center camera when currentPlace changes or is opened again
+    LaunchedEffect(loader, currentPlace?.latitude, currentPlace?.longitude, loads.openings) {
         if (currentPlace == null) return@LaunchedEffect
         val center = cameraState.position.target.toForecastMapLocation()
         if (loader.showPlace(currentPlace.toForecastMapLocation(), center)) {
@@ -210,24 +205,30 @@ fun ForecastMapPanel(
         }
     }
 
+    var isMovedByUser by remember { mutableStateOf(false) }
     LaunchedEffect(cameraState, loader) {
         snapshotFlow { cameraState.isCameraMoving }
             .drop(1) // skip initial value
             .collect { isMoving ->
                 if (isMoving) isTooClose = false
                 // The map also moves by itself, to the place and when it appears.
+                isMovedByUser = isMoving && cameraState.moveReason == CameraMoveReason.GESTURE
                 if (cameraState.moveReason != CameraMoveReason.GESTURE) return@collect
                 if (isMoving) {
                     loader.onMapMove()
-                } else if (isOpen) {
+                } else {
                     loader.onMapIdle(cameraState.position.target.toForecastMapLocation())
                 }
             }
     }
 
-    // A closed panel shows no map to wait for.
-    LaunchedEffect(loader, isOpen) {
-        if (!isOpen) loader.cancel()
+    // The forecast follows the last move also after the panel closes; a map that goes while it glides stops there.
+    val isMapShown = panelHeightPx > 0f
+    LaunchedEffect(loader, isMapShown) {
+        if (!isMapShown && isMovedByUser) {
+            isMovedByUser = false
+            loader.onMapIdle(cameraState.position.target.toForecastMapLocation())
+        }
     }
 
     Box(
@@ -281,7 +282,7 @@ fun ForecastMapPanel(
                 }
 
                 // Map content (only visible when dragged open)
-                if (panelHeightPx > 0f) {
+                if (isMapShown) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -367,8 +368,8 @@ fun ForecastMapPanel(
                 }
                 // Always here, also over a closed panel, for the screen reader.
                 ForecastMapTimer(
-                    map = followedMap,
-                    isLoading = isForecastLoading,
+                    timer = loader.timer,
+                    nowMillis = loads.nowMillis,
                     modifier = Modifier.padding(start = 8.dp, top = (DRAG_HANDLE_HEIGHT_DP + 8).dp),
                 )
             }

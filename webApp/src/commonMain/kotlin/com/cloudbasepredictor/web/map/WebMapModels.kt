@@ -101,7 +101,8 @@ data class WebMapPane(
     val forecastPlace: PlaceLocation?,
     /** Whether the map can be closed: it cannot when it stands alone. */
     val canClose: Boolean,
-    val isForecastLoading: Boolean = false,
+    /** [ForecastMapLoads.openings]: another number brings the map back to the place. */
+    val openings: Int = 0,
 )
 
 @Composable

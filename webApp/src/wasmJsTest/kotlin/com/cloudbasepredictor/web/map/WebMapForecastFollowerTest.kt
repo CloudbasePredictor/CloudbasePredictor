@@ -1,0 +1,186 @@
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+
+package com.cloudbasepredictor.web.map
+
+import com.cloudbasepredictor.model.ForecastMapLocation
+import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapCallbacks
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
+import com.cloudbasepredictor.web.i18n.webStringsFor
+import com.cloudbasepredictor.data.language.AppLanguage
+import kotlinx.browser.document
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.w3c.dom.HTMLElement
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** With a map that moves only when the test says so. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class WebMapForecastFollowerTest {
+    @Test
+    fun theForecastFollowsTheUserAndNotTheFlightsOfTheApp() = followerTest {
+        follower.follow(place(2), map)
+        assertEquals(1, map.flights())
+        map.land()
+        pass(LONG)
+        assertTrue(loaded.isEmpty(), "the map flew to the forecast")
+
+        userMovesTo(place(1))
+        pass(REST)
+        assertEquals(listOf(place(1)), loaded)
+        follower.follow(place(1), map)
+        assertEquals(1, map.flights(), "the map is there")
+    }
+
+    @Test
+    fun aFlightThatIsCutShortIsNoStop() = followerTest {
+        follower.follow(place(2), map)
+        map.moveTo(HOME.latitude + STEP / 2, HOME.longitude)
+        map.fire("moveend")
+        pass(LONG)
+
+        assertTrue(loaded.isEmpty())
+    }
+
+    @Test
+    fun aTapThatFliesByItselfNeedsNoSecondFlight() = followerTest {
+        follower.expectFlightTo(place(2))
+        follower.follow(place(2), map)
+
+        assertEquals(0, map.flights())
+    }
+
+    @Test
+    fun openingTheShownPlaceAgainEndsTheWaitAndFliesBack() = followerTest {
+        userMovesTo(place(1))
+        loads.placeOpened()
+        follower.follow(HOME, map)
+        assertEquals(1, map.flights())
+        map.land()
+        pass(LONG)
+
+        assertTrue(loaded.isEmpty())
+    }
+
+    @Test
+    fun theWaitGoesOnWithoutTheMap() = followerTest {
+        userMovesTo(place(1))
+        follower.release(map)
+        assertEquals(place(1).latitude, follower.waitingCenter?.latitude, "where a new map stands")
+        pass(REST)
+
+        assertEquals(listOf(place(1)), loaded)
+        assertNull(follower.waitingCenter)
+    }
+
+    @Test
+    fun aMapThatGoesWhileTheUserMovesItStopsThere() = followerTest {
+        map.fire("movestart")
+        map.moveTo(place(1).latitude, place(1).longitude)
+        follower.release(map)
+        pass(REST)
+
+        assertEquals(listOf(place(1)), loaded)
+    }
+
+    @Test
+    fun aPlaceOpenedWithoutTheMapEndsTheWait() = followerTest {
+        userMovesTo(place(1))
+        follower.release(map)
+        follower.follow(place(2), map = null)
+        pass(LONG)
+
+        assertTrue(loaded.isEmpty())
+    }
+
+    @Test
+    fun aClosedForecastEndsTheWait() = followerTest {
+        userMovesTo(place(1))
+        follower.follow(null, map)
+        pass(LONG)
+
+        assertTrue(loaded.isEmpty())
+    }
+
+    @Test
+    fun aShortMoveIsExplainedUntilTheNextOne() = followerTest {
+        userMovesTo(HOME.copy(latitude = HOME.latitude + A_FEW_METERS))
+        assertEquals(1, messages.size)
+        map.fire("dragstart")
+
+        assertTrue(messages.isEmpty())
+    }
+
+    private fun followerTest(block: suspend Followed.() -> Unit) = runTest { Followed(this).block() }
+
+    private class Followed(private val scope: TestScope) {
+        val loaded = mutableListOf<PlaceLocation>()
+        val messages = mutableListOf<String>()
+        val loads = ForecastMapLoads(nowMillis = { scope.currentTime })
+        val map = fakeMap(HOME.latitude, HOME.longitude)
+        val follower = WebMapForecastFollower(loads.nowMillis, { webStringsFor(AppLanguage.ENGLISH) }) { onTooClose ->
+            val onLoad = { center: ForecastMapLocation -> loaded += PlaceLocation(center.latitude, center.longitude) }
+            RestingMapLoader(loads, scope, RestingMapCallbacks(onTooClose, onLoad))
+        }
+
+        init {
+            follower.attach(document.createElement("div") as HTMLElement, messages::add) { messages.remove(it) }
+            follower.listenTo(map)
+            follower.follow(HOME, map)
+        }
+
+        fun userMovesTo(place: PlaceLocation) {
+            map.fire("movestart")
+            map.moveTo(place.latitude, place.longitude)
+            map.fire("moveend")
+            scope.runCurrent()
+        }
+
+        fun pass(millis: Long) {
+            scope.advanceTimeBy(millis)
+            scope.runCurrent()
+        }
+    }
+
+    private companion object {
+        val HOME = PlaceLocation(latitude = 47.0, longitude = 11.0)
+        const val STEP = 0.1
+        const val A_FEW_METERS = 0.001
+        const val REST = 1_000L
+        const val LONG = 20_000L
+
+        fun place(number: Int) = PlaceLocation(HOME.latitude + number * STEP, HOME.longitude)
+    }
+}
+
+private external interface FakeMap : MapLibreMap {
+    fun fire(type: String)
+    fun moveTo(latitude: Double, longitude: Double)
+    fun flights(): Int
+
+    /** Ends the last flight. */
+    fun land()
+}
+
+@Suppress("UnusedParameter")
+private fun fakeMap(latitude: Double, longitude: Double): FakeMap = js(
+    """({
+        listeners: {}, center: { lat: latitude, lng: longitude }, targets: [],
+        on(type, listener) { this.listeners[type] = listener; return { unsubscribe() {} }; },
+        fire(type) { if (this.listeners[type]) this.listeners[type]({}); },
+        moveTo(lat, lng) { this.center = { lat: lat, lng: lng }; },
+        flyTo(options) { this.targets.push(options.center); this.fire("movestart"); return this; },
+        land() { const [lng, lat] = this.targets.at(-1); this.moveTo(lat, lng); this.fire("moveend"); },
+        flights() { return this.targets.length; },
+        getCenter() { return this.center; },
+        getZoom() { return 10; }
+    })""",
+)

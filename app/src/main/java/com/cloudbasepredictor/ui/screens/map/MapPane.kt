@@ -18,9 +18,9 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.resolveForecastPlace
-import com.cloudbasepredictor.ui.components.FollowedMap
-import com.cloudbasepredictor.ui.components.rememberFollowedMap
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.drop
 import org.maplibre.compose.camera.CameraPosition
@@ -39,7 +39,6 @@ data class MapPane(
     val onClose: (() -> Unit)?,
     val onPlaceMoved: (PlaceLocation) -> Unit,
     val loads: ForecastMapLoads = ForecastMapLoads(),
-    val isForecastLoading: Boolean = false,
 ) {
     val isFollowedByForecast: Boolean get() = isForecastOpen && place != null
 
@@ -58,20 +57,19 @@ data class MapPane(
 
 /** Moves the map with the forecast beside it, and the forecast with the center of the map once it rests. */
 @Composable
-internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPane): FollowedMap {
+internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPane): RestingMapLoader {
     val place = pane.place.takeIf { pane.isForecastOpen }
     val currentPane by rememberUpdatedState(pane)
-    val map = rememberFollowedMap(
+    val loader = rememberRestingMapLoader(
         loads = pane.loads,
         key = place == null,
         onLoad = { currentPane.onPlaceMoved(PlaceLocation(it.latitude, it.longitude)) },
     )
-    val loader = map.loader
     var isOpening by rememberSaveable { mutableStateOf(true) }
     // The app itself moves the map: a flight that is cut short is not a move of the user.
     var isFlying by remember { mutableStateOf(false) }
 
-    LaunchedEffect(loader, place?.latitude, place?.longitude) {
+    LaunchedEffect(loader, place?.latitude, place?.longitude, pane.loads.openings) {
         val wasOpening = isOpening
         isOpening = false
         if (place == null) return@LaunchedEffect
@@ -104,7 +102,7 @@ internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPa
             }
         }
     }
-    return map
+    return loader
 }
 
 private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)

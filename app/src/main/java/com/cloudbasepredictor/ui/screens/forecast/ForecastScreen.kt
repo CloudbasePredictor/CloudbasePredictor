@@ -6,11 +6,9 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
@@ -53,7 +52,6 @@ fun ForecastRoute(
     requestedDate: String? = null,
     onRequestedDateShown: () -> Unit = {},
     mapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
-    onLoadingChanged: (Boolean) -> Unit = {},
     viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,11 +70,9 @@ fun ForecastRoute(
         }
     }
 
-    val isLoading = uiState.isLoading
-    val currentOnLoadingChanged by rememberUpdatedState(onLoadingChanged)
-    DisposableEffect(viewModel, isLoading) {
-        currentOnLoadingChanged(isLoading)
-        onDispose { currentOnLoadingChanged(false) }
+    val loadedPlace = uiState.selectedPlace.takeUnless { uiState.isLoading }
+    LaunchedEffect(mapLoads, loadedPlace) {
+        loadedPlace?.let { mapLoads.forecastLoaded(ForecastMapLocation(it.latitude, it.longitude)) }
     }
 
     // The list of places loads only while it is seen: not with the app in the background.
@@ -213,7 +209,6 @@ fun ForecastScreen(
                         mapLayer = uiState.mapLayer,
                         onLocationChanged = onMapLocationChanged,
                         loads = mapLoads,
-                        isForecastLoading = uiState.isLoading,
                         initiallyExpanded = initiallyExpandedMap,
                         onExpandedChanged = onMapExpandedChanged,
                         onPanelHeightChanged = onHeightChanged,

@@ -21,6 +21,8 @@ internal class WebPaneNavigation(
     val onNavigate: (WebRouteState) -> Unit,
     /** Like [onNavigate], for the places on the way of a map that the user moves. */
     private val onMapMove: (WebRouteState) -> Unit,
+    /** The user opened the forecast of a place, also of the one that is shown. */
+    private val onPlaceOpened: () -> Unit,
 ) {
     private val isForecastPage = route.destination == WebDestination.Forecast
 
@@ -57,10 +59,11 @@ internal class WebPaneNavigation(
         open(if (staysOpen) WebDestination.Forecast else WebDestination.Map)
     }
 
-    /** Opens the forecast of [location], on [day] when there is one; otherwise on the day it shows. */
-    fun openForecast(location: PlaceLocation? = route.location, day: WebForecastDay? = null) {
+    /** Opens the forecast of [location] or the last one, on [day] when there is one; otherwise on the day it shows. */
+    fun openForecast(location: PlaceLocation? = null, day: WebForecastDay? = null) {
+        if (location != null) onPlaceOpened()
         panes.showForecast(layout, isMapShown = isPanePage && visiblePanes.map)
-        val shown = route.copy(destination = WebDestination.Forecast, location = location)
+        val shown = route.copy(destination = WebDestination.Forecast, location = location ?: route.location)
         val next = if (day == null) shown else shown.copy(dayIndex = day.index, selectedDate = day.selectedDate)
         if (next != route) onNavigate(next)
     }

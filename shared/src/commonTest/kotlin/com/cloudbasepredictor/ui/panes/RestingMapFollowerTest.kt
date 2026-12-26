@@ -208,14 +208,15 @@ class RestingMapFollowerTest {
     }
 
     @Test
-    fun aClockSetBackNeverMakesTheWaitLongerThanAPause() {
-        repeat(6) { load() }
+    fun openingTheShownPlaceEndsTheWaitAndBringsTheMapBack() {
         val stop = moveAway()
-        nowMs -= 3_600_000
+        assertEquals(stop, follower.waitingCenter)
+        assertTrue(follower.showPlace(HOME, center = stop, isOpened = true))
 
-        assertEquals(ForecastMapWait(leftMs = 5_000, totalMs = 5_000), follower.waitAt(nowMs))
-        assertNull(follower.placeToLoad(nowMs + 4_999))
-        assertEquals(stop, follower.placeToLoad(nowMs + 5_000))
+        assertNull(follower.waitingCenter)
+        assertNull(follower.placeToLoad(nowMs + 60_000))
+        assertEquals(4.5, follower.placeZoom(4.5), "it is not the first place")
+        assertFalse(follower.showPlace(HOME, center = HOME, isOpened = true), "the map is there already")
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -30,6 +31,8 @@ import com.cloudbasepredictor.ui.screens.settings.SettingsTestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +87,33 @@ class RealPanesInstrumentedTest {
         composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertDoesNotExist()
         openForecastFromMap()
         composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertIsDisplayed()
+    }
+
+    @Test
+    fun openingTheShownFavoriteAgain_endsTheWaitForTheMovedMap() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+        repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
+        openFavorite(FIRST)
+
+        // The second that the map has to rest passes only with the frames that the test draws.
+        composeRule.mainClock.autoAdvance = false
+        swipeMap()
+        composeRule.onNodeWithTag(MainNavigationItem.FAVORITES.testTag).performClick()
+        repeat(FRAMES_BEFORE_LOAD) { drawFrame() }
+        // The forecast shows the name as well.
+        val isInList = hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+        composeRule.onNode(hasText(FIRST.name) and isInList).performClick()
+        repeat(FRAMES_AFTER_LOAD) { drawFrame() }
+        assertFalse("the list is still open", exists(MapTestTags.FAVORITES_DIALOG))
+
+        assertTrue("the forecast left the favorite that was opened", isForecastOf(FIRST))
+    }
+
+    /** The map and the saved places need real time as well. */
+    private fun drawFrame() {
+        composeRule.mainClock.advanceTimeByFrame()
+        Thread.sleep(FRAME_MILLIS)
     }
 
     @Test
@@ -210,5 +240,8 @@ class RealPanesInstrumentedTest {
             .copy(name = "Panes Test Two", isFavorite = true)
         const val TIMEOUT_MILLIS = 30_000L
         const val RETRY_MILLIS = 4_000L
+        const val FRAME_MILLIS = 60L
+        const val FRAMES_BEFORE_LOAD = 40
+        const val FRAMES_AFTER_LOAD = 150
     }
 }

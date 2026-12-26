@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
@@ -71,7 +72,6 @@ internal actual fun WebForecastMapPanel(
     onHeightChanged: (Float) -> Unit,
     onLocationChanged: (PlaceLocation) -> Unit,
     loads: ForecastMapLoads,
-    isForecastLoading: Boolean,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -99,11 +99,14 @@ internal actual fun WebForecastMapPanel(
         }
     }
 
-    val follower = rememberWebMapForecastFollower(loads, isForecastLoading, onLocationChanged)
+    val follower = rememberWebMapForecastFollower(loads, onLocationChanged)
     val binding = remember(follower) { ForecastMapPanelBinding(scope, follower) }
 
-    // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite jump).
-    LaunchedEffect(binding, currentLocation.latitude, currentLocation.longitude) { binding.recenter(currentLocation) }
+    // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite jump), and when it is
+    // opened again.
+    LaunchedEffect(binding, currentLocation.latitude, currentLocation.longitude, loads.openings) {
+        binding.recenter(currentLocation)
+    }
 
     Box(
         modifier = modifier,
@@ -218,7 +221,6 @@ private class ForecastMapPanelBinding(
         follower.attach(host, onMessageShown = ::showStatus, onMessageCleared = { showStatus(null) })
         render(content)
         appliedLayer = content.layer
-        val camera = MapCameraPosition(content.location.latitude, content.location.longitude, PANEL_MAP_ZOOM)
         loadJob = scope.launch {
             val module = try {
                 WebForecastPanelInterop.loadBundle().await<kotlin.js.JsAny>()
@@ -229,12 +231,16 @@ private class ForecastMapPanelBinding(
                 return@launch
             }
             if (disposed || root !== host) return@launch
-            createMap(module, canvas, camera)
+            createMap(module, canvas)
         }
     }
 
-    private fun createMap(module: kotlin.js.JsAny, canvas: HTMLDivElement, camera: MapCameraPosition) {
+    private fun createMap(module: kotlin.js.JsAny, canvas: HTMLDivElement) {
         val current = requireNotNull(content)
+        // Also a stop from before the panel closed, whose forecast still waits.
+        val center = follower.waitingCenter
+            ?: ForecastMapLocation(current.location.latitude, current.location.longitude)
+        val camera = MapCameraPosition(center.latitude, center.longitude, PANEL_MAP_ZOOM)
         val created = WebForecastPanelInterop.createMap(module, canvas, camera, current.layer)
         mapModule = module
         map = created
@@ -307,14 +313,12 @@ private class ForecastMapPanelBinding(
         }
     }
 
-    fun recenter(location: PlaceLocation) {
-        map?.let { follower.follow(location, it) }
-    }
+    fun recenter(location: PlaceLocation) = follower.follow(location, map)
 
     fun release(host: HTMLDivElement) {
         if (root !== host) return
         disposed = true
-        follower.release()
+        follower.release(map)
         loadJob?.cancel()
         loadJob = null
         resizeObserver?.disconnect()
@@ -358,7 +362,6 @@ private fun WebForecastMapPanelPreview() {
         onHeightChanged = {},
         onLocationChanged = {},
         loads = remember { ForecastMapLoads() },
-        isForecastLoading = false,
         modifier = Modifier.fillMaxSize(),
     )
 }

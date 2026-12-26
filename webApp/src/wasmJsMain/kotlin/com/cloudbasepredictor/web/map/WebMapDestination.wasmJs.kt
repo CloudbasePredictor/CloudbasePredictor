@@ -173,7 +173,7 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
-        follower = rememberWebMapForecastFollower(forecastLoads, pane?.isForecastLoading == true, onMapMoved),
+        follower = rememberWebMapForecastFollower(forecastLoads, onMapMoved),
         onCameraChanged = { camera ->
             mapCenter = camera.center()
             onCameraChanged(camera)

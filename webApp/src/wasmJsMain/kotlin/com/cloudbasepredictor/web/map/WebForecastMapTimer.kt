@@ -1,9 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.ui.panes.ForecastMapTimer
-import com.cloudbasepredictor.ui.panes.ForecastMapTimerFace
 import com.cloudbasepredictor.ui.panes.ForecastMapTimerStrings
-import com.cloudbasepredictor.ui.panes.ForecastMapWait
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
@@ -12,11 +10,14 @@ import org.w3c.dom.HTMLElement
 import kotlin.math.roundToInt
 
 /**
- * The timer of [ForecastMapTimer] as HTML, because the map covers what Compose draws; it looks like
+ * The [ForecastMapTimer] as HTML, because the map covers what Compose draws; it looks like
  * [com.cloudbasepredictor.ui.panes.ForecastMapTimerDisc]. styles.css draws the spinner and the reduced motion.
  */
-internal class WebForecastMapTimer(private val strings: () -> ForecastMapTimerStrings) {
-    private val timer = ForecastMapTimer()
+internal class WebForecastMapTimer(
+    private val nowMillis: () -> Long,
+    private val strings: () -> ForecastMapTimerStrings,
+) {
+    private var timer: ForecastMapTimer? = null
     private var frame: Int? = null
 
     /** The disc. It takes no touches and says nothing to the screen reader. */
@@ -36,8 +37,8 @@ internal class WebForecastMapTimer(private val strings: () -> ForecastMapTimerSt
         host.appendChild(announcement)
     }
 
-    fun update(wait: ForecastMapWait?, isLoading: Boolean) {
-        timer.update(wait, isLoading, now())
+    fun update(timer: ForecastMapTimer?) {
+        this.timer = timer
         frame?.let(window::cancelAnimationFrame)
         render()
     }
@@ -51,21 +52,18 @@ internal class WebForecastMapTimer(private val strings: () -> ForecastMapTimerSt
 
     /** Asks for the next frame only while there is something to show. */
     private fun render() {
-        val face = timer.faceAt(now())
-        frame = if (face == null) null else window.requestAnimationFrame { render() }
-        show(face)
-    }
-
-    private fun show(face: ForecastMapTimerFace?) {
-        when (face) {
-            is ForecastMapTimerFace.Waiting -> {
-                val percent = face.ringPart(inSteps = isMotionReduced()) * PERCENT
+        val timer = timer
+        frame = if (timer == null) null else window.requestAnimationFrame { render() }
+        when (timer) {
+            is ForecastMapTimer.Waiting -> {
+                val nowMs = nowMillis()
+                val percent = timer.ringPartAt(nowMs, inSteps = isMotionReduced()) * PERCENT
                 ring.setAttribute("stroke-dasharray", "$percent $PERCENT")
-                number.changeText(face.seconds.toString())
+                number.changeText(timer.secondsAt(nowMs).toString())
                 element.setAttribute(STATE, "waiting")
-                announcement.changeText(strings().waiting(face.firstSeconds))
+                announcement.changeText(strings().waiting(timer.firstSeconds))
             }
-            ForecastMapTimerFace.Loading -> {
+            ForecastMapTimer.Loading -> {
                 ring.setAttribute("stroke-dasharray", "$SPINNER_PERCENT $PERCENT")
                 number.changeText("")
                 element.setAttribute(STATE, "loading")
@@ -77,7 +75,7 @@ internal class WebForecastMapTimer(private val strings: () -> ForecastMapTimerSt
                 announcement.changeText("")
             }
         }
-        if (face != null) standAboveCard()
+        if (timer != null) standAboveCard()
     }
 
     /**
@@ -104,8 +102,6 @@ private fun HTMLElement.changeText(text: String) {
 
 private fun div(cssClass: String): HTMLDivElement =
     (document.createElement("div") as HTMLDivElement).apply { className = cssClass }
-
-private fun now(): Long = window.performance.now().toLong()
 
 private fun isMotionReduced(): Boolean = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
