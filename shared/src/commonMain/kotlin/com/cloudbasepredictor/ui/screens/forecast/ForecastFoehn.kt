@@ -65,6 +65,24 @@ data class ForecastFoehnDay(
 fun ForecastFoehnUiModel.stripLabel(strings: ForecastFoehnStrings): String? =
     strings.dayLabel(selectedDayMark?.takeIf { it.isLevel }, selectedDayProbability?.foehnTenths)
 
+/**
+ * The labels of the selected day for the strip, longest first: "Foehn likely · 6 of 10", "likely · 6/10", "6/10";
+ * without a number the name of the mark and the word of the level. Empty without a level.
+ */
+fun ForecastFoehnUiModel.stripLabels(strings: ForecastFoehnStrings): List<String> {
+    val mark = selectedDayMark?.takeIf { it.isLevel } ?: return emptyList()
+    val tenths = selectedDayProbability?.foehnTenths
+    return listOfNotNull(
+        strings.dayLabel(mark, tenths),
+        tenths?.let { "${strings.level(mark)} · ${foehnTenthsShort(it)}" },
+        tenths?.let(::foehnTenthsShort),
+        strings.level(mark).takeIf { tenths == null },
+    )
+}
+
+/** The short form of the number, "6/10": on the day chips and in a narrow strip. */
+fun foehnTenthsShort(tenths: Int): String = "$tenths/10"
+
 /** The day chips with the foehn mark of each day, and the foehn of the place; see [buildForecastFoehn]. */
 data class ForecastFoehnPresentation(
     val dayChips: List<ForecastDayChipUiModel>,

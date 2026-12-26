@@ -20,6 +20,7 @@ import com.cloudbasepredictor.ui.screens.forecast.views.foehnRunsText
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnStripRuns
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnThermalHatchColumns
 import com.cloudbasepredictor.ui.screens.forecast.views.hatchesThermals
+import com.cloudbasepredictor.ui.screens.forecast.views.foehnStripGaps
 import com.cloudbasepredictor.ui.screens.forecast.views.labelledRun
 import com.cloudbasepredictor.ui.screens.forecast.views.stripFill
 import kotlinx.coroutines.flow.first
@@ -77,6 +78,10 @@ class ForecastFoehnTest {
         assertNull(presentation.foehn.selectedDayProbability)
         assertFalse(presentation.foehn.hasNumber)
         assertEquals("Dangerous foehn likely", presentation.foehn.stripLabel(englishForecastFoehnStrings))
+        assertEquals(
+            listOf("Dangerous foehn likely", "dangerous"),
+            presentation.foehn.stripLabels(englishForecastFoehnStrings),
+        )
     }
 
     @Test
@@ -192,6 +197,11 @@ class ForecastFoehnTest {
             innsbruck.foehn.selectedDayProbability,
         )
         assertEquals("Foehn likely · 6 of 10", innsbruck.foehn.stripLabel(englishForecastFoehnStrings))
+        // Shorter forms for a narrow strip.
+        assertEquals(
+            listOf("Foehn likely · 6 of 10", "likely · 6/10", "6/10"),
+            innsbruck.foehn.stripLabels(englishForecastFoehnStrings),
+        )
         assertEquals(listOf(2.5, 6.0, 8.5), innsbruck.foehn.days.first().limits)
         assertEquals(
             listOf(
@@ -341,6 +351,9 @@ class ForecastFoehnTest {
         // The label of the day stands on the run of the strongest level.
         assertEquals(FoehnStripRun(3, 1, FoehnSignal.STRONG), labelledRun(runs))
         assertNull(labelledRun(listOf(FoehnStripRun(0, 3, FoehnSignal.NO_DATA))))
+        // A label that fits no run can stand in the free part of the strip.
+        assertEquals(listOf(0..0, 5..5), foehnStripGaps(runs, columnCount = 6))
+        assertEquals(listOf(0..9), foehnStripGaps(emptyList(), columnCount = 10))
     }
 
     private val ForecastFoehnDay.limits: List<Double?> get() = listOf(possibleHpa, likelyHpa, strongHpa)

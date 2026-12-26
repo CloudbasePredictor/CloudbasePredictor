@@ -80,8 +80,10 @@ val FOEHN_DAY_MARK_OVERHANG = 11.dp
 private val FILTER_CHIP_MARK_OVERHANG = 6.dp
 
 /**
- * The badge: the foehn sign with a dot in the colour of the level and, where the zone has a number, "6/10": on how
- * many of 10 such days foehn came to the valley. "?" stands for missing values. A dot is filled from likely on.
+ * The badge: a dot in the colour of the level with "6/10" where the zone has a number (on how many of 10 such days
+ * foehn came to the valley), else the foehn sign with the dot; the foehn sign with "?" for missing values. A dot is
+ * filled from likely on. It stays as narrow as the badge of three bars before it and does not grow with the font
+ * scale, so that it does not cover the day's name on a narrow chip; its name for screen readers carries the number.
  */
 @Composable
 internal fun ForecastFoehnDayMark(
@@ -92,16 +94,24 @@ internal fun ForecastFoehnDayMark(
 ) {
     val colors = foehnColors()
     val textMeasurer = rememberTextMeasurer()
-    val textStyle = remember(colors) {
-        TextStyle(color = colors.onBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-    }
-    val text = if (mark == FoehnSignal.NO_DATA) "?" else tenths?.let { "$it/$TEN" }
     val density = LocalDensity.current
+    // In dp, not sp: the badge keeps its size at any font scale.
+    val textStyle = remember(colors, density) {
+        TextStyle(
+            color = colors.onBackground,
+            fontSize = with(density) { MARK_TEXT_SIZE.toSp() },
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    val text = if (mark == FoehnSignal.NO_DATA) "?" else tenths?.let(::foehnTenthsShort)
     val textWidth = remember(text, textStyle, density) {
         text?.let { with(density) { textMeasurer.measureCanvasText(it, textStyle).size.width.toDp() } } ?: 0.dp
     }
     val dotted = mark != FoehnSignal.NO_DATA
-    val width = MARK_START + (if (dotted) MARK_DOT + MARK_GAP else 0.dp) +
+    // The sign gives way to the number: the coloured frame and dot already say foehn.
+    val withSign = text == null || !dotted
+    val start = if (withSign) MARK_START else MARK_END
+    val width = start + (if (dotted) MARK_DOT + MARK_GAP else 0.dp) +
         (if (text != null) textWidth + MARK_GAP else 0.dp) + MARK_END
     Canvas(
         modifier = modifier
@@ -112,8 +122,8 @@ internal fun ForecastFoehnDayMark(
         val radius = CornerRadius(size.height / 2f)
         drawRoundRect(color = colors.background, cornerRadius = radius)
         drawRoundRect(color = frame, cornerRadius = radius, style = Stroke(width = 1.4.dp.toPx()))
-        drawFoehnIcon(Offset(4.dp.toPx(), 2.5.dp.toPx()), 11.dp.toPx(), colors.onBackground)
-        var x = MARK_START.toPx()
+        if (withSign) drawFoehnIcon(Offset(4.dp.toPx(), 2.5.dp.toPx()), 11.dp.toPx(), colors.onBackground)
+        var x = start.toPx()
         if (dotted) {
             val center = Offset(x + MARK_DOT.toPx() / 2f, size.height / 2f)
             if (mark == FoehnSignal.POSSIBLE) {
@@ -144,8 +154,8 @@ internal fun ForecastFoehnDayMark(
 private val MARK_START = 17.dp
 private val MARK_DOT = 7.dp
 private val MARK_GAP = 2.dp
-private val MARK_END = 3.dp
-private const val TEN = 10
+private val MARK_END = 4.dp
+private val MARK_TEXT_SIZE = 10.dp
 
 @Preview(name = "Foehn day marks", showBackground = true)
 @Composable

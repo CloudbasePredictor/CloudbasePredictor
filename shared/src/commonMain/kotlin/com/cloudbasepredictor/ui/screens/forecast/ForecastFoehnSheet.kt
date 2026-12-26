@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -159,9 +160,12 @@ internal fun ForecastFoehnSheet(
             )
         }
         ForecastFoehnPressureChart(foehn = foehn, strings = strings, colors = colors)
-        if (foehn.days.any { day -> (0 until HOURS_PER_DAY).any { day.differencesHpa[it] == null } }) {
-            FoehnNoDataLegend(strings.noData, colors)
-        }
+        FoehnChartLegend(
+            levels = chartLevels(foehn),
+            hasMissingHours = foehn.days.any { day -> (0 until HOURS_PER_DAY).any { day.differencesHpa[it] == null } },
+            strings = strings,
+            colors = colors,
+        )
         FoehnFact(strings.sideLabel, if (foehn.side == RidgeSide.NORTH) strings.sideNorth else strings.sideSouth)
         FoehnFact(strings.distanceLabel, "${foehn.distanceKm} km")
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
@@ -257,13 +261,42 @@ private fun FoehnTenthsBar(text: String, tenths: Int, color: Color, outline: Col
 private const val TEN = 10
 private const val HALF_OF_TEN = 5
 
-/** The grey stripes with "no data": the chart has room for the word only over a long run of missing hours. */
+/** The levels with a band on any day of the chart, weakest first. */
+internal fun chartLevels(foehn: ForecastFoehnUiModel): List<FoehnSignal> =
+    foehn.days.flatMap { day -> levelBands(day).map { it.third } }.distinct().sortedBy { it.ordinal }
+
+/**
+ * The legend under the chart: the colour of each band, and the grey stripes of "no data". The names stand here and
+ * not in the chart, where they would lie on the curve or on a day without the band.
+ */
 @Composable
-private fun FoehnNoDataLegend(text: String, colors: FoehnColors) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(modifier = Modifier.size(width = 22.dp, height = 12.dp)) {
-            drawFoehnFill(FoehnSignal.NO_DATA, Rect(Offset.Zero, size), colors)
+private fun FoehnChartLegend(
+    levels: List<FoehnSignal>,
+    hasMissingHours: Boolean,
+    strings: ForecastFoehnStrings,
+    colors: FoehnColors,
+) {
+    if (levels.isEmpty() && !hasMissingHours) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        levels.forEach { level ->
+            FoehnLegendItem(strings.level(level)) {
+                drawRect(color = colors.of(level).copy(alpha = BAND_ALPHA * 2))
+                drawRect(color = colors.of(level), style = Stroke(width = 1.dp.toPx()))
+            }
         }
+        if (hasMissingHours) {
+            FoehnLegendItem(strings.noData) { drawFoehnFill(FoehnSignal.NO_DATA, Rect(Offset.Zero, size), colors) }
+        }
+    }
+}
+
+@Composable
+private fun FoehnLegendItem(text: String, swatch: DrawScope.() -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(modifier = Modifier.size(width = 22.dp, height = 12.dp), onDraw = swatch)
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
@@ -328,10 +361,11 @@ private fun ForecastFoehnPressureChart(
         )
         drawLevelBands(foehn, sign, plot, strings, textMeasurer, style)
         drawPressureGrid(plot, textMeasurer, style)
-        drawHalfNames(plot, strings, textMeasurer, style)
         drawDayLabels(foehn, plot, textMeasurer, style)
         drawMissingHours(foehn, plot, strings, textMeasurer, style)
         drawPressureCurve(foehn, plot, style)
+        // Last, on a plate: neither the hatch of missing hours nor the curve covers them.
+        drawHalfNames(plot, strings, textMeasurer, style)
     }
 }
 
@@ -355,8 +389,8 @@ private class PressurePlot(val area: Rect, val range: Pair<Double, Double>, val 
 }
 
 /**
- * Bands of the levels towards the place, day by day: the limits can change with the month and the day. Each band
- * is named on the first day at its edge nearest to zero.
+ * Bands of the levels towards the place, day by day: the limits can change with the month and the day. The legend
+ * under the chart names them.
  */
 private fun DrawScope.drawLevelBands(
     foehn: ForecastFoehnUiModel,
@@ -375,11 +409,10 @@ private fun DrawScope.drawLevelBands(
             val b = plot.y((to * sign).coerceIn(low, high))
             if (a == b) return@forEach
             drawRect(
-                color = style.colors.of(level).copy(alpha = 0.16f),
+                color = style.colors.of(level).copy(alpha = BAND_ALPHA),
                 topLeft = Offset(left, min(a, b)),
                 size = Size(right - left, abs(a - b)),
             )
-            if (index == 0) drawBandName(strings.level(level), a, sign, plot, textMeasurer, style)
         }
     }
 }
@@ -397,25 +430,6 @@ internal fun levelBands(day: ForecastFoehnDay): List<Triple<Double, Double, Foeh
     return limits.mapIndexed { index, (from, level) ->
         Triple(from, limits.getOrNull(index + 1)?.first ?: Double.MAX_VALUE, level)
     }
-}
-
-private fun DrawScope.drawBandName(
-    name: String,
-    edgeY: Float,
-    sign: Double,
-    plot: PressurePlot,
-    textMeasurer: TextMeasurer,
-    style: PressureChartStyle,
-) {
-    drawCanvasText(
-        textMeasurer = textMeasurer,
-        text = name,
-        // At the start, where today is: the hours without values lie at the end.
-        x = plot.area.left + 4.dp.toPx(),
-        baselineY = if (sign > 0) edgeY - 3.dp.toPx() else edgeY + 11.dp.toPx(),
-        style = style.word,
-        anchor = CanvasTextAnchor.START,
-    )
 }
 
 /** Grid lines every 4 hPa with their values; zero stronger. */
@@ -452,18 +466,27 @@ private fun DrawScope.drawHalfNames(
     textMeasurer: TextMeasurer,
     style: PressureChartStyle,
 ) {
-    val right = plot.area.right - 4.dp.toPx()
-    val arrow = 7.dp.toPx()
-    val textRight = right - arrow - 3.dp.toPx()
-    val topBaseline = plot.area.top + 12.dp.toPx()
-    val bottomBaseline = plot.area.bottom - 4.dp.toPx()
-    if (plot.y(0.0) - plot.area.top > 16.dp.toPx()) {
-        drawCanvasText(textMeasurer, strings.southFoehn, textRight, topBaseline, style.word, CanvasTextAnchor.END)
-        drawHalfArrow(Offset(right - arrow / 2f, topBaseline - 4.dp.toPx()), arrow, up = true, color = style.line)
-    }
-    if (plot.area.bottom - plot.y(0.0) > 16.dp.toPx()) {
-        drawCanvasText(textMeasurer, strings.northFoehn, textRight, bottomBaseline, style.word, CanvasTextAnchor.END)
-        drawHalfArrow(Offset(right - arrow / 2f, bottomBaseline - 4.dp.toPx()), arrow, up = false, color = style.line)
+    val zero = plot.y(0.0)
+    val gap = 4.dp.toPx()
+    listOf(true to strings.southFoehn, false to strings.northFoehn).forEach { (up, name) ->
+        val layout = textMeasurer.measureCanvasText(name, style.word)
+        val arrow = layout.size.height * 0.7f
+        val width = layout.size.width + gap + arrow + 2 * gap
+        val height = layout.size.height + gap
+        val room = if (up) zero - plot.area.top else plot.area.bottom - zero
+        if (room < height + gap || width > plot.area.width / 2f) return@forEach
+        val top = if (up) plot.area.top + gap else plot.area.bottom - gap - height
+        val left = plot.area.right - gap - width
+        drawRoundRect(
+            color = style.colors.background.copy(alpha = 0.92f),
+            topLeft = Offset(left, top),
+            size = Size(width, height),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
+        )
+        val baseline = top + gap / 2f + layout.firstBaseline
+        drawCanvasText(textMeasurer, name, left + gap, baseline, style.word, CanvasTextAnchor.START)
+        val center = Offset(left + gap + layout.size.width + gap + arrow / 2f, top + height / 2f)
+        drawHalfArrow(center, arrow, up = up, color = style.line)
     }
 }
 
@@ -618,6 +641,7 @@ private fun formatHpa(value: Double): String {
 }
 
 private const val HOURS_PER_DAY = 24
+private const val BAND_ALPHA = 0.16f
 private const val GRID_STEP_HPA = 4.0
 
 /** The chart reaches at least this far towards the place when the days have no limit at all. */
