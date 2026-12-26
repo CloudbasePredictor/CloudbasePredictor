@@ -406,6 +406,9 @@ fun MapScreen(
 
     val hasSelection = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
     LaunchedEffect(hasSelection) { if (!hasSelection) sheets.forgetBehindCard() }
+    // A new selection, from any source, takes the place of the "My location" card. Near me clears the selection
+    // when it starts, so any selection after that is a new one.
+    LaunchedEffect(uiState.selectedPlace, uiState.selectedLaunchSite) { if (hasSelection) nearMe.dismiss() }
     // Back from the card of a place of a sheet goes back to the sheet, at the same row.
     BackHandler(enabled = sheets.reopensOnBack && hasSelection) {
         onDismissSelection()
@@ -437,17 +440,14 @@ fun MapScreen(
                     // Another place on the map: Back no longer reopens the sheet, as in the browser.
                     onMapTapped = { latitude, longitude ->
                         sheets.forgetBehindCard()
-                        nearMe.dismiss()
                         onMapTapped(latitude, longitude)
                     },
                     onFavoriteTapped = { place ->
                         sheets.forgetBehindCard()
-                        nearMe.dismiss()
                         onFavoriteTapped(place)
                     },
                     onLaunchSiteTapped = { site ->
                         sheets.forgetBehindCard()
-                        nearMe.dismiss()
                         onLaunchSiteTapped(site)
                     },
                     launchSiteNumbers = numberedLaunchSites,
@@ -539,10 +539,7 @@ fun MapScreen(
             state = sheets,
             sheet = openSheet,
             strings = sheetStrings,
-            onRowClick = { row ->
-                nearMe.dismiss()
-                places.onPlaceSelected(row)
-            },
+            onRowClick = places.onPlaceSelected,
             onStarClick = { row -> places.onAddFavorite(row.location) },
             onClearRecent = places.onClearRecent,
         )

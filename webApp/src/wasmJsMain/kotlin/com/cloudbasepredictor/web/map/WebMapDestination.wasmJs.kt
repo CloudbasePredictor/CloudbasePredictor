@@ -101,6 +101,15 @@ internal actual fun WebMapDestination(
         onLocationConfirmed(location)
     }
 
+    // A new selection, from a tap or a row, takes the place of the "My location" card.
+    fun select(location: PlaceLocation, site: ParaglidingLaunchSite?) {
+        selectedLaunchSite = site
+        if (site != null) launchSiteLocation = location
+        selectedLocation = location
+        nearMe.dismiss()
+        if (pane != null) confirmLocation(location)
+    }
+
     // The card of Near me takes the place of that of the selection, and its pin goes with it.
     val shownLocation = selectedLocation.takeUnless { nearMe.isShown }
     val renderState = WebMapRenderState(
@@ -122,20 +131,12 @@ internal actual fun WebMapDestination(
         onMapTap = { tapped ->
             // Tapping within ~200 m of a favorite selects the favorite (like Android).
             val nearbyFavorite = favoritePlaces.nearestWithinReach(tapped.latitude, tapped.longitude)
-            val location = nearbyFavorite?.toLocation() ?: tapped
-            selectedLaunchSite = null
-            selectedLocation = location
             sheets.forgetBehindCard()
-            nearMe.dismiss()
-            if (pane != null) confirmLocation(location)
+            select(nearbyFavorite?.toLocation() ?: tapped, site = null)
         },
         onLaunchSiteTap = { site, location ->
-            selectedLaunchSite = site
-            launchSiteLocation = location
-            selectedLocation = location
             sheets.forgetBehindCard()
-            nearMe.dismiss()
-            if (pane != null) confirmLocation(location)
+            select(location, site)
         },
         onSelectionClosed = {
             selectedLaunchSite = null
@@ -179,12 +180,8 @@ internal actual fun WebMapDestination(
     WebMapSheetHost(
         sheets = sheets,
         onPlaceShown = { row ->
-            nearMe.dismiss()
-            val location = row.favorite?.toLocation() ?: row.location
-            selectedLaunchSite = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
-            launchSiteLocation = location
-            selectedLocation = location
-            if (pane != null) confirmLocation(location)
+            val site = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
+            select(row.favorite?.toLocation() ?: row.location, site)
         },
         onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
         onClearRecent = places.recent::clear,
@@ -208,6 +205,8 @@ private fun nearMeCallbacks(
     onAction = { action ->
         val found = (nearMe.status as? NearMeStatus.Found)?.location
         if (action == NearMeAction.SHOW_FORECAST && found != null) {
+            // The forecast takes over; beside the map its place is the selection now.
+            nearMe.dismiss()
             onConfirm(favoritePlaces.nearestWithinReach(found.latitude, found.longitude)?.toLocation() ?: found)
         }
     },
