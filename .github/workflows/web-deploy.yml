@@ -135,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in web-snapshot-refresh.yml web-freshness.yml periodic.yml webkit-macos.yml codeql.yml; do
+          for workflow in web-snapshot-refresh.yml web-freshness.yml periodic.yml webkit-macos.yml open-meteo-check.yml codeql.yml; do
             if gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/enable" --silent; then
               echo "Enabled ${workflow}"
             else

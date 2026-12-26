@@ -491,7 +491,7 @@ which would have left the next merge undeployed and unreported.
   deploy through `workflow_dispatch`.
 - On every push to the default branch the deploy enables
   `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml`,
-  `webkit-macos.yml` and `codeql.yml` again. Repository activity
+  `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again. Repository activity
   is exactly what ends the inactivity, so this is when they should resume.
 - Do not add a keep-alive that fakes activity: it defeats a GitHub limit and is
   not needed. In a quiet repository only the weekly refresh pauses.
@@ -503,6 +503,7 @@ gh workflow enable web-snapshot-refresh.yml
 gh workflow enable web-freshness.yml
 gh workflow enable periodic.yml
 gh workflow enable webkit-macos.yml
+gh workflow enable open-meteo-check.yml
 gh workflow enable codeql.yml
 gh workflow run web-deploy.yml --ref master   # deploy now
 ```

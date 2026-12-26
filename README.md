@@ -102,7 +102,8 @@ BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 | Live backend (emulator, real Open-Meteo API) | `./gradlew :app:connectedLiveBackendTest` | only on request: `gh workflow run periodic.yml -f checks=live-backend` |
 
 Run live backend tests only for a targeted manual check, never in regular or scheduled runs:
-Open-Meteo provides its API for free, and the tests should not add load to it.
+Open-Meteo provides its API for free, and the tests should not add load to it. One forecast request a
+day checks that its answers still fit the app ([Open-Meteo answers](docs/ci.md#open-meteo-answers-githubworkflowsopen-meteo-checkyml)).
 
 Production bundle, Chromium parity, and mobile WebKit input checks are
 documented in [Web release gates](docs/web-release-gates.md). The CI

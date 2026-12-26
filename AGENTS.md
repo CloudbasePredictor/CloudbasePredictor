@@ -42,7 +42,7 @@ Manual / non-regular groups:
 Live backend tests (real Open-Meteo API; require running emulator/device AND real network):
 - `./gradlew :app:connectedLiveBackendTest`
 - Do not run as part of regular verification. Use when explicitly requested or when real backend coverage is required. Open-Meteo provides its API for free; keep live backend test runs to targeted manual checks.
-- CI never runs live backend tests on its own (not on pull requests, the periodic schedule or `ci-probe/**` pushes). To run it on GitHub:
+- CI never runs live backend tests on its own (not on pull requests, the periodic schedule or `ci-probe/**` pushes). The one exception to live requests: `open-meteo-check.yml` sends one forecast request a day (`docs/ci.md`). To run the tests on GitHub:
   `gh workflow run periodic.yml --ref <branch> -f checks=live-backend`
 
 Screenshot capture (require running emulator/device, uses simulated data):

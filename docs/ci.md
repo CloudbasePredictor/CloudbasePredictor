@@ -62,7 +62,8 @@ web journeys run in the browser release gate of every pull request (see `docs/we
 Live backend tests (real Open-Meteo API) load a service that Open-Meteo provides for free, and its
 slow or incomplete answers can fail them without any code change. Run them only for a targeted manual
 check: they never run on the schedule, in the default selection or on a `ci-probe` push, only when
-`live-backend` is named in `checks`.
+`live-backend` is named in `checks`. The only live forecast request CI sends on its own is the daily one of
+[Open-Meteo answers](#open-meteo-answers-githubworkflowsopen-meteo-checkyml).
 
 The run is listed as `Periodic checks: <checks> (<tests>)`. Find and follow it with
 `gh run list --workflow periodic.yml --branch <branch>` and `gh run watch <id> --interval 120`;
@@ -80,6 +81,29 @@ GitHub often has no free macOS runner. It then gives up after 15 minutes and end
 ("The job was not acquired by Runner of type hosted"), which says nothing about the app; that is why
 this check has a workflow of its own. A failed check opens the issue `WebKit on macOS is failing` and
 the next passing run closes it; a missing runner does neither.
+
+## Open-Meteo answers (`.github/workflows/open-meteo-check.yml`)
+
+Asks Open-Meteo once a day for one forecast and checks that the answer still fits the app. The request and
+the parsing are the app's own code, run on the JVM (`OpenMeteoCheck.kt` in the shared JVM tests); no unit
+test task sends anything. The models of `ForecastModel` and the pressure requests of the foehn sectors take
+turns by the UTC date, so a change to one model alone is noticed on its day, a change to all of them the
+next day.
+
+- The answer does not fit (the request is refused, the app cannot read the answer, a value is missing or
+  always null, other units, too few hours or days): the run fails and opens the issue `Open-Meteo answer does
+  not fit the app: <model>`, which only a passing check of the same model closes. The app would fall back to
+  another model here; the check does not.
+- Open-Meteo cannot be reached or answers 429 or 5xx: two more attempts, after 2 and 10 minutes, then the run
+  passes with a warning and leaves the issues alone.
+- Values that a model never delivers are listed in `NEVER_DELIVERED` (`OpenMeteoCheck.kt`).
+
+A run on another branch than `master` changes no issue. One request by name, on GitHub or locally:
+
+```bash
+gh workflow run open-meteo-check.yml -f request=icon_seamless
+./gradlew :shared:openMeteoCheck --args=foehn-lugano-zurich
+```
 
 ## Release (`.github/workflows/release.yml`)
 
@@ -197,4 +221,4 @@ when a job reads a secret without naming an environment.
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
   `web-deploy.yml` enables `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml`,
-  `webkit-macos.yml` and `codeql.yml` again on every push to the default branch.
+  `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again on every push to the default branch.
