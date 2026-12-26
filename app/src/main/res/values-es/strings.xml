@@ -19,7 +19,7 @@
     <string name="cd_favorites">Favoritos</string>
     <string name="cd_settings">Ajustes</string>
     <string name="cd_map_layer">Capa del mapa</string>
-    <string name="cd_current_location">Ubicación actual</string>
+    <string name="cd_current_location">Cerca de mí</string>
     <string name="cd_reset_north">Restablecer el norte</string>
     <string name="cd_open_map">Abrir el mapa</string>
     <string name="cd_close_forecast">Cerrar pronóstico</string>
@@ -210,7 +210,10 @@
     <string name="map_attribution_title">Atribución del mapa</string>
     <string name="map_attribution_full">Servicio de mapas: OpenFreeMap\nTeselas vectoriales: © OpenMapTiles\nDatos del mapa: © colaboradores de OpenStreetMap (ODbL)</string>
     <string name="map_waiting_for_location">Esperando la ubicación del dispositivo…</string>
-    <string name="map_location_permission_denied">Se necesita permiso de ubicación para centrar el mapa en tu posición.</string>
+    <string name="map_near_me_title">Mi ubicación</string>
+    <string name="map_near_me_asking">Permite la ubicación para ver dónde estás.</string>
+    <string name="map_near_me_timed_out">Todavía no hay ubicación. Comprueba que la ubicación esté activada y vuelve a intentarlo.</string>
+    <string name="map_location_permission_denied">La app no puede usar la ubicación. Permítela en los ajustes para ver dónde estás.</string>
     <string name="map_launch_site_source">Despegue de ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">Nombre original: %1$s</string>
     <string name="map_launch_site_altitude_format">Altitud %1$d m</string>

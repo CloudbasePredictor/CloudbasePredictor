@@ -104,7 +104,7 @@ class MapAttributionOverlayTest {
                             bearing = 0.0,
                             onFavoritesClick = {},
                             onSettingsClick = {},
-                            onCurrentLocationClick = {},
+                            onNearMeClick = {},
                             onResetNorthClick = {},
                             onMapLayerSelected = {},
                             card = { Box(Modifier.fillMaxWidth().height(400.dp).testTag(TALL_CARD_TAG)) },
@@ -181,7 +181,7 @@ class MapAttributionOverlayTest {
                         bearing = 0.0,
                         onFavoritesClick = {},
                         onSettingsClick = {},
-                        onCurrentLocationClick = {},
+                        onNearMeClick = {},
                         onResetNorthClick = {},
                         onMapLayerSelected = {},
                         attribution = {

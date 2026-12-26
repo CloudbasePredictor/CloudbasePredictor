@@ -89,7 +89,8 @@ internal fun MapChrome(
     bearing: Double,
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onCurrentLocationClick: () -> Unit,
+    /** Near me: the map goes to the device and shows the "My location" card. */
+    onNearMeClick: () -> Unit,
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
@@ -132,7 +133,7 @@ internal fun MapChrome(
                 MapButtonGroup(
                     mapLayer = mapLayer,
                     bearing = bearing,
-                    onCurrentLocationClick = onCurrentLocationClick,
+                    onNearMeClick = onNearMeClick,
                     onResetNorthClick = onResetNorthClick,
                     onMapLayerSelected = onMapLayerSelected,
                     modifier = Modifier.padding(end = EDGE_MARGIN, bottom = BUTTON_GAP),
@@ -193,12 +194,12 @@ private fun MapTopBar(
     }
 }
 
-/** Nearest to the thumb the current location, above it the layers and, while the map is turned, north. */
+/** Nearest to the thumb Near me, above it the layers and, while the map is turned, north. */
 @Composable
 private fun MapButtonGroup(
     mapLayer: MapLayerPreference,
     bearing: Double,
-    onCurrentLocationClick: () -> Unit,
+    onNearMeClick: () -> Unit,
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
@@ -254,7 +255,7 @@ private fun MapButtonGroup(
         }
 
         MapChromeIconButton(
-            onClick = onCurrentLocationClick,
+            onClick = onNearMeClick,
             imageVector = Icons.Outlined.MyLocation,
             contentDescription = stringResource(R.string.cd_current_location),
             modifier = Modifier.testTag(MapTestTags.CURRENT_LOCATION_BUTTON),
@@ -409,7 +410,7 @@ private fun MapChromePreview() {
             bearing = 32.0,
             onFavoritesClick = {},
             onSettingsClick = {},
-            onCurrentLocationClick = {},
+            onNearMeClick = {},
             onResetNorthClick = {},
             onMapLayerSelected = {},
             onLaunchSitesClick = {},
@@ -437,7 +438,7 @@ private fun MapChromeBesideForecastPreview() {
             bearing = 0.0,
             onFavoritesClick = {},
             onSettingsClick = {},
-            onCurrentLocationClick = {},
+            onNearMeClick = {},
             onResetNorthClick = {},
             onMapLayerSelected = {},
             showsNavigation = false,

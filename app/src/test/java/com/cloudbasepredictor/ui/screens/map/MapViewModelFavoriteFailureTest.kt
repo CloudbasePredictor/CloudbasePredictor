@@ -216,6 +216,30 @@ class MapViewModelFavoriteFailureTest {
     }
 
     @Test
+    fun myLocation_opensTheForecastOfTheFavoriteWithinReach_elseOfTheBarePoint() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true, favorites = listOf(PLACE.copy(isFavorite = true)))
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        val events = mutableListOf<MapEvent>()
+        backgroundScope.launch { viewModel.events.collect { events += it } }
+        runCurrent()
+
+        // About 50 m from the favorite, then far from it.
+        viewModel.openForecastAt(PlaceLocation(latitude = PLACE.latitude + 0.0005, longitude = PLACE.longitude))
+        viewModel.openForecastAt(PlaceLocation(latitude = 46.0, longitude = 10.0))
+        runCurrent()
+
+        assertEquals(
+            listOf(PLACE.latitude to PLACE.longitude, 46.0 to 10.0),
+            events.filterIsInstance<MapEvent.OpenForecast>()
+                .map { it.placeLocation.latitude to it.placeLocation.longitude },
+        )
+        assertEquals(
+            listOf(RecentPlaceKind.POINT, RecentPlaceKind.FAVORITE),
+            viewModel.recentPlaces.value.map { it.kind },
+        )
+    }
+
+    @Test
     fun starOfASheet_savesTheFavoriteUnderItsName() = runTest {
         val saved = mutableListOf<SavedPlace>()
         val viewModel = createViewModel(saveSucceeds = true, savedPlaces = saved)

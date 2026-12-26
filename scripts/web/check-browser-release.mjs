@@ -479,7 +479,7 @@ try {
   const hasLayerMenu = findAccessibleControl(await accessibilitySnapshot(browser), "Map layer") !== undefined;
   if (hasLayerMenu) await clickAccessibleControl(browser, "Map layer", config.browser.interactionTimeoutMillis);
   const mapAccessibility = await accessibilitySnapshot(browser);
-  const geolocationControl = findAccessibleControl(mapAccessibility, "Use my location");
+  const geolocationControl = findAccessibleControl(mapAccessibility, "Near me");
   check(
     "map geolocation control is present in the accessibility tree",
     geolocationControl !== undefined,
@@ -2529,24 +2529,10 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const isCardShown = `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`;
   check("close button hides the selection card", !await evaluate(client, isCardShown));
 
-  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  const nearMe = await exerciseNearMe(client, origin, openMap, elementCenter);
   const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
-  // Without coordinates the browser reports that the position is unavailable.
-  await client.send("Emulation.setGeolocationOverride", {});
-  await openMap();
-  await clickPoint(client, await elementCenter(".cloudbase-map-geolocate"));
-  await waitForExpression(client, `${statusExpression}.includes("location")`, timeout, "location message");
-  await waitForExpression(client, `!${statusExpression}.includes("Finding")`, timeout, "location error");
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   await client.send("Emulation.setGeolocationOverride", position);
-  await waitForExpression(
-    client,
-    `document.querySelector(".cloudbase-device-location") !== null`,
-    timeout,
-    "position after a failure",
-  ).catch(() => {});
-  const messageAfterFix = await evaluate(client, statusExpression);
-  check("a position that arrives late clears the location error", messageAfterFix === "", messageAfterFix);
-
   await openMap();
   await waitForExpression(
     client,
@@ -2595,7 +2581,139 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
   await exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecastUrl(appUrl, MOCK_LOCATION, "thermic"));
   await exerciseMapChipsFit(client, mapUrl);
-  return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+  return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, nearMe, isSameRetry };
+}
+
+// Near me, the location button at the bottom right, with the location of the browser in each of its states: a
+// refusal says where to allow it, the question of the browser shows while it is open, a fix that does not come
+// is waited for until the card says so, and a fix that comes then shows "My location" at the device, whose
+// "Show forecast" opens the forecast there. Escape, as Back, closes the card.
+async function exerciseNearMe(client, origin, openMap, elementCenter) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const card = `document.querySelector(".cloudbase-map-selection-card")`;
+  const cardState = `(() => {
+    const card = ${card};
+    const confirm = card.querySelector(".cloudbase-map-confirm");
+    return {
+      status: card.dataset.nearMe ?? null,
+      shown: card.style.display === "flex",
+      label: card.querySelector(".cloudbase-map-selection-label").textContent,
+      detail: card.querySelector(".cloudbase-map-selection-detail").textContent,
+      action: confirm.style.display === "none" ? null : confirm.textContent,
+      history: globalThis.__cloudbaseNearMeHistory ?? [],
+    };
+  })()`;
+  const tapNearMe = async () => {
+    await clickPoint(client, await elementCenter(".cloudbase-map-geolocate"));
+  };
+  const waitForStatus = (status, label, waitMillis = timeout) =>
+    waitForExpression(client, `${card}?.dataset.nearMe === ${JSON.stringify(status)}`, waitMillis, label);
+  // Every state the card passes through, also those that last only a moment.
+  const recordStates = () => evaluate(client, `(() => {
+    globalThis.__cloudbaseNearMeHistory = [];
+    const card = ${card};
+    new MutationObserver(() => {
+      const status = card.dataset.nearMe;
+      if (status !== undefined && globalThis.__cloudbaseNearMeHistory.at(-1) !== status) {
+        globalThis.__cloudbaseNearMeHistory.push(status);
+      }
+    }).observe(card, { attributes: true, attributeFilter: ["data-near-me"] });
+  })()`);
+  const setPermission = (setting) => client.send("Browser.setPermission", {
+    origin, permission: { name: "geolocation" }, setting,
+  });
+
+  await setPermission("denied");
+  await openMap();
+  await tapNearMe();
+  await waitForStatus("Denied", "Near me refused");
+  const denied = await evaluate(client, cardState);
+  check(
+    "Near me without the permission says to allow it in the site settings and offers to try again",
+    denied.shown && denied.label === "My location" && denied.detail.includes("site settings") &&
+      denied.action === "Try again",
+    JSON.stringify(denied),
+  );
+
+  await setPermission("prompt");
+  await openMap();
+  await recordStates();
+  await tapNearMe();
+  await waitForExpression(client, `(globalThis.__cloudbaseNearMeHistory ?? []).length > 0`, timeout, "Near me asks");
+  const asking = await evaluate(client, cardState);
+  check(
+    "Near me shows that the browser asks for the location while it does",
+    asking.history[0] === "Asking" && asking.shown,
+    JSON.stringify(asking),
+  );
+
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  // Without coordinates the browser reports that the position is unavailable.
+  await client.send("Emulation.setGeolocationOverride", {});
+  await openMap();
+  await recordStates();
+  await tapNearMe();
+  await waitForStatus("Waiting", "Near me waits for a fix");
+  const waiting = await evaluate(client, cardState);
+  check(
+    "Near me waits for a fix with a message and without a button",
+    waiting.detail.includes("Finding your location") && waiting.action === null,
+    JSON.stringify(waiting),
+  );
+  await waitForStatus("TimedOut", "Near me gives up waiting", NEAR_ME_TIMEOUT_MILLIS + timeout);
+  const timedOut = await evaluate(client, cardState);
+  check(
+    "Near me says that no fix came and offers to try again",
+    timedOut.detail.includes("No location yet") && timedOut.action === "Try again",
+    JSON.stringify(timedOut),
+  );
+
+  const position = { latitude: MOCK_LOCATION.latitude + 0.01, longitude: MOCK_LOCATION.longitude + 0.01, accuracy: 10 };
+  await client.send("Emulation.setGeolocationOverride", position);
+  await waitForStatus("Found", "a fix that comes late");
+  await waitForExpression(client, `document.querySelector(".cloudbase-device-location") !== null`, timeout, "dot");
+  // The map flies there.
+  await delay(2_000);
+  const found = await evaluate(client, `(() => {
+    const map = document.querySelector(".cloudbase-map-canvas").getBoundingClientRect();
+    const dot = document.querySelector(".cloudbase-device-location").getBoundingClientRect();
+    return {
+      card: ${cardState},
+      dx: Math.abs(dot.x + dot.width / 2 - (map.x + map.width / 2)),
+      dy: Math.abs(dot.y + dot.height / 2 - (map.y + map.height / 2)),
+    };
+  })()`);
+  const coordinates = `${position.latitude.toFixed(4)}, ${position.longitude.toFixed(4)}`;
+  check(
+    "a fix that comes late shows My location with its coordinates in the middle of the map",
+    found.card.label === "My location" && found.card.detail === coordinates && found.card.action === "Show forecast" &&
+      found.dx < 40 && found.dy < 40,
+    JSON.stringify(found),
+  );
+
+  // Escape, as Back, closes the card; the button keeps the focus after the tap.
+  await tapNearMe();
+  await waitForStatus("Found", "Near me again");
+  await pressKey(client, "Escape", 27);
+  await waitForExpression(client, `${card}.style.display === "none"`, timeout, "card closed by Escape").catch(() => {});
+  const closed = await evaluate(client, cardState);
+  check("Escape closes the My location card", !closed.shown, JSON.stringify(closed));
+
+  await tapNearMe();
+  await waitForStatus("Found", "Near me for the forecast");
+  await clickPoint(client, await elementCenter(".cloudbase-map-confirm"));
+  await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of my location");
+  const hash = await evaluate(client, "location.hash");
+  const route = new URLSearchParams(hash.slice(hash.indexOf("?") + 1));
+  check(
+    "Show forecast of My location opens the forecast at the device",
+    Math.abs(Number(route.get("lat")) - position.latitude) < 1e-3 &&
+      Math.abs(Number(route.get("lon")) - position.longitude) < 1e-3,
+    hash,
+  );
+  await client.send("Emulation.clearGeolocationOverride");
+  await client.send("Browser.resetPermissions");
+  return { denied, asking, waiting, timedOut, found, closed, hash };
 }
 
 // On a phone the chips of the map fit whole before the settings button: Favorites shows its star alone, the
@@ -2978,7 +3096,7 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   await waitForAccessibleControl(client, "Favorites", timeout, "Favorites chip on the map");
   const cutOnMap = await cutControls(
     client,
-    ["Favorites", "Map layer", "Settings", "Use my location", "Add a location manually", "Show forecast"],
+    ["Favorites", "Map layer", "Settings", "Near me", "Add a location manually", "Show forecast"],
     size,
   );
   check("320x568 map controls are whole and on screen", cutOnMap.length === 0, cutOnMap.join("; "));
@@ -6007,6 +6125,9 @@ function formatBytes(bytes) {
 function toPosix(path) {
   return path.split(sep).join("/");
 }
+
+/** NEAR_ME_TIMEOUT of the shared code: how long Near me waits for a fix. */
+const NEAR_ME_TIMEOUT_MILLIS = 15_000;
 
 function delay(milliseconds) {
   return new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));

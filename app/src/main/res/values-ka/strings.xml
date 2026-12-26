@@ -19,7 +19,7 @@
     <string name="cd_favorites">რჩეულები</string>
     <string name="cd_settings">პარამეტრები</string>
     <string name="cd_map_layer">რუკის შრე</string>
-    <string name="cd_current_location">მიმდინარე მდებარეობა</string>
+    <string name="cd_current_location">ჩემთან ახლოს</string>
     <string name="cd_reset_north">ჩრდილოეთის გადატვირთვა</string>
     <string name="cd_open_map">რუკის გახსნა</string>
     <string name="cd_close_forecast">პროგნოზის დახურვა</string>
@@ -209,7 +209,10 @@
     <string name="map_attribution_title">რუკის ატრიბუცია</string>
     <string name="map_attribution_full">რუკის სერვისი: OpenFreeMap\nვექტორული ფილები: © OpenMapTiles\nრუკის მონაცემები: © OpenStreetMap-ის მონაწილეები (ODbL)</string>
     <string name="map_waiting_for_location">ელოდება მოწყობილობის მდებარეობას…</string>
-    <string name="map_location_permission_denied">მდებარეობის ნებართვა საჭიროა რუკის თქვენს პოზიციაზე ცენტრირებისთვის.</string>
+    <string name="map_near_me_title">ჩემი მდებარეობა</string>
+    <string name="map_near_me_asking">დაუშვით მდებარეობა, რომ ნახოთ, სად ხართ.</string>
+    <string name="map_near_me_timed_out">მდებარეობა ჯერ არ არის. შეამოწმეთ, ჩართულია თუ არა მდებარეობა, და სცადეთ ხელახლა.</string>
+    <string name="map_location_permission_denied">აპს არ შეუძლია მდებარეობის გამოყენება. დაუშვით ის პარამეტრებში, რომ ნახოთ, სად ხართ.</string>
     <string name="map_launch_site_source">ParaglidingEarth-ის ასაფრენი</string>
     <string name="map_launch_site_original_name_format">ორიგინალი სახელი: %1$s</string>
     <string name="map_launch_site_altitude_format">სიმაღლე %1$d მ</string>

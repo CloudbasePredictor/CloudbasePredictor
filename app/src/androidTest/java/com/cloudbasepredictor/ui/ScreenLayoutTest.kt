@@ -1,5 +1,10 @@
 package com.cloudbasepredictor.ui
 
+import androidx.compose.runtime.remember
+import com.cloudbasepredictor.ui.places.NearMeState
+import com.cloudbasepredictor.ui.places.card
+import com.cloudbasepredictor.ui.preview.NearMePreviewData
+import kotlin.time.Duration.Companion.hours
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.util.Log
@@ -435,6 +440,37 @@ class ScreenLayoutTest {
             checkControls(cardControls)
             // The buttons sit at the edges of the card, not always at the same distance from them.
             checkReadableWidth(cardControls, isCentred = false)
+        }
+    }
+
+    /** The "My location" card of Near me in each of its states keeps its buttons and the map's apart. */
+    @Test
+    fun mapNearMeCard_keepsControlsApart() {
+        composeRule.checkLayouts(
+            cases = layoutCasesWithRail(*LANGUAGES),
+            variants = NearMePreviewData.statuses,
+            content = { status ->
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    MapScreen(
+                        uiState = MapUiState(),
+                        onMapTapped = { _, _ -> },
+                        onFavoriteTapped = {},
+                        onLaunchSiteTapped = {},
+                        onOpenForecast = {},
+                        onSaveCameraPosition = { _, _, _ -> },
+                        // Long enough that no wait ends while the layouts are checked.
+                        nearMe = remember(status) { NearMeState(status, timeout = 1.hours) },
+                    )
+                }
+            },
+        ) { status ->
+            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.SETTINGS_BUTTON), hasCard = true)
+            val hasAction = status.card(NearMePreviewData.texts)?.action != null
+            val cardControls = listOfNotNull(
+                node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON)),
+                if (hasAction) node(hasTestTag(MapTestTags.NEAR_ME_ACTION_BUTTON)) else null,
+            )
+            checkControls(cardControls)
         }
     }
 

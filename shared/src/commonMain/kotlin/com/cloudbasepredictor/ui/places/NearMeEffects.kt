@@ -1,0 +1,45 @@
+@file:Suppress("FunctionNaming")
+
+package com.cloudbasepredictor.ui.places
+
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.tooling.preview.Preview
+import com.cloudbasepredictor.ui.preview.NearMePreviewData
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlinx.coroutines.delay
+import kotlin.time.Duration
+
+/** Near me, kept when the device turns. */
+@Composable
+fun rememberNearMeState(timeout: Duration = NEAR_ME_TIMEOUT): NearMeState =
+    rememberSaveable(saver = NearMeState.Saver) { NearMeState(timeout = timeout) }
+
+/** Ends the wait for a fix after [NearMeState.timeout]. */
+@Composable
+fun NearMeEffects(state: NearMeState) {
+    val isWaiting = state.status == NearMeStatus.Waiting
+    val attempt = state.attempt
+    LaunchedEffect(isWaiting, attempt) {
+        if (!isWaiting) return@LaunchedEffect
+        delay(state.timeout)
+        state.timedOut(attempt)
+    }
+}
+
+@Preview(name = "Near me cards", showBackground = true)
+@Composable
+private fun NearMeEffectsPreview() {
+    CloudbasePredictorTheme {
+        Surface {
+            val state = remember { NearMePreviewData.foundState() }
+            NearMeEffects(state)
+            val card = state.card(NearMePreviewData.texts)
+            Text(text = listOfNotNull(card?.title, card?.message).joinToString("\n"))
+        }
+    }
+}

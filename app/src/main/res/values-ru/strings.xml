@@ -19,7 +19,7 @@
     <string name="cd_favorites">Избранное</string>
     <string name="cd_settings">Настройки</string>
     <string name="cd_map_layer">Слой карты</string>
-    <string name="cd_current_location">Текущее местоположение</string>
+    <string name="cd_current_location">Рядом со мной</string>
     <string name="cd_reset_north">Сбросить на север</string>
     <string name="cd_open_map">Открыть карту</string>
     <string name="cd_close_forecast">Закрыть прогноз</string>
@@ -211,7 +211,10 @@
     <string name="map_attribution_title">Атрибуция карты</string>
     <string name="map_attribution_full">Картографический сервис: OpenFreeMap\nВекторные тайлы: © OpenMapTiles\nДанные карты: © участники OpenStreetMap (ODbL)</string>
     <string name="map_waiting_for_location">Ожидание местоположения устройства…</string>
-    <string name="map_location_permission_denied">Для центрирования карты по вашему положению нужно разрешение на доступ к местоположению.</string>
+    <string name="map_near_me_title">Моё местоположение</string>
+    <string name="map_near_me_asking">Разрешите доступ к местоположению, чтобы увидеть, где вы.</string>
+    <string name="map_near_me_timed_out">Местоположение пока не определено. Проверьте, что геолокация включена, и попробуйте снова.</string>
+    <string name="map_location_permission_denied">Приложению запрещено использовать местоположение. Разрешите его в настройках, чтобы увидеть, где вы.</string>
     <string name="map_launch_site_source">Место старта ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">Исходное название: %1$s</string>
     <string name="map_launch_site_altitude_format">Высота %1$d м</string>

@@ -10,6 +10,9 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.LocationAccess
+import com.cloudbasepredictor.ui.places.NearMeAction
+import com.cloudbasepredictor.ui.places.NearMeCard
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
@@ -63,6 +66,10 @@ data class WebMapRenderState(
     val showsNavigation: Boolean = false,
     /** What the map has to do with the forecast in the same window; null where the map has the window to itself. */
     val pane: WebMapPane? = null,
+    /** The "My location" card of Near me, in the place of that of a selection; null while it is closed. */
+    val nearMe: NearMeCard? = null,
+    /** [com.cloudbasepredictor.ui.places.key] of the status of Near me, for the pages of the browser to tell. */
+    val nearMeStatus: String? = null,
 )
 
 /** The map in a window where the forecast can stand beside it: a tap opens the forecast at once. */
@@ -100,6 +107,15 @@ class WebMapSheetCallbacks(
     /** [center] is the middle of the map, null before it has loaded. */
     val onLaunchSitesClick: (center: PlaceLocation?) -> Unit,
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit,
+)
+
+/** What the Near me button and the "My location" card of the DOM tell. */
+class WebNearMeCallbacks(
+    /** What the browser allows after a tap on Near me, with the position it knows already. */
+    val onAccess: (LocationAccess, PlaceLocation?) -> Unit,
+    /** A button of the card; [NearMeAction.RETRY] the map handles itself as another tap on Near me. */
+    val onAction: (NearMeAction) -> Unit,
+    val onClosed: () -> Unit,
 )
 
 @Preview

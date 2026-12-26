@@ -38,7 +38,7 @@ class MapTouchAreaTest {
                 bearing = 32.0,
                 onFavoritesClick = { clicks += MapTestTags.FAVORITES_CHIP },
                 onSettingsClick = { clicks += MapTestTags.SETTINGS_BUTTON },
-                onCurrentLocationClick = { clicks += MapTestTags.CURRENT_LOCATION_BUTTON },
+                onNearMeClick = { clicks += MapTestTags.CURRENT_LOCATION_BUTTON },
                 onResetNorthClick = { clicks += MapTestTags.NORTH_BUTTON },
                 onMapLayerSelected = {},
             )
@@ -70,7 +70,7 @@ class MapTouchAreaTest {
                 bearing = 32.0,
                 onFavoritesClick = {},
                 onSettingsClick = {},
-                onCurrentLocationClick = {},
+                onNearMeClick = {},
                 onResetNorthClick = {},
                 onMapLayerSelected = {},
             )
