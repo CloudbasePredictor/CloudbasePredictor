@@ -32,7 +32,6 @@ import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
-import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
@@ -51,6 +50,7 @@ import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.di.ForecastModule
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
@@ -314,7 +314,7 @@ class ForecastRouteInstrumentedTest {
 
     /** A new repository has an empty memory cache, like a restarted app. */
     private fun repository(nowMillis: Long, answer: (model: String?) -> OpenMeteoHourlyForecastResponse) =
-        InMemoryForecastRepository(
+        ForecastModule.provideForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
                     override suspend fun getSeaLevelPressure(

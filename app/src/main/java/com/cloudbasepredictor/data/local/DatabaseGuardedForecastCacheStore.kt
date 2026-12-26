@@ -7,9 +7,9 @@ import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
 /**
- * The forecast table for callers outside the forecast repository, such as foehn: it is left alone once
- * [DatabaseErrorManager] has turned the cache off, and a database failure is reported there, so it can turn the
- * cache off or schedule a reset. A failed read is a miss and a failed write is skipped.
+ * The forecast table: it is left alone once [DatabaseErrorManager] has turned the cache off, except that
+ * [deleteAll] always tries, and a database failure is reported there, so it can turn the cache off or schedule a
+ * reset. A failed read is a miss and a failed write is skipped.
  */
 class DatabaseGuardedForecastCacheStore(
     private val delegate: ForecastCacheStore,
@@ -49,7 +49,6 @@ class DatabaseGuardedForecastCacheStore(
     }
 
     override suspend fun deleteAll() {
-        if (!databaseErrorManager.isCacheAvailable) return
         guarded("clear") { delegate.deleteAll() }
     }
 

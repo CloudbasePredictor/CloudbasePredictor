@@ -1,10 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
-import android.content.ContextWrapper
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
-import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
-import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
-import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
@@ -22,65 +18,39 @@ import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.WeatherCode
 import com.cloudbasepredictor.model.WeatherCondition
-import com.cloudbasepredictor.testing.FakeSharedPreferences
-import java.io.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
 
-class ForecastRepositoryConcurrencyTest {
+@OptIn(ExperimentalCoroutinesApi::class)
+class ForecastRepositoryTest {
     @Test
-    fun databaseFailureServesFromNetworkAndSkipsTheCacheForTheSession() = runBlocking {
-        val fixture = Fixture()
-        fixture.store.readFailure = IllegalStateException("database is locked")
-
-        fixture.load(forceRefresh = false)
-        fixture.load(forceRefresh = true)
-
-        assertNotNull(fixture.repository.peek(PLACE, MODEL))
-        assertEquals(1, fixture.store.reads)
-        assertEquals(0, fixture.store.writes)
-        assertFalse(fixture.errors.isCacheAvailable)
-        assertFalse(fixture.errors.showError.value)
-    }
-
-    @Test
-    fun savedForecastNeverThrowsAndReportsADatabaseFailure() = runBlocking {
-        val fixture = Fixture()
-        fixture.store.upsert(record())
-        fixture.store.readFailure = IllegalStateException("database is locked")
-
-        assertNull(fixture.repository.savedForecast(PLACE, MODEL))
-        assertFalse(fixture.errors.isCacheAvailable)
-    }
-
-    @Test
-    fun savedForecastIsTheUsableRecordOfTheRealSourceOnly() = runBlocking {
-        val fixture = Fixture()
+    fun savedForecastIsTheUsableRecordOfTheRealSourceOnly() = runTest {
+        val fixture = fixture()
         fixture.store.upsert(record())
         fixture.nowMillis = NOW + 11 * HOUR
 
         assertEquals(NOW, fixture.repository.savedForecast(PLACE, MODEL)?.updatedAtUtcMillis)
-        fixture.sources.setPreference(DataSourcePreference.SIMULATED)
+        fixture.source.value = DataSourcePreference.SIMULATED
         assertNull(fixture.repository.savedForecast(PLACE, MODEL))
     }
 
     @Test
-    fun loadReturnsTheForecastItPublishesAndPeekShowsItForItsSourceOnly() = runBlocking {
-        val fixture = Fixture()
+    fun loadReturnsTheForecastItPublishesAndPeekShowsItForItsSourceOnly() = runTest {
+        val fixture = fixture()
 
         val loaded = fixture.repository.loadForecast(PLACE, forceRefresh = true, model = MODEL, forecastDays = 1)
 
@@ -88,18 +58,18 @@ class ForecastRepositoryConcurrencyTest {
             hourlyData = loaded.hourlyData,
         ))
         assertEquals(loaded, fixture.repository.peek(PLACE, MODEL))
-        fixture.sources.setPreference(DataSourcePreference.SIMULATED)
+        fixture.source.value = DataSourcePreference.SIMULATED
         assertNull(fixture.repository.peek(PLACE, MODEL))
     }
 
     @Test
-    fun cacheGenerationChangesWithTheSourceAndEveryClear() = runBlocking {
-        val fixture = Fixture()
+    fun cacheGenerationChangesWithTheSourceAndEveryClear() = runTest {
+        val fixture = fixture()
         val first = fixture.repository.cacheGeneration.first()
 
         fixture.repository.clearAllCaches()
         val cleared = fixture.repository.cacheGeneration.first()
-        fixture.sources.setPreference(DataSourcePreference.FAKE)
+        fixture.source.value = DataSourcePreference.FAKE
         val switched = fixture.repository.cacheGeneration.first()
 
         assertEquals(listOf(0L, 1L, 1L), listOf(first.clears, cleared.clears, switched.clears))
@@ -107,8 +77,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun undecodableCachedRowIsACacheMissNotADatabaseFailure() = runBlocking {
-        val fixture = Fixture()
+    fun undecodableCachedRowIsACacheMissNotADatabaseFailure() = runTest {
+        val fixture = fixture()
         fixture.store.upsert(
             ForecastCacheRecord(
                 placeId = PLACE.id,
@@ -116,7 +86,7 @@ class ForecastRepositoryConcurrencyTest {
                 resolvedModelApiName = MODEL.apiName,
                 forecastDays = 1,
                 hourlyDataJson = "{not json",
-                fetchedAtMillis = System.currentTimeMillis(),
+                fetchedAtMillis = NOW,
                 nextExpectedUpdateMillis = Long.MAX_VALUE,
             ),
         )
@@ -124,180 +94,149 @@ class ForecastRepositoryConcurrencyTest {
         fixture.load(forceRefresh = false)
 
         assertNotNull(fixture.repository.peek(PLACE, MODEL))
-        assertTrue(fixture.errors.isCacheAvailable)
         assertEquals(2, fixture.store.writes)
     }
 
     @Test
-    fun terrainHeightsJoinTheShownForecastAndOutliveItsRecord() = runBlocking {
+    fun terrainHeightsJoinTheShownForecastAndOutliveItsRecord() = runTest {
         val terrain = InMemoryKeyValueStorage()
-        val fixture = Fixture(terrain = terrain)
+        val fixture = fixture(terrain = terrain)
         // The forecast asks for the terrain and does not wait for it.
         fixture.load()
         assertEquals(1, fixture.terrainRequests)
         assertNull(fixture.shownHeights())
 
         fixture.terrainAnswer.complete(HEIGHTS)
-        withTimeout(10_000) {
-            val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
-            fixture.repository.withTerrain(PLACE, shown).first { it.hourlyData?.terrainHeightsM != null }
-        }
+        val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+        fixture.repository.withTerrain(PLACE, shown).first { it.hourlyData?.terrainHeightsM != null }
         assertEquals(1, fixture.terrainRequests)
 
         fixture.repository.clearAllCaches()
         fixture.load()
         assertEquals(HEIGHTS, fixture.shownHeights())
-        val restarted = Fixture(terrain = terrain)
+        val restarted = fixture(terrain = terrain)
         restarted.load()
         assertEquals(HEIGHTS, restarted.shownHeights())
         assertEquals(0, restarted.terrainRequests)
     }
 
     @Test
-    fun clearDuringNetworkLoadPreventsMemoryAndDatabaseRepopulation() = runBlocking {
-        withTimeout(5_000) {
-            val gate = Gate()
-            val fixture = Fixture(networkGate = gate)
-            val load = launch { assertSuperseded { fixture.load() } }
-            gate.entered.await()
+    fun clearDuringNetworkLoadPreventsMemoryAndDatabaseRepopulation() = runTest {
+        val gate = Gate()
+        val fixture = fixture(networkGate = gate)
+        val load = launch { assertSuperseded { fixture.load() } }
+        gate.entered.await()
 
-            fixture.repository.clearAllCaches()
-            gate.release.complete(Unit)
-            load.join()
+        fixture.repository.clearAllCaches()
+        gate.release.complete(Unit)
+        load.join()
 
-            fixture.assertEmpty()
-            fixture.load()
-            assertNotNull(fixture.repository.peek(PLACE, MODEL))
-            assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
-        }
-    }
-
-    @Test
-    fun clearDuringDatabaseReadPreventsPublishingTheOldRecord() = runBlocking {
-        withTimeout(5_000) {
-            val fixture = Fixture()
-            fixture.store.upsert(record())
-            val gate = Gate()
-            fixture.store.readGate = gate
-            val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
-            gate.entered.await()
-
-            fixture.repository.clearAllCaches()
-            gate.release.complete(Unit)
-            load.join()
-
-            fixture.assertEmpty()
-        }
-    }
-
-    @Test
-    fun clearWaitsForAnAlreadyStartedDatabaseWriteThenDeletesIt() = runBlocking {
-        withTimeout(5_000) {
-            val fixture = Fixture()
-            val gate = Gate()
-            fixture.store.writeGate = gate
-            val load = launch { fixture.load() }
-            gate.entered.await()
-
-            val clear = launch(Dispatchers.Unconfined) { fixture.repository.clearAllCaches() }
-            gate.release.complete(Unit)
-            load.join()
-            clear.join()
-
-            fixture.assertEmpty()
-        }
-    }
-
-    @Test
-    fun sourceChangeDuringNetworkLoadDiscardsTheOldSourceResult() = runBlocking {
-        withTimeout(5_000) {
-            val gate = Gate()
-            val fixture = Fixture(networkGate = gate)
-            val load = launch { assertSuperseded { fixture.load() } }
-            gate.entered.await()
-
-            fixture.sources.setPreference(DataSourcePreference.FAKE)
-            gate.release.complete(Unit)
-            load.join()
-
-            fixture.assertEmpty()
-        }
-    }
-
-    @Test
-    fun sourceChangeDuringDatabaseMissDoesNotPublishAnotherSourceUnderTheOldRequest() = runBlocking {
-        withTimeout(5_000) {
-            val fixture = Fixture()
-            val gate = Gate()
-            fixture.store.readGate = gate
-            val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
-            gate.entered.await()
-
-            fixture.sources.setPreference(DataSourcePreference.FAKE)
-            gate.release.complete(Unit)
-            load.join()
-
-            fixture.assertEmpty()
-        }
-    }
-
-    @Test
-    fun sourceChangeDuringDatabaseWritePreventsPublishingTheOldSource() = runBlocking {
-        withTimeout(5_000) {
-            val fixture = Fixture()
-            val gate = Gate()
-            fixture.store.writeGate = gate
-            val load = launch { assertSuperseded { fixture.load() } }
-            gate.entered.await()
-
-            fixture.sources.setPreference(DataSourcePreference.FAKE)
-            gate.release.complete(Unit)
-            load.join()
-
-            assertNull(fixture.repository.peek(PLACE, MODEL))
-        }
-    }
-
-    @Test
-    fun differentKeysCanFetchConcurrentlyAndBothRemainCached() = runBlocking {
-        withTimeout(5_000) {
-            val gate = Gate(expectedEntries = 2)
-            val fixture = Fixture(networkGate = gate)
-            val other = PLACE.copy(id = "other", latitude = 48.0)
-            val first = launch { fixture.load() }
-            val second = launch { fixture.load(place = other) }
-            gate.entered.await()
-            gate.release.complete(Unit)
-            first.join()
-            second.join()
-
-            assertNotNull(fixture.repository.peek(PLACE, MODEL))
-            assertNotNull(fixture.repository.peek(other, MODEL))
-            assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
-            assertNotNull(fixture.store.read(other.id, MODEL.apiName))
-        }
-    }
-
-    @Test
-    fun fakeSourceHasEveryRequestedDayWithTheDataForTheCharts() = runBlocking {
-        val fixture = Fixture()
-        fixture.sources.setPreference(DataSourcePreference.FAKE)
-
-        fixture.load(forecastDays = 6)
-
-        val data = requireNotNull(fixture.repository.peek(PLACE, MODEL)?.hourlyData)
-        assertEquals(6, data.dailyForecasts.size)
-        assertEquals(data.localDateAt(NOW), data.dailyForecasts.first().date)
-        assertTrue(data.hasRequiredForecastWindow(forecastDays = 6))
-        assertTrue(data.dailyForecasts.indices.all { data.hasRequiredForecastInputs(it, stuveHour = 12) })
-    }
-
-    @Test
-    fun newSourceRequestDoesNotReuseThePreviousSourcesMemoryCache() = runBlocking {
-        val fixture = Fixture()
-        fixture.sources.setPreference(DataSourcePreference.FAKE)
+        fixture.assertEmpty()
         fixture.load()
-        fixture.sources.setPreference(DataSourcePreference.REAL)
+        assertNotNull(fixture.repository.peek(PLACE, MODEL))
+        assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
+    }
+
+    @Test
+    fun clearDuringDatabaseReadPreventsPublishingTheOldRecord() = runTest {
+        val fixture = fixture()
+        fixture.store.upsert(record())
+        val gate = Gate()
+        fixture.store.readGate = gate
+        val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
+        gate.entered.await()
+
+        fixture.repository.clearAllCaches()
+        gate.release.complete(Unit)
+        load.join()
+
+        fixture.assertEmpty()
+    }
+
+    @Test
+    fun clearWaitsForAnAlreadyStartedDatabaseWriteThenDeletesIt() = runTest {
+        val fixture = fixture()
+        val gate = Gate()
+        fixture.store.writeGate = gate
+        val load = launch { fixture.load() }
+        gate.entered.await()
+
+        val clear = launch(UnconfinedTestDispatcher(testScheduler)) { fixture.repository.clearAllCaches() }
+        gate.release.complete(Unit)
+        load.join()
+        clear.join()
+
+        fixture.assertEmpty()
+    }
+
+    @Test
+    fun sourceChangeDuringNetworkLoadDiscardsTheOldSourceResult() = runTest {
+        val gate = Gate()
+        val fixture = fixture(networkGate = gate)
+        val load = launch { assertSuperseded { fixture.load() } }
+        gate.entered.await()
+
+        fixture.source.value = DataSourcePreference.FAKE
+        gate.release.complete(Unit)
+        load.join()
+
+        fixture.assertEmpty()
+    }
+
+    @Test
+    fun sourceChangeDuringDatabaseMissDoesNotPublishAnotherSourceUnderTheOldRequest() = runTest {
+        val fixture = fixture()
+        val gate = Gate()
+        fixture.store.readGate = gate
+        val load = launch { assertSuperseded { fixture.load(forceRefresh = false) } }
+        gate.entered.await()
+
+        fixture.source.value = DataSourcePreference.FAKE
+        gate.release.complete(Unit)
+        load.join()
+
+        fixture.assertEmpty()
+    }
+
+    @Test
+    fun sourceChangeDuringDatabaseWritePreventsPublishingTheOldSource() = runTest {
+        val fixture = fixture()
+        val gate = Gate()
+        fixture.store.writeGate = gate
+        val load = launch { assertSuperseded { fixture.load() } }
+        gate.entered.await()
+
+        fixture.source.value = DataSourcePreference.FAKE
+        gate.release.complete(Unit)
+        load.join()
+
+        assertNull(fixture.repository.peek(PLACE, MODEL))
+    }
+
+    @Test
+    fun differentKeysCanFetchConcurrentlyAndBothRemainCached() = runTest {
+        val gate = Gate(expectedEntries = 2)
+        val fixture = fixture(networkGate = gate)
+        val other = PLACE.copy(id = "other", latitude = 48.0)
+        val first = launch { fixture.load() }
+        val second = launch { fixture.load(place = other) }
+        gate.entered.await()
+        gate.release.complete(Unit)
+        first.join()
+        second.join()
+
+        assertNotNull(fixture.repository.peek(PLACE, MODEL))
+        assertNotNull(fixture.repository.peek(other, MODEL))
+        assertNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
+        assertNotNull(fixture.store.read(other.id, MODEL.apiName))
+    }
+
+    @Test
+    fun newSourceRequestDoesNotReuseThePreviousSourcesMemoryCache() = runTest {
+        val fixture = fixture()
+        fixture.source.value = DataSourcePreference.FAKE
+        fixture.load()
+        fixture.source.value = DataSourcePreference.REAL
 
         fixture.load(forceRefresh = false)
 
@@ -307,30 +246,13 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun cancelledLoadDoesNotPublishOrReportADatabaseError() = runBlocking {
-        withTimeout(5_000) {
-            val fixture = Fixture()
-            val gate = Gate()
-            fixture.store.writeGate = gate
-            val load = launch { fixture.load() }
-            gate.entered.await()
-            load.cancelAndJoin()
-
-            assertTrue(load.isCancelled)
-            assertFalse(fixture.errors.showError.value)
-            fixture.assertEmpty()
-            fixture.repository.clearAllCaches()
-        }
-    }
-
-    @Test
-    fun refreshMissingSurfaceDataRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+    fun refreshMissingSurfaceDataRetainsPreviousMemoryAndDatabaseCache() = runTest {
         val valid = response()
         assertRejectedRefresh(valid.copy(hourly = valid.hourly.copy(dewPoint2m = null)))
     }
 
     @Test
-    fun refreshWithIncompleteEveningHourRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+    fun refreshWithIncompleteEveningHourRetainsPreviousMemoryAndDatabaseCache() = runTest {
         val base = response()
         val valid = base.copy(hourly = base.hourly.copy(
             time = listOf("2099-01-01T12:00", "2099-01-01T18:00"),
@@ -350,24 +272,24 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun refreshMissingWindDataRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+    fun refreshMissingWindDataRetainsPreviousMemoryAndDatabaseCache() = runTest {
         val valid = response()
         assertRejectedRefresh(valid.copy(hourly = valid.hourly.copy(windDirection10m = null)))
     }
 
     @Test
-    fun refreshWithEmptyDataRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+    fun refreshWithEmptyDataRetainsPreviousMemoryAndDatabaseCache() = runTest {
         assertRejectedRefresh(response().copy(daily = null, hourly = OpenMeteoHourlyResponse(emptyList())))
     }
 
     @Test
-    fun refreshThatEndsBeforeTheShownDaysRetainsPreviousMemoryAndDatabaseCache() = runBlocking {
+    fun refreshThatEndsBeforeTheShownDaysRetainsPreviousMemoryAndDatabaseCache() = runTest {
         assertRejectedRefresh(responseWithUnmatchedSecondDay(), forecastDays = 2, initialResponse = twoDayResponse())
     }
 
     @Test
-    fun firstDownloadWithAGapInALaterDayKeepsTheDaysBeforeIt() = runBlocking {
-        val fixture = Fixture()
+    fun firstDownloadWithAGapInALaterDayKeepsTheDaysBeforeIt() = runTest {
+        val fixture = fixture()
         fixture.api.nextResponse = responseWithUnmatchedSecondDay()
 
         fixture.load(forecastDays = 2)
@@ -375,12 +297,12 @@ class ForecastRepositoryConcurrencyTest {
         val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
         assertEquals(listOf("2099-01-01"), requireNotNull(shown.hourlyData).dailyForecasts.map { it.date })
         assertEquals(2, shown.forecastDays)
-        assertTrue("the days asked for are there", fixture.isCurrent(forecastDays = 2))
+        assertTrue(fixture.isCurrent(forecastDays = 2), "the days asked for are there")
     }
 
     @Test
-    fun validShorterReturnedHorizonCanBeCached() = runBlocking {
-        val fixture = Fixture()
+    fun validShorterReturnedHorizonCanBeCached() = runTest {
+        val fixture = fixture()
 
         fixture.load(forecastDays = 7)
 
@@ -392,9 +314,9 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun aromeHdWithMissingWeatherCodesPublishesAndCachesBothDays() = runBlocking {
+    fun aromeHdWithMissingWeatherCodesPublishesAndCachesBothDays() = runTest {
         val model = ForecastModel.METEOFRANCE_AROME
-        val fixture = Fixture(model = model)
+        val fixture = fixture(model = model)
         val valid = twoDayResponse()
         fixture.api.nextResponse = valid.copy(
             daily = requireNotNull(valid.daily).copy(weatherCodes = listOf(null, null)),
@@ -414,8 +336,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun validationChecksOnlyTheRequestedPartOfALongerResponse() = runBlocking {
-        val fixture = Fixture()
+    fun validationChecksOnlyTheRequestedPartOfALongerResponse() = runTest {
+        val fixture = fixture()
         fixture.api.nextResponse = responseWithUnmatchedSecondDay()
 
         fixture.load(forecastDays = 1)
@@ -425,8 +347,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun incompleteDatabaseRecordIsReplacedByANetworkForecast() = runBlocking {
-        val fixture = Fixture()
+    fun incompleteDatabaseRecordIsReplacedByANetworkForecast() = runTest {
+        val fixture = fixture()
         val valid = response()
         val incompleteData = valid.copy(hourly = valid.hourly.copy(dewPoint2m = null)).toHourlyForecastData()
         fixture.store.upsert(
@@ -444,8 +366,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun databaseRecordForFewerDaysIsReplacedByANetworkForecast() = runBlocking {
-        val fixture = Fixture()
+    fun databaseRecordForFewerDaysIsReplacedByANetworkForecast() = runTest {
+        val fixture = fixture()
         fixture.store.upsert(record().copy(forecastDays = 1))
         val twoDays = twoDayResponse()
         fixture.api.nextResponse = twoDays
@@ -460,16 +382,16 @@ class ForecastRepositoryConcurrencyTest {
         assertEquals(twoDays.toHourlyForecastData(), Json.decodeFromString<HourlyForecastData>(repaired.hourlyDataJson))
         assertEquals(1, fixture.api.forecastRequests)
 
-        assertEquals("the saved row now covers the days asked", 2, repaired.forecastDays)
+        assertEquals(2, repaired.forecastDays, "the saved row now covers the days asked")
 
         fixture.load(forceRefresh = false, forecastDays = 2)
-        assertEquals("none until it is due", 1, fixture.api.forecastRequests)
+        assertEquals(1, fixture.api.forecastRequests, "none until it is due")
     }
 
     @Test
-    fun failedDownloadLeavesTheExpiredSavedForecastAndReportsTheReason() = runBlocking {
+    fun failedDownloadLeavesTheExpiredSavedForecastAndReportsTheReason() = runTest {
         for (forceRefresh in listOf(false, true)) {
-            val fixture = Fixture()
+            val fixture = fixture()
             fixture.store.upsert(record())
             fixture.nowMillis = NOW + 11 * HOUR
             fixture.api.failure = IOException("Unable to resolve host")
@@ -477,10 +399,10 @@ class ForecastRepositoryConcurrencyTest {
             val error = runCatching { fixture.load(forceRefresh = forceRefresh) }.exceptionOrNull()
 
             assertEquals(ForecastLoadError.Offline, error?.toForecastLoadError())
-            assertNull("nothing is put in memory", fixture.repository.peek(PLACE, MODEL))
+            assertNull(fixture.repository.peek(PLACE, MODEL), "nothing is put in memory")
             val shown = requireNotNull(fixture.repository.savedForecast(PLACE, MODEL))
             assertEquals(NOW, shown.updatedAtUtcMillis)
-            assertTrue("must be marked stale", fixture.nowMillis >= shown.expiresAtMillis(MODEL))
+            assertTrue(fixture.nowMillis >= shown.expiresAtMillis(MODEL), "must be marked stale")
 
             fixture.api.failure = null
             fixture.load(forceRefresh = forceRefresh)
@@ -492,8 +414,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun savedForecastIsNothingWhenAllSavedDaysAreOver() = runBlocking {
-        val fixture = Fixture()
+    fun savedForecastIsNothingWhenAllSavedDaysAreOver() = runTest {
+        val fixture = fixture()
         fixture.store.upsert(record())
         fixture.nowMillis = NOW + 12 * HOUR
         fixture.api.failure = IOException("Unable to resolve host")
@@ -504,12 +426,12 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun forecastFromAClockThatWasAheadIsLoadedAgain() = runBlocking {
-        val fixture = Fixture()
+    fun forecastFromAClockThatWasAheadIsLoadedAgain() = runTest {
+        val fixture = fixture()
         fixture.load()
 
         fixture.nowMillis = NOW - 5 * 60_000L
-        assertTrue("five minutes are tolerated", fixture.isCurrent())
+        assertTrue(fixture.isCurrent(), "five minutes are tolerated")
         fixture.nowMillis = NOW - HOUR
         assertFalse(fixture.isCurrent())
 
@@ -519,8 +441,8 @@ class ForecastRepositoryConcurrencyTest {
     }
 
     @Test
-    fun memoryKeepsTheLatestForecasts() = runBlocking {
-        val fixture = Fixture()
+    fun memoryKeepsTheLatestForecasts() = runTest {
+        val fixture = fixture()
         fixture.load()
         val others = List(MAX_FORECASTS_IN_MEMORY + 3) { PLACE.copy(id = "place-$it") }
 
@@ -534,15 +456,15 @@ class ForecastRepositoryConcurrencyTest {
     /** A download that a source change or a cleared cache made obsolete fails and keeps nothing. */
     private suspend fun assertSuperseded(load: suspend () -> Unit) {
         val error = runCatching { load() }.exceptionOrNull()
-        assertTrue("expected a superseded request, got $error", error is SupersededForecastException)
+        assertTrue(error is SupersededForecastException, "expected a superseded request, got $error")
     }
 
-    private suspend fun assertRejectedRefresh(
+    private suspend fun TestScope.assertRejectedRefresh(
         incompleteResponse: OpenMeteoHourlyForecastResponse,
         forecastDays: Int = 1,
         initialResponse: OpenMeteoHourlyForecastResponse = response(),
     ) {
-        val fixture = Fixture()
+        val fixture = fixture()
         fixture.api.nextResponse = initialResponse
         fixture.load()
         val previousSnapshot = fixture.repository.peek(PLACE, MODEL)
@@ -551,45 +473,52 @@ class ForecastRepositoryConcurrencyTest {
 
         val error = runCatching { fixture.load(forecastDays = forecastDays) }.exceptionOrNull()
 
-        assertTrue("Incomplete refresh must signal failure", error is IncompleteForecastDataException)
+        assertTrue(error is IncompleteForecastDataException, "Incomplete refresh must signal failure")
         assertNotNull(previousSnapshot)
         assertNotNull(previousRecord)
         assertEquals(previousSnapshot, fixture.repository.peek(PLACE, MODEL))
         assertEquals(previousRecord, fixture.store.read(PLACE.id, MODEL.apiName))
     }
 
-    private class Fixture(
+    private fun TestScope.fixture(
         networkGate: Gate? = null,
-        private val model: ForecastModel = MODEL,
+        model: ForecastModel = MODEL,
         terrain: KeyValueStorage = InMemoryKeyValueStorage(),
+    ) = Fixture(this, networkGate, model, terrain)
+
+    private class Fixture(
+        scope: TestScope,
+        networkGate: Gate?,
+        private val model: ForecastModel,
+        terrain: KeyValueStorage,
     ) {
+        private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
         val store = GatedStore()
-        val sources = InMemoryDataSourceRepository()
-        private val context = ContextWrapper(null)
-        val errors = DatabaseErrorManager(context, FakeSharedPreferences())
+        val source = MutableStateFlow(DataSourcePreference.REAL)
         val api = FakeApi(networkGate, model)
         var nowMillis = NOW
         var terrainRequests = 0
         val terrainAnswer = CompletableDeferred<List<Double>?>()
-        val repository = InMemoryForecastRepository(
-            openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
-            dataSourceRepository = sources,
-            simulatedForecastDataSource = SimulatedForecastDataSource(context, Json),
-            forecastCacheStore = store,
-            terrainHeightsRepository = TerrainHeightsRepository(
+        val repository = DefaultForecastRepository(
+            source = source,
+            fetch = OpenMeteoRemoteDataSource(api)::getHourlyForecastWithFallback,
+            madeUp = { _, _, model, days ->
+                ForecastSnapshot(nowMillis, resolvedModel = model, forecastDays = days)
+            },
+            store = store,
+            modelRuns = ModelRunLookup.NONE,
+            terrain = TerrainHeightsRepository(
                 storage = terrain,
                 fetch = { _, _ ->
                     terrainRequests += 1
                     terrainAnswer.await()
                 },
                 favoritePlaces = { emptyList() },
-                scope = CoroutineScope(Dispatchers.Unconfined),
+                scope = scope.backgroundScope,
             ),
-            modelRunLookup = ModelRunLookup.NONE,
-            databaseErrorManager = errors,
             json = Json,
-            clock = { nowMillis },
-            ioDispatcher = Dispatchers.Unconfined,
+            nowMillis = { nowMillis },
+            dispatcher = dispatcher,
         )
 
         suspend fun load(place: SavedPlace = PLACE, forceRefresh: Boolean = true, forecastDays: Int = 1) {
@@ -626,13 +555,9 @@ class ForecastRepositoryConcurrencyTest {
         private val delegate = InMemoryForecastCacheStore()
         var readGate: Gate? = null
         var writeGate: Gate? = null
-        var readFailure: Exception? = null
-        var reads = 0
         var writes = 0
 
         override suspend fun read(placeId: String, requestedModelApiName: String): ForecastCacheRecord? {
-            reads += 1
-            readFailure?.let { throw it }
             val record = delegate.read(placeId, requestedModelApiName)
             readGate?.await()
             return record

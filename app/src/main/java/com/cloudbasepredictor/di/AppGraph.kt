@@ -32,6 +32,7 @@ import kotlin.reflect.KClass
     bindingContainers = [
         DatabaseModule::class,
         DispatcherModule::class,
+        ForecastModule::class,
         NetworkModule::class,
         RepositoryModule::class,
     ],
