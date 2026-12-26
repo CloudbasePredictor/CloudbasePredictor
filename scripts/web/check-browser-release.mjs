@@ -1800,6 +1800,31 @@ async function exerciseForecastMapPanel(client) {
     `chart ${closed.height} -> ${open.height} px, bottom ${open.y + open.height}, map top ${map.y}`,
   );
 
+  // By default the browser takes a touch over once the finger moves. The finger drags the panel down, and a drag
+  // that is interrupted all the same must not leave it half open.
+  const handle = { x: open.x + open.width / 2, y: open.y + open.height + 12 };
+  await sendTouch(client, "touchStart", [handle]);
+  for (let moved = 4; moved <= 80; moved += 4) {
+    await sendTouch(client, "touchMove", [{ x: handle.x, y: handle.y + moved }]);
+    await waitForBrowserPaint(client);
+  }
+  // The accessibility tree follows the drawing a little later.
+  await delay(500);
+  const dragged = await chartBounds();
+  check(
+    "a finger drags the map panel",
+    dragged.height >= open.height + 40,
+    `chart ${open.height} -> ${dragged.height} px after 80 px`,
+  );
+  await sendTouch(client, "touchCancel", []);
+  await delay(500);
+  const rested = await chartBounds();
+  check(
+    "map panel opens again after an interrupted drag",
+    Math.abs(rested.height - open.height) <= 1,
+    `chart ${dragged.height} -> ${rested.height} px`,
+  );
+
   // The selected point's red dot lies under the crosshair, so look at the arm outside the dot.
   const center = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
   const crosshair = await evaluate(client, `(() => {

@@ -87,6 +87,7 @@ internal actual fun WebForecastMapPanel(
     val handleHeightPx = with(density) { MapPanelHandleHeight.toPx() }
     val panelHeight = remember { Animatable(0f) }
     val maxPanelPx = with(density) { maxMapHeight.toPx() }
+    val currentMaxPanelPx by rememberUpdatedState(maxPanelPx)
     val currentOnHeightChanged = rememberUpdatedState(onHeightChanged)
 
     // An open map follows a resized or rotated window.
@@ -95,6 +96,14 @@ internal actual fun WebForecastMapPanel(
     }
     LaunchedEffect(panelHeight, handleHeightPx) {
         snapshotFlow { panelHeight.value }.collect { height -> currentOnHeightChanged.value(height + handleHeightPx) }
+    }
+
+    // Also after an interrupted drag, as when the browser takes the touch over: the panel never rests half open.
+    fun settlePanel() {
+        scope.launch {
+            val isOpen = panelHeight.value > currentMaxPanelPx * SNAP_THRESHOLD_FRACTION
+            panelHeight.animateTo(if (isOpen) currentMaxPanelPx else 0f, tween(SNAP_ANIMATION_MILLIS))
+        }
     }
 
     var lastUpdateMs by remember { mutableLongStateOf(0L) }
@@ -150,24 +159,15 @@ internal actual fun WebForecastMapPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(MapPanelHandleHeight)
-                        .pointerInput(maxPanelPx) {
+                        .pointerInput(Unit) {
                             detectDragGestures(
                                 onDrag = { change, dragAmount ->
                                     change.consume()
-                                    val next = (panelHeight.value - dragAmount.y).coerceIn(0f, maxPanelPx)
+                                    val next = (panelHeight.value - dragAmount.y).coerceIn(0f, currentMaxPanelPx)
                                     scope.launch { panelHeight.snapTo(next) }
                                 },
-                                onDragEnd = {
-                                    scope.launch {
-                                        val target =
-                                            if (panelHeight.value > maxPanelPx * SNAP_THRESHOLD_FRACTION) {
-                                                maxPanelPx
-                                            } else {
-                                                0f
-                                            }
-                                        panelHeight.animateTo(target, tween(SNAP_ANIMATION_MILLIS))
-                                    }
-                                },
+                                onDragEnd = { settlePanel() },
+                                onDragCancel = { settlePanel() },
                             )
                         },
                     contentAlignment = Alignment.Center,
