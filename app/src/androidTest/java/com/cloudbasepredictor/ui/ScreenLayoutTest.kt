@@ -27,6 +27,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -501,7 +502,8 @@ class ScreenLayoutTest {
 
     /**
      * A phone on its side with the forecast beside the map leaves the map a short, narrow pane; the
-     * narrowest is that of a 640 x 360 dp phone, with its status and gesture bars.
+     * narrowest is that of a 640 x 360 dp phone, with gesture or three-button navigation at the bottom.
+     * With the tall card of a launch site at font scale 2, the credits still keep one whole line.
      */
     @Test
     fun mapPaneBesideForecast_keepsControlsApart() {
@@ -510,8 +512,9 @@ class ScreenLayoutTest {
             cases = LANGUAGES.flatMap { language ->
                 listOf(1f, 1.3f, 2f).flatMap { font ->
                     listOf(
-                        LayoutCase(MAP_PANE_BESIDE_FORECAST, font, language),
-                        LayoutCase(NARROWEST_MAP_PANE, font, language, SystemBars.PHONE_ON_ITS_SIDE),
+                        LayoutCase(MAP_PANE_BESIDE_FORECAST, font, language, SystemBars.SIDE_BUTTONS),
+                        LayoutCase(NARROWEST_MAP_PANE, font, language, SystemBars.GESTURE),
+                        LayoutCase(NARROWEST_MAP_PANE, font, language, SystemBars.THREE_BUTTON),
                     )
                 }
             },
@@ -550,6 +553,7 @@ class ScreenLayoutTest {
      * keep a sliver that still takes taps.
      */
     private fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean) {
+        checkCreditsLine()
         val top = topTags.map { node(hasTestTag(it)) }
         val bottom = listOf(MapTestTags.LAYER_BUTTON, MapTestTags.CURRENT_LOCATION_BUTTON)
             .map { tag -> nodes(hasTestTag(tag)).filter { it.layoutInfo.isPlaced } }
@@ -578,6 +582,29 @@ class ScreenLayoutTest {
         )
     }
 
+    /** The credits show at least their first line whole, above the navigation bar and below the card. */
+    private fun LayoutCheck.checkCreditsLine() {
+        val strip = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
+        val text = node(
+            hasAnyAncestor(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)) and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
+            useUnmergedTree = true,
+        )
+        // The node is the visible part of the scrolling text, from the strip's top to the bar.
+        val visible = text.boundsDp()
+        val lineBottom = visible.top + MAP_CREDITS_PADDING_DP +
+            text.textLayout().getLineBottom(0) / text.layoutInfo.density.density
+        val visibleBottom = visible.bottom - case.systemBars.navigationBottom
+        require(lineBottom <= visibleBottom + 1) {
+            "the first line of the credits ends at $lineBottom dp, below the bar at $visibleBottom dp"
+        }
+        nodes(hasTestTag(MapTestTags.SELECTION_CARD)).forEach { card ->
+            require(card.boundsDp().bottom <= strip.top + 1) {
+                "the card at ${card.boundsDp()} covers the credits at $strip"
+            }
+        }
+    }
+
     private fun LayoutCheck.checkMapButtonPlaces(
         topEnd: SemanticsNode,
         layerButton: SemanticsNode,
@@ -589,9 +616,11 @@ class ScreenLayoutTest {
         val layer = layerButton.boundsDp()
         val location = locationButton.boundsDp()
         val attribution = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
+        // The bars and the cutout at the side move the edge in.
+        val edge = case.size.width.value - case.systemBars.safeEnd
         listOf(layer, location).forEach { button ->
-            require(abs(case.size.width.value - MAP_EDGE_DP - button.right) <= 1) {
-                "a map button ends at ${button.right} dp, not $MAP_EDGE_DP dp before the edge"
+            require(abs(edge - MAP_EDGE_DP - button.right) <= 1) {
+                "a map button ends at ${button.right} dp, not $MAP_EDGE_DP dp before the edge at $edge dp"
             }
             require(button.top >= settings.bottom + MAP_BUTTON_GAP_DP - 1) {
                 "a map button at ${button.top} dp climbs over the button above at ${settings.bottom} dp"
@@ -719,7 +748,8 @@ class ScreenLayoutTest {
      * middle; [isCentred] content also keeps the same margin on both sides.
      */
     private fun LayoutCheck.checkReadableWidth(content: List<SemanticsNode>, isCentred: Boolean) {
-        val width = case.size.width.value
+        // The band stands in what the navigation bar at the side leaves free.
+        val width = case.size.width.value - case.systemBars.navigationEnd
         val maxWidth = ReadableContentMaxWidth.value
         if (width <= maxWidth) return
         val bounds = content.map { it.boundsDp() }
@@ -781,6 +811,9 @@ class ScreenLayoutTest {
         // The map buttons: their margin to the edge, the room between them and how far the lowest
         // stands above the attribution without a card (the empty card's padding and the gap).
         const val MAP_EDGE_DP = 12f
+
+        // Above the first line of the credits, inside their scroll.
+        const val MAP_CREDITS_PADDING_DP = 3f
         const val MAP_BUTTON_GAP_DP = 8f
         const val MAP_BUTTONS_ABOVE_ATTRIBUTION_DP = 32f
 
