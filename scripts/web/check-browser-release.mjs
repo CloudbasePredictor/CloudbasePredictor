@@ -2905,19 +2905,25 @@ async function exerciseZoomButtons(client, mapUrl) {
   await pressKey(client, "-", 189);
   await waitForZoom(12, "the − key zooms the focused map out");
 
-  // Up to the closest level with the keys, two levels at a time, each once the one before has ended.
-  const pressUntil = async (key, keyCode, limit) => {
-    for (let step = 0; step < 10 && Math.abs((await camera()).zoom - limit) >= 0.01; step++) {
+  // With the keys, two levels at a time, each once the one before has ended, until a press moves nothing more.
+  const pressUntilStopped = async (key, keyCode) => {
+    for (let step = 0; step < 14; step++) {
       const before = (await camera()).zoom;
       await pressKey(client, key, keyCode, SHIFT_KEY);
-      await checkEventually(`${key} moves the map from zoom ${before}`, camera, (value) => value.zoom !== before);
+      const deadline = performance.now() + 1_500;
+      while ((await camera()).zoom === before && performance.now() < deadline) await delay(100);
+      if ((await camera()).zoom === before) return before;
     }
-    // One more press at the limit.
-    await pressKey(client, key, keyCode, SHIFT_KEY);
-    await delay(800);
+    return (await camera()).zoom;
   };
-  await pressUntil("=", 187, 19);
-  await waitForZoom(19, "the keys stop at the closest level");
+  // MapLibre's own limits: 22 at the closest, and at the farthest 0 or, on a map taller than the 512 px world,
+  // where the world is as high as the map.
+  const farthest = () => evaluate(
+    client,
+    `Math.max(0, Math.log2(document.querySelector(".cloudbase-map-canvas").clientHeight / 512))`,
+  );
+  const closestReached = await pressUntilStopped("=", 187);
+  check("the keys stop at MapLibre's closest level, 22", Math.abs(closestReached - 22) < 0.01, String(closestReached));
   await checkEventually("+ turns off at the closest level", buttonState, ([zoomIn, zoomOut]) => zoomIn.off && !zoomOut.off);
   await evaluate(client, `document.querySelector(".cloudbase-map-zoom-in").focus()`);
   await pressKey(client, "Enter", 13);
@@ -2929,19 +2935,30 @@ async function exerciseZoomButtons(client, mapUrl) {
   };
   check(
     "an off + does nothing and keeps the focus",
-    Math.abs(atClosest.zoom - 19) < 0.01 && atClosest.focus.includes("cloudbase-map-zoom-in"),
+    Math.abs(atClosest.zoom - 22) < 0.01 && atClosest.focus.includes("cloudbase-map-zoom-in"),
     JSON.stringify(atClosest),
   );
 
-  await evaluate(client, `document.querySelector(".maplibregl-canvas").focus()`);
-  await pressUntil("-", 189, 2);
-  await waitForZoom(2, "the keys stop at the farthest level");
-  await checkEventually("− turns off at the farthest level", buttonState, ([zoomIn, zoomOut]) => !zoomIn.off && zoomOut.off);
-  await clickButton(".cloudbase-map-zoom-out");
-  await delay(800);
-  check("an off − does nothing", Math.abs((await camera()).zoom - 2) < 0.01, JSON.stringify(await camera()));
+  const checkFarthest = async (label) => {
+    await evaluate(client, `document.querySelector(".maplibregl-canvas").focus()`);
+    const reached = await pressUntilStopped("-", 189);
+    const expected = await farthest();
+    check(`${label}: the keys stop where MapLibre stops zooming out`, Math.abs(reached - expected) < 0.02,
+      JSON.stringify({ reached, expected }));
+    await checkEventually(`${label}: − turns off there and + stays on`, buttonState,
+      ([zoomIn, zoomOut]) => !zoomIn.off && zoomOut.off);
+    await clickButton(".cloudbase-map-zoom-out");
+    await delay(800);
+    check(`${label}: an off − does nothing`, Math.abs((await camera()).zoom - reached) < 0.01, JSON.stringify(await camera()));
+    return reached;
+  };
+  const atFarthest = await checkFarthest("390x844");
   await clickButton(".cloudbase-map-zoom-in");
-  await waitForZoom(3, "+ zooms in again from the farthest level");
+  await waitForZoom(Math.floor(atFarthest + 0.01) + 1, "+ zooms in again from the farthest level");
+  // A map taller than the world at zoom 2 stops zooming out above 2.
+  await resizeWindow(client, { width: 1000, height: 2300, mobile: false });
+  await waitForMap(client, "map at 1000x2300");
+  const tallFarthest = await checkFarthest("1000x2300");
 
   const sizes = [];
   for (const size of [{ width: 320, height: 568 }, { width: 1440, height: 900 }, { width: 640, height: 320 }, { width: 740, height: 360 }]) {
@@ -2949,7 +2966,7 @@ async function exerciseZoomButtons(client, mapUrl) {
     await waitForMap(client, `map at ${size.width}x${size.height}`);
     sizes.push(await checkLayout(client, `${size.width}x${size.height}`));
   }
-  return { start, afterClicks, atClosest, sizes };
+  return { start, afterClicks, atClosest, atFarthest, tallFarthest, sizes };
 }
 
 /**

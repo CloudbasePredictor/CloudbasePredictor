@@ -30,7 +30,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapZoom
+import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.model.ManualFavoriteInputError
@@ -674,17 +674,19 @@ private class MapLibreBinding(
     private fun zoomStep(zoomIn: Boolean) {
         val currentMap = map ?: return
         val zoom = currentMap.getZoom()
-        if (if (zoomIn) !MapZoom.canZoomIn(zoom) else !MapZoom.canZoomOut(zoom)) return
-        val target = zoomSteps.next(zoom, isAnimating = isZoomStepRunning, zoomIn = zoomIn)
-        currentMap.easeTo(zoomStepOptions(target, MapZoom.STEP_MILLIS))
-        // Set after easeTo, which ends the step before with a moveend.
-        isZoomStepRunning = true
+        val limits = currentMap.zoomLimits()
+        if (if (zoomIn) !limits.canZoomIn(zoom) else !limits.canZoomOut(zoom)) return
+        val target = zoomSteps.next(limits, zoom, isAnimating = isZoomStepRunning, zoomIn = zoomIn)
+        currentMap.easeTo(zoomStepOptions(target, MapZoomLimits.STEP_MILLIS))
+        // Read after easeTo, which ends the step before with a moveend; with reduced motion it ends at once.
+        isZoomStepRunning = currentMap.isEasing()
     }
 
     private fun updateZoomButtons(currentMap: MapLibreMap) {
         val zoom = currentMap.getZoom()
-        zoomInButton?.markOff(!MapZoom.canZoomIn(zoom))
-        zoomOutButton?.markOff(!MapZoom.canZoomOut(zoom))
+        val limits = currentMap.zoomLimits()
+        zoomInButton?.markOff(!limits.canZoomIn(zoom))
+        zoomOutButton?.markOff(!limits.canZoomOut(zoom))
     }
 
     /** The one entry point of Near me: today the location button, later maybe a chip. */
@@ -835,8 +837,6 @@ private class MapLibreBinding(
                 longitude = camera.longitude,
                 latitude = camera.latitude,
                 zoom = camera.zoom,
-                minZoom = MapZoom.MIN,
-                maxZoom = MapZoom.MAX,
             ),
         )
         map = createdMap
@@ -880,7 +880,11 @@ private class MapLibreBinding(
             hasTileSinceError = false
             status.showMapError(strings.mapProviderError)
         }
-        resizeObserver = createResizeObserver { createdMap.resize() }.also { observer ->
+        // A taller map has a higher least zoom.
+        resizeObserver = createResizeObserver {
+            createdMap.resize()
+            updateZoomButtons(createdMap)
+        }.also { observer ->
             observer.observe(host)
         }
         syncMap(state, force = true)

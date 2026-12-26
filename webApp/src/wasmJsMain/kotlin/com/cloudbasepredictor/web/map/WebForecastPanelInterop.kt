@@ -4,7 +4,6 @@ package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapZoom
 import com.cloudbasepredictor.model.PlaceLocation
 import kotlin.js.JsAny
 import kotlin.js.Promise
@@ -37,8 +36,6 @@ internal object WebForecastPanelInterop {
             longitude = camera.longitude,
             latitude = camera.latitude,
             zoom = camera.zoom,
-            minZoom = MapZoom.MIN,
-            maxZoom = MapZoom.MAX,
         ),
     )
 

@@ -5,8 +5,10 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
+import com.cloudbasepredictor.data.map.MapZoomLimits
 import kotlin.js.JsAny
 import kotlin.js.Promise
+import kotlin.math.log2
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLElement
 
@@ -73,16 +75,12 @@ internal fun mapOptions(
     longitude: Double,
     latitude: Double,
     zoom: Double,
-    minZoom: Double,
-    maxZoom: Double,
 ): JsAny = js(
     """({
         container: container,
         style: style,
         center: [longitude, latitude],
         zoom: zoom,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
         attributionControl: false
     })""",
 )
@@ -208,3 +206,25 @@ internal fun MapLibreMap.cameraPosition(): MapCameraPosition {
     val center = getCenter()
     return MapCameraPosition(latitude = center.lat, longitude = center.lng, zoom = getZoom())
 }
+
+/**
+ * The zoom limits the map really has: MapLibre's own, and above its least zoom the level at which the world is
+ * as high as the map, below which MapLibre does not zoom out (a tall window, the 512 px tiles of the map).
+ */
+internal fun MapLibreMap.zoomLimits(): MapZoomLimits {
+    val worldFloor = log2(mapContainerHeight(this) / MAP_TILE_SIZE_PX)
+    return MapZoomLimits(min = maxOf(mapMinZoom(this), worldFloor), max = mapMaxZoom(this))
+}
+
+/** Whether the map still eases to the end of a step; with reduced motion MapLibre jumps there at once. */
+internal fun MapLibreMap.isEasing(): Boolean = mapIsEasing(this)
+
+private fun mapMinZoom(map: MapLibreMap): Double = js("map.getMinZoom()")
+
+private fun mapMaxZoom(map: MapLibreMap): Double = js("map.getMaxZoom()")
+
+private fun mapContainerHeight(map: MapLibreMap): Double = js("map.getContainer().clientHeight")
+
+private fun mapIsEasing(map: MapLibreMap): Boolean = js("map.isEasing()")
+
+private const val MAP_TILE_SIZE_PX = 512.0

@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -29,7 +30,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapZoom
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.ShellInput
@@ -97,7 +97,7 @@ class MapScreenTest {
      */
     @Test
     fun zoomButtons_stepAroundTheMiddle_andTurnOffAtTheLimit() {
-        val start = MapCameraData(latitude = 47.6631, longitude = 11.5217, zoom = MapZoom.MAX - 1)
+        val start = MapCameraData(latitude = 47.6631, longitude = 11.5217, zoom = MAP_ZOOM_LIMITS.max - 1)
         val view = AtomicReference<DoubleArray>()
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -119,15 +119,54 @@ class MapScreenTest {
         }
 
         composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled().performClick()
-        waitForZoom(MapZoom.MAX)
+        waitForZoom(MAP_ZOOM_LIMITS.max)
         composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsNotEnabled()
         val (latitude, longitude) = view.get().let { it[0] to it[1] }
         assertEquals(start.latitude, latitude, CENTER_EPSILON_DEGREES)
         assertEquals(start.longitude, longitude, CENTER_EPSILON_DEGREES)
 
         composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON).assertIsEnabled().performClick()
-        waitForZoom(MapZoom.MAX - 1)
+        waitForZoom(MAP_ZOOM_LIMITS.max - 1)
         composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled()
+    }
+
+    /** − turns off where the map stops zooming out, the world as high as the map, not before and not after. */
+    @Test
+    fun zoomOut_turnsOffWhereTheMapStops() {
+        val start = MapCameraData(latitude = 47.66, longitude = 11.52, zoom = 3.0)
+        val view = AtomicReference<Double>()
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                MapScreen(
+                    uiState = MapUiState(initialCamera = start),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    onVisibleBoundsChanged = { _, _, _, _, zoom -> view.set(zoom) },
+                )
+            }
+        }
+        val zoomOut = composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON)
+        fun isOff() = zoomOut.fetchSemanticsNode().config.contains(SemanticsProperties.Disabled)
+        composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) { view.get() != null }
+        repeat(MAX_ZOOM_OUT_STEPS) {
+            if (isOff()) return@repeat
+            val before = view.get()
+            zoomOut.performClick()
+            composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+                view.get() != before || isOff()
+            }
+            composeRule.waitForIdle()
+        }
+        assertTrue("− is still on at zoom ${view.get()}", isOff())
+        val floor = view.get()
+        // A tap on the off button moves nothing.
+        zoomOut.performClick()
+        composeRule.waitForIdle()
+        Thread.sleep(MAP_SETTLE_MILLIS)
+        assertEquals(floor, view.get(), ZOOM_EPSILON)
     }
 
     @Test
@@ -560,6 +599,10 @@ class MapScreenTest {
         private const val MAP_INTERACTION_TIMEOUT_MILLIS = 15_000L
         private const val CAMERA_MOVE_EPSILON_DEGREES = 0.00001
         private const val ZOOM_EPSILON = 0.01
+
+        // From zoom 3 to the least zoom of any phone or tablet, below 2.
+        private const val MAX_ZOOM_OUT_STEPS = 8
+        private const val MAP_SETTLE_MILLIS = 1_000L
 
         // The middle of the visible bounds, which the projection rounds a little.
         private const val CENTER_EPSILON_DEGREES = 0.0005

@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapZoom
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -104,7 +103,6 @@ internal fun MapContent(
             modifier = Modifier.fillMaxSize(),
             baseStyle = mapBaseStyle(mapLayer),
             cameraState = cameraState,
-            zoomRange = MapZoom.MIN.toFloat()..MapZoom.MAX.toFloat(),
             options = MapOptions(
                 ornamentOptions = OrnamentOptions.AllDisabled,
             ),
