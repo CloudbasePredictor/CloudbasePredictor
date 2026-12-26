@@ -325,7 +325,7 @@ class LargeScreenLayoutTest {
         val MAP_CONTROLS = listOf(
             MapTestTags.CLOSE_BUTTON,
             MapTestTags.LAYER_BUTTON,
-            MapTestTags.CURRENT_LOCATION_BUTTON,
+            MapTestTags.NEAR_ME_BUTTON,
             MapTestTags.SETTINGS_BUTTON,
             MapTestTags.FAVORITES_CHIP,
         )

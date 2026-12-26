@@ -84,7 +84,7 @@ class MapScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).assertIsDisplayed()
     }
 
     @Test

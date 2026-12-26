@@ -104,7 +104,7 @@ class MapAttributionOverlayTest {
                             bearing = 0.0,
                             onFavoritesClick = {},
                             onSettingsClick = {},
-                            onCurrentLocationClick = {},
+                            onNearMeClick = {},
                             onResetNorthClick = {},
                             onMapLayerSelected = {},
                             card = { Box(Modifier.fillMaxWidth().height(400.dp).testTag(TALL_CARD_TAG)) },
@@ -181,7 +181,7 @@ class MapAttributionOverlayTest {
                         bearing = 0.0,
                         onFavoritesClick = {},
                         onSettingsClick = {},
-                        onCurrentLocationClick = {},
+                        onNearMeClick = {},
                         onResetNorthClick = {},
                         onMapLayerSelected = {},
                         attribution = {
@@ -202,7 +202,7 @@ class MapAttributionOverlayTest {
             val strip = composeRule.onNodeWithTag(ATTRIBUTION_OVERLAY).getUnclippedBoundsInRoot()
             val text = composeRule.onNodeWithText(PreviewData.mapAttributionText, useUnmergedTree = true)
                 .getUnclippedBoundsInRoot()
-            val location = composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).getUnclippedBoundsInRoot()
+            val location = composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).getUnclippedBoundsInRoot()
             assertEquals("bar $bar: strip bottom", window.bottom.value, strip.bottom.value, 0.5f)
             assertTrue(
                 "bar $bar: text ends at ${text.bottom}, the bar starts at ${window.bottom - bar}",

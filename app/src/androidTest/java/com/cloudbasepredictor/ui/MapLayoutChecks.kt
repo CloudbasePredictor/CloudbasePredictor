@@ -47,7 +47,7 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
             "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
         }
     }
-    val bottom = listOf(MapTestTags.LAYER_BUTTON, MapTestTags.CURRENT_LOCATION_BUTTON)
+    val bottom = listOf(MapTestTags.LAYER_BUTTON, MapTestTags.NEAR_ME_BUTTON)
         .map { tag -> nodes(hasTestTag(tag)).filter { it.layoutInfo.isPlaced } }
     require(bottom.all { it.isEmpty() } || bottom.all { it.size == 1 }) {
         "only some of the layer and location buttons are placed"

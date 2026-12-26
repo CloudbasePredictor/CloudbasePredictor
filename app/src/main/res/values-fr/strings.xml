@@ -19,7 +19,7 @@
     <string name="cd_favorites">Favoris</string>
     <string name="cd_settings">Paramètres</string>
     <string name="cd_map_layer">Couche de la carte</string>
-    <string name="cd_current_location">Position actuelle</string>
+    <string name="cd_near_me">Près de moi</string>
     <string name="cd_reset_north">Réinitialiser le nord</string>
     <string name="cd_open_map">Ouvrir la carte</string>
     <string name="cd_close_forecast">Fermer les prévisions</string>
@@ -210,7 +210,10 @@
     <string name="map_attribution_title">Attribution de la carte</string>
     <string name="map_attribution_full">Service cartographique : OpenFreeMap\nTuiles vectorielles : © OpenMapTiles\nDonnées cartographiques : © contributeurs OpenStreetMap (ODbL)</string>
     <string name="map_waiting_for_location">En attente de la position de l\'appareil…</string>
-    <string name="map_location_permission_denied">L\'autorisation de localisation est nécessaire pour centrer la carte sur votre position.</string>
+    <string name="map_near_me_title">Ma position</string>
+    <string name="map_near_me_asking">Autorisez la localisation pour voir où vous êtes.</string>
+    <string name="map_near_me_timed_out">Pas encore de position. Vérifiez que la localisation est activée, puis réessayez.</string>
+    <string name="map_location_permission_denied">L\'application ne peut pas utiliser la localisation. Autorisez-la dans les paramètres pour voir où vous êtes.</string>
     <string name="map_launch_site_source">Décollage ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">Nom d\'origine : %1$s</string>
     <string name="map_launch_site_altitude_format">Altitude %1$d m</string>

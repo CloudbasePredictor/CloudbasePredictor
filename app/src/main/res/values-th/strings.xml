@@ -19,7 +19,7 @@
     <string name="cd_favorites">รายการโปรด</string>
     <string name="cd_settings">การตั้งค่า</string>
     <string name="cd_map_layer">ชั้นแผนที่</string>
-    <string name="cd_current_location">ตำแหน่งปัจจุบัน</string>
+    <string name="cd_near_me">ใกล้ฉัน</string>
     <string name="cd_reset_north">รีเซ็ตทิศเหนือ</string>
     <string name="cd_open_map">เปิดแผนที่</string>
     <string name="cd_close_forecast">ปิดการพยากรณ์</string>
@@ -208,7 +208,10 @@
     <string name="map_attribution_title">การระบุแหล่งที่มาของแผนที่</string>
     <string name="map_attribution_full">บริการแผนที่: OpenFreeMap\nไทล์เวกเตอร์: © OpenMapTiles\nข้อมูลแผนที่: © ผู้ร่วมสร้าง OpenStreetMap (ODbL)</string>
     <string name="map_waiting_for_location">กำลังรอตำแหน่งของอุปกรณ์…</string>
-    <string name="map_location_permission_denied">ต้องมีสิทธิ์เข้าถึงตำแหน่งเพื่อจัดกึ่งกลางแผนที่ไปยังตำแหน่งของคุณ</string>
+    <string name="map_near_me_title">ตำแหน่งของฉัน</string>
+    <string name="map_near_me_asking">อนุญาตตำแหน่งเพื่อดูว่าคุณอยู่ที่ไหน</string>
+    <string name="map_near_me_timed_out">ยังไม่ได้ตำแหน่ง ตรวจสอบว่าเปิดตำแหน่งอยู่ แล้วลองอีกครั้ง</string>
+    <string name="map_location_permission_denied">แอปไม่ได้รับอนุญาตให้ใช้ตำแหน่ง อนุญาตในการตั้งค่าเพื่อดูว่าคุณอยู่ที่ไหน</string>
     <string name="map_launch_site_source">จุดบินขึ้น ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">ชื่อเดิม: %1$s</string>
     <string name="map_launch_site_altitude_format">ระดับความสูง %1$d ม.</string>

@@ -38,7 +38,7 @@ class MapTouchAreaTest {
                 bearing = 32.0,
                 onFavoritesClick = { clicks += MapTestTags.FAVORITES_CHIP },
                 onSettingsClick = { clicks += MapTestTags.SETTINGS_BUTTON },
-                onCurrentLocationClick = { clicks += MapTestTags.CURRENT_LOCATION_BUTTON },
+                onNearMeClick = { clicks += MapTestTags.NEAR_ME_BUTTON },
                 onResetNorthClick = { clicks += MapTestTags.NORTH_BUTTON },
                 onMapLayerSelected = {},
             )
@@ -47,7 +47,7 @@ class MapTouchAreaTest {
         val buttons = listOf(
             MapTestTags.FAVORITES_CHIP,
             MapTestTags.SETTINGS_BUTTON,
-            MapTestTags.CURRENT_LOCATION_BUTTON,
+            MapTestTags.NEAR_ME_BUTTON,
             MapTestTags.NORTH_BUTTON,
         )
         buttons.forEach(::assertTakes48Dp)
@@ -70,7 +70,7 @@ class MapTouchAreaTest {
                 bearing = 32.0,
                 onFavoritesClick = {},
                 onSettingsClick = {},
-                onCurrentLocationClick = {},
+                onNearMeClick = {},
                 onResetNorthClick = {},
                 onMapLayerSelected = {},
             )
@@ -78,7 +78,7 @@ class MapTouchAreaTest {
 
         val root = composeRule.onNodeWithTag(MAP).fetchSemanticsNode().boundsInRoot
         val edge = with(composeRule.density) { 12.dp.toPx() }
-        val location = touchArea(MapTestTags.CURRENT_LOCATION_BUTTON)
+        val location = touchArea(MapTestTags.NEAR_ME_BUTTON)
         val layer = touchArea(MapTestTags.LAYER_BUTTON)
         val north = touchArea(MapTestTags.NORTH_BUTTON)
         listOf(location, layer, north).forEach { area ->

@@ -171,6 +171,30 @@ internal fun onBrowserLocationGranted(onGranted: () -> Unit) {
     )
 }
 
+/**
+ * Calls [onState] with what the browser allows for the location, without asking the user: "granted",
+ * "prompt" or "denied", and again each time that changes; "unknown" where the browser cannot tell.
+ */
+internal fun queryBrowserLocationPermission(onState: (String) -> Unit) {
+    js(
+        """
+        if (!globalThis.navigator || !navigator.geolocation) {
+          queueMicrotask(() => onState("denied"));
+        } else if (!navigator.permissions) {
+          queueMicrotask(() => onState("unknown"));
+        } else {
+          navigator.permissions.query({ name: "geolocation" }).then(
+            (status) => {
+              onState(status.state);
+              status.addEventListener("change", () => onState(status.state));
+            },
+            () => onState("unknown")
+          );
+        }
+        """,
+    )
+}
+
 internal fun MapLibreMap.cameraPosition(): MapCameraPosition {
     val center = getCenter()
     return MapCameraPosition(latitude = center.lat, longitude = center.lng, zoom = getZoom())

@@ -8,7 +8,8 @@ object MapTestTags {
     const val ATTRIBUTION_OVERLAY = "map_attribution_overlay"
     const val ADD_MANUAL_FAVORITE_BUTTON = FavoritesPlacesTestTags.ADD_MANUALLY
     const val CLOSE_BUTTON = "map_close_button"
-    const val CURRENT_LOCATION_BUTTON = "map_current_location_button"
+    /** Near me: the map goes to the device and shows the "My location" card. */
+    const val NEAR_ME_BUTTON = "map_near_me_button"
     const val FAVORITES_CHIP = "map_favorites_chip"
     const val FAVORITES_DIALOG = FavoritesPlacesTestTags.SHEET
     const val SHARE_FAVORITES_BUTTON = ForecastTestTags.PLACES_SHARE_ALL
@@ -17,6 +18,7 @@ object MapTestTags {
     const val LAYER_BUTTON = "map_layer_button"
     const val MAP_CONTENT = "map_content"
     const val MANUAL_FAVORITE_DIALOG = "manual_favorite_dialog"
+    const val NEAR_ME_ACTION_BUTTON = "map_near_me_action_button"
     const val NORTH_BUTTON = "map_north_button"
     const val RECENT_CHIP = "map_recent_chip"
     const val RECENT_SHEET = PlacesSheetTestTags.RECENT_SHEET

@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.places.LocationAccess
 import kotlinx.browser.document
 import org.w3c.dom.HTMLDivElement
 import kotlin.js.JsAny
@@ -12,13 +13,19 @@ import kotlin.js.JsAny
 internal class MapDeviceLocation(
     /** The position as it changes; null once the browser refuses it. */
     private val onLocationChanged: (PlaceLocation?) -> Unit,
-    private val onRequestStarted: () -> Unit,
-    private val onLocationFound: () -> Unit,
-    private val onRequestedLocation: (PlaceLocation) -> Unit,
-    private val onRequestFailed: () -> Unit,
+    /**
+     * What the browser allows after [request], with the position it knows already: at once, and again when the
+     * user answers the question of the browser.
+     */
+    private val onAccess: (LocationAccess, PlaceLocation?) -> Unit,
 ) {
     private var isStopped = false
-    private var isRequested = false
+
+    /**
+     * Whether a [request] still waits for its first position or for a refusal. Near me sets it to false when it
+     * closes, so that a late answer of the browser no longer opens it again.
+     */
+    var isRequested = false
     private var watchId: Int? = null
     private var location: PlaceLocation? = null
     private var module: JsAny? = null
@@ -32,16 +39,44 @@ internal class MapDeviceLocation(
         }
     }
 
-    /** Reports the location at once if it is known, else as soon as the device has it. */
-    fun request() {
-        val known = location
-        if (known != null) {
-            onRequestedLocation(known)
-            return
+    /** What the browser allows, once it said so: one question to the browser, kept up to date by its changes. */
+    private var permission: String? = null
+    private var isPermissionQueried = false
+    private val onPermission: (String) -> Unit = permission@{ state ->
+        permission = state
+        if (isStopped || !isRequested) return@permission
+        when (state) {
+            "denied" -> {
+                isRequested = false
+                onAccess(LocationAccess.DENIED, null)
+            }
+            // A browser may keep saying that it asks after the user allowed; a position it gave proves the grant.
+            "prompt" -> if (location == null) {
+                onAccess(LocationAccess.ASK, null)
+            } else {
+                isRequested = false
+                onAccess(LocationAccess.ALLOWED, location)
+            }
+            // Allowed, or the browser cannot tell: then it asks once the watch starts.
+            else -> {
+                onAccess(LocationAccess.ALLOWED, location)
+                if (location != null) isRequested = false
+            }
         }
-        onRequestStarted()
+        if (isRequested && watchId == null) watch()
+    }
+
+    /** Near me: tells what the browser allows and watches the position, which makes the browser ask if it must. */
+    fun request() {
         isRequested = true
-        watch()
+        val known = permission
+        when {
+            known != null -> onPermission(known)
+            !isPermissionQueried -> {
+                isPermissionQueried = true
+                queryBrowserLocationPermission(onPermission)
+            }
+        }
     }
 
     fun showOn(module: JsAny, map: MapLibreMap) {
@@ -77,28 +112,22 @@ internal class MapDeviceLocation(
         if (isStopped) return
         val current = PlaceLocation(latitude = positionLatitude(position), longitude = positionLongitude(position))
         location = current
+        isRequested = false
         onLocationChanged(current)
         render()
-        // Also after a failed request: the watch goes on and may succeed later.
-        onLocationFound()
-        if (isRequested) {
-            isRequested = false
-            onRequestedLocation(current)
-        }
     }
 
+    /** Other errors than a refusal leave the watch on: a position may still come, until Near me times out. */
     private fun onError(denied: Boolean) {
-        if (isStopped) return
-        if (denied) {
-            clearWatch()
-            location = null
-            onLocationChanged(null)
-            dot?.remove()
-            dot = null
-        }
+        if (isStopped || !denied) return
+        clearWatch()
+        location = null
+        onLocationChanged(null)
+        dot?.remove()
+        dot = null
         if (isRequested) {
             isRequested = false
-            onRequestFailed()
+            onAccess(LocationAccess.DENIED, null)
         }
     }
 

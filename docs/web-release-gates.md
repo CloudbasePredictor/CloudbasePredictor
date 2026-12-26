@@ -190,10 +190,16 @@ The browser gate verifies:
   name and star, with a save updating that favorite, while a place with a name of
   its own is saved beside it and its editor leads to the other favorites;
 - the full map at 320x568: Retry after a failed map, also beside a short notice and
-  after further tile errors, the error leaving once tiles load again or the
-  position is found, both credits clear of each other, named favorite pins, the close
-  button of the selection card, no location request before it is allowed, and a
-  dot following the position once it is;
+  after further tile errors, the error leaving once tiles load again, both credits
+  clear of each other, named favorite pins, the close button of the selection card,
+  no location request before it is allowed, and a dot following the position once it is;
+- Near me, the location button, with the location of the browser refused (the "My location"
+  card says to allow it in the site settings and offers Try again), asked for (the card shows
+  the question while it is open, and offers Try again after the timeout when the question never
+  ends), allowed without a fix (a wait that says after the timeout that no fix came) and a fix
+  that comes then (the card with the coordinates, the map at the device, Escape closing first the
+  layer menu, the add form or the Recent sheet over the card and only then the card, and "Show
+  forecast" opening the forecast there);
 - a favorite on the map opening as itself, from the flag it shares with a launch
   site and from its pin beside another favorite;
 - the map panel without GPU compositing, in a second Chromium: the days start

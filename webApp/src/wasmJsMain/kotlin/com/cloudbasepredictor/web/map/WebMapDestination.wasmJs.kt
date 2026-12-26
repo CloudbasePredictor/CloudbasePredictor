@@ -19,12 +19,18 @@ import com.cloudbasepredictor.ui.places.recentPlaceKind
 import com.cloudbasepredictor.ui.places.selection
 import com.cloudbasepredictor.ui.places.toNewFavorite
 import com.cloudbasepredictor.ui.places.FlyTarget
+import com.cloudbasepredictor.ui.places.NearMeAction
+import com.cloudbasepredictor.ui.places.NearMeCard
+import com.cloudbasepredictor.ui.places.NearMeEffects
+import com.cloudbasepredictor.ui.places.NearMeState
+import com.cloudbasepredictor.ui.places.NearMeStatus
+import com.cloudbasepredictor.ui.places.kind
+import com.cloudbasepredictor.ui.places.rememberNearMeState
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.place.RecentPlaceKind
-import com.cloudbasepredictor.model.LaunchSiteDisplay
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -86,6 +92,8 @@ internal actual fun WebMapDestination(
     }
 
     val sheets = rememberWebMapSheets(launchSiteRepository, favoritePlaces, preferences, places)
+    val nearMe = rememberNearMeState()
+    NearMeEffects(nearMe)
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
@@ -93,14 +101,28 @@ internal actual fun WebMapDestination(
         onLocationConfirmed(location)
     }
 
+    // A new selection, from a tap or a row, takes the place of the "My location" card.
+    fun select(location: PlaceLocation, site: ParaglidingLaunchSite?) {
+        selectedLaunchSite = site
+        if (site != null) launchSiteLocation = location
+        selectedLocation = location
+        nearMe.dismiss()
+        if (pane != null) confirmLocation(location)
+    }
+
+    // The card of Near me takes the place of that of the selection, and its pin goes with it.
+    val shownLocation = selectedLocation.takeUnless { nearMe.isShown }
     val renderState = WebMapRenderState(
         initialCamera = initialCamera,
         layer = preferences.mapLayer,
-        markers = buildMarkers(favoritePlaces, launchSites, selectedLocation, sheets.numbers),
+        markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
         showLaunchSites = showLaunchSites,
         showsNavigation = !LocalWindowLayout.current.hasNavigationRail,
         pane = pane,
+        nearMe = nearMe.card(strings.nearMe),
+        nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
+        hasSheet = sheets.openSheet != null,
     )
 
     WebMapSurface(
@@ -109,18 +131,12 @@ internal actual fun WebMapDestination(
         onMapTap = { tapped ->
             // Tapping within ~200 m of a favorite selects the favorite (like Android).
             val nearbyFavorite = favoritePlaces.nearestWithinReach(tapped.latitude, tapped.longitude)
-            val location = nearbyFavorite?.toLocation() ?: tapped
-            selectedLaunchSite = null
-            selectedLocation = location
             sheets.forgetBehindCard()
-            if (pane != null) confirmLocation(location)
+            select(nearbyFavorite?.toLocation() ?: tapped, site = null)
         },
         onLaunchSiteTap = { site, location ->
-            selectedLaunchSite = site
-            launchSiteLocation = location
-            selectedLocation = location
             sheets.forgetBehindCard()
-            if (pane != null) confirmLocation(location)
+            select(location, site)
         },
         onSelectionClosed = {
             selectedLaunchSite = null
@@ -143,25 +159,59 @@ internal actual fun WebMapDestination(
             onDeviceLocationChanged = { location ->
                 sheets.deviceLocation = location
                 places.onDeviceLocationChanged(location)
+                nearMe.locationChanged(location)
             },
         ),
+        nearMeCallbacks = nearMeCallbacks(
+            nearMe = nearMe,
+            favoritePlaces = favoritePlaces,
+            onStart = {
+                selectedLaunchSite = null
+                if (pane == null) selectedLocation = null
+                sheets.forgetBehindCard()
+            },
+            onConfirm = confirmLocation,
+        ),
         flyTarget = sheets.flyTarget,
+        deviceFlyTarget = nearMe.flyTarget,
         modifier = modifier,
     )
 
     WebMapSheetHost(
         sheets = sheets,
         onPlaceShown = { row ->
-            val location = row.favorite?.toLocation() ?: row.location
-            selectedLaunchSite = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
-            launchSiteLocation = location
-            selectedLocation = location
-            if (pane != null) confirmLocation(location)
+            val site = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
+            select(row.favorite?.toLocation() ?: row.location, site)
         },
         onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
         onClearRecent = places.recent::clear,
     )
 }
+
+/**
+ * Near me of the map: [onStart] takes the selection away for the "My location" card, whose "Show forecast"
+ * opens that of a favorite within reach, else of the bare point.
+ */
+private fun nearMeCallbacks(
+    nearMe: NearMeState,
+    favoritePlaces: List<SavedPlace>,
+    onStart: () -> Unit,
+    onConfirm: (PlaceLocation) -> Unit,
+) = WebNearMeCallbacks(
+    onAccess = { access, location ->
+        if (!nearMe.isShown) onStart()
+        nearMe.start(access, location)
+    },
+    onAction = { action ->
+        val found = (nearMe.status as? NearMeStatus.Found)?.location
+        if (action == NearMeAction.SHOW_FORECAST && found != null) {
+            // The forecast takes over; beside the map its place is the selection now.
+            nearMe.dismiss()
+            onConfirm(favoritePlaces.nearestWithinReach(found.latitude, found.longitude)?.toLocation() ?: found)
+        }
+    },
+    onClosed = nearMe::dismiss,
+)
 
 @Composable
 private fun rememberLaunchSites(
@@ -280,7 +330,9 @@ private fun WebMapSurface(
     onSettingsClick: () -> Unit,
     onClose: () -> Unit,
     sheetCallbacks: WebMapSheetCallbacks,
+    nearMeCallbacks: WebNearMeCallbacks,
     flyTarget: FlyTarget?,
+    deviceFlyTarget: FlyTarget?,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -297,6 +349,7 @@ private fun WebMapSurface(
     val currentSettingsClick = rememberUpdatedState(onSettingsClick)
     val currentClose = rememberUpdatedState(onClose)
     val currentSheetCallbacks = rememberUpdatedState(sheetCallbacks)
+    val currentNearMeCallbacks = rememberUpdatedState(nearMeCallbacks)
     val binding = remember {
         MapLibreBinding(
             scope = scope,
@@ -318,10 +371,17 @@ private fun WebMapSurface(
                 onLaunchSitesClick = { center -> currentSheetCallbacks.value.onLaunchSitesClick(center) },
                 onDeviceLocationChanged = { currentSheetCallbacks.value.onDeviceLocationChanged(it) },
             ),
+            nearMeCallbacks = WebNearMeCallbacks(
+                onAccess = { access, location -> currentNearMeCallbacks.value.onAccess(access, location) },
+                onAction = { currentNearMeCallbacks.value.onAction(it) },
+                onClosed = { currentNearMeCallbacks.value.onClosed() },
+            ),
         )
     }
     // A place of a sheet: the map flies there once for each tap.
     LaunchedEffect(flyTarget) { flyTarget?.let { binding.flyTo(it.location) } }
+    // Near me found the device: the map goes there.
+    LaunchedEffect(deviceFlyTarget) { deviceFlyTarget?.let { binding.flyTo(it.location) } }
 
     val overlay = rememberWebMapOverlay()
     val colors = MaterialTheme.colorScheme.toWebMapColors()
@@ -364,6 +424,7 @@ private class MapLibreBinding(
     private val onSettingsClick: () -> Unit,
     private val onClose: () -> Unit,
     private val sheetCallbacks: WebMapSheetCallbacks,
+    private val nearMeCallbacks: WebNearMeCallbacks,
 ) {
     private var disposed = false
     private var latestState: WebMapRenderState? = null
@@ -382,15 +443,10 @@ private class MapLibreBinding(
     private val status = WebMapStatus(strings, onRetry = ::retryMap)
     private var northResetButton: HTMLButtonElement? = null
     private var manualForm: HTMLDivElement? = null
-    private var manualFormKeydownListener: ((Event) -> Unit)? = null
     private var manualNameInput: HTMLInputElement? = null
     private var manualCoordinatesInput: HTMLInputElement? = null
     private var manualError: HTMLDivElement? = null
-    private var selectionCard: HTMLDivElement? = null
-    private var selectionLabel: HTMLDivElement? = null
-    private var selectionDetail: HTMLDivElement? = null
-    private var selectionSource: HTMLDivElement? = null
-    private var confirmButton: HTMLButtonElement? = null
+    private val selectionCard = WebMapSelectionCard(strings)
     private var attributionButton: HTMLButtonElement? = null
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
@@ -399,15 +455,27 @@ private class MapLibreBinding(
     private var chipRow: WebMapChipRow? = null
     private val deviceLocation = MapDeviceLocation(
         onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
-        onRequestStarted = { status.showNotice(strings.findingLocation) },
-        onLocationFound = {
-            status.clearNotice(strings.findingLocation)
-            status.clearNotice(strings.locationError)
-        },
-        onRequestedLocation = ::selectDeviceLocation,
-        onRequestFailed = { status.showNotice(strings.locationError, isError = true) },
+        onAccess = nearMeCallbacks.onAccess,
     )
     private var layerSwitcher: WebMapLayerSwitcher? = null
+
+    /**
+     * The one way of Escape on the map: it closes the topmost layer only. Above all a sheet or another overlay of
+     * Compose, which closes itself (and marks the key as used); then the layer menu, the add form, and last the
+     * "My location" card. The page listens: the focus may be anywhere after a tap on the map.
+     */
+    private val escapeListener: (Event) -> Unit = escape@{ event ->
+        // A wrapper of a released map may stay on the page; it does nothing then.
+        if (disposed || !isEscapeKey(event)) return@escape
+        if (event.defaultPrevented || latestState?.hasSheet == true) return@escape
+        when {
+            layerSwitcher?.closeMenu() == true -> Unit
+            manualForm?.style?.display == "flex" -> hideManualForm()
+            latestState?.nearMe != null -> nearMeCallbacks.onClosed()
+            else -> return@escape
+        }
+        event.preventDefault()
+    }
 
     fun attach(host: HTMLDivElement, state: WebMapRenderState) {
         releaseCurrentMap()
@@ -447,6 +515,8 @@ private class MapLibreBinding(
 
     fun update(host: HTMLDivElement, state: WebMapRenderState) {
         if (root !== host || disposed) return
+        // Near me closed, by any way: a late answer of the browser no longer opens it again.
+        if (latestState?.nearMe != null && state.nearMe == null) deviceLocation.isRequested = false
         latestState = state
         renderState(state)
         syncMap(state)
@@ -462,24 +532,17 @@ private class MapLibreBinding(
         root = null
         mapContainer = null
         northResetButton = null
-        manualFormKeydownListener?.let { listener ->
-            manualForm?.removeEventListener("keydown", listener)
-        }
-        manualFormKeydownListener = null
         manualForm = null
         manualNameInput = null
         manualCoordinatesInput = null
         manualError = null
-        selectionCard = null
-        selectionLabel = null
-        selectionDetail = null
-        selectionSource = null
-        confirmButton = null
         attributionButton = null
         attributionDetail = null
         launchAttribution = null
         layerSwitcher = null
         chipRow?.release()
+        selectionCard.release()
+        document.removeEventListener("keydown", escapeListener)
     }
 
     /** Shows a place of a sheet like a tapped favorite: in the middle, close enough to see the ground. */
@@ -509,6 +572,7 @@ private class MapLibreBinding(
 
         buildNavigation(host)
         buildManualAddForm(host)
+        document.addEventListener("keydown", escapeListener)
 
         host.appendChild(status.element)
 
@@ -577,51 +641,25 @@ private class MapLibreBinding(
 
         layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(group, host) }
 
-        val geolocate = domButton("◎", "cloudbase-map-geolocate") {
-            deviceLocation.request()
-        }.apply {
-            title = strings.useMyLocation
-            setAttribute("aria-label", strings.useMyLocation)
+        val geolocate = domButton("◎", "cloudbase-map-geolocate") { showNearMe() }.apply {
+            title = strings.placeSheets.sheet.nearMe
+            setAttribute("aria-label", strings.placeSheets.sheet.nearMe)
         }
         group.appendChild(geolocate)
         parent.appendChild(group)
     }
 
+    /** The one entry point of Near me: today the location button, later maybe a chip. */
+    private fun showNearMe() {
+        deviceLocation.request()
+    }
+
     private fun buildSelectionCard(parent: HTMLDivElement) {
-        val label = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-selection-label"
-        }
-        val detail = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-selection-detail"
-            style.display = "none"
-        }
-        val source = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-selection-source"
-            style.display = "none"
-        }
-        selectionLabel = label
-        selectionDetail = detail
-        selectionSource = source
-        val text = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-selection-text"
-            appendChild(label)
-            appendChild(detail)
-            appendChild(source)
-        }
-        confirmButton = domButton(strings.showForecast, "cloudbase-map-confirm") {
-            confirmSelection()
-        }
-        val close = domButton("×", "cloudbase-map-selection-close") { onSelectionClosed() }.apply {
-            title = strings.actionClose
-            setAttribute("aria-label", strings.actionClose)
-        }
-        selectionCard = (document.createElement("div") as HTMLDivElement).apply {
-            className = "cloudbase-map-selection-card"
-            setAttribute("data-testid", "map-selection-card")
-            appendChild(text)
-            appendChild(requireNotNull(confirmButton))
-            appendChild(close)
-        }.also(parent::appendChild)
+        selectionCard.build(
+            parent = parent,
+            onConfirm = ::confirmSelection,
+            onClose = { if (latestState?.nearMe != null) nearMeCallbacks.onClosed() else onSelectionClosed() },
+        )
     }
 
     private fun buildAttribution(parent: HTMLDivElement) {
@@ -692,17 +730,6 @@ private class MapLibreBinding(
             appendChild(requireNotNull(manualError))
             appendChild(actions)
         }.also(host::appendChild)
-
-        // Escape cancels the manual-add form to match the Compose overlays. The form is DOM (not
-        // Compose), so listen on the element directly; the listener is detached in [release].
-        val keydownListener: (Event) -> Unit = { event ->
-            if (isEscapeKey(event)) {
-                event.preventDefault()
-                hideManualForm()
-            }
-        }
-        manualForm?.addEventListener("keydown", keydownListener)
-        manualFormKeydownListener = keydownListener
     }
 
     private fun manualInput(placeholderText: String, label: String, testId: String): HTMLInputElement {
@@ -905,61 +932,20 @@ private class MapLibreBinding(
             toggle("cloudbase-map-centered", state.pane?.forecastPlace != null)
         }
         layerSwitcher?.show(state.layer)
-        val selectedMarker = state.markers.firstOrNull { it.kind == WebMapMarkerKind.SELECTED }
-        val launchSite = state.selectedLaunchSite
-        val hasSelection = launchSite != null || selectedMarker != null && state.pane == null
-        selectionCard?.style?.display = if (hasSelection) "flex" else "none"
-        selectionLabel?.textContent = launchSite?.name ?: selectedMarker?.title.orEmpty()
-        renderLaunchDetail(launchSite)
-        confirmButton?.disabled = selectedMarker == null
-        // In a pane the tap itself has opened the forecast.
-        confirmButton?.style?.display = if (state.pane == null) "" else "none"
+        val nearMe = state.nearMe
+        if (nearMe != null) selectionCard.showNearMe(nearMe, state.nearMeStatus) else selectionCard.showSelection(state)
         attributionButton?.textContent = state.layer.attributionCompact
         attributionDetail?.textContent = state.layer.attributionFull
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
         chipRow?.showLaunchSites(state.showLaunchSites)
     }
 
-    private fun renderLaunchDetail(site: ParaglidingLaunchSite?) {
-        if (site == null) clearLaunchDetail() else showLaunchDetail(site)
-    }
-
-    private fun clearLaunchDetail() {
-        selectionDetail?.apply {
-            textContent = ""
-            style.display = "none"
-        }
-        selectionSource?.apply {
-            textContent = ""
-            style.display = "none"
-        }
-    }
-
-    private fun showLaunchDetail(site: ParaglidingLaunchSite) {
-        selectionDetail?.apply {
-            textContent = launchDetailText(site)
-            style.display = "block"
-        }
-        val source = selectionSource ?: return
-        source.textContent = ""
-        source.appendChild(document.createTextNode(strings.launchSiteDataPrefix))
-        source.appendChild(domLink("ParaglidingEarth", site.link ?: PARAGLIDING_EARTH_HOME))
-        source.appendChild(document.createTextNode(strings.launchSiteLicenseSuffix))
-        source.style.display = "block"
-    }
-
-    private fun launchDetailText(site: ParaglidingLaunchSite): String {
-        return buildList {
-            site.altitudeMeters?.let { add(strings.launchDetailAltitude.replace("%s", it.toString())) }
-            LaunchSiteDisplay.windDirectionsSummary(site)?.let { add(strings.launchDetailWind.replace("%s", it)) }
-            LaunchSiteDisplay.activitiesSummary(site)?.let { add(strings.launchDetailActivities.replace("%s", it)) }
-            site.landingName?.let { add(strings.launchDetailLanding.replace("%s", it)) }
-            LaunchSiteDisplay.shortDescription(site)?.let { add(it) }
-            add(formatCoordinates(site.toPlaceLocation()))
-        }.joinToString(separator = "\n")
-    }
-
     private fun confirmSelection() {
+        val nearMeAction = latestState?.nearMe?.action
+        if (nearMeAction != null) {
+            if (nearMeAction == NearMeAction.RETRY) showNearMe() else nearMeCallbacks.onAction(nearMeAction)
+            return
+        }
         latestState?.markers
             ?.firstOrNull { it.kind == WebMapMarkerKind.SELECTED }
             ?.location
@@ -984,18 +970,6 @@ private class MapLibreBinding(
                 west = bounds.getWest(),
                 east = bounds.getEast(),
                 zoom = currentMap.getZoom(),
-            ),
-        )
-    }
-
-    private fun selectDeviceLocation(location: PlaceLocation) {
-        follower.expectFlightTo(location)
-        onMapTap(location)
-        map?.flyTo(
-            flyToOptions(
-                longitude = location.longitude,
-                latitude = location.latitude,
-                zoom = DEVICE_LOCATION_ZOOM,
             ),
         )
     }
@@ -1044,7 +1018,7 @@ private fun styleFor(layer: MapLayerPreference): kotlin.js.JsAny {
 }
 
 /** Rounded like the name of a bare point in the Android app. */
-private fun formatCoordinates(location: PlaceLocation): String =
+internal fun formatCoordinates(location: PlaceLocation): String =
     SavedPlace.fromCoordinates(location.latitude, location.longitude).name
 
 private fun SavedPlace.toLocation(): PlaceLocation {
@@ -1065,7 +1039,7 @@ private const val FAVORITE_MARKER_COLOR = "#ffc107"
 private const val LAUNCH_SITE_MARKER_COLOR = "#00796b"
 private const val LAUNCH_MARKER_CLASS = "cloudbase-launch-marker"
 private const val FAVORITE_MARKER_CLASS = "cloudbase-favorite-marker"
-private const val PARAGLIDING_EARTH_HOME = "https://www.paragliding.earth"
+internal const val PARAGLIDING_EARTH_HOME = "https://www.paragliding.earth"
 private const val INITIAL_MAP_ZOOM = 10.0
 private const val DEFAULT_MAP_ZOOM = 5.5
 private const val DEVICE_LOCATION_ZOOM = 12.0

@@ -2,7 +2,6 @@ package com.cloudbasepredictor.ui.screens.map
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,8 +16,13 @@ import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.MapPlacesInputs
 import com.cloudbasepredictor.ui.places.MapPlacesSheetsEffects
 import com.cloudbasepredictor.ui.places.rememberMapPlacesSheetsState
+import com.cloudbasepredictor.ui.places.LocationAccess
+import com.cloudbasepredictor.ui.places.NearMeAction
+import com.cloudbasepredictor.ui.places.NearMeEffects
+import com.cloudbasepredictor.ui.places.NearMeState
+import com.cloudbasepredictor.ui.places.NearMeStatus
+import com.cloudbasepredictor.ui.places.rememberNearMeState
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -30,11 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,10 +50,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -129,6 +128,7 @@ fun MapRoute(
             if (pane != null) viewModel.openSelectedForecast()
         },
         onOpenForecast = viewModel::openSelectedForecast,
+        onOpenForecastAt = viewModel::openForecastAt,
         onDismissSelection = viewModel::clearSelection,
         onSaveCameraPosition = viewModel::saveCameraPosition,
         onFavoritesClick = onFavoritesClick,
@@ -173,6 +173,8 @@ fun MapScreen(
     onFavoriteTapped: (SavedPlace) -> Unit,
     onLaunchSiteTapped: (ParaglidingLaunchSite) -> Unit,
     onOpenForecast: () -> Unit,
+    /** The forecast of the place of the device, from the "My location" card. */
+    onOpenForecastAt: (PlaceLocation) -> Unit = {},
     onDismissSelection: () -> Unit = {},
     onSaveCameraPosition: (Double, Double, Double) -> Unit,
     onFavoritesClick: () -> Unit = {},
@@ -185,20 +187,14 @@ fun MapScreen(
     lastCamera: MapCameraData? = null,
     places: MapPlacesState = MapPlacesState(),
     modifier: Modifier = Modifier,
+    nearMe: NearMeState = rememberNearMeState(),
 ) {
     val context = LocalContext.current
     val unavailableMessage = stringResource(R.string.map_unavailable_message)
-    val waitingForLocationMessage = stringResource(R.string.map_waiting_for_location)
-    val locationPermissionDeniedMessage = stringResource(R.string.map_location_permission_denied)
-    val openSettingsLabel = stringResource(R.string.action_open_settings)
-    val activity = LocalActivity.current
-    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var mapRetryKey by rememberSaveable { mutableIntStateOf(0) }
     var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
     var hasLocationPermission by remember { mutableStateOf(context.hasAnyLocationPermission()) }
-    var centerOnNextLocation by rememberSaveable { mutableStateOf(false) }
-    var isInAppSettings by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(mapLoadError) {
         val error = mapLoadError ?: return@LaunchedEffect
@@ -244,41 +240,25 @@ fun MapScreen(
     val deviceLocation = userLocationState.location?.position
         ?.takeIf { hasLocationPermission }
         ?.let { PlaceLocation(latitude = it.latitude, longitude = it.longitude) }
-    LaunchedEffect(deviceLocation) { places.onDeviceLocationChanged(deviceLocation) }
-
-    /** Now, or as soon as the location is known. */
-    fun centerMapOnDeviceLocation() {
-        val location = userLocationState.location
-        centerOnNextLocation = location == null
-        if (location == null) {
-            Toast.makeText(context.applicationContext, waitingForLocationMessage, Toast.LENGTH_SHORT).show()
-        } else {
-            scope.launch {
-                cameraState.animateTo(cameraPositionForDeviceLocation(cameraState.position, location.position))
-            }
-        }
+    LaunchedEffect(deviceLocation) {
+        places.onDeviceLocationChanged(deviceLocation)
+        nearMe.locationChanged(deviceLocation)
     }
+    // The system always answers its question, however long the user reads it; the card waits for that answer.
+    NearMeEffects(nearMe, timesQuestion = false)
 
-    fun offerAppSettings() {
-        snackbarHostState.currentSnackbarData?.dismiss()
-        scope.launch {
-            val result = snackbarHostState.showSnackbar(
-                message = locationPermissionDeniedMessage,
-                actionLabel = openSettingsLabel,
-                duration = SnackbarDuration.Long,
-            )
-            if (result == SnackbarResult.ActionPerformed) {
-                isInAppSettings = true
-                context.startActivity(context.appSettingsIntent())
-            }
-        }
-    }
-
-    // The permission may have changed in the settings.
+    // The permission may have changed in the settings, however the user went there, or the system may have taken
+    // it while the app was away: the card says so. A preview shows the status that it was given.
+    val isPreview = LocalInspectionMode.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasLocationPermission = context.hasAnyLocationPermission()
-        if (isInAppSettings && hasLocationPermission) centerMapOnDeviceLocation()
-        isInAppSettings = false
+        val status = nearMe.status
+        when {
+            isPreview -> Unit
+            hasLocationPermission && status == NearMeStatus.Denied -> nearMe.allowed(deviceLocation)
+            !hasLocationPermission && (status == NearMeStatus.Waiting || status == NearMeStatus.TimedOut) ->
+                nearMe.denied()
+        }
     }
 
     fun requestLaunchSitesForVisibleBounds() {
@@ -299,29 +279,15 @@ fun MapScreen(
     ) { permissionResults ->
         val permissionGranted = permissionResults.hasAnyLocationPermissionGrant()
         hasLocationPermission = permissionGranted
-
-        if (permissionGranted) {
-            centerMapOnDeviceLocation()
-        } else {
-            centerOnNextLocation = false
-            if (activity?.canAskForLocationAgain() == true) {
-                Toast.makeText(
-                    context.applicationContext,
-                    locationPermissionDeniedMessage,
-                    Toast.LENGTH_SHORT,
-                ).show()
-            } else {
-                offerAppSettings()
-            }
-        }
+        // Refused for good, the system answers at once without asking; the card leads to the settings either way.
+        if (permissionGranted) nearMe.allowed(deviceLocation) else nearMe.denied()
     }
 
-    LaunchedEffect(centerOnNextLocation, userLocationState.location) {
-        if (!centerOnNextLocation) return@LaunchedEffect
-
-        val location = userLocationState.location ?: return@LaunchedEffect
-        centerOnNextLocation = false
-        cameraState.animateTo(cameraPositionForDeviceLocation(cameraState.position, location.position))
+    // The device was found: the map goes there.
+    LaunchedEffect(nearMe.flyTarget) {
+        val target = nearMe.flyTarget ?: return@LaunchedEffect
+        val position = Position(longitude = target.location.longitude, latitude = target.location.latitude)
+        cameraState.animateTo(cameraPositionForDeviceLocation(cameraState.position, position))
     }
 
     LaunchedEffect(uiState.showLaunchSites) {
@@ -384,6 +350,7 @@ fun MapScreen(
     }
 
     val sheets = rememberMapPlacesSheetsState()
+    val nearMeTexts = rememberNearMeTexts()
     val sheetStrings = rememberPlacesSheetStrings()
     val timeFormat = rememberLocalTimeFormat()
     sheets.deviceLocation = deviceLocation
@@ -418,13 +385,44 @@ fun MapScreen(
         )
     }
 
+    /** The one entry point of Near me: today the location button, later maybe a chip. */
+    fun showNearMe() {
+        sheets.forgetBehindCard()
+        onDismissSelection()
+        val permissionGranted = context.hasAnyLocationPermission()
+        hasLocationPermission = permissionGranted
+        if (permissionGranted) {
+            nearMe.start(LocationAccess.ALLOWED, deviceLocation)
+        } else {
+            nearMe.start(LocationAccess.ASK, null)
+            locationPermissionLauncher.launch(LOCATION_PERMISSIONS)
+        }
+    }
+
+    fun onNearMeAction(action: NearMeAction) {
+        when (action) {
+            NearMeAction.SHOW_FORECAST -> (nearMe.status as? NearMeStatus.Found)?.let {
+                // The forecast takes over; beside the map its place is the selection now.
+                nearMe.dismiss()
+                onOpenForecastAt(it.location)
+            }
+            NearMeAction.RETRY -> showNearMe()
+            NearMeAction.OPEN_SETTINGS -> context.startActivity(context.appSettingsIntent())
+        }
+    }
+
     val hasSelection = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
     LaunchedEffect(hasSelection) { if (!hasSelection) sheets.forgetBehindCard() }
+    // A new selection, from any source, takes the place of the "My location" card. Near me clears the selection
+    // when it starts, so any selection after that is a new one.
+    LaunchedEffect(uiState.selectedPlace, uiState.selectedLaunchSite) { if (hasSelection) nearMe.dismiss() }
     // Back from the card of a place of a sheet goes back to the sheet, at the same row.
     BackHandler(enabled = sheets.reopensOnBack && hasSelection) {
         onDismissSelection()
         sheets.reopenBehindCard()
     }
+    // Back closes the "My location" card.
+    BackHandler(enabled = nearMe.isShown) { nearMe.dismiss() }
     val numberedLaunchSites = sheets.numbers.let { numbers ->
         uiState.launchSites.mapNotNull { site -> numbers[site.id]?.let { NumberedLaunchSite(site, it) } }
     }
@@ -506,16 +504,7 @@ fun MapScreen(
             onRecentClick = sheets::openRecent,
             onLaunchSitesClick = { sheets.openLaunchSites(cameraTarget()) }.takeIf { uiState.showLaunchSites },
             onSettingsClick = onOpenSettings,
-            onCurrentLocationClick = {
-                val permissionGranted = context.hasAnyLocationPermission()
-                hasLocationPermission = permissionGranted
-
-                if (!permissionGranted) {
-                    locationPermissionLauncher.launch(LOCATION_PERMISSIONS)
-                } else {
-                    centerMapOnDeviceLocation()
-                }
-            },
+            onNearMeClick = ::showNearMe,
             onResetNorthClick = {
                 scope.launch {
                     cameraState.animateTo(cameraState.position.copy(bearing = 0.0))
@@ -525,21 +514,22 @@ fun MapScreen(
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
             card = {
-                MapSelectionCards(
-                    selectedPlace = uiState.selectedPlace.takeIf { pane == null },
-                    selectedLaunchSite = selection.selectedLaunchSite,
-                    // In a pane the place of the forecast is always selected; only a tap shows its launch site.
-                    selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
-                        pane == null || pane.isAtForecast(uiState.selectedPlace) || selection.selectedLaunchSite != null
-                    },
-                    onOpenForecast = onOpenForecast.takeIf { pane == null },
-                    onDismissSelection = onDismissSelection,
-                    message = {
-                        SnackbarHost(snackbarHostState, Modifier.align(Alignment.CenterHorizontally)) { data ->
-                            Snackbar(data, actionColor = MaterialTheme.colorScheme.primaryContainer)
-                        }
-                    },
-                )
+                val nearMeCard = nearMe.card(nearMeTexts)
+                if (nearMeCard != null) {
+                    MapNearMeCard(card = nearMeCard, onAction = ::onNearMeAction, onDismiss = nearMe::dismiss)
+                } else {
+                    MapSelectionCards(
+                        selectedPlace = uiState.selectedPlace.takeIf { pane == null },
+                        selectedLaunchSite = selection.selectedLaunchSite,
+                        // In a pane the place of the forecast is always selected; only a tap shows its launch site.
+                        selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
+                            pane == null || pane.isAtForecast(uiState.selectedPlace) ||
+                                selection.selectedLaunchSite != null
+                        },
+                        onOpenForecast = onOpenForecast.takeIf { pane == null },
+                        onDismissSelection = onDismissSelection,
+                    )
+                }
             },
             attribution = {
                 MapAttributionStrip(
@@ -582,10 +572,6 @@ private fun Context.hasAnyLocationPermission(): Boolean {
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
     }
 }
-
-/** False once the system answers for the user, who then has to go to the settings. */
-private fun Activity.canAskForLocationAgain(): Boolean =
-    LOCATION_PERMISSIONS.any { permission -> ActivityCompat.shouldShowRequestPermissionRationale(this, permission) }
 
 private fun Context.appSettingsIntent() =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

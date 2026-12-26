@@ -248,6 +248,19 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The forecast of the place of the device, from the "My location" card: that of a favorite within reach, else
+     * of the bare point, which Recent then lists by its coordinates.
+     */
+    fun openForecastAt(location: PlaceLocation) {
+        val favorites = uiState.value.favoritePlaces
+        val place = favorites.nearestWithinReach(location.latitude, location.longitude)
+            ?: SavedPlace.fromCoordinates(latitude = location.latitude, longitude = location.longitude)
+        val target = PlaceLocation.fromSavedPlace(place)
+        recentPlacesStore.record(target, recentPlaceKind(target, isLaunchSite = false, favorites))
+        viewModelScope.launch { mutableEvents.emit(MapEvent.OpenForecast(target)) }
+    }
+
     /** A favorite of the list opens its forecast directly. */
     fun recordFavoriteOpened(place: SavedPlace) {
         recentPlacesStore.record(PlaceLocation.fromSavedPlace(place), RecentPlaceKind.FAVORITE)

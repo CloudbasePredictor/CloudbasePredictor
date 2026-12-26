@@ -39,13 +39,6 @@ internal class WebMapLayerSwitcher(strings: WebStrings, onLayerSelected: (MapLay
         setAttribute("aria-label", strings.mapLayerTitle)
         style.display = "none"
         options.values.forEach { appendChild(it) }
-        addEventListener("keydown", { event ->
-            if (isEscapeKey(event)) {
-                event.preventDefault()
-                setMenuOpen(false)
-                menuButton.focus()
-            }
-        })
     }
     private var isMenuOpen = false
 
@@ -68,6 +61,14 @@ internal class WebMapLayerSwitcher(strings: WebStrings, onLayerSelected: (MapLay
             option.className = "cloudbase-map-layer-option" + if (layer == selected) " active" else ""
             option.setAttribute("aria-checked", (layer == selected).toString())
         }
+    }
+
+    /** Escape: closes the menu if it is open and gives the focus back to its button; false if it was closed. */
+    fun closeMenu(): Boolean {
+        if (!isMenuOpen) return false
+        setMenuOpen(false)
+        menuButton.focus()
+        return true
     }
 
     private fun isInMenu(node: Node): Boolean = menu.contains(node) || menuButton.contains(node)
