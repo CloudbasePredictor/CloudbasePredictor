@@ -92,7 +92,10 @@ fun launchSiteSheetRows(
         }
 }
 
-/** The recent places, newest first, with what they were and when their forecast was opened. */
+/**
+ * The recent places, newest first, with what they were and when their forecast was opened. Those beside a favorite
+ * go by its name, so of them only the newest is a row.
+ */
 fun recentSheetRows(
     recent: List<RecentPlace>,
     favorites: List<SavedPlace>,
@@ -100,8 +103,10 @@ fun recentSheetRows(
     timeFormat: LocalTimeFormat,
     texts: PlaceRowTexts,
 ): List<PlaceSheetRow> {
-    return recent.sortedByDescending { it.openedAtMillis }.map { place ->
-        val favorite = favorites.nearestWithin(place.latitude, place.longitude, SAME_PLACE_METERS)
+    val places = recent.sortedByDescending { it.openedAtMillis }
+        .map { place -> place to favorites.nearestWithin(place.latitude, place.longitude, SAME_PLACE_METERS) }
+        .distinctBy { (place, favorite) -> favorite?.id ?: place.id }
+    return places.map { (place, favorite) ->
         val coordinates = coordinatesLabel(place.latitude, place.longitude)
         val what = when (place.kind) {
             RecentPlaceKind.LAUNCH_SITE -> texts.launchSite
