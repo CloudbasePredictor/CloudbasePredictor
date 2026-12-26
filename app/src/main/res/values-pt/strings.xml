@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">Locais de descolagem</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Os dados dos locais de descolagem são fornecidos pela ParaglidingEarth e licenciados sob a Creative Commons Attribution-ShareAlike 3.0. A aplicação lê uma cópia semanal a partir do site do Cloudbase Predictor.</string>
+    <string name="about_town_search_label">Pesquisa de localidades</string>
+    <string name="about_town_search_detail">Os nomes de localidades da pesquisa no mapa vêm da API de geocodificação do Open-Meteo, que usa dados do GeoNames.</string>
     <string name="about_map_services_label">Serviços de mapas e imagens</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -413,4 +415,13 @@
     <string name="places_today">hoje, %1$s</string>
     <string name="places_yesterday">ontem, %1$s</string>
     <string name="places_best_directions">melhor %1$s</string>
+    <string name="map_search_placeholder">Procurar lugares</string>
+    <string name="map_search_hint">Favoritos, locais de descolagem e localidades. As localidades são procuradas na Open-Meteo.</string>
+    <string name="map_search_searching">A procurar…</string>
+    <string name="map_search_nothing_found">Nada encontrado para «%1$s»</string>
+    <string name="map_search_towns_offline">Sem ligação: só favoritos e locais de descolagem</string>
+    <string name="map_search_towns_failed">Não foi possível procurar localidades agora</string>
+    <string name="map_search_town">Localidade</string>
+    <string name="cd_map_search_close">Fechar pesquisa</string>
+    <string name="cd_map_search_clear">Limpar pesquisa</string>
 </resources>

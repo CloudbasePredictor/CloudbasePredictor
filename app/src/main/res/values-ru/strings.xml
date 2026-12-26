@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">Места старта</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Данные о местах старта предоставлены ParaglidingEarth и распространяются по лицензии Creative Commons Attribution-ShareAlike 3.0. Приложение получает еженедельную копию с сайта Cloudbase Predictor.</string>
+    <string name="about_town_search_label">Поиск населённых пунктов</string>
+    <string name="about_town_search_detail">Названия населённых пунктов в поиске на карте дают API геокодирования Open-Meteo на данных GeoNames.</string>
     <string name="about_map_services_label">Картографические сервисы и изображения</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -414,4 +416,13 @@
     <string name="places_today">сегодня, %1$s</string>
     <string name="places_yesterday">вчера, %1$s</string>
     <string name="places_best_directions">лучше всего %1$s</string>
+    <string name="map_search_placeholder">Поиск мест</string>
+    <string name="map_search_hint">Избранное, места старта и населённые пункты. Пункты ищутся в Open-Meteo.</string>
+    <string name="map_search_searching">Поиск…</string>
+    <string name="map_search_nothing_found">Ничего не найдено по запросу «%1$s»</string>
+    <string name="map_search_towns_offline">Нет сети: только избранное и места старта</string>
+    <string name="map_search_towns_failed">Сейчас не удалось найти населённые пункты</string>
+    <string name="map_search_town">Населённый пункт</string>
+    <string name="cd_map_search_close">Закрыть поиск</string>
+    <string name="cd_map_search_clear">Очистить поиск</string>
 </resources>
