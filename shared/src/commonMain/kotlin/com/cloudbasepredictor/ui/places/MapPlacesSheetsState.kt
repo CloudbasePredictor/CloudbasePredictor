@@ -52,6 +52,7 @@ class MapPlacesSheetsState(
     openSheet: MapPlacesSheet? = null,
     behindCard: MapPlacesSheet? = null,
     nearMe: Boolean = false,
+    mapCenter: PlaceLocation? = null,
     val recentList: LazyListState = LazyListState(),
     val launchSitesList: LazyListState = LazyListState(),
 ) {
@@ -69,12 +70,37 @@ class MapPlacesSheetsState(
     /** The device location, once the map has found it; null while it is unknown or not allowed. */
     var deviceLocation by mutableStateOf<PlaceLocation?>(null)
 
-    /** Where the launch sites of the sheet are looked for; lost when the activity is recreated. */
-    var reference by mutableStateOf<PlaceLocation?>(null)
+    /** The middle of the map when the launch sites were last looked for. */
+    private var mapCenter by mutableStateOf(mapCenter)
+
+    /**
+     * Where the launch sites of the sheet are looked for: the device when it is chosen and known, else the
+     * map center. A location found after the sheet opened, as after the activity was recreated, moves it.
+     */
+    val reference: PlaceLocation?
+        get() = deviceLocation?.takeIf { nearMe } ?: mapCenter
+
+    /** Whether the sheet now measures from the device. */
+    val isNearMe: Boolean
+        get() = nearMe && deviceLocation != null
+
+    private var loaded by mutableStateOf<LaunchSitesLoad?>(null)
+
+    /** Changes to ask [MapPlacesSheetsEffects] for the launch sites again. */
+    var loadAttempt by mutableStateOf(0)
         private set
 
-    /** The launch sites around [reference], as [MapPlacesSheetsEffects] loads them. */
-    var sites by mutableStateOf<List<ParaglidingLaunchSite>>(emptyList())
+    /** The launch sites around [reference]; none while they load, after a failure or for an earlier place. */
+    val sites: List<ParaglidingLaunchSite>
+        get() = loaded?.takeIf { it.reference == reference }?.sites.orEmpty()
+
+    /** Whether the launch sites around [reference] are still loading. */
+    val isLoadingSites: Boolean
+        get() = reference != null && loaded?.reference != reference
+
+    /** Whether the launch sites around [reference] failed to load. */
+    val hasSitesFailed: Boolean
+        get() = !isLoadingSites && loaded?.sites == null && reference != null
 
     /** Where the map flies after a tap on a row. */
     var flyTarget by mutableStateOf<FlyTarget?>(null)
@@ -82,12 +108,22 @@ class MapPlacesSheetsState(
 
     var inputs by mutableStateOf<MapPlacesInputs?>(null)
 
-    private var mapCenter: PlaceLocation? = null
+    /** The launch sites around [at] have loaded; null when they failed. Ignored when the sheet looks elsewhere now. */
+    fun sitesLoaded(at: PlaceLocation, sites: List<ParaglidingLaunchSite>?) {
+        if (at == reference) loaded = LaunchSitesLoad(at, sites)
+    }
+
+    /** Loads the launch sites again after a failure. */
+    fun retrySites() {
+        loaded = null
+        loadAttempt++
+    }
 
     val launchSiteRows: List<PlaceSheetRow>
         get() {
             val inputs = inputs ?: return emptyList()
             val reference = reference ?: return emptyList()
+            val sites = sites
             val key = Triple(sites, reference, inputs)
             // The map reads the numbers on every frame while it moves; the rows change only with their inputs.
             launchSiteRowsCache?.let { (cachedKey, rows) -> if (cachedKey == key) return rows }
@@ -115,7 +151,7 @@ class MapPlacesSheetsState(
 
     /** The choice between the map area and the device, offered once the device location is known. */
     val nearMeChoice: Boolean?
-        get() = nearMe.takeIf { deviceLocation != null }
+        get() = isNearMe.takeIf { deviceLocation != null }
 
     /** Whether Back now goes from the card of a place of a sheet back to that sheet. */
     val reopensOnBack: Boolean
@@ -124,11 +160,6 @@ class MapPlacesSheetsState(
     fun rows(sheet: MapPlacesSheet): List<PlaceSheetRow> = when (sheet) {
         MapPlacesSheet.LAUNCH_SITES -> launchSiteRows
         MapPlacesSheet.RECENT -> recentRows
-    }
-
-    fun listState(sheet: MapPlacesSheet): LazyListState = when (sheet) {
-        MapPlacesSheet.LAUNCH_SITES -> launchSitesList
-        MapPlacesSheet.RECENT -> recentList
     }
 
     fun openRecent() {
@@ -145,15 +176,13 @@ class MapPlacesSheetsState(
         openSheet = MapPlacesSheet.LAUNCH_SITES
     }
 
-    /** Looks for launch sites around [center] again, as after the activity was recreated. */
+    /** Looks for launch sites around [center], the middle of the map, unless the device is chosen. */
     fun lookAround(center: PlaceLocation?) {
         mapCenter = center ?: mapCenter
-        reference = deviceLocation?.takeIf { nearMe } ?: mapCenter
     }
 
     fun chooseNearMe(value: Boolean) {
         nearMe = value && deviceLocation != null
-        reference = deviceLocation?.takeIf { nearMe } ?: mapCenter
         launchSitesList.requestScrollToItem(0)
     }
 
@@ -182,7 +211,10 @@ class MapPlacesSheetsState(
     }
 
     companion object {
-        /** Turning the device keeps the open sheet, the card that Back leaves and the positions of the lists. */
+        /**
+         * Turning the device keeps the open sheet, the card that Back leaves, the place the launch sites were
+         * looked for around and the positions of the lists.
+         */
         val Saver: Saver<MapPlacesSheetsState, Any> = listSaver(
             save = { state ->
                 listOf(
@@ -193,6 +225,8 @@ class MapPlacesSheetsState(
                     state.recentList.firstVisibleItemScrollOffset,
                     state.launchSitesList.firstVisibleItemIndex,
                     state.launchSitesList.firstVisibleItemScrollOffset,
+                    state.mapCenter?.latitude ?: Double.NaN,
+                    state.mapCenter?.longitude ?: Double.NaN,
                 )
             },
             restore = { saved ->
@@ -202,10 +236,22 @@ class MapPlacesSheetsState(
                     nearMe = saved[2] as Boolean,
                     recentList = LazyListState(saved[3] as Int, saved[4] as Int),
                     launchSitesList = LazyListState(saved[5] as Int, saved[6] as Int),
+                    mapCenter = (saved[7] as Double).takeUnless { it.isNaN() }?.let { latitude ->
+                        PlaceLocation(latitude = latitude, longitude = saved[8] as Double)
+                    },
                 )
             },
         )
 
         private fun String.toSheet(): MapPlacesSheet? = MapPlacesSheet.entries.firstOrNull { it.name == this }
     }
+}
+
+/** The launch sites loaded around [reference]; null [sites] when they failed. */
+private class LaunchSitesLoad(val reference: PlaceLocation, val sites: List<ParaglidingLaunchSite>?)
+
+/** Where the list of [sheet] stands. */
+fun MapPlacesSheetsState.listState(sheet: MapPlacesSheet): LazyListState = when (sheet) {
+    MapPlacesSheet.LAUNCH_SITES -> launchSitesList
+    MapPlacesSheet.RECENT -> recentList
 }

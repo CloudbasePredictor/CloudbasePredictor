@@ -377,6 +377,9 @@
     <string name="places_action_rename">重命名</string>
     <string name="places_rename_title">重命名地点</string>
     <string name="places_share_all">全部分享</string>
+    <string name="places_distance_from_you">距你 %1$s</string>
+    <string name="places_sort_by_distance_from_you">离我最近</string>
+    <string name="places_by_distance_from_you_section">按与你的距离</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">最近</string>
     <string name="map_chip_launch_sites">起飞场</string>
@@ -385,6 +388,8 @@
     <string name="places_map_area">地图区域</string>
     <string name="places_near_me">我附近</string>
     <string name="places_launch_sites_empty">附近没有起飞场。请把地图移到其他区域。</string>
+    <string name="places_launch_sites_loading">正在加载起飞场…</string>
+    <string name="places_launch_sites_failed">起飞场加载失败。</string>
     <string name="places_recent_empty">你打开过预报的地点会显示在这里。</string>
     <string name="places_clear">清除</string>
     <string name="places_add_favorite">将 %1$s 加入收藏</string>

@@ -9,6 +9,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -140,6 +141,32 @@ class StaticLaunchSiteRepositoryTest {
         assertTrue(sites.none { it.id == "far" })
     }
 
+    @Test
+    fun failedLoad_isEmptyForTheMap_butFailsForTheList_untilItLoads() = runTest {
+        val source = FakeSnapshotSource().apply { failsManifest = true }
+        val repository = StaticLaunchSiteRepository(source)
+
+        assertTrue(repository.getLaunchSites(alpsBounds).isEmpty())
+        assertFailsWith<LaunchSitesUnavailableException> { repository.getLaunchSitesOrFail(alpsBounds) }
+
+        source.failsManifest = false
+        source.failsTiles = true
+        assertTrue(repository.getLaunchSites(alpsBounds).isEmpty())
+        assertFailsWith<LaunchSitesUnavailableException> { repository.getLaunchSitesOrFail(alpsBounds) }
+
+        source.failsTiles = false
+        assertEquals(listOf("1001", "1002"), repository.getLaunchSitesOrFail(alpsBounds).map { it.id })
+    }
+
+    @Test
+    fun areaWithoutTiles_hasNoSites_ratherThanFailing() = runTest {
+        val repository = StaticLaunchSiteRepository(FakeSnapshotSource())
+
+        val sites = repository.getLaunchSitesOrFail(LaunchSiteBounds(north = 1.0, south = 0.0, west = 0.0, east = 1.0))
+
+        assertTrue(sites.isEmpty())
+    }
+
     private class FakeSnapshotSource(
         private val alpsFeatures: List<ParaglidingEarthFeature> = listOf(
             feature("1001", 7.7986, 46.696),
@@ -153,6 +180,8 @@ class StaticLaunchSiteRepositoryTest {
     ) : LaunchSiteSnapshotSource {
         var manifestLoads = 0
             private set
+        var failsManifest = false
+        var failsTiles = false
         var nameIndexLoads = 0
             private set
         private val tileLoads = mutableMapOf<String, Int>()
@@ -161,6 +190,7 @@ class StaticLaunchSiteRepositoryTest {
 
         override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
             manifestLoads++
+            if (failsManifest) error("offline")
             manifestGate?.await()
             return LaunchSiteSnapshotManifest(
                 schemaVersion = 1,
@@ -194,6 +224,7 @@ class StaticLaunchSiteRepositoryTest {
             val relativePath = tile.path
             tileLoads[relativePath] = (tileLoads[relativePath] ?: 0) + 1
             tileGate?.await()
+            if (failsTiles) error("offline")
             val features = when (relativePath) {
                 ALPS_TILE -> alpsFeatures
                 BERLIN_TILE -> listOf(feature("2001", 13.24, 52.49))

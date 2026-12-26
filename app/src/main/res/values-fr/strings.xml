@@ -379,6 +379,9 @@
     <string name="places_action_rename">Renommer</string>
     <string name="places_rename_title">Renommer le lieu</string>
     <string name="places_share_all">Tout partager</string>
+    <string name="places_distance_from_you">à %1$s de vous</string>
+    <string name="places_sort_by_distance_from_you">Les plus proches</string>
+    <string name="places_by_distance_from_you_section">Par distance de vous</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">Récents</string>
     <string name="map_chip_launch_sites">Sites de décollage</string>
@@ -387,6 +390,8 @@
     <string name="places_map_area">Zone de la carte</string>
     <string name="places_near_me">Près de moi</string>
     <string name="places_launch_sites_empty">Aucun site de décollage à proximité. Déplacez la carte vers une autre zone.</string>
+    <string name="places_launch_sites_loading">Chargement des sites de décollage…</string>
+    <string name="places_launch_sites_failed">Les sites de décollage n\'ont pas pu être chargés.</string>
     <string name="places_recent_empty">Les lieux dont vous ouvrez la prévision apparaissent ici.</string>
     <string name="places_clear">Effacer</string>
     <string name="places_add_favorite">Ajouter %1$s aux favoris</string>

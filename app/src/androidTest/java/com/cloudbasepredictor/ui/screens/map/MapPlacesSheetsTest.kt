@@ -3,7 +3,9 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -14,17 +16,19 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.places.PlaceForecastSummary
 import com.cloudbasepredictor.data.places.PlacesLoadBudget
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
@@ -35,6 +39,7 @@ import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -76,6 +81,37 @@ class MapPlacesSheetsTest {
     }
 
     @Test
+    fun anotherPlaceTappedOnTheMap_backNoLongerReopensTheSheet() {
+        var tapped = 0
+        setMap(
+            MapPlacesState(
+                recentPlaces = PlacesSheetPreviewData.recentPlaces,
+                onPlaceSelected = { row ->
+                    uiState.value = uiState.value.copy(
+                        selectedPlace = SavedPlace.fromCoordinates(row.location.latitude, row.location.longitude),
+                    )
+                },
+            ),
+            onMapTapped = { latitude, longitude ->
+                tapped++
+                uiState.value = uiState.value.copy(selectedPlace = SavedPlace.fromCoordinates(latitude, longitude))
+            },
+        )
+        composeRule.onNodeWithTag(MapTestTags.RECENT_CHIP).performClick()
+        composeRule.onNode(hasText("Brauneck SW") and hasAnyAncestor(hasTestTag(MapTestTags.RECENT_SHEET)))
+            .performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapTestTags.RECENT_SHEET) }
+
+        // A point in the upper part of the map, away from the chips and the card.
+        composeRule.onRoot().performTouchInput { click(Offset(centerX, height * 0.35f)) }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { tapped > 0 }
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+
+        assertFalse(exists(MapTestTags.RECENT_SHEET))
+    }
+
+    @Test
     fun recentClear_emptiesTheList() {
         var cleared = false
         setMap(MapPlacesState(recentPlaces = PlacesSheetPreviewData.recentPlaces, onClearRecent = { cleared = true }))
@@ -84,6 +120,32 @@ class MapPlacesSheetsTest {
         composeRule.onNodeWithTag(PlacesSheetTestTags.CLEAR).performClick()
 
         assertTrue(cleared)
+    }
+
+    @Test
+    fun launchSites_sayThatTheyDidNotLoad_andRetryLoadsThem() {
+        var attempts = 0
+        setMap(
+            MapPlacesState(
+                loadLaunchSites = {
+                    attempts++
+                    if (attempts == 1) error("offline")
+                    PlacesSheetPreviewData.launchSites
+                },
+            ),
+        )
+
+        composeRule.onNodeWithTag(MapTestTags.LAUNCH_SITES_CHIP).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { exists(PlacesSheetTestTags.RETRY) }
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.places_launch_sites_failed))
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag(PlacesSheetTestTags.RETRY).performClick()
+
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("Brauneck Nord").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertFalse(exists(PlacesSheetTestTags.RETRY))
     }
 
     @Test
@@ -220,12 +282,12 @@ class MapPlacesSheetsTest {
 
     private fun exists(tag: String) = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
-    private fun setMap(places: MapPlacesState) {
+    private fun setMap(places: MapPlacesState, onMapTapped: (Double, Double) -> Unit = { _, _ -> }) {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 MapScreen(
                     uiState = uiState.value,
-                    onMapTapped = { _, _ -> },
+                    onMapTapped = onMapTapped,
                     onFavoriteTapped = {},
                     onLaunchSiteTapped = {},
                     onOpenForecast = {},

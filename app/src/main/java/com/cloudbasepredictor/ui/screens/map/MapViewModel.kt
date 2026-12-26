@@ -257,22 +257,19 @@ class MapViewModel @Inject constructor(
 
     fun updateDeviceLocation(location: PlaceLocation?) = deviceLocationState.update(location)
 
-    /** Where the map was last centered: the reference of the distances while the device location is unknown. */
-    fun mapCenter(): PlaceLocation? {
-        val camera = lastCamera ?: loadCameraPosition() ?: return null
-        return PlaceLocation(latitude = camera.latitude, longitude = camera.longitude)
-    }
-
-    /** The launch sites of the Launch sites sheet within [bounds]; none while launch sites are turned off. */
+    /**
+     * The launch sites of the Launch sites sheet within [bounds]; none while launch sites are turned off.
+     * Throws when they did not load, so that the sheet offers to try again.
+     */
     suspend fun sheetLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
         if (!launchSiteDisplayRepository.showLaunchSites.value) return emptyList()
         return try {
-            launchSiteRepository.getLaunchSites(bounds).also { sheetLaunchSitesCache = it }
+            launchSiteRepository.getLaunchSitesOrFail(bounds).also { sheetLaunchSitesCache = it }
         } catch (throwable: CancellationException) {
             throw throwable
         } catch (throwable: Exception) {
             Timber.w(throwable, "Unable to load the launch sites of the sheet")
-            emptyList()
+            throw throwable
         }
     }
 

@@ -378,6 +378,9 @@
     <string name="places_action_rename">გადარქმევა</string>
     <string name="places_rename_title">ადგილის გადარქმევა</string>
     <string name="places_share_all">ყველას გაზიარება</string>
+    <string name="places_distance_from_you">თქვენგან %1$s</string>
+    <string name="places_sort_by_distance_from_you">ჩემთან ახლოს</string>
+    <string name="places_by_distance_from_you_section">თქვენგან მანძილით</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">ბოლოს ნანახი</string>
     <string name="map_chip_launch_sites">ასაფრენი ადგილები</string>
@@ -386,6 +389,8 @@
     <string name="places_map_area">რუკის არე</string>
     <string name="places_near_me">ჩემთან ახლოს</string>
     <string name="places_launch_sites_empty">ახლოს ასაფრენი ადგილები არ არის. გადაიტანეთ რუკა სხვა არეში.</string>
+    <string name="places_launch_sites_loading">ასაფრენი ადგილები იტვირთება…</string>
+    <string name="places_launch_sites_failed">ასაფრენი ადგილები ვერ ჩაიტვირთა.</string>
     <string name="places_recent_empty">აქ გამოჩნდება ადგილები, რომელთა პროგნოზსაც გახსნით.</string>
     <string name="places_clear">გასუფთავება</string>
     <string name="places_add_favorite">%1$s-ის დამატება რჩეულებში</string>

@@ -86,13 +86,7 @@ private const val RECENT_HEIGHT = 0.8f
 @Composable
 private fun WebPlacesSheetPreview() {
     CloudbasePredictorTheme {
-        val state = remember {
-            MapPlacesSheetsState().apply {
-                inputs = PlacesSheetPreviewData.inputs
-                sites = PlacesSheetPreviewData.launchSites
-                openLaunchSites(PlacesSheetPreviewData.mapCenter)
-            }
-        }
+        val state = remember { PlacesSheetPreviewData.launchSitesState() }
         WebPlacesSheet(
             state = state,
             sheet = MapPlacesSheet.LAUNCH_SITES,

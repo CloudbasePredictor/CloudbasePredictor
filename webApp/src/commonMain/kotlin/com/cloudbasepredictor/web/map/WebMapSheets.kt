@@ -40,7 +40,7 @@ internal fun rememberWebMapSheets(
         state = state,
         showLaunchSites = preferences.showLaunchSites,
         mapCenter = { null },
-        loadLaunchSites = repository::getLaunchSites,
+        loadLaunchSites = repository::getLaunchSitesOrFail,
     )
     return state
 }

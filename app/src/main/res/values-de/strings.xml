@@ -378,6 +378,9 @@
     <string name="places_action_rename">Umbenennen</string>
     <string name="places_rename_title">Ort umbenennen</string>
     <string name="places_share_all">Alle teilen</string>
+    <string name="places_distance_from_you">%1$s von dir</string>
+    <string name="places_sort_by_distance_from_you">Mir am nächsten</string>
+    <string name="places_by_distance_from_you_section">Nach Entfernung von dir</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">Zuletzt</string>
     <string name="map_chip_launch_sites">Startplätze</string>
@@ -386,6 +389,8 @@
     <string name="places_map_area">Kartenbereich</string>
     <string name="places_near_me">In meiner Nähe</string>
     <string name="places_launch_sites_empty">Keine Startplätze in der Nähe. Verschiebe die Karte in ein anderes Gebiet.</string>
+    <string name="places_launch_sites_loading">Startplätze werden geladen…</string>
+    <string name="places_launch_sites_failed">Die Startplätze wurden nicht geladen.</string>
     <string name="places_recent_empty">Hier erscheinen die Orte, deren Vorhersage du öffnest.</string>
     <string name="places_clear">Leeren</string>
     <string name="places_add_favorite">%1$s zu den Favoriten hinzufügen</string>

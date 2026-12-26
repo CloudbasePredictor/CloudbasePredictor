@@ -23,4 +23,10 @@ class DefaultLaunchSiteRepository @Inject constructor(
         val sites = withContext(ioDispatcher) { snapshotRepository.getLaunchSites(bounds) }
         return sites.takeIf { launchSiteDisplayRepository.showLaunchSites.value }.orEmpty()
     }
+
+    override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
+        if (!launchSiteDisplayRepository.showLaunchSites.value) return emptyList()
+        val sites = withContext(ioDispatcher) { snapshotRepository.getLaunchSitesOrFail(bounds) }
+        return sites.takeIf { launchSiteDisplayRepository.showLaunchSites.value }.orEmpty()
+    }
 }

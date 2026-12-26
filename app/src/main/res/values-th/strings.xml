@@ -377,6 +377,9 @@
     <string name="places_action_rename">เปลี่ยนชื่อ</string>
     <string name="places_rename_title">เปลี่ยนชื่อสถานที่</string>
     <string name="places_share_all">แชร์ทั้งหมด</string>
+    <string name="places_distance_from_you">ห่างจากคุณ %1$s</string>
+    <string name="places_sort_by_distance_from_you">ใกล้ฉันที่สุด</string>
+    <string name="places_by_distance_from_you_section">ตามระยะทางจากคุณ</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">ล่าสุด</string>
     <string name="map_chip_launch_sites">จุดบินขึ้น</string>
@@ -385,6 +388,8 @@
     <string name="places_map_area">พื้นที่แผนที่</string>
     <string name="places_near_me">ใกล้ฉัน</string>
     <string name="places_launch_sites_empty">ไม่มีจุดบินขึ้นใกล้ที่นี่ เลื่อนแผนที่ไปยังพื้นที่อื่น</string>
+    <string name="places_launch_sites_loading">กำลังโหลดจุดบินขึ้น…</string>
+    <string name="places_launch_sites_failed">โหลดจุดบินขึ้นไม่สำเร็จ</string>
     <string name="places_recent_empty">สถานที่ที่คุณเปิดดูพยากรณ์จะแสดงที่นี่</string>
     <string name="places_clear">ล้าง</string>
     <string name="places_add_favorite">เพิ่ม %1$s ในรายการโปรด</string>

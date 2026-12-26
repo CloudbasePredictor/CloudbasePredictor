@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,9 @@ data class PlacesSheetStrings(
     val mapArea: String,
     val nearMe: String,
     val launchSitesEmpty: String,
+    val launchSitesLoading: String,
+    val launchSitesFailed: String,
+    val retry: String,
     val recentEmpty: String,
     val clear: String,
     /** `%s` is the name. */
@@ -78,12 +83,21 @@ data class PlacesSheetChoice(
     val onClick: () -> Unit,
 )
 
+/** What a list without rows says while it waits for them or after they failed, with a way to try again. */
+sealed interface PlacesSheetWait {
+    data class Loading(val text: String) : PlacesSheetWait
+
+    data class Failed(val text: String, val retryLabel: String, val onRetry: () -> Unit) : PlacesSheetWait
+}
+
 /** The test tags of the sheets, the same on Android and in the browser. */
 object PlacesSheetTestTags {
     const val LIST = "places_sheet_list"
     const val ROW = "places_sheet_row"
     const val STAR = "places_sheet_star"
     const val CLEAR = "places_sheet_clear"
+    const val LOADING = "places_sheet_loading"
+    const val RETRY = "places_sheet_retry"
     const val LAUNCH_SITES_SHEET = "map_launch_sites_sheet"
     const val RECENT_SHEET = "map_recent_sheet"
 }
@@ -108,17 +122,14 @@ fun PlacesSheetContent(
     headerActions: @Composable RowScope.() -> Unit = {},
     rowActions: (@Composable (PlaceSheetRow) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Shown instead of [emptyText] while there are no rows. */
+    wait: PlacesSheetWait? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         PlacesSheetHeader(title = title, subtitle = subtitle, actions = headerActions)
         PlacesSheetChoices(choices)
         if (rows.isEmpty()) {
-            Text(
-                text = emptyText,
-                modifier = Modifier.padding(horizontal = SheetPadding, vertical = 16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            PlacesSheetNoRows(emptyText, wait)
         } else {
             LazyColumn(
                 state = listState,
@@ -144,6 +155,37 @@ fun PlacesSheetContent(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = SheetPadding, vertical = 4.dp),
                 content = footer,
             )
+        }
+    }
+}
+
+@Composable
+private fun PlacesSheetNoRows(emptyText: String, wait: PlacesSheetWait?) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = SheetPadding, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (wait is PlacesSheetWait.Loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp).testTag(PlacesSheetTestTags.LOADING),
+                strokeWidth = 2.dp,
+            )
+        }
+        Text(
+            text = when (wait) {
+                is PlacesSheetWait.Loading -> wait.text
+                is PlacesSheetWait.Failed -> wait.text
+                null -> emptyText
+            },
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (wait is PlacesSheetWait.Failed) {
+            TextButton(onClick = wait.onRetry, modifier = Modifier.testTag(PlacesSheetTestTags.RETRY)) {
+                Text(wait.retryLabel)
+            }
         }
     }
 }

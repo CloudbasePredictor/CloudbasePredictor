@@ -379,6 +379,9 @@
     <string name="places_action_rename">Renomear</string>
     <string name="places_rename_title">Renomear local</string>
     <string name="places_share_all">Partilhar todos</string>
+    <string name="places_distance_from_you">a %1$s de si</string>
+    <string name="places_sort_by_distance_from_you">Mais perto de mim</string>
+    <string name="places_by_distance_from_you_section">Por distância de si</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">Recentes</string>
     <string name="map_chip_launch_sites">Locais de descolagem</string>
@@ -387,6 +390,8 @@
     <string name="places_map_area">Área do mapa</string>
     <string name="places_near_me">Perto de mim</string>
     <string name="places_launch_sites_empty">Não há locais de descolagem por perto. Mova o mapa para outra zona.</string>
+    <string name="places_launch_sites_loading">A carregar locais de descolagem…</string>
+    <string name="places_launch_sites_failed">Não foi possível carregar os locais de descolagem.</string>
     <string name="places_recent_empty">Aqui aparecem os lugares cuja previsão abre.</string>
     <string name="places_clear">Limpar</string>
     <string name="places_add_favorite">Adicionar %1$s aos favoritos</string>

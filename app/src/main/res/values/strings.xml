@@ -378,6 +378,9 @@
     <string name="places_action_rename">Rename</string>
     <string name="places_rename_title">Rename place</string>
     <string name="places_share_all">Share all</string>
+    <string name="places_distance_from_you">%1$s from you</string>
+    <string name="places_sort_by_distance_from_you">Nearest to me</string>
+    <string name="places_by_distance_from_you_section">By distance from you</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">Recent</string>
     <string name="map_chip_launch_sites">Launch sites</string>
@@ -386,6 +389,8 @@
     <string name="places_map_area">Map area</string>
     <string name="places_near_me">Near me</string>
     <string name="places_launch_sites_empty">No launch sites near here. Move the map to another area.</string>
+    <string name="places_launch_sites_loading">Loading launch sites…</string>
+    <string name="places_launch_sites_failed">The launch sites did not load.</string>
     <string name="places_recent_empty">The places whose forecast you open appear here.</string>
     <string name="places_clear">Clear</string>
     <string name="places_add_favorite">Add %1$s to favorites</string>

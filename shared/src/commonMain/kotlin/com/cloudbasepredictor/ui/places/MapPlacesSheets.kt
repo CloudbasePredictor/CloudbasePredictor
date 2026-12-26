@@ -26,9 +26,9 @@ fun rememberMapPlacesSheetsState(): MapPlacesSheetsState =
     rememberSaveable(saver = MapPlacesSheetsState.Saver) { MapPlacesSheetsState() }
 
 /**
- * Loads the launch sites of the sheet whenever it looks somewhere else, and looks around [mapCenter]
- * again when the sheet is open without a place to look around, as after the activity was recreated.
- * [loadLaunchSites] may throw; the sheet then shows none.
+ * Loads the launch sites of the sheet whenever it looks somewhere else or asks again, and looks around
+ * [mapCenter] when the sheet is open without a place to look around. [loadLaunchSites] may throw; the
+ * sheet then says that they did not load and offers to try again.
  */
 @Composable
 fun MapPlacesSheetsEffects(
@@ -41,8 +41,9 @@ fun MapPlacesSheetsEffects(
         if (state.openSheet == MapPlacesSheet.LAUNCH_SITES && state.reference == null) state.lookAround(mapCenter())
     }
     val reference = state.reference
-    LaunchedEffect(reference, showLaunchSites) {
-        state.sites = if (reference == null || !showLaunchSites) {
+    LaunchedEffect(reference, showLaunchSites, state.loadAttempt) {
+        if (reference == null) return@LaunchedEffect
+        val sites = if (!showLaunchSites) {
             emptyList()
         } else {
             try {
@@ -50,10 +51,11 @@ fun MapPlacesSheetsEffects(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (@Suppress("TooGenericExceptionCaught") ignored: Exception) {
-                // The platform logs its own failures; the sheet then says that there are none here.
-                emptyList()
+                // The platform logs its own failures.
+                null
             }
         }
+        state.sitesLoaded(reference, sites)
     }
 }
 
@@ -114,10 +116,17 @@ fun MapPlacesSheetBody(
             }
         },
         footer = footer,
+        wait = if (isLaunchSites) launchSitesWait(state, strings) else null,
         modifier = modifier.testTag(
             if (isLaunchSites) PlacesSheetTestTags.LAUNCH_SITES_SHEET else PlacesSheetTestTags.RECENT_SHEET,
         ),
     )
+}
+
+private fun launchSitesWait(state: MapPlacesSheetsState, strings: PlacesSheetStrings): PlacesSheetWait? = when {
+    state.isLoadingSites -> PlacesSheetWait.Loading(strings.launchSitesLoading)
+    state.hasSitesFailed -> PlacesSheetWait.Failed(strings.launchSitesFailed, strings.retry, state::retrySites)
+    else -> null
 }
 
 @Preview(name = "Launch sites sheet", showBackground = true, heightDp = 480)
@@ -125,13 +134,7 @@ fun MapPlacesSheetBody(
 private fun MapPlacesSheetBodyPreview() {
     CloudbasePredictorTheme {
         Surface {
-            val state = remember {
-                MapPlacesSheetsState().apply {
-                    inputs = PlacesSheetPreviewData.inputs
-                    sites = PlacesSheetPreviewData.launchSites
-                    openLaunchSites(PlacesSheetPreviewData.mapCenter)
-                }
-            }
+            val state = remember { PlacesSheetPreviewData.launchSitesState() }
             MapPlacesSheetBody(
                 state = state,
                 sheet = MapPlacesSheet.LAUNCH_SITES,
@@ -149,15 +152,27 @@ private fun MapPlacesSheetBodyPreview() {
 private fun MapPlacesSheetBodyRecentPreview() {
     CloudbasePredictorTheme {
         Surface {
-            val state = remember {
-                MapPlacesSheetsState().apply {
-                    inputs = PlacesSheetPreviewData.inputs
-                    openRecent()
-                }
-            }
+            val state = remember { PlacesSheetPreviewData.recentState() }
             MapPlacesSheetBody(
                 state = state,
                 sheet = MapPlacesSheet.RECENT,
+                strings = PlacesSheetPreviewData.strings,
+                onRowClick = {},
+                onStarClick = {},
+                onClearRecent = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Launch sites that did not load", showBackground = true, heightDp = 240)
+@Composable
+private fun MapPlacesSheetBodyFailedPreview() {
+    CloudbasePredictorTheme {
+        Surface {
+            MapPlacesSheetBody(
+                state = remember { PlacesSheetPreviewData.failedLaunchSitesState() },
+                sheet = MapPlacesSheet.LAUNCH_SITES,
                 strings = PlacesSheetPreviewData.strings,
                 onRowClick = {},
                 onStarClick = {},

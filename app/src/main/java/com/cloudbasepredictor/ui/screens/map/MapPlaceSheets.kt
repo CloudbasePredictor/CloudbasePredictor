@@ -48,7 +48,10 @@ internal fun MapPlacesSheet(
             modifier = Modifier
                 .navigationBarsPadding()
                 .then(
-                    if (sheet == MapPlacesSheet.LAUNCH_SITES && state.launchSiteRows.isNotEmpty()) {
+                    // While they load too, so that the sheet does not jump when the rows arrive.
+                    if (sheet == MapPlacesSheet.LAUNCH_SITES &&
+                        (state.launchSiteRows.isNotEmpty() || state.isLoadingSites)
+                    ) {
                         Modifier.fillMaxHeight(LAUNCH_SITES_HEIGHT)
                     } else {
                         Modifier
@@ -66,13 +69,7 @@ private const val LAUNCH_SITES_HEIGHT = 0.6f
 private fun MapPlacesSheetLaunchSitesPreview() {
     CloudbasePredictorTheme {
         Surface {
-            val state = remember {
-                MapPlacesSheetsState().apply {
-                    inputs = PlacesSheetPreviewData.inputs
-                    sites = PlacesSheetPreviewData.launchSites
-                    openLaunchSites(PlacesSheetPreviewData.mapCenter)
-                }
-            }
+            val state = remember { PlacesSheetPreviewData.launchSitesState() }
             MapPlacesSheetBody(
                 state = state,
                 sheet = MapPlacesSheet.LAUNCH_SITES,

@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.places
 
+import androidx.compose.runtime.saveable.SaverScope
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import kotlin.test.Test
@@ -14,13 +15,18 @@ class MapPlacesSheetsStateTest {
 
     private fun state() = MapPlacesSheetsState().apply {
         inputs = PlacesSheetPreviewData.inputs
-        sites = PlacesSheetPreviewData.launchSites
+    }
+
+    /** Opens the launch sites around the map center, as the effect then loads them. */
+    private fun MapPlacesSheetsState.openLoaded(at: PlaceLocation = center) {
+        openLaunchSites(at)
+        sitesLoaded(at, PlacesSheetPreviewData.launchSites)
     }
 
     @Test
     fun launchSites_areNumberedByDistanceFromTheMapCenter_andTheFlagsCarryTheNumbers() {
         val state = state()
-        state.openLaunchSites(center)
+        state.openLoaded()
 
         assertEquals(MapPlacesSheet.LAUNCH_SITES, state.openSheet)
         assertEquals(center, state.reference)
@@ -36,7 +42,7 @@ class MapPlacesSheetsStateTest {
         state.openRecent()
         assertTrue(state.numbers.isEmpty())
 
-        state.openLaunchSites(center)
+        state.openLoaded()
         state.showRow(state.launchSiteRows.first())
         assertTrue(state.numbers.isNotEmpty())
 
@@ -66,7 +72,7 @@ class MapPlacesSheetsStateTest {
     @Test
     fun rowTap_closesTheSheet_fliesThere_andBackReopensIt() {
         val state = state()
-        state.openLaunchSites(center)
+        state.openLoaded()
         val row = state.launchSiteRows[1]
 
         state.showRow(row)
@@ -118,5 +124,79 @@ class MapPlacesSheetsStateTest {
         state.lookAround(center)
 
         assertEquals(center, state.reference)
+    }
+
+    @Test
+    fun launchSites_loadFirst_thenFailWithRetry_andNeverShowAnEarlierArea() {
+        val state = state()
+        state.openLaunchSites(center)
+        assertTrue(state.isLoadingSites)
+        assertFalse(state.hasSitesFailed)
+        assertTrue(state.launchSiteRows.isEmpty())
+
+        state.sitesLoaded(center, null)
+        assertFalse(state.isLoadingSites)
+        assertTrue(state.hasSitesFailed)
+
+        val attempt = state.loadAttempt
+        state.retrySites()
+        assertEquals(attempt + 1, state.loadAttempt)
+        assertTrue(state.isLoadingSites)
+        state.sitesLoaded(center, PlacesSheetPreviewData.launchSites)
+        assertTrue(state.launchSiteRows.isNotEmpty())
+
+        // Near me looks elsewhere: the sites of the map area are not shown measured from the device.
+        state.deviceLocation = device
+        state.chooseNearMe(true)
+        assertTrue(state.isLoadingSites)
+        assertTrue(state.launchSiteRows.isEmpty())
+        assertTrue(state.numbers.isEmpty())
+        // A late answer for the map area changes nothing.
+        state.sitesLoaded(center, PlacesSheetPreviewData.launchSites)
+        assertTrue(state.isLoadingSites)
+    }
+
+    @Test
+    fun recreatedWithNearMe_measuresFromTheDeviceOnceItsLocationArrives() {
+        val saved = state().apply {
+            deviceLocation = device
+            openLoaded()
+            chooseNearMe(true)
+        }
+        val restored = turned(saved)
+        restored.inputs = PlacesSheetPreviewData.inputs
+        assertTrue(restored.nearMe)
+        assertEquals(center, restored.reference)
+        assertNull(restored.nearMeChoice)
+
+        restored.deviceLocation = device
+
+        assertEquals(device, restored.reference)
+        assertEquals(true, restored.nearMeChoice)
+
+        // Without the location again the sheet measures from the map center and says so.
+        restored.deviceLocation = null
+        assertEquals(center, restored.reference)
+        assertNull(restored.nearMeChoice)
+    }
+
+    @Test
+    fun recreatedBehindACard_keepsTheAreaOfTheSheet() {
+        val saved = state().apply {
+            openLoaded()
+            showRow(launchSiteRows[2])
+        }
+        val restored = turned(saved)
+
+        assertEquals(MapPlacesSheet.LAUNCH_SITES, restored.behindCard)
+        assertEquals(center, restored.reference)
+    }
+
+    private val saverScope = SaverScope { true }
+
+    /** The state as it comes back after the device turned. */
+    private fun turned(state: MapPlacesSheetsState): MapPlacesSheetsState {
+        val saver = MapPlacesSheetsState.Saver
+        return requireNotNull(saver.restore(requireNotNull(with(saver) { saverScope.save(state) })))
     }
 }

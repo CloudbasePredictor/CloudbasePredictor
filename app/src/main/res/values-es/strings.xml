@@ -379,6 +379,9 @@
     <string name="places_action_rename">Renombrar</string>
     <string name="places_rename_title">Renombrar lugar</string>
     <string name="places_share_all">Compartir todos</string>
+    <string name="places_distance_from_you">a %1$s de ti</string>
+    <string name="places_sort_by_distance_from_you">Más cerca de mí</string>
+    <string name="places_by_distance_from_you_section">Por distancia a ti</string>
     <!-- Map chips and the places sheets -->
     <string name="map_chip_recent">Recientes</string>
     <string name="map_chip_launch_sites">Sitios de despegue</string>
@@ -387,6 +390,8 @@
     <string name="places_map_area">Zona del mapa</string>
     <string name="places_near_me">Cerca de mí</string>
     <string name="places_launch_sites_empty">No hay sitios de despegue cerca. Mueve el mapa a otra zona.</string>
+    <string name="places_launch_sites_loading">Cargando sitios de despegue…</string>
+    <string name="places_launch_sites_failed">No se pudieron cargar los sitios de despegue.</string>
     <string name="places_recent_empty">Aquí aparecen los lugares cuyo pronóstico abres.</string>
     <string name="places_clear">Borrar</string>
     <string name="places_add_favorite">Añadir %1$s a favoritos</string>

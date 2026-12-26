@@ -13,6 +13,7 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.MapPlacesInputs
+import com.cloudbasepredictor.ui.places.MapPlacesSheetsState
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 import com.cloudbasepredictor.ui.places.launchSiteSheetRows
@@ -39,6 +40,9 @@ object PlacesSheetPreviewData {
         mapArea = "Map area",
         nearMe = "Near me",
         launchSitesEmpty = "No launch sites near here. Move the map to another area.",
+        launchSitesLoading = "Loading launch sites…",
+        launchSitesFailed = "The launch sites did not load.",
+        retry = "Retry",
         recentEmpty = "The places whose forecast you open appear here.",
         clear = "Clear",
         addFavorite = "Add %s to favorites",
@@ -103,6 +107,28 @@ object PlacesSheetPreviewData {
         timeFormat = timeFormat,
         nowMillis = { NOW_MILLIS },
     )
+
+    /** The Launch sites sheet open around [mapCenter] with its sites loaded. */
+    fun launchSitesState() = MapPlacesSheetsState().apply {
+        inputs = this@PlacesSheetPreviewData.inputs
+        openLaunchSites(mapCenter)
+        sitesLoaded(mapCenter, launchSites)
+    }
+
+    /** The Launch sites sheet while its sites load. */
+    fun loadingLaunchSitesState() = MapPlacesSheetsState().apply {
+        inputs = this@PlacesSheetPreviewData.inputs
+        openLaunchSites(mapCenter)
+    }
+
+    /** The Launch sites sheet after its sites failed to load. */
+    fun failedLaunchSitesState() = loadingLaunchSitesState().apply { sitesLoaded(mapCenter, null) }
+
+    /** The Recent sheet open. */
+    fun recentState() = MapPlacesSheetsState().apply {
+        inputs = this@PlacesSheetPreviewData.inputs
+        openRecent()
+    }
 
     private fun site(
         id: String,

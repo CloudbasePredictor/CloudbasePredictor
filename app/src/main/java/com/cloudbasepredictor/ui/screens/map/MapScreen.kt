@@ -446,9 +446,19 @@ fun MapScreen(
                         mapLoadError = null
                         requestLaunchSitesForVisibleBounds()
                     },
-                    onMapTapped = onMapTapped,
-                    onFavoriteTapped = onFavoriteTapped,
-                    onLaunchSiteTapped = onLaunchSiteTapped,
+                    // Another place on the map: Back no longer reopens the sheet, as in the browser.
+                    onMapTapped = { latitude, longitude ->
+                        sheets.forgetBehindCard()
+                        onMapTapped(latitude, longitude)
+                    },
+                    onFavoriteTapped = { place ->
+                        sheets.forgetBehindCard()
+                        onFavoriteTapped(place)
+                    },
+                    onLaunchSiteTapped = { site ->
+                        sheets.forgetBehindCard()
+                        onLaunchSiteTapped(site)
+                    },
                     launchSiteNumbers = numberedLaunchSites,
                     locationLayer = {
                         if (hasLocationPermission && userLocationState.location != null) {
