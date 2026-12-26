@@ -365,4 +365,9 @@
     <string name="places_error_offline">კავშირი არ არის</string>
     <string name="places_error_rate_limited">სერვისი დაკავებულია, მოიცადეთ</string>
     <string name="places_error_failed">არ ჩაიტვირთა</string>
+    <string name="cd_places_row_actions">მოქმედებები: %1$s</string>
+    <string name="places_action_open">გახსნა</string>
+    <string name="places_action_rename">გადარქმევა</string>
+    <string name="places_rename_title">ადგილის გადარქმევა</string>
+    <string name="places_share_all">ყველას გაზიარება</string>
 </resources>

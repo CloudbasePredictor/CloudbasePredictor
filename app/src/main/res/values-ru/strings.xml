@@ -367,4 +367,9 @@
     <string name="places_error_offline">нет связи</string>
     <string name="places_error_rate_limited">сервис занят, подождите</string>
     <string name="places_error_failed">не загружено</string>
+    <string name="cd_places_row_actions">Действия для %1$s</string>
+    <string name="places_action_open">Открыть</string>
+    <string name="places_action_rename">Переименовать</string>
+    <string name="places_rename_title">Переименовать место</string>
+    <string name="places_share_all">Поделиться всеми</string>
 </resources>

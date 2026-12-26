@@ -364,4 +364,9 @@
     <string name="places_error_offline">无网络连接</string>
     <string name="places_error_rate_limited">服务繁忙，请稍候</string>
     <string name="places_error_failed">未加载</string>
+    <string name="cd_places_row_actions">%1$s 的操作</string>
+    <string name="places_action_open">打开</string>
+    <string name="places_action_rename">重命名</string>
+    <string name="places_rename_title">重命名地点</string>
+    <string name="places_share_all">全部分享</string>
 </resources>

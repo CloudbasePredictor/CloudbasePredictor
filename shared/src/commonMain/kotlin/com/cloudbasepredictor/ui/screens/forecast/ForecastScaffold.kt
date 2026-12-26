@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.cloudbasepredictor.model.SavedPlace
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -74,6 +75,8 @@ fun ForecastScaffold(
     /** The list of places that the place name opens; without it the name opens the place dialog. */
     placesOverview: ForecastPlacesOverview? = null,
     messages: @Composable () -> Unit = {},
+    /** The dialog that shares all favorites, opened from the list of places; without it the list has no button. */
+    shareFavoritesDialog: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     // A dialog belongs to the place it was opened for: going back in the browser changes the place below it.
     var openDialog by rememberSaveable(uiState.selectedPlace?.id) { mutableStateOf<ForecastDialog?>(null) }
@@ -179,6 +182,7 @@ fun ForecastScaffold(
             isHelpInModelList = isHelpInModelList && controls != ForecastControls.BESIDE_CHART,
             placesOverview = placesOverview,
             onOpen = open,
+            shareFavoritesDialog = shareFavoritesDialog,
         )
     }
 }
@@ -361,6 +365,7 @@ private fun ForecastDialogs(
     isHelpInModelList: Boolean,
     placesOverview: ForecastPlacesOverview?,
     onOpen: (ForecastDialog?) -> Unit,
+    shareFavoritesDialog: (@Composable (onDismiss: () -> Unit) -> Unit)?,
 ) {
     val onDismiss = { onOpen(null) }
     when (openDialog) {
@@ -378,10 +383,8 @@ private fun ForecastDialogs(
                 onDismiss = onDismiss,
             )
         }
-        ForecastDialog.PLACES -> if (placesOverview != null) {
-            platform.Sheet(onDismiss = onDismiss) {
-                ForecastPlaces(uiState, dayChips, strings, actions, placesOverview, onDismiss)
-            }
+        ForecastDialog.PLACES -> placesOverview?.let {
+            ForecastPlacesSheet(uiState, dayChips, strings, actions, platform, it, shareFavoritesDialog, onDismiss)
         }
         ForecastDialog.MODEL -> platform.Sheet(onDismiss = onDismiss) {
             ForecastModelList(
@@ -420,45 +423,6 @@ private fun ForecastDialogs(
         }
         null -> Unit
     }
-}
-
-/** The list of places, open while it is composed. A tap on a place or one of its days closes it. */
-@Composable
-private fun ForecastPlaces(
-    uiState: ForecastUiState,
-    dayChips: List<ForecastDayChipUiModel>,
-    strings: ForecastScreenStrings,
-    actions: ForecastScreenActions,
-    placesOverview: ForecastPlacesOverview,
-    onDismiss: () -> Unit,
-) {
-    val onPlacesShown by rememberUpdatedState(actions.onPlacesShown)
-    DisposableEffect(Unit) {
-        onPlacesShown(true)
-        onDispose { onPlacesShown(false) }
-    }
-    val current = uiState.selectedPlace
-    val model = placesOverview.state.model ?: uiState.selectedModel
-    PlacesOverviewList(
-        strings = strings.places,
-        formatAge = strings::age,
-        errorText = strings::loadError,
-        rows = buildPlacesOverviewRows(current, uiState.favoritePlaces, placesOverview.state),
-        days = dayChips,
-        selectedDate = dayChips.getOrNull(uiState.selectedDayIndex)?.date,
-        modelName = model.displayName,
-        units = uiState.displayUnits,
-        nowMillis = placesOverview.nowMillis,
-        onDaySelected = { place, date ->
-            if (place.id == current?.id) actions.onDateSelected(date) else actions.onPlaceDaySelected(place, date)
-            onDismiss()
-        },
-        onPlaceSelected = { place ->
-            if (place.id != current?.id) actions.onFavoriteSelected(place)
-            onDismiss()
-        },
-        onLoad = actions.onLoadPlaceForecast,
-    )
 }
 
 internal val ForecastUiState.canRefresh: Boolean

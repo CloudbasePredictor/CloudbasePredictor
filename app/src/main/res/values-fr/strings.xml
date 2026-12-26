@@ -366,4 +366,9 @@
     <string name="places_error_offline">pas de connexion</string>
     <string name="places_error_rate_limited">service saturé, patientez</string>
     <string name="places_error_failed">non chargé</string>
+    <string name="cd_places_row_actions">Actions pour %1$s</string>
+    <string name="places_action_open">Ouvrir</string>
+    <string name="places_action_rename">Renommer</string>
+    <string name="places_rename_title">Renommer le lieu</string>
+    <string name="places_share_all">Tout partager</string>
 </resources>

@@ -37,6 +37,7 @@ import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
+import com.cloudbasepredictor.web.forecast.WebPlaceListActions
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
@@ -151,6 +152,7 @@ fun CloudbaseWebApp(
                             deleteFavorite(location.resolveWebForecastPlace(favoritePlaces))
                         },
                         onAddFavorite = saveFavorite,
+                        onDeleteFavoritePlace = deleteFavorite,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
@@ -210,6 +212,7 @@ private class WebAppContent(
     val onSaveFavorite: (PlaceLocation, String) -> Unit,
     val onDeleteFavorite: (PlaceLocation) -> Unit,
     val onAddFavorite: (SavedPlace) -> Unit,
+    val onDeleteFavoritePlace: (SavedPlace) -> Unit,
 )
 
 /** What a link or the browser's Back opened counts like what the user opened here. */
@@ -327,6 +330,14 @@ private fun WebPanes(content: WebAppContent) {
                 }.takeIf { navigation.canClose(MainNavigationItem.FORECAST) },
                 isBesideMap = visible.areBoth,
                 foehnStates = environment.foehnRepository,
+                placeListActions = WebPlaceListActions(
+                    onRename = { place, name -> content.onAddFavorite(place.copy(name = name, isFavorite = true)) },
+                    onDelete = content.onDeleteFavoritePlace,
+                    onShareLink = { place ->
+                        val other = PlaceLocation(place.latitude, place.longitude, place.name)
+                        copyWebShareUrl(route.copy(location = other, dayIndex = 0, selectedDate = null))
+                    },
+                ),
             )
         },
         map = {

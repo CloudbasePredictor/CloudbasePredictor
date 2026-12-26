@@ -54,6 +54,11 @@ object PlacesOverviewPreviewData {
         errorOffline = "no connection",
         errorRateLimited = "service busy, wait",
         errorFailed = "not loaded",
+        rowActions = "Actions for %s",
+        open = "Open",
+        rename = "Rename",
+        renameTitle = "Rename place",
+        shareAll = "Share all",
     )
 
     val dayChips = listOf(

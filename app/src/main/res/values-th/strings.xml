@@ -364,4 +364,9 @@
     <string name="places_error_offline">ไม่มีการเชื่อมต่อ</string>
     <string name="places_error_rate_limited">บริการไม่ว่าง โปรดรอ</string>
     <string name="places_error_failed">ยังไม่ได้โหลด</string>
+    <string name="cd_places_row_actions">การทำงานสำหรับ %1$s</string>
+    <string name="places_action_open">เปิด</string>
+    <string name="places_action_rename">เปลี่ยนชื่อ</string>
+    <string name="places_rename_title">เปลี่ยนชื่อสถานที่</string>
+    <string name="places_share_all">แชร์ทั้งหมด</string>
 </resources>

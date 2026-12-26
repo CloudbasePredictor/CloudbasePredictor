@@ -52,6 +52,7 @@ import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
+import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
@@ -114,6 +115,8 @@ fun WebForecastDestination(
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     /** True while the page is seen; the list of places loads only then. */
     isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** What the list of places does to a favorite other than the place on screen. */
+    placeListActions: WebPlaceListActions = WebPlaceListActions(),
 ) {
     val location = routeState.location
     if (location == null) {
@@ -229,6 +232,9 @@ fun WebForecastDestination(
                     onRouteChanged(routeForDate(other, date) ?: routeState.copy(location = other))
                 },
                 onLoadPlaceForecast = { place -> placesOverview.load(place, routeState.model) },
+                onRenameFavorite = placeListActions.onRename,
+                onDeleteFavoritePlace = placeListActions.onDelete,
+                onSharePlaceLink = placeListActions.onShareLink,
             ),
             platform = WebForecastScreenPlatform,
             mapPanel = if (layout.hasNavigationRail) {
@@ -254,9 +260,17 @@ fun WebForecastDestination(
             messages = { SnackbarHost(snackbarHostState) },
             modifier = modifier,
             placesOverview = placesOverview.shown,
+            shareFavoritesDialog = { onDismiss -> WebShareFavoritesDialog(favorites = favoritePlaces, onDismiss = onDismiss) },
         )
     }
 }
+
+/** What the list of places does to a favorite that is not on screen: rename it, delete it, share its link. */
+class WebPlaceListActions(
+    val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
+    val onDelete: (SavedPlace) -> Unit = {},
+    val onShareLink: (SavedPlace) -> Unit = {},
+)
 
 /** The list of places of the forecast screen, and what opening it and a tap in it do. */
 private class WebPlacesOverview(

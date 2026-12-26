@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Map
@@ -258,7 +259,8 @@ internal fun rememberForecastHeaderWidths(
                     softWrap = false,
                     maxLines = 1,
                 ).size.width
-                (text + NAME_START_PADDING.roundToPx() + NAME_END_PADDING.roundToPx()).toDp().value
+                val paddings = NAME_START_PADDING.roundToPx() + NAME_END_PADDING.roundToPx()
+                (text + paddings + LIST_HINT_SIZE.roundToPx()).toDp().value
             },
             control = with(density) { CONTROL_SIZE.roundToPx().toDp().value },
             viewSegments = mapOf(
@@ -328,14 +330,24 @@ internal fun ForecastPlaceName(
             // ellipsized, and on the web the line never says so, so a long name stayed at full size.
             BoxWithConstraints(contentAlignment = Alignment.CenterStart) {
                 val measurer = rememberTextMeasurer()
-                val room = constraints.maxWidth
+                val hintPx = with(LocalDensity.current) { LIST_HINT_SIZE.roundToPx() }
+                val room = (constraints.maxWidth - hintPx).coerceAtLeast(0)
                 val fontSize = remember(measurer, name, style, room) { placeNameFontSize(measurer, name, style, room) }
-                Text(
-                    text = name,
-                    style = style.copy(fontSize = fontSize),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = name,
+                        style = style.copy(fontSize = fontSize),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // The name opens the list of places; the button says so to screen readers.
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(LIST_HINT_SIZE).testTag(ForecastTestTags.PLACE_NAME_LIST_HINT),
+                    )
+                }
             }
         }
     }
@@ -401,6 +413,7 @@ private val CONTROL_SIZE = HEADER_CONTROL_DP.dp
 private val HORIZONTAL_PADDING = 4.dp
 private val NAME_START_PADDING = 4.dp
 private val NAME_END_PADDING = 12.dp
+private val LIST_HINT_SIZE = 20.dp
 private val ONE_ROW_VERTICAL_PADDING = 4.dp
 private val VIEW_ROW_BOTTOM_PADDING = 4.dp
 // Text measured in whole pixels may need a little more to stay on one line.

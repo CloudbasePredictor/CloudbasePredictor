@@ -365,4 +365,9 @@
     <string name="places_error_offline">keine Verbindung</string>
     <string name="places_error_rate_limited">Dienst ausgelastet, warten</string>
     <string name="places_error_failed">nicht geladen</string>
+    <string name="cd_places_row_actions">Aktionen für %1$s</string>
+    <string name="places_action_open">Öffnen</string>
+    <string name="places_action_rename">Umbenennen</string>
+    <string name="places_rename_title">Ort umbenennen</string>
+    <string name="places_share_all">Alle teilen</string>
 </resources>

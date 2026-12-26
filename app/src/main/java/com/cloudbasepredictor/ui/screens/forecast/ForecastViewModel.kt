@@ -474,9 +474,21 @@ class ForecastViewModel(
     }
 
     fun deleteFavorite() {
-        val place = selectedPlace.value ?: return
+        deleteFavorite(selectedPlace.value ?: return)
+    }
+
+    /** A favorite of the list of places, also one that is not on screen. */
+    fun deleteFavorite(place: SavedPlace) {
         viewModelScope.launch {
             if (!placeRepository.deleteFavorite(place.id)) _favoriteUpdateFailedEvent.tryEmit(Unit)
+        }
+    }
+
+    /** Gives a favorite of the list of places that is not on screen another name. */
+    fun renameFavorite(place: SavedPlace, name: String) {
+        viewModelScope.launch {
+            val saved = placeRepository.saveFavoritePlace(place.copy(name = name, isFavorite = true))
+            if (!saved) _favoriteUpdateFailedEvent.tryEmit(Unit)
         }
     }
 

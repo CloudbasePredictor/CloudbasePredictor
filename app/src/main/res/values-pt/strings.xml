@@ -366,4 +366,9 @@
     <string name="places_error_offline">sem conexão</string>
     <string name="places_error_rate_limited">serviço ocupado, aguarde</string>
     <string name="places_error_failed">não carregado</string>
+    <string name="cd_places_row_actions">Ações para %1$s</string>
+    <string name="places_action_open">Abrir</string>
+    <string name="places_action_rename">Renomear</string>
+    <string name="places_rename_title">Renomear local</string>
+    <string name="places_share_all">Partilhar todos</string>
 </resources>

@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 import android.content.Intent
 import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.model.SavedPlace
 
 /** The shown forecast in the web app, or null without a place. */
 internal fun ForecastUiState.toForecastLink(): ForecastLink? {
@@ -20,6 +21,13 @@ internal fun ForecastUiState.toForecastLink(): ForecastLink? {
         date = selectedDate,
     )
 }
+
+/** Another place of the list of places, in the model and view on screen, from its first day. */
+internal fun ForecastUiState.toForecastLink(place: SavedPlace): ForecastLink = ForecastLink(
+    location = PlaceLocation(latitude = place.latitude, longitude = place.longitude, name = place.name),
+    model = selectedModel,
+    mode = selectedForecastMode,
+)
 
 /** Opens the system share sheet with the link as text. */
 internal fun ForecastLink.toShareIntent(): Intent {

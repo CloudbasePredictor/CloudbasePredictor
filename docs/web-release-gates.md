@@ -75,6 +75,10 @@ The browser gate verifies:
 - the list of places that the place name opens: it leads to the favorites from a
   place that is not saved, while a forecast loads and after a failed one, and a click
   on another place there opens its forecast, which Back of the browser leaves again;
+- the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
+  delete by mouse and by Enter on the focused button; renaming keeps one favorite under the new
+  name, deleting asks first and removes only that favorite, and "Share all" opens the dialog
+  that shares the favorites;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
   deleting only after a question, whose Cancel keeps the favorite and the typed

@@ -29,6 +29,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -1036,6 +1037,14 @@ class DesignSystemScreenshotCaptureTest {
     @Test
     fun capturePlacesListRussian() = capturePlacesList("places_list_ru", darkTheme = false, language = "ru")
 
+    /** The actions of a favorite over the list: open, rename, share link and delete. */
+    @Test
+    fun capturePlacesListActions() = capturePlacesList(
+        name = "places_list_actions",
+        darkTheme = false,
+        openActionsOf = PlacesOverviewPreviewData.favoritePlaces[1],
+    )
+
     /** A phone on its side: the place name stands in the column beside the chart. */
     @Test
     fun capturePlacesListBesideChart() = capturePlacesList(
@@ -1081,6 +1090,7 @@ class DesignSystemScreenshotCaptureTest {
         darkTheme: Boolean,
         layout: WindowLayout = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null),
         language: String = "en",
+        openActionsOf: SavedPlace? = null,
     ) {
         val data = PlacesOverviewPreviewData
         composeRule.setContent {
@@ -1104,6 +1114,10 @@ class DesignSystemScreenshotCaptureTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
         composeRule.waitForIdle()
+        if (openActionsOf != null) {
+            composeRule.onNodeWithTag("${ForecastTestTags.PLACES_ACTIONS_PREFIX}${openActionsOf.id}").performClick()
+            composeRule.waitForIdle()
+        }
         captureCurrentWindow(name)
     }
 

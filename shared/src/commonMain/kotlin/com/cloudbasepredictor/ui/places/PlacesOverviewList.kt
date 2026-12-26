@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,7 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +92,8 @@ import kotlin.math.roundToInt
  * The list of places: a row per place, a column per day. A cell shows the hours of usable thermals from
  * [SUMMARY_FIRST_HOUR] to [SUMMARY_LAST_HOUR] in the colours of the thermic chart, and how high they reach above
  * the place, or why the day has none; a solid frame marks a full day, a dashed one a short day. A forecast that is
- * out of date is drawn in outlines. A tap on a cell opens the place on that day, a tap on the name the place.
+ * out of date is drawn in outlines. A tap on a cell opens the place on that day, a tap on the name the place;
+ * the button beside the name, or a long press on it, opens the actions of the place with [onPlaceActions].
  */
 @Composable
 fun PlacesOverviewList(
@@ -106,9 +111,14 @@ fun PlacesOverviewList(
     onPlaceSelected: (SavedPlace) -> Unit,
     onLoad: (SavedPlace) -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the actions of a place: open, rename, share and delete. Without it the rows have no button. */
+    onPlaceActions: ((SavedPlace) -> Unit)? = null,
+    /** Shares all favorites; without it the header has no button. */
+    onShareAll: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth().testTag(ForecastTestTags.PLACES_LIST)) {
-        val columns = ((maxWidth - SIDE_PADDING * 2 - MIN_NAME_WIDTH) / (CELL_WIDTH + CELL_GAP)).toInt()
+        val actionsWidth = if (onPlaceActions != null) ACTIONS_WIDTH else 0.dp
+        val columns = ((maxWidth - SIDE_PADDING * 2 - MIN_NAME_WIDTH - actionsWidth) / (CELL_WIDTH + CELL_GAP)).toInt()
             .coerceIn(1, MAX_DAY_COLUMNS)
         val shownDays = days.take(columns)
         // One size for every reason in the list, so a long one such as "ветер 38" stands as large as "дождь".
@@ -120,19 +130,25 @@ fun PlacesOverviewList(
         val reasonStyle = rememberFittedStyle(reasons, MaterialTheme.typography.labelSmall, VALUE_WIDTH)
         val context = CellContext(strings, units, nowMillis, formatAge, errorText, reasonStyle)
         Column(modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(bottom = 12.dp)) {
-            PlacesTitle(strings.title, modelName)
+            PlacesTitle(strings, modelName, onShareAll)
             DayHeader(shownDays, selectedDate)
             val currentName = rows.near.firstOrNull { it.isCurrent }?.place?.name
             if (rows.near.isNotEmpty() && currentName != null) {
                 SectionTitle(strings.nearSection.replace("%s", currentName))
                 rows.near.forEach {
-                    PlaceRow(it, false, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                    PlaceRow(
+                        it, false, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad,
+                        onPlaceActions,
+                    )
                 }
             }
             if (rows.farther.isNotEmpty()) {
                 SectionTitle(strings.fartherSection)
                 rows.farther.forEach {
-                    PlaceRow(it, true, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad)
+                    PlaceRow(
+                        it, true, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad,
+                        onPlaceActions,
+                    )
                 }
             }
             if (rows.near.size + rows.farther.size <= 1) {
@@ -160,13 +176,13 @@ private class CellContext(
 )
 
 @Composable
-private fun PlacesTitle(title: String, modelName: String) {
+private fun PlacesTitle(strings: PlacesOverviewStrings, modelName: String, onShareAll: (() -> Unit)?) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = title,
+            text = strings.title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f).semantics { heading() },
@@ -176,6 +192,16 @@ private fun PlacesTitle(title: String, modelName: String) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (onShareAll != null) {
+            TextButton(
+                onClick = onShareAll,
+                modifier = Modifier.padding(start = 4.dp).testTag(ForecastTestTags.PLACES_SHARE_ALL),
+            ) {
+                Icon(imageVector = Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(text = strings.shareAll, style = MaterialTheme.typography.labelLarge)
+            }
+        }
     }
 }
 
@@ -242,6 +268,7 @@ private fun PlaceRow(
     onDaySelected: (SavedPlace, String) -> Unit,
     onPlaceSelected: (SavedPlace) -> Unit,
     onLoad: (SavedPlace) -> Unit,
+    onActions: ((SavedPlace) -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     val forecast = row.entry.forecast
@@ -255,7 +282,7 @@ private fun PlaceRow(
         horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlaceName(row, isFarther, context, onPlaceSelected, modifier = Modifier.weight(1f))
+        PlaceNameAndActions(row, isFarther, context, onPlaceSelected, onActions, Modifier.weight(1f))
         val cellsWidth = CELL_WIDTH * days.size + CELL_GAP * (days.size - 1).coerceAtLeast(0)
         if (forecast == null && row.entry.isReading) {
             // Not read yet: a forecast may be saved, so nothing offers to load one.
@@ -288,12 +315,48 @@ private fun PlaceRow(
     }
 }
 
+/** The name of a place and, with [onActions], its "⋮" beside it; a long press on the name opens them too. */
+@Composable
+private fun PlaceNameAndActions(
+    row: PlacesOverviewRow,
+    isFarther: Boolean,
+    context: CellContext,
+    onPlaceSelected: (SavedPlace) -> Unit,
+    onActions: ((SavedPlace) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val actionsLabel = context.strings.rowActions.replace("%s", row.place.name)
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        PlaceName(
+            row = row,
+            isFarther = isFarther,
+            context = context,
+            onPlaceSelected = onPlaceSelected,
+            onActions = onActions?.let { { it(row.place) } },
+            actionsLabel = actionsLabel,
+            modifier = Modifier.weight(1f),
+        )
+        if (onActions != null) {
+            PlaceActionsButton(
+                label = actionsLabel,
+                tint = if (row.isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                onClick = { onActions(row.place) },
+                modifier = Modifier.testTag("${ForecastTestTags.PLACES_ACTIONS_PREFIX}${row.place.id}"),
+            )
+        }
+    }
+}
+
 @Composable
 private fun PlaceName(
     row: PlacesOverviewRow,
     isFarther: Boolean,
     context: CellContext,
     onPlaceSelected: (SavedPlace) -> Unit,
+    /** A long press: the actions of the place, named [actionsLabel]. */
+    onActions: (() -> Unit)?,
+    actionsLabel: String,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -312,7 +375,9 @@ private fun PlaceName(
         modifier = modifier
             .heightIn(min = MIN_TOUCH)
             .clip(RoundedCornerShape(6.dp))
-            .clickable(role = Role.Button) { onPlaceSelected(row.place) }
+            .combinedClickable(role = Role.Button, onLongClickLabel = actionsLabel, onLongClick = onActions) {
+                onPlaceSelected(row.place)
+            }
             .padding(vertical = 4.dp),
     ) {
         Text(
@@ -351,6 +416,22 @@ private fun PlaceName(
                 modifier = Modifier.semantics { contentDescription = full },
             )
         }
+    }
+}
+
+/** The "⋮" of a row: as tall as the row's touch target, narrow so that the days keep their columns. */
+@Composable
+private fun PlaceActionsButton(label: String, tint: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .width(ACTIONS_WIDTH)
+            .height(MIN_TOUCH)
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Filled.MoreVert, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -645,6 +726,7 @@ private const val METERS_PER_KM = 1000.0
 private const val METERS_PER_MILE = 1609.344
 private val SIDE_PADDING = 12.dp
 private val MIN_NAME_WIDTH = 92.dp
+private val ACTIONS_WIDTH = 32.dp
 private val CELL_WIDTH = 48.dp
 private val CELL_HEIGHT = 48.dp
 private val MIN_TOUCH = 48.dp
@@ -673,6 +755,8 @@ private fun PreviewList() {
         onDaySelected = { _, _ -> },
         onPlaceSelected = {},
         onLoad = {},
+        onPlaceActions = {},
+        onShareAll = {},
     )
 }
 

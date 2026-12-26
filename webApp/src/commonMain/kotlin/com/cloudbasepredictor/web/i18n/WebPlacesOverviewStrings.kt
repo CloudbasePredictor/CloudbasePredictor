@@ -27,6 +27,11 @@ internal val englishPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "no connection",
     errorRateLimited = "service busy, wait",
     errorFailed = "not loaded",
+    rowActions = "Actions for %s",
+    open = "Open",
+    rename = "Rename",
+    renameTitle = "Rename place",
+    shareAll = "Share all",
 )
 
 internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
@@ -52,6 +57,11 @@ internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "keine Verbindung",
     errorRateLimited = "Dienst ausgelastet, warten",
     errorFailed = "nicht geladen",
+    rowActions = "Aktionen für %s",
+    open = "Öffnen",
+    rename = "Umbenennen",
+    renameTitle = "Ort umbenennen",
+    shareAll = "Alle teilen",
 )
 
 internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
@@ -77,6 +87,11 @@ internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "sin conexión",
     errorRateLimited = "servicio saturado, espera",
     errorFailed = "no cargado",
+    rowActions = "Acciones para %s",
+    open = "Abrir",
+    rename = "Renombrar",
+    renameTitle = "Renombrar lugar",
+    shareAll = "Compartir todos",
 )
 
 internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
@@ -102,6 +117,11 @@ internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "pas de connexion",
     errorRateLimited = "service saturé, patientez",
     errorFailed = "non chargé",
+    rowActions = "Actions pour %s",
+    open = "Ouvrir",
+    rename = "Renommer",
+    renameTitle = "Renommer le lieu",
+    shareAll = "Tout partager",
 )
 
 internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -127,6 +147,11 @@ internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "კავშირი არ არის",
     errorRateLimited = "სერვისი დაკავებულია, მოიცადეთ",
     errorFailed = "არ ჩაიტვირთა",
+    rowActions = "მოქმედებები: %s",
+    open = "გახსნა",
+    rename = "გადარქმევა",
+    renameTitle = "ადგილის გადარქმევა",
+    shareAll = "ყველას გაზიარება",
 )
 
 internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -152,6 +177,11 @@ internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "sem conexão",
     errorRateLimited = "serviço ocupado, aguarde",
     errorFailed = "não carregado",
+    rowActions = "Ações para %s",
+    open = "Abrir",
+    rename = "Renomear",
+    renameTitle = "Renomear local",
+    shareAll = "Partilhar todos",
 )
 
 internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -177,6 +207,11 @@ internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "нет связи",
     errorRateLimited = "сервис занят, подождите",
     errorFailed = "не загружено",
+    rowActions = "Действия для %s",
+    open = "Открыть",
+    rename = "Переименовать",
+    renameTitle = "Переименовать место",
+    shareAll = "Поделиться всеми",
 )
 
 internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
@@ -202,6 +237,11 @@ internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "ไม่มีการเชื่อมต่อ",
     errorRateLimited = "บริการไม่ว่าง โปรดรอ",
     errorFailed = "ยังไม่ได้โหลด",
+    rowActions = "การทำงานสำหรับ %s",
+    open = "เปิด",
+    rename = "เปลี่ยนชื่อ",
+    renameTitle = "เปลี่ยนชื่อสถานที่",
+    shareAll = "แชร์ทั้งหมด",
 )
 
 internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -227,4 +267,9 @@ internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
     errorOffline = "无网络连接",
     errorRateLimited = "服务繁忙，请稍候",
     errorFailed = "未加载",
+    rowActions = "%s 的操作",
+    open = "打开",
+    rename = "重命名",
+    renameTitle = "重命名地点",
+    shareAll = "全部分享",
 )

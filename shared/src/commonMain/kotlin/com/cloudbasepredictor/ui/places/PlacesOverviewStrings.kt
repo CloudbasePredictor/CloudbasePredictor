@@ -44,4 +44,13 @@ data class PlacesOverviewStrings(
     val errorRateLimited: String,
     /** Under the name after any other failed download. */
     val errorFailed: String,
+    /** For screen readers: the button and the long press that open the actions of a row; `%s` is the name. */
+    val rowActions: String,
+    /** The action that opens the forecast of the place. */
+    val open: String,
+    val rename: String,
+    /** The title of the dialog that renames a place. */
+    val renameTitle: String,
+    /** In the header of the list: the link of all favorites. */
+    val shareAll: String,
 )

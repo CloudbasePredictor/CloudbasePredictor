@@ -243,4 +243,9 @@ internal fun Resources.placesOverviewStrings() = PlacesOverviewStrings(
     errorOffline = getString(R.string.places_error_offline),
     errorRateLimited = getString(R.string.places_error_rate_limited),
     errorFailed = getString(R.string.places_error_failed),
+    rowActions = getString(R.string.cd_places_row_actions, "%s"),
+    open = getString(R.string.places_action_open),
+    rename = getString(R.string.places_action_rename),
+    renameTitle = getString(R.string.places_rename_title),
+    shareAll = getString(R.string.places_share_all),
 )
