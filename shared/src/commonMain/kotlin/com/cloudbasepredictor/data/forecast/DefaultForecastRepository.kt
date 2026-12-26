@@ -120,10 +120,7 @@ class DefaultForecastRepository(
 
     private suspend fun loadReal(request: CacheRequest, forceRefresh: Boolean): ForecastSnapshot {
         val record = readRecord(request.place, request.model)
-        // A forecast saved under the former name of the model is shown until a download, never instead of one: it can
-        // lack what the model has under its new name.
-        val current = record?.takeUnless { forceRefresh || it.requestedModelApiName != request.model.apiName }
-            ?.toSavedForecast(json)
+        val current = record?.takeUnless { forceRefresh }?.toSavedForecast(json)
             ?.takeIf { it.isCurrent(request.forecastDays, nowMillis()) }
         return if (current != null) {
             commit(request, current.toSnapshot())
@@ -268,9 +265,7 @@ class DefaultForecastRepository(
         readRecord(place, model)?.toSavedForecast(json)
 
     private suspend fun readRecord(place: SavedPlace, model: ForecastModel): ForecastCacheRecord? =
-        stored("read") {
-            store.read(place.id, model.apiName) ?: model.formerApiName?.let { store.read(place.id, it) }
-        }
+        stored("read") { store.readFor(place.id, model) }
 
     /** The summary of the list of places, or null: a failure there must not cost the forecast. */
     private suspend fun summaryJsonOf(place: SavedPlace, hourlyData: HourlyForecastData): String? =

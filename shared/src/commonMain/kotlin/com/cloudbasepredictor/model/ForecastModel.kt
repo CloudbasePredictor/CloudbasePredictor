@@ -57,12 +57,12 @@ enum class ForecastModel(
         updateIntervalMillis = 6 * 3_600_000L, // 6 hours
     ),
 
-    /** NCEP GFS Seamless: auto-blends HRRR → GFS, ~16 days. */
+    /** NCEP GFS Seamless: auto-blends HRRR → GFS, 16 days, of which the app shows 14. */
     GFS_SEAMLESS(
         apiName = "gfs_seamless",
         displayName = "GFS Seamless",
         shortName = "GFS",
-        description = "NCEP blend (HRRR › GFS), 16 days",
+        description = "NCEP blend (HRRR › GFS), 14 days",
         availableForecastDays = 16,
         fallback = null,
         updateIntervalMillis = 6 * 3_600_000L, // 6 hours

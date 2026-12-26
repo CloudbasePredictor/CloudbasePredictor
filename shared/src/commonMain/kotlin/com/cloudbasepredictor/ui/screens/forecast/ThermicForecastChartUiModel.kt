@@ -36,9 +36,11 @@ data class ThermicForecastChartUiModel(
     val pressureLevelAltitudesKm: List<Float> = emptyList(),
     /** The slots of [timeSlots] without the data for the calculation: whether they have thermals is not known. */
     val missingTimeSlots: List<Int> = emptyList(),
+    /** Those of [missingTimeSlots] with daylight. The others have no thermals, whatever their data. */
+    val missingDaylightSlots: List<Int> = missingTimeSlots,
 ) {
     /** True when no thermal is drawn and that may be for want of data: it must not read as "no thermals". */
-    val isDataMissing: Boolean get() = cells.isEmpty() && missingTimeSlots.isNotEmpty()
+    val isDataMissing: Boolean get() = cells.isEmpty() && missingDaylightSlots.isNotEmpty()
 }
 
 /**

@@ -342,7 +342,7 @@ private fun ThermicForecastGrid(
                 maxAltitudeKm = effectiveTopAltitudeKm,
             )
             thermicFoehnColumns(chart, plotWidth).forEachIndexed { index, columnHours ->
-                if (columnHours.all { it * MINUTES_PER_HOUR in chart.missingTimeSlots }) {
+                if (columnHours.any { it * MINUTES_PER_HOUR in chart.missingTimeSlots }) {
                     val left = plotLeft + index * columnWidth
                     drawMissingData(Rect(left, plotTop, left + columnWidth, plotBottom), plotLeft, missingDataColors)
                 }

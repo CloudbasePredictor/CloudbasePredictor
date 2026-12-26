@@ -217,9 +217,10 @@ fills the others and marks them as synthetic:
 
 The wind chart does not draw filled levels.
 
-An hour without any level cannot be calculated. The charts hatch it in grey, and when no thermal is drawn on a day with
-such hours, the thermic chart says that data is missing, not that no thermals are expected. The same holds for a value
-that the wind chart, the Stüve diagram or a row of the cloud chart lacks.
+An hour without any level, or a daylight hour without radiation, cannot be calculated: its thermals are unknown. The
+charts hatch it in grey. When no thermal is drawn on a day with such a daylight hour, the thermic chart says that data is
+missing, not that no thermals are expected, and the list of places leaves the day out unless rain or wind decides it.
+The wind chart, the Stüve diagram and the rows of the cloud chart also say when they lack their values.
 
 Checked by leaving those levels out of 497 stored forecasts that have all 19. The mean error of the nominal top at the
 airports (2,296 hours) is 321 m with all levels, 320 m with the levels of ICON Seamless and 332 m with those of ECMWF

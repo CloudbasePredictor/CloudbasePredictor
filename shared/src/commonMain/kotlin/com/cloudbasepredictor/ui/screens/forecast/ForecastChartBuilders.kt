@@ -208,6 +208,12 @@ private fun HourlyPoint.surfaceHeatingInput(
     isDay = isDay?.let { it > 0.5 },
 )
 
+/** An hour that the forecast does not mark counts as day. */
+internal val HourlyPoint.isDaylight: Boolean get() = isDay?.let { it > 0.5 } != false
+
+/** False when the heating of the ground, which daylight thermals depend on, would be a guess. */
+private val HourlyPoint.isHeatingKnown: Boolean get() = shortwaveRadiationWm2 != null || !isDaylight
+
 /** The terrain around the place; null when it is unknown, which is not the same to the engine as flat land. */
 private fun HourlyForecastData.thermalTerrain(): ThermalTerrain? = terrainHeightsM?.let { heights ->
     if (heights == FLAT_TERRAIN_HEIGHTS) {
@@ -240,11 +246,11 @@ fun buildThermicChartFromData(
     val dayPointsByHour = dayPoints.associateBy { it.hour }
 
     val terrain = hourlyData.thermalTerrain()
-    val dayMaxTriggerExcessC = dayPoints.maxOf { hp ->
+    val dayMaxTriggerExcessC = dayPoints.filter { it.isHeatingKnown }.maxOfOrNull { hp ->
         estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour)).triggerExcessC
     }
 
-    daytimePoints.forEach { hp ->
+    daytimePoints.filter { it.isHeatingKnown }.forEach { hp ->
         val startMinute = hp.hour * 60
         val surfaceTemp = hp.temperature2mC?.toFloat() ?: return@forEach
         val surfaceDew = hp.dewPoint2mC?.toFloat() ?: return@forEach
@@ -370,14 +376,17 @@ fun buildThermicChartFromData(
     // Drop negligible thermals (rounding artefacts)
     cells.removeAll { it.strengthMps < THERMIC_MIN_DISPLAY_STRENGTH_MPS }
 
+    // Every hour that could be calculated has diagnostics, also one without thermals.
+    val missingTimeSlots = timeSlots - diagnostics.map { it.startMinuteOfDayLocal }.toSet()
+
     return ThermicForecastChartUiModel(
         timeSlots = timeSlots,
         cells = cells,
         cloudMarkers = cloudMarkers,
         slotDiagnostics = diagnostics,
         pressureLevelAltitudesKm = pressureLevelAltitudesKm.toList().sorted(),
-        // Every hour that could be calculated has diagnostics, also one without thermals.
-        missingTimeSlots = timeSlots - diagnostics.map { it.startMinuteOfDayLocal }.toSet(),
+        missingTimeSlots = missingTimeSlots,
+        missingDaylightSlots = missingTimeSlots.filter { dayPointsByHour[it / 60]?.isDaylight != false },
     )
 }
 

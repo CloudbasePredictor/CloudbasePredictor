@@ -188,6 +188,27 @@ class ForecastSummaryFixtureTest {
         assertNull(store.read(place.id, ForecastModel.ICON_SEAMLESS.apiName)?.summaryJson)
     }
 
+    @Test
+    fun aForecastSavedUnderTheFormerNameOfTheModelIsListedAsOutdated() = runTest {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val store = InMemoryForecastCacheStore()
+        // A favorite outside the area of AROME, answered by its fallback model.
+        val former = record(fetchedAtMillis = FETCHED_AT).copy(
+            requestedModelApiName = requireNotNull(model.formerApiName),
+            resolvedModelApiName = ForecastModel.METEOFRANCE_ARPEGE.apiName,
+        )
+        store.upsert(former)
+        val summaries = ForecastSummaryStore(store, json) { _, _ -> terrain }
+
+        val listed = summaries.saved(listOf(place), model).getValue(place.id)
+        assertEquals(summarizeForecast(forecast.copy(terrainHeightsM = terrain)), listed.summary)
+        assertEquals(ForecastModel.METEOFRANCE_ARPEGE, listed.resolvedModel)
+        assertTrue((0..3).all { dayIndex -> listed.isOutdated(FETCHED_AT + 1, dayIndex) })
+
+        store.upsert(former.copy(requestedModelApiName = model.apiName, fetchedAtMillis = FETCHED_AT + 1))
+        assertFalse(summaries.saved(listOf(place), model).getValue(place.id).isOutdated(FETCHED_AT + 1))
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aPlaceLoadedFromTheListKeepsTheSummaryOfItsDownload() = runTest {

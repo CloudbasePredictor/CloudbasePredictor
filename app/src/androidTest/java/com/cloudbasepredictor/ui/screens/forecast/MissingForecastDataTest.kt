@@ -33,7 +33,8 @@ class MissingForecastDataTest {
 
     @Test
     fun thermicViewKeepsItsTextForADayWithoutThermals() {
-        val calm = missing.copy(thermicChart = missing.thermicChart.copy(missingTimeSlots = emptyList()))
+        // A dark hour without data has no thermals either.
+        val calm = missing.copy(thermicChart = missing.thermicChart.copy(missingDaylightSlots = emptyList()))
         show { ThermicForecastView(calm, strings, ForecastPreviewData.noThermalsMessage) }
 
         composeRule.onNodeWithText(ForecastPreviewData.noThermalsMessage).assertIsDisplayed()
