@@ -5,8 +5,8 @@ never checked. How the numbers are calculated is in
 [Atmospheric calculation references](forecast-calculation-references.md).
 
 All numbers come from past weather: forecasts for days that are over, compared with what was measured on those days.
-A good score there does not promise the same score for tomorrow. Where this page says "unknown", the research notes of
-the project do not say it, and nothing was guessed.
+A good score there does not promise the same score for tomorrow. Where this page says "unknown", the comparison
+behind the number did not record it; nothing is guessed.
 
 ## Thermals
 
