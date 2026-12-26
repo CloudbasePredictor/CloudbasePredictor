@@ -57,19 +57,21 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
         return !isFar && distance > SAME_PLACE_METERS
     }
 
-    /** The wait for the next load, null when none waits or the map moves. */
+    /**
+     * The wait for the next load, null when none waits. While the user moves the map on, it is what is left of the
+     * pause, the least that the next stop has to wait, and null once the pause is over.
+     */
     fun waitAt(nowMs: Long): ForecastMapWait? {
+        val stop = stop ?: return null
         // After the clock was set back the second starts again.
         restsSinceMs = restsSinceMs?.coerceAtMost(nowMs)
-        val restEndMs = restsSinceMs?.let { it + REST_MS }
-        val stop = stop
-        if (stop == null || restEndMs == null) return null
+        val restEndMs = restsSinceMs?.let { it + MAP_REST_MS }
         val pause = pace.pauseAt(nowMs)
         return when {
-            stop.isSaved -> ForecastMapWait(leftMs = 0, totalMs = 0)
-            pause != null && pause.endMs > restEndMs ->
+            stop.isSaved -> ForecastMapWait(leftMs = 0, totalMs = 0).takeIf { restEndMs != null }
+            pause != null && (restEndMs == null || pause.endMs > restEndMs) ->
                 ForecastMapWait(leftMs = pause.endMs - nowMs, totalMs = pause.endMs - pause.startMs)
-            else -> ForecastMapWait(leftMs = (restEndMs - nowMs).coerceAtLeast(0), totalMs = REST_MS)
+            else -> restEndMs?.let { ForecastMapWait((it - nowMs).coerceAtLeast(0), MAP_REST_MS) }
         }
     }
 
@@ -100,7 +102,9 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
  */
 data class ForecastMapWait(val leftMs: Long, val totalMs: Long)
 
-private const val REST_MS = 1_000L
+/** How long the map rests before its forecast loads. */
+internal const val MAP_REST_MS = 1_000L
+
 private const val MIN_FIRST_ZOOM = 8.0
 private const val FIRST_ZOOM = 10.0
 private const val SAME_PLACE_METERS = 5.0

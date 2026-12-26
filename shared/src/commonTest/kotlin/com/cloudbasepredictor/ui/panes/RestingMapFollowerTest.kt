@@ -62,13 +62,14 @@ class RestingMapFollowerTest {
 
         follower.onMapMove()
         nowMs += 1_000
-        assertNull(follower.waitAt(nowMs), "nothing waits while the map moves")
+        assertEquals(ForecastMapWait(leftMs = 3_000, totalMs = 5_000), follower.waitAt(nowMs), "during the move")
         moveAway()
         assertEquals(ForecastMapWait(leftMs = 3_000, totalMs = 5_000), follower.waitAt(nowMs))
 
         follower.onMapMove()
         nowMs += 4_000
-        assertNull(follower.placeToLoad(nowMs), "the pause ends during the move")
+        assertNull(follower.waitAt(nowMs), "the pause ends during the move")
+        assertNull(follower.placeToLoad(nowMs))
         val last = moveAway()
         assertNull(follower.placeToLoad(nowMs + 999))
         assertEquals(last, follower.placeToLoad(nowMs + 1_000))
