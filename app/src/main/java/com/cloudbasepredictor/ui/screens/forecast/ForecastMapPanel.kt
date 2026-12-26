@@ -116,6 +116,7 @@ fun ForecastMapPanel(
     val handleHeightPx = with(density) { DRAG_HANDLE_HEIGHT_DP.dp.toPx() }
 
     val maxPanelHeightPx = parentHeightPx * maxFraction
+    val currentMaxPanelHeightPx by rememberUpdatedState(maxPanelHeightPx)
     val rateLimitedMessage = stringResource(
         R.string.forecast_map_update_too_frequent,
         FORECAST_MAP_LOCATION_UPDATE_RATE_LIMIT_MS / 1_000f,
@@ -137,6 +138,19 @@ fun ForecastMapPanel(
         scope.launch {
             panelHeightAnim.animateTo(0f, animationSpec = tween(200))
             currentOnExpandedChanged(false)
+        }
+    }
+
+    // Also after an interrupted drag, as when the system takes the gesture over: the panel never rests half open.
+    fun settlePanel() {
+        scope.launch {
+            val target = if (panelHeightAnim.value > currentMaxPanelHeightPx * SNAP_THRESHOLD_FRACTION) {
+                currentMaxPanelHeightPx
+            } else {
+                0f
+            }
+            panelHeightAnim.animateTo(target, animationSpec = tween(200))
+            currentOnExpandedChanged(target > 0f)
         }
     }
 
@@ -268,25 +282,17 @@ fun ForecastMapPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(DRAG_HANDLE_HEIGHT_DP.dp)
-                        .pointerInput(maxPanelHeightPx) {
+                        // Not keyed by the height, so a drag goes on when the window changes its size.
+                        .pointerInput(Unit) {
                             detectDragGestures(
                                 onDrag = { change, dragAmount ->
                                     change.consume()
                                     val newHeight = (panelHeightAnim.value - dragAmount.y)
-                                        .coerceIn(0f, maxPanelHeightPx)
+                                        .coerceIn(0f, currentMaxPanelHeightPx)
                                     scope.launch { panelHeightAnim.snapTo(newHeight) }
                                 },
-                                onDragEnd = {
-                                    scope.launch {
-                                        val target = if (panelHeightAnim.value > maxPanelHeightPx * SNAP_THRESHOLD_FRACTION) {
-                                            maxPanelHeightPx
-                                        } else {
-                                            0f
-                                        }
-                                        panelHeightAnim.animateTo(target, animationSpec = tween(200))
-                                        currentOnExpandedChanged(target > 0f)
-                                    }
-                                },
+                                onDragEnd = { settlePanel() },
+                                onDragCancel = { settlePanel() },
                             )
                         }
                         .align(Alignment.TopCenter),

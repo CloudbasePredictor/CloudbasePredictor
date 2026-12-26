@@ -13,6 +13,7 @@ import com.cloudbasepredictor.ui.panes.windowLayout
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
+import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.events.Event
 
 internal const val WEB_APP_ROOT_ID: String = "cloudbase-app"
@@ -58,11 +59,7 @@ fun main() {
             }
         }
 
-        LaunchedEffect(Unit) {
-            // The first frame composes the app; the second one follows once that one is on the screen.
-            repeat(2) { withFrameNanos {} }
-            removeStartupScreen()
-        }
+        LaunchedEffect(Unit) { finishStartup() }
 
         val navigate = { newState: WebRouteState, isMapMove: Boolean ->
             history.write(routeState, newState, isMapMove)
@@ -90,6 +87,25 @@ fun main() {
 
 private fun WebAppEnvironment.addressedRoute(): WebRouteState =
     WebRouteStateCodec.decode(window.location.hash, defaultModel = preferences.forecastModel.value)
+
+/**
+ * The app fills the page, so there is nothing for the browser to scroll. Compose lets it pan all the same, and it
+ * then cancels a touch as soon as the finger moves, for example on the handle of the map panel.
+ */
+private fun keepTouchesFromBrowser() {
+    val elements = findWebAppRoot().querySelectorAll("*")
+    for (index in 0 until elements.length) {
+        val canvas = (elements.item(index) as? Element)?.shadowRoot?.querySelector("canvas") as? HTMLCanvasElement
+        canvas?.style?.setProperty("touch-action", "none")
+    }
+}
+
+private suspend fun finishStartup() {
+    keepTouchesFromBrowser()
+    // The first frame composes the app; the second one follows once that one is on the screen.
+    repeat(2) { withFrameNanos {} }
+    removeStartupScreen()
+}
 
 /** Ends the loading screen of index.html, which from then on leaves the page alone. */
 private fun removeStartupScreen() {
