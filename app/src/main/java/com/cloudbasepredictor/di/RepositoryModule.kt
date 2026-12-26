@@ -30,6 +30,8 @@ import com.cloudbasepredictor.data.units.SharedPrefsUnitSettingsRepository
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.ui.text.AndroidStringResources
 import com.cloudbasepredictor.ui.text.AppStringResources
+import com.cloudbasepredictor.data.places.AndroidPlacesOverviewSource
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.BindingContainer
 
@@ -43,6 +45,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract val InMemoryForecastModeRepository.bindForecastModeRepository: ForecastModeRepository
+
+    @Binds
+    abstract val AndroidPlacesOverviewSource.bindPlacesOverviewSource: PlacesOverviewSource
 
     @Binds
     abstract val InMemoryForecastModelRepository.bindForecastModelRepository: ForecastModelRepository

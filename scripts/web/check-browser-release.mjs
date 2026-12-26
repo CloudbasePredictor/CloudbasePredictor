@@ -124,6 +124,9 @@ const CONTENT_TYPES = new Map([
   [".wasm", "application/wasm"],
   [".webmanifest", "application/manifest+json; charset=utf-8"],
 ]);
+// Compose replaces the DOM node of a control when it lays out again, so a node of the last snapshot
+// can be gone, or not laid out yet, when its box is read.
+const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
 const failures = [];
 const runtimeExceptions = [];
 const consoleMessages = [];
@@ -1023,6 +1026,7 @@ try {
   await exerciseLicenseDialog(browser, baseUrl);
   if (cpuThrottleRate > 1) await browser.send("Emulation.setCPUThrottlingRate", { rate: cpuThrottleRate });
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
+  const placeActions = await exercisePlaceActions(browser, baseUrl);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const wideWindows = await exerciseWideWindows(browser, baseUrl);
@@ -1095,6 +1099,7 @@ try {
       terrainRequests,
       aboutLinks,
       history,
+      placeActions,
       panes,
       landscape,
       wideWindows,
@@ -1519,7 +1524,7 @@ async function exerciseForecastModes(client) {
       .map((candidate) => candidate.rendererName)
       .filter((name) => findChart(nodes, name) !== undefined);
     const accessibleSelected = accessibleNodeMatchesState(control, "selected");
-    const visual = await captureRendererVisualMetrics(client, renderer.backendDOMNodeId);
+    const visual = await captureRendererVisualMetrics(client, mode.rendererName);
     const visualConfig = config.browser.chartVisual;
     const rendererBoundsVisible =
       visual.bounds.width >= visualConfig.minimumWidthCssPixels &&
@@ -1655,14 +1660,14 @@ async function exerciseChartControls(client) {
 }
 
 async function wheelOverRenderer(client, mode, notches) {
-  const nodes = await waitForAccessibility(
+  await waitForAccessibility(
     client,
     (snapshot) => findChart(snapshot, mode.rendererName) !== undefined,
     config.browser.interactionTimeoutMillis,
     `${mode.controlName} view before the wheel`,
   );
   await waitForBrowserPaint(client);
-  const bounds = await nodeBounds(client, findChart(nodes, mode.rendererName).backendDOMNodeId);
+  const bounds = await chartBounds(client, mode.rendererName);
   await client.send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
     x: bounds.x + bounds.width / 2,
@@ -1686,8 +1691,7 @@ function questionButton(nodes, name) {
 async function answerDeletion(client, place, answer, timeout) {
   await waitForAccessibility(client, (snapshot) => asksToDelete(snapshot, place), timeout, `question about ${place}`);
   await waitForBrowserPaint(client);
-  const button = questionButton(await accessibilitySnapshot(client), answer);
-  const bounds = await nodeBounds(client, button.backendDOMNodeId);
+  const bounds = await requiredBounds(client, answer, questionButton);
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
   await waitForAccessibility(client, (snapshot) => !asksToDelete(snapshot, place), timeout, `${answer} for ${place}`);
 }
@@ -1787,10 +1791,7 @@ async function exerciseFavoriteEditor(client) {
 async function exerciseForecastMapPanel(client) {
   const timeout = config.browser.interactionTimeoutMillis;
   const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
-  const chartBounds = async () => nodeBounds(
-    client,
-    findChart(await accessibilitySnapshot(client), thermic.rendererName).backendDOMNodeId,
-  );
+  const chartBounds = () => requiredBounds(client, thermic.rendererName, findChart);
   await clickAccessibleControl(client, thermic.controlName, timeout);
   await waitForAccessibility(
     client,
@@ -1899,10 +1900,10 @@ async function exerciseDialogsOverMap(client, appUrl) {
     );
     const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
     await delay(500);
-    const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
+    const close = await requiredBounds(client, "Close");
     // Empty part of the card, left of its buttons: Share favorites stands before Close.
-    const firstAction = findAccessibleControl(nodes, "Share favorites");
-    const actions = firstAction ? await nodeBounds(client, firstAction.backendDOMNodeId) : close;
+    const hasShare = findAccessibleControl(nodes, "Share favorites") !== undefined;
+    const actions = hasShare ? await requiredBounds(client, "Share favorites") : close;
     const cardArea = { x: actions.x - 60, y: close.y + 8, width: 24, height: 24 };
     const withDialog = await capturePixels(client, cardArea);
     // A click on the card where it has no control is no click outside.
@@ -1952,11 +1953,11 @@ async function exerciseDialogsOverMap(client, appUrl) {
       ["a click outside", () => clickPoint(client, { x: size.width / 2, y: size.height - 20 })],
     ]) {
       await clickControlWithMouse(client, bin, timeout);
-      const asking = await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+      await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
       if (way === "Cancel") {
         // A click on the text of the question is no answer.
         await delay(300);
-        const text = await nodeBounds(client, findAccessibleNode(asking, `Delete ${removed} from favorites?`).backendDOMNodeId);
+        const text = await requiredBounds(client, `Delete ${removed} from favorites?`, findAccessibleNode);
         await clickPoint(client, { x: text.x + text.width / 2, y: text.y + text.height / 2 });
         await delay(500);
         const after = await accessibilitySnapshot(client);
@@ -1977,7 +1978,8 @@ async function exerciseDialogsOverMap(client, appUrl) {
       );
     }
     // The second tap of a double tap must not confirm.
-    const binBounds = await nodeBounds(client, (await waitForAccessibleControl(client, bin, timeout)).backendDOMNodeId);
+    await waitForAccessibleControl(client, bin, timeout);
+    const binBounds = await requiredBounds(client, bin);
     const binCenter = { x: binBounds.x + binBounds.width / 2, y: binBounds.y + binBounds.height / 2 };
     await clickPoint(client, binCenter);
     await clickPoint(client, binCenter);
@@ -1986,9 +1988,9 @@ async function exerciseDialogsOverMap(client, appUrl) {
     if (asks(await accessibilitySnapshot(client))) await pressKey(client, "Escape", 27);
     await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} question after a double tap`);
     await clickControlWithMouse(client, bin, timeout);
-    const question = await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
+    await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
     await delay(300);
-    const confirm = await nodeBounds(client, questionButton(question, "Delete").backendDOMNodeId);
+    const confirm = await requiredBounds(client, "Delete", questionButton);
     check(
       `${label} Delete stands clear of the bins`,
       confirm.x > binBounds.x + binBounds.width,
@@ -2173,9 +2175,9 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
   // The first favorite must show at once, and the last must scroll into reach.
   await clickControlWithMouse(client, "Favorites", timeout);
   const openFavorite = (name) => `Open forecast for ${name}`;
-  const first = await waitForAccessibleControl(client, openFavorite(MOCK_LOCATION.name), timeout, `${label} favorites`);
+  await waitForAccessibleControl(client, openFavorite(MOCK_LOCATION.name), timeout, `${label} favorites`);
   await delay(500);
-  const firstBounds = await nodeBounds(client, first.backendDOMNodeId);
+  const firstBounds = await requiredBounds(client, openFavorite(MOCK_LOCATION.name));
   const isReachable = ({ y, height }) => height >= 36 && y >= 0 && y + height <= size.height;
   check(`${label} favorites list shows the first favorite`, isReachable(firstBounds), JSON.stringify(firstBounds));
   await client.send("Input.dispatchMouseEvent", {
@@ -2300,10 +2302,14 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   await openWithFavorites(client, named, { width: 360, height: 740 });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "named place near a favorite");
   const isSeparate = findAccessibleControl(await accessibilitySnapshot(client), "Save favorite") !== undefined;
+  // The place name opens the list of places, which leads to the favorites.
+  await clickControlWithMouse(client, "Places: Garland launch", timeout);
+  const hasOthers = await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "list of the named place")
+    .then(() => true, () => false);
+  check("the list of places of an unsaved place leads to the favorites", isSeparate && hasOthers);
+  await pressKey(client, "Escape", 27);
   await clickControlWithMouse(client, isSeparate ? "Save favorite" : "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the named place");
-  const hasOthers = findAccessibleControl(await accessibilitySnapshot(client), `Jump to ${MOCK_LOCATION.name}`);
-  check("the editor of an unsaved place leads to the other favorites", isSeparate && hasOthers !== undefined);
   await clickControlWithMouse(client, "Save", timeout);
   await waitForExpression(
     client,
@@ -2671,13 +2677,13 @@ async function exerciseSoftwareCompositing(appUrl) {
     const size = { width: 360, height: 740 };
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
     await client.send("Page.navigate", { url: forecastUrl(appUrl, MOCK_LOCATION, "thermic") });
-    const nodes = await waitForForecastReady(
+    await waitForForecastReady(
       client,
       config.browser.forecastReadyTimeoutMillis,
       "forecast without a GPU",
     );
     const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
-    await openMapPanel(client, await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId));
+    await openMapPanel(client, await chartBounds(client, rendererName));
     await delay(1_000);
     // The strip shows only while the whole page is captured, as on a real screen.
     const { pixels } = await readPixels(client, undefined);
@@ -2789,7 +2795,7 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
     const stars = ["Favorites", "Favorite locations", "Edit favorite"]
       .filter((name) => findAccessibleControl(nodes, name) !== undefined);
     check(`${label} forecast has one star`, stars.join() === "Edit favorite", stars.join(", "));
-    const chart = await nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
+    const chart = await chartBounds(client, rendererName);
     check(`${label} chart gets the height`, chart.height >= minimumHeight, JSON.stringify(chart));
     // A phone has the place above the views, and there help stays in the place row.
     const names = [
@@ -2828,12 +2834,21 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   check("favorites are in reach without a place", true);
 
   // A place that is not in the cache, first without an answer, then with a failed one.
+  // The place name opens the list of places: the favorite stands there beside the place on screen.
   const checkFavorites = async (label) => {
-    await clickControlWithMouse(client, "Save favorite", timeout);
-    const isInReach = await waitForAccessibleControl(client, `Jump to ${MOCK_LOCATION.name}`, timeout, label)
-      .then(() => true, () => false);
-    check(`favorites are in reach ${label}`, isInReach);
-    await clickControlWithMouse(client, "Cancel", timeout);
+    await clickControlWithMouse(client, "Places:", timeout);
+    // The row of the favorite in the list is a button: its name, or one of its days.
+    const isFavorite = (node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(MOCK_LOCATION.name);
+    const isInReach = await waitForAccessibility(
+      client,
+      (nodes) => nodes.some(isFavorite),
+      timeout,
+      label,
+    ).then(() => true, () => false);
+    const names = isInReach ? "" : (await accessibilitySnapshot(client)).map((node) => node.name.trim())
+      .filter((name) => name.length > 0).join(" | ").slice(0, 600);
+    check(`favorites are in reach ${label}`, isInReach, names);
+    await pressKey(client, "Escape", 27);
   };
   apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
   let answer;
@@ -2851,7 +2866,8 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
 }
 
 // A name too long for its room shrinks before it is cut: on a phone and beside the map of a wide window
-// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis.
+// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis. After the
+// name stands the ▾ that tells that it opens the list of places.
 async function exercisePlaceName(client, appUrl) {
   const results = {};
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -2859,10 +2875,11 @@ async function exercisePlaceName(client, appUrl) {
     await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
     const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
     await delay(500);
-    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Edit favorite: ${MOCK_LOCATION.name}`);
-    const bounds = button && await nodeBounds(client, button.backendDOMNodeId, "border");
-    const ending = bounds && await textEnding(client, bounds);
+    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Places: ${MOCK_LOCATION.name}`);
+    const bounds = button && await requiredBounds(client, button.name.trim(), findAccessibleNode, "border");
+    const ending = bounds && await textEnding(client, bounds, { endsInHint: true });
     check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
+    check(`${label} shows the ▾ after the place name`, ending?.hasHint === true, JSON.stringify(ending));
     results[label] = ending;
   }
   return results;
@@ -2870,9 +2887,10 @@ async function exercisePlaceName(client, appUrl) {
 
 /**
  * How the dark text inside [clip] ends: an ellipsis ends in three dots on the baseline, far lower than
- * the text, while every letter of a name is at least as high as an "e".
+ * the text, while every letter of a name is at least as high as an "e". With [endsInHint] the last mark
+ * is the ▾ after the text, a point down, and the text ends before it.
  */
-async function textEnding(client, clip) {
+async function textEnding(client, clip, { endsInHint = false } = {}) {
   const { width, pixels } = await readPixels(client, clip);
   const inkRowsOfColumn = Array.from({ length: width }, () => []);
   pixels.forEach((pixel, index) => {
@@ -2886,14 +2904,20 @@ async function textEnding(client, clip) {
       last.end = column;
       last.rows.push(...rows);
     } else {
-      marks.push({ end: column, rows: [...rows] });
+      marks.push({ start: column, end: column, rows: [...rows] });
     }
   });
-  if (marks.length === 0) return { isWhole: false, marks: 0 };
   const span = (rows) => Math.max(...rows) - Math.min(...rows) + 1;
+  // A ▾ is widest at its top and comes to a point: its top row is far wider than its bottom row.
+  const rowWidth = ({ start, end }, row) => inkRowsOfColumn.slice(start, end + 1).filter((rows) => rows.includes(row)).length;
+  const hint = marks[marks.length - 1];
+  const hasHint = endsInHint && hint !== undefined && hint.end - hint.start + 1 >= span(hint.rows) &&
+    rowWidth(hint, Math.min(...hint.rows)) >= 2 * rowWidth(hint, Math.max(...hint.rows));
+  if (hasHint) marks.pop();
+  if (marks.length === 0) return { isWhole: false, marks: 0, hasHint };
   const textHeight = span(marks.flatMap(({ rows }) => rows));
   const lastHeight = span(marks[marks.length - 1].rows);
-  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight };
+  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight, hasHint };
 }
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
@@ -3001,7 +3025,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   // The chart itself must be that of the chosen day, not only its name: day 3 is warmer than day 4.
   const readChart = () => captureChart(client, rendererName);
   const chooseDay = async (index) => {
-    const { x, y, width, height } = await nodeBounds(client, days[index].backendDOMNodeId, "border");
+    const { x, y, width, height } = await requiredBounds(client, days[index].name.trim(), findAccessibleNode, "border");
     await clickPoint(client, { x: x + width / 2, y: y + height / 2 });
     const [, date] = days[index].name.match(/(\d+ \w+)$/u);
     await checkEventually(
@@ -3029,8 +3053,7 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
   for (; notches < 20 && !(last && isWhole(last, paneEnd)); notches++) {
     await client.send("Input.dispatchMouseEvent", { type: "mouseWheel", ...overDays, deltaX: 0, deltaY: 100 });
     await delay(300);
-    const lastDay = findDays(await accessibilitySnapshot(client)).at(-1);
-    last = await nodeBounds(client, lastDay.backendDOMNodeId, "border");
+    last = await requiredBounds(client, "last day", (nodes) => findDays(nodes).at(-1), "border");
   }
   check("1024x768 wheel over the days reaches the last one", isWhole(last, paneEnd), JSON.stringify({ ...last, notches }));
   await clickPoint(client, { x: last.x + last.width / 2, y: last.y + last.height / 2 });
@@ -3435,16 +3458,14 @@ async function exerciseTouchSwipe(client, appUrl, size, apiMocks) {
   apiMocks.model = "gfs_seamless";
   apiMocks.forecastDays = 14;
   await openChart(client, appUrl, "thermic", size, apiMocks.model);
-  const readDay = async () => {
-    const day = (await accessibilitySnapshot(client)).filter(({ role, name }) => role === "button" && DAY_CHIP.test(name))[5];
-    return day && nodeBounds(client, day.backendDOMNodeId, "border");
-  };
+  const findSixthDay = (nodes) => nodes.filter(({ role, name }) => role === "button" && DAY_CHIP.test(name))[5];
+  const readDay = () => findBounds(client, findSixthDay, { box: "border" });
   const readHash = () => evaluate(client, "location.hash");
   const before = await readDay();
   const hash = await readHash();
   check("the sixth day starts beyond the edge of the screen", before?.width === 0, JSON.stringify(before));
-  const today = await waitForAccessibleControl(client, "Today", config.browser.interactionTimeoutMillis);
-  const row = await nodeBounds(client, today.backendDOMNodeId, "border");
+  await waitForAccessibleControl(client, "Today", config.browser.interactionTimeoutMillis);
+  const row = await requiredBounds(client, "Today", findAccessibleControl, "border");
   const y = row.y + row.height / 2;
   await moveTouch(client, [{ x: 320, y }], [{ x: 60, y }]);
   let after;
@@ -3469,14 +3490,14 @@ async function exerciseTouchSwipe(client, appUrl, size, apiMocks) {
 async function openChart(client, appUrl, view, size, model = "icon_seamless") {
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === view);
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, view).replace("icon_seamless", model), size);
-  const nodes = await waitForAccessibility(
+  await waitForAccessibility(
     client,
     (snapshot) => isForecastReadyAccessibility(snapshot) && findChart(snapshot, rendererName) !== undefined,
     config.browser.forecastReadyTimeoutMillis,
     `${view} chart for touch`,
   );
   await waitForBrowserPaint(client);
-  return nodeBounds(client, findChart(nodes, rendererName).backendDOMNodeId);
+  return chartBounds(client, rendererName);
 }
 
 function sendTouch(client, type, points) {
@@ -3518,6 +3539,122 @@ async function exerciseLicenseDialog(client, appUrl) {
 }
 
 // Back of the browser and the Back buttons of the pages must agree.
+// The list of places manages the favorites: the "⋮" of a row, by mouse and by keyboard, opens, renames,
+// copies the link of and deletes the place, and the header shares them all.
+async function exercisePlaceActions(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 360, height: 740 };
+  const second = { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true };
+  const renamed = "Second hill";
+  const storedNames = () => evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name).sort()`,
+  );
+  const actionNames = (nodes) =>
+    // The web copies a link where Android shares it.
+    ["Open", "Rename", "Copy link", "Delete"].filter((name) => findAccessibleControl(nodes, name) !== undefined);
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "favorite with place actions");
+  await clickControlWithMouse(client, `Places: ${MOCK_LOCATION.name}`, timeout);
+  await waitForAccessibleControl(client, "Share all", timeout, "Share all of the list of places");
+
+  // The mouse on the "⋮" of the second place.
+  await clickControlWithMouse(client, `Actions for ${second.name}`, timeout);
+  const byMouse = actionNames(await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by mouse",
+  ));
+  check("the row button opens open, rename, copy link and delete", byMouse.length === 4, byMouse.join(", "));
+  await clickControlWithMouse(client, "Cancel", timeout);
+  await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed",
+  );
+
+  // A screen reader clicks the element of the button in the accessibility tree.
+  const named = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
+  await clickBackendNode(client, named.backendDOMNodeId);
+  const byScreenReader = await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by screen reader",
+  ).then(() => true, () => false);
+  check("an accessibility click on the row button opens its actions", byScreenReader);
+  await clickControlWithMouse(client, "Cancel", timeout);
+  await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed again",
+  );
+
+  // The keyboard: Tab walks the list until the button shows the focus, and Enter opens its actions. The
+  // canvas keeps the focus to itself, so the focus is told by the mark that the button draws.
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+  const button = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
+  const buttonBounds = await nodeBounds(client, button.backendDOMNodeId, "border");
+  await waitForBrowserPaint(client);
+  const unfocused = (await readPixels(client, buttonBounds)).pixels;
+  const looksFocused = async () => {
+    const { pixels } = await readPixels(client, buttonBounds);
+    const changed = pixels.filter((pixel, index) => pixel.some((value, channel) =>
+      Math.abs(value - unfocused[index][channel]) > 8)).length;
+    return changed > pixels.length * 0.2;
+  };
+  let tabs = 0;
+  let isFocused = false;
+  for (; tabs < 12 && !isFocused; tabs++) {
+    await pressKey(client, "Tab", 9);
+    await delay(200);
+    await waitForBrowserPaint(client);
+    isFocused = await looksFocused();
+  }
+  if (isFocused) await pressKey(client, "Enter", 13);
+  const byKeyboard = isFocused && await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by keyboard",
+  ).then(() => true, () => false);
+  check("Tab reaches the row button and Enter opens its actions", byKeyboard, `${tabs} tabs`);
+
+  // Rename keeps one favorite under the new name; the list stays open.
+  await clickControlWithMouse(client, "Rename", timeout);
+  const nodes = await waitForAccessibility(
+    client, (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined, timeout, "rename dialog",
+  );
+  const input = findAccessibleTextInput(nodes, "Favorite name");
+  const prefilled = input.value;
+  await exerciseTextInput(client, input.backendDOMNodeId, renamed);
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForAccessibleControl(client, `Actions for ${renamed}`, timeout, "renamed row");
+  // The first save of this browser tells where favorites are kept.
+  await delay(500);
+  if (hasStorageNotice(await accessibilitySnapshot(client))) {
+    await clickControlWithMouse(client, "OK", timeout);
+    await waitForAccessibility(client, (snapshot) => !hasStorageNotice(snapshot), timeout, "storage notice closes");
+  }
+  const afterRename = await storedNames();
+  check("rename is prefilled with the saved name", prefilled === second.name, prefilled);
+  check(
+    "rename from the list keeps one favorite under the new name",
+    afterRename.join("|") === [MOCK_LOCATION.name, renamed].sort().join("|"),
+    afterRename.join(", "),
+  );
+
+  // Delete asks first, then the row goes.
+  await clickControlWithMouse(client, `Actions for ${renamed}`, timeout);
+  await clickControlWithMouse(client, "Delete", timeout);
+  await answerDeletion(client, renamed, "Delete", timeout);
+  await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleControl(snapshot, `Actions for ${renamed}`) === undefined,
+    timeout,
+    "deleted row",
+  );
+  const afterDelete = await storedNames();
+  check("delete from the list removes only that favorite", afterDelete.join("|") === MOCK_LOCATION.name, afterDelete.join(", "));
+
+  // Share all is the dialog of the map.
+  await clickControlWithMouse(client, "Share all", timeout);
+  const sharesAll = await waitForAccessibility(
+    client, (snapshot) => findAccessibleNode(snapshot, "Share favorites") !== undefined, timeout, "share all dialog",
+  ).then(() => true, () => false);
+  check("Share all opens the dialog that shares the favorites", sharesAll);
+  return { byMouse, byScreenReader, byKeyboard, afterRename, afterDelete, sharesAll };
+}
+
 async function exerciseHistory(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const size = { width: 360, height: 740 };
@@ -3527,13 +3664,23 @@ async function exerciseHistory(client, appUrl, apiMocks) {
 
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
   const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "first favorite");
-  const name = `Edit favorite: ${MOCK_LOCATION.name}`;
+  const name = `Places: ${MOCK_LOCATION.name}`;
   const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
   check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
-  await clickControlWithMouse(client, "Edit favorite", timeout);
+  // The place name opens the list of places. The second favorite has no saved forecast: the list offers to
+  // load it, then a tap on one of its days opens that place on that day.
+  await clickControlWithMouse(client, name, timeout);
   apiMocks.location = second;
-  await clickControlWithMouse(client, "Jump to Second", timeout);
-  await waitForAccessibleControl(client, "Edit favorite: Second", timeout, "second favorite");
+  await clickControlWithMouse(client, "Load forecast", timeout);
+  const secondDay = await waitForAccessibility(
+    client,
+    (snapshot) => snapshot.some((node) => node.role === "button" && node.name.trim().startsWith("Second, ")),
+    timeout,
+    "days of the second favorite",
+  ).then(() => true, () => false);
+  check("a forecast loaded in the list of places shows its days", secondDay);
+  await clickControlWithMouse(client, "Second,", timeout);
+  await waitForAccessibleControl(client, "Places: Second", timeout, "second favorite");
   await clickControlWithMouse(client, "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");
   apiMocks.location = MOCK_LOCATION;
@@ -4286,12 +4433,9 @@ async function exerciseWideWindows(client, appUrl) {
     const views = [];
     for (const mode of config.browser.forecastModes) {
       await clickControlWithMouse(client, mode.controlName, timeout);
-      const renderer = findChart(
-        await waitForAccessibility(client, (snapshot) => findChart(snapshot, mode.rendererName) !== undefined, timeout, `${mode.controlName} at ${label}`),
-        mode.rendererName,
-      );
+      await waitForAccessibility(client, (snapshot) => findChart(snapshot, mode.rendererName) !== undefined, timeout, `${mode.controlName} at ${label}`);
       await waitForBrowserPaint(client);
-      const visual = await captureRendererVisualMetrics(client, renderer.backendDOMNodeId);
+      const visual = await captureRendererVisualMetrics(client, mode.rendererName);
       const chart = visual.bounds;
       views.push({ view: mode.routeValue, chart, drawn: isChartDrawn(visual, config.browser.chartVisual) });
     }
@@ -4597,15 +4741,11 @@ async function nodeBounds(client, backendDOMNodeId, box = "content") {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
-// Compose replaces the DOM node of a control when it lays out again, so a node of the last snapshot
-// can be gone, or not laid out yet, when its box is read.
-const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
-
 /**
  * The bounds of the node that [find] picks from [nodes] or a fresh snapshot. A node that is not there
  * is looked for again for [absentMillis], then the result is null. A node that Compose replaces before
- * its box is read is looked up again, by its exact role and name, for [timeoutMillis]; a box that still
- * cannot be read then stops the gate.
+ * its box is read is looked up again, by its exact role and name, for [timeoutMillis]; a node that does
+ * not come back, or a box that still cannot be read, then stops the gate.
  */
 async function findBounds(client, find, {
   box = "content",
@@ -4617,6 +4757,7 @@ async function findBounds(client, find, {
   let snapshot = nodes ?? await accessibilitySnapshot(client);
   let pick = find;
   let goneError;
+  let goneName;
   for (;;) {
     const node = pick(snapshot);
     if (node?.backendDOMNodeId !== undefined) {
@@ -4626,17 +4767,28 @@ async function findBounds(client, find, {
         if (!GONE_NODE.test(error?.message ?? "")) throw error;
         goneError = error;
         const { role, name } = node;
-        pick = (candidates) => candidates.find((candidate) => candidate.role === role && candidate.name === name);
+        goneName = `${role} "${name}"`;
+        // First what [find] picks: a dialog can have buttons named like those of the dialog below it.
+        pick = (candidates) => [find(candidates), ...candidates]
+          .find((candidate) => candidate?.role === role && candidate.name === name);
       }
     }
     const waited = performance.now() - start;
-    if (goneError === undefined ? waited > absentMillis : waited > timeoutMillis) {
-      if (goneError !== undefined) throw goneError;
-      return null;
+    if (goneError === undefined) {
+      if (waited > absentMillis) return null;
+    } else if (waited > timeoutMillis) {
+      throw new Error(`${goneName} was replaced and not found again within ${timeoutMillis} ms: ${goneError.message}`);
     }
     await delay(100);
     snapshot = await accessibilitySnapshot(client);
   }
+}
+
+/** The bounds of what [find] picks by [name], with a node that Compose replaces looked up again; it must be there. */
+async function requiredBounds(client, name, find = findAccessibleControl, box = "content") {
+  const bounds = await findBounds(client, (nodes) => find(nodes, name), { box });
+  if (bounds === null) throw new Error(`${name} is not on the page`);
+  return bounds;
 }
 
 /**
@@ -5004,27 +5156,18 @@ async function waitForBrowserPaint(client) {
   );
 }
 
-async function captureRendererVisualMetrics(client, backendDOMNodeId) {
-  if (!backendDOMNodeId) {
-    throw new Error("Chart renderer is accessible but has no DOM node for visual inspection");
-  }
-
-  const [{ model }, layoutMetrics] = await Promise.all([
-    client.send("DOM.getBoxModel", { backendNodeId: backendDOMNodeId }),
-    client.send("Page.getLayoutMetrics"),
-  ]);
-  const quad = model.content ?? model.border;
-  const xs = quad.filter((_, index) => index % 2 === 0);
-  const ys = quad.filter((_, index) => index % 2 === 1);
+async function captureRendererVisualMetrics(client, rendererName) {
+  const bounds = await chartBounds(client, rendererName);
+  const layoutMetrics = await client.send("Page.getLayoutMetrics");
   const viewport = layoutMetrics.cssVisualViewport ?? layoutMetrics.visualViewport;
   const viewportLeft = viewport.pageX ?? 0;
   const viewportTop = viewport.pageY ?? 0;
   const viewportRight = viewportLeft + viewport.clientWidth;
   const viewportBottom = viewportTop + viewport.clientHeight;
-  const left = Math.max(Math.min(...xs), viewportLeft);
-  const top = Math.max(Math.min(...ys), viewportTop);
-  const right = Math.min(Math.max(...xs), viewportRight);
-  const bottom = Math.min(Math.max(...ys), viewportBottom);
+  const left = Math.max(bounds.x, viewportLeft);
+  const top = Math.max(bounds.y, viewportTop);
+  const right = Math.min(bounds.x + bounds.width, viewportRight);
+  const bottom = Math.min(bounds.y + bounds.height, viewportBottom);
   const width = right - left;
   const height = bottom - top;
   if (width <= 0 || height <= 0) {

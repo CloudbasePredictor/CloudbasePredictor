@@ -343,4 +343,33 @@
     <string name="forecast_foehn_help_thermals">При вероятном и сильном фёне термики тоже заштрихованы: фён может их разорвать.</string>
     <string name="forecast_foehn_help_days">Столбики на вкладке дня показывают его самый сильный уровень, от одного до трёх; знак вопроса значит, что данных не хватает.</string>
     <string name="forecast_foehn_help_rule">Приложение сравнивает давление на уровне моря в {south} и {north} по ICON. Оно описывает поток над Альпами, а не то, дойдёт ли фён до конкретной долины, и отсутствие отметки не значит, что безопасно.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">Места</string>
+    <string name="cd_open_places">Открыть список мест</string>
+    <string name="places_near">Рядом с %1$s</string>
+    <string name="places_farther">Дальше</string>
+    <string name="places_shown_now">сейчас на экране</string>
+    <string name="places_distance_km">%1$s км</string>
+    <string name="places_distance_miles">%1$s миль</string>
+    <string name="places_load_forecast">Загрузить прогноз</string>
+    <string name="places_reason_rain">дождь</string>
+    <string name="places_reason_wind">ветер %1$s</string>
+    <string name="places_reason_low">низко</string>
+    <string name="places_reason_weak">слабо</string>
+    <string name="places_legend_thermals">пригодные термики, 8–20 ч</string>
+    <string name="places_legend_height">%1$s над местом</string>
+    <string name="places_legend_saved_earlier">сохранено ранее</string>
+    <string name="cd_places_full_day">3 часа пригодных термиков подряд или больше</string>
+    <string name="cd_places_short_day">1 или 2 часа пригодных термиков</string>
+    <string name="cd_places_no_forecast">нет прогноза</string>
+    <string name="places_no_favorites">Сохраняйте места звёздочкой, чтобы видеть их здесь рядом.</string>
+    <string name="places_error_offline">нет связи</string>
+    <string name="places_error_rate_limited">сервис занят, подождите</string>
+    <string name="places_error_failed">не загружено</string>
+    <string name="cd_places_row_actions">Действия для %1$s</string>
+    <string name="places_action_open">Открыть</string>
+    <string name="places_action_rename">Переименовать</string>
+    <string name="places_rename_title">Переименовать место</string>
+    <string name="places_share_all">Поделиться всеми</string>
 </resources>

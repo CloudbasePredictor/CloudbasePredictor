@@ -13,13 +13,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.map.AndroidShareFavoritesDialog
 import com.cloudbasepredictor.ui.panes.VisiblePanes
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -32,7 +35,7 @@ import kotlinx.coroutines.flow.collectLatest
  * [onMapLocationChanged] asks to change it in place, so that only the forecast data reloads. Going
  * through navigation would recreate the screen and collapse the map panel on every move.
  */
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun ForecastRoute(
     placeLocation: PlaceLocation,
@@ -46,10 +49,17 @@ fun ForecastRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isMapPanelExpanded by viewModel.isMapPanelExpanded.collectAsStateWithLifecycle()
+    val placesOverview by viewModel.placesOverview.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel, placeLocation) {
         viewModel.setPlaceLocation(placeLocation)
+    }
+
+    // The list of places loads only while it is seen: not with the app in the background.
+    LifecycleStartEffect(viewModel) {
+        viewModel.setScreenStarted(true)
+        onStopOrDispose { viewModel.setScreenStarted(false) }
     }
 
     LaunchedEffect(viewModel) {
@@ -77,6 +87,9 @@ fun ForecastRoute(
         onStuveHourChanged = viewModel::updateStuveHour,
         onSaveFavorite = viewModel::saveFavorite,
         onDeleteFavorite = viewModel::deleteFavorite,
+        onRenameFavorite = viewModel::renameFavorite,
+        onDeleteFavoritePlace = viewModel::deleteFavorite,
+        onSharePlaceLink = { place -> context.startActivity(uiState.toForecastLink(place).toShareIntent()) },
         onFavoriteSelected = { place ->
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
         },
@@ -92,6 +105,13 @@ fun ForecastRoute(
         layout = layout,
         onClose = onClose,
         isBesideMap = isBesideMap,
+        placesOverview = placesOverview,
+        onPlacesShown = viewModel::setPlacesListShown,
+        onPlaceDaySelected = { place, date ->
+            viewModel.selectDay(date)
+            onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
+        },
+        onLoadPlaceForecast = viewModel::loadPlaceForecast,
     )
 }
 
@@ -119,6 +139,14 @@ fun ForecastScreen(
     /** The map stands beside the forecast as a pane of its own. */
     isBesideMap: Boolean = onClose != null,
     modifier: Modifier = Modifier,
+    /** The list of places that the place name opens; without it the name opens the place dialog. */
+    placesOverview: ForecastPlacesOverview? = null,
+    onPlacesShown: (Boolean) -> Unit = {},
+    onPlaceDaySelected: (SavedPlace, String) -> Unit = { _, _ -> },
+    onLoadPlaceForecast: (SavedPlace) -> Unit = {},
+    onRenameFavorite: (SavedPlace, String) -> Unit = { _, _ -> },
+    onDeleteFavoritePlace: (SavedPlace) -> Unit = {},
+    onSharePlaceLink: (SavedPlace) -> Unit = {},
 ) {
     val screenStrings = forecastScreenStrings()
     CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
@@ -138,6 +166,12 @@ fun ForecastScreen(
                 onModelSelected = onModelSelected,
                 onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
                 onClose = onClose,
+                onPlacesShown = onPlacesShown,
+                onPlaceDaySelected = onPlaceDaySelected,
+                onLoadPlaceForecast = onLoadPlaceForecast,
+                onRenameFavorite = onRenameFavorite,
+                onDeleteFavoritePlace = onDeleteFavoritePlace,
+                onSharePlaceLink = onSharePlaceLink,
             ),
             platform = AndroidForecastScreenPlatform,
             // Beside the rail the map is a pane of its own.
@@ -160,6 +194,10 @@ fun ForecastScreen(
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
             modifier = modifier,
+            placesOverview = placesOverview,
+            shareFavoritesDialog = { onDismiss ->
+                AndroidShareFavoritesDialog(favorites = uiState.favoritePlaces, onDismiss = onDismiss)
+            },
         )
     }
 }

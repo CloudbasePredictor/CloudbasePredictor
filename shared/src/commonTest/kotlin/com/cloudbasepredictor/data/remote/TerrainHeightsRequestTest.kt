@@ -10,6 +10,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
@@ -56,7 +57,6 @@ class TerrainHeightsRequestTest {
     @Test
     fun everyFailureGivesNoHeightsAfterASingleRequest() = runTest {
         val failures = listOf<MockRequestHandler>(
-            { json("""{"error":true,"reason":"limit"}""", HttpStatusCode.TooManyRequests) },
             { json("{}", HttpStatusCode.BadGateway) },
             { json("<html>") },
             { json("""{"elevation":[1.0,2.0]}""") },
@@ -67,6 +67,16 @@ class TerrainHeightsRequestTest {
             assertNull(source(failure).getTerrainHeights(46.5, 7.8))
             assertEquals(1, requests.size)
         }
+    }
+
+    @Test
+    fun anAnswer429IsPassedOnForTheWaitItAsksFor() = runTest {
+        val limited = source { json("""{"error":true,"reason":"limit"}""", HttpStatusCode.TooManyRequests) }
+
+        val failure = assertFailsWith<RemoteApiException> { limited.getTerrainHeights(46.5, 7.8) }
+
+        assertEquals(429, failure.statusCode)
+        assertEquals(1, requests.size)
     }
 
     private fun source(handler: MockRequestHandler): OpenMeteoRemoteDataSource {

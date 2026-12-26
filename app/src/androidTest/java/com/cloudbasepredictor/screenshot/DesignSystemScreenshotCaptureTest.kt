@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.screenshot
 
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.DeviceConfigurationOverride
 import android.graphics.Bitmap
 import android.os.Environment
 import androidx.compose.foundation.layout.Box
@@ -26,6 +29,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -53,6 +57,14 @@ import com.cloudbasepredictor.ui.screens.settings.SettingsScreen
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
+import com.cloudbasepredictor.ui.places.PlacesOverviewList
+import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import java.io.File
 
 /**
@@ -884,15 +896,9 @@ class DesignSystemScreenshotCaptureTest {
             placeId = null,
             currentName = if (isFavorite) PreviewData.savedPlace.name else "",
             isFavorite = isFavorite,
-            otherFavorites = if (isFavorite) {
-                PreviewData.favoritePlaces - PreviewData.savedPlace
-            } else {
-                PreviewData.favoritePlaces
-            },
             onSave = {},
             onDelete = {},
             onShareLink = {},
-            onFavoriteSelected = {},
             onDismiss = {},
         )
     }
@@ -1018,6 +1024,100 @@ class DesignSystemScreenshotCaptureTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
         composeRule.waitForIdle()
+        captureCurrentWindow(name)
+    }
+
+    @Test
+    fun capturePlacesListLight() = capturePlacesList("places_list_light", darkTheme = false)
+
+    @Test
+    fun capturePlacesListDark() = capturePlacesList("places_list_dark", darkTheme = true)
+
+    /** In Russian, with a row whose download failed offline and one the service asked to wait. */
+    @Test
+    fun capturePlacesListRussian() = capturePlacesList("places_list_ru", darkTheme = false, language = "ru")
+
+    /** The actions of a favorite over the list: open, rename, share link and delete. */
+    @Test
+    fun capturePlacesListActions() = capturePlacesList(
+        name = "places_list_actions",
+        darkTheme = false,
+        openActionsOf = PlacesOverviewPreviewData.favoritePlaces[1],
+    )
+
+    /** A phone on its side: the place name stands in the column beside the chart. */
+    @Test
+    fun capturePlacesListBesideChart() = capturePlacesList(
+        name = "places_list_beside_chart",
+        darkTheme = false,
+        layout = WindowLayout(hasNavigationRail = false, isShort = true, arrangement = null),
+    )
+
+    /** The width of the sheet on a tablet and in a wide browser window: a whole week beside the names. */
+    @Test
+    fun capturePlacesListWide() {
+        captureScreen("places_list_wide") {
+            CloudbasePredictorTheme {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Surface(modifier = Modifier.width(560.dp)) {
+                        val data = PlacesOverviewPreviewData
+                        PlacesOverviewList(
+                            strings = forecastScreenStrings().places,
+                            formatAge = PlacesOverviewPreviewData::age,
+                            errorText = forecastScreenStrings()::loadError,
+                            rows = buildPlacesOverviewRows(data.brauneck, data.favoritePlaces, data.state),
+                            days = data.dayChips,
+                            selectedDate = data.dayChips[1].date,
+                            modelName = ForecastModel.ICON_SEAMLESS.displayName,
+                            units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+                            nowMillis = data.nowMillis,
+                            onDaySelected = { _, _ -> },
+                            onPlaceSelected = {},
+                            onLoad = {},
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The list of places over the forecast, with the varied week of the preview data around Brauneck: the
+     * showcase picture of the list.
+     */
+    private fun capturePlacesList(
+        name: String,
+        darkTheme: Boolean,
+        layout: WindowLayout = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null),
+        language: String = "en",
+        openActionsOf: SavedPlace? = null,
+    ) {
+        val data = PlacesOverviewPreviewData
+        composeRule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(language))) {
+                CloudbasePredictorTheme(darkTheme = darkTheme) {
+                ForecastScreen(
+                    uiState = simulatedState(mode = ForecastMode.THERMIC).copy(
+                        selectedPlace = data.brauneck,
+                        favoritePlaces = data.favoritePlaces,
+                        dayChips = data.dayChips,
+                        selectedDayIndex = 0,
+                    ),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = layout,
+                    placesOverview = ForecastPlacesOverview(data.state, data.nowMillis),
+                )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
+        composeRule.waitForIdle()
+        if (openActionsOf != null) {
+            composeRule.onNodeWithTag("${ForecastTestTags.PLACES_ACTIONS_PREFIX}${openActionsOf.id}").performClick()
+            composeRule.waitForIdle()
+        }
         captureCurrentWindow(name)
     }
 

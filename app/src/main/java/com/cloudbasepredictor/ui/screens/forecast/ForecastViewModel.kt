@@ -26,6 +26,9 @@ import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.places.PlacesOverviewController
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.data.places.PlacesOverviewState
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -35,6 +38,7 @@ import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.resolveForecastPlace
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.text.AndroidForecastTexts
 import com.cloudbasepredictor.ui.text.AppStringResources
 import dev.zacsweers.metro.AppScope
@@ -47,6 +51,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -87,6 +92,7 @@ class ForecastViewModel(
     private val clock: AppClock,
     /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
     @Assisted savedState: SavedStateHandle,
+    placesOverviewSource: PlacesOverviewSource,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -297,6 +303,25 @@ class ForecastViewModel(
         )
     }
 
+    private val placesOverviewController = PlacesOverviewController(placesOverviewSource, clock::nowMillis)
+
+    /** True while the list of places is open; only then, and while the screen is seen, it reads and loads. */
+    private val isPlacesListShown = MutableStateFlow(false)
+
+    /** True while the screen is started: with the app in the background nothing loads. */
+    private val isScreenStarted = MutableStateFlow(false)
+
+    /** The list of places, with the time that tells which of its forecasts are out of date. */
+    val placesOverview: StateFlow<ForecastPlacesOverview> = combine(
+        placesOverviewController.state,
+        forecastClock(clock::nowMillis) { now -> now + AGE_UPDATE_MILLIS },
+    ) { state, _ -> ForecastPlacesOverview(state, clock.nowMillis()) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ForecastPlacesOverview(PlacesOverviewState.EMPTY, clock.nowMillis()),
+        )
+
     /** The age moves on every minute without preparing the charts again. */
     val uiState: StateFlow<ForecastUiState> = combine(
         reducedUiState,
@@ -311,6 +336,7 @@ class ForecastViewModel(
     )
 
     init {
+        viewModelScope.launch { runPlacesOverview() }
         viewModelScope.launch {
             var previousGeneration: ForecastCacheGeneration? = null
             forecastTarget
@@ -362,6 +388,49 @@ class ForecastViewModel(
         }
     }
 
+    /**
+     * While the list of places is open it reads the saved forecasts again when the places, the model or the
+     * forecast on screen change, and every few minutes, so that the near places that got out of date load. A new
+     * data source or cleared caches forget its forecasts.
+     */
+    private suspend fun runPlacesOverview() {
+        val shownForecast = targetLoad.map { it.state.value?.updatedAtUtcMillis }.distinctUntilChanged()
+        var previousGeneration: ForecastCacheGeneration? = null
+        combine(
+            combine(isPlacesListShown, isScreenStarted) { shown, started -> shown && started },
+            combine(selectedPlace, favoritePlaces, ::Pair),
+            forecastModelRepository.selectedModel,
+            forecastRepository.cacheGeneration,
+            shownForecast,
+        ) { shown, (place, favorites), model, generation, _ ->
+            PlacesOverviewInputs(shown, place, favorites, model, generation)
+        }.collectLatest { inputs ->
+            if (previousGeneration != null && previousGeneration != inputs.generation) placesOverviewController.clear()
+            previousGeneration = inputs.generation
+            if (!inputs.isShown) return@collectLatest
+            while (true) {
+                placesOverviewController.show(inputs.place, inputs.favorites, inputs.model)
+                delay(PLACES_OVERVIEW_READ_MILLIS)
+            }
+        }
+    }
+
+    /** The list of places opened (true) or closed. */
+    fun setPlacesListShown(isShown: Boolean) {
+        isPlacesListShown.value = isShown
+    }
+
+    /** The screen started (true) or stopped, such as when the app went to the background. */
+    fun setScreenStarted(isStarted: Boolean) {
+        isScreenStarted.value = isStarted
+    }
+
+    /** A tap on Load forecast in the list of places. */
+    fun loadPlaceForecast(place: SavedPlace) {
+        val model = forecastModelRepository.selectedModel.value
+        viewModelScope.launch { placesOverviewController.load(place, model) }
+    }
+
     fun setPlaceLocation(location: PlaceLocation) {
         placeLocation.value = location
     }
@@ -405,9 +474,21 @@ class ForecastViewModel(
     }
 
     fun deleteFavorite() {
-        val place = selectedPlace.value ?: return
+        deleteFavorite(selectedPlace.value ?: return)
+    }
+
+    /** A favorite of the list of places, also one that is not on screen. */
+    fun deleteFavorite(place: SavedPlace) {
         viewModelScope.launch {
             if (!placeRepository.deleteFavorite(place.id)) _favoriteUpdateFailedEvent.tryEmit(Unit)
+        }
+    }
+
+    /** Gives a favorite of the list of places that is not on screen another name. */
+    fun renameFavorite(place: SavedPlace, name: String) {
+        viewModelScope.launch {
+            val saved = placeRepository.saveFavoritePlace(place.copy(name = name, isFavorite = true))
+            if (!saved) _favoriteUpdateFailedEvent.tryEmit(Unit)
         }
     }
 
@@ -449,6 +530,17 @@ class ForecastViewModel(
 }
 
 private const val AGE_UPDATE_MILLIS = 60_000L
+
+/** How often the open list of places reads the saved forecasts again; reading downloads nothing. */
+private const val PLACES_OVERVIEW_READ_MILLIS = 5 * 60_000L
+
+private data class PlacesOverviewInputs(
+    val isShown: Boolean,
+    val place: SavedPlace?,
+    val favorites: List<SavedPlace>,
+    val model: ForecastModel,
+    val generation: ForecastCacheGeneration,
+)
 
 private data class ForecastLoadTarget(
     val place: SavedPlace?,

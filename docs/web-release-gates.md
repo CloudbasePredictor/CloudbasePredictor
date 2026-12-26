@@ -72,6 +72,14 @@ The browser gate verifies:
   click;
 - one mouse-wheel notch zooming the altitude range of Thermic by one step, and
   leaving it alone on Cloud, which scrolls instead;
+- the list of places that the place name opens: it leads to the favorites from a
+  place that is not saved, while a forecast loads and after a failed one, and a click
+  on another place there opens its forecast, which Back of the browser leaves again;
+- the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
+  delete by mouse, by an accessibility click and by Enter once Tab has reached the
+  button; renaming keeps one favorite under the new name, deleting asks first and
+  removes only that favorite, and "Share all" opens the dialog that shares the
+  favorites;
 - the favorite editor: prefilled with the current name, renaming without losing
   or duplicating the favorite, the new name in the URL and after a reload,
   deleting only after a question, whose Cancel keeps the favorite and the typed
@@ -125,7 +133,8 @@ The browser gate verifies:
   settings in two columns and About, each in a band of at most 1080 px in the middle,
   nothing cut; one picture of each window goes to `wide/` in the reports;
 - the place name at 390x844 and beside the map at 1440x900: a name too long for its
-  room shrinks and is drawn whole, it does not end in an ellipsis;
+  room shrinks and is drawn whole, it does not end in an ellipsis, and the ▾ after it
+  tells that it opens the list of places;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
   gets the height, every control whole and on screen, help in the place row, the
   way to the map, the settings, About and back with real mouse clicks, and the favorites in reach

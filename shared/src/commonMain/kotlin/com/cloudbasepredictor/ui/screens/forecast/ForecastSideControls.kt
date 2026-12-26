@@ -43,6 +43,7 @@ internal fun ForecastSideControls(
     strings: ForecastScreenStrings,
     actions: ForecastScreenActions,
     onOpenPlaceDialog: () -> Unit,
+    onOpenPlaces: () -> Unit,
     onOpenModels: () -> Unit,
     onOpenHelp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -69,7 +70,7 @@ internal fun ForecastSideControls(
                     strings = strings,
                     name = uiState.selectedPlace?.name ?: strings.title,
                     style = MaterialTheme.typography.titleMedium,
-                    onClick = onOpenPlaceDialog,
+                    onClick = onOpenPlaces,
                     contentPadding = PaddingValues(horizontal = 4.dp),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 )
@@ -163,6 +164,7 @@ private fun ForecastSideControlsPreview() {
             strings = PreviewForecastScreenStrings,
             actions = previewForecastScreenActions,
             onOpenPlaceDialog = {},
+            onOpenPlaces = {},
             onOpenModels = {},
             onOpenHelp = {},
         )

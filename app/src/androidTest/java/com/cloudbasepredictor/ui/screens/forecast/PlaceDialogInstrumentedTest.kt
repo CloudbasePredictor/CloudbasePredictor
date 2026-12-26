@@ -44,11 +44,9 @@ class PlaceDialogInstrumentedTest {
                         placeId = PLACE.id,
                         currentName = PLACE.name,
                         isFavorite = true,
-                        otherFavorites = emptyList(),
                         onSave = {},
                         onDelete = { deletions++ },
                         onShareLink = {},
-                        onFavoriteSelected = {},
                         onDismiss = { isOpen = false },
                     )
                 }

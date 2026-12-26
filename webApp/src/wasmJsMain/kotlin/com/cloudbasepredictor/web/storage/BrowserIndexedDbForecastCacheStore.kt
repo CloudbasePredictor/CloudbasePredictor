@@ -5,6 +5,7 @@ package com.cloudbasepredictor.web.storage
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ForecastSummaryRecord
 import com.cloudbasepredictor.data.forecast.KeyModel
 import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.forecast.ResilientForecastCacheStore
@@ -56,6 +57,16 @@ class BrowserIndexedDbForecastCacheStore(
 
     override suspend fun upsert(record: ForecastCacheRecord) = delegate.upsert(record)
 
+    override suspend fun readSummaries(placeIds: List<String>, requestedModelApiName: String) =
+        delegate.readSummaries(placeIds, requestedModelApiName)
+
+    override suspend fun writeSummary(
+        placeId: String,
+        requestedModelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) = delegate.writeSummary(placeId, requestedModelApiName, fetchedAtMillis, summaryJson)
+
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
         return delegate.deleteOlderThan(cutoffMillis)
     }
@@ -93,20 +104,70 @@ private class DurableBrowserIndexedDbForecastCacheStore(
         }
     }
 
+    /** Writes the forecast and its header together, see [readSummaries]. */
     override suspend fun upsert(record: ForecastCacheRecord) {
         val key = forecastCacheKey(record.placeId, record.requestedModelApiName)
         val encoded = encodeIndexedDbEntry(record)
+        val header = encodeSummaryEntry(record.toSummaryRecord())
         storageOperation {
             try {
-                withDatabase { database -> awaitWrite(database, key, encoded) }
+                withDatabase { database -> awaitWriteBoth(database, key, encoded, summaryKey(key), header) }
             } catch (failure: IndexedDbFailure) {
                 if (failure.errorName != QUOTA_EXCEEDED_ERROR) throw failure
                 withDatabase { database ->
                     awaitDeleteOlderThan(database, record.fetchedAtMillis)
                 }
-                withDatabase { database -> awaitWrite(database, key, encoded) }
+                withDatabase { database -> awaitWriteBoth(database, key, encoded, summaryKey(key), header) }
             }
         }
+    }
+
+    /**
+     * The headers of the saved forecasts, without their hourly data: each forecast keeps a small entry of its own
+     * beside it. A forecast saved before the list of places has none and is read whole.
+     */
+    override suspend fun readSummaries(placeIds: List<String>, requestedModelApiName: String) =
+        placeIds.mapNotNull { placeId ->
+            readSummaryEntry(placeId, requestedModelApiName)
+                ?: read(placeId, requestedModelApiName)?.toSummaryRecord()
+        }
+
+    override suspend fun writeSummary(
+        placeId: String,
+        requestedModelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) {
+        val header = readSummaryEntry(placeId, requestedModelApiName)
+            ?: read(placeId, requestedModelApiName)?.toSummaryRecord()
+            ?: return
+        if (header.fetchedAtMillis != fetchedAtMillis) return
+        val forecastKey = forecastCacheKey(placeId, requestedModelApiName)
+        val encoded = encodeSummaryEntry(header.copy(summaryJson = summaryJson))
+        // Checked again in the transaction of the write: a download saved since keeps its own header.
+        storageOperation {
+            withDatabase { database ->
+                awaitUnitOperation { success, failure ->
+                    writeIndexedDbValueIfFetchedAt(
+                        database = database,
+                        storeName = FORECAST_CACHE_STORE_NAME,
+                        guardKey = forecastKey,
+                        fetchedAtMillis = fetchedAtMillis.toDouble(),
+                        key = summaryKey(forecastKey),
+                        valueJson = encoded,
+                        onSuccess = success,
+                        onFailure = failure,
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun readSummaryEntry(placeId: String, requestedModelApiName: String): ForecastSummaryRecord? {
+        val key = summaryKey(forecastCacheKey(placeId, requestedModelApiName))
+        val raw = storageOperation { withDatabase { database -> awaitRead(database, key) } } ?: return null
+        return decodeSummaryEntryOrNull(raw)
+            ?.takeIf { it.placeId == placeId && it.requestedModelApiName == requestedModelApiName }
     }
 
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int = storageOperation {
@@ -122,6 +183,7 @@ private class DurableBrowserIndexedDbForecastCacheStore(
     private suspend fun deleteMalformedEntryBestEffort(key: String) {
         try {
             storageOperation { withDatabase { database -> awaitDelete(database, key) } }
+            storageOperation { withDatabase { database -> awaitDelete(database, summaryKey(key)) } }
         } catch (_: StorageUnavailableException) {
             // A malformed cache entry is still treated as a miss if cleanup is unavailable.
         }
@@ -199,9 +261,24 @@ private suspend fun awaitRead(database: JsAny, key: String): String? = suspendCa
     )
 }
 
-private suspend fun awaitWrite(database: JsAny, key: String, valueJson: String) {
+private suspend fun awaitWriteBoth(
+    database: JsAny,
+    firstKey: String,
+    firstValueJson: String,
+    secondKey: String,
+    secondValueJson: String,
+) {
     awaitUnitOperation { success, failure ->
-        writeIndexedDbValue(database, FORECAST_CACHE_STORE_NAME, key, valueJson, success, failure)
+        writeIndexedDbValues(
+            database,
+            FORECAST_CACHE_STORE_NAME,
+            firstKey,
+            firstValueJson,
+            secondKey,
+            secondValueJson,
+            success,
+            failure,
+        )
     }
 }
 
@@ -219,6 +296,8 @@ private suspend fun awaitDeleteOlderThan(database: JsAny, cutoffMillis: Long): I
             storeName = FORECAST_CACHE_STORE_NAME,
             indexName = FETCHED_AT_INDEX_NAME,
             cutoffMillis = cutoffMillis.toDouble(),
+            // The headers go with their forecasts, which are what is counted.
+            uncountedKeyPrefix = SUMMARY_KEY_PREFIX,
             onSuccess = { deleted ->
                 if (!completed) {
                     completed = true
@@ -276,6 +355,56 @@ private fun forecastCacheKey(placeId: String, requestedModelApiName: String): St
     return "${placeId.length}:$placeId$requestedModelApiName"
 }
 
+/** The key of the header of the forecast at [forecastKey]; the forecast keys start with a digit. */
+private fun summaryKey(forecastKey: String): String = "$SUMMARY_KEY_PREFIX$forecastKey"
+
+private const val SUMMARY_KEY_PREFIX = "summary:"
+
+/** Kept like a forecast entry, with its time, so that the cleanup by age removes it with its forecast. */
+private fun encodeSummaryEntry(record: ForecastSummaryRecord): String = buildJsonObject {
+    put("recordSchemaVersion", JsonPrimitive(RECORD_SCHEMA_VERSION))
+    put("fetchedAtMillis", JsonPrimitive(record.fetchedAtMillis))
+    put(
+        "summaryRecord",
+        buildJsonObject {
+            put("placeId", JsonPrimitive(record.placeId))
+            put("requestedModelApiName", JsonPrimitive(record.requestedModelApiName))
+            put("resolvedModelApiName", JsonPrimitive(record.resolvedModelApiName))
+            put("fetchedAtMillis", JsonPrimitive(record.fetchedAtMillis))
+            put("nextExpectedUpdateMillis", JsonPrimitive(record.nextExpectedUpdateMillis))
+            record.modelRun?.let { put("modelRun", encodeModelRun(it)) }
+            record.summaryJson?.let { put("summaryJson", JsonPrimitive(it)) }
+        },
+    )
+}.toString()
+
+private fun decodeSummaryEntryOrNull(raw: String): ForecastSummaryRecord? = try {
+    val root = Json.parseToJsonElement(raw).jsonObject
+    val record = root["summaryRecord"] as? JsonObject
+    if (root["recordSchemaVersion"]?.jsonPrimitive?.intOrNull != RECORD_SCHEMA_VERSION || record == null) {
+        null
+    } else {
+        ForecastSummaryRecord(
+            placeId = record.requiredString("placeId"),
+            requestedModelApiName = record.requiredString("requestedModelApiName"),
+            resolvedModelApiName = record.requiredString("resolvedModelApiName"),
+            fetchedAtMillis = record["fetchedAtMillis"]?.jsonPrimitive?.longOrNull ?: return null,
+            nextExpectedUpdateMillis = record["nextExpectedUpdateMillis"]?.jsonPrimitive?.longOrNull ?: return null,
+            modelRun = record.optionalModelRun(),
+            summaryJson = (record["summaryJson"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.contentOrNull,
+        )
+    }
+} catch (_: IllegalArgumentException) {
+    null
+}
+
+private fun encodeModelRun(run: ModelRun) = buildJsonObject {
+    put("model", JsonPrimitive(run.keyModel.metaPath))
+    put("initialisedAtMillis", JsonPrimitive(run.initialisedAtMillis))
+    put("availableAtMillis", JsonPrimitive(run.availableAtMillis))
+    put("updateIntervalMillis", JsonPrimitive(run.updateIntervalMillis))
+}
+
 private fun encodeIndexedDbEntry(record: ForecastCacheRecord): String {
     return buildJsonObject {
         put("recordSchemaVersion", JsonPrimitive(RECORD_SCHEMA_VERSION))
@@ -322,17 +451,8 @@ private fun encodeForecastCacheRecord(record: ForecastCacheRecord): String {
         put("hourlyDataJson", JsonPrimitive(record.hourlyDataJson))
         put("fetchedAtMillis", JsonPrimitive(record.fetchedAtMillis))
         put("nextExpectedUpdateMillis", JsonPrimitive(record.nextExpectedUpdateMillis))
-        record.modelRun?.let { run ->
-            put(
-                "modelRun",
-                buildJsonObject {
-                    put("model", JsonPrimitive(run.keyModel.metaPath))
-                    put("initialisedAtMillis", JsonPrimitive(run.initialisedAtMillis))
-                    put("availableAtMillis", JsonPrimitive(run.availableAtMillis))
-                    put("updateIntervalMillis", JsonPrimitive(run.updateIntervalMillis))
-                },
-            )
-        }
+        record.modelRun?.let { put("modelRun", encodeModelRun(it)) }
+        record.summaryJson?.let { put("summaryJson", JsonPrimitive(it)) }
     }.toString()
 }
 
@@ -361,6 +481,8 @@ private fun decodeForecastCacheRecordOrNull(raw: String): ForecastCacheRecord? {
             fetchedAtMillis = root["fetchedAtMillis"]?.jsonPrimitive?.longOrNull ?: return null,
             nextExpectedUpdateMillis = root["nextExpectedUpdateMillis"]?.jsonPrimitive?.longOrNull ?: return null,
             modelRun = root.optionalModelRun(),
+            // Saved before the list of places, or not calculated yet.
+            summaryJson = (root["summaryJson"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.contentOrNull,
         )
     } catch (_: IllegalArgumentException) {
         null

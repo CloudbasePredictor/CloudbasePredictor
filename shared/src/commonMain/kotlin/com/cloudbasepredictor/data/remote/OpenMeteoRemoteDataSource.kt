@@ -57,7 +57,9 @@ class OpenMeteoRemoteDataSource(
         val points = terrainSamplePoints(latitude, longitude)
         val answer = try {
             openMeteoApi.getElevations(points).elevation
-        } catch (_: RemoteApiException) {
+        } catch (exception: RemoteApiException) {
+            // The wait that the service asks for is for every request of the app, not only this one.
+            if (exception.statusCode == HTTP_TOO_MANY_REQUESTS) throw exception
             emptyList()
         } catch (_: InvalidRemoteDataException) {
             emptyList()
@@ -145,3 +147,5 @@ private class ForecastVariables(
 }
 
 private val NOT_A_VARIABLE_NAME = Regex("[^A-Za-z0-9_]+")
+
+private const val HTTP_TOO_MANY_REQUESTS = 429

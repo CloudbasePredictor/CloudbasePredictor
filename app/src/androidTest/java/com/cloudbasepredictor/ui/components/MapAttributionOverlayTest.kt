@@ -2,6 +2,8 @@ package com.cloudbasepredictor.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -14,13 +16,19 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -37,6 +45,10 @@ import org.junit.Test
 private const val WINDOW_TAG = "window"
 private val NAVIGATION_BAR = 48.dp
 private val TEXT_PADDING = 3.dp
+private val GESTURE_BAR = 24.dp
+private const val TALL_CARD_TAG = "tall_card"
+private const val SWIPES = 6
+private val DRAG = 100.dp
 
 class MapAttributionOverlayTest {
     @get:Rule
@@ -69,11 +81,66 @@ class MapAttributionOverlayTest {
 
         val layout = textLayout()
         assertTrue("${layout.lineCount} lines", layout.lineCount > 1)
-        assertFalse(layout.hasVisualOverflow)
         assertFalse(layout.isLineEllipsized(layout.lineCount - 1))
         val fontSize = layout.layoutInput.style.fontSize
         assertTrue("font $fontSize", fontSize.value >= 10f)
         assertTrue(layout.layoutInput.text.text == PreviewData.mapAttributionText)
+    }
+
+    /**
+     * Where a tall card leaves the credits a single line, in a narrow pane at font scale 2, the rest
+     * stays reachable: a screen reader reads all of it, a drag scrolls to its end, and a tap opens the
+     * full credits. The credits are required by the map's licences.
+     */
+    @Test
+    fun mapAttributionStrip_keepsCutCreditsReachable() {
+        composeRule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                CloudbasePredictorTheme {
+                    val textInsets = WindowInsets(bottom = GESTURE_BAR)
+                    Box(Modifier.size(214.dp, 360.dp).testTag(WINDOW_TAG)) {
+                        MapChrome(
+                            mapLayer = MapLayerPreference.OPENFREEMAP,
+                            bearing = 0.0,
+                            onFavoritesClick = {},
+                            onSettingsClick = {},
+                            onCurrentLocationClick = {},
+                            onResetNorthClick = {},
+                            onMapLayerSelected = {},
+                            card = { Box(Modifier.fillMaxWidth().height(400.dp).testTag(TALL_CARD_TAG)) },
+                            attribution = {
+                                MapAttributionStrip(
+                                    text = PreviewData.mapAttributionText,
+                                    detailText = PreviewData.mapAttributionDetailText,
+                                    textInsets = textInsets,
+                                )
+                            },
+                            attributionMinHeight = mapAttributionStripMinHeight(textInsets),
+                        )
+                    }
+                }
+            }
+        }
+        // The text carries its scroll: the node is the visible part, the range what lies below it.
+        fun scrollRange() = composeRule.onNodeWithText(PreviewData.mapAttributionText, useUnmergedTree = true)
+            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertTrue("the credits are not cut, so this case proves nothing", scrollRange().maxValue() > 0f)
+
+        // A screen reader gets the whole text from the strip.
+        composeRule.onNodeWithTag(ATTRIBUTION_OVERLAY).assert(hasText(PreviewData.mapAttributionText))
+
+        // A drag scrolls the text to its end. It starts on the visible line, not on the bar below it.
+        repeat(SWIPES) {
+            composeRule.onNodeWithText(PreviewData.mapAttributionText, useUnmergedTree = true)
+                .performTouchInput { swipeUp(startY = centerY, endY = centerY - DRAG.toPx()) }
+        }
+        composeRule.waitForIdle()
+        val range = scrollRange()
+        assertEquals("the drag stops before the end of the credits", range.maxValue(), range.value(), 0.5f)
+
+        // A tap opens the full credits.
+        composeRule.onNodeWithTag(ATTRIBUTION_OVERLAY).performClick()
+        composeRule.onNodeWithText(PreviewData.mapAttributionDetailText).assertIsDisplayed()
     }
 
     /** The band follows the theme, and its text keeps WCAG AA contrast over a white or a black map. */

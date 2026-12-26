@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
+import com.cloudbasepredictor.data.places.encodeForecastSummary
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
@@ -154,6 +155,12 @@ class InMemoryForecastRepository @Inject constructor(
 
         // 3. Fetch from network, assets, or generate fake data
         val snapshot = fetchSnapshot(place, model, forecastDays, request.source)
+        // Saved with the download, so that the list of places does not decode it again.
+        val summaryJson = if (request.source == DataSourcePreference.REAL) {
+            summaryJsonOf(json, terrainHeightsRepository, place, snapshot)
+        } else {
+            null
+        }
 
         cacheCommitMutex.withLock {
             currentCoroutineContext().ensureActive()
@@ -169,6 +176,7 @@ class InMemoryForecastRepository @Inject constructor(
                     hourlyData = requireNotNull(snapshot.hourlyData),
                     fetchedAtMillis = snapshot.updatedAtUtcMillis,
                     modelRun = snapshot.modelRun,
+                    summaryJson = summaryJson,
                 )
             }
 
@@ -301,6 +309,7 @@ class InMemoryForecastRepository @Inject constructor(
         hourlyData: HourlyForecastData,
         fetchedAtMillis: Long,
         modelRun: ModelRun?,
+        summaryJson: String?,
     ) {
         if (!databaseErrorManager.isCacheAvailable) return
         val entity = ForecastCacheRecord(
@@ -312,6 +321,7 @@ class InMemoryForecastRepository @Inject constructor(
             fetchedAtMillis = fetchedAtMillis,
             nextExpectedUpdateMillis = nextExpectedRunMillis(fetchedAtMillis, resolvedModel, modelRun),
             modelRun = modelRun,
+            summaryJson = summaryJson,
         )
         try {
             forecastCacheStore.upsert(entity)
@@ -362,3 +372,22 @@ private fun SavedForecast.toSnapshot() = ForecastSnapshot(
     forecastDays = forecastDays,
     modelRun = modelRun,
 )
+
+/** The summary of the list of places, or null: a failure there must not cost the forecast. */
+@Suppress("TooGenericExceptionCaught")
+private suspend fun summaryJsonOf(
+    json: Json,
+    terrainHeightsRepository: TerrainHeightsRepository,
+    place: SavedPlace,
+    snapshot: ForecastSnapshot,
+): String? {
+    val hourlyData = snapshot.hourlyData ?: return null
+    return try {
+        encodeForecastSummary(json, hourlyData, terrainHeightsRepository.saved(place.latitude, place.longitude))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Timber.e(e, "Failed to summarize a forecast")
+        null
+    }
+}

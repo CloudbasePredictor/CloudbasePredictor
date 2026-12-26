@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,14 +23,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
@@ -90,7 +97,8 @@ fun MapAttributionOverlay(
 
 /**
  * The attribution of the map screen: a band along the bottom edge in the colors of the theme. The
- * text keeps its size, also at a large font scale, and wraps instead of shrinking or being cut.
+ * text keeps its size, also at a large font scale, and wraps instead of shrinking or being cut; where
+ * the band gets less height than the wrapped text, the text scrolls.
  */
 @Composable
 fun MapAttributionStrip(
@@ -98,7 +106,7 @@ fun MapAttributionStrip(
     modifier: Modifier = Modifier,
     detailText: String? = null,
     /** Kept clear by the text only: the strip itself reaches the bottom edge, behind the navigation bar. */
-    textInsets: WindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+    textInsets: WindowInsets = MapAttributionTextInsets,
 ) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
     Surface(
@@ -111,10 +119,11 @@ fun MapAttributionStrip(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = MapAttributionStripFontSize),
+            style = mapAttributionStripTextStyle(),
             modifier = Modifier
                 .windowInsetsPadding(textInsets)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = MapAttributionStripTextPadding),
         )
     }
 
@@ -122,6 +131,30 @@ fun MapAttributionStrip(
         MapAttributionDetails(detailText = detailText, onDismiss = { showDetails = false })
     }
 }
+
+/**
+ * The least height of [MapAttributionStrip] that still shows one whole line of its text above
+ * [textInsets]: the line, its padding and the inset below it.
+ */
+@Composable
+internal fun mapAttributionStripMinHeight(textInsets: WindowInsets = MapAttributionTextInsets): Dp {
+    val style = mapAttributionStripTextStyle()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val lineHeight = remember(style, density, measurer) { measurer.measure("©", style).size.height }
+    return with(density) {
+        lineHeight.toDp() + MapAttributionStripTextPadding * 2 + textInsets.getBottom(density).toDp()
+    }
+}
+
+@Composable
+private fun mapAttributionStripTextStyle(): TextStyle =
+    MaterialTheme.typography.labelSmall.copy(fontSize = MapAttributionStripFontSize)
+
+private val MapAttributionTextInsets: WindowInsets
+    @Composable get() = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+
+private val MapAttributionStripTextPadding = 3.dp
 
 @Composable
 private fun MapAttributionDetails(

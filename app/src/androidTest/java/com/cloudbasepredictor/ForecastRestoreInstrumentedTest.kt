@@ -62,12 +62,18 @@ class ForecastRestoreInstrumentedTest {
     @Before
     fun setUp() {
         setFakeSource(application.appGraph)
-        runBlocking { check(application.appGraph.placeRepository.saveFavoritePlace(PLACE)) }
+        runBlocking {
+            check(application.appGraph.placeRepository.saveFavoritePlace(PLACE))
+            check(application.appGraph.placeRepository.saveFavoritePlace(OTHER_PLACE))
+        }
     }
 
     @After
     fun tearDown() {
-        runBlocking { application.appGraph.placeRepository.deleteFavorite(PLACE.id) }
+        runBlocking {
+            application.appGraph.placeRepository.deleteFavorite(PLACE.id)
+            application.appGraph.placeRepository.deleteFavorite(OTHER_PLACE.id)
+        }
     }
 
     @Test
@@ -96,6 +102,22 @@ class ForecastRestoreInstrumentedTest {
         assertMapWaitsForTheUser()
     }
 
+    @Test
+    fun anotherPlaceFromTheList_keepsDayHourAndMapPanel() {
+        leaveForecastChanged()
+
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
+        val other = hasText(OTHER_PLACE.name) and hasAnyAncestor(hasTestTag(ForecastTestTags.PLACES_LIST))
+        composeRule.waitUntil(TIMEOUT_MILLIS) { composeRule.onAllNodes(other).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNode(other).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodes(hasTestTag(ForecastTestTags.PLACES_LIST)).fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodes(hasText(OTHER_PLACE.name)).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        assertForecastIsAsLeft(OTHER_PLACE)
+    }
+
     private fun leaveForecastChanged() {
         val favorite = hasText(PLACE.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
@@ -121,12 +143,12 @@ class ForecastRestoreInstrumentedTest {
         assertForecastIsAsLeft()
     }
 
-    private fun assertForecastIsAsLeft() {
+    private fun assertForecastIsAsLeft(place: SavedPlace = PLACE) {
         waitForTag(ForecastTestTags.STUVE_VIEW)
         composeRule.onNodeWithTag(DAY_CHIP).assertIsSelected()
         composeRule.onNodeWithTag(ForecastTestTags.STUVE_SELECTED_HOUR).assertTextEquals("15:00")
         composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).assertHeightIsAtLeast(120.dp)
-        composeRule.onNodeWithText(PLACE.name).assertIsDisplayed()
+        composeRule.onNodeWithText(place.name).assertIsDisplayed()
     }
 
     /** The map moves to the place by itself, which must not count as choosing another one. */
@@ -176,6 +198,8 @@ class ForecastRestoreInstrumentedTest {
         // Open Atlantic: no launch site nearby that could be merged with the favorite.
         val PLACE = SavedPlace.fromCoordinates(latitude = 45.0, longitude = -30.0)
             .copy(name = "Restore Test Site", isFavorite = true)
+        val OTHER_PLACE = SavedPlace.fromCoordinates(latitude = 44.0, longitude = -31.0)
+            .copy(name = "Restore Test Other", isFavorite = true)
         const val DAY_CHIP = ForecastTestTags.DAY_CHIP_PREFIX + "2"
         const val HOUR = 15f
         const val DRAG_STEPS = 15

@@ -63,6 +63,39 @@ class BrowserIndexedDbForecastCacheStoreTest {
     }
 
     @Test
+    fun summariesAreReadFromTheirHeadersAndGoWithTheirForecasts() = realTimeTest {
+        val databaseName = uniqueDatabaseName("summaries")
+        try {
+            val store = BrowserIndexedDbForecastCacheStore(databaseName)
+            val saved = testRecord("with-summary", fetchedAtMillis = 200).copy(summaryJson = "{\"v\":1}")
+            val older = testRecord("older", fetchedAtMillis = 50)
+            store.upsert(saved)
+            store.upsert(older)
+
+            assertEquals(
+                listOf(saved.toSummaryRecord(), older.toSummaryRecord()),
+                store.readSummaries(listOf(saved.placeId, older.placeId, "none"), "icon"),
+            )
+            // A summary of an older download is left alone, one of the saved download is kept.
+            store.writeSummary(saved.placeId, "icon", fetchedAtMillis = 199, summaryJson = "{\"v\":0}")
+            store.writeSummary(older.placeId, "icon", fetchedAtMillis = 50, summaryJson = "{\"v\":2}")
+            assertEquals(
+                listOf("{\"v\":1}", "{\"v\":2}"),
+                store.readSummaries(listOf(saved.placeId, older.placeId), "icon").map { it.summaryJson },
+            )
+
+            // Only forecasts are counted, and their headers go with them.
+            assertEquals(1, store.deleteOlderThan(100))
+            assertEquals(
+                listOf(saved.placeId),
+                store.readSummaries(listOf(saved.placeId, older.placeId), "icon").map { it.placeId },
+            )
+        } finally {
+            deleteTestDatabase(databaseName)
+        }
+    }
+
+    @Test
     fun deleteAllRemovesEveryModelAndPlace() = realTimeTest {
         val databaseName = uniqueDatabaseName("delete-all")
         try {

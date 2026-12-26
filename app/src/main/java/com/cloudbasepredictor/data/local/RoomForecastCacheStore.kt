@@ -3,6 +3,7 @@ package com.cloudbasepredictor.data.local
 import com.cloudbasepredictor.data.forecast.CLOCK_TOLERANCE_MILLIS
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ForecastSummaryRecord
 import com.cloudbasepredictor.data.forecast.KeyModel
 import com.cloudbasepredictor.data.forecast.ModelRun
 
@@ -28,6 +29,24 @@ class RoomForecastCacheStore(
         }
     }
 
+    override suspend fun readSummaries(
+        placeIds: List<String>,
+        requestedModelApiName: String,
+    ): List<ForecastSummaryRecord> =
+        // SQLite takes at most 999 parameters in one statement.
+        placeIds.chunked(MAX_PLACES_PER_QUERY).flatMap { ids ->
+            dao.getSummaries(ids, requestedModelApiName).map { it.toSummaryRecord() }
+        }
+
+    override suspend fun writeSummary(
+        placeId: String,
+        requestedModelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) {
+        dao.updateSummary(placeId, requestedModelApiName, fetchedAtMillis, summaryJson)
+    }
+
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
         return dao.deleteOlderThan(cutoffMillis)
     }
@@ -43,6 +62,8 @@ class RoomForecastCacheStore(
  */
 internal const val MAX_CACHED_FORECASTS = 30
 
+private const val MAX_PLACES_PER_QUERY = 500
+
 private fun CachedForecastEntity.toStoreRecord(): ForecastCacheRecord {
     return ForecastCacheRecord(
         placeId = placeId,
@@ -52,14 +73,40 @@ private fun CachedForecastEntity.toStoreRecord(): ForecastCacheRecord {
         hourlyDataJson = hourlyDataJson,
         fetchedAtMillis = fetchedAtMillis,
         nextExpectedUpdateMillis = nextExpectedUpdateMillis,
-        modelRun = toModelRun(),
+        modelRun = modelRun(
+            modelRunModel,
+            modelRunInitialisedAtMillis,
+            modelRunAvailableAtMillis,
+            modelRunUpdateIntervalMillis,
+        ),
+        summaryJson = summaryJson,
     )
 }
 
+private fun CachedForecastSummary.toSummaryRecord() = ForecastSummaryRecord(
+    placeId = placeId,
+    requestedModelApiName = modelApiName,
+    resolvedModelApiName = resolvedModelApiName,
+    fetchedAtMillis = fetchedAtMillis,
+    nextExpectedUpdateMillis = nextExpectedUpdateMillis,
+    modelRun = modelRun(
+        modelRunModel,
+        modelRunInitialisedAtMillis,
+        modelRunAvailableAtMillis,
+        modelRunUpdateIntervalMillis,
+    ),
+    summaryJson = summaryJson,
+)
+
 /** The saved run, or null when the row has none or names a model this version does not know. */
-private fun CachedForecastEntity.toModelRun(): ModelRun? {
-    val keyModel = modelRunModel?.let(KeyModel::fromMetaPath)
-    val times = listOfNotNull(modelRunInitialisedAtMillis, modelRunAvailableAtMillis, modelRunUpdateIntervalMillis)
+private fun modelRun(
+    model: String?,
+    initialisedAtMillis: Long?,
+    availableAtMillis: Long?,
+    intervalMillis: Long?,
+): ModelRun? {
+    val keyModel = model?.let(KeyModel::fromMetaPath)
+    val times = listOfNotNull(initialisedAtMillis, availableAtMillis, intervalMillis)
     return if (keyModel == null || times.size != RUN_TIME_COLUMNS) {
         null
     } else {
@@ -83,5 +130,6 @@ private fun ForecastCacheRecord.toRoomEntity(): CachedForecastEntity {
         modelRunInitialisedAtMillis = modelRun?.initialisedAtMillis,
         modelRunAvailableAtMillis = modelRun?.availableAtMillis,
         modelRunUpdateIntervalMillis = modelRun?.updateIntervalMillis,
+        summaryJson = summaryJson,
     )
 }

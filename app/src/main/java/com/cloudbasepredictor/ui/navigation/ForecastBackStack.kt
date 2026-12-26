@@ -69,20 +69,4 @@ internal fun NavHostController.openCleanMapDestination() {
     }
 }
 
-internal fun NavHostController.replaceCurrentForecastLocation(placeLocation: PlaceLocation) {
-    val currentRoute = currentBackStackEntry?.destination?.route
-    val routeToReplace = currentRoute?.takeIf { route ->
-        route == TopLevelDestination.Forecast.route ||
-            route == TopLevelDestination.LEGACY_FORECAST_ROUTE
-    }
-    navigate(TopLevelDestination.forecastRoute(placeLocation)) {
-        launchSingleTop = true
-        if (routeToReplace != null) {
-            popUpTo(routeToReplace) {
-                inclusive = true
-            }
-        }
-    }
-}
-
 private const val MOVED_LOCATION_KEY = "moved_location"

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-// Renders the web app's favicon and install icons from the Android adaptive
-// launcher icon, composed the same way as the Google Play icon
+// Renders the web app's favicon and install icons from the launcher icon source
+// scripts/store/launcher-icon.svg, the same way as the Google Play icon
 // (scripts/store/launcher-icon.mjs), into webApp/src/wasmJsMain/resources:
 //
 // - favicon.ico: 16 and 32 px frames, linked from index.html;

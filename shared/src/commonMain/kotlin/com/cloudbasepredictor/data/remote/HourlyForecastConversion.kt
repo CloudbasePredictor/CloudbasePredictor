@@ -3,6 +3,7 @@ package com.cloudbasepredictor.data.remote
 import com.cloudbasepredictor.model.DailyForecast
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlin.math.ln
 import kotlin.math.pow
 
 /**
@@ -203,228 +204,120 @@ private val STANDARD_PRESSURE_LEVELS = listOf(
 
 private const val MIN_DEWPOINT_SPREAD_C = 1.5
 private const val MAX_SYNTHETIC_WIND_SPEED_KMH = 180.0
+private const val EXTRAPOLATION_LEVELS = 4
+private const val FULL_CIRCLE_DEG = 360.0
 
+/**
+ * Fills the standard levels the model did not deliver, each from the delivered levels only. Between two of them every
+ * value, the height included, is linear in the logarithm of the pressure. Outside them, or where a value is known on
+ * one side only, the nearest levels are extended to the height the filled level gets.
+ */
 private fun completePressureLevels(
-    existingLevels: List<PressureLevelPoint>,
+    realLevels: List<PressureLevelPoint>,
 ): List<PressureLevelPoint> {
-    if (existingLevels.isEmpty()) return emptyList()
+    if (realLevels.isEmpty()) return emptyList()
 
-    val levelsByPressure = existingLevels.associateBy { it.pressureHpa }.toMutableMap()
-
-    STANDARD_PRESSURE_LEVELS.forEach { pressure ->
-        if (levelsByPressure[pressure] == null) {
-            synthesizePressureLevel(pressure, levelsByPressure.values.toList())?.let { synthesized ->
-                levelsByPressure[pressure] = synthesized
-            }
-        }
-    }
-
-    return levelsByPressure.values.sortedByDescending { it.pressureHpa }
+    val sorted = realLevels.sortedByDescending { it.pressureHpa }
+    val filled = (STANDARD_PRESSURE_LEVELS - sorted.map { it.pressureHpa }.toSet())
+        .mapNotNull { pressure -> fillPressureLevel(pressure, sorted) }
+    return (sorted + filled).sortedByDescending { it.pressureHpa }
 }
 
-private fun synthesizePressureLevel(
-    targetPressureHpa: Int,
-    sourceLevels: List<PressureLevelPoint>,
+private fun fillPressureLevel(
+    pressureHpa: Int,
+    realLevels: List<PressureLevelPoint>,
 ): PressureLevelPoint? {
-    if (sourceLevels.isEmpty()) return null
-
-    val targetHeightMeters = approxHeightForPressureHpa(targetPressureHpa)
-    val temperatureC = extrapolateField(
-        targetHeightMeters = targetHeightMeters,
-        sourceLevels = sourceLevels,
-    ) { level ->
-        level.temperatureC
-    } ?: return null
-    val dewPointC = extrapolateField(
-        targetHeightMeters = targetHeightMeters,
-        sourceLevels = sourceLevels,
-    ) { level ->
-        level.dewPointC
-    }?.coerceAtMost(temperatureC - MIN_DEWPOINT_SPREAD_C)
-    val windSpeedKmh = extrapolateField(
-        targetHeightMeters = targetHeightMeters,
-        sourceLevels = sourceLevels,
-    ) { level ->
-        level.windSpeedKmh
-    }?.coerceIn(0.0, MAX_SYNTHETIC_WIND_SPEED_KMH)
-    val windDirectionDeg = extrapolateDirection(
-        targetHeightMeters = targetHeightMeters,
-        sourceLevels = sourceLevels,
-    )
-    val geopotentialHeightM = synthesizeGeopotentialHeight(targetPressureHpa, sourceLevels)
+    val heights = realLevels.samples { it.geopotentialHeightM }
+    val heightM = heights.interpolate(pressureHpa) ?: extrapolateHeight(pressureHpa, heights)
+    val temperatures = realLevels.samples { it.temperatureC }
+    val temperatureC = temperatures.interpolate(pressureHpa)
+        ?: temperatures.extrapolate(pressureHpa, heightM)
+        ?: return null
+    val dewPoints = realLevels.samples { it.dewPointC }
+    val windSpeeds = realLevels.samples { it.windSpeedKmh }
+    // Speed and direction apart: the mean of two wind vectors is slower than the wind that turns between them.
+    val windDirections = realLevels.samples { it.windDirectionDeg }.unwrapAngles()
 
     return PressureLevelPoint(
-        pressureHpa = targetPressureHpa,
+        pressureHpa = pressureHpa,
         temperatureC = temperatureC,
-        dewPointC = dewPointC,
-        windSpeedKmh = windSpeedKmh,
-        windDirectionDeg = windDirectionDeg,
-        geopotentialHeightM = geopotentialHeightM,
+        dewPointC = dewPoints.interpolate(pressureHpa)?.coerceAtMost(temperatureC)
+            ?: dewPoints.extrapolate(pressureHpa, heightM)?.coerceAtMost(temperatureC - MIN_DEWPOINT_SPREAD_C),
+        windSpeedKmh = windSpeeds.interpolate(pressureHpa)
+            ?: windSpeeds.extrapolate(pressureHpa, heightM)?.coerceIn(0.0, MAX_SYNTHETIC_WIND_SPEED_KMH),
+        windDirectionDeg = (
+            windDirections.interpolate(pressureHpa) ?: windDirections.extrapolate(pressureHpa, heightM)
+            )?.mod(FULL_CIRCLE_DEG),
+        geopotentialHeightM = heightM,
         isSynthetic = true,
     )
 }
 
-private fun extrapolateField(
-    targetHeightMeters: Double,
-    sourceLevels: List<PressureLevelPoint>,
+/** The levels that have the value, in the order of the receiver: highest pressure first. */
+private fun List<PressureLevelPoint>.samples(
     valueSelector: (PressureLevelPoint) -> Double?,
-): Double? {
-    val samples = sourceLevels
-        .mapNotNull { level ->
-            valueSelector(level)?.let { value ->
-                AtmosphericSample(
-                    heightMeters = level.geopotentialHeightM
-                        ?: approxHeightForPressureHpa(level.pressureHpa),
-                    value = value,
-                )
-            }
-        }
-        .sortedBy { it.heightMeters }
-
-    if (samples.size < 2) return samples.firstOrNull()?.value
-
-    val lowerIndex = samples.indexOfLast { it.heightMeters <= targetHeightMeters }
-    val upperIndex = samples.indexOfFirst { it.heightMeters >= targetHeightMeters }
-    if (lowerIndex >= 0 && upperIndex >= 0 && lowerIndex != upperIndex) {
-        val lower = samples[lowerIndex]
-        val upper = samples[upperIndex]
-        return interpolateLinear(
-            x = targetHeightMeters,
-            x0 = lower.heightMeters,
-            y0 = lower.value,
-            x1 = upper.heightMeters,
-            y1 = upper.value,
-        )
-    }
-
-    val regressionSamples = if (targetHeightMeters > samples.last().heightMeters) {
-        samples.takeLast(minOf(samples.size, 4))
-    } else {
-        samples.take(minOf(samples.size, 4))
-    }
-    return regressLinear(targetHeightMeters, regressionSamples)
-}
-
-private fun extrapolateDirection(
-    targetHeightMeters: Double,
-    sourceLevels: List<PressureLevelPoint>,
-): Double? {
-    val directionSamples = sourceLevels
-        .mapNotNull { level ->
-            level.windDirectionDeg?.let { direction ->
-                AtmosphericSample(
-                    heightMeters = level.geopotentialHeightM
-                        ?: approxHeightForPressureHpa(level.pressureHpa),
-                    value = direction,
-                )
-            }
-        }
-        .sortedBy { it.heightMeters }
-
-    if (directionSamples.size < 2) return directionSamples.firstOrNull()?.value
-
-    val unwrappedValues = unwrapAngles(directionSamples.map { it.value })
-    val regressionSamples = directionSamples.indices.map { index ->
+): List<AtmosphericSample> = mapNotNull { level ->
+    valueSelector(level)?.let { value ->
         AtmosphericSample(
-            heightMeters = directionSamples[index].heightMeters,
-            value = unwrappedValues[index],
+            pressureHpa = level.pressureHpa,
+            heightMeters = level.geopotentialHeightM ?: approxHeightForPressureHpa(level.pressureHpa),
+            value = value,
         )
     }
+}
 
-    val lowerIndex = regressionSamples.indexOfLast { it.heightMeters <= targetHeightMeters }
-    val upperIndex = regressionSamples.indexOfFirst { it.heightMeters >= targetHeightMeters }
-    val interpolated = if (lowerIndex >= 0 && upperIndex >= 0 && lowerIndex != upperIndex) {
-        val lower = regressionSamples[lowerIndex]
-        val upper = regressionSamples[upperIndex]
-        interpolateLinear(
-            x = targetHeightMeters,
-            x0 = lower.heightMeters,
-            y0 = lower.value,
-            x1 = upper.heightMeters,
-            y1 = upper.value,
-        )
+/** Null unless the value is known on both sides of the pressure. */
+private fun List<AtmosphericSample>.interpolate(pressureHpa: Int): Double? {
+    val lower = lastOrNull { it.pressureHpa > pressureHpa }
+    val upper = firstOrNull { it.pressureHpa < pressureHpa }
+    if (lower == null || upper == null) return null
+    val share = ln(lower.pressureHpa.toDouble() / pressureHpa) /
+        ln(lower.pressureHpa.toDouble() / upper.pressureHpa)
+    return lower.value + share * (upper.value - lower.value)
+}
+
+/** Value at a height on the straight line fitted to the samples closest to the pressure. */
+private fun List<AtmosphericSample>.extrapolate(pressureHpa: Int, heightM: Double): Double? {
+    val samples = nearestTo(pressureHpa)
+    if (samples.isEmpty()) return null
+
+    val meanX = samples.map { it.heightMeters }.average()
+    val meanY = samples.map { it.value }.average()
+    val denominator = samples.sumOf { (it.heightMeters - meanX) * (it.heightMeters - meanX) }
+    val slope = if (denominator < 1e-6) {
+        0.0
     } else {
-        val fitSamples = if (targetHeightMeters > regressionSamples.last().heightMeters) {
-            regressionSamples.takeLast(minOf(regressionSamples.size, 4))
-        } else {
-            regressionSamples.take(minOf(regressionSamples.size, 4))
-        }
-        regressLinear(targetHeightMeters, fitSamples)
-    } ?: return null
-
-    return normalizeAngle(interpolated)
+        samples.sumOf { (it.heightMeters - meanX) * (it.value - meanY) } / denominator
+    }
+    return meanY + slope * (heightM - meanX)
 }
 
-private fun synthesizeGeopotentialHeight(
-    targetPressureHpa: Int,
-    sourceLevels: List<PressureLevelPoint>,
-): Double {
-    val heightOffsetMeters = sourceLevels
-        .sortedBy { it.pressureHpa }
-        .mapNotNull { level ->
-            level.geopotentialHeightM?.minus(approxHeightForPressureHpa(level.pressureHpa))
-        }
-        .takeLast(4)
-        .average()
-        .takeIf { !it.isNaN() }
-        ?: 0.0
-
-    return approxHeightForPressureHpa(targetPressureHpa) + heightOffsetMeters
+/** Height in the standard atmosphere, moved by what the nearest levels differ from it. */
+private fun extrapolateHeight(pressureHpa: Int, heights: List<AtmosphericSample>): Double {
+    val offsets = heights.nearestTo(pressureHpa).map { it.value - approxHeightForPressureHpa(it.pressureHpa) }
+    val offsetM = if (offsets.isEmpty()) 0.0 else offsets.average()
+    return approxHeightForPressureHpa(pressureHpa) + offsetM
 }
+
+/** The closest samples to a pressure outside their range. */
+private fun List<AtmosphericSample>.nearestTo(pressureHpa: Int): List<AtmosphericSample> =
+    if (none { it.pressureHpa < pressureHpa }) takeLast(EXTRAPOLATION_LEVELS) else take(EXTRAPOLATION_LEVELS)
 
 private fun approxHeightForPressureHpa(pressureHpa: Int): Double {
     return 44330.0 * (1.0 - (pressureHpa / 1013.25).pow(0.1903))
 }
 
-private fun interpolateLinear(
-    x: Double,
-    x0: Double,
-    y0: Double,
-    x1: Double,
-    y1: Double,
-): Double {
-    if (kotlin.math.abs(x1 - x0) < 1e-6) return y0
-    val fraction = (x - x0) / (x1 - x0)
-    return y0 + fraction * (y1 - y0)
-}
-
-private fun regressLinear(
-    targetX: Double,
-    samples: List<AtmosphericSample>,
-): Double? {
-    if (samples.isEmpty()) return null
-    if (samples.size == 1) return samples.first().value
-
-    val meanX = samples.map { it.heightMeters }.average()
-    val meanY = samples.map { it.value }.average()
-    val denominator = samples.sumOf { (it.heightMeters - meanX) * (it.heightMeters - meanX) }
-    if (kotlin.math.abs(denominator) < 1e-6) return samples.last().value
-
-    val slope = samples.sumOf { (it.heightMeters - meanX) * (it.value - meanY) } / denominator
-    return meanY + slope * (targetX - meanX)
-}
-
-private fun unwrapAngles(values: List<Double>): List<Double> {
-    if (values.isEmpty()) return emptyList()
-
-    val result = mutableListOf(values.first())
-    values.drop(1).forEach { rawValue ->
-        var adjusted = rawValue
-        val previous = result.last()
-        while (adjusted - previous > 180.0) adjusted -= 360.0
-        while (previous - adjusted > 180.0) adjusted += 360.0
-        result += adjusted
+/** Directions in degrees such that each step to the next level turns the short way. */
+private fun List<AtmosphericSample>.unwrapAngles(): List<AtmosphericSample> {
+    if (isEmpty()) return this
+    return drop(1).runningFold(first()) { previous, sample ->
+        val turn = (sample.value - previous.value).mod(FULL_CIRCLE_DEG)
+        sample.copy(value = previous.value + if (turn > FULL_CIRCLE_DEG / 2) turn - FULL_CIRCLE_DEG else turn)
     }
-    return result
-}
-
-private fun normalizeAngle(angleDeg: Double): Double {
-    var normalized = angleDeg % 360.0
-    if (normalized < 0.0) normalized += 360.0
-    return normalized
 }
 
 private data class AtmosphericSample(
+    val pressureHpa: Int,
     val heightMeters: Double,
     val value: Double,
 )

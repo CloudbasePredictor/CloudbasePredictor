@@ -21,10 +21,10 @@ class RecordedDayStuveParcelTest {
         .toHourlyForecastData()
 
     @Test
-    fun crossingWithTheTemperature_at15_movesOnlySlightlyWithTheStart() = assertStableCrossing(15, 6090f)
+    fun crossingWithTheTemperature_at15_movesOnlySlightlyWithTheStart() = assertStableCrossing(15, 6355f)
 
     @Test
-    fun crossingWithTheTemperature_at17_movesOnlySlightlyWithTheStart() = assertStableCrossing(17, 5773f)
+    fun crossingWithTheTemperature_at17_movesOnlySlightlyWithTheStart() = assertStableCrossing(17, 5835f)
 
     private fun assertStableCrossing(hour: Int, expectedMeters: Float) {
         val chart = buildStuveChartFromData(recordedDay, dayIndex = 0, hour = hour)

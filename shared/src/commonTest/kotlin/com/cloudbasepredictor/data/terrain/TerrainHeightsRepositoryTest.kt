@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.terrain
 
+import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository.Companion.MAX_PLACES
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository.Companion.SETTLE_MILLIS
@@ -14,6 +15,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -85,6 +87,20 @@ class TerrainHeightsRepositoryTest {
         runCurrent()
 
         assertEquals(HEIGHTS, repository.saved(LATITUDE, LONGITUDE))
+    }
+
+    @Test
+    fun anAnswer429ReachesTheListOfPlacesThatWaitsForTheHeights() = runTest {
+        answer = { throw RemoteApiException(429, "Too many requests") }
+        val repository = repository()
+
+        val failure = assertFailsWith<RemoteApiException> {
+            repository.awaitHeights(LATITUDE, LONGITUDE, FETCHED_AT)
+        }
+
+        assertEquals(429, failure.statusCode)
+        assertEquals(1, requests)
+        assertNull(repository.saved(LATITUDE, LONGITUDE))
     }
 
     @Test
