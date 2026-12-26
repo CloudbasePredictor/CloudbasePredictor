@@ -3,7 +3,7 @@
 // Records the showcase data of the "Simulated" data source from the Open-Meteo historical forecast API
 // (ICON Seamless) and writes them to app/src/main/assets/simulated/:
 //
-// - brauneck_showcase.json: five past days at Brauneck Süd with the app's full hourly and daily request,
+// - brauneck_showcase.json: five past days at Brauneck Süd with everything the charts can show,
 //   stitched into five consecutive days, one request per day;
 // - showcase_places.json: a varied week at a few more favourite places for the list of places, with only the
 //   variables of its summary (the core variables of the charts, gusts and day light), one request for all places;
@@ -32,10 +32,6 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const API_SOURCE = path.join(
-  repositoryRoot,
-  "shared/src/commonMain/kotlin/com/cloudbasepredictor/data/remote/OpenMeteoApi.kt",
-);
 const ENDPOINT = "https://historical-forecast-api.open-meteo.com/v1/forecast";
 const ELEVATION_ENDPOINT = "https://api.open-meteo.com/v1/elevation";
 const MODEL = "icon_seamless";
@@ -82,27 +78,37 @@ const FOEHN_HOURLY = ["pressure_msl", "relative_humidity_2m"];
 
 const SHOWN_DAYS = SHOWCASE_DAYS.length;
 
+function levelVariables(variables, levelsHpa) {
+  return variables.flatMap((variable) => levelsHpa.map((level) => `${variable}_${level}hPa`));
+}
+
+/** Everything the app asked for on the day of the recording; today it asks for less (ForecastVariables.kt). */
+export const BRAUNECK_HOURLY = [
+  "temperature_2m", "dew_point_2m", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high",
+  "precipitation", "precipitation_probability", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m",
+  "cape", "lifted_index", "convective_inhibition", "boundary_layer_height", "freezing_level_height",
+  "surface_pressure", "shortwave_radiation", "sunshine_duration", "is_day",
+  ...levelVariables(
+    ["temperature", "dew_point", "relative_humidity", "cloud_cover", "wind_speed", "wind_direction",
+      "geopotential_height"],
+    [1000, 975, 950, 925, 900, 875, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250],
+  ),
+];
+export const BRAUNECK_DAILY = ["temperature_2m_max", "temperature_2m_min", "weather_code"];
+
 /**
  * The list of places sums up the thermic chart, the rain and the 10 m wind and gusts: the variables the charts
- * cannot do without (CORE_HOURLY_VARIABLES of OpenMeteoApi.kt), the gusts and the day light.
+ * cannot do without, the gusts and the day light.
  */
 const OVERVIEW_HOURLY = [
   "temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m", "surface_pressure",
   "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation", "shortwave_radiation",
-  ...["temperature", "dew_point", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"]
-    .flatMap((variable) => [1000, 925, 850, 700, 600, 500, 400, 300].map((level) => `${variable}_${level}hPa`)),
+  ...levelVariables(
+    ["temperature", "dew_point", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"],
+    [1000, 925, 850, 700, 600, 500, 400, 300],
+  ),
   "wind_gusts_10m", "is_day",
 ];
-
-/** The concatenated string literals of `const val <name> =` in the Kotlin source. */
-export function kotlinStringConstant(source, name) {
-  const start = source.search(new RegExp(`const val ${name}\\s*=`));
-  if (start < 0) throw new Error(`${name} not found in ${API_SOURCE}`);
-  const rest = source.slice(start);
-  const end = rest.search(/\n\s*\n/);
-  const body = end < 0 ? rest : rest.slice(0, end);
-  return [...body.matchAll(/"([^"]*)"/g)].map((match) => match[1]).join("");
-}
 
 /** The weight Open-Meteo gives a request: per location, per 10 variables and per 14 days. */
 export function requestWeight({ locations, variables, days }) {
@@ -294,10 +300,7 @@ function parseArguments(argv) {
 
 async function main() {
   const options = parseArguments(process.argv.slice(2));
-  const source = await readFile(API_SOURCE, "utf8");
-  const hourly = kotlinStringConstant(source, "HOURLY_VARIABLES").split(",");
-  const daily = kotlinStringConstant(source, "DAILY_VARIABLES").split(",");
-  const requests = buildRequests(hourly, daily);
+  const requests = buildRequests(BRAUNECK_HOURLY, BRAUNECK_DAILY);
   const total = requests.reduce((sum, request) => sum + request.weight, 0);
   for (const request of requests) console.log(`${request.weight.toFixed(1).padStart(5)}  ${request.url}`);
   console.log(`${requests.length} requests, ${total.toFixed(1)} weighted calls`);

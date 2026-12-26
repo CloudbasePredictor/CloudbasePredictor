@@ -26,6 +26,20 @@ class DroppedForecastValuesTest {
     ).jsonObject
 
     @Test
+    fun theRecordedDaysHaveEveryVariableTheAppAsksFor() {
+        val asked = forecastVariables(ForecastModel.BEST_MATCH)
+        val hourly = recorded.getValue("hourly").jsonObject
+        val daily = recorded.getValue("daily").jsonObject
+
+        for (name in asked.hourly) {
+            assertEquals(5 * 24, (hourly[name] as? JsonArray)?.size, name)
+        }
+        for (name in asked.daily) {
+            assertEquals(5, (daily[name] as? JsonArray)?.size, name)
+        }
+    }
+
+    @Test
     fun theChartsOfTheShorterAnswerAreTheSame() {
         for (model in listOf(ForecastModel.BEST_MATCH, ForecastModel.ICON_SEAMLESS, ForecastModel.ECMWF_IFS)) {
             val asked = forecastVariables(model).hourly.toSet()
