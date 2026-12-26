@@ -95,7 +95,8 @@ dump() {
   grep -q '<hierarchy' "$OUT/ui.xml" || { : > "$OUT/ui.xml"; return 1; }
 }
 
-# Prints the centre of the last node of the last dump whose attribute equals the value.
+# Prints the centre of the last node of the last dump whose attribute equals the value; `label` is the
+# text or the content description, for buttons that show only their icon when space is short.
 find_node() {
   python3 -I - "$OUT/ui.xml" "$1" "$2" <<'PY'
 import re
@@ -104,7 +105,8 @@ import xml.etree.ElementTree as ET
 
 path, attr, value = sys.argv[1:]
 try:
-    nodes = [n for n in ET.parse(path).iter("node") if n.get(attr) == value]
+    attrs = ["text", "content-desc"] if attr == "label" else [attr]
+    nodes = [n for n in ET.parse(path).iter("node") if value in map(n.get, attrs)]
 except ET.ParseError:
     sys.exit(1)
 if not nodes:
@@ -187,7 +189,7 @@ step tap content-desc Back
 adb exec-out screencap -p > "$OUT/map.png"
 
 # Favorites -> add by coordinates in the open Atlantic, away from any launch site.
-step tap text Favorites
+step tap label Favorites
 step tap text "Add manually"
 type_into Name Smoke
 type_into Coordinates "45.0,-30.0"
@@ -195,7 +197,7 @@ step tap text Save
 
 # Picking the favorite opens its forecast; visit every view. The Favorites sheet is the list of
 # places, where the name of the favorite opens its forecast.
-step tap text Favorites
+step tap label Favorites
 step tap text Smoke
 step see content-desc Stuve 60
 for mode in Stuve Wind Cloud Thermic; do
