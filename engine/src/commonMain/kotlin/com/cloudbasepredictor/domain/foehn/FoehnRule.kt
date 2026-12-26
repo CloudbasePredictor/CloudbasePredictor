@@ -30,6 +30,9 @@ const val FOEHN_COLD_AIR_STEP = true
  */
 const val FOEHN_COLD_AIR_MAX_KELVIN = 2.0
 
+/** The hours between 06 and 18 UTC with values that the cold-air step needs, as in the study. */
+const val FOEHN_COLD_AIR_MIN_HOURS = 10
+
 /**
  * The top level starts where dangerous foehn comes on this many of 10 such days (owner, question 127: 5). The study
  * also fitted the limits for 3.
@@ -349,22 +352,34 @@ private fun FoehnPlace.dryDay(dayHours: List<FoehnRuleHour>): Boolean? {
 }
 
 /**
- * False when some hour of the day has the pressure for a level and no cold air in the valley: the potential
- * temperature at the pass point at most [FOEHN_COLD_AIR_MAX_KELVIN] above that at the north point. True when the
- * hours with that pressure all have cold air, null when it does not count or a temperature is missing. A day
- * without the pressure for a level has no level either way; it counts as without cold air when it has the
- * temperatures, so that its sheet draws the limits of the season.
+ * Whether the day has cold air in the valley, read as the study reads it, hour by hour between 06 and 18 UTC. An hour
+ * with the pressure for a level is "on" when the potential temperature at the pass point is at most
+ * [FOEHN_COLD_AIR_MAX_KELVIN] above that at the north point, "off" when it is more; an hour below the lowest limit is
+ * "off" as well, and an hour without the pressure or, at that pressure, without the temperatures does not count.
+ *
+ * False (no cold air) when some hour is on, true when none is. Null, so that the pressure-only tables hold, when the
+ * step does not apply or the day has fewer than [FOEHN_COLD_AIR_MIN_HOURS] counted hours or hours with the
+ * temperatures. A day without the pressure for a level has no level either way; it counts as without cold air, so that
+ * its sheet draws the limits of the season.
  */
 private fun FoehnPlace.coldAirDay(dayHours: List<FoehnRuleHour>): Boolean? {
     val pass = sector.pass
     if (!usesColdAir || pass == null) return null
-    val candidates = candidateHours(dayHours)
-    val excess = candidates.map { it.points.potentialTemperatureExcessK(pass, sector.north) }
+    val excess = dayHours.map { it.points.potentialTemperatureExcessK(pass, sector.north) }
+    val flags = dayHours.mapIndexed { index, hour ->
+        val towards = towardsPlace(hour.points)
+        when {
+            towards == null -> null
+            towards < zone.table.possibleHpa -> false
+            else -> excess[index]?.let { it <= FOEHN_COLD_AIR_MAX_KELVIN }
+        }
+    }
+    val enough = flags.count { it != null } >= FOEHN_COLD_AIR_MIN_HOURS &&
+        excess.count { it != null } >= FOEHN_COLD_AIR_MIN_HOURS
     return when {
-        candidates.isEmpty() ->
-            false.takeIf { dayHours.any { it.points.potentialTemperatureExcessK(pass, sector.north) != null } }
-        excess.any { it != null && it <= FOEHN_COLD_AIR_MAX_KELVIN } -> false
-        excess.any { it == null } -> null
+        !enough -> null
+        flags.any { it == true } -> false
+        candidateHours(dayHours).isEmpty() -> false
         else -> true
     }
 }

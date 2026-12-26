@@ -304,8 +304,9 @@ A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" 
   between 06 and 18 UTC `D` reaches "possible" and Brenner is at most 2 K (`FOEHN_COLD_AIR_MAX_KELVIN`) potentially
   warmer than Innsbruck: the foehn has mixed the valley air through to the pass. Such days take the Tyrol limits of
   the table and their own numbers; on days with cold air the level stays "possible" with the numbers of cold-air
-  days, because the valley air holds the foehn off the valley floor. Without a temperature the pressure-only limits
-  and tables apply. The step warns of danger; it never says that foehn will blow. Not used in the Swiss sector and
+  days, because the valley air holds the foehn off the valley floor. As in the study, an hour without the
+  temperatures does not count, and a day with fewer than 10 hours between 06 and 18 UTC that have them
+  (`FOEHN_COLD_AIR_MIN_HOURS`) takes the pressure-only limits and tables. The step warns of danger; it never says that foehn will blow. Not used in the Swiss sector and
   beyond 65 km, where it was not fitted.
 - **Winter, north of the ridge:** from November to February the north side takes its winter table and shows
   "possible" at most: foehn reaches the valley floor there about a third as often as from March to October. In Tyrol

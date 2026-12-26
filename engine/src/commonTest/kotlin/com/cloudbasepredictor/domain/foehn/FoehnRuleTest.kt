@@ -169,7 +169,7 @@ class FoehnRuleTest {
     fun theColdAirStepNorthOfTheRidgeInTyrolTakesItsOwnTables() {
         val valley = place(FoehnZone.NORTH_VALLEY)
         // 10 C at the Brenner against 20 C at Innsbruck: the potential temperature at the pass 0.15 K higher.
-        val noColdAir = valley.day(JUNE, listOf(hour(NOON, south = 5.0, innsbruckC = 20.0, brennerC = 10.0)))
+        val noColdAir = valley.day(JUNE, temperedDay(south = 5.0, innsbruckC = 20.0, brennerC = 10.0))
         assertEquals(false, noColdAir.coldAir)
         // "likely" from 5 hPa without cold air, where the pressure alone needs 6.
         assertEquals(LIKELY, noColdAir.daySignal)
@@ -181,7 +181,7 @@ class FoehnRuleTest {
 
         // 13 C at the Brenner: 3.3 K above Innsbruck, cold air lies in the valley. At 9 hPa the pressure alone would
         // give the top level; with cold air the day stays "possible", with the numbers of such days.
-        val coldAir = valley.day(JUNE, listOf(hour(NOON, south = 9.0, innsbruckC = 20.0, brennerC = 13.0)))
+        val coldAir = valley.day(JUNE, temperedDay(south = 9.0, innsbruckC = 20.0, brennerC = 13.0))
         assertEquals(true, coldAir.coldAir)
         assertEquals(POSSIBLE, coldAir.daySignal)
         assertEquals(FoehnProbability(foehnTenths = 2, dangerTenths = 0, dangerAboutHalf = false), coldAir.probability)
@@ -189,34 +189,38 @@ class FoehnRuleTest {
         // Without the temperatures the pressure alone decides.
         assertEquals(STRONG, valley.day(JUNE, northFoehn(9.0)).daySignal)
 
-        // One hour without cold air is enough, as for the dry air south of the ridge; hours below the lowest limit do
-        // not count.
-        val mixed = listOf(
-            hour(10, south = 2.0, innsbruckC = 20.0, brennerC = 10.0),
-            hour(NOON, south = 5.0, innsbruckC = 20.0, brennerC = 13.0),
-            hour(14, south = 4.0, innsbruckC = 20.0, brennerC = 10.0),
-        )
-        assertEquals(LIKELY, valley.day(JUNE, mixed).daySignal)
-        assertEquals(true, valley.day(JUNE, mixed.take(2)).coldAir)
+        // One hour without cold air is enough, as for the dry air south of the ridge; hours below the lowest limit
+        // are never on.
+        val belowLimit = hour(10, south = 2.0, innsbruckC = 20.0, brennerC = 10.0)
+        val coldNoon = hour(NOON, south = 5.0, innsbruckC = 20.0, brennerC = 13.0)
+        val mixedAt14 = hour(14, south = 4.0, innsbruckC = 20.0, brennerC = 10.0)
+        val calm = { changes: List<FoehnRuleHour> ->
+            temperedDay(south = 1.0, innsbruckC = 20.0, brennerC = 13.0, changes = changes)
+        }
+        assertEquals(LIKELY, valley.day(JUNE, calm(listOf(belowLimit, coldNoon, mixedAt14))).daySignal)
+        assertEquals(true, valley.day(JUNE, calm(listOf(belowLimit, coldNoon))).coldAir)
     }
 
     @Test
     fun theColdAirStepKeepsWinterAtPossibleAndHoldsOnlyWhereItWasFitted() {
         val valley = place(FoehnZone.NORTH_VALLEY)
-        val winter = valley.day(JANUARY, listOf(hour(NOON, south = 9.0, innsbruckC = 0.0, brennerC = -10.0)))
+        val winter = valley.day(JANUARY, temperedDay(south = 9.0, innsbruckC = 0.0, brennerC = -10.0))
         assertEquals(false, winter.coldAir)
         assertEquals(POSSIBLE, winter.daySignal)
         // The winter table without cold air: 5 of 10 at 9 hPa, shown as 4 at most below "likely".
         assertEquals(4, winter.probability?.foehnTenths)
         // Just above the lowest limit the first row of the winter table holds, also where it starts above the limit.
         val ridge = place(FoehnZone.NORTH_RIDGE)
-        val lowRidge = ridge.day(JANUARY, listOf(hour(NOON, south = 1.6, innsbruckC = 0.0, brennerC = -10.0)))
+        val lowRidge = ridge.day(JANUARY, temperedDay(south = 1.6, innsbruckC = 0.0, brennerC = -10.0))
         assertEquals(FoehnProbability(foehnTenths = 4, dangerTenths = 2, dangerAboutHalf = false), lowRidge.probability)
-        val lowValley = valley.day(JANUARY, listOf(hour(NOON, south = 2.6, innsbruckC = 0.0, brennerC = -10.0)))
-        assertEquals(FoehnProbability(foehnTenths = 1, dangerTenths = 1, dangerAboutHalf = false), lowValley.probability)
+        val lowValley = valley.day(JANUARY, temperedDay(south = 2.6, innsbruckC = 0.0, brennerC = -10.0))
+        assertEquals(
+            FoehnProbability(foehnTenths = 1, dangerTenths = 1, dangerAboutHalf = false),
+            lowValley.probability,
+        )
 
-        // A missing temperature: the decided rule holds.
-        val missing = valley.day(JUNE, listOf(hour(NOON, south = 9.0, innsbruckC = 20.0, brennerC = null)))
+        // Without the temperatures the pressure-only rule holds.
+        val missing = valley.day(JUNE, temperedDay(south = 9.0, innsbruckC = 20.0, brennerC = null))
         assertNull(missing.coldAir)
         assertEquals(STRONG, missing.daySignal)
 
@@ -227,6 +231,42 @@ class FoehnRuleTest {
         assertNull(place(FoehnZone.TYROL_SOUTH_VALLEY).day(JUNE, warm).coldAir)
         assertEquals(listOf(BOLZANO, INNSBRUCK, BRENNER), FoehnSector.TYROL.points)
         assertEquals(listOf(LUGANO, ZURICH), FoehnSector.SWISS.points)
+    }
+
+    @Test
+    fun anHourWithoutTheTemperaturesIsNotOnAndADayNeedsTenHoursWithValues() {
+        val valley = place(FoehnZone.NORTH_VALLEY)
+        // Cold air all day, one hour without the temperature at Brenner: that hour is not on, the day has cold air.
+        val oneMissing = temperedDay(
+            south = 9.0,
+            innsbruckC = 20.0,
+            brennerC = 13.0,
+            changes = listOf(hour(NOON, south = 9.0, innsbruckC = 20.0, brennerC = null)),
+        )
+        assertEquals(true, valley.day(JUNE, oneMissing).coldAir)
+        assertEquals(POSSIBLE, valley.day(JUNE, oneMissing).daySignal)
+
+        // In summer 06 to 18 UTC is 08 to 20 local, 13 hours. With 4 of them without the temperatures only 9 are
+        // left: the day is left out of the step, even with an hour without cold air, and the pressure-only rule holds.
+        val withoutTemperature = (8..11).map { hour(it, south = 9.0, innsbruckC = null, brennerC = null) }
+        val noColdAirAt14 = hour(14, south = 9.0, innsbruckC = 20.0, brennerC = 10.0)
+        val tooFew = temperedDay(
+            south = 9.0,
+            innsbruckC = 20.0,
+            brennerC = 13.0,
+            changes = withoutTemperature + noColdAirAt14,
+        )
+        assertNull(valley.day(JUNE, tooFew).coldAir)
+        assertEquals(STRONG, valley.day(JUNE, tooFew).daySignal)
+        // With 3 of them, 10 are left: the hour without cold air counts.
+        val enough = temperedDay(
+            south = 9.0,
+            innsbruckC = 20.0,
+            brennerC = 13.0,
+            changes = withoutTemperature.drop(1) + noColdAirAt14,
+        )
+        assertEquals(false, valley.day(JUNE, enough).coldAir)
+        assertEquals(FOEHN_COLD_AIR_MIN_HOURS, 10)
     }
 
     @Test
@@ -258,6 +298,17 @@ class FoehnRuleTest {
     private fun FoehnPlace.day(month: Int, hours: List<FoehnRuleHour>): FoehnDayLevels {
         val offset = if (month in 4..10) SUMMER_OFFSET else 1
         return day(FoehnDayInput(month, dayIndex = 0, utcOffsetHours = offset), hours)
+    }
+
+    /** Every hour of the day with the same values, but for the hours in [changes]. */
+    private fun temperedDay(
+        south: Double,
+        innsbruckC: Double?,
+        brennerC: Double?,
+        changes: List<FoehnRuleHour> = emptyList(),
+    ): List<FoehnRuleHour> = (0..23).map { hour ->
+        changes.firstOrNull { it.hour == hour }
+            ?: hour(hour, south = south, innsbruckC = innsbruckC, brennerC = brennerC)
     }
 
     /** South foehn: [differenceHpa] south minus north all day. */
