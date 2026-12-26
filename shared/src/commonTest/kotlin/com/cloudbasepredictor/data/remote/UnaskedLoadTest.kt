@@ -1,8 +1,6 @@
 package com.cloudbasepredictor.data.remote
 
-import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
-import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.places.ForecastSummary
 import com.cloudbasepredictor.data.places.PlaceForecastSummary
 import com.cloudbasepredictor.data.places.PlacesLoadBudget
@@ -14,13 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.io.IOException
 
 /** Which loads the call budget holds back first: the ones the user did not ask for. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,23 +66,6 @@ class UnaskedLoadTest {
         controller.load(near, ForecastModel.ICON_SEAMLESS)
 
         assertEquals(listOf(true, false), unasked)
-    }
-
-    @Test
-    fun theFoehnIsNeverAskedFor() = runTest {
-        val repository = FoehnRepository(
-            store = InMemoryForecastCacheStore(),
-            fetch = {
-                record()
-                throw IOException("offline")
-            },
-            enabled = flowOf(true),
-            nowMillis = { START },
-        )
-        repository.observe(latitude = 47.27, longitude = 11.39).take(2).toList()
-        runCurrent()
-
-        assertEquals(listOf(true), unasked)
     }
 
     private companion object {

@@ -425,8 +425,9 @@ places and models, so with more favourites, or two models, the oldest fall back 
 costs its hourly and daily variables divided by ten (8.5 calls for ICON Seamless, 6.3 for ECMWF, 11.7 for the
 others), the foehn pressure one call for each point, a search one, the file of a model run none. It stops at 300 calls a
 minute, 2,500 an hour and 5,000 a day, half of what the free service allows to one address, and at half of
-that for loads the user did not ask for: a refresh by itself, the near places of the list and the foehn. Such a stop
-shows the message of an answer 429 and sends nothing. A real answer 429 stops every kind of request until the wait it
+that for loads the user did not ask for: a refresh by itself, the near places of the list and the renewal of a saved
+foehn answer. Such a stop sends nothing and shows the message of an answer 429, except at a near place of the list,
+which stays as it was. A real answer 429 stops every kind of request until the wait it
 names is over, a minute when it names none. The hour, the day and the wait are kept on the device and shared by
 browser tabs.
 

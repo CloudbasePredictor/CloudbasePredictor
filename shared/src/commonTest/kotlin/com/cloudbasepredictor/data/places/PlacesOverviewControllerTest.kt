@@ -55,7 +55,8 @@ class PlacesOverviewControllerTest {
 
     @Test
     fun anAnswer429StopsThePlacesThatLoadByThemselves() = runTest {
-        val source = FakeSource(saved = outdated(near), failWith = RemoteApiException(429, "Too many requests"))
+        val answer429 = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR)
+        val source = FakeSource(saved = outdated(near), failWith = answer429)
         val controller = PlacesOverviewController(source, nowMillis = { now })
 
         controller.show(current, near, model)
@@ -68,6 +69,27 @@ class PlacesOverviewControllerTest {
         controller.show(current, near, model)
 
         assertEquals(near.take(MAX_PLACES_LOADED_BY_THEMSELVES).map { it.id }, source.loads.drop(1))
+    }
+
+    @Test
+    fun aNearPlaceTheAppHoldsBackStaysAsItWas() = runTest {
+        val source = FakeSource(saved = outdated(near), failWith = RemoteApiException(429, "Held back"))
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+        val first = near.first()
+        controller.show(current, near, model)
+
+        assertEquals(listOf(first.id), source.loads)
+        val entry = controller.state.value.entries.getValue(first.id)
+        assertEquals(null, entry.error)
+        assertEquals(false, entry.isLoading)
+
+        // A tap tells it, and that message stays while the place is held back again.
+        controller.load(first, model)
+        val told = controller.state.value.entries.getValue(first.id).error
+        assertTrue(told is ForecastLoadError.RateLimited)
+        controller.show(current, near, model)
+        assertEquals(List(3) { first.id }, source.loads)
+        assertEquals(told, controller.state.value.entries.getValue(first.id).error)
     }
 
     @Test

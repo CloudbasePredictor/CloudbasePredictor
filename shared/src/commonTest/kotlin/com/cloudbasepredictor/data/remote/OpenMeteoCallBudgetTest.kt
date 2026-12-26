@@ -96,6 +96,17 @@ class OpenMeteoCallBudgetTest {
     }
 
     @Test
+    fun aRequestHeavierThanTheStopIsRefused() = runTest {
+        val budget = OpenMeteoCallBudget(storage, nowMillis = { now })
+
+        val refusal = assertFailsWith<RemoteApiException> { budget.take(weight = 301.0, unasked = false) }
+
+        assertEquals(429, refusal.statusCode)
+        assertEquals(60 * SECOND, refusal.retryAfterMillis)
+        budget.take(weight = 300.0, unasked = false)
+    }
+
+    @Test
     fun twoMinutesTogetherStayBelowTheLimitOfTheService() = runTest {
         val app = app()
         now = START + 59 * SECOND

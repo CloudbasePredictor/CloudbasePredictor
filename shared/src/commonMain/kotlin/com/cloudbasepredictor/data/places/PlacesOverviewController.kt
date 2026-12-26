@@ -137,7 +137,7 @@ class PlacesOverviewController(
         val takenAt = nowMillis()
         if (!source.mayLoadByItself() || !budget.take(place.id, model, takenAt)) return false
         try {
-            val isRefused = unaskedLoad { download(place, model) } is ForecastLoadError.RateLimited
+            val isRefused = unaskedLoad { download(place, model, byItself = true) } is ForecastLoadError.RateLimited
             if (isRefused) budget.giveBack(place.id, model, takenAt)
             return !isRefused
         } catch (exception: CancellationException) {
@@ -176,7 +176,12 @@ class PlacesOverviewController(
 
     // Every failure but a fatal one is shown at the place and does not stop the others.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun download(place: SavedPlace, model: ForecastModel): ForecastLoadError? = downloads.withLock {
+    private suspend fun download(
+        place: SavedPlace,
+        model: ForecastModel,
+        byItself: Boolean = false,
+    ): ForecastLoadError? = downloads.withLock {
+        val errorBefore = entry(place)?.error
         setEntry(place) { it.copy(isLoading = true, error = null) }
         try {
             val forecast = source.load(place, model)
@@ -190,7 +195,11 @@ class PlacesOverviewController(
         } catch (failure: Throwable) {
             if (failure.isFatalRuntimeError()) throw failure
             val error = failure.toForecastLoadError()
-            if (mutableState.value.model == model) setEntry(place) { it.copy(isLoading = false, error = error) }
+            // Without a wait it is the app that held the load back: nothing to tell a user who did not ask for it.
+            val isHeldBack = byItself && error is ForecastLoadError.RateLimited && error.retryAfterMillis == null
+            if (mutableState.value.model == model) {
+                setEntry(place) { it.copy(isLoading = false, error = if (isHeldBack) errorBefore else error) }
+            }
             error
         }
     }

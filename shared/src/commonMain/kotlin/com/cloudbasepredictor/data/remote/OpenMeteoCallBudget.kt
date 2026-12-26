@@ -161,6 +161,8 @@ class OpenMeteoCallBudget(
             val room = stop - weight
             fun millisUntilShareFits(calls: Double, fits: Double) = ceil(span.millis * (1 - fits / calls)).toLong()
             return when {
+                // Heavier than the stop itself: it never fits.
+                room < 0 -> span.millis
                 used + before * (1 - elapsed.toDouble() / span.millis) <= room -> 0
                 used <= room -> millisUntilShareFits(before, room - used) - elapsed
                 else -> span.millis - elapsed + millisUntilShareFits(used, room)

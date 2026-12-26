@@ -134,7 +134,9 @@ class FoehnRepository(
         val saved = saved(sector)
         if (saved != null && saved.isCurrent(nowMillis())) return@withLock place.checkedOf(saved)
         try {
-            val fresh = SavedFoehnPressure.of(unaskedLoad { fetch(sector) }, nowMillis())
+            // The foehn is a warning: only the renewal of an answer may be held back first.
+            val pressure = if (saved == null) fetch(sector) else unaskedLoad { fetch(sector) }
+            val fresh = SavedFoehnPressure.of(pressure, nowMillis())
             loaded[sector] = fresh
             save(sector, fresh)
             place.checkedOf(fresh)
