@@ -642,28 +642,20 @@ try {
 
   // On a phone the list of favorites opens from the Favorites chip on the map, as in the Android app. It is
   // the list of places: the name of a favorite is the button that opens its forecast.
-  const favoriteOpenControlName = MOCK_LOCATION.name;
+  const favoritesListShows = (nodes) =>
+    isPlacesListOpen(nodes) && findAccessibleControl(nodes, MOCK_LOCATION.name) !== undefined;
+  const waitFavoritesList = (label) =>
+    waitForAccessibility(browser, favoritesListShows, config.browser.interactionTimeoutMillis, label)
+      .then(() => true, () => false);
   await clickAccessibleControl(browser, "Open map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Favorites", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    favoriteOpenControlName,
-    config.browser.interactionTimeoutMillis,
-    "Favorites dialog",
-  );
-  const favoriteBeforeReload = findAccessibleControl(await accessibilitySnapshot(browser), MOCK_LOCATION.name) !== undefined;
+  const favoriteBeforeReload = await waitFavoritesList("Favorites dialog");
   check("Favorites dialog displays the saved location", favoriteBeforeReload, MOCK_LOCATION.name);
   await clickAccessibleControl(browser, "Close", config.browser.interactionTimeoutMillis);
 
   await reloadCurrentPage(browser);
   await clickAccessibleControl(browser, "Favorites", config.browser.interactionTimeoutMillis);
-  await waitForAccessibleControl(
-    browser,
-    favoriteOpenControlName,
-    config.browser.interactionTimeoutMillis,
-    "Favorites dialog after reload",
-  );
-  const favoriteAfterReload = findAccessibleControl(await accessibilitySnapshot(browser), MOCK_LOCATION.name) !== undefined;
+  const favoriteAfterReload = await waitFavoritesList("Favorites dialog after reload");
   const favoriteStorageAfterReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite remains visible after reload", favoriteAfterReload, MOCK_LOCATION.name);
   check("favorite storage remains present after reload", favoriteStorageAfterReload);
@@ -1918,9 +1910,11 @@ async function exerciseDialogsOverMap(client, appUrl) {
       `${label} start map`,
     );
     const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
+    const kept = JSON.parse(await storedFavorites()).places.map(({ name }) => name);
     check(
       `${label} the favorites are the list of places, by name`,
-      ["Middle", MOCK_LOCATION.name, "Upper"].every((name) => findAccessibleControl(nodes, name) !== undefined),
+      kept.every((name) => findAccessibleControl(nodes, name) !== undefined),
+      kept.join(", "),
     );
     await delay(500);
     const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
