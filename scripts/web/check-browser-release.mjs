@@ -824,7 +824,7 @@ try {
     `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
   );
 
-  await exercisePlacesSheets(browser);
+  await exercisePlacesSheets(browser, apiMocks);
 
   // The browser must never contact ParaglidingEarth directly — the snapshot is same-origin only.
   const paraglidingRequests = requestedUrls.filter((url) => /paragliding\.?earth|paraglidingearth\.com/iu.test(url));
@@ -997,7 +997,7 @@ try {
   check("interface language survives reload", languageState.germanAfterReload);
 
   const mapDialogs = await exerciseDialogsOverMap(browser, baseUrl);
-  const accessibleDialogs = await exerciseDialogsThroughAccessibility(browser, baseUrl);
+  const accessibleDialogs = await exerciseDialogsThroughAccessibility(browser, baseUrl, apiMocks);
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
@@ -1992,7 +1992,7 @@ function isPlacesListOpen(nodes) {
 // A screen reader or voice access clicks the element of a control in the accessibility tree, and
 // that click bubbles up through the elements of the card and of the scrim behind it. It must work
 // the control and leave the dialog open, as a mouse click does.
-async function exerciseDialogsThroughAccessibility(client, appUrl) {
+async function exerciseDialogsThroughAccessibility(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const places = [
     { id: "place:47.8000:11.7000", name: "Upper", latitude: 47.8, longitude: 11.7, isFavorite: true },
@@ -2019,13 +2019,15 @@ async function exerciseDialogsThroughAccessibility(client, appUrl) {
   };
 
   const result = {};
-  // No forecast is saved yet: each favorite offers to load one. The mock answers for one of them only.
+  // No forecast is saved yet: each favorite offers to load one. The first row of the list may be either place.
   await waitForAccessibleControl(client, "Load forecast", timeout, "Load forecast in the favorites");
+  apiMocks.location = null;
   await clickAccessibleControl(client, "Load forecast", timeout);
   result.loadKeepsList = await listAfter(
     (snapshot) => snapshot.filter((node) => node.role === "button" && node.name.trim() === "Load forecast").length < 2,
     "the first forecast of the list",
   );
+  apiMocks.location = MOCK_LOCATION;
   check("an accessibility click on Load forecast loads it and keeps the favorites list", result.loadKeepsList);
 
   if (isListOpen(await accessibilitySnapshot(client))) {
@@ -2427,8 +2429,16 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   await waitForExpression(client, `${statusExpression}.includes("Added while broken")`, timeout, "added notice");
   await clickControlWithMouse(client, "OK", timeout);
   // The second favorite opens the list of favorites, as at a start on the map, after the storage notice.
-  await waitForAccessibleControl(client, "Added while broken", timeout, "favorites after adding");
-  await clickPoint(client, { x: 8, y: 330 });
+  const added = await waitForAccessibility(
+    client,
+    (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, "Added while broken") !== undefined,
+    timeout,
+    "favorites after adding",
+  );
+  // Above the sheet, which stands at the bottom of the window.
+  const addedSheetTop = (await nodeBounds(client, added.find(isPlacesHeading).backendDOMNodeId)).y;
+  await clickPoint(client, { x: 8, y: Math.max(20, addedSheetTop / 2) });
+  await waitForAccessibility(client, (nodes) => !isPlacesListOpen(nodes), timeout, "favorites close after adding");
   await delay(500);
   const messageWithNotice = await evaluate(client, statusExpression);
   const retryWithNotice = await elementCenter(".cloudbase-map-retry");
@@ -4461,7 +4471,7 @@ async function exerciseWideWindows(client, appUrl) {
     const nodes = await accessibilitySnapshot(client);
     const rail = [];
     for (const name of NAVIGATION_NAMES) {
-      rail.push(await findBounds(client, (snapshot) => findAccessibleControl(snapshot, name), { box: "border", nodes }));
+      rail.push(await railItemBounds(client, nodes, name));
     }
     check(
       `${label} rail holds its four items within 80 px`,
@@ -4787,6 +4797,20 @@ async function nodeBounds(client, backendDOMNodeId, box = "content") {
  * its box is read is looked up again, by its exact role and name, for [timeoutMillis]; a node that does
  * not come back, or a box that still cannot be read, then stops the gate.
  */
+// The map has a Favorites chip of its own, so of the controls of a name the rail item is the one nearest the
+// start of the window.
+async function railItemBounds(client, nodes, name) {
+  const named = nodes.filter((node) => INTERACTIVE_ROLES.has(node.role) &&
+    [name, ...STATE_SUFFIXES.map((state) => `${name} ${state}`)].includes(node.name.trim()));
+  const bounds = [];
+  for (const node of named) {
+    const found = await findBounds(client, (snapshot) => snapshot.find((candidate) => candidate === node) ??
+      snapshot.find((candidate) => candidate.role === node.role && candidate.name === node.name), { box: "border", nodes });
+    if (found !== null) bounds.push(found);
+  }
+  return bounds.sort((first, second) => first.x - second.x)[0] ?? null;
+}
+
 async function findBounds(client, find, {
   box = "content",
   nodes,
@@ -5114,7 +5138,7 @@ function numbersFirst(nodes) {
   return star?.name.trim().replace(/ is a favorite$/u, "").replace(/^Add /u, "").replace(/ to favorites$/u, "");
 }
 
-async function exercisePlacesSheets(client) {
+async function exercisePlacesSheets(client, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // The chips carry the same names as the sheets: the subtitle and the empty text tell the sheets apart.
   const sheetOpen = (title) => (nodes) => nodes.some((node) => (title === "Launch sites" ?
@@ -5182,8 +5206,13 @@ async function exercisePlacesSheets(client) {
     "card of the favorite of the sheet",
   );
   const recentName = await evaluate(client, `document.querySelector(".cloudbase-map-selection-label")?.textContent ?? ""`);
+  // The settings above chose Best Effort, which the request names by leaving the model out.
+  const { model } = apiMocks;
+  apiMocks.model = null;
   await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of the launch site");
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the launch site");
+  apiMocks.model = model;
   await clickAccessibleControl(client, "Open map", timeout);
   await waitForExpression(client, `location.hash.startsWith("#/map")`, timeout, "map again");
 
