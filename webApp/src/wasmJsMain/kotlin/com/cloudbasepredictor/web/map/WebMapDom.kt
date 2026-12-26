@@ -25,11 +25,12 @@ internal fun domIconButton(iconPath: String, label: String, cssClass: String, on
         innerHTML = """<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="$iconPath"/></svg>"""
     }
 
-/** A labelled pill that leads to places; its text names it. */
+/** A labelled pill that leads to places; its label names it, also where a narrow map shows only the icon. */
 internal fun domChip(iconPath: String, label: String, cssClass: String, onClick: () -> Unit): HTMLButtonElement =
     domButton("", "cloudbase-map-chip $cssClass") { onClick() }.apply {
         innerHTML = """<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="$iconPath"/></svg>"""
         appendChild(document.createElement("span").apply { textContent = label })
+        setAttribute("aria-label", label)
     }
 
 internal fun domLink(label: String, href: String): HTMLAnchorElement {

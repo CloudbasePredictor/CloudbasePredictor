@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -25,13 +25,9 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Settings
@@ -75,8 +71,9 @@ private val BUTTON_SIZE = 48.dp
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
 private val BUTTON_GAP = 8.dp
 private val EDGE_MARGIN = 12.dp
-private val CHIP_HEIGHT = 40.dp
-private val CHIP_CORNER = 8.dp
+
+/** Below this width of the row of chips the Favorites chip shows only its star. */
+private val COMPACT_CHIPS_BELOW = 380.dp
 
 /**
  * The controls over the map: at the top the row of chips that lead to places, beside it settings,
@@ -169,32 +166,19 @@ private fun MapTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
     ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState()),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-        ) {
-            MapChip(
-                label = stringResource(R.string.cd_favorites),
-                imageVector = Icons.Filled.Star,
-                onClick = onFavoritesClick,
-                modifier = Modifier.testTag(MapTestTags.FAVORITES_CHIP),
-            )
-            MapChip(
-                label = stringResource(R.string.map_chip_recent),
-                imageVector = Icons.Outlined.History,
-                onClick = onRecentClick,
-                modifier = Modifier.testTag(MapTestTags.RECENT_CHIP),
-            )
-            if (onLaunchSitesClick != null) {
-                MapChip(
-                    label = stringResource(R.string.map_chip_launch_sites),
-                    imageVector = Icons.Filled.Flag,
-                    onClick = onLaunchSitesClick,
-                    modifier = Modifier.testTag(MapTestTags.LAUNCH_SITES_CHIP),
-                )
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            // A phone keeps all chips in sight: the star alone says Favorites. A row that still runs out of
+            // room, as in long languages, fades at its end to show that it scrolls.
+            val isCompact = maxWidth < COMPACT_CHIPS_BELOW
+            val scrollState = rememberScrollState()
+            Row(
+                modifier = Modifier
+                    .fadingEnd(scrollState.canScrollForward)
+                    .horizontalScroll(scrollState),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+            ) {
+                MapChips(isCompact, onFavoritesClick, onRecentClick, onLaunchSitesClick)
             }
         }
         if (onSettingsClick != null) {
@@ -396,45 +380,6 @@ private fun MapChromeIconButton(
  * its text fills up to font scale 2, so the top row stays 48 dp high. Its text names it, so the icon
  * has no description of its own.
  */
-@Composable
-private fun MapChip(
-    label: String,
-    imageVector: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val elevation by animateDpAsState(if (isPressed) 6.dp else 2.dp)
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = CHIP_HEIGHT),
-        shape = RoundedCornerShape(CHIP_CORNER),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = elevation,
-        interactionSource = interactionSource,
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
 private fun MapLayerPreference.labelRes(): Int {
     return when (this) {
         MapLayerPreference.OPENFREEMAP -> R.string.map_layer_openfreemap
