@@ -7,12 +7,15 @@ import com.cloudbasepredictor.domain.foehn.RidgeSide
 const val FOEHN_SOUTH_POINT_PLACEHOLDER = "{south}"
 const val FOEHN_NORTH_POINT_PLACEHOLDER = "{north}"
 
+/** Stands for the number of days of 10 in the texts of the probability. */
+const val FOEHN_TENTHS_PLACEHOLDER = "{n}"
+
 /** Texts of the foehn strip, the day marks, the sheet and the help, supplied by the platform's own localization. */
 @Suppress("LongParameterList")
 class ForecastFoehnStrings(
     /** Beside the strip and over the help: one short word. */
     val title: String,
-    // The levels, in the strip where they fit and in the sheet.
+    // The levels, in the strip where they fit and in the sheet; "strong" is the level of dangerous foehn.
     val possible: String,
     val likely: String,
     val strong: String,
@@ -55,7 +58,31 @@ class ForecastFoehnStrings(
     val helpDays: String,
     /** With [FOEHN_SOUTH_POINT_PLACEHOLDER] and [FOEHN_NORTH_POINT_PLACEHOLDER]. */
     val helpRule: String,
+    /** "x of 10", with [FOEHN_TENTHS_PLACEHOLDER] for the number: in the strip and the help, never a percent. */
+    val tenths: String,
+    /** The first bar of the sheet, with [FOEHN_TENTHS_PLACEHOLDER]. */
+    val valleyLine: String,
+    /** The second bar of the sheet, with [FOEHN_TENTHS_PLACEHOLDER]. */
+    val dangerLine: String,
+    /** The second bar of the sheet at the top level, where the tables say about half. */
+    val dangerHalfLine: String,
+    /** Under the bars: where the numbers were counted and what they do not say. */
+    val smallPrint: String,
+    /** In the help: the air aloft is worse than the numbers of the valley say. */
+    val helpAloft: String,
 ) {
+    /** "x of 10" for [tenths]. */
+    fun tenthsText(tenths: Int): String = this.tenths.replacePlaceholder(tenths)
+
+    /** The text of the valley bar for [tenths]. */
+    fun valleyText(tenths: Int): String = valleyLine.replacePlaceholder(tenths)
+
+    /** The text of the danger bar: [tenths] of 10, or about half. */
+    fun dangerText(tenths: Int, aboutHalf: Boolean): String =
+        if (aboutHalf) dangerHalfLine else dangerLine.replacePlaceholder(tenths)
+
+    private fun String.replacePlaceholder(tenths: Int): String = replace(FOEHN_TENTHS_PLACEHOLDER, tenths.toString())
+
     /** The word of a level, or of missing data; empty for no foehn. */
     fun level(signal: FoehnSignal): String = when (signal) {
         FoehnSignal.POSSIBLE -> possible
@@ -78,6 +105,15 @@ class ForecastFoehnStrings(
             FoehnSignal.NO_DATA -> noFoehnData
             FoehnSignal.NONE, null -> if (north) southFoehn else northFoehn
         }
+    }
+
+    /**
+     * The label of a day: the name of its mark and, where the zone has a number, how many of 10 such days had foehn
+     * in the valley, such as "Foehn likely · 6 of 10"; 0 of 10 is left out. Null for a day without a mark.
+     */
+    fun dayLabel(mark: FoehnSignal?, foehnTenths: Int?): String? {
+        val name = dayMark(mark) ?: return null
+        return if (foehnTenths == null || foehnTenths <= 0) name else "$name · ${tenthsText(foehnTenths)}"
     }
 
     /** The name of the mark of a day, or null for a day without one. */

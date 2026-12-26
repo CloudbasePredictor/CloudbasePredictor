@@ -98,10 +98,16 @@ class FoehnAppWiringTest {
             model: String,
             forecastDays: Int,
             timezone: String,
+            withHumidity: Boolean,
+            withTemperature: Boolean,
         ): List<OpenMeteoPressureResponse> {
             requests += 1
             val times = (0 until 24).map { hour -> "2026-12-24T%02d:00".format(hour) }
-            return points.map { OpenMeteoPressureResponse(OpenMeteoPressureHourly(times, times.map { 1_015.0 })) }
+            val humidity = if (withHumidity) times.map { 60.0 } else null
+            val temperature = if (withTemperature) times.map { 10.0 } else null
+            return points.map {
+                OpenMeteoPressureResponse(OpenMeteoPressureHourly(times, times.map { 1_015.0 }, humidity, temperature))
+            }
         }
 
         override suspend fun getHourlyForecast(

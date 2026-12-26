@@ -59,6 +59,8 @@ class MissingForecastValuesLiveBackendTest {
                 model: String,
                 forecastDays: Int,
                 timezone: String,
+                withHumidity: Boolean,
+                withTemperature: Boolean,
             ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
         }
         try {

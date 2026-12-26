@@ -313,21 +313,21 @@
     <string name="forecast_foehn_title">ფიონი</string>
     <string name="forecast_foehn_possible">შესაძლებელია</string>
     <string name="forecast_foehn_likely">სავარაუდოა</string>
-    <string name="forecast_foehn_strong">ძლიერი</string>
+    <string name="forecast_foehn_strong">საშიში</string>
     <string name="forecast_foehn_no_data">მონაცემები არ არის</string>
     <string name="forecast_foehn_open_details">ფიონის დეტალები</string>
     <string name="forecast_foehn_day_mark_possible">ფიონი შესაძლებელია</string>
     <string name="forecast_foehn_day_mark_likely">ფიონი სავარაუდოა</string>
-    <string name="forecast_foehn_day_mark_strong">ძლიერი ფიონი</string>
+    <string name="forecast_foehn_day_mark_strong">საშიში ფიონი სავარაუდოა</string>
     <string name="forecast_foehn_day_mark_no_data">ფიონის მონაცემები არ არის</string>
     <string name="forecast_foehn_south_foehn">სამხრეთის ფიონი</string>
     <string name="forecast_foehn_north_foehn">ჩრდილოეთის ფიონი</string>
     <string name="forecast_foehn_possible_south_foehn">შესაძლო სამხრეთის ფიონი</string>
     <string name="forecast_foehn_likely_south_foehn">სავარაუდო სამხრეთის ფიონი</string>
-    <string name="forecast_foehn_strong_south_foehn">ძლიერი სამხრეთის ფიონი</string>
+    <string name="forecast_foehn_strong_south_foehn">საშიში სამხრეთის ფიონი სავარაუდოა</string>
     <string name="forecast_foehn_possible_north_foehn">შესაძლო ჩრდილოეთის ფიონი</string>
     <string name="forecast_foehn_likely_north_foehn">სავარაუდო ჩრდილოეთის ფიონი</string>
-    <string name="forecast_foehn_strong_north_foehn">ძლიერი ჩრდილოეთის ფიონი</string>
+    <string name="forecast_foehn_strong_north_foehn">საშიში ჩრდილოეთის ფიონი სავარაუდოა</string>
     <string name="forecast_foehn_no_foehn_data">ფიონის მონაცემები არ არის</string>
     <string name="forecast_foehn_download_failed">წნევის ჩამოტვირთვა ვერ მოხერხდა. სცადეთ მოგვიანებით.</string>
     <string name="forecast_foehn_pressure_difference">წნევა სამხრეთი − ჩრდილოეთი, ჰპა</string>
@@ -339,10 +339,16 @@
     <string name="forecast_foehn_valley_note">აქ ფიონი ხშირად მთებს ზემოთ უბერავს და ხეობამდე არ აღწევს.</string>
     <string name="forecast_foehn_not_safe_note">შეფასება აღწერს ნაკადს ალპებს ზემოთ და არა ქარს ერთ სასტარტო ადგილზე. ნიშნის არარსებობა არ ნიშნავს, რომ ფრენა უსაფრთხოა.</string>
     <string name="forecast_foehn_stale_note">ახალი ჩამოტვირთვა ვერ მოხერხდა; ეს ბოლოს შენახული მნიშვნელობებია.</string>
-    <string name="forecast_foehn_help_strip">დროის ღერძის ზემოთ ზოლი აღნიშნავს ფიონის საათებს: წერტილები — შესაძლებელია, დაშტრიხვა — სავარაუდოა, სავსე — ძლიერი. შეეხეთ მას მომდევნო დღეების წნევის მრუდისთვის.</string>
-    <string name="forecast_foehn_help_thermals">სავარაუდო და ძლიერი ფიონის დროს თერმიკებიც დაშტრიხულია: ფიონს შეუძლია მათი დაშლა.</string>
-    <string name="forecast_foehn_help_days">დღის ზოლები აჩვენებს მის ყველაზე ძლიერ დონეს, ერთიდან სამამდე; კითხვის ნიშანი ნიშნავს, რომ მნიშვნელობები აკლია.</string>
-    <string name="forecast_foehn_help_rule">აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით. ის აღწერს ნაკადს ალპებს ზემოთ და არა იმას, მიაღწევს თუ არა ფიონი კონკრეტულ ხეობას; ნიშნის არარსებობა არ ნიშნავს, რომ უსაფრთხოა.</string>
+    <string name="forecast_foehn_help_strip">დროის ღერძის ზემოთ ზოლი აღნიშნავს ფიონის საათებს: წერტილები — შესაძლებელია, დაშტრიხვა — სავარაუდოა, სავსე — საშიში ფიონი. მისი წარწერა აჩვენებს დღის დონეს და 10 ასეთი დღიდან რამდენში იყო ფიონი. შეეხეთ მას დეტალებისა და წნევის მრუდისთვის.</string>
+    <string name="forecast_foehn_help_thermals">სავარაუდო და საშიში ფიონის დროს თერმიკებიც დაშტრიხულია: ფიონს შეუძლია მათი დაშლა.</string>
+    <string name="forecast_foehn_help_days">დღის ნიშანი აჩვენებს მის დონეს 06-დან 18 UTC-მდე: ცარიელი წერტილი — შესაძლებელია, სავსე წერტილი — სავარაუდოა, წერტილი რგოლში — საშიში ფიონი; 6/10 აჩვენებს, 10 ასეთი დღიდან რამდენში მიაღწია ფიონმა ხეობას. კითხვის ნიშანი ნიშნავს, რომ მნიშვნელობები აკლია.</string>
+    <string name="forecast_foehn_help_rule">აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით; ქედის სამხრეთით ის ასევე ამოწმებს, მშრალია თუ არა ჰაერი {south}-ში. ტიროლში, ქედის ჩრდილოეთით, ხეობაში ჩამდგარი ცივი ჰაერი ამცირებს დონეს. რიცხვები აჩვენებს, 10 ასეთი დღიდან რამდენში მიაღწია 2024–2026 წლებში ზონის ხეობის სადგურებს ფიონმა და საშიშმა ფიონმა 40 კმ/სთ ან მეტი ბიძგებით. ბოლო დღე ნაკლებად სანდოა, ნიშნის არარსებობა კი არ ნიშნავს, რომ უსაფრთხოა.</string>
+    <string name="forecast_foehn_help_aloft">სიმაღლეზე ფიონის ქარი ხეობაზე ძლიერია: სახელმძღვანელოები ქედის ჩრდილოეთით დაახლოებით 4 ჰპა-დან ფრენას არ გირჩევენ.</string>
+    <string name="forecast_foehn_tenths">{n} 10-დან</string>
+    <string name="forecast_foehn_valley_line">ფიონი ხეობაში: ასეთი დღეების დაახლოებით {n} 10-დან</string>
+    <string name="forecast_foehn_danger_line">საშიშია დაშვებისას: დაახლოებით {n} 10-დან (ბიძგები 40 კმ/სთ ან მეტი)</string>
+    <string name="forecast_foehn_danger_half_line">საშიშია დაშვებისას: ასეთი დღეების დაახლოებით ნახევარში (ბიძგები 40 კმ/სთ ან მეტი)</string>
+    <string name="forecast_foehn_small_print">დათვლილია ამ ზონის ხეობის სადგურებზე, 2024–2026. ხეობები ძალიან განსხვავდება; ეს არ არის პროგნოზი თქვენი დასაშვები მოედნისთვის. სტარტის სიმაღლეზე ფიონის ქარი უფრო ძლიერია და ადრე იწყება.</string>
 
     <!-- The list of places -->
     <string name="places_title">ადგილები</string>

@@ -314,21 +314,21 @@
     <string name="forecast_foehn_title">Foehn</string>
     <string name="forecast_foehn_possible">possível</string>
     <string name="forecast_foehn_likely">provável</string>
-    <string name="forecast_foehn_strong">forte</string>
+    <string name="forecast_foehn_strong">perigoso</string>
     <string name="forecast_foehn_no_data">sem dados</string>
     <string name="forecast_foehn_open_details">Detalhes do foehn</string>
     <string name="forecast_foehn_day_mark_possible">Foehn possível</string>
     <string name="forecast_foehn_day_mark_likely">Foehn provável</string>
-    <string name="forecast_foehn_day_mark_strong">Foehn forte</string>
+    <string name="forecast_foehn_day_mark_strong">Foehn perigoso provável</string>
     <string name="forecast_foehn_day_mark_no_data">Sem dados de foehn</string>
     <string name="forecast_foehn_south_foehn">Foehn do sul</string>
     <string name="forecast_foehn_north_foehn">Foehn do norte</string>
     <string name="forecast_foehn_possible_south_foehn">Foehn do sul possível</string>
     <string name="forecast_foehn_likely_south_foehn">Foehn do sul provável</string>
-    <string name="forecast_foehn_strong_south_foehn">Foehn do sul forte</string>
+    <string name="forecast_foehn_strong_south_foehn">Foehn do sul perigoso provável</string>
     <string name="forecast_foehn_possible_north_foehn">Foehn do norte possível</string>
     <string name="forecast_foehn_likely_north_foehn">Foehn do norte provável</string>
-    <string name="forecast_foehn_strong_north_foehn">Foehn do norte forte</string>
+    <string name="forecast_foehn_strong_north_foehn">Foehn do norte perigoso provável</string>
     <string name="forecast_foehn_no_foehn_data">Sem dados de foehn</string>
     <string name="forecast_foehn_download_failed">Não foi possível transferir a pressão. Tente mais tarde.</string>
     <string name="forecast_foehn_pressure_difference">Pressão sul − norte, hPa</string>
@@ -340,10 +340,16 @@
     <string name="forecast_foehn_valley_note">Aqui o foehn sopra muitas vezes por cima das montanhas sem chegar ao vale.</string>
     <string name="forecast_foehn_not_safe_note">A estimativa descreve o escoamento sobre os Alpes, não o vento numa descolagem. Sem marca não significa que seja seguro voar.</string>
     <string name="forecast_foehn_stale_note">Uma transferência mais recente falhou; estes são os últimos valores guardados.</string>
-    <string name="forecast_foehn_help_strip">A faixa acima do eixo do tempo marca as horas de foehn: pontos para possível, tracejado para provável, cheio para forte. Toque nela para ver a curva de pressão dos próximos dias.</string>
-    <string name="forecast_foehn_help_thermals">Com foehn provável e forte as térmicas também ficam tracejadas: o foehn pode desfazê-las.</string>
-    <string name="forecast_foehn_help_days">As barras de um dia mostram o seu nível mais forte, de uma a três; um ponto de interrogação indica que faltam valores.</string>
-    <string name="forecast_foehn_help_rule">A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON. Descreve o escoamento sobre os Alpes, não se o foehn chega a um vale concreto, e sem marca não significa que seja seguro.</string>
+    <string name="forecast_foehn_help_strip">A faixa acima do eixo do tempo marca as horas de foehn: pontos para possível, tracejado para provável, cheio para foehn perigoso. A sua etiqueta dá o nível do dia e em quantos de 10 dias assim houve foehn. Toque nela para ver os detalhes e a curva de pressão.</string>
+    <string name="forecast_foehn_help_thermals">Com foehn provável e perigoso as térmicas também ficam tracejadas: o foehn pode desfazê-las.</string>
+    <string name="forecast_foehn_help_days">A marca de um dia mostra o seu nível entre as 06 e as 18 UTC: um ponto vazio para possível, um ponto cheio para provável, um ponto num anel para foehn perigoso; 6/10 diz em quantos de 10 dias assim o foehn chegou ao vale. Um ponto de interrogação indica que faltam valores.</string>
+    <string name="forecast_foehn_help_rule">A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON; a sul da crista verifica também se o ar em {south} está seco. A norte da crista no Tirol, um lago de ar frio no vale baixa o nível. Os números contam em quantos de 10 dias assim o foehn, e o foehn perigoso com rajadas de 40 km/h ou mais, chegou às estações de vale da zona em 2024 a 2026. O último dia é menos certo, e sem marca não significa que seja seguro.</string>
+    <string name="forecast_foehn_help_aloft">Em altitude o vento de foehn é mais forte do que no vale: os guias desaconselham voar a norte da crista a partir de cerca de 4 hPa.</string>
+    <string name="forecast_foehn_tenths">{n} de 10</string>
+    <string name="forecast_foehn_valley_line">Foehn no vale: em cerca de {n} de 10 dias assim</string>
+    <string name="forecast_foehn_danger_line">Perigoso na aterragem: em cerca de {n} de 10 (rajadas de 40 km/h ou mais)</string>
+    <string name="forecast_foehn_danger_half_line">Perigoso na aterragem: em cerca de metade dos dias assim (rajadas de 40 km/h ou mais)</string>
+    <string name="forecast_foehn_small_print">Contado nas estações de vale desta zona, 2024 a 2026. Os vales diferem muito; não é uma previsão para a tua aterragem. À altura da descolagem o vento de foehn é mais forte e começa mais cedo.</string>
 
     <!-- The list of places -->
     <string name="places_title">Locais</string>

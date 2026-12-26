@@ -63,6 +63,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.stripLabels
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_TIME_AXIS
@@ -142,6 +143,9 @@ fun WindForecastView(
                     .align(Alignment.BottomStart)
                     // Half the extra touch height reaches over the speed legend, the other half over the time axis.
                     .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA / 2),
+                labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
+                labelLevel = uiState.foehn?.selectedDayMark,
+                labelHours = uiState.foehn?.selectedDayLevelHours,
             )
         }
         if (uiState.windChart.cells.isEmpty()) {

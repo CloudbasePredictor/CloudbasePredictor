@@ -312,21 +312,21 @@
     <string name="forecast_foehn_title">焚风</string>
     <string name="forecast_foehn_possible">可能</string>
     <string name="forecast_foehn_likely">较可能</string>
-    <string name="forecast_foehn_strong">强</string>
+    <string name="forecast_foehn_strong">危险</string>
     <string name="forecast_foehn_no_data">无数据</string>
     <string name="forecast_foehn_open_details">焚风详情</string>
     <string name="forecast_foehn_day_mark_possible">可能有焚风</string>
     <string name="forecast_foehn_day_mark_likely">较可能有焚风</string>
-    <string name="forecast_foehn_day_mark_strong">强焚风</string>
+    <string name="forecast_foehn_day_mark_strong">较可能有危险焚风</string>
     <string name="forecast_foehn_day_mark_no_data">无焚风数据</string>
     <string name="forecast_foehn_south_foehn">南焚风</string>
     <string name="forecast_foehn_north_foehn">北焚风</string>
     <string name="forecast_foehn_possible_south_foehn">可能有南焚风</string>
     <string name="forecast_foehn_likely_south_foehn">很可能有南焚风</string>
-    <string name="forecast_foehn_strong_south_foehn">强南焚风</string>
+    <string name="forecast_foehn_strong_south_foehn">较可能有危险南焚风</string>
     <string name="forecast_foehn_possible_north_foehn">可能有北焚风</string>
     <string name="forecast_foehn_likely_north_foehn">很可能有北焚风</string>
-    <string name="forecast_foehn_strong_north_foehn">强北焚风</string>
+    <string name="forecast_foehn_strong_north_foehn">较可能有危险北焚风</string>
     <string name="forecast_foehn_no_foehn_data">无焚风数据</string>
     <string name="forecast_foehn_download_failed">无法下载气压，请稍后重试。</string>
     <string name="forecast_foehn_pressure_difference">气压 南 − 北，hPa</string>
@@ -338,10 +338,16 @@
     <string name="forecast_foehn_valley_note">这里的焚风常常从山上吹过，而不下到山谷。</string>
     <string name="forecast_foehn_not_safe_note">该估算描述的是越过阿尔卑斯山的气流，而不是某个起飞场的风。没有标记并不意味着可以安全飞行。</string>
     <string name="forecast_foehn_stale_note">较新的下载失败；这些是最后保存的数值。</string>
-    <string name="forecast_foehn_help_strip">时间轴上方的条带标出焚风时段：圆点表示可能，斜线表示较可能，实心表示强。点按条带可查看未来几天的气压曲线。</string>
-    <string name="forecast_foehn_help_thermals">焚风较可能或强时，热气流也会画上斜线：焚风可能把热气流吹散。</string>
-    <string name="forecast_foehn_help_days">日期上的竖条表示当天最强的等级，一到三条；问号表示缺少数值。</string>
-    <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压。它描述越过阿尔卑斯山的气流，而不是焚风是否到达某个山谷；没有标记并不意味着安全。</string>
+    <string name="forecast_foehn_help_strip">时间轴上方的条带标出焚风时段：圆点表示可能，斜线表示较可能，实心表示危险焚风。条带的标签给出当天的等级，以及 10 个类似日子中有几天出现焚风。点按条带可查看详情和气压曲线。</string>
+    <string name="forecast_foehn_help_thermals">焚风较可能或危险时，热气流也会画上斜线：焚风可能把热气流吹散。</string>
+    <string name="forecast_foehn_help_days">日期上的标记表示当天 06 至 18 UTC 之间的等级：空心圆点表示可能，实心圆点表示较可能，带圆环的圆点表示危险焚风；6/10 表示 10 个类似日子中有几天焚风下到山谷。问号表示缺少数值。</string>
+    <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压；在山脊以南还会检查 {south} 的空气是否干燥。在蒂罗尔的山脊以北，谷中的冷空气湖会降低等级。数字统计 2024 至 2026 年间，10 个类似日子中有几天焚风以及阵风达 40 公里/小时以上的危险焚风到达本区的山谷站。最后一天的把握较低；没有标记并不意味着安全。</string>
+    <string name="forecast_foehn_help_aloft">高空的焚风比山谷里更强：指南建议在山脊以北气压差约 4 hPa 起不要飞行。</string>
+    <string name="forecast_foehn_tenths">10 天中 {n} 天</string>
+    <string name="forecast_foehn_valley_line">山谷中的焚风：类似日子中约 10 天有 {n} 天</string>
+    <string name="forecast_foehn_danger_line">降落时危险：约 10 天有 {n} 天（阵风 40 公里/小时以上）</string>
+    <string name="forecast_foehn_danger_half_line">降落时危险：类似日子中约有一半（阵风 40 公里/小时以上）</string>
+    <string name="forecast_foehn_small_print">按本区山谷站统计，2024 至 2026 年。各山谷差别很大；这不是你着陆场的预报。在起飞高度，焚风更强，开始得也更早。</string>
 
     <!-- The list of places -->
     <string name="places_title">地点</string>

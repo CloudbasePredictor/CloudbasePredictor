@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cloudbasepredictor.domain.foehn.FoehnProbability
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
@@ -143,6 +145,7 @@ internal fun ForecastFoehnSheet(
                 }
             }
         }
+        foehn.selectedDayProbability?.let { FoehnProbabilityBars(it, mark, strings, colors) }
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = strings.pressureDifference,
@@ -157,9 +160,12 @@ internal fun ForecastFoehnSheet(
             )
         }
         ForecastFoehnPressureChart(foehn = foehn, strings = strings, colors = colors)
-        if (foehn.days.any { day -> (0 until HOURS_PER_DAY).any { day.differencesHpa[it] == null } }) {
-            FoehnNoDataLegend(strings.noData, colors)
-        }
+        FoehnChartLegend(
+            levels = chartLevels(foehn),
+            hasMissingHours = foehn.days.any { day -> (0 until HOURS_PER_DAY).any { day.differencesHpa[it] == null } },
+            strings = strings,
+            colors = colors,
+        )
         FoehnFact(strings.sideLabel, if (foehn.side == RidgeSide.NORTH) strings.sideNorth else strings.sideSouth)
         FoehnFact(strings.distanceLabel, "${foehn.distanceKm} km")
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
@@ -185,13 +191,112 @@ private fun FoehnFact(label: String, value: String) {
     }
 }
 
-/** The grey stripes with "no data": the chart has room for the word only over a long run of missing hours. */
+/**
+ * The numbers of the day as two bars of ten: on how many of 10 such days foehn came to the valley stations of the
+ * zone, and dangerous foehn to the landing; at the top level the second bar says about half. The small print says
+ * where they were counted.
+ */
 @Composable
-private fun FoehnNoDataLegend(text: String, colors: FoehnColors) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(modifier = Modifier.size(width = 22.dp, height = 12.dp)) {
-            drawFoehnFill(FoehnSignal.NO_DATA, Rect(Offset.Zero, size), colors)
+private fun FoehnProbabilityBars(
+    probability: FoehnProbability,
+    mark: FoehnSignal?,
+    strings: ForecastFoehnStrings,
+    colors: FoehnColors,
+) {
+    Column(
+        modifier = Modifier.testTag(ForecastTestTags.FOEHN_PROBABILITY),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FoehnTenthsBar(
+            text = strings.valleyText(probability.foehnTenths),
+            tenths = probability.foehnTenths,
+            color = colors.of(mark?.takeIf { it.isLevel } ?: FoehnSignal.POSSIBLE),
+            outline = colors.outline,
+        )
+        FoehnTenthsBar(
+            text = strings.dangerText(probability.dangerTenths, probability.dangerAboutHalf),
+            tenths = if (probability.dangerAboutHalf) HALF_OF_TEN else probability.dangerTenths,
+            color = colors.strong,
+            outline = colors.outline,
+        )
+        Text(
+            text = strings.smallPrint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A line of text over ten segments, [tenths] of them filled. */
+@Composable
+private fun FoehnTenthsBar(text: String, tenths: Int, color: Color, outline: Color) {
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
+        Canvas(modifier = Modifier.fillMaxWidth().height(10.dp)) {
+            val gap = 3.dp.toPx()
+            val width = (size.width - gap * (TEN - 1)) / TEN
+            val corner = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+            repeat(TEN) { index ->
+                val topLeft = Offset(index * (width + gap), 0f)
+                val segment = Size(width, size.height)
+                if (index < tenths) {
+                    drawRoundRect(color = color, topLeft = topLeft, size = segment, cornerRadius = corner)
+                } else {
+                    drawRoundRect(
+                        color = outline,
+                        topLeft = topLeft + Offset(0.5f, 0.5f),
+                        size = Size(width - 1f, size.height - 1f),
+                        cornerRadius = corner,
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
+            }
         }
+    }
+}
+
+private const val TEN = 10
+private const val HALF_OF_TEN = 5
+
+/** The levels with a band on any day of the chart, weakest first. */
+internal fun chartLevels(foehn: ForecastFoehnUiModel): List<FoehnSignal> =
+    foehn.days.flatMap { day -> levelBands(day).map { it.third } }.distinct().sortedBy { it.ordinal }
+
+/**
+ * The legend under the chart: the colour of each band, and the grey stripes of "no data". The names stand here and
+ * not in the chart, where they would lie on the curve or on a day without the band.
+ */
+@Composable
+private fun FoehnChartLegend(
+    levels: List<FoehnSignal>,
+    hasMissingHours: Boolean,
+    strings: ForecastFoehnStrings,
+    colors: FoehnColors,
+) {
+    if (levels.isEmpty() && !hasMissingHours) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        levels.forEach { level ->
+            FoehnLegendItem(strings.level(level)) {
+                drawRect(color = colors.of(level).copy(alpha = BAND_ALPHA * 2))
+                drawRect(color = colors.of(level), style = Stroke(width = 1.dp.toPx()))
+            }
+        }
+        if (hasMissingHours) {
+            FoehnLegendItem(strings.noData) { drawFoehnFill(FoehnSignal.NO_DATA, Rect(Offset.Zero, size), colors) }
+        }
+    }
+}
+
+@Composable
+private fun FoehnLegendItem(text: String, swatch: DrawScope.() -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(modifier = Modifier.size(width = 22.dp, height = 12.dp), onDraw = swatch)
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
@@ -237,16 +342,22 @@ private fun ForecastFoehnPressureChart(
     val description = remember(foehn, strings) { pressureChartDescription(foehn, strings) }
     val sign = if (foehn.side == RidgeSide.NORTH) 1.0 else -1.0
     val range = remember(foehn) {
-        foehnChartRange(foehn.days.flatMap { it.differencesHpa.values.filterNotNull() }, foehn.strongHpa * sign)
+        val strongest = foehn.days.mapNotNull { it.strongHpa ?: it.likelyHpa ?: it.possibleHpa }.maxOrNull()
+        foehnChartRange(
+            foehn.days.flatMap { it.differencesHpa.values.filterNotNull() },
+            (strongest ?: DEFAULT_TOP_LIMIT_HPA) * sign,
+        )
     }
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(190.dp)
+            .height(214.dp)
             .semantics { contentDescription = description },
     ) {
+        // A row above and below the plot holds the names of the halves, clear of the curve and the hatch.
+        val nameRow = textMeasurer.measureCanvasText(strings.southFoehn, style.word).size.height + 4.dp.toPx()
         val plot = PressurePlot(
-            area = Rect(32.dp.toPx(), 4.dp.toPx(), size.width, size.height - 20.dp.toPx()),
+            area = Rect(32.dp.toPx(), nameRow, size.width, size.height - 20.dp.toPx() - nameRow),
             range = range,
             slots = max(1, foehn.days.size * HOURS_PER_DAY),
         )
@@ -255,6 +366,7 @@ private fun ForecastFoehnPressureChart(
         drawDayLabels(foehn, plot, textMeasurer, style)
         drawMissingHours(foehn, plot, strings, textMeasurer, style)
         drawPressureCurve(foehn, plot, style)
+        drawHalfNames(plot, strings, textMeasurer, style)
     }
 }
 
@@ -278,8 +390,8 @@ private class PressurePlot(val area: Rect, val range: Pair<Double, Double>, val 
 }
 
 /**
- * Bands of the levels towards the place, day by day: the likely limit is lower in winter months. Each band is
- * named on the first day at its edge nearest to zero.
+ * Bands of the levels towards the place, day by day: the limits can change with the month and the day. The legend
+ * under the chart names them.
  */
 private fun DrawScope.drawLevelBands(
     foehn: ForecastFoehnUiModel,
@@ -293,45 +405,32 @@ private fun DrawScope.drawLevelBands(
     foehn.days.forEachIndexed { index, day ->
         val left = plot.x(index * HOURS_PER_DAY.toDouble())
         val right = plot.x((index + 1) * HOURS_PER_DAY.toDouble())
-        levelBands(foehn, day.likelyHpa).forEach { (from, to, level) ->
+        levelBands(day).forEach { (from, to, level) ->
             val a = plot.y((from * sign).coerceIn(low, high))
             val b = plot.y((to * sign).coerceIn(low, high))
             if (a == b) return@forEach
             drawRect(
-                color = style.colors.of(level).copy(alpha = 0.16f),
+                color = style.colors.of(level).copy(alpha = BAND_ALPHA),
                 topLeft = Offset(left, min(a, b)),
                 size = Size(right - left, abs(a - b)),
             )
-            if (index == 0) drawBandName(strings.level(level), a, sign, plot, textMeasurer, style)
         }
     }
 }
 
-/** The bands from the lower to the upper limit of each level, hPa towards the place. */
-private fun levelBands(foehn: ForecastFoehnUiModel, likelyHpa: Double): List<Triple<Double, Double, FoehnSignal>> =
-    listOfNotNull(
-        foehn.possibleHpa?.let { Triple(it, likelyHpa, FoehnSignal.POSSIBLE) },
-        Triple(likelyHpa, foehn.strongHpa, FoehnSignal.LIKELY),
-        Triple(foehn.strongHpa, Double.MAX_VALUE, FoehnSignal.STRONG),
-    )
-
-private fun DrawScope.drawBandName(
-    name: String,
-    edgeY: Float,
-    sign: Double,
-    plot: PressurePlot,
-    textMeasurer: TextMeasurer,
-    style: PressureChartStyle,
-) {
-    drawCanvasText(
-        textMeasurer = textMeasurer,
-        text = name,
-        // At the start, where today is: the hours without values lie at the end.
-        x = plot.area.left + 4.dp.toPx(),
-        baselineY = if (sign > 0) edgeY - 3.dp.toPx() else edgeY + 11.dp.toPx(),
-        style = style.word,
-        anchor = CanvasTextAnchor.START,
-    )
+/**
+ * The bands from the lower limit of each level to the limit of the next level that has one, hPa towards the place.
+ * A level without a limit has no band.
+ */
+internal fun levelBands(day: ForecastFoehnDay): List<Triple<Double, Double, FoehnSignal>> {
+    val limits = listOf(
+        day.possibleHpa to FoehnSignal.POSSIBLE,
+        day.likelyHpa to FoehnSignal.LIKELY,
+        day.strongHpa to FoehnSignal.STRONG,
+    ).mapNotNull { (limit, level) -> limit?.let { it to level } }
+    return limits.mapIndexed { index, (from, level) ->
+        Triple(from, limits.getOrNull(index + 1)?.first ?: Double.MAX_VALUE, level)
+    }
 }
 
 /** Grid lines every 4 hPa with their values; zero stronger. */
@@ -356,6 +455,40 @@ private fun DrawScope.drawPressureGrid(plot: PressurePlot, textMeasurer: TextMea
         )
         tick += GRID_STEP_HPA
     }
+}
+
+/**
+ * The names of the halves at the right end, as on the public foehn charts: south foehn with an arrow up over the
+ * plot, north foehn with an arrow down under it, each in its own row outside the plot.
+ */
+private fun DrawScope.drawHalfNames(
+    plot: PressurePlot,
+    strings: ForecastFoehnStrings,
+    textMeasurer: TextMeasurer,
+    style: PressureChartStyle,
+) {
+    val gap = 4.dp.toPx()
+    listOf(true to strings.southFoehn, false to strings.northFoehn).forEach { (up, name) ->
+        val layout = textMeasurer.measureCanvasText(name, style.word)
+        val arrow = layout.size.height * 0.7f
+        // Above the plot for the upper half, below it for the lower half, at the right end.
+        val top = if (up) plot.area.top - layout.size.height - gap / 2f else plot.area.bottom + gap / 2f
+        val textRight = plot.area.right - arrow - gap
+        drawCanvasText(textMeasurer, name, textRight, top + layout.firstBaseline, style.word, CanvasTextAnchor.END)
+        drawHalfArrow(Offset(plot.area.right - arrow / 2f, top + layout.size.height / 2f), arrow, up, style.line)
+    }
+}
+
+/** A small arrow of [length] centred on [center], up or down. */
+private fun DrawScope.drawHalfArrow(center: Offset, length: Float, up: Boolean, color: Color) {
+    val sign = if (up) -1f else 1f
+    val tip = Offset(center.x, center.y + sign * length / 2f)
+    val tail = Offset(center.x, center.y - sign * length / 2f)
+    val stroke = 1.4.dp.toPx()
+    drawLine(color, tail, tip, strokeWidth = stroke, cap = StrokeCap.Round)
+    val wing = length * 0.4f
+    drawLine(color, tip, Offset(tip.x - wing, tip.y - sign * wing), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, tip, Offset(tip.x + wing, tip.y - sign * wing), strokeWidth = stroke, cap = StrokeCap.Round)
 }
 
 /** A line before each day and its name below; today in bold. */
@@ -497,7 +630,11 @@ private fun formatHpa(value: Double): String {
 }
 
 private const val HOURS_PER_DAY = 24
+private const val BAND_ALPHA = 0.16f
 private const val GRID_STEP_HPA = 4.0
+
+/** The chart reaches at least this far towards the place when the days have no limit at all. */
+private const val DEFAULT_TOP_LIMIT_HPA = 4.0
 private const val NO_DATA_LABEL_MIN_HOURS = 6
 
 /** Missing values where "no data" does not fit, as on the marks of the days; a sign, not translated. */
@@ -521,6 +658,7 @@ internal fun ForecastFoehnHelp(
                 .replace(FOEHN_NORTH_POINT_PLACEHOLDER, foehn.northPointName),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (foehn.side == RidgeSide.NORTH) Text(text = strings.helpAloft, style = MaterialTheme.typography.bodyMedium)
         if (foehn.oftenMissesValley) Text(text = strings.valleyNote, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -558,6 +696,38 @@ private fun ForecastFoehnSheetDarkPreview() {
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
             strings = englishForecastFoehnStrings,
         )
+    }
+}
+
+@Preview(name = "Foehn sheet, north foehn in South Tyrol", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnSheetSouthTyrolPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnSheet(
+            foehn = ForecastFoehnPreviewData.southTyrolFoehn,
+            dayTitle = ForecastFoehnPreviewData.dayChips[ForecastFoehnPreviewData.NORTH_FOEHN_DAY].title,
+            strings = englishForecastFoehnStrings,
+        )
+    }
+}
+
+@Preview(name = "Foehn sheet, far north without numbers", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnSheetFarNorthPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnSheet(
+            foehn = ForecastFoehnPreviewData.farNorthFoehn,
+            dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            strings = englishForecastFoehnStrings,
+        )
+    }
+}
+
+@Preview(name = "Foehn help, South Tyrol", showBackground = true, widthDp = 400)
+@Composable
+private fun ForecastFoehnHelpSouthTyrolPreview() {
+    CloudbasePredictorTheme {
+        ForecastFoehnHelp(foehn = ForecastFoehnPreviewData.southTyrolFoehn, strings = englishForecastFoehnStrings)
     }
 }
 

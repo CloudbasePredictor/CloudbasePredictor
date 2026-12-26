@@ -263,41 +263,91 @@ condensation height of the 2 m air by Espy's rule of 125 m per degree of dew poi
 ## Foehn in the Alps
 
 No open foehn forecast for the Alps was found, so the app estimates foehn itself from the sea-level pressure on both
-sides of the main ridge. The code is `engine/.../domain/foehn` (rule, ridge, region) and `shared/.../data/foehn`
-(request and storage). The rule describes the flow over the Alps, not whether foehn reaches a given valley: no signal
-does not mean that a place is safe, and the levels do not say "dangerous".
+sides of the main ridge. The code is `engine/.../domain/foehn` (rule, tables, ridge, region) and
+`shared/.../data/foehn` (request and storage). The levels and numbers speak about the valley stations of a zone, not
+about one launch or landing field: no signal does not mean that a place is safe.
 
 ### Rule
 
-`D` = sea-level pressure (`pressure_msl`, model `icon_seamless`) at the south point minus the north point of the
-sector, hPa, hour by hour. North of the ridge a positive `D` means south foehn; south of it a negative `D` means north
-foehn. A level holds from the limit on, on the size of `D` towards the place:
+One rule for the whole year and for all five days (`FoehnRule`). `D` = sea-level pressure (`pressure_msl`, model
+`icon_seamless`) at the south point minus the north point of the sector, hPa, hour by hour. North of the ridge a
+positive `D` means south foehn; south of it a negative `D` means north foehn. Each hour gets the level whose limit
+the size of `D` towards the place reaches. Nothing else enters: no value at the place, no height of the place.
+A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" means under 15 km).
 
-| Distance from the main ridge | possible | likely | likely, November to February | strong |
-|---|---|---|---|---|
-| North, 0 to 65 km | none | 2 | 2 | 6 |
-| North, over 65 km | 2 | 4 | 4 | 8 |
-| South, 0 to 15 km | 2 | 3 | 3.5 | 6 |
-| South, 15 to 50 km | 3 | 4 | 7 | 10 |
-| South, over 50 km | 4 | 5 | 6 | 12 |
+| Zone | Distance from the main ridge | possible | likely | dangerous foehn likely | Number |
+|---|---|---|---|---|---|
+| North | 0 to 15 km | 1.5 | 3.5 (Tyrol 2) | 6.5 (Tyrol 7) | yes |
+| North | 15 to 65 km | 2.5 | 6 (Tyrol 5) | 8.5 (Tyrol 7.5) | yes |
+| North | over 65 km | 4 | 8.5 | 8.5 | no |
+| North, western boxes | any | 4 | 9.5 | 9.5 | no |
+| Swiss south | 0 to 15 km | 4.5 | 7 (dry 4.5) | 9 (dry 9) | yes |
+| Swiss south | 15 to 50 km | 5.5 | 9 (dry 7) | 11 (dry 11) | yes |
+| Swiss south | over 50 km | 6 | 10 (dry 7) | 10 (dry 9.5) | yes |
+| Tyrol south | 0 to 15 km | 3.5 | none (dry 3.5) | none | yes |
+| Tyrol south | 15 to 40 km, and the Puster valley | 4 | 5.5 (dry 4.5) | none (dry 9) | yes |
+| Tyrol south | over 40 km | 4.5 | 9 (dry 6.5) | none | yes |
 
+- "likely" is the lowest `D` at which foehn came to the valley stations of the zone on half of such days or more;
+  "dangerous foehn likely" the lowest `D` at which dangerous foehn did, never below "likely"
+  (`FOEHN_DANGEROUS_FROM_TENTHS` = 5). "none" means the share never reaches half in that zone.
+- A **foehn day** at a station has at least 2 hours between 06 and 18 UTC with measured foehn. A **dangerous-foehn
+  day** has at least 2 such hours with a gust of 40 km/h or more: about the trim speed of a common paraglider. The
+  definition only builds the tables; the app measures no gust.
+- **Dry air, south of the ridge** (`FOEHN_DRY_AIR_STEP`): a day is dry when in some hour between 06 and 18 UTC `D`
+  reaches "possible" and the relative humidity at 2 m at the south point (Lugano, Bolzano) is 50 % or less. Only dry
+  days reach "likely" and higher, with the dry limits and the dry tables; on other days the level stays "possible"
+  with one constant number per zone. Without the humidity the pressure-only limits and tables apply.
+- **Cold air, north of the ridge in Tyrol** (`FOEHN_COLD_AIR_STEP`): the 0 to 15 and 15 to 65 km zones of the Tyrol
+  sector compare the potential temperature at 2 m at Brenner with that at Innsbruck, each from its 2 m temperature
+  and the standard pressure at its height (1598 and 584 m). A day has no cold air in the valley when in some hour
+  between 06 and 18 UTC `D` reaches "possible" and Brenner is at most 2 K (`FOEHN_COLD_AIR_MAX_KELVIN`) potentially
+  warmer than Innsbruck: the foehn has mixed the valley air through to the pass. Such days take the Tyrol limits of
+  the table and their own numbers; on days with cold air the level stays "possible" with the numbers of cold-air
+  days, because the valley air holds the foehn off the valley floor. As in the study, an hour without the
+  temperatures does not count, and a day with fewer than 10 hours between 06 and 18 UTC that have them
+  (`FOEHN_COLD_AIR_MIN_HOURS`) takes the pressure-only limits and tables. The step warns of danger; it never says that foehn will blow. Not used in the Swiss sector and
+  beyond 65 km, where it was not fitted.
+- **Winter, north of the ridge:** from November to February the north side takes its winter table and shows
+  "possible" at most: foehn reaches the valley floor there about a third as often as from March to October. In Tyrol
+  the winter numbers are split by cold air the same way.
 - A missing value of either point gives "no data" for that hour, never an empty hour.
-- Levels exist for today and the next 4 days; the scores at longer lead times are in
-  [How accurate the forecasts are](forecast-accuracy.md#where-the-app-shows-foehn).
-- The month is that of the local hour.
+- Levels exist for today and the next 4 days, all computed alike; the last day is the least certain
+  ([lead time](forecast-accuracy.md#lead-time)).
+- The tables (`FoehnTables.kt`) are generated from the frozen tables of the study and are not edited by hand. A
+  public copy of those is `engine/src/commonTest/resources/foehn_tables_2026-12-26.json`;
+  `python3 scripts/foehn/generate_foehn_tables.py` rebuilds `FoehnTables.kt` from it, and `FoehnTablesTest` checks
+  every zone, limit and tenth against it.
+
+### Numbers
+
+Each day with a level gets two numbers, in tenths, from the day's largest `D` towards the place between 06 and
+18 UTC (local hours by Central European time, summer time from the last Sunday of March to the last Sunday of
+October): on how many of 10 such days foehn came to the valley stations of the zone, and on how many dangerous foehn
+did. They are fitted per zone on March to October of 2024 to 2026 (shares made non-decreasing with `D`, steps of
+0.5 hPa, a step on at least 60 station-days from 15 different days) and rounded to tenths.
+
+- Foehn is shown at most as 7 of 10, below "likely" at most as 4. Dangerous foehn is shown at most as 4 of 10 below
+  the top level, and at the top level as "about half". Above these caps the check could not tell the steps apart.
+- North of the ridge beyond 65 km and in the western boxes there is no number, only the word: 4 stations each, and
+  no skill on the unseen period.
+- The number is never shown as a percent.
 
 ### Region
 
 | Longitude | North of the ridge | South of the ridge | Pair, south - north |
 |---|---|---|---|
 | 6.8 to 9.8 E | up to 85 km | up to 85 km | Lugano 46.00 N 8.96 E - Zurich-Kloten 47.48 N 8.54 E |
-| 9.8 to 12.8 E | up to 85 km | not shown | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+| 9.8 to 12.8 E | up to 85 km | up to 85 km | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+
+- The Tyrol sector asks for a third point for the cold-air step, Brenner 47.00 N 11.51 E, on the main ridge.
 
 - 85 km holds the Bavarian mountains (Brauneck 72, Tegelberg 76, Kampenwand 75, Hochfelln 76 km) and the Saentis
   (82 km), and leaves out Munich (123), Kempten (101) and Zurich (91 km).
 - West of 7.0 E only north of 46.15 N: around Chamonix and Mont Blanc the rule does not work. West of 6.8 E and east
-  of 12.8 E nothing is shown; south of the ridge between 9.8 and 12.8 E (South Tyrol) neither, for now.
+  of 12.8 E nothing is shown.
 - Outside the region nothing about foehn is asked for or shown.
+- The Puster valley box, 46.70 to 46.86 N and 11.66 to 12.37 E, counts as 15 to 40 km beyond 15 km from the ridge.
 
 The main ridge is an own line, latitude and longitude from west to east: 45.83 6.86, 45.87 7.17, 45.98 7.66,
 45.94 7.87, 46.25 8.03, 46.48 8.39, 46.56 8.56, 46.56 8.80, 46.50 9.17, 46.51 9.33, 46.40 9.70, 46.41 10.02,
@@ -308,8 +358,8 @@ were scored with this line.
 
 ### Western exception
 
-In the west of the Swiss sector foehn rarely reaches the valley floors. North of the ridge two boxes take the limits
-of "North, over 65 km" at any distance:
+In the west of the Swiss sector foehn rarely reaches the valley floors. North of the ridge two boxes take their own
+limits (North, western boxes) at any distance:
 
 | Box | South | North | West | East |
 |---|---|---|---|---|
@@ -320,21 +370,22 @@ of "North, over 65 km" at any distance:
 
 | Place | Latitude, longitude | Distance | Limits |
 |---|---|---|---|
-| Visp | 46.293 N 7.882 E | 12 km | North, 0 to 65 km |
-| Crans-Montana | 46.313 N 7.488 E | 39 km | North, 0 to 65 km |
-| Adelboden | 46.492 N 7.560 E | 45 km | North, 0 to 65 km |
-| Sion | 46.231 N 7.359 E | 34 km | North, over 65 km |
-| Evionnaz | 46.182 N 7.023 E | 36 km | North, over 65 km |
-| Aigle | 46.318 N 6.971 E | 52 km | North, over 65 km |
-| Interlaken | 46.686 N 7.863 E | 44 km | North, over 65 km |
+| Visp | 46.293 N 7.882 E | 12 km | North, 0 to 15 km |
+| Crans-Montana | 46.313 N 7.488 E | 39 km | North, 15 to 65 km |
+| Adelboden | 46.492 N 7.560 E | 45 km | North, 15 to 65 km |
+| Sion | 46.231 N 7.359 E | 34 km | North, western boxes |
+| Evionnaz | 46.182 N 7.023 E | 36 km | North, western boxes |
+| Aigle | 46.318 N 6.971 E | 52 km | North, western boxes |
+| Interlaken | 46.686 N 7.863 E | 44 km | North, western boxes |
 
-Grindelwald, Lauterbrunnen and Meiringen, valleys with frequent foehn, stay outside. The far-zone limits for Sion,
-Evionnaz, Aigle and Interlaken were chosen because foehn is rare there; this choice has no unseen test.
+Grindelwald, Lauterbrunnen and Meiringen, valleys with frequent foehn, stay outside.
 
 ### Request and storage
 
-One request per sector asks Open-Meteo for `pressure_msl` of `icon_seamless` at its two fixed points, 5 days in the
-time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2 weighted calls. It holds no
+One request per sector asks Open-Meteo for `pressure_msl,relative_humidity_2m` of `icon_seamless` at its two fixed
+points, in Tyrol `pressure_msl,relative_humidity_2m,temperature_2m` at its three, 5 days in the time of Central
+Europe (`timezone=Europe/Zurich`, which all places of the region keep): one weighted call per point. An answer saved
+without the humidity or the temperature or with other points is asked for again. It holds no
 coordinate of the user and is not sent with the setting off, outside the region or with simulated data. All places of
 a sector share the answer. It is saved with the forecasts (Room on Android, IndexedDB in the browser), one small row
 per sector that does not count against the limit of saved forecasts. While a place is shown it is asked for again at
@@ -348,31 +399,52 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
 (`shared/.../ui/screens/forecast/ForecastFoehn*.kt`, `views/ForecastFoehnStrip.kt`):
 
 - A strip of about 22 dp between the plot and the time axis, only on a day with a level or with "no data" in the
-  hours 06 to 22; other days keep their height. Dots mean possible, stripes likely, a solid bar strong; grey stripes
-  "no data". A narrow column of Thermic shows the strongest hour in it. Its touch area is 48 dp high.
-- Light thin stripes over the drawn thermals at likely and strong, up to the thermal top or the cloud base; the
-  strip stays the main signal.
-- Each day of the 5 gets a mark on its chip: 1 to 3 bars for the strongest level, "?" for "no data".
-- A tap on the strip opens a sheet titled with the strongest level of the selected day ("Strong south foehn"), with
-  `D` over the 5 days, the bands of the levels on the side of the place in the month of each day, the hours without
-  values, the side, the distance from the ridge and the source.
+  hours 06 to 22; other days keep their height. Dots mean possible, stripes likely, a solid bar dangerous foehn; grey
+  stripes "no data". A narrow column of Thermic shows the strongest hour in it. Its touch area is 48 dp high. Its
+  label carries the word and number of the day, "Foehn likely · 6 of 10", on the longest run of the day's level that
+  has an hour between 06 and 18 UTC, where its measured width fits; else in the widest free part of the strip, else
+  at the strip's start in place of the title. It never stands on a run of another level. A number of 0 is left out
+  ("Foehn possible").
+- The word of a day, its chip, the label of the strip and the sheet take the level of the day's largest `D` between
+  06 and 18 UTC, the hours its numbers come from, so word and number never disagree. The strip still shows each
+  hour from 06 to 22 by its own level, so an evening hour may show more than the day.
+- Light thin stripes over the drawn thermals at likely and dangerous foehn, up to the thermal top or the cloud base;
+  the strip stays the main signal.
+- Each day of the 5 gets a mark on its chip: a dot in the colour of the level of the day, hollow for possible, filled
+  for likely and a dot in a ring for dangerous foehn, and "6/10" where the zone has a number; "?" for "no data". Its
+  name for screen readers says the level and the number ("Dangerous foehn likely · 7 of 10").
+- A tap on the strip opens a sheet titled with the level of the selected day ("Likely south foehn"). Under
+  the title two bars of ten segments: "Foehn in the valley: on about 6 of 10 days like this" and "Dangerous at the
+  landing: on about 3 of 10", with small print on where they were counted. Then `D` over the 5 days on an axis
+  south minus north, the halves named "South foehn" with an arrow up and "North foehn" with an arrow down, the bands
+  of the levels only on the half of the place, the hours without values, the side, the distance from the ridge and
+  the source.
 - While the pressure loads nothing is shown; after a failed download without a saved answer the 5 days show "no data"
   and the sheet says "No foehn data" with the reason.
-- Simulated and fake data use an invented pressure series (`SimulatedFoehnPressure.kt`) with every level, a day
-  without foehn and missing hours, and send no request; the browser gates answer with the same series.
+- Simulated and fake data use an invented pressure, humidity and temperature series (`SimulatedFoehnPressure.kt`)
+  with every level, a day without foehn, a day of dry north foehn, no cold air in the valley and missing hours, and
+  send no request; the browser gates answer with the same series.
 
 ### Checks
 
-The measured scores of the foehn levels per zone and season, the truth they were scored against and the zones
-without a measured check are in [How accurate the forecasts are](forecast-accuracy.md#foehn).
+The measured scores of the foehn levels and numbers per zone and season, of the dry-air and the cold-air step, the
+truth they were scored against and what was not checked are in
+[How accurate the forecasts are](forecast-accuracy.md#foehn).
 
 ### Sources
 
-Consulted on 2026-12-24.
+Consulted on 2026-12-24 and 2026-12-26.
 
-- Forecasts and archived forecasts: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0, model `icon_seamless`
-  of DWD.
+- Forecasts, archived forecasts and earlier runs: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0, model
+  `icon_seamless` of DWD.
 - Foehn index of the Swiss automatic stations: [MeteoSwiss open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
+- Hourly station data of Austria: [GeoSphere Austria Data Hub](https://data.hub.geosphere.at/), dataset
+  `klima-v2-1h`.
+- Station data of South Tyrol: [open data of the Autonomous Province of Bolzano](https://geoservices.buergernetz.bz.it/services/meteo/v1/).
+- Hourly observations of Germany: [DWD open data](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/).
+- Landing in strong wind: DHV-info 170, "Starkwindlanden"; DHV-magazin 239, "Windfarben für die Sicherheit"; SHV,
+  Swiss Glider 09/10 2023, the Vercorin accident. None of them gives a landing limit in numbers; the 40 km/h gust of
+  the dangerous-foehn day follows from them.
 - Innsbruck foehn diagnosis: [ACINN, University of Innsbruck](https://acinn-data.uibk.ac.at/station/1/FOEHN/),
   CC BY 4.0.
 - Foehn days at stations without a foehn index are derived from wind, gust, humidity and temperature after Dürr, B.,

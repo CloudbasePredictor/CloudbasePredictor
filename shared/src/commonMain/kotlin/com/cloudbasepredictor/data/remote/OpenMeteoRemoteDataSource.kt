@@ -52,17 +52,18 @@ class OpenMeteoRemoteDataSource(
     }
 
     /**
-     * The sea-level pressure at the two fixed points of [sector] for the days with foehn levels, from `icon_seamless`.
-     * No coordinate of the user goes into this request.
+     * The sea-level pressure, the 2 m relative humidity and, for the cold-air step, the 2 m temperature at the fixed
+     * points of [sector] for the days with foehn levels, always from `icon_seamless`: one request of one weighted call
+     * per point (the variables and the 5 days stay within one call). No coordinate of the user goes into this request.
      */
     suspend fun getFoehnPressure(sector: FoehnSector): FoehnPressureSeries {
         val answers = openMeteoApi.getSeaLevelPressure(
-            points = listOf(sector.south, sector.north).map { point ->
-                GeoPoint(point.coordinate.latitude, point.coordinate.longitude)
-            },
+            points = sector.points.map { point -> GeoPoint(point.coordinate.latitude, point.coordinate.longitude) },
             model = ForecastModel.ICON_SEAMLESS.apiName,
             forecastDays = FOEHN_FORECAST_DAYS,
             timezone = FOEHN_TIME_ZONE,
+            withHumidity = sector.needsHumidity,
+            withTemperature = sector.needsTemperature,
         )
         return try {
             answers.toFoehnPressureSeries(sector)

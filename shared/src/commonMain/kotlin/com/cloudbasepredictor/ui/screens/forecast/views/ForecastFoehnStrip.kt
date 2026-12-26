@@ -45,8 +45,10 @@ import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
-import com.cloudbasepredictor.ui.screens.forecast.foehnDayMark
+import com.cloudbasepredictor.ui.screens.forecast.foehnStrongestSignal
+import com.cloudbasepredictor.ui.screens.forecast.isLevel
 import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
+import com.cloudbasepredictor.ui.screens.forecast.stripLabels
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.sqrt
 
@@ -59,7 +61,10 @@ val FOEHN_STRIP_HEIGHT: Dp = 22.dp
  */
 val FOEHN_STRIP_TOUCH_EXTRA: Dp = 26.dp
 
-/** The colours of the levels; shape and count carry the level, the colour repeats it. */
+/**
+ * The colours of the levels; the pattern of the strip and the shape of the day's dot carry the level, the colour
+ * repeats it.
+ */
 data class FoehnColors(
     val possible: Color,
     val likely: Color,
@@ -117,14 +122,14 @@ val FoehnSignal.hatchesThermals: Boolean
 
 /**
  * Neighbouring columns of a chart with the same signal, without the columns of no foehn. [first] and [count] count
- * columns; the signal of a column of several hours is its [foehnDayMark].
+ * columns; the signal of a column of several hours is its [foehnStrongestSignal].
  */
 data class FoehnStripRun(val first: Int, val count: Int, val signal: FoehnSignal)
 
 /** The runs of the chart [columns], each a list of local hours; an hour without a signal has no data. */
 fun foehnStripRuns(columns: List<List<Int>>, signals: Map<Int, FoehnSignal>): List<FoehnStripRun> {
     val columnSignals = columns.map { hours ->
-        foehnDayMark(hours.map { signals[it] ?: FoehnSignal.NO_DATA }) ?: FoehnSignal.NONE
+        foehnStrongestSignal(hours.map { signals[it] ?: FoehnSignal.NO_DATA }) ?: FoehnSignal.NONE
     }
     val runs = mutableListOf<FoehnStripRun>()
     var start = 0
@@ -150,6 +155,10 @@ private fun hourText(hour: Int): String = "${hour.toString().padStart(2, '0')}:0
 /**
  * The strip of the foehn hours for a chart whose plot starts [plotStart] from the left and fills the rest. The
  * columns of the plot come from [columnsForWidth], which gets the plot width in pixels. A tap opens the sheet.
+ * [labels] name the day, longest first, such as "Foehn likely · 6 of 10", "likely · 6/10" and "6/10": the first
+ * that fits, measured, stands on the longest run of [labelLevel], the level of the day, with an hour in
+ * [labelHours], the hours that level comes from; else in the widest free part of the strip, else at its start in
+ * place of the title. It never stands on a run of another level.
  */
 @Composable
 fun ForecastFoehnStrip(
@@ -160,6 +169,9 @@ fun ForecastFoehnStrip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     touchBelow: Dp = FOEHN_STRIP_TOUCH_EXTRA / 2,
+    labels: List<String> = emptyList(),
+    labelLevel: FoehnSignal? = null,
+    labelHours: IntRange? = null,
 ) {
     val colors = foehnColors()
     val wordStyle = remember(colors) {
@@ -167,9 +179,10 @@ fun ForecastFoehnStrip(
     }
     // The name lists the hours as they are, without the columns of a narrow chart.
     val hourColumns = remember(signals) { signals.keys.sorted().map(::listOf) }
-    val description = remember(signals, strings) {
+    val description = remember(signals, strings, labels) {
         val text = foehnRunsText(foehnStripRuns(hourColumns, signals), hourColumns, strings)
-        "${strings.title}: $text"
+        // The title first: the name starts with it on every day.
+        listOfNotNull("${strings.title}: $text", labels.firstOrNull()).joinToString(". ")
     }
     // The touch area is taller than the drawn strip: by touchBelow below it and the rest of the extra above it.
     Box(
@@ -188,6 +201,7 @@ fun ForecastFoehnStrip(
             plotStart = plotStart,
             colors = colors,
             wordStyle = wordStyle,
+            label = FoehnStripLabel(labels, labelLevel, labelHours),
             modifier = Modifier.padding(top = FOEHN_STRIP_TOUCH_EXTRA - touchBelow),
         )
     }
@@ -201,6 +215,7 @@ private fun FoehnStripCanvas(
     plotStart: Dp,
     colors: FoehnColors,
     wordStyle: TextStyle,
+    label: FoehnStripLabel,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -210,13 +225,6 @@ private fun FoehnStripCanvas(
         if (plotWidth <= 0f) return@Canvas
         val barTop = 1.dp.toPx()
         val barHeight = size.height - 2.dp.toPx()
-        val iconSize = 16.dp.toPx()
-        drawFoehnIcon(Offset(5.dp.toPx(), (size.height - iconSize) / 2f), iconSize, colors.onBackground)
-        val titleLayout = textMeasurer.measureCanvasText(strings.title, wordStyle)
-        val titleLeft = 5.dp.toPx() + iconSize + 3.dp.toPx()
-        if (titleLeft + titleLayout.size.width <= plotLeft - 3.dp.toPx()) {
-            drawCanvasText(textMeasurer, strings.title, titleLeft, centeredBaseline(titleLayout), wordStyle)
-        }
         drawLine(
             color = colors.outline,
             start = Offset(plotLeft, size.height - 0.5.dp.toPx()),
@@ -224,33 +232,124 @@ private fun FoehnStripCanvas(
             strokeWidth = 1.dp.toPx(),
         )
         val columns = columnsForWidth(plotWidth)
-        if (columns.isEmpty()) return@Canvas
+        if (columns.isEmpty()) {
+            drawStripStart(strings.title, null, plotLeft, textMeasurer, wordStyle, colors)
+            return@Canvas
+        }
         val columnWidth = plotWidth / columns.size
-        foehnStripRuns(columns, signals).forEach { run ->
-            val rect = Rect(
-                left = plotLeft + run.first * columnWidth + 1.dp.toPx(),
-                top = barTop,
-                right = plotLeft + (run.first + run.count) * columnWidth - 1.dp.toPx(),
-                bottom = barTop + barHeight,
-            )
+        val runs = foehnStripRuns(columns, signals)
+        fun rectOf(first: Int, count: Int) = Rect(
+            left = plotLeft + first * columnWidth + 1.dp.toPx(),
+            top = barTop,
+            right = plotLeft + (first + count) * columnWidth - 1.dp.toPx(),
+            bottom = barTop + barHeight,
+        )
+        val labelled = labelledRun(runs, columns, label.level, label.hours)
+        val margin = 8.dp.toPx()
+        // The label goes where its longest form fits: on the labelled run first, else in the widest free part.
+        val places = listOfNotNull(labelled?.let { it to rectOf(it.first, it.count) }) +
+            foehnStripGaps(runs, columns.size).sortedByDescending { it.count() }
+                .map { null to rectOf(it.first, it.count()) }
+        val placed = label.texts.asSequence().mapNotNull { text ->
+            val width = textMeasurer.measureCanvasText(text, wordStyle).size.width + margin
+            places.firstOrNull { (_, rect) -> width <= rect.width }?.let { (run, rect) -> Triple(text, run, rect) }
+        }.firstOrNull()
+        // Nowhere on the plot: the start of the strip, where the title stands, takes the label if it fits there.
+        drawStripStart(strings.title, label.texts.takeIf { placed == null }, plotLeft, textMeasurer, wordStyle, colors)
+        runs.forEach { run ->
+            val rect = rectOf(run.first, run.count)
             if (rect.width <= 0f) return@forEach
             drawFoehnFill(run.signal, rect, colors)
-            drawFoehnWord(strings.level(run.signal), run.signal, rect, textMeasurer, wordStyle, colors)
+            val words = if (placed != null && placed.second == run) {
+                listOf(placed.first)
+            } else {
+                listOf(strings.level(run.signal))
+            }
+            drawFoehnWord(words, run.signal, rect, textMeasurer, wordStyle, colors)
+        }
+        if (placed != null && placed.second == null) {
+            val layout = textMeasurer.measureCanvasText(placed.first, wordStyle)
+            val left = placed.third.center.x - layout.size.width / 2f
+            drawCanvasText(textMeasurer, placed.first, left, centeredBaseline(layout), wordStyle)
         }
     }
 }
 
-/** The word of a level in the middle of its part of the strip, when it fits there. */
+/** The ranges of columns without foehn, between and around [runs] of a strip of [columnCount] columns. */
+fun foehnStripGaps(runs: List<FoehnStripRun>, columnCount: Int): List<IntRange> {
+    val gaps = mutableListOf<IntRange>()
+    var next = 0
+    runs.sortedBy { it.first }.forEach { run ->
+        if (run.first > next) gaps += next until run.first
+        next = maxOf(next, run.first + run.count)
+    }
+    if (next < columnCount) gaps += next until columnCount
+    return gaps
+}
+
+/** The texts of the day's label, longest first, the level of the day and the local hours that level comes from. */
+internal data class FoehnStripLabel(val texts: List<String>, val level: FoehnSignal?, val hours: IntRange?)
+
+/**
+ * The run that carries the label of the day: the longest run of the day's [level] with an hour of the chart
+ * [columns] in [hours], the hours that level comes from (any hour when null). Null without a level or without such
+ * a run: a run of another level never carries it, since its word would then disagree with the run.
+ */
+fun labelledRun(
+    runs: List<FoehnStripRun>,
+    columns: List<List<Int>>,
+    level: FoehnSignal?,
+    hours: IntRange?,
+): FoehnStripRun? {
+    if (level == null || !level.isLevel) return null
+    fun inHours(run: FoehnStripRun) =
+        hours == null || (run.first until run.first + run.count).any { column -> columns[column].any { it in hours } }
+    return runs.filter { it.signal == level && inHours(it) }.maxByOrNull { it.count }
+}
+
+/**
+ * The start of the strip, left of the plot: the foehn sign with the title, or the first of [labels] that fits
+ * there in place of both.
+ */
+private fun DrawScope.drawStripStart(
+    title: String,
+    labels: List<String>?,
+    plotLeft: Float,
+    textMeasurer: TextMeasurer,
+    wordStyle: TextStyle,
+    colors: FoehnColors,
+) {
+    val start = 5.dp.toPx()
+    val end = plotLeft - 3.dp.toPx()
+    val label = labels.orEmpty().asSequence()
+        .map { it to textMeasurer.measureCanvasText(it, wordStyle) }
+        .firstOrNull { (_, layout) -> start + layout.size.width <= end }
+    if (label != null) {
+        drawCanvasText(textMeasurer, label.first, start, centeredBaseline(label.second), wordStyle)
+        return
+    }
+    val iconSize = 16.dp.toPx()
+    drawFoehnIcon(Offset(start, (size.height - iconSize) / 2f), iconSize, colors.onBackground)
+    val titleLayout = textMeasurer.measureCanvasText(title, wordStyle)
+    val titleLeft = start + iconSize + 3.dp.toPx()
+    if (titleLeft + titleLayout.size.width <= end) {
+        drawCanvasText(textMeasurer, title, titleLeft, centeredBaseline(titleLayout), wordStyle)
+    }
+}
+
+/** The first of [words] that fits in the middle of its part of the strip, if one does. */
 private fun DrawScope.drawFoehnWord(
-    word: String,
+    words: List<String>,
     signal: FoehnSignal,
     rect: Rect,
     textMeasurer: TextMeasurer,
     wordStyle: TextStyle,
     colors: FoehnColors,
 ) {
-    val layout = textMeasurer.measureCanvasText(word, wordStyle)
-    if (layout.size.width + 8.dp.toPx() > rect.width) return
+    val margin = 8.dp.toPx()
+    val (word, layout) = words.asSequence()
+        .map { it to textMeasurer.measureCanvasText(it, wordStyle) }
+        .firstOrNull { (_, layout) -> layout.size.width + margin <= rect.width } ?: return
     val baseline = centeredBaseline(layout)
     val left = rect.center.x - layout.size.width / 2f
     if (signal == FoehnSignal.STRONG) {
@@ -409,9 +508,32 @@ private fun ForecastFoehnStripPreview() {
                     plotStart = 60.dp,
                     onClick = {},
                     modifier = Modifier.padding(vertical = 4.dp),
+                    labels = ForecastFoehnPreviewData.foehn.stripLabels(englishForecastFoehnStrings)
+                        .takeIf { _ -> it == ForecastFoehnPreviewData.risingDayHours }.orEmpty(),
+                    labelLevel = ForecastFoehnPreviewData.foehn.selectedDayMark,
+                    labelHours = ForecastFoehnPreviewData.foehn.selectedDayLevelHours,
                 )
             }
         }
+    }
+}
+
+@Preview(name = "Foehn strip, evening foehn", showBackground = true, widthDp = 360)
+@Composable
+private fun ForecastFoehnStripEveningPreview() {
+    val foehn = ForecastFoehnPreviewData.eveningFoehnPresentation.foehn
+    val hours = requireNotNull(foehn.selectedDayHours)
+    CloudbasePredictorTheme {
+        ForecastFoehnStrip(
+            signals = hours,
+            columnsForWidth = { _ -> hours.keys.sorted().map(::listOf) },
+            strings = englishForecastFoehnStrings,
+            plotStart = 44.dp,
+            onClick = {},
+            labels = foehn.stripLabels(englishForecastFoehnStrings),
+            labelLevel = foehn.selectedDayMark,
+            labelHours = foehn.selectedDayLevelHours,
+        )
     }
 }
 

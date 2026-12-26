@@ -13,11 +13,16 @@ import com.cloudbasepredictor.data.forecast.toForecastLoadError
 import com.cloudbasepredictor.data.forecast.utcOffsetSecondsAt
 import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
-import com.cloudbasepredictor.domain.foehn.FoehnHourInput
+import com.cloudbasepredictor.domain.foehn.FoehnChart
+import com.cloudbasepredictor.domain.foehn.FoehnDayInput
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
+import com.cloudbasepredictor.domain.foehn.FoehnPointValues
+import com.cloudbasepredictor.domain.foehn.FoehnProbability
+import com.cloudbasepredictor.domain.foehn.FoehnRuleHour
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
+import com.cloudbasepredictor.domain.foehn.centralEuropeanUtcOffsetHours
 import com.cloudbasepredictor.model.ForecastModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,8 +44,8 @@ sealed interface FoehnState {
     data class Loading(override val place: FoehnPlace) : FoehnState
 
     /**
-     * The signals of today and the next 4 days, one entry per day. [isStale] when a newer download failed and these
-     * come from the saved answer.
+     * The values at the fixed points for today and the next 4 days, one entry per day. [isStale] when a newer
+     * download failed and these come from the saved answer.
      */
     data class Ready(
         override val place: FoehnPlace,
@@ -48,12 +53,34 @@ sealed interface FoehnState {
         val fetchedAtMillis: Long,
         val isStale: Boolean,
     ) : FoehnState {
+        /** The days with levels at the place, with the signal of each hour of the answer and the day's numbers. */
+        fun levelDays(): List<FoehnLevelDay> = days.mapNotNull { day ->
+            val dayInput = day.input
+            if (!place.hasLevels(dayInput)) return@mapNotNull null
+            val levels = place.day(dayInput, day.hours.map { FoehnRuleHour(it.hour, it.points) })
+            FoehnLevelDay(
+                date = day.date,
+                dayIndex = day.dayIndex,
+                chart = levels.chart,
+                daySignal = levels.daySignal,
+                levelHours = dayInput.localDayHours,
+                probability = levels.probability,
+                hours = day.hours.map { hour ->
+                    FoehnHour(
+                        hour = hour.hour,
+                        pressureDifferenceHpa = hour.points.sectorDifferenceHpa(place.sector),
+                        signal = levels.signals[hour.hour] ?: FoehnSignal.NO_DATA,
+                    )
+                },
+            )
+        }
+
         /**
          * The signal of a local hour: null on a day without levels, [FoehnSignal.NO_DATA] on a day with levels but
          * without a value for that hour.
          */
         fun signalAt(date: String, hour: Int): FoehnSignal? =
-            days.firstOrNull { it.date == date }?.let { day ->
+            levelDays().firstOrNull { it.date == date }?.let { day ->
                 day.hours.firstOrNull { it.hour == hour }?.signal ?: FoehnSignal.NO_DATA
             }
     }
@@ -62,15 +89,46 @@ sealed interface FoehnState {
     data class Unavailable(override val place: FoehnPlace) : FoehnState
 }
 
-/** A local day with levels and its hours; an hour the answer does not have is missing from [hours]. */
-data class FoehnDay(val date: String, val hours: List<FoehnHour>)
+/**
+ * A local day of the answer: its date, index from today and hours. [ruleDate] is the date whose month and clock the
+ * rule takes: the day's own, but for a recorded day of the simulated data, which keeps the season it was recorded in.
+ */
+data class FoehnDay(
+    val date: String,
+    val dayIndex: Int,
+    val hours: List<FoehnPointHour>,
+    val ruleDate: String = date,
+) {
+    val month: Int get() = ruleDate.substring(MONTH_START, MONTH_END).toInt()
 
-/** One local hour: the pressure difference south minus north, hPa, and the signal for the place. */
+    /** What the rule needs to know about the day itself. */
+    val input: FoehnDayInput get() = FoehnDayInput(month, dayIndex, centralEuropeanUtcOffsetHours(ruleDate))
+}
+
+/** The values at the fixed points in one local hour; an hour the answer does not have is missing from its day. */
+data class FoehnPointHour(val hour: Int, val points: FoehnPointValues)
+
+/**
+ * A day with levels at a place: the curve and limits of the sheet, the level of the day and its numbers (null where
+ * none is shown), both from the hours between 06 and 18 UTC ([levelHours], in local hours), and the hours with their
+ * signals.
+ */
+data class FoehnLevelDay(
+    val date: String,
+    val dayIndex: Int,
+    val chart: FoehnChart,
+    val hours: List<FoehnHour>,
+    val probability: FoehnProbability? = null,
+    val daySignal: FoehnSignal = FoehnSignal.NO_DATA,
+    val levelHours: IntRange? = null,
+)
+
+/** One local hour: the difference of the sector's pair, south minus north, hPa, and the signal for the place. */
 data class FoehnHour(val hour: Int, val pressureDifferenceHpa: Double?, val signal: FoehnSignal)
 
 /**
  * The foehn signals of places in the Alps. Only places of the [FoehnRegion] ask for anything, and only while
- * [enabled] is true. Each [FoehnSector] needs one request for its two fixed points, so all places of a sector share
+ * [enabled] is true. Each [FoehnSector] needs one request for its fixed points, so all places of a sector share
  * the answer; it is kept in [store] like a forecast and asked for again when the model is expected to have a newer
  * run or the first day is over.
  */
@@ -162,16 +220,15 @@ class FoehnRepository(
 
     private fun FoehnPlace.stateOf(saved: SavedFoehnPressure, isStale: Boolean): FoehnState.Ready {
         val today = foehnLocalEpochDay(nowMillis())
-        val hoursByDate = saved.series.hours.groupBy { it.date }
+        val series = saved.series
+        val hoursByDate = series.hours.groupBy { it.date }
         val days = (0 until FOEHN_FORECAST_DAYS).map { dayIndex ->
             val date = isoDateOfEpochDay(today + dayIndex)
-            val month = date.substring(MONTH_START, MONTH_END).toInt()
             FoehnDay(
                 date = date,
-                hours = hoursByDate[date].orEmpty().map { hour ->
-                    val difference = hour.differenceHpa
-                    FoehnHour(hour.hour, difference, signal(FoehnHourInput(difference, month, dayIndex)))
-                },
+                dayIndex = dayIndex,
+                hours = hoursByDate[date].orEmpty().map { hour -> FoehnPointHour(hour.hour, series.valuesAt(hour)) },
+                ruleDate = series.ruleDates[date] ?: date,
             )
         }
         return FoehnState.Ready(this, days, saved.fetchedAtMillis, isStale)
@@ -182,7 +239,7 @@ class FoehnRepository(
     private suspend fun readSaved(sector: FoehnSector): SavedFoehnPressure? = try {
         store.read(sector.storageId, ForecastModel.ICON_SEAMLESS.apiName)?.let { record ->
             json.decodeFromString(FoehnPressureSeries.serializer(), record.hourlyDataJson)
-                .takeIf { it.sectorKey == sector.key }
+                .takeIf { it.matches(sector) }
                 ?.let { SavedFoehnPressure(it, record.fetchedAtMillis, record.nextExpectedUpdateMillis) }
         }
     } catch (exception: CancellationException) {
