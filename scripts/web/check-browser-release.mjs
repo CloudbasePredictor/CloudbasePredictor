@@ -5382,6 +5382,17 @@ async function exercisePlacesSheets(client, apiMocks) {
   check("Clear empties the recent places", true);
   await clickAccessibleControl(client, "Close", timeout);
   await waitSheetClosed("Recent sheet closes");
+
+  // Escape right after a click on a chip, while the page has not been clicked anywhere else: the chip is an
+  // element of the page, so it would keep the keys from the sheet.
+  for (const chip of ["Recent", "Launch sites"]) {
+    await clickControlWithMouse(client, chip, timeout);
+    await waitForAccessibility(client, sheetOpen(chip), timeout, `${chip} sheet opened by a mouse click on its chip`);
+    await pressKey(client, "Escape", 27);
+    const closed = await waitSheetClosed(`${chip} sheet after Escape`).then(() => true, () => false);
+    check(`Escape closes the ${chip} sheet right after a click on its chip`, closed);
+    if (!closed) await clickAccessibleControl(client, "Close", timeout);
+  }
 }
 
 async function waitForAccessibleControl(client, name, timeoutMillis, label = name) {

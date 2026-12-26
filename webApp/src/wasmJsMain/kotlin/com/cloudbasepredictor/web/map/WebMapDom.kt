@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.web.focusAppCanvas
 import kotlinx.browser.document
 import org.w3c.dom.HTMLAnchorElement
 import org.w3c.dom.HTMLButtonElement
@@ -27,7 +28,11 @@ internal fun domIconButton(iconPath: String, label: String, cssClass: String, on
 
 /** A labelled pill that leads to places; its label names it, also where a narrow map shows only the icon. */
 internal fun domChip(iconPath: String, label: String, cssClass: String, onClick: () -> Unit): HTMLButtonElement =
-    domButton("", "cloudbase-map-chip $cssClass") { onClick() }.apply {
+    domButton("", "cloudbase-map-chip $cssClass") {
+        onClick()
+        // The chip opens a sheet of the app, which takes the keys from here on, Escape among them.
+        focusAppCanvas()
+    }.apply {
         innerHTML = """<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="$iconPath"/></svg>"""
         appendChild(document.createElement("span").apply { textContent = label })
         setAttribute("aria-label", label)
