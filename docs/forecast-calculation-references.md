@@ -384,12 +384,16 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
   hours 06 to 22; other days keep their height. Dots mean possible, stripes likely, a solid bar dangerous foehn; grey
   stripes "no data". A narrow column of Thermic shows the strongest hour in it. Its touch area is 48 dp high. Its
   label carries the word and number of the day, "Foehn likely · 6 of 10", on the longest run of the strongest level
-  where it fits, else the word of the level.
+  where it fits, else the word of the level; a number of 0 is left out ("Foehn possible").
+- The word of a day, its chip, the label of the strip and the sheet take the level of the day's largest `D` between
+  06 and 18 UTC, the hours its numbers come from, so word and number never disagree. The strip still shows each
+  hour from 06 to 22 by its own level, so an evening hour may show more than the day.
 - Light thin stripes over the drawn thermals at likely and dangerous foehn, up to the thermal top or the cloud base;
   the strip stays the main signal.
-- Each day of the 5 gets a mark on its chip: a dot in the colour of the strongest level and "6/10" where the zone has
-  a number, "?" for "no data".
-- A tap on the strip opens a sheet titled with the strongest level of the selected day ("Likely south foehn"). Under
+- Each day of the 5 gets a mark on its chip: a dot in the colour of the level of the day, hollow for possible, filled
+  for likely and a dot in a ring for dangerous foehn, and "6/10" where the zone has a number; "?" for "no data". Its
+  name for screen readers says the level and the number ("Dangerous foehn likely · 7 of 10").
+- A tap on the strip opens a sheet titled with the level of the selected day ("Likely south foehn"). Under
   the title two bars of ten segments: "Foehn in the valley: on about 6 of 10 days like this" and "Dangerous at the
   landing: on about 3 of 10", with small print on where they were counted. Then `D` over the 5 days on an axis
   south minus north, the halves named "South foehn" with an arrow up and "North foehn" with an arrow down, the bands

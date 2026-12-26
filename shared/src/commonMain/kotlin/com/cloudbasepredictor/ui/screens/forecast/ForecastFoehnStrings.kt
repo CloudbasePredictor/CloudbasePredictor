@@ -109,11 +109,11 @@ class ForecastFoehnStrings(
 
     /**
      * The label of a day: the name of its mark and, where the zone has a number, how many of 10 such days had foehn
-     * in the valley, such as "Foehn likely · 6 of 10". Null for a day without a mark.
+     * in the valley, such as "Foehn likely · 6 of 10"; 0 of 10 is left out. Null for a day without a mark.
      */
     fun dayLabel(mark: FoehnSignal?, foehnTenths: Int?): String? {
         val name = dayMark(mark) ?: return null
-        return if (foehnTenths == null) name else "$name · ${tenthsText(foehnTenths)}"
+        return if (foehnTenths == null || foehnTenths <= 0) name else "$name · ${tenthsText(foehnTenths)}"
     }
 
     /** The name of the mark of a day, or null for a day without one. */

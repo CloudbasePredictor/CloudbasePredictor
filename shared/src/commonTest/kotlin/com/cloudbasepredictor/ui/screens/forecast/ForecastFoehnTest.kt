@@ -161,8 +161,8 @@ class ForecastFoehnTest {
         assertEquals("Likely north foehn", strings.sheetTitle(RidgeSide.SOUTH, FoehnSignal.LIKELY))
         assertEquals("Possible south foehn", strings.sheetTitle(RidgeSide.NORTH, FoehnSignal.POSSIBLE))
         assertEquals("South foehn", strings.sheetTitle(RidgeSide.NORTH, null))
-        // A day with likely and strong hours is marked, and so titled, by the strong ones.
-        assertEquals(FoehnSignal.STRONG, foehnDayMark(listOf(FoehnSignal.LIKELY, FoehnSignal.STRONG)))
+        // A column with likely and strong hours is drawn as strong.
+        assertEquals(FoehnSignal.STRONG, foehnStrongestSignal(listOf(FoehnSignal.LIKELY, FoehnSignal.STRONG)))
     }
 
     @Test
@@ -171,6 +171,10 @@ class ForecastFoehnTest {
 
         assertEquals("Foehn likely · 6 of 10", strings.dayLabel(FoehnSignal.LIKELY, 6))
         assertEquals("Foehn likely", strings.dayLabel(FoehnSignal.LIKELY, null))
+        // Never "possible · 0 of 10": the word alone stands, on the chip too.
+        assertEquals("Foehn possible", strings.dayLabel(FoehnSignal.POSSIBLE, 0))
+        assertNull(FoehnProbability(foehnTenths = 0, dangerTenths = 0, dangerAboutHalf = false).labelTenths)
+        assertEquals(4, FoehnProbability(foehnTenths = 4, dangerTenths = 0, dangerAboutHalf = false).labelTenths)
         assertNull(strings.dayLabel(null, 6))
         assertEquals("Foehn in the valley: on about 6 of 10 days like this", strings.valleyText(6))
         assertEquals(
@@ -215,6 +219,48 @@ class ForecastFoehnTest {
         val today = assertNotNull(buildForecastFoehn(simulatedState(47.2692, 11.4041), week, selectedDayIndex = 0))
         assertEquals(FoehnSignal.STRONG, today.foehn.selectedDayMark)
         assertEquals(true, today.foehn.selectedDayProbability?.dangerAboutHalf)
+    }
+
+    @Test
+    fun theWordOfTheDayAndItsNumbersComeFromTheSameHours() {
+        // Innsbruck in summer: 3 hPa all day, 9 hPa at 21:00, after 18 UTC. The day is "possible" with its number;
+        // only the strip shows the evening hour as dangerous.
+        val place = requireNotNull(FoehnRegion.locate(47.2692, 11.4041))
+        fun state(dayHpa: Double): FoehnState {
+            val hours = (0 until 24).map { hour ->
+                val difference = if (hour == 21) 9.0 else dayHpa
+                FoehnPointHour(
+                    hour,
+                    FoehnPointValues(
+                        pressureHpa = mapOf(
+                            place.sector.south.name to 1010.0 + difference,
+                            place.sector.north.name to 1010.0,
+                        ),
+                    ),
+                )
+            }
+            return FoehnState.Ready(place, listOf(FoehnDay(today, 0, hours)), fetchedAtMillis = 0, isStale = false)
+        }
+        val strings = englishForecastFoehnStrings
+
+        val evening = assertNotNull(buildForecastFoehn(state(dayHpa = 3.0), week, selectedDayIndex = 0))
+
+        assertEquals(FoehnSignal.STRONG, evening.foehn.selectedDayHours?.get(21))
+        assertEquals(FoehnSignal.POSSIBLE, evening.foehn.selectedDayMark)
+        assertEquals(FoehnSignal.POSSIBLE, evening.dayChips.first().foehnMark)
+        val tenths = assertNotNull(evening.foehn.selectedDayProbability).foehnTenths
+        assertEquals(tenths, evening.dayChips.first().foehnTenths)
+        assertFalse(evening.foehn.selectedDayProbability?.dangerAboutHalf == true)
+        assertEquals("Foehn possible · $tenths of 10", evening.foehn.stripLabel(strings))
+        assertEquals("Possible south foehn", strings.sheetTitle(evening.foehn.side, evening.foehn.selectedDayMark))
+
+        // Below the lowest limit by day: no mark and no number, but the strip still shows the evening.
+        val quiet = assertNotNull(buildForecastFoehn(state(dayHpa = 1.0), week, selectedDayIndex = 0))
+        assertNull(quiet.foehn.selectedDayMark)
+        assertNull(quiet.dayChips.first().foehnMark)
+        assertNull(quiet.foehn.selectedDayProbability)
+        assertNull(quiet.foehn.stripLabel(strings))
+        assertEquals(FoehnSignal.STRONG, quiet.foehn.selectedDayHours?.get(21))
     }
 
     @Test

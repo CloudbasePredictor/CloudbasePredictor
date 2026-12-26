@@ -143,8 +143,11 @@ class FoehnRuleTest {
         val lateDay = valley.day(FoehnDayInput(JUNE, 0, SUMMER_OFFSET), late)
         assertEquals(STRONG, lateDay.signals[21])
         assertEquals(2, lateDay.probability?.foehnTenths)
+        assertEquals(POSSIBLE, lateDay.daySignal, "the word of the day comes from the same hours as its numbers")
+        assertEquals(NO_DATA, missing.daySignal)
         val inWindow = valley.day(FoehnDayInput(JUNE, 0, SUMMER_OFFSET), listOf(hour(20, south = 9.0)))
         assertEquals(true, inWindow.probability?.dangerAboutHalf)
+        assertEquals(STRONG, inWindow.daySignal)
         // In winter 06 to 18 UTC is 07 to 19 local.
         val winterLate = valley.day(FoehnDayInput(JANUARY, 0, 1), listOf(hour(20, south = 9.0)))
         assertNull(winterLate.probability)

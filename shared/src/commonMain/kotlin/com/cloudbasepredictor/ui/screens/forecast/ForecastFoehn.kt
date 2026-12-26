@@ -12,7 +12,7 @@ import com.cloudbasepredictor.domain.foehn.RidgeSide
 import com.cloudbasepredictor.domain.foehn.centralEuropeanUtcOffsetHours
 import kotlin.math.roundToInt
 
-/** The hours of the charts, 6:00 to 22:00; the marks of a day count only these. */
+/** The hours of the charts and the strip, 6:00 to 22:00. */
 val FOEHN_SHOWN_HOURS: IntRange = 6..22
 
 /**
@@ -20,10 +20,9 @@ val FOEHN_SHOWN_HOURS: IntRange = 6..22
  * the pressure is still asked for, the forecast has none of it.
  *
  * @property southPointName the south point of the sector's pair, always the same pair for the curve and the levels
- * @property selectedDayHours the signal of every hour of [FOEHN_SHOWN_HOURS] on the selected day, or null when that
- *   day has neither a level nor a missing value: the charts then keep their height
- * @property selectedDayMark the strongest level of the selected day, [FoehnSignal.NO_DATA] without one but with a
- *   missing value, or null
+ * @property selectedDayHours the signal of every hour of [FOEHN_SHOWN_HOURS] on the selected day, or null when none
+ *   of these hours has a level or a missing value: the charts then keep their height
+ * @property selectedDayMark the level of the selected day, see [foehnDayMark]
  * @property selectedDayProbability the numbers of the selected day: on how many of 10 such days foehn came to the
  *   valley stations of the zone and dangerous foehn to the landing; null where no number is shown
  * @property hasNumber whether the zone has numbers at all; where its data are too thin only the word stands
@@ -63,7 +62,7 @@ data class ForecastFoehnDay(
 
 /** The label of the selected day for the strip, such as "Foehn likely · 6 of 10"; null without a level. */
 fun ForecastFoehnUiModel.stripLabel(strings: ForecastFoehnStrings): String? =
-    strings.dayLabel(selectedDayMark?.takeIf { it.isLevel }, selectedDayProbability?.foehnTenths)
+    strings.dayLabel(selectedDayMark?.takeIf { it.isLevel }, selectedDayProbability?.labelTenths)
 
 /**
  * The labels of the selected day for the strip, longest first: "Foehn likely · 6 of 10", "likely · 6/10", "6/10";
@@ -71,7 +70,7 @@ fun ForecastFoehnUiModel.stripLabel(strings: ForecastFoehnStrings): String? =
  */
 fun ForecastFoehnUiModel.stripLabels(strings: ForecastFoehnStrings): List<String> {
     val mark = selectedDayMark?.takeIf { it.isLevel } ?: return emptyList()
-    val tenths = selectedDayProbability?.foehnTenths
+    val tenths = selectedDayProbability?.labelTenths
     return listOfNotNull(
         strings.dayLabel(mark, tenths),
         tenths?.let { "${strings.level(mark)} · ${foehnTenthsShort(it)}" },
@@ -79,6 +78,12 @@ fun ForecastFoehnUiModel.stripLabels(strings: ForecastFoehnStrings): List<String
         strings.level(mark).takeIf { tenths == null },
     )
 }
+
+/**
+ * The foehn number for the label of a day and its chip: none for 0, so that no day reads "Foehn possible · 0 of 10";
+ * the word alone stands then, and the sheet still shows the bars.
+ */
+val FoehnProbability.labelTenths: Int? get() = foehnTenths.takeIf { it > 0 }
 
 /** The short form of the number, "6/10": on the day chips and in a narrow strip. */
 fun foehnTenthsShort(tenths: Int): String = "$tenths/10"
@@ -108,7 +113,7 @@ fun buildForecastFoehn(
             FOEHN_SHOWN_HOURS.associateWith { hour -> byHour[hour] ?: FoehnSignal.NO_DATA }
         }
     }
-    val marks = signalsByDay.map { it?.values?.let(::foehnDayMark) }
+    val marks = dayChips.map { chip -> levelsByDate[chip.date]?.let(::foehnDayMark) }
     val probabilities = dayChips.map { chip -> levelsByDate[chip.date]?.probability }
     val selectedHours = signalsByDay.getOrNull(selectedDayIndex)
     val selectedMark = marks.getOrNull(selectedDayIndex)
@@ -128,7 +133,7 @@ fun buildForecastFoehn(
     return ForecastFoehnPresentation(
         dayChips = dayChips.mapIndexed { index, chip ->
             val mark = marks[index]
-            val tenths = probabilities[index]?.foehnTenths?.takeIf { mark?.isLevel == true }
+            val tenths = probabilities[index]?.labelTenths?.takeIf { mark?.isLevel == true }
             chip.copy(foehnMark = mark, foehnTenths = tenths)
         },
         foehn = ForecastFoehnUiModel(
@@ -137,7 +142,7 @@ fun buildForecastFoehn(
             oftenMissesValley = place.zone == FoehnZone.NORTH_FAR || place.zone == FoehnZone.NORTH_WEST,
             southPointName = chart.south.name,
             northPointName = chart.north.name,
-            selectedDayHours = selectedHours.takeIf { selectedMark != null },
+            selectedDayHours = selectedHours?.takeIf { selectedMark != null || foehnStrongestSignal(it.values) != null },
             selectedDayMark = selectedMark,
             selectedDayProbability = probabilities.getOrNull(selectedDayIndex)
                 ?.takeIf { selectedMark?.isLevel == true },
@@ -167,10 +172,17 @@ private fun String?.dayInput(index: Int): FoehnDayInput = FoehnDayInput(
 )
 
 /**
- * The mark of a day with [signals]: its strongest level; [FoehnSignal.NO_DATA] when there is none but a value is
- * missing; null when every hour has no foehn.
+ * The mark of [day], for its chip, the label of the strip and the sheet: the level of the day from the hours between
+ * 06 and 18 UTC, the same hours its numbers come from, so the word and the numbers never disagree; an hour of the strip
+ * outside them may show more. [FoehnSignal.NO_DATA] without a value in those hours, null without foehn.
  */
-fun foehnDayMark(signals: Collection<FoehnSignal>): FoehnSignal? =
+fun foehnDayMark(day: FoehnLevelDay): FoehnSignal? = day.daySignal.takeIf { it != FoehnSignal.NONE }
+
+/**
+ * The strongest of [signals]: its highest level; [FoehnSignal.NO_DATA] when there is none but a value is missing;
+ * null when every hour has no foehn.
+ */
+fun foehnStrongestSignal(signals: Collection<FoehnSignal>): FoehnSignal? =
     signals.filter { it.isLevel }.maxByOrNull { it.ordinal }
         ?: FoehnSignal.NO_DATA.takeIf { it in signals }
 

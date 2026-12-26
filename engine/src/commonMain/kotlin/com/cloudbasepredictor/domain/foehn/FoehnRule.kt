@@ -130,6 +130,10 @@ data class FoehnProbability(val foehnTenths: Int, val dangerTenths: Int, val dan
  * What the rule gives for one day at a place.
  *
  * @property signals the level of every local hour that has values, [FoehnSignal.NO_DATA] where the pressure is missing
+ * @property daySignal the level of the day, from the same largest difference between 06 and 18 UTC as [probability],
+ *   so that the word of the day and its numbers always agree; [FoehnSignal.NO_DATA] when those hours have no level
+ *   and one of them has no value.
+ *   An hour outside them may show a higher level in [signals] than the day.
  * @property probability the numbers of the day, null without a level that day, without values between 06 and
  *   18 UTC, or in a zone whose data are too thin for a number
  * @property dry whether the air at the southern point was dry on the day, south of the ridge; null when it does not
@@ -137,6 +141,7 @@ data class FoehnProbability(val foehnTenths: Int, val dangerTenths: Int, val dan
  */
 data class FoehnDayLevels(
     val signals: Map<Int, FoehnSignal>,
+    val daySignal: FoehnSignal,
     val probability: FoehnProbability?,
     val chart: FoehnChart,
     val dry: Boolean?,
@@ -161,9 +166,12 @@ object FoehnRule {
         val limits = place.limitsOf(day, dry)
         val signals = towards.mapValues { (_, d) -> d?.let { limits.levelOf(it) } ?: FoehnSignal.NO_DATA }
         val largest = dayHours.mapNotNull { towards[it.hour] }.maxOrNull()
+        val missing = window.any { towards[it] == null }
+        val level = largest?.let { limits.levelOf(it) } ?: FoehnSignal.NONE
+        val daySignal = if (level == FoehnSignal.NONE && missing) FoehnSignal.NO_DATA else level
         val probability = largest?.let { place.probability(it, day, dry, limits) }
         val chart = place.chartOf(limits)
-        return FoehnDayLevels(signals, probability, chart, dry)
+        return FoehnDayLevels(signals, daySignal, probability, chart, dry)
     }
 
     /** The limits the sheet draws on a day without values, as on a day whose air is dry. */

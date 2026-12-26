@@ -62,6 +62,7 @@ sealed interface FoehnState {
                 date = day.date,
                 dayIndex = day.dayIndex,
                 chart = levels.chart,
+                daySignal = levels.daySignal,
                 probability = levels.probability,
                 hours = day.hours.map { hour ->
                     FoehnHour(
@@ -99,8 +100,8 @@ data class FoehnDay(val date: String, val dayIndex: Int, val hours: List<FoehnPo
 data class FoehnPointHour(val hour: Int, val points: FoehnPointValues)
 
 /**
- * A day with levels at a place: the curve and limits of the sheet, the day's numbers (null where none is shown) and
- * the hours with their signals.
+ * A day with levels at a place: the curve and limits of the sheet, the level of the day and its numbers (null where
+ * none is shown), both from the hours between 06 and 18 UTC, and the hours with their signals.
  */
 data class FoehnLevelDay(
     val date: String,
@@ -108,6 +109,7 @@ data class FoehnLevelDay(
     val chart: FoehnChart,
     val hours: List<FoehnHour>,
     val probability: FoehnProbability? = null,
+    val daySignal: FoehnSignal = FoehnSignal.NO_DATA,
 )
 
 /** One local hour: the difference of the sector's pair, south minus north, hPa, and the signal for the place. */
