@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.data.remote.HourlyPoint
+import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
@@ -26,11 +29,50 @@ class CurrentForecastLookupTest {
         assertFalse(KeptForecasts(saved = forecast(days = 1)).isFound())
     }
 
+    /** The repository downloads it too; see [SavedForecast.isCurrent]. */
+    @Test
+    fun aSavedForecastWithAGapNeedsADownload() = runTest {
+        assertFalse(KeptForecasts(saved = forecast(noonOfLastDay = null)).isFound())
+        assertFalse(KeptForecasts(saved = forecast().copy(hourlyData = null)).isFound())
+    }
+
     private suspend fun ForecastRepository.isFound() =
         hasCurrentForecast(SavedPlace.fromCoordinates(47.66, 11.52), MODEL, NOW)
 
-    private fun forecast(fetchedAt: Long = NOW, days: Int = MODEL.forecastHorizonDays) =
-        ForecastSnapshot(updatedAtUtcMillis = fetchedAt, resolvedModel = MODEL, forecastDays = days)
+    /** Two days with their data at noon. */
+    private fun forecast(
+        fetchedAt: Long = NOW,
+        days: Int = MODEL.forecastHorizonDays,
+        noonOfLastDay: Double? = 15.0,
+    ) = ForecastSnapshot(
+        updatedAtUtcMillis = fetchedAt,
+        hourlyData = HourlyForecastData(
+            latitude = 47.66,
+            longitude = 11.52,
+            elevation = 700.0,
+            hourlyPoints = listOf(noon("2026-07-11", 15.0), noon("2026-07-12", noonOfLastDay)),
+            dailyForecasts = listOf("2026-07-11", "2026-07-12").map { DailyForecast(it, 20.0, 8.0, 1) },
+        ),
+        resolvedModel = MODEL,
+        forecastDays = days,
+    )
+
+    private fun noon(date: String, temperature: Double?) = HourlyPoint(
+        date = date,
+        hour = 12,
+        temperature2mC = temperature,
+        dewPoint2mC = 8.0,
+        cloudCoverLowPercent = null,
+        cloudCoverMidPercent = null,
+        cloudCoverHighPercent = null,
+        precipitationMm = null,
+        precipitationProbabilityPercent = null,
+        windSpeed10mKmh = 12.0,
+        windDirection10mDeg = 240.0,
+        capeJKg = null,
+        freezingLevelHeightM = null,
+        pressureLevels = emptyList(),
+    )
 
     /** Fails on every load: the lookup makes no request. */
     private class KeptForecasts(

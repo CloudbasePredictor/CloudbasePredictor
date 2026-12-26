@@ -10,4 +10,5 @@ suspend fun ForecastRepository.hasCurrentForecast(
     model: ForecastModel,
     nowMillis: Long,
 ): Boolean = peek(place, model)?.isCurrent(model, model.forecastHorizonDays, nowMillis) == true ||
-    savedForecast(place, model)?.isCurrent(model, model.forecastHorizonDays, nowMillis) == true
+    savedForecast(place, model)?.takeIf { it.isCurrent(model, model.forecastHorizonDays, nowMillis) }
+        ?.run { hourlyData?.hasCompleteDays(forecastDays) } == true
