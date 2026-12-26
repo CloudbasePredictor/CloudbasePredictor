@@ -3227,6 +3227,8 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
   );
   check("a day without foehn has no strip", stripOf(await accessibilitySnapshot(client)) === undefined);
 
+  const hiddenTab = await exerciseFoehnInHiddenTab(client, apiMocks, () => open(MOCK_LOCATION, "thermic", 0));
+
   // Munich lies too far from the main ridge.
   const requestsBefore = apiMocks.foehnRequests.length;
   apiMocks.location = outsideLocation;
@@ -3247,7 +3249,56 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
   apiMocks.location = MOCK_LOCATION;
   apiMocks.repeatsDay = false;
   await clearSavedForecasts();
-  return { foehnRequests: apiMocks.foehnRequests.length };
+  return { foehnRequests: apiMocks.foehnRequests.length, hiddenTab };
+}
+
+// The foehn is asked for again when the next model run is due, three hours later, but not in a hidden tab, which
+// catches up when it is shown. The page runs with a clock that the check moves and with hours of waiting cut to a
+// second; an answer that is not due yet is not asked for again, however often the page looks.
+async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
+  const page = await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{
+      const now = Date.now.bind(Date);
+      const wait = window.setTimeout.bind(window);
+      window.gateClockOffsetMillis = 0;
+      Date.now = () => now() + window.gateClockOffsetMillis;
+      window.setTimeout = (task, millis, ...rest) => wait(task, millis > 600_000 ? 1_000 : millis, ...rest);
+      let visibility = "visible";
+      Object.defineProperty(document, "visibilityState", { get: () => visibility });
+      window.gateSetVisibility = (value) => {
+        visibility = value;
+        document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+      };
+    }`,
+  });
+  const requestsAfter = async (expression, isEnough) => {
+    const before = apiMocks.foehnRequests.length;
+    await evaluate(client, expression);
+    const deadline = Date.now() + (isEnough ? config.browser.interactionTimeoutMillis : 5_000);
+    while (Date.now() < deadline && !(isEnough && apiMocks.foehnRequests.length > before)) await delay(100);
+    // The answer is saved with the time it came at, so the clock must not move before that.
+    await delay(1_000);
+    return apiMocks.foehnRequests.length - before;
+  };
+  const moveClock = (hours) => {
+    apiMocks.modelRunClockOffsetMillis = hours * 3_600_000;
+    return `void (window.gateClockOffsetMillis = ${hours * 3_600_000})`;
+  };
+  await open();
+  const requests = {
+    notDue: await requestsAfter("void 0", false),
+    shown: await requestsAfter(moveClock(4), true),
+    hidden: await requestsAfter(`window.gateSetVisibility("hidden"); ${moveClock(8)}`, false),
+    shownAgain: await requestsAfter(`window.gateSetVisibility("visible")`, true),
+  };
+  await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: page.identifier });
+  apiMocks.modelRunClockOffsetMillis = 0;
+  check(
+    "the foehn is asked for when the next model run is due, but not in a hidden tab",
+    JSON.stringify(requests) === JSON.stringify({ notDue: 0, shown: 1, hidden: 0, shownAgain: 1 }),
+    JSON.stringify(requests),
+  );
+  return requests;
 }
 
 // Choosing a model in the sheet must request the forecast of that model and show it. The answer for

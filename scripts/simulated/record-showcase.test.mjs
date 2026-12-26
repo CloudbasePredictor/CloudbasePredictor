@@ -4,9 +4,10 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  BRAUNECK_DAILY,
+  BRAUNECK_HOURLY,
   SHOWCASE_DAYS,
   SHOWN_FIRST_DATE,
-  kotlinStringConstant,
   requestWeight,
   shownWindow,
   stitchDays,
@@ -64,17 +65,13 @@ test("the shown window of a longer answer starts on the first shown date", () =>
   assert.equal(window.hourly.time.length, SHOWCASE_DAYS.length * 24);
 });
 
-test("the committed Brauneck days have every variable the app asks for", () => {
-  const source = readFileSync(
-    path.join(repositoryRoot, "shared/src/commonMain/kotlin/com/cloudbasepredictor/data/remote/OpenMeteoApi.kt"),
-    "utf8",
-  );
+test("the committed Brauneck days have every variable of their request", () => {
   const recorded = JSON.parse(readFileSync(path.join(assets, "brauneck_showcase.json"), "utf8"));
 
-  for (const name of kotlinStringConstant(source, "HOURLY_VARIABLES").split(",")) {
+  for (const name of BRAUNECK_HOURLY) {
     assert.equal(recorded.hourly[name]?.length, SHOWCASE_DAYS.length * 24, name);
   }
-  for (const name of kotlinStringConstant(source, "DAILY_VARIABLES").split(",")) {
+  for (const name of BRAUNECK_DAILY) {
     assert.equal(recorded.daily[name]?.length, SHOWCASE_DAYS.length, name);
   }
 });

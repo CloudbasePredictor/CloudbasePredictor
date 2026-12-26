@@ -6,11 +6,10 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 /**
- * The places that loaded by themselves in the current update of each model, and the wait of an answer 429, for
- * the whole app: one per process on Android and one per page in the browser, whichever forecast screen shows the
- * list. A model update is a window of [ForecastModel.updateIntervalMillis]; in one window of one model at most
- * [MAX_PLACES_LOADED_BY_THEMSELVES] places load by themselves, each at most once, also when the list switches to
- * another model and back. Safe from any thread.
+ * The places that loaded by themselves in the current update of each model, for the whole app: one per process on
+ * Android and one per page in the browser, whichever forecast screen shows the list. A model update is a window of
+ * [ForecastModel.updateIntervalMillis]; in one window of one model at most [MAX_PLACES_LOADED_BY_THEMSELVES] places
+ * load by themselves, each at most once, also when the list switches to another model and back. Safe from any thread.
  */
 class PlacesLoadBudget {
     private val state = MutableStateFlow(Budget())
@@ -33,18 +32,10 @@ class PlacesLoadBudget {
         return mayTake(before.loadedIn(window))
     }
 
-    /** Gives a load back that did not happen, such as one cancelled before its answer. */
+    /** Gives a load back that did not happen, such as one refused or cancelled before its answer. */
     fun giveBack(placeId: String, model: ForecastModel, nowMillis: Long) {
         val window = windowOf(model, nowMillis)
         state.update { budget -> budget.withLoaded(window, budget.loadedIn(window) - placeId) }
-    }
-
-    /** True while the wait that the service asked for with an answer 429 lasts. */
-    fun mustWait(nowMillis: Long): Boolean = nowMillis < state.value.rateLimitedUntilMillis
-
-    /** Waits until [untilMillis]: no place loads before, neither by itself nor by a tap. */
-    fun waitUntil(untilMillis: Long) {
-        state.update { it.copy(rateLimitedUntilMillis = maxOf(it.rateLimitedUntilMillis, untilMillis)) }
     }
 
     private fun windowOf(model: ForecastModel, nowMillis: Long) =
@@ -56,10 +47,7 @@ class PlacesLoadBudget {
     /** The places loaded in the current window of each model: at most one entry per model. */
     private data class Loaded(val index: Long, val places: Set<String>)
 
-    private data class Budget(
-        val byModel: Map<ForecastModel, Loaded> = emptyMap(),
-        val rateLimitedUntilMillis: Long = Long.MIN_VALUE,
-    ) {
+    private data class Budget(val byModel: Map<ForecastModel, Loaded> = emptyMap()) {
         fun loadedIn(window: UpdateWindow): Set<String> =
             byModel[window.model]?.takeIf { it.index == window.index }?.places.orEmpty()
 

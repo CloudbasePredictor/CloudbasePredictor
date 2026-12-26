@@ -15,9 +15,9 @@ holds `meta` and `points`.
 
 ## brauneck_showcase.json
 
-Five past days at Brauneck Süd (47.66347, 11.52365; grid cell 1523 m ASL), each asked for with the app's full
-hourly and daily request (`HOURLY_VARIABLES`, `DAILY_VARIABLES` of `OpenMeteoApi.kt`) and stitched into five
-consecutive days:
+Five past days at Brauneck Süd (47.66347, 11.52365; grid cell 1523 m ASL), each asked for with
+everything the charts can show (`BRAUNECK_HOURLY`, `BRAUNECK_DAILY` of `scripts/simulated/record-showcase.mjs`) and
+stitched into five consecutive days:
 
 | Day | Shown as   | Recorded day | Shows                                                        |
 |-----|------------|--------------|--------------------------------------------------------------|
@@ -31,7 +31,7 @@ The levels 875, 750, 650, 550, 450 and 350 hPa and `lifted_index`, `convective_i
 `boundary_layer_height` are null: ICON Seamless has none of them in the archive.
 
 Source of each day:
-`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=47.66347&longitude=11.52365&models=icon_seamless&timezone=auto&start_date=<day>&end_date=<day>&hourly=<HOURLY_VARIABLES>&daily=<DAILY_VARIABLES>`
+`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=47.66347&longitude=11.52365&models=icon_seamless&timezone=auto&start_date=<day>&end_date=<day>&hourly=<BRAUNECK_HOURLY>&daily=<BRAUNECK_DAILY>`
 
 ## brauneck_terrain_heights.json
 
@@ -45,7 +45,7 @@ much as one day) and shown from 2025-07-19 to 2025-07-23: full and short days, r
 (Blomberg on the last day). Each entry holds the place as asked for, the answer of the API as `forecast` and, as
 `terrainHeightsM`, the heights around the place from the Open-Meteo elevation API at the points the app asks for
 with real data (as in `brauneck_terrain_heights.json`). To keep the request small it has only the variables of the
-summary of the list: the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m gusts and `is_day`; the
+summary of the list: the core variables of the charts, the 10 m gusts and `is_day`; the
 charts of these places therefore miss the extra levels, the rain probability, sunshine, CAPE and the freezing level.
 
 | Place       | Asked for         |

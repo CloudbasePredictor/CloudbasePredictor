@@ -3,6 +3,7 @@ package com.cloudbasepredictor.data.places
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.forecast.toForecastLoadError
+import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CancellationException
@@ -21,9 +22,6 @@ const val NEAR_PLACE_DISTANCE_METERS = 200_000.0
  * each of them at most once.
  */
 const val MAX_PLACES_LOADED_BY_THEMSELVES = 6
-
-/** How long the near places wait after the service answered 429 without naming a wait. */
-const val RATE_LIMIT_PAUSE_MILLIS = 15L * 60L * 1000L
 
 /** Where the forecasts of the list of places come from. */
 interface PlacesOverviewSource {
@@ -82,8 +80,8 @@ data class PlacesOverviewState(
  * by itself at most once and at most [MAX_PLACES_LOADED_BY_THEMSELVES] places do, also when the place on screen
  * changes, the forecast screen is opened again or a late model run leaves a download out of date at once; the
  * [PlacesLoadBudget] of the source counts them for the whole app. None loads where
- * [PlacesOverviewSource.mayLoadByItself] says no, and none after an answer 429 until its wait is over. The others
- * load by a tap, [load].
+ * [PlacesOverviewSource.mayLoadByItself] says no. A place refused with too many requests ends the round and may load
+ * by itself later. The others load by a tap, [load].
  *
  * Not thread-safe: call it from one thread, such as the main one.
  */
@@ -130,26 +128,27 @@ class PlacesOverviewController(
         val places = nearPlacesToLoad(current, favorites, model)
             .filterNot { budget.hasLoaded(it.id, model, nowMillis()) }
         for (place in places) {
-            // An answer 429 sets the wait, which ends the loop; so does the end of the six of the update.
-            val takenAt = nowMillis()
-            val mayLoad = !budget.mustWait(takenAt) && source.mayLoadByItself()
-            if (!mayLoad || !budget.take(place.id, model, takenAt)) break
-            try {
-                download(place, model)
-            } catch (exception: CancellationException) {
-                // Closed or shown again before it ended: the place may load the next time.
-                budget.giveBack(place.id, model, takenAt)
-                throw exception
-            }
+            if (!loadByItself(place, model)) break
         }
     }
 
-    /** A tap on the place: loads it unless the service asked to wait. */
-    suspend fun load(place: SavedPlace, model: ForecastModel) {
-        if (budget.mustWait(nowMillis())) {
-            setEntry(place) { it.copy(error = ForecastLoadError.RateLimited()) }
-            return
+    /** False when no further place may load by itself in this round. */
+    private suspend fun loadByItself(place: SavedPlace, model: ForecastModel): Boolean {
+        val takenAt = nowMillis()
+        if (!source.mayLoadByItself() || !budget.take(place.id, model, takenAt)) return false
+        try {
+            val isRefused = unaskedLoad { download(place, model, byItself = true) } is ForecastLoadError.RateLimited
+            if (isRefused) budget.giveBack(place.id, model, takenAt)
+            return !isRefused
+        } catch (exception: CancellationException) {
+            // Closed or shown again before it ended: the place may load the next time.
+            budget.giveBack(place.id, model, takenAt)
+            throw exception
         }
+    }
+
+    /** A tap on the place. */
+    suspend fun load(place: SavedPlace, model: ForecastModel) {
         download(place, model)
     }
 
@@ -177,7 +176,12 @@ class PlacesOverviewController(
 
     // Every failure but a fatal one is shown at the place and does not stop the others.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun download(place: SavedPlace, model: ForecastModel): ForecastLoadError? = downloads.withLock {
+    private suspend fun download(
+        place: SavedPlace,
+        model: ForecastModel,
+        byItself: Boolean = false,
+    ): ForecastLoadError? = downloads.withLock {
+        val errorBefore = entry(place)?.error
         setEntry(place) { it.copy(isLoading = true, error = null) }
         try {
             val forecast = source.load(place, model)
@@ -191,11 +195,11 @@ class PlacesOverviewController(
         } catch (failure: Throwable) {
             if (failure.isFatalRuntimeError()) throw failure
             val error = failure.toForecastLoadError()
-            if (error is ForecastLoadError.RateLimited) {
-                val wait = error.retryAfterMillis?.takeIf { it > 0 } ?: RATE_LIMIT_PAUSE_MILLIS
-                budget.waitUntil(nowMillis() + wait)
+            // Without a wait it is the app that held the load back: nothing to tell a user who did not ask for it.
+            val isHeldBack = byItself && error is ForecastLoadError.RateLimited && error.retryAfterMillis == null
+            if (mutableState.value.model == model) {
+                setEntry(place) { it.copy(isLoading = false, error = if (isHeldBack) errorBefore else error) }
             }
-            if (mutableState.value.model == model) setEntry(place) { it.copy(isLoading = false, error = error) }
             error
         }
     }

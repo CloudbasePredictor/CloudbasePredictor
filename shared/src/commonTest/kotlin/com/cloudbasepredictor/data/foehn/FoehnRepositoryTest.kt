@@ -2,6 +2,8 @@ package com.cloudbasepredictor.data.foehn
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.data.remote.RemoteApiException
+import com.cloudbasepredictor.data.remote.UnaskedLoad
 import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.FoehnZone
@@ -11,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -26,6 +29,7 @@ class FoehnRepositoryTest {
     private val store = InMemoryForecastCacheStore()
     private val enabled = MutableStateFlow(true)
     private val requests = mutableListOf<FoehnSector>()
+    private val unasked = mutableListOf<Boolean>()
     private var now = DECEMBER_24_10_H
     private var difference = 2.5
     private var failure: Exception? = null
@@ -34,6 +38,7 @@ class FoehnRepositoryTest {
         store = store,
         fetch = { sector ->
             requests += sector
+            unasked += currentCoroutineContext()[UnaskedLoad] != null
             failure?.let { throw it }
             series(sector, difference)
         },
@@ -59,6 +64,20 @@ class FoehnRepositoryTest {
             assertEquals(sector, ready.place.sector, name)
             assertEquals(listOf(sector), requests, name)
         }
+    }
+
+    @Test
+    fun onlyTheRenewalOfAnAnswerThatCanBeShownIsALoadNobodyAskedFor() = runTest {
+        failure = IOException("offline")
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).take(2).toList()
+        failure = null
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).take(2).toList()
+        now += 6 * HOUR_MILLIS
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).first { requests.size == 3 }
+        now += 80 * HOUR_MILLIS
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).first { requests.size == 4 }
+
+        assertEquals(listOf(false, false, true, false), unasked)
     }
 
     @Test
@@ -222,6 +241,19 @@ class FoehnRepositoryTest {
         runCurrent()
 
         assertIs<FoehnState.Ready>(states.last())
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aWaitTheServiceNamesIsKept() = runTest {
+        failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
+        backgroundScope.launch { repository().observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        advanceTimeBy(HOUR_MILLIS - 1)
+        runCurrent()
+        assertEquals(1, requests.size)
+
+        advanceTimeBy(2)
+        runCurrent()
         assertEquals(2, requests.size)
     }
 

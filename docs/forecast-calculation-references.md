@@ -408,16 +408,28 @@ Opening the list only reads saved forecasts. While it is open and seen (not with
 background or in a hidden browser tab), the places load by themselves only in this bound
 (`PlacesOverviewController`): within one update of one model, a window of the model's update
 interval, at most six places, each once, and only of the six nearest near ones that have an outdated saved
-forecast; one after another, not on data saver and not after an answer 429 until its wait is over.
-The six and the wait count for the whole app (`PlacesLoadBudget`, one per process on Android and
-one per browser page), whichever forecast screen shows the list, also after the map was opened in
+forecast; one after another and not on data saver. A place refused with too many requests ends the
+round and may load by itself later. The six count for the whole app (`PlacesLoadBudget`, one per process
+on Android and one per browser page), whichever forecast screen shows the list, also after the map was opened in
 between. Each model keeps its own six, so a switch to another model and back within the update
 loads nothing again. A tap on "Load forecast" is not counted: it is one request the user asked for.
 With a run every three hours that is at most 48 forecasts a day for each model the list is shown
-with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from
-the list also needs its terrain heights, as its chart does; they come from the project's own files,
-and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
+with, about 408 weighted Open-Meteo calls at the 8.5 calls of a forecast of ICON Seamless. A place
+loaded from the list also needs its terrain heights, as its chart does; they come from the project's
+own files, and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
 places and models, so with more favourites, or two models, the oldest fall back to "Load forecast".
+
+### The app's own stop
+
+`OpenMeteoCallBudget` counts every request to Open-Meteo in the HTTP client, by the rule of the service: a forecast
+costs its hourly and daily variables divided by ten (8.5 calls for ICON Seamless, 6.3 for ECMWF, 11.7 for the
+others), the foehn pressure one call for each point, a search one, the file of a model run none. It stops at 300 calls a
+minute, 2,500 an hour and 5,000 a day, half of what the free service allows to one address, and at half of
+that for loads the user did not ask for: a refresh by itself, the near places of the list and the renewal of a saved
+foehn answer. Such a stop sends nothing and shows the message of an answer 429, except at a near place of the list,
+which stays as it was. A real answer 429 stops every kind of request until the wait it
+names is over, a minute when it names none. The hour, the day and the wait are kept on the device and shared by
+browser tabs.
 
 ## Moist adiabats of the Stüve grid
 

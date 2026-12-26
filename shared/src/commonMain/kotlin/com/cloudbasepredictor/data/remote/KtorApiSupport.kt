@@ -47,12 +47,14 @@ class InvalidRemoteDataException(cause: Throwable) : Exception("Remote API retur
 /** The request did not reach the service. Browsers report this as a plain error, not an [IOException]. */
 class RemoteConnectionException(cause: Throwable) : IOException("Remote API could not be reached.", cause)
 
+/** With [openMeteoBudget] every request to Open-Meteo counts in it and stops with it. */
 fun createCloudbaseHttpClient(
     jsonConfiguration: Json,
     userAgent: String? = null,
+    openMeteoBudget: OpenMeteoCallBudget? = null,
 ): HttpClient {
     return HttpClient {
-        configureCloudbaseClient(jsonConfiguration, userAgent)
+        configureCloudbaseClient(jsonConfiguration, userAgent, openMeteoBudget)
     }
 }
 
@@ -61,15 +63,17 @@ fun createCloudbaseHttpClient(
     jsonConfiguration: Json,
     userAgent: String? = null,
     requestTimeoutMillis: Long = REQUEST_TIMEOUT_MILLIS,
+    openMeteoBudget: OpenMeteoCallBudget? = null,
 ): HttpClient {
     return HttpClient(engine) {
-        configureCloudbaseClient(jsonConfiguration, userAgent, requestTimeoutMillis)
+        configureCloudbaseClient(jsonConfiguration, userAgent, openMeteoBudget, requestTimeoutMillis)
     }
 }
 
 private fun HttpClientConfig<*>.configureCloudbaseClient(
     jsonConfiguration: Json,
     userAgent: String?,
+    openMeteoBudget: OpenMeteoCallBudget?,
     requestTimeout: Long = REQUEST_TIMEOUT_MILLIS,
 ) {
     expectSuccess = false
@@ -86,6 +90,7 @@ private fun HttpClientConfig<*>.configureCloudbaseClient(
             header(HttpHeaders.UserAgent, userAgent)
         }
     }
+    if (openMeteoBudget != null) install(openMeteoBudgetPlugin(openMeteoBudget))
 }
 
 /** Sends the request and decodes the answer. [maxRetries] above zero repeats transient failures. */
@@ -116,6 +121,9 @@ internal suspend fun sendRequest(maxRetries: Int, request: suspend () -> HttpRes
             if (response.status.isSuccess()) return response
             response.toRemoteApiException()
         } catch (exception: IOException) {
+            exception
+        } catch (exception: RemoteApiException) {
+            // The call budget stopped it.
             exception
         } catch (exception: ResponseException) {
             exception.response.toRemoteApiException()
@@ -162,7 +170,7 @@ private suspend fun HttpResponse.toRemoteApiException(): RemoteApiException {
 }
 
 /** `Retry-After` is a number of seconds or an HTTP date; a wait longer than a day is cut to a day. */
-private fun parseRetryAfterMillis(value: String): Long? {
+internal fun parseRetryAfterMillis(value: String): Long? {
     value.trim().toLongOrNull()?.let { seconds ->
         return seconds.coerceIn(0, MAX_NAMED_WAIT_MILLIS / MILLIS_PER_SECOND) * MILLIS_PER_SECOND
     }

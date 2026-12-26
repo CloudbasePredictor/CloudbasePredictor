@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.remote
 
+import com.cloudbasepredictor.model.ForecastModel
 import kotlinx.serialization.json.Json
 import kotlin.math.ln
 import kotlin.test.Test
@@ -313,7 +314,7 @@ class HourlyForecastConversionTest {
 
     @Test
     fun gustsAreRequestedAndMappedPerHourWithGapsKept() {
-        assertTrue("wind_gusts_10m" in HOURLY_VARIABLES.split(","))
+        assertTrue("wind_gusts_10m" in forecastVariables(ForecastModel.ICON_SEAMLESS).hourly)
         val json = Json {
             ignoreUnknownKeys = true
             explicitNulls = false
