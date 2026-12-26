@@ -14,8 +14,10 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
@@ -37,8 +39,9 @@ fun interface BundledLaunchSiteSnapshot {
  *   dataset invalidates exactly the tiles that changed. The APK carries a compact copy of every tile;
  *   it is used while the bundled manifest lists the same hash, which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
+ * - The name index (`names.tsv`) answers from a local copy at once, before any request; see [loadLocalNameIndex].
  *
- * Callers run this on an IO dispatcher.
+ * Callers run this on an IO dispatcher. [refreshScope] outlives a screen (the application scope).
  */
 class CachingLaunchSiteSnapshotSource(
     private val httpClient: HttpClient,
@@ -46,19 +49,37 @@ class CachingLaunchSiteSnapshotSource(
     baseUrl: String,
     private val cacheDir: File,
     private val bundled: BundledLaunchSiteSnapshot,
+    refreshScope: CoroutineScope,
 ) : LaunchSiteSnapshotSource {
     private val normalizedBaseUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
     private val manifestFile = File(cacheDir, MANIFEST_PATH)
     private val validatorsFile = File(cacheDir, VALIDATORS_PATH)
 
+    private val nameIndexCache = LaunchSiteNameIndexCache(
+        httpClient = httpClient,
+        baseUrl = normalizedBaseUrl,
+        cacheDir = cacheDir,
+        bundled = bundled,
+        bundledManifest = ::loadBundledManifest,
+        publishedManifest = ::loadManifest,
+        refreshScope = refreshScope,
+    )
+    private val manifestMutex = Mutex()
+    private var fetchedManifest: LaunchSiteSnapshotManifest? = null
     private val bundledManifestMutex = Mutex()
     private var bundledManifestLoaded = false
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
 
-    override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
-        val stored = readOrNull(manifestFile)?.let(::parseManifestOrNull)
-        return try {
-            fetchManifest(stored)
+    /**
+     * The published manifest, fetched at most once per process: callers (the repository and the background check
+     * of the name index) share one load under [manifestMutex], so the manifest and its validators files are
+     * written by one request only. A local fallback is not kept, so the next call asks the network again.
+     */
+    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = manifestMutex.withLock {
+        fetchedManifest?.let { return@withLock it }
+        val stored = readOrNull(manifestFile)?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
+        try {
+            fetchManifest(stored).also { fetchedManifest = it }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: IOException) {
@@ -72,36 +93,57 @@ class CachingLaunchSiteSnapshotSource(
 
     override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
         require(TILE_PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
-        val storedFile = File(cacheDir, tile.path)
-        val stored = readOrNull(storedFile)
-        val current = stored?.takeIf { sha256(it) == tile.sha256 }?.let(::parseTileOrNull)
-            ?: if (bundledHash(tile.path) == tile.sha256) bundledTile(tile.path) else null
-        return current ?: downloadTile(tile, storedFile, stored)
+        return loadSnapshotFile(
+            path = tile.path,
+            sha256 = tile.sha256,
+            bundledSha256 = { loadBundledManifest()?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
+            parse = { json.decodeOrNull(ParaglidingEarthFeatureCollection.serializer(), it) },
+        )
     }
 
-    private suspend fun downloadTile(
-        tile: LaunchSiteSnapshotTile,
+    /** See [LaunchSiteNameIndexCache.load]. */
+    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? = nameIndexCache.load(file)
+
+    /** See [LaunchSiteNameIndexCache.loadLocal]. */
+    override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = nameIndexCache.loadLocal()
+
+    private suspend fun <T : Any> loadSnapshotFile(
+        path: String,
+        sha256: String,
+        bundledSha256: suspend () -> String?,
+        parse: (ByteArray) -> T?,
+    ): T {
+        val storedFile = File(cacheDir, path)
+        val stored = readOrNull(storedFile)
+        val current = stored?.takeIf { sha256(it) == sha256 }?.let(parse)
+            ?: if (bundledSha256() == sha256) bundled.read(path)?.let(parse) else null
+        return current ?: downloadFile(path, sha256, storedFile, stored, parse)
+    }
+
+    private suspend fun <T : Any> downloadFile(
+        path: String,
+        sha256: String,
         storedFile: File,
         stored: ByteArray?,
-    ): ParaglidingEarthFeatureCollection {
+        parse: (ByteArray) -> T?,
+    ): T {
         return try {
-            val response = httpClient.get("$normalizedBaseUrl${tile.path}")
+            val response = httpClient.get("$normalizedBaseUrl$path")
             ensureSuccess(response)
             val bytes = response.bodyAsBytes()
-            json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString())
-                .also {
-                    // A tile from another dataset (the site changed mid-session) serves this request
-                    // only; storing it would never match the manifest and force a download each time.
-                    if (sha256(bytes) == tile.sha256) writeAtomically(storedFile, bytes)
-                }
+            val parsed = requireNotNull(parse(bytes)) { "Launch-site snapshot file $path is unreadable." }
+            // A file from another dataset (the site changed mid-session) serves this request only; storing
+            // it would never match the manifest and force a download each time.
+            if (sha256(bytes) == sha256) writeAtomically(storedFile, bytes)
+            parsed
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: IOException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         } catch (error: RemoteApiException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         } catch (error: IllegalArgumentException) {
-            offlineTile(tile.path, stored, error)
+            offlineFile(path, stored, error, parse)
         }
     }
 
@@ -137,39 +179,25 @@ class CachingLaunchSiteSnapshotSource(
         return fallback
     }
 
-    private suspend fun offlineTile(
+    private fun <T : Any> offlineFile(
         path: String,
         stored: ByteArray?,
         error: Exception,
-    ): ParaglidingEarthFeatureCollection {
-        val fallback = stored?.let(::parseTileOrNull) ?: bundledTile(path) ?: throw error
-        Timber.w(error, "Using a local launch-site tile")
+        parse: (ByteArray) -> T?,
+    ): T {
+        val fallback = stored?.let(parse) ?: bundled.read(path)?.let(parse) ?: throw error
+        Timber.w(error, "Using a local launch-site snapshot file")
         return fallback
     }
 
     private suspend fun loadBundledManifest(): LaunchSiteSnapshotManifest? = bundledManifestMutex.withLock {
         if (!bundledManifestLoaded) {
-            bundledManifest = bundled.read(MANIFEST_PATH)?.let(::parseManifestOrNull)
+            bundledManifest = bundled.read(MANIFEST_PATH)
+                ?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
             bundledManifestLoaded = true
         }
         bundledManifest
     }
-
-    private suspend fun bundledHash(path: String): String? =
-        loadBundledManifest()?.tiles?.firstOrNull { it.path == path }?.sha256
-
-    private fun bundledTile(path: String): ParaglidingEarthFeatureCollection? =
-        bundled.read(path)?.let(::parseTileOrNull)
-
-    private fun parseManifestOrNull(bytes: ByteArray): LaunchSiteSnapshotManifest? =
-        runCatching { json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString()) }
-            .rethrowError()
-            .getOrNull()
-
-    private fun parseTileOrNull(bytes: ByteArray): ParaglidingEarthFeatureCollection? =
-        runCatching { json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString()) }
-            .rethrowError()
-            .getOrNull()
 
     companion object {
         const val PUBLISHED_SNAPSHOT_URL =
@@ -184,7 +212,7 @@ class CachingLaunchSiteSnapshotSource(
     }
 }
 
-private fun ensureSuccess(response: HttpResponse) {
+internal fun ensureSuccess(response: HttpResponse) {
     if (!response.status.isSuccess()) {
         throw RemoteApiException(
             statusCode = response.status.value,
@@ -193,5 +221,10 @@ private fun ensureSuccess(response: HttpResponse) {
     }
 }
 
-private fun sha256(bytes: ByteArray): String =
+private fun <T : Any> Json.decodeOrNull(serializer: KSerializer<T>, bytes: ByteArray): T? =
+    runCatching { decodeFromString(serializer, bytes.decodeToString()) }
+        .rethrowError()
+        .getOrNull()
+
+internal fun sha256(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

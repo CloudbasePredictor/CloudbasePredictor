@@ -9,6 +9,8 @@
 // that published snapshot, checks every tile against the manifest (size and SHA-256), and writes it
 // where the web build expects it. The manifest keeps its original `generatedAt`, so the age of the
 // dataset stays visible and check-deployed-freshness.mjs can report a dataset that is not refreshed.
+// The name index is rebuilt from the verified tiles (name-index.mjs), so a snapshot published before the
+// index existed, or with an older index format, still yields a complete snapshot.
 //
 // Nothing is written unless the whole snapshot was downloaded and verified.
 
@@ -18,6 +20,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 import { writeSnapshot } from "./build-snapshot.mjs";
+import { withNameIndex } from "./name-index.mjs";
 
 const USER_AGENT =
   "CloudbasePredictor/launch-sites-snapshot (+https://github.com/CloudbasePredictor/CloudbasePredictor)";
@@ -216,7 +219,7 @@ function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const restored = await restoreSnapshot(args.baseUrl);
+  const restored = withNameIndex(await restoreSnapshot(args.baseUrl));
   const outputDir = path.resolve(args.output);
   await writeSnapshot(outputDir, restored);
 

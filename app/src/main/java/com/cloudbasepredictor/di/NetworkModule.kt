@@ -20,8 +20,11 @@ import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoGeocodingDataSource
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
+import com.cloudbasepredictor.data.search.DefaultPlaceSearch
+import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
 import com.cloudbasepredictor.data.terrain.CachingTerrainCellSource
 import com.cloudbasepredictor.data.terrain.KtorTerrainCellSource
@@ -33,6 +36,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
@@ -83,6 +87,7 @@ object NetworkModule {
         context: Context,
         httpClient: HttpClient,
         json: Json,
+        @ApplicationScope scope: CoroutineScope,
     ): StaticLaunchSiteRepository {
         val assets = context.applicationContext.assets
         val bundled = BundledLaunchSiteSnapshot { relativePath ->
@@ -100,9 +105,36 @@ object NetworkModule {
                 baseUrl = CachingLaunchSiteSnapshotSource.PUBLISHED_SNAPSHOT_URL,
                 cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.BUNDLED_ASSET_DIRECTORY),
                 bundled = bundled,
+                refreshScope = scope,
             ),
         )
     }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideOpenMeteoGeocodingDataSource(
+        httpClient: HttpClient,
+    ): OpenMeteoGeocodingDataSource = OpenMeteoGeocodingDataSource(httpClient)
+
+    /**
+     * Search by name: favourites, launch sites of the snapshot's name index, and towns from the Open-Meteo
+     * geocoder with real data only, so the simulated and fake sources send no typed text anywhere.
+     */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePlaceSearch(
+        placeRepository: PlaceRepository,
+        launchSiteSnapshotRepository: StaticLaunchSiteRepository,
+        geocoding: OpenMeteoGeocodingDataSource,
+        dataSourceRepository: DataSourceRepository,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): PlaceSearch = DefaultPlaceSearch(
+        favorites = { placeRepository.observeFavoritePlaces().first() },
+        launchSiteNames = launchSiteSnapshotRepository::getNameIndex,
+        towns = geocoding::searchPlaces,
+        townsEnabled = { dataSourceRepository.preference.value == DataSourcePreference.REAL },
+        dispatcher = ioDispatcher,
+    )
 
     @Provides
     @SingleIn(AppScope::class)

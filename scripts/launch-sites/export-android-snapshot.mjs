@@ -7,6 +7,8 @@
 // by restore-deployed-snapshot.mjs), drops the properties the app never reads, minifies every tile and
 // writes the result to the app's assets. The manifest is kept as published: its sha256 values name the
 // published tiles, so the app can tell whether a bundled tile is still current without downloading it.
+// The name index is rebuilt from the published tiles (name-index.mjs), which gives the bytes the site
+// publishes for them, so its manifest entry names the published index as well.
 //
 // Usage:
 //   node scripts/launch-sites/export-android-snapshot.mjs \
@@ -19,6 +21,7 @@ import { pathToFileURL } from "node:url";
 
 import { writeSnapshot } from "./build-snapshot.mjs";
 import { restoreSnapshot } from "./restore-deployed-snapshot.mjs";
+import { withNameIndex } from "./name-index.mjs";
 
 // Properties the app does not read. The app reads the nested `landing` object, not these copies.
 const UNUSED_PROPERTIES = new Set([
@@ -88,13 +91,14 @@ function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { manifest, tiles } = await restoreSnapshot(args.baseUrl);
+  const { manifest, tiles, nameIndex } = withNameIndex(await restoreSnapshot(args.baseUrl));
   const compactTiles = tiles.map((tile) => ({ path: tile.path, json: compactTileJson(tile.json) }));
   const outputDir = path.resolve(args.output);
-  await writeSnapshot(outputDir, { manifest, tiles: compactTiles });
+  await writeSnapshot(outputDir, { manifest, tiles: compactTiles, nameIndex });
   const bytes = compactTiles.reduce((sum, tile) => sum + Buffer.byteLength(tile.json, "utf8"), 0);
   console.log(
     `Exported ${manifest.siteCount} sites in ${tiles.length} tiles (${bytes} bytes), ` +
+      `${manifest.nameIndex.entryCount} names (${manifest.nameIndex.bytes} bytes), ` +
       `generated ${manifest.generatedAt}, datasetId=${manifest.datasetId}, to ${outputDir}`,
   );
 }

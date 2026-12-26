@@ -4,14 +4,17 @@
 //
 // Fetches (or reads from a local file) a GeoJSON FeatureCollection of launch
 // sites, validates and tiles the sites into 2x2 degree buckets, and writes a
-// deterministic, content-addressed snapshot (manifest.json + tiles/**.json)
-// that the Kotlin/Wasm web app bundles and loads at runtime.
+// deterministic, content-addressed snapshot (manifest.json + tiles/**.json +
+// the name index names.tsv, see name-index.mjs) that the Kotlin/Wasm web app
+// bundles and loads at runtime.
 
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+
+import { buildNameIndex } from "./name-index.mjs";
 
 const LIVE_URL =
   "https://www.paragliding.earth/api/geojson/getBoundingBoxSites.php?north=90&south=-90&west=-180&east=180&style=detailled";
@@ -101,9 +104,10 @@ function tileFileJson(features) {
  * Pure transformation from a raw GeoJSON FeatureCollection to a tiled
  * snapshot. Does not touch the filesystem or the network.
  *
- * Returns `{ manifest, tiles }` where `tiles` is an array of
+ * Returns `{ manifest, tiles, nameIndex }` where `tiles` is an array of
  * `{ path, latIndex, lonIndex, key, features, json, bytes, sha256,
- *   south, west, north, east, siteCount }`, sorted by (latIndex, lonIndex).
+ *   south, west, north, east, siteCount }`, sorted by (latIndex, lonIndex),
+ * and `nameIndex` is `{ path, text }` of the name index built from the tiles.
  */
 export function buildSnapshot(featureCollection) {
   const rawFeatures = Array.isArray(featureCollection?.features) ? featureCollection.features : [];
@@ -170,6 +174,11 @@ export function buildSnapshot(featureCollection) {
     .digest("hex")
     .slice(0, DATASET_ID_LENGTH);
 
+  const nameIndex = buildNameIndex(
+    tiles.map((tile) => tile.json),
+    SOURCE,
+  );
+
   const manifest = {
     schemaVersion: 1,
     datasetId,
@@ -177,6 +186,7 @@ export function buildSnapshot(featureCollection) {
     siteCount,
     tileSizeDegrees: TILE_SIZE_DEGREES,
     source: { name: SOURCE.name, license: SOURCE.license },
+    nameIndex: nameIndex.entry,
     tiles: tiles.map((tile) => ({
       key: tile.key,
       path: tile.path,
@@ -190,7 +200,7 @@ export function buildSnapshot(featureCollection) {
     })),
   };
 
-  return { manifest, tiles };
+  return { manifest, tiles, nameIndex: { path: nameIndex.path, text: nameIndex.text } };
 }
 
 /**
@@ -212,6 +222,10 @@ export async function writeSnapshot(outputDir, built) {
       const tileFilePath = path.join(tmpDir, ...tile.path.split("/"));
       await mkdir(path.dirname(tileFilePath), { recursive: true });
       await writeFile(tileFilePath, tile.json, "utf8");
+    }
+
+    if (built.nameIndex) {
+      await writeFile(path.join(tmpDir, ...built.nameIndex.path.split("/")), built.nameIndex.text, "utf8");
     }
 
     const manifestJson = `${JSON.stringify(built.manifest, null, 2)}\n`;
@@ -330,7 +344,8 @@ async function main() {
   await writeSnapshot(outputDir, built);
 
   console.log(
-    `Snapshot written to ${outputDir}: ${built.manifest.siteCount} sites across ${built.manifest.tiles.length} tiles (datasetId=${built.manifest.datasetId})`,
+    `Snapshot written to ${outputDir}: ${built.manifest.siteCount} sites across ${built.manifest.tiles.length} tiles, ` +
+      `${built.manifest.nameIndex.entryCount} names in ${built.manifest.nameIndex.bytes} bytes (datasetId=${built.manifest.datasetId})`,
   );
 }
 

@@ -10,8 +10,10 @@ import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoGeocodingDataSource
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
+import com.cloudbasepredictor.data.search.DefaultPlaceSearch
 import com.cloudbasepredictor.data.terrain.KtorTerrainCellSource
 import com.cloudbasepredictor.data.terrain.TerrainGrid
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
@@ -75,6 +77,12 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     )
     val forecastRepository =
         webForecastRepository(httpClient, remoteDataSource, cacheStore, json, terrainHeightsRepository)
+    val launchSiteRepository = StaticLaunchSiteRepository(
+        source = KtorLaunchSiteSnapshotSource(
+            httpClient = httpClient,
+            baseUrl = browserLaunchSiteSnapshotBaseUrl(),
+        ),
+    )
     return WebAppEnvironment(
         forecastRepository = forecastRepository,
         terrainHeightsRepository = terrainHeightsRepository,
@@ -89,11 +97,11 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = ForecastChartViewportStore(keyValueStorage),
         panePreferences = PanePreferences(keyValueStorage),
-        launchSiteRepository = StaticLaunchSiteRepository(
-            source = KtorLaunchSiteSnapshotSource(
-                httpClient = httpClient,
-                baseUrl = browserLaunchSiteSnapshotBaseUrl(),
-            ),
+        launchSiteRepository = launchSiteRepository,
+        placeSearch = DefaultPlaceSearch(
+            favorites = favoritePlaceStore::readAll,
+            launchSiteNames = launchSiteRepository::getNameIndex,
+            towns = OpenMeteoGeocodingDataSource(httpClient)::searchPlaces,
         ),
         systemLanguageTag = browserLanguageTag(),
         incomingFavorites = SharedFavoritesRoute.decode(window.location.hash),
