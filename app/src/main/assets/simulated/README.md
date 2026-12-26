@@ -21,7 +21,7 @@ consecutive days:
 | 0   | 2026-07-01 | 2025-07-01   | strong thermals with cumulus                                 |
 | 1   | 2026-07-02 | 2025-07-19   | cumulus towers and thunderstorm threat, showers later        |
 | 2   | 2026-07-03 | 2024-09-26   | south foehn: gusts, a jet to the top of the wind chart, rain |
-| 3   | 2026-07-04 | 2025-06-22   | blue thermals without cumulus                                |
+| 3   | 2026-07-04 | 2025-06-22   | nearly blue: no cloud base, cumulus outlines in 2 hours      |
 | 4   | 2026-07-05 | 2026-04-18   | spring cumulus (the day of the test fixture, asked in full)  |
 
 The levels 875, 750, 650, 550, 450 and 350 hPa and `lifted_index`, `convective_inhibition` and

@@ -46,14 +46,20 @@ class ShowcaseDataTest {
         val foehn = brauneck.pointsOn(FOEHN)
         assertTrue(foehn.maxOf { it.windGusts10mKmh ?: 0.0 } > FOEHN_GUST_KMH)
 
-        val blue = brauneck.pointsOn(BLUE).filter { it.hour in 10..17 }
+        val blue = brauneck.pointsOn(NEARLY_BLUE).filter { it.hour in 10..17 }
         assertTrue(blue.all { (it.cloudCoverLowPercent ?: 0.0) < BLUE_LOW_CLOUD_PERCENT })
         assertTrue(blue.all { (it.precipitationMm ?: 0.0) == 0.0 })
+        // Nearly blue: the chart draws no cloud base, and the outline of a possible cumulus in two hours at most.
+        val blueSlots = buildThermicChartFromData(brauneck, NEARLY_BLUE).slotDiagnostics
+            .filter { it.startMinuteOfDayLocal / MINUTES_PER_HOUR in 10..17 }
+        assertTrue(blueSlots.isNotEmpty())
+        assertTrue(blueSlots.all { it.cloudBaseKm == null })
+        assertTrue(blueSlots.count { it.cumulusPossibleKm != null } <= BLUE_CUMULUS_OUTLINES)
     }
 
     @Test
     fun theListOfPlacesShowsAVariedWeek() {
-        val places = json.decodeFromString<List<RecordedPlace>>(File(ASSETS, "showcase_places.json").readText())
+        val places = json.decodeFromString<RecordedPlaces>(File(ASSETS, "showcase_places.json").readText()).places
         val days = places.flatMap { summarizeForecast(it.toHourlyForecastData()).days } +
             summarizeForecast(brauneck).days
 
@@ -87,7 +93,7 @@ class ShowcaseDataTest {
         const val THERMALS = 0
         const val THUNDER = 1
         const val FOEHN = 2
-        const val BLUE = 3
+        const val NEARLY_BLUE = 3
         const val CHART_TOP_KM = 13f
         const val WIND_TOP_KM = 10f
         const val THERMALS_TOP_KM = 3.2f
@@ -95,5 +101,7 @@ class ShowcaseDataTest {
         const val THUNDER_CAPE_J_KG = 1_000.0
         const val FOEHN_GUST_KMH = 60.0
         const val BLUE_LOW_CLOUD_PERCENT = 20.0
+        const val BLUE_CUMULUS_OUTLINES = 2
+        const val MINUTES_PER_HOUR = 60
     }
 }

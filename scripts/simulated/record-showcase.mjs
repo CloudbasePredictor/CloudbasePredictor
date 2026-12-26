@@ -51,7 +51,7 @@ export const SHOWCASE_DAYS = [
   { date: "2025-07-01", showcase: "strong thermals with cumulus" },
   { date: "2025-07-19", showcase: "cumulus towers and thunderstorm threat" },
   { date: "2024-09-26", showcase: "south foehn" },
-  { date: "2025-06-22", showcase: "blue thermals" },
+  { date: "2025-06-22", showcase: "nearly blue thermals" },
   { date: "2026-04-18", showcase: "spring cumulus (the day of the test fixture, asked again in full)" },
 ];
 
