@@ -121,6 +121,48 @@ class PlacesOverviewControllerTest {
 
     /** A late run: the download is the old run again and out of date after half an hour, all through the update. */
     @Test
+    fun aListShownAgainDuringADownloadDoesNotAskForThePlaceTwice() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val source = FakeSource(saved = outdated(near.take(2)), loadGate = gate)
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+        val before = launch { controller.show(current, near, model) }
+        testScheduler.runCurrent()
+
+        // Such as when the forecast on screen arrives.
+        before.cancel()
+        val again = launch { controller.show(current, near, model) }
+        testScheduler.runCurrent()
+        gate.complete(Unit)
+        again.join()
+
+        assertEquals(near.take(2).map { it.id }, source.loads)
+        assertEquals(1, source.mostAtOnce)
+        val entries = controller.state.value.entries
+        near.take(2).forEach { assertEquals(now, entries.getValue(it.id).forecast?.fetchedAtMillis) }
+    }
+
+    @Test
+    fun aClosedListEndsItsDownloadAndStartsNoOther() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val source = FakeSource(saved = outdated(near), loadGate = gate)
+        val controller = PlacesOverviewController(source, nowMillis = { now })
+        val list = launch { controller.show(current, near, model) }
+        testScheduler.runCurrent()
+        // A second one waits for its turn.
+        val waiting = launch { controller.show(current, near, model) }
+        testScheduler.runCurrent()
+
+        list.cancel()
+        waiting.cancel()
+        gate.complete(Unit)
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(listOf(near.first().id), source.loads)
+        val entry = controller.state.value.entries.getValue(near.first().id)
+        assertEquals(now to false, entry.forecast?.fetchedAtMillis to entry.isLoading)
+    }
+
+    @Test
     fun aLateModelRunDoesNotLoadThePlacesAgainInTheSameUpdate() = runTest {
         val window = model.updateIntervalMillis
         now = START / window * window + MINUTE_MILLIS

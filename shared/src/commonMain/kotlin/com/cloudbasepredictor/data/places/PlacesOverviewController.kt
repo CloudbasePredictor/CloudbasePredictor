@@ -7,12 +7,16 @@ import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /** Places within this distance of the place on screen are near ones. */
 const val NEAR_PLACE_DISTANCE_METERS = 200_000.0
@@ -98,7 +102,7 @@ class PlacesOverviewController(
 
     /**
      * Reads the saved forecasts of [current] and [favorites], then loads the near places that are out of date.
-     * Cancel it when the list closes; a download on its way is left to finish in the source.
+     * Cancel it when the list closes: a download on its way still ends, and no further place loads.
      */
     suspend fun show(current: SavedPlace?, favorites: List<SavedPlace>, model: ForecastModel) {
         val places = listOfNotNull(current) + favorites.filterNot { it.id == current?.id }
@@ -133,23 +137,33 @@ class PlacesOverviewController(
     }
 
     /** False when no further place may load by itself in this round. */
-    private suspend fun loadByItself(place: SavedPlace, model: ForecastModel): Boolean {
+    private suspend fun loadByItself(place: SavedPlace, model: ForecastModel): Boolean = inTurn {
         val takenAt = nowMillis()
-        if (!source.mayLoadByItself() || !budget.take(place.id, model, takenAt)) return false
-        try {
-            val isRefused = unaskedLoad { download(place, model, byItself = true) } is ForecastLoadError.RateLimited
-            if (isRefused) budget.giveBack(place.id, model, takenAt)
-            return !isRefused
-        } catch (exception: CancellationException) {
-            // Closed or shown again before it ended: the place may load the next time.
-            budget.giveBack(place.id, model, takenAt)
-            throw exception
-        }
+        if (!source.mayLoadByItself() || !budget.take(place.id, model, takenAt)) return@inTurn false
+        val isRefused = unaskedLoad { download(place, model, byItself = true) } is ForecastLoadError.RateLimited
+        if (isRefused) budget.giveBack(place.id, model, takenAt)
+        !isRefused
     }
 
     /** A tap on the place. */
     suspend fun load(place: SavedPlace, model: ForecastModel) {
-        download(place, model)
+        inTurn { download(place, model) }
+    }
+
+    /**
+     * Runs [load] after the downloads before it. A caller cancelled while it waits loads nothing. Once [load] runs it
+     * ends without its caller too: the answer is saved, and the place is not asked for a second time.
+     */
+    private suspend fun <T> inTurn(load: suspend () -> T): T {
+        downloads.lock()
+        // Undispatched: it starts for certain, and so gives the lock back.
+        return CoroutineScope(currentCoroutineContext().minusKey(Job)).async(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                load()
+            } finally {
+                downloads.unlock()
+            }
+        }.await()
     }
 
     /** Forgets every forecast, such as after the data source changed or the caches were cleared. */
@@ -180,10 +194,10 @@ class PlacesOverviewController(
         place: SavedPlace,
         model: ForecastModel,
         byItself: Boolean = false,
-    ): ForecastLoadError? = downloads.withLock {
+    ): ForecastLoadError? {
         val errorBefore = entry(place)?.error
         setEntry(place) { it.copy(isLoading = true, error = null) }
-        try {
+        return try {
             val forecast = source.load(place, model)
             if (mutableState.value.model == model) {
                 setEntry(place) { it.copy(forecast = newest(it.forecast, forecast), isLoading = false) }
