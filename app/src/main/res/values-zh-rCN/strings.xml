@@ -340,7 +340,7 @@
     <string name="forecast_foehn_stale_note">较新的下载失败；这些是最后保存的数值。</string>
     <string name="forecast_foehn_help_strip">时间轴上方的条带标出焚风时段：圆点表示可能，斜线表示较可能，实心表示危险焚风。条带的标签给出当天的等级，以及 10 个类似日子中有几天出现焚风。点按条带可查看详情和气压曲线。</string>
     <string name="forecast_foehn_help_thermals">焚风较可能或危险时，热气流也会画上斜线：焚风可能把热气流吹散。</string>
-    <string name="forecast_foehn_help_days">日期上的圆点表示当天最强的等级，6/10 表示 10 个类似日子中有几天焚风下到山谷；问号表示缺少数值。</string>
+    <string name="forecast_foehn_help_days">日期上的标记表示当天 06 至 18 UTC 之间的等级：空心圆点表示可能，实心圆点表示较可能，带圆环的圆点表示危险焚风；6/10 表示 10 个类似日子中有几天焚风下到山谷。问号表示缺少数值。</string>
     <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压；在山脊以南还会检查 {south} 的空气是否干燥。数字统计 2024 至 2026 年间，10 个类似日子中有几天焚风以及阵风达 40 公里/小时以上的危险焚风到达本区的山谷站。最后一天的把握较低；没有标记并不意味着安全。</string>
     <string name="forecast_foehn_help_aloft">高空的焚风比山谷里更强：指南建议在山脊以北气压差约 4 hPa 起不要飞行。</string>
     <string name="forecast_foehn_tenths">10 天中 {n} 天</string>

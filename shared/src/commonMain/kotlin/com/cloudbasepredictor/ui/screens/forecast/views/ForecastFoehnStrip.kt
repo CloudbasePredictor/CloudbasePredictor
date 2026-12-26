@@ -45,7 +45,7 @@ import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
-import com.cloudbasepredictor.ui.screens.forecast.foehnDayMark
+import com.cloudbasepredictor.ui.screens.forecast.foehnStrongestSignal
 import com.cloudbasepredictor.ui.screens.forecast.isLevel
 import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.stripLabels
@@ -61,7 +61,10 @@ val FOEHN_STRIP_HEIGHT: Dp = 22.dp
  */
 val FOEHN_STRIP_TOUCH_EXTRA: Dp = 26.dp
 
-/** The colours of the levels; shape and count carry the level, the colour repeats it. */
+/**
+ * The colours of the levels; the pattern of the strip and the shape of the day's dot carry the level, the colour
+ * repeats it.
+ */
 data class FoehnColors(
     val possible: Color,
     val likely: Color,
@@ -119,14 +122,14 @@ val FoehnSignal.hatchesThermals: Boolean
 
 /**
  * Neighbouring columns of a chart with the same signal, without the columns of no foehn. [first] and [count] count
- * columns; the signal of a column of several hours is its [foehnDayMark].
+ * columns; the signal of a column of several hours is its [foehnStrongestSignal].
  */
 data class FoehnStripRun(val first: Int, val count: Int, val signal: FoehnSignal)
 
 /** The runs of the chart [columns], each a list of local hours; an hour without a signal has no data. */
 fun foehnStripRuns(columns: List<List<Int>>, signals: Map<Int, FoehnSignal>): List<FoehnStripRun> {
     val columnSignals = columns.map { hours ->
-        foehnDayMark(hours.map { signals[it] ?: FoehnSignal.NO_DATA }) ?: FoehnSignal.NONE
+        foehnStrongestSignal(hours.map { signals[it] ?: FoehnSignal.NO_DATA }) ?: FoehnSignal.NONE
     }
     val runs = mutableListOf<FoehnStripRun>()
     var start = 0

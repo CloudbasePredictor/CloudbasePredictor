@@ -91,8 +91,9 @@ private val FILTER_CHIP_MARK_OVERHANG = 6.dp
 
 /**
  * The badge: a dot in the colour of the level with "6/10" where the zone has a number (on how many of 10 such days
- * foehn came to the valley), else the foehn sign with the dot; the foehn sign with "?" for missing values. A dot is
- * filled from likely on. It stays as narrow as the badge of three bars before it and does not grow with the font
+ * foehn came to the valley), else the foehn sign with the dot; the foehn sign with "?" for missing values. The dot
+ * is hollow for possible, filled for likely and a dot in a ring for the top level, so the level does not rest on the
+ * colour alone. It stays as narrow as the badge of three bars before it and does not grow with the font
  * scale, so that it does not cover the day's name on a narrow chip; its name for screen readers carries the number.
  */
 @Composable
@@ -136,15 +137,16 @@ internal fun ForecastFoehnDayMark(
         var x = start.toPx()
         if (dotted) {
             val center = Offset(x + MARK_DOT.toPx() / 2f, size.height / 2f)
-            if (mark == FoehnSignal.POSSIBLE) {
-                drawCircle(
-                    color = frame,
-                    radius = MARK_DOT.toPx() / 2f - 0.7.dp.toPx(),
-                    center = center,
-                    style = Stroke(width = 1.4.dp.toPx()),
-                )
-            } else {
-                drawCircle(color = frame, radius = MARK_DOT.toPx() / 2f, center = center)
+            val ring = Stroke(width = 1.4.dp.toPx())
+            val ringRadius = MARK_DOT.toPx() / 2f - 0.7.dp.toPx()
+            // The shape carries the level, not only the colour: hollow, filled, a dot in a ring.
+            when (mark) {
+                FoehnSignal.POSSIBLE -> drawCircle(color = frame, radius = ringRadius, center = center, style = ring)
+                FoehnSignal.STRONG -> {
+                    drawCircle(color = frame, radius = ringRadius, center = center, style = ring)
+                    drawCircle(color = frame, radius = MARK_INNER_DOT.toPx() / 2f, center = center)
+                }
+                else -> drawCircle(color = frame, radius = MARK_DOT.toPx() / 2f, center = center)
             }
             x += (MARK_DOT + MARK_GAP).toPx()
         }
@@ -167,6 +169,7 @@ private fun markWidth(start: Dp, dotted: Boolean, textWidth: Dp?): Dp =
 
 private val MARK_START = 17.dp
 private val MARK_DOT = 7.dp
+private val MARK_INNER_DOT = 3.dp
 private val MARK_GAP = 2.dp
 private val MARK_END = 4.dp
 private val MARK_TEXT_SIZE = 10.dp

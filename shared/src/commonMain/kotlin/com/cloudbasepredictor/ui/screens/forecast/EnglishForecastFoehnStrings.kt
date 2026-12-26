@@ -36,8 +36,9 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
         "solid for dangerous foehn. Its label gives the level of the day and on how many of 10 such days foehn came. " +
         "Tap it for the details and the pressure curve.",
     helpThermals = "At likely and dangerous foehn the thermals are hatched too: the foehn can tear them apart.",
-    helpDays = "The dot on a day shows its strongest level, and 6/10 on how many of 10 such days foehn came to the " +
-        "valley; a question mark means that values are missing.",
+    helpDays = "The mark on a day shows its level between 06 and 18 UTC: a hollow dot for possible, a filled dot " +
+        "for likely, a dot in a ring for dangerous foehn; 6/10 tells on how many of 10 such days foehn came " +
+        "to the valley. A question mark means that values are missing.",
     helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON; south of the ridge it also " +
         "checks whether the air at {south} is dry. The numbers count on how many of 10 days like this foehn, and " +
         "dangerous foehn with gusts of 40 km/h or more, came to the valley stations of the zone in 2024 to 2026. The " +

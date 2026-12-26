@@ -342,10 +342,10 @@
     <string name="forecast_foehn_stale_note">Uma transferência mais recente falhou; estes são os últimos valores guardados.</string>
     <string name="forecast_foehn_help_strip">A faixa acima do eixo do tempo marca as horas de foehn: pontos para possível, tracejado para provável, cheio para foehn perigoso. A sua etiqueta dá o nível do dia e em quantos de 10 dias assim houve foehn. Toque nela para ver os detalhes e a curva de pressão.</string>
     <string name="forecast_foehn_help_thermals">Com foehn provável e perigoso as térmicas também ficam tracejadas: o foehn pode desfazê-las.</string>
-    <string name="forecast_foehn_help_days">O ponto de um dia mostra o seu nível mais forte, e 6/10 em quantos de 10 dias assim o foehn chegou ao vale; um ponto de interrogação indica que faltam valores.</string>
+    <string name="forecast_foehn_help_days">A marca de um dia mostra o seu nível entre as 06 e as 18 UTC: um ponto vazio para possível, um ponto cheio para provável, um ponto num anel para foehn perigoso; 6/10 diz em quantos de 10 dias assim o foehn chegou ao vale. Um ponto de interrogação indica que faltam valores.</string>
     <string name="forecast_foehn_help_rule">A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON; a sul da crista verifica também se o ar em {south} está seco. Os números contam em quantos de 10 dias assim o foehn, e o foehn perigoso com rajadas de 40 km/h ou mais, chegou às estações de vale da zona em 2024 a 2026. O último dia é menos certo, e sem marca não significa que seja seguro.</string>
     <string name="forecast_foehn_help_aloft">Em altitude o vento de foehn é mais forte do que no vale: os guias desaconselham voar a norte da crista a partir de cerca de 4 hPa.</string>
-    <string name="forecast_foehn_tenths">{n} em 10</string>
+    <string name="forecast_foehn_tenths">{n} de 10</string>
     <string name="forecast_foehn_valley_line">Foehn no vale: em cerca de {n} de 10 dias assim</string>
     <string name="forecast_foehn_danger_line">Perigoso na aterragem: em cerca de {n} de 10 (rajadas de 40 km/h ou mais)</string>
     <string name="forecast_foehn_danger_half_line">Perigoso na aterragem: em cerca de metade dos dias assim (rajadas de 40 km/h ou mais)</string>

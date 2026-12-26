@@ -40,8 +40,9 @@ val germanForecastFoehnStrings = ForecastFoehnStrings(
         "von 10 solchen Tagen Föhn kam. Tippe darauf für die Details und die Druckkurve.",
     helpThermals = "Bei wahrscheinlichem und gefährlichem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie " +
         "zerreißen.",
-    helpDays = "Der Punkt an einem Tag zeigt seine stärkste Stufe und 6/10, an wie vielen von 10 solchen Tagen Föhn " +
-        "ins Tal kam; ein Fragezeichen heißt, dass Werte fehlen.",
+    helpDays = "Die Marke an einem Tag zeigt seine Stufe zwischen 06 und 18 UTC: ein leerer Punkt für möglich, ein " +
+        "voller Punkt für wahrscheinlich, ein Punkt im Ring für gefährlichen Föhn; 6/10 sagt, an wie vielen " +
+        "von 10 solchen Tagen Föhn ins Tal kam. Ein Fragezeichen heißt, dass Werte fehlen.",
     helpRule = "Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON; südlich des Kamms " +
         "prüft sie auch, ob die Luft in {south} trocken ist. Die Zahlen zählen, an wie vielen von 10 solchen Tagen " +
         "2024 bis 2026 Föhn, und gefährlicher Föhn mit Böen ab 40 km/h, an den Talstationen der Zone ankam. Der " +
@@ -91,8 +92,9 @@ val spanishForecastFoehnStrings = ForecastFoehnStrings(
         "probable, relleno para foehn peligroso. Su etiqueta da el nivel del día y en cuántos de 10 días así hubo " +
         "foehn. Tócala para ver los detalles y la curva de presión.",
     helpThermals = "Con foehn probable y peligroso también se rayan las térmicas: el foehn puede destrozarlas.",
-    helpDays = "El punto de un día muestra su nivel más fuerte, y 6/10 en cuántos de 10 días así llegó el foehn al " +
-        "valle; un signo de interrogación indica que faltan valores.",
+    helpDays = "La marca de un día muestra su nivel entre las 06 y las 18 UTC: un punto hueco para posible, un " +
+        "punto relleno para probable, un punto en un anillo para foehn peligroso; 6/10 dice en cuántos de " +
+        "10 días así llegó el foehn al valle. Un signo de interrogación indica que faltan valores.",
     helpRule = "La app compara la presión a nivel del mar de {south} y {north} según ICON; al sur de la cresta " +
         "también comprueba si el aire en {south} es seco. Los números cuentan en cuántos de 10 días así el foehn, y " +
         "el foehn peligroso con rachas de 40 km/h o más, llegó a las estaciones de valle de la zona en 2024 a 2026. " +
@@ -143,8 +145,10 @@ val frenchForecastFoehnStrings = ForecastFoehnStrings(
         "semblables le foehn est venu. Touchez-la pour les détails et la courbe de pression.",
     helpThermals = "Avec un foehn probable ou dangereux, les thermiques sont hachurés aussi : le foehn peut les " +
         "déchirer.",
-    helpDays = "Le point d'un jour montre son niveau le plus fort, et 6/10 sur combien de 10 jours semblables le " +
-        "foehn est descendu dans la vallée ; un point d'interrogation signifie que des valeurs manquent.",
+    helpDays = "La marque d'un jour montre son niveau entre 06 et 18 UTC : un point creux pour possible, un point " +
+        "plein pour probable, un point dans un anneau pour foehn dangereux ; 6/10 dit sur combien de 10 " +
+        "jours semblables le foehn est descendu dans la vallée. Un point d'interrogation signifie que des " +
+        "valeurs manquent.",
     helpRule = "L'application compare la pression au niveau de la mer de {south} et {north} selon ICON ; au sud de " +
         "la crête, elle vérifie aussi si l'air à {south} est sec. Les nombres comptent sur combien de 10 jours " +
         "semblables le foehn, et le foehn dangereux avec des rafales de 40 km/h ou plus, est arrivé aux stations de " +
@@ -197,13 +201,14 @@ val portugueseForecastFoehnStrings = ForecastFoehnStrings(
         "provável, cheio para foehn perigoso. A sua etiqueta dá o nível do dia e em quantos de 10 dias assim houve " +
         "foehn. Toque nela para ver os detalhes e a curva de pressão.",
     helpThermals = "Com foehn provável e perigoso as térmicas também ficam tracejadas: o foehn pode desfazê-las.",
-    helpDays = "O ponto de um dia mostra o seu nível mais forte, e 6/10 em quantos de 10 dias assim o foehn chegou " +
-        "ao vale; um ponto de interrogação indica que faltam valores.",
+    helpDays = "A marca de um dia mostra o seu nível entre as 06 e as 18 UTC: um ponto vazio para possível, um " +
+        "ponto cheio para provável, um ponto num anel para foehn perigoso; 6/10 diz em quantos de 10 dias " +
+        "assim o foehn chegou ao vale. Um ponto de interrogação indica que faltam valores.",
     helpRule = "A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON; a sul da crista " +
         "verifica também se o ar em {south} está seco. Os números contam em quantos de 10 dias assim o foehn, e o " +
         "foehn perigoso com rajadas de 40 km/h ou mais, chegou às estações de vale da zona em 2024 a 2026. O último " +
         "dia é menos certo, e sem marca não significa que seja seguro.",
-    tenths = "{n} em 10",
+    tenths = "{n} de 10",
     valleyLine = "Foehn no vale: em cerca de {n} de 10 dias assim",
     dangerLine = "Perigoso na aterragem: em cerca de {n} de 10 (rajadas de 40 km/h ou mais)",
     dangerHalfLine = "Perigoso na aterragem: em cerca de metade dos dias assim (rajadas de 40 km/h ou mais)",
@@ -248,8 +253,9 @@ val russianForecastFoehnStrings = ForecastFoehnStrings(
         "опасный фён. Подпись показывает уровень дня и в скольких из 10 таких дней был фён. Нажмите на неё, чтобы " +
         "увидеть подробности и кривую давления.",
     helpThermals = "При вероятном и опасном фёне термики тоже заштрихованы: фён может их разорвать.",
-    helpDays = "Точка на вкладке дня показывает его самый сильный уровень, а 6/10 — в скольких из 10 таких дней фён " +
-        "доходил до долины; знак вопроса значит, что данных не хватает.",
+    helpDays = "Метка на вкладке дня показывает его уровень с 06 до 18 UTC: пустая точка — возможен, закрашенная " +
+        "точка — вероятен, точка в кольце — опасный фён; 6/10 — в скольких из 10 таких дней фён доходил до " +
+        "долины. Знак вопроса значит, что данных не хватает.",
     helpRule = "Приложение сравнивает давление на уровне моря в {south} и {north} по ICON; к югу от хребта оно также " +
         "проверяет, сухой ли воздух в {south}. Числа показывают, в скольких из 10 таких дней в 2024–2026 годах фён, " +
         "и опасный фён с порывами от 40 км/ч, доходил до долинных станций зоны. Последний день менее надёжен, а " +
@@ -299,8 +305,9 @@ val georgianForecastFoehnStrings = ForecastFoehnStrings(
         "სავსე — საშიში ფიონი. მისი წარწერა აჩვენებს დღის დონეს და 10 ასეთი დღიდან რამდენში იყო ფიონი. შეეხეთ მას " +
         "დეტალებისა და წნევის მრუდისთვის.",
     helpThermals = "სავარაუდო და საშიში ფიონის დროს თერმიკებიც დაშტრიხულია: ფიონს შეუძლია მათი დაშლა.",
-    helpDays = "დღის წერტილი აჩვენებს მის ყველაზე ძლიერ დონეს, ხოლო 6/10 — 10 ასეთი დღიდან რამდენში მიაღწია ფიონმა " +
-        "ხეობას; კითხვის ნიშანი ნიშნავს, რომ მნიშვნელობები აკლია.",
+    helpDays = "დღის ნიშანი აჩვენებს მის დონეს 06-დან 18 UTC-მდე: ცარიელი წერტილი — შესაძლებელია, სავსე წერტილი — " +
+        "სავარაუდოა, წერტილი რგოლში — საშიში ფიონი; 6/10 აჩვენებს, 10 ასეთი დღიდან რამდენში მიაღწია ფიონმა " +
+        "ხეობას. კითხვის ნიშანი ნიშნავს, რომ მნიშვნელობები აკლია.",
     helpRule = "აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით; ქედის სამხრეთით ის ასევე " +
         "ამოწმებს, მშრალია თუ არა ჰაერი {south}-ში. რიცხვები აჩვენებს, 10 ასეთი დღიდან რამდენში მიაღწია 2024–2026 " +
         "წლებში ზონის ხეობის სადგურებს ფიონმა და საშიშმა ფიონმა 40 კმ/სთ ან მეტი ბიძგებით. ბოლო დღე ნაკლებად სანდოა, " +
@@ -349,7 +356,8 @@ val thaiForecastFoehnStrings = ForecastFoehnStrings(
     helpStrip = "แถบเหนือแกนเวลาแสดงชั่วโมงที่มีลมเฟิน: จุดคืออาจเกิด ลายเส้นคือน่าจะเกิด สีทึบคือลมเฟินอันตราย " +
         "ป้ายของแถบบอกระดับของวันและจำนวนวันจาก 10 วันแบบนี้ที่มีลมเฟิน แตะที่แถบเพื่อดูรายละเอียดและกราฟความกดอากาศ",
     helpThermals = "เมื่อลมเฟินน่าจะเกิดหรืออันตราย เทอร์มอลจะมีลายเส้นด้วย เพราะลมเฟินอาจทำให้เทอร์มอลแตกกระจาย",
-    helpDays = "จุดบนวันแสดงระดับที่แรงที่สุดของวันนั้น และ 6/10 บอกว่าใน 10 วันแบบนี้มีลมเฟินลงถึงหุบเขากี่วัน " +
+    helpDays = "เครื่องหมายบนวันแสดงระดับของวันนั้นระหว่าง 06 ถึง 18 UTC: จุดกลวงคืออาจเกิด จุดทึบคือน่าจะเกิด " +
+        "จุดในวงแหวนคือลมเฟินอันตราย และ 6/10 บอกว่าใน 10 วันแบบนี้มีลมเฟินลงถึงหุบเขากี่วัน " +
         "เครื่องหมายคำถามหมายถึงข้อมูลขาดหาย",
     helpRule = "แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON " +
         "และทางใต้ของสันเขายังตรวจว่าอากาศที่ {south} แห้งหรือไม่ ตัวเลขนับว่าใน 10 วันแบบนี้ ช่วงปี 2024 ถึง 2026 " +
@@ -397,7 +405,7 @@ val chineseForecastFoehnStrings = ForecastFoehnStrings(
     staleNote = "较新的下载失败；这些是最后保存的数值。",
     helpStrip = "时间轴上方的条带标出焚风时段：圆点表示可能，斜线表示较可能，实心表示危险焚风。条带的标签给出当天的等级，以及 10 个类似日子中有几天出现焚风。点按条带可查看详情和气压曲线。",
     helpThermals = "焚风较可能或危险时，热气流也会画上斜线：焚风可能把热气流吹散。",
-    helpDays = "日期上的圆点表示当天最强的等级，6/10 表示 10 个类似日子中有几天焚风下到山谷；问号表示缺少数值。",
+    helpDays = "日期上的标记表示当天 06 至 18 UTC 之间的等级：空心圆点表示可能，实心圆点表示较可能，带圆环的圆点表示危险焚风；6/10 表示 10 个类似日子中有几天焚风下到山谷。问号表示缺少数值。",
     helpRule = "应用比较 ICON 给出的 {south} 与 {north} 的海平面气压；在山脊以南还会检查 {south} 的空气是否干燥。数字统计 2024 至 2026 年间，10 " +
         "个类似日子中有几天焚风以及阵风达 40 公里/小时以上的危险焚风到达本区的山谷站。最后一天的把握较低；没有标记并不意味着安全。",
     tenths = "10 天中 {n} 天",
