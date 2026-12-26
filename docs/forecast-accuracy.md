@@ -64,10 +64,10 @@ was tuned, at that time with measured weather instead of a forecast. The lidar h
 - The five lidar sites used for the check only.
 
 **Forecasts.** The soundings, airports and flight sites were compared with archived forecasts of the default model of
-Open-Meteo ("best match"), which is also the default of the app. These are forecasts made a short time ahead, not on the
-day before, so a forecast for tomorrow or later can be further off than the numbers here. How many hours ahead is
-unknown. The forecasts for 2024 come from the weather models of that year. The lidars were compared with forecasts of
-another model, ECMWF IFS.
+Open-Meteo ("best match"). The app offers it too, but starts with another model, ICON Seamless, whose thermal errors
+were not measured. These are forecasts made a short time ahead, not on the day before, so a forecast for tomorrow or
+later can be further off than the numbers here. How many hours ahead is unknown. The forecasts for 2024 come from the
+weather models of that year. The lidars were compared with forecasts of a third model, ECMWF IFS.
 
 ### Thermal top
 
