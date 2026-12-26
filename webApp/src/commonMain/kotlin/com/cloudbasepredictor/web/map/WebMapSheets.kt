@@ -2,6 +2,13 @@
 
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.ui.places.findSearchedLaunchSite
+import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.ui.places.townsNotice
+import com.cloudbasepredictor.ui.places.isSearching
+import com.cloudbasepredictor.ui.places.emptyText
+import com.cloudbasepredictor.ui.places.MapSearchStrings
+import com.cloudbasepredictor.ui.places.MapPlacesSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +52,50 @@ internal fun rememberWebMapSheets(
     return state
 }
 
+/** What the search of the map shows now, from the shared state of the sheets. */
+internal fun webMapSearchView(sheets: MapPlacesSheetsState, strings: MapSearchStrings): WebMapSearchView {
+    val search = sheets.search
+    val rows = sheets.searchRows
+    return WebMapSearchView(
+        text = search.text,
+        isOpen = sheets.openSheet == MapPlacesSheet.SEARCH,
+        rows = rows,
+        message = when {
+            sheets.openSheet != MapPlacesSheet.SEARCH || rows.isNotEmpty() -> null
+            search.isSearching -> strings.searching
+            else -> search.emptyText(strings)
+        },
+        notice = search.townsNotice(strings),
+        strings = strings,
+    )
+}
+
+/** What the field of the search does to the shared state; a pick shows the place with [onPicked]. */
+internal fun webMapSearchCallbacks(sheets: MapPlacesSheetsState, onPicked: (PlaceSheetRow) -> Unit) =
+    WebMapSearchCallbacks(
+        onTextChanged = { text ->
+            sheets.search.text = text
+            if (sheets.openSheet != MapPlacesSheet.SEARCH) sheets.openSearch()
+        },
+        onOpen = { if (sheets.openSheet != MapPlacesSheet.SEARCH) sheets.openSearch() },
+        onClose = sheets::dismiss,
+        onClear = { sheets.search.text = "" },
+        onPick = { row ->
+            sheets.showRow(row)
+            onPicked(row)
+        },
+    )
+
+/**
+ * The launch site whose details a row still needs: one of the search that is neither a favorite nor among the
+ * [known] sites; null for any other row, or when it is not found.
+ */
+internal suspend fun PlaceSheetRow.launchSiteToLoad(
+    known: ParaglidingLaunchSite?,
+    repository: LaunchSiteRepository,
+): ParaglidingLaunchSite? =
+    if (known != null || favorite != null) null else findSearchedLaunchSite(repository::getLaunchSitesOrFail)
+
 /** Shows the open sheet; a tap on a row closes it and shows the place on the map with its card. */
 @Composable
 internal fun WebMapSheetHost(
@@ -53,7 +104,8 @@ internal fun WebMapSheetHost(
     onAddFavorite: (PlaceSheetRow) -> Unit,
     onClearRecent: () -> Unit,
 ) {
-    val sheet = sheets.openSheet ?: return
+    // The search shows as HTML over the map, like its field.
+    val sheet = sheets.openSheet?.takeIf { it != MapPlacesSheet.SEARCH } ?: return
     WebPlacesSheet(
         state = sheets,
         sheet = sheet,
