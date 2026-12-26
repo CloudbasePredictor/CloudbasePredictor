@@ -3,6 +3,7 @@ package com.cloudbasepredictor.testutil
 import android.content.pm.ActivityInfo
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,9 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.compose.rememberNavController
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.PlaceLocation
@@ -185,35 +189,50 @@ internal class AppShell(
 
     private class Shown(val case: ShellCase, val preferences: PanePreferences, val insets: WindowInsetsCompat)
 
-    fun start() {
-        rule.runOnUiThread {
-            rule.activity.requestedOrientation = if (isLandscape) {
-                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    /** The host turned to the orientation of the cases, for as long as [block] runs. */
+    fun <T> onTurnedHost(block: () -> T): T {
+        // The system may replace the host once more after the turn, when it corrects the size of the window.
+        val setContentOfNewHost = ActivityLifecycleCallback { host, stage ->
+            if (stage == Stage.CREATED && host is ComponentActivity) host.setContent { Content() }
+        }
+        val hosts = ActivityLifecycleMonitorRegistry.getInstance()
+        hosts.addLifecycleCallback(setContentOfNewHost)
+        try {
+            rule.runOnUiThread {
+                rule.activity.setContent { Content() }
+                rule.activity.requestedOrientation = if (isLandscape) {
+                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }
             }
+            rule.waitUntil(TURN_TIMEOUT_MILLIS) {
+                rule.activity.resources.configuration.run { (screenWidthDp > screenHeightDp) == isLandscape }
+            }
+            return block()
+        } finally {
+            hosts.removeLifecycleCallback(setContentOfNewHost)
         }
-        rule.waitUntil(TURN_TIMEOUT_MILLIS) {
-            rule.activity.resources.configuration.run { (screenWidthDp > screenHeightDp) == isLandscape }
-        }
-        rule.setContent {
-            val shown = current ?: return@setContent
-            key(shown) {
-                DeviceConfigurationOverride(
-                    // The insets override hosts its content in a view of its own, where the window is the
-                    // real one again, so it has to come first.
-                    DeviceConfigurationOverride.WindowInsets(shown.insets) then
-                        DeviceConfigurationOverride.WindowSize(shown.case.window.size) then
-                        DeviceConfigurationOverride.FontScale(shown.case.fontScale) then
-                        DeviceConfigurationOverride.Locales(LocaleList(shown.case.language)),
-                ) {
-                    CloudbasePredictorTheme {
-                        Box(Modifier.fillMaxSize().testTag(LAYOUT_SCREEN_TAG)) {
-                            Recorder()
-                            when (val page = shown.case.page) {
-                                null -> Shell(shown)
-                                else -> PageBesideRail(page)
-                            }
+    }
+
+    @Composable
+    private fun Content() {
+        val shown = current ?: return
+        key(shown) {
+            DeviceConfigurationOverride(
+                // The insets override hosts its content in a view of its own, where the window is the
+                // real one again, so it has to come first.
+                DeviceConfigurationOverride.WindowInsets(shown.insets) then
+                    DeviceConfigurationOverride.WindowSize(shown.case.window.size) then
+                    DeviceConfigurationOverride.FontScale(shown.case.fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(shown.case.language)),
+            ) {
+                CloudbasePredictorTheme {
+                    Box(Modifier.fillMaxSize().testTag(LAYOUT_SCREEN_TAG)) {
+                        Recorder()
+                        when (val page = shown.case.page) {
+                            null -> Shell(shown)
+                            else -> PageBesideRail(page)
                         }
                     }
                 }
@@ -242,8 +261,7 @@ internal class AppShell(
      * Shows every case in turn and runs [check] on each whose window is right. All problems are reported
      * together, so one run shows every broken case.
      */
-    fun check(cases: List<ShellCase>, check: LayoutCheck.(ShellCase) -> Unit) {
-        start()
+    fun check(cases: List<ShellCase>, check: LayoutCheck.(ShellCase) -> Unit) = onTurnedHost {
         val problems = mutableListOf<String>()
         for (case in cases) {
             val started = System.nanoTime()

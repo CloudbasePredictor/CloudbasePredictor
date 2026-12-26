@@ -5,7 +5,6 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.IntentFilter
 import android.os.Build
-import android.os.ParcelFileDescriptor
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.testutil.shell
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.After
@@ -114,10 +114,6 @@ class MapLocationPermissionTest {
         assertEquals(LATITUDE, latitude, CAMERA_TOLERANCE_DEGREES)
         assertEquals(LONGITUDE, longitude, CAMERA_TOLERANCE_DEGREES)
     }
-
-    private fun shell(command: String): String =
-        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command))
-            .bufferedReader().use { it.readText() }
 
     private companion object {
         val PERMISSIONS = listOf(

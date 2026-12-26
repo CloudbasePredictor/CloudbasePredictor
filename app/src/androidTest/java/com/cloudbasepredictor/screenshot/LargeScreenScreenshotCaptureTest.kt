@@ -41,13 +41,14 @@ class LargeScreenScreenshotCaptureTest {
         val shell = AppShell(composeRule, isLandscape) { mode ->
             fixtures.getOrPut(mode) { SimulatedTestData.forecastUiState(context, mode = mode) }
         }
-        shell.start()
-        val problems = WINDOWS.filter { it.isLandscape == isLandscape }.flatMap { window -> screens(window) }
-            .mapNotNull { (name, case) ->
-                val problem = shell.show(case)
-                if (problem == null) shell.capture("${name}__${case.window}")
-                problem?.let { "$name, ${case.window}: $it" }
-            }
+        val problems = shell.onTurnedHost {
+            WINDOWS.filter { it.isLandscape == isLandscape }.flatMap { window -> screens(window) }
+                .mapNotNull { (name, case) ->
+                    val problem = shell.show(case)
+                    if (problem == null) shell.capture("${name}__${case.window}")
+                    problem?.let { "$name, ${case.window}: $it" }
+                }
+        }
         check(problems.isEmpty()) { problems.joinToString("\n") }
     }
 

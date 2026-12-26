@@ -31,6 +31,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.copyAsShell
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -1391,8 +1392,7 @@ class DesignSystemScreenshotCaptureTest {
     }
 
     private fun saveBitmap(name: String, bitmap: Bitmap) {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = File(
             requireNotNull(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)),
             OUTPUT_DIR,
@@ -1407,13 +1407,7 @@ class DesignSystemScreenshotCaptureTest {
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
             OUTPUT_DIR,
         )
-        val sharedFile = File(sharedDir, "$name.png")
-        instrumentation.uiAutomation
-            .executeShellCommand("mkdir -p ${sharedDir.absolutePath}")
-            .close()
-        instrumentation.uiAutomation
-            .executeShellCommand("cp ${file.absolutePath} ${sharedFile.absolutePath}")
-            .close()
+        copyAsShell(file.absolutePath, sharedDir.absolutePath)
     }
 
     private val ForecastMode.fileName: String
