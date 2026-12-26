@@ -206,9 +206,9 @@ fun CloudbaseWebApp(
                             favoritePlaces = favoritePlaces,
                             preferences = preferences,
                             timeFormat = mapPlaces.timeFormat,
-                            onPlaceSelected = { place ->
+                            onPlaceSelected = { place, day ->
                                 showFavorites = false
-                                navigation.openForecast(place.toLocation())
+                                navigation.openForecast(place.toLocation(), day)
                             },
                             onDismiss = { showFavorites = false },
                             onShareClick = {
@@ -260,7 +260,8 @@ private fun FavoritesList(
     favoritePlaces: List<SavedPlace>,
     preferences: WebPreferencesState,
     timeFormat: LocalTimeFormat,
-    onPlaceSelected: (SavedPlace) -> Unit,
+    /** Opens the forecast of a place, on a day of the list when there is one. */
+    onPlaceSelected: (SavedPlace, WebForecastDay?) -> Unit,
     onDismiss: () -> Unit,
     onShareClick: () -> Unit,
     edits: WebFavoriteEdits,
@@ -273,9 +274,9 @@ private fun FavoritesList(
     FavoritesPlacesEffects(state, favoritePlaces, model, isVisible)
     val forecastTexts = LocalWebStrings.current.forecast
     val days = remember(forecastTexts, timeFormat) { placesSheetDays(repository.now(), timeFormat, forecastTexts) }
-    val openForecast: (SavedPlace) -> Unit = { place ->
+    val openForecast: (SavedPlace, WebForecastDay?) -> Unit = { place, day ->
         environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
-        onPlaceSelected(place)
+        onPlaceSelected(place, day)
     }
     WebFavoritesDialog(
         state = state,
@@ -284,9 +285,11 @@ private fun FavoritesList(
         days = days,
         units = preferences.unitPreset.resolveDisplayUnits(),
         nowMillis = repository.now(),
-        onPlaceSelected = openForecast,
-        // The forecast opens on its first day, as in the Android app.
-        onDaySelected = { place, _ -> openForecast(place) },
+        onPlaceSelected = { place -> openForecast(place, null) },
+        onDaySelected = { place, date ->
+            val index = days.indexOfFirst { it.date == date }
+            openForecast(place, WebForecastDay(index, date).takeIf { index >= 0 })
+        },
         onLoad = { place -> state.load(scope, place, model) },
         onDismiss = onDismiss,
         onShareClick = onShareClick,

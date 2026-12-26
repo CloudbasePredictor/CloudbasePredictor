@@ -89,7 +89,8 @@ internal class PaneNavigator(
         }
     }
 
-    fun openForecast(location: PlaceLocation) {
+    /** Opens the forecast of [location], on the day [date] (yyyy-MM-dd) when there is one. */
+    fun openForecast(location: PlaceLocation, date: String? = null) {
         val isMapShown = isPanePageOnTop && visiblePanes.map
         leaveSettings()
         panes.isForecastOpen = true
@@ -97,11 +98,11 @@ internal class PaneNavigator(
         val entry = navController.currentBackStackEntry
         when {
             entry?.destination?.route != TopLevelDestination.Forecast.route ->
-                navController.navigate(TopLevelDestination.forecastRoute(location)) { launchSingleTop = true }
+                navController.navigate(TopLevelDestination.forecastRoute(location, date)) { launchSingleTop = true }
             // The open screen stays as it is and only loads the other place: the day, the hour and the map
             // panel stay, and Back leaves the forecast as before.
             else -> {
-                entry.moveForecastTo(location)
+                entry.moveForecastTo(location, date)
                 entry.markOpenedOnce(false)
             }
         }

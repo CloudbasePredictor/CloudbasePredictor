@@ -53,6 +53,7 @@ internal fun FavoritesSheet(
     onShareClick: () -> Unit,
     onDismiss: () -> Unit,
     edits: FavoriteEdits = FavoriteEdits(),
+    onPlaceDayClick: (SavedPlace, String) -> Unit = { place, _ -> onPlaceClick(place) },
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -67,6 +68,10 @@ internal fun FavoritesSheet(
             nowMillis = nowMillis,
             onPlaceClick = { place ->
                 onPlaceClick(place)
+                onDismiss()
+            },
+            onPlaceDayClick = { place, date ->
+                onPlaceDayClick(place, date)
                 onDismiss()
             },
             onLoad = onLoad,
@@ -97,6 +102,7 @@ private fun FavoritesSheetContent(
     onAddManualClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onPlaceDayClick: (SavedPlace, String) -> Unit = { place, _ -> onPlaceClick(place) },
     edits: FavoriteEdits = FavoriteEdits(),
 ) {
     val context = LocalContext.current
@@ -118,8 +124,7 @@ private fun FavoritesSheetContent(
             },
             onDelete = edits.onDelete,
         ),
-        // The forecast opens on its first day: the map does not choose the day of the forecast screen.
-        onDaySelected = { place, _ -> onPlaceClick(place) },
+        onDaySelected = onPlaceDayClick,
         onLoad = onLoad,
         onShareAll = onShareClick,
         addManually = AddManually(stringResource(R.string.action_add_manually), onAddManualClick),

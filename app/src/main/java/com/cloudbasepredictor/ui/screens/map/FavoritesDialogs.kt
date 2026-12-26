@@ -40,7 +40,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 @Composable
 internal fun FavoritesDialogsRoute(
     state: FavoritesDialogsState,
-    onOpenForecast: (PlaceLocation) -> Unit,
+    /** Opens the forecast of a place, on a day (yyyy-MM-dd) when there is one. */
+    onOpenForecast: (PlaceLocation, String?) -> Unit,
     /** Beside the rail a place that is added shows its forecast; the map alone only marks it. */
     opensAddedFavorite: Boolean,
     navigation: SharedPlaceNavigation,
@@ -81,11 +82,15 @@ internal fun FavoritesDialogsRoute(
         onDismissSharedFavorites = viewModel::dismissSharedFavorites,
         onPlaceClick = { place ->
             viewModel.recordFavoriteOpened(place)
-            onOpenForecast(PlaceLocation.fromSavedPlace(place))
+            onOpenForecast(PlaceLocation.fromSavedPlace(place), null)
+        },
+        onPlaceDayClick = { place, date ->
+            viewModel.recordFavoriteOpened(place)
+            onOpenForecast(PlaceLocation.fromSavedPlace(place), date)
         },
         onManualFavoriteSave = { place ->
             viewModel.addManualFavorite(place)
-            if (opensAddedFavorite) onOpenForecast(PlaceLocation.fromSavedPlace(place))
+            if (opensAddedFavorite) onOpenForecast(PlaceLocation.fromSavedPlace(place), null)
         },
     )
 }
@@ -113,6 +118,8 @@ internal fun FavoritesDialogs(
     opensAtStart: Boolean,
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
+    /** A day of a place: its forecast on that day (yyyy-MM-dd). */
+    onPlaceDayClick: (SavedPlace, String) -> Unit = { place, _ -> onPlaceClick(place) },
     places: FavoritesPlacesContent = previewFavoritesPlacesContent(),
     sharedFavoritesImport: FavoritesImportPlan? = null,
     sharedFavoritesSelection: SharedFavoritesSelection = SharedFavoritesSelection(),
@@ -144,6 +151,7 @@ internal fun FavoritesDialogs(
             units = places.units,
             nowMillis = places.nowMillis,
             onPlaceClick = onPlaceClick,
+            onPlaceDayClick = onPlaceDayClick,
             onLoad = places.onLoad,
             edits = places.edits,
             onAddManualClick = {

@@ -198,6 +198,8 @@ private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, can
                 layout = navigator.layout,
                 onClose = navigator::closeForecast.takeIf { canClose },
                 isBesideMap = navigator.visiblePanes.areBoth,
+                requestedDate = entry.requestedForecastDate(),
+                onRequestedDateShown = entry::forecastDateShown,
             ),
         )
     }

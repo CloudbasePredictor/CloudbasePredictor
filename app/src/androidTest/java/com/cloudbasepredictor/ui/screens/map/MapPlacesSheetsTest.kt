@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.screens.map
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -16,11 +17,20 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
+import com.cloudbasepredictor.data.places.PlaceForecastSummary
+import com.cloudbasepredictor.data.places.PlacesLoadBudget
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
+import com.cloudbasepredictor.ui.places.FavoritesPlacesState
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlacesSheetTestTags
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -142,6 +152,42 @@ class MapPlacesSheetsTest {
     }
 
     @Test
+    fun favorites_aDayOpensTheForecastOnThatDay() {
+        val hill = PlacesOverviewPreviewData.brauneck
+        val day = PlacesOverviewPreviewData.dayChips[2].date
+        var opened: Pair<SavedPlace, String>? = null
+        composeRule.setContent {
+            val state = remember { FavoritesPlacesState(SavedForecasts) { PlacesOverviewPreviewData.nowMillis } }
+            FavoritesPlacesEffects(state, listOf(hill), ForecastModel.ICON_SEAMLESS, isVisible = true)
+            CloudbasePredictorTheme {
+                FavoritesDialogs(
+                    state = FavoritesDialogsState(isListOpen = true),
+                    favorites = listOf(hill),
+                    opensAtStart = false,
+                    onPlaceClick = {},
+                    onManualFavoriteSave = {},
+                    onPlaceDayClick = { place, date -> opened = place to date },
+                    places = FavoritesPlacesContent(
+                        state = state,
+                        model = ForecastModel.ICON_SEAMLESS,
+                        days = PlacesOverviewPreviewData.dayChips,
+                        units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+                        nowMillis = PlacesOverviewPreviewData.nowMillis,
+                        onLoad = {},
+                    ),
+                )
+            }
+        }
+        val cell = "${ForecastTestTags.PLACES_CELL_PREFIX}${hill.id}:$day"
+        composeRule.waitUntil(TIMEOUT_MILLIS) { exists(cell) }
+
+        composeRule.onNodeWithTag(cell).performClick()
+
+        composeRule.waitUntil(TIMEOUT_MILLIS) { opened == hill to day }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapTestTags.FAVORITES_DIALOG) }
+    }
+
+    @Test
     fun favorites_deleteFromTheRowActions_afterTheQuestion() {
         val hill = SavedPlace("hill", "Far hill", 48.5, 11.53, isFavorite = true)
         var deleted: SavedPlace? = null
@@ -189,6 +235,19 @@ class MapPlacesSheetsTest {
                 )
             }
         }
+    }
+
+    /** The saved forecasts of the preview list; none downloads. */
+    private object SavedForecasts : PlacesOverviewSource {
+        override val loadBudget = PlacesLoadBudget()
+
+        override suspend fun saved(places: List<SavedPlace>, model: ForecastModel): Map<String, PlaceForecastSummary> =
+            places.mapNotNull { place ->
+                PlacesOverviewPreviewData.state.entries[place.id]?.forecast?.let { place.id to it }
+            }.toMap()
+
+        override suspend fun load(place: SavedPlace, model: ForecastModel): PlaceForecastSummary =
+            error("No downloads in this test.")
     }
 
     private companion object {

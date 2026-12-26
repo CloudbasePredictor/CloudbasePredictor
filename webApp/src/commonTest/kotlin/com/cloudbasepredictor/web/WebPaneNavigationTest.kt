@@ -81,6 +81,21 @@ class WebPaneNavigationTest {
     }
 
     @Test
+    fun aDayOfTheListOpensTheForecastOnThatDay() {
+        route = route.copy(destination = WebDestination.Map, dayIndex = 1, selectedDate = "2026-12-27")
+        val place = PlaceLocation(latitude = 46.0, longitude = 10.0)
+
+        navigation().openForecast(place, WebForecastDay(index = 3, date = "2026-12-29"))
+        assertEquals(3, route.dayIndex)
+        assertEquals("2026-12-29", route.selectedDate)
+
+        // The first day is today, which the address does not name.
+        navigation().openForecast(place, WebForecastDay(index = 0, date = "2026-12-26"))
+        assertEquals(0, route.dayIndex)
+        assertEquals(null, route.selectedDate)
+    }
+
+    @Test
     fun settingsLeadBackToThePanesThatWereOpen() {
         route = route.copy(destination = WebDestination.Settings)
         navigation().openMap()
