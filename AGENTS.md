@@ -31,7 +31,7 @@ Recommended regular order:
 CI checks for a branch (details in `docs/ci.md`):
 - Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, web tests and gates. Emulator suites do not run there.
 - Extended checks run every four hours on `master` when it has a new commit and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `release-smoke`, `fdroid`, `codeql-kotlin`; `live-backend` only when named.
-- While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies, build or R8 rules: `fdroid`, `instrumented-16kb`, `release-smoke`; a release pull request: `release-smoke` and `fdroid` on its head commit (RELEASE.md):
+- While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies, build or R8 rules: `fdroid`, `instrumented-16kb`, `release-smoke`; a release pull request: `release-smoke`, `instrumented` and `fdroid` on its head commit (RELEASE.md):
   `gh workflow run periodic.yml --ref <branch> -f checks="instrumented screenshots"`
 - Target classes or methods: `-f checks=<lane> -f tests="<Class>[#method],..."`, naming only the lanes that hold those classes.
 - Everything except live backend tests: `gh workflow run periodic.yml --ref <branch>`.
@@ -48,6 +48,7 @@ Live backend tests (real Open-Meteo API; require running emulator/device AND rea
 Screenshot capture (require running emulator/device, uses simulated data):
 - Capture all screens:
   `./gradlew :app:connectedScreenshotTest`
+- The large-window set of the real app shell (phone on its side, foldable, tablet) is `com.cloudbasepredictor.screenshot.LargeScreenScreenshotCaptureTest`; the `screenshots` CI check also writes a contact sheet with the differences to the last `master` run (`docs/ci.md`).
 - Capture a single screen (e.g. Stüve):
   `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.cloudbasepredictor.screenshot.ScreenshotCaptureTest#captureStuveForecast`
 - Pull screenshots from device to local folder:

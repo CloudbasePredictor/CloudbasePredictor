@@ -608,8 +608,9 @@ class ForecastScreenTest {
         assertTrue("Cloud layers should be above rain", layersTop < rainTop)
     }
 
+    /** An upright phone: the rows grow to fill the chart down to the time axis, with no empty bands. */
     @Test
-    fun cloudForecastView_spreadsRowsWhenHeightAllows() {
+    fun cloudForecastView_fillsAPhoneChartWithItsRows() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -623,25 +624,20 @@ class ForecastScreenTest {
             }
         }
 
-        val minimumGapPx = with(composeRule.density) { 24.dp.toPx() }
+        val onePx = 1f
         // No controls lie over the chart, so nothing keeps the rows from its top.
         val topPx = with(composeRule.density) { 8.dp.toPx() }
-        val sunshineBounds = composeRule.onNodeWithTag(CLOUD_SUNSHINE_ROW)
-            .fetchSemanticsNode().boundsInRoot
-        val radiationBounds = composeRule.onNodeWithTag(CLOUD_RADIATION_ROW)
-            .fetchSemanticsNode().boundsInRoot
-        val layersBounds = composeRule.onNodeWithTag(CLOUD_LAYERS_ROW)
-            .fetchSemanticsNode().boundsInRoot
+        val rows = listOf(CLOUD_SUNSHINE_ROW, CLOUD_RADIATION_ROW, CLOUD_LAYERS_ROW, CLOUD_RAIN_ROW)
+            .map { composeRule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        val axis = composeRule.onNodeWithTag(CLOUD_TIME_AXIS_ROW).fetchSemanticsNode().boundsInRoot
 
-        assertTrue("Cloud rows should start at the top of the chart", sunshineBounds.top <= topPx)
-        assertTrue(
-            "Sunshine and radiation rows should spread apart when space allows",
-            radiationBounds.top - sunshineBounds.bottom >= minimumGapPx,
-        )
-        assertTrue(
-            "Radiation and cloud layer rows should spread apart when space allows",
-            layersBounds.top - radiationBounds.bottom >= minimumGapPx,
-        )
+        assertTrue("Cloud rows should start at the top of the chart", rows.first().top <= topPx)
+        rows.zipWithNext().forEach { (upper, lower) ->
+            assertTrue("Rows should touch, not leave a band: $upper, $lower", lower.top - upper.bottom <= onePx)
+        }
+        assertTrue("The rows should reach the time axis", axis.top - rows.last().bottom <= onePx)
+        val layersHeight = with(composeRule.density) { rows[2].height.toDp() }
+        assertTrue("Cloud layers should grow past 144 dp, are $layersHeight", layersHeight > 144.dp)
     }
 
     @Test
