@@ -76,9 +76,8 @@ How the script works:
 
 The screenshots were captured at commit `f1385d8`, the first with the showcase
 days of the Simulated data, on a 1080×1920 emulator at density 420; the map
-(01), the launch-site card (02) and the list of places (07) again with the map
-of search bar chips and sheets, from the release build of the branch that
-brought them.
+(01), the launch-site card (02) and the list of places (07) again after the map
+gained its chips and sheets, from a release build of that version.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
