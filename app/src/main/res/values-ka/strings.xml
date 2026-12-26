@@ -110,6 +110,12 @@
     <string name="about_forecast_data_label">პროგნოზის მონაცემები</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">აპი დიაგრამებს ამ მონაცემებით ითვლის.</string>
+    <string name="about_open_meteo_requests">მოთხოვნები ბოლო 24 საათში: %1$s / %2$s</string>
+    <string name="about_open_meteo_stopped_minute">აპის მიერ ბოლოს შეჩერებული მოთხოვნა: %1$s (ლიმიტი: %2$s წუთში)</string>
+    <string name="about_open_meteo_stopped_hour">აპის მიერ ბოლოს შეჩერებული მოთხოვნა: %1$s (ლიმიტი: %2$s საათში)</string>
+    <string name="about_open_meteo_stopped_day">აპის მიერ ბოლოს შეჩერებული მოთხოვნა: %1$s (ლიმიტი: %2$s დღეში)</string>
+    <string name="about_open_meteo_stopped_busy">აპის მიერ ბოლოს შეჩერებული მოთხოვნა: %1$s (ბევრი მოთხოვნა თქვენი ქსელიდან)</string>
+    <string name="about_open_meteo_refused">Open-Meteo-ს მიერ ბოლოს უარყოფილი მოთხოვნა: %1$s (ძალიან ბევრი მოთხოვნა)</string>
     <string name="about_terrain_label">რელიეფის სიმაღლეები</string>
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>

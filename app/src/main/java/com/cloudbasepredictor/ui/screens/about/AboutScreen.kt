@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.cloudbasepredictor.ui.screens.about
 
 import androidx.compose.foundation.background
@@ -39,15 +41,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.remote.OpenMeteoUsage
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
 import com.cloudbasepredictor.ui.components.readableContentWidth
+import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.screens.forecast.AndroidForecastScreenPlatform
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/CloudbasePredictor"
 private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
@@ -67,8 +74,10 @@ private const val MAPLIBRE_URL = "https://maplibre.org"
 @Composable
 fun AboutRoute(
     onBack: () -> Unit,
+    viewModel: AboutViewModel = metroViewModel(),
 ) {
-    AboutScreen(onBack = onBack)
+    val openMeteoUsage by viewModel.openMeteoUsage.collectAsStateWithLifecycle()
+    AboutScreen(onBack = onBack, openMeteoUsage = openMeteoUsage)
 }
 
 @Composable
@@ -77,6 +86,7 @@ fun AboutScreen(
     modifier: Modifier = Modifier,
     feedbackChatUrl: String = stringResource(R.string.about_feedback_chat_url),
     websiteUrl: String = stringResource(R.string.about_website_url),
+    openMeteoUsage: OpenMeteoUsage? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     val linkColor = MaterialTheme.colorScheme.primary
@@ -214,6 +224,14 @@ fun AboutScreen(
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )
+                        if (openMeteoUsage != null) {
+                            OpenMeteoUsageLines(
+                                usage = openMeteoUsage,
+                                strings = openMeteoUsageStrings(),
+                                formatDateTime = AndroidForecastScreenPlatform::formatDateTime,
+                                modifier = Modifier.padding(start = 12.dp),
+                            )
+                        }
                     },
                 )
 
@@ -334,6 +352,16 @@ fun AboutScreen(
         }
     }
 }
+
+@Composable
+private fun openMeteoUsageStrings() = OpenMeteoUsageStrings(
+    dayCalls = stringResource(R.string.about_open_meteo_requests, "%s", "%s"),
+    stoppedMinute = stringResource(R.string.about_open_meteo_stopped_minute, "%s", "%s"),
+    stoppedHour = stringResource(R.string.about_open_meteo_stopped_hour, "%s", "%s"),
+    stoppedDay = stringResource(R.string.about_open_meteo_stopped_day, "%s", "%s"),
+    stoppedBusyAddress = stringResource(R.string.about_open_meteo_stopped_busy, "%s"),
+    refused = stringResource(R.string.about_open_meteo_refused, "%s"),
+)
 
 @Composable
 private fun AboutSection(
@@ -486,6 +514,7 @@ private fun AboutScreenPreview() {
             onBack = {},
             feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_ENGLISH,
             websiteUrl = PreviewData.ABOUT_WEBSITE_URL_ENGLISH,
+            openMeteoUsage = OpenMeteoUsagePreviewData.usage,
         )
     }
 }
@@ -499,6 +528,7 @@ private fun AboutScreenRussianPreview() {
             onBack = {},
             feedbackChatUrl = PreviewData.ABOUT_FEEDBACK_CHAT_URL_RUSSIAN,
             websiteUrl = PreviewData.ABOUT_WEBSITE_URL_RUSSIAN,
+            openMeteoUsage = OpenMeteoUsagePreviewData.usage,
         )
     }
 }

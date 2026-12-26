@@ -110,6 +110,12 @@
     <string name="about_forecast_data_label">Dados de previsão</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">O app calcula os gráficos a partir destes dados.</string>
+    <string name="about_open_meteo_requests">Pedidos nas últimas 24 horas: %1$s de %2$s</string>
+    <string name="about_open_meteo_stopped_minute">Último pedido interrompido pelo app: %1$s (limite: %2$s por minuto)</string>
+    <string name="about_open_meteo_stopped_hour">Último pedido interrompido pelo app: %1$s (limite: %2$s por hora)</string>
+    <string name="about_open_meteo_stopped_day">Último pedido interrompido pelo app: %1$s (limite: %2$s por dia)</string>
+    <string name="about_open_meteo_stopped_busy">Último pedido interrompido pelo app: %1$s (muitos pedidos da sua rede)</string>
+    <string name="about_open_meteo_refused">Último pedido recusado pelo Open-Meteo: %1$s (demasiados pedidos)</string>
     <string name="about_terrain_label">Altitudes do terreno</string>
     <string name="about_launch_sites_label">Locais de descolagem</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>

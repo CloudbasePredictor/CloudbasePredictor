@@ -110,6 +110,12 @@
     <string name="about_forecast_data_label">ข้อมูลพยากรณ์</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">แอปคำนวณแผนภูมิจากข้อมูลนี้</string>
+    <string name="about_open_meteo_requests">คำขอใน 24 ชั่วโมงล่าสุด: %1$s จาก %2$s</string>
+    <string name="about_open_meteo_stopped_minute">คำขอล่าสุดที่แอปหยุด: %1$s (ขีดจำกัด: %2$s ต่อนาที)</string>
+    <string name="about_open_meteo_stopped_hour">คำขอล่าสุดที่แอปหยุด: %1$s (ขีดจำกัด: %2$s ต่อชั่วโมง)</string>
+    <string name="about_open_meteo_stopped_day">คำขอล่าสุดที่แอปหยุด: %1$s (ขีดจำกัด: %2$s ต่อวัน)</string>
+    <string name="about_open_meteo_stopped_busy">คำขอล่าสุดที่แอปหยุด: %1$s (มีคำขอจำนวนมากจากเครือข่ายของคุณ)</string>
+    <string name="about_open_meteo_refused">คำขอล่าสุดที่ Open-Meteo ปฏิเสธ: %1$s (คำขอมากเกินไป)</string>
     <string name="about_terrain_label">ความสูงของภูมิประเทศ</string>
     <string name="about_launch_sites_label">จุดบินขึ้น</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>

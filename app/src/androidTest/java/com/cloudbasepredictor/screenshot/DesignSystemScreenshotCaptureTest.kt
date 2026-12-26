@@ -35,6 +35,7 @@ import com.cloudbasepredictor.testutil.copyAsShell
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
+import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnPresentation
@@ -915,7 +916,7 @@ class DesignSystemScreenshotCaptureTest {
     fun captureAboutLight() {
         captureScreen("about_light") {
             CloudbasePredictorTheme {
-                AboutScreen(onBack = {})
+                AboutScreen(onBack = {}, openMeteoUsage = OpenMeteoUsagePreviewData.usage)
             }
         }
     }
@@ -924,7 +925,7 @@ class DesignSystemScreenshotCaptureTest {
     fun captureAboutDark() {
         captureScreen("about_dark") {
             CloudbasePredictorTheme(darkTheme = true) {
-                AboutScreen(onBack = {})
+                AboutScreen(onBack = {}, openMeteoUsage = OpenMeteoUsagePreviewData.usage)
             }
         }
     }

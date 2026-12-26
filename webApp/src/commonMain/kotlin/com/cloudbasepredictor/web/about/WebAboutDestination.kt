@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,10 +38,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
+import com.cloudbasepredictor.data.remote.OpenMeteoUsage
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
+import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
+import com.cloudbasepredictor.ui.screens.about.OpenMeteoUsageLines
 import com.cloudbasepredictor.ui.screens.about.ThirdPartyLicenses
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebBuildConfig
@@ -53,12 +57,15 @@ import com.cloudbasepredictor.web.i18n.russianWebStrings
 @Suppress("LongMethod")
 @Composable
 fun WebAboutDestination(
+    readOpenMeteoUsage: suspend () -> OpenMeteoUsage,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     val openUrl: (String) -> Unit = uriHandler::openUri
     val strings = LocalWebStrings.current
+    // As it was when the screen opened; null until it is read.
+    val openMeteoUsage by produceState<OpenMeteoUsage?>(null) { value = readOpenMeteoUsage() }
     var showsLicenses by rememberSaveable { mutableStateOf(false) }
     if (showsLicenses) {
         val close = { showsLicenses = false }
@@ -117,6 +124,13 @@ fun WebAboutDestination(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    openMeteoUsage?.let { usage ->
+                        OpenMeteoUsageLines(
+                            usage = usage,
+                            strings = strings.aboutOpenMeteoUsage,
+                            formatDateTime = WebForecastScreenPlatform::formatDateTime,
+                        )
+                    }
                 }
                 AboutProvider(title = strings.aboutTerrain) {
                     AboutLink(title = TERRAIN_DATA_NAME, url = TERRAIN_DATA_URL, onOpenUrl = openUrl)
@@ -247,7 +261,7 @@ private val ProviderSpacing = 6.dp
 @Composable
 private fun WebAboutDestinationPreview() {
     CloudbasePredictorTheme {
-        WebAboutDestination(onBack = {})
+        WebAboutDestination(readOpenMeteoUsage = { OpenMeteoUsagePreviewData.usage }, onBack = {})
     }
 }
 
@@ -256,7 +270,7 @@ private fun WebAboutDestinationPreview() {
 private fun WebAboutDestinationRussianPreview() {
     CloudbasePredictorTheme {
         CompositionLocalProvider(LocalWebStrings provides russianWebStrings) {
-            WebAboutDestination(onBack = {})
+            WebAboutDestination(readOpenMeteoUsage = { OpenMeteoUsagePreviewData.usage }, onBack = {})
         }
     }
 }

@@ -17,8 +17,8 @@ import kotlinx.serialization.json.Json
  * service allows 600 calls a minute, 5,000 an hour and 10,000 a day to one address; the app stops at half of each,
  * and loads nobody asked for ([unaskedLoad]) at half of that.
  *
- * The hour, the day and the wait are kept in [storage], which browser tabs share; the minute lasts as long as the
- * process. A [storage] that fails costs only that. Safe from any thread: the work happens on [dispatcher].
+ * The hour, the day, the wait and the last stops are kept in [storage], which browser tabs share; the minute lasts as
+ * long as the process. A [storage] that fails costs only that. Safe from any thread: the work happens on [dispatcher].
  */
 class OpenMeteoCallBudget(
     private val storage: KeyValueStorage,
@@ -41,12 +41,16 @@ class OpenMeteoCallBudget(
         if (waitMillis > 0) throw tooManyRequests("Open-Meteo asked to wait.", waitMillis)
         if (weight > 0) {
             // An unasked load names no wait: a tap may still load at once.
-            if (unasked && now < addressBusyUntilMillis) throw tooManyRequests("The address is busy.", null)
-            val untilRoomMillis = Span.entries.maxOf { span ->
-                val stop = if (unasked) span.stop * UNASKED_SHARE else span.stop
-                window(span).millisUntilRoom(weight, stop, span, now)
+            if (unasked && now < addressBusyUntilMillis) {
+                saved = saved.copy(lastStop = OpenMeteoStop(now, OpenMeteoStopReason.BUSY_ADDRESS))
+                throw tooManyRequests("The address is busy.", null)
             }
+            fun stopOf(span: Span) = if (unasked) span.stop * UNASKED_SHARE else span.stop
+            fun millisUntilRoom(span: Span) = window(span).millisUntilRoom(weight, stopOf(span), span, now)
+            val fullest = Span.entries.maxBy(::millisUntilRoom)
+            val untilRoomMillis = millisUntilRoom(fullest)
             if (untilRoomMillis > 0) {
+                saved = saved.copy(lastStop = OpenMeteoStop(now, fullest.reason, stopOf(fullest).toInt()))
                 throw tooManyRequests("The app stops at half of the limit.", untilRoomMillis.takeUnless { unasked })
             }
             count(weight)
@@ -68,7 +72,21 @@ class OpenMeteoCallBudget(
     /** The service answered 429: nothing is sent until its wait is over. */
     suspend fun onRateLimited(retryAfterMillis: Long?) = update { now ->
         val waitMillis = retryAfterMillis?.takeIf { it > 0 } ?: UNNAMED_WAIT_MILLIS
-        saved = saved.copy(waitUntilMillis = maxOf(saved.waitUntilMillis, now + waitMillis))
+        saved = saved.copy(waitUntilMillis = maxOf(saved.waitUntilMillis, now + waitMillis), refusedAtMillis = now)
+    }
+
+    /** For the About screen; counts and stores nothing. */
+    suspend fun usage(): OpenMeteoUsage = withContext(dispatcher) {
+        mutex.withLock {
+            val now = nowMillis()
+            val state = (readStorage() ?: saved).at(now)
+            OpenMeteoUsage(
+                dayCalls = ceil(state.day.callsAt(now, Span.DAY)).toInt(),
+                dayStop = Span.DAY.stop.toInt(),
+                lastStop = state.lastStop,
+                refusedAtMillis = state.refusedAtMillis,
+            )
+        }
     }
 
     private suspend fun update(change: (now: Long) -> Unit) = withContext(dispatcher) {
@@ -118,10 +136,10 @@ class OpenMeteoCallBudget(
     )
 
     @Suppress("MagicNumber") // The limits of the service, see above.
-    private enum class Span(val millis: Long, val stop: Double) {
-        MINUTE(60_000L, 600 * STOP_SHARE),
-        HOUR(3_600_000L, 5_000 * STOP_SHARE),
-        DAY(86_400_000L, 10_000 * STOP_SHARE),
+    private enum class Span(val millis: Long, val stop: Double, val reason: OpenMeteoStopReason) {
+        MINUTE(60_000L, 600 * STOP_SHARE, OpenMeteoStopReason.MINUTE),
+        HOUR(3_600_000L, 5_000 * STOP_SHARE, OpenMeteoStopReason.HOUR),
+        DAY(86_400_000L, 10_000 * STOP_SHARE, OpenMeteoStopReason.DAY),
     }
 
     @Serializable
@@ -129,9 +147,12 @@ class OpenMeteoCallBudget(
         val hour: Window = Window(),
         val day: Window = Window(),
         val waitUntilMillis: Long = 0,
+        val lastStop: OpenMeteoStop? = null,
+        /** The last answer 429. */
+        val refusedAtMillis: Long? = null,
     ) {
         /** A clock that was set back does not make the wait longer than the longest one, a day. */
-        fun at(now: Long) = Saved(
+        fun at(now: Long) = copy(
             hour = hour.at(now, Span.HOUR),
             day = day.at(now, Span.DAY),
             waitUntilMillis = minOf(waitUntilMillis, now + Span.DAY.millis),
@@ -156,6 +177,8 @@ class OpenMeteoCallBudget(
             }
         }
 
+        fun callsAt(now: Long, span: Span) = used + before * (1 - now.mod(span.millis).toDouble() / span.millis)
+
         fun millisUntilRoom(weight: Double, stop: Double, span: Span, now: Long): Long {
             val elapsed = now.mod(span.millis)
             val room = stop - weight
@@ -163,7 +186,7 @@ class OpenMeteoCallBudget(
             return when {
                 // Heavier than the stop itself: it never fits.
                 room < 0 -> span.millis
-                used + before * (1 - elapsed.toDouble() / span.millis) <= room -> 0
+                callsAt(now, span) <= room -> 0
                 used <= room -> millisUntilShareFits(before, room - used) - elapsed
                 else -> span.millis - elapsed + millisUntilShareFits(used, room)
             }.coerceIn(0, Span.DAY.millis)
@@ -179,6 +202,28 @@ class OpenMeteoCallBudget(
         const val UNNAMED_WAIT_MILLIS = 60_000L
     }
 }
+
+/** What the About screen tells about the calls. */
+data class OpenMeteoUsage(
+    /** The calls of the last 24 hours that count towards [dayStop]. */
+    val dayCalls: Int,
+    val dayStop: Int,
+    /** The last request the app did not send. */
+    val lastStop: OpenMeteoStop?,
+    /** When the service last answered 429. */
+    val refusedAtMillis: Long?,
+)
+
+@Serializable
+data class OpenMeteoStop(
+    val atMillis: Long,
+    val reason: OpenMeteoStopReason,
+    /** The calls the app allows itself in that minute, hour or day; null for a busy address. */
+    val limit: Int? = null,
+)
+
+/** The limit that a request did not fit, or the calls of other devices behind the same address. */
+enum class OpenMeteoStopReason { MINUTE, HOUR, DAY, BUSY_ADDRESS }
 
 /** What an answer tells about the calls: its own [cost], and what is left of the [limit] of the whole address. */
 internal class OpenMeteoCallReport(

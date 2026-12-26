@@ -385,6 +385,7 @@ private fun DestinationContent(content: WebAppContent) {
                 .takeUnless { navigation.layout.hasNavigationRail },
         )
         WebDestination.About -> WebAboutDestination(
+            readOpenMeteoUsage = environment.openMeteoUsage,
             onBack = { content.onBack(route.copy(destination = WebDestination.Settings)) },
         )
     }

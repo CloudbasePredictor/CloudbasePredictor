@@ -66,6 +66,7 @@ import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.NAVIGATION_RAIL_WIDTH_DP
 import com.cloudbasepredictor.ui.panes.WindowLayout
+import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
@@ -608,7 +609,7 @@ class ScreenLayoutTest {
         composeRule.checkLayouts(
             cases = layoutCasesWithRail(*LANGUAGES),
             variants = listOf(Unit),
-            content = { AboutScreen(onBack = {}) },
+            content = { AboutScreen(onBack = {}, openMeteoUsage = OpenMeteoUsagePreviewData.usage) },
         ) {
             val controls = nodes(hasClickAction())
             require(controls.size == ABOUT_CONTROL_COUNT) { "${controls.size} controls" }

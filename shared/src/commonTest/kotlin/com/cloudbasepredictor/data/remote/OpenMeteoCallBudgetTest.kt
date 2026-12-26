@@ -290,6 +290,88 @@ class OpenMeteoCallBudgetTest {
     }
 
     @Test
+    fun theUsageNamesTheLimitThatStoppedARequest() = runTest {
+        val app = app()
+        assertEquals(OpenMeteoUsage(0, dayStop = 5_000, lastStop = null, refusedAtMillis = null), app.usage())
+
+        repeat(17) { app.forecast() }
+        assertFails { unaskedLoad { app.forecast() } }
+        assertEquals(OpenMeteoStop(now, OpenMeteoStopReason.MINUTE, limit = 150), app.usage().lastStop)
+
+        now += SECOND
+        repeat(18) { app.forecast() }
+        assertFails { app.forecast() }
+        val inAMinute = OpenMeteoStop(now, OpenMeteoStopReason.MINUTE, limit = 300)
+        assertEquals(inAMinute, app.usage().lastStop)
+        assertEquals(inAMinute, app().usage().lastStop)
+
+        while (runCatching { app.forecast() }.isSuccess || app.usage().lastStop?.reason == inAMinute.reason) {
+            now += 5 * SECOND
+        }
+        assertEquals(OpenMeteoStopReason.HOUR to 2_500, app.usage().lastStop?.run { reason to limit })
+
+        while (app.usage().lastStop?.reason != OpenMeteoStopReason.DAY) {
+            now += 60 * SECOND
+            runCatching { app.forecast() }
+        }
+        assertEquals(5_000, app.usage().lastStop?.limit)
+        assertNull(app.usage().refusedAtMillis)
+    }
+
+    @Test
+    fun theUsageTellsABusyAddressFromALimit() = runTest {
+        val app = app()
+        answer = {
+            json(
+                it, HttpStatusCode.OK,
+                "X-RateLimit-Limit" to "600", "X-RateLimit-Remaining" to "299",
+                "X-RateLimit-Reset" to "${START / SECOND + 40}", "X-RateLimit-Window" to "60",
+            )
+        }
+        app.search()
+        assertFails { unaskedLoad { app.search() } }
+
+        assertEquals(OpenMeteoStop(now, OpenMeteoStopReason.BUSY_ADDRESS, limit = null), app.usage().lastStop)
+    }
+
+    @Test
+    fun aStopOfTheAppKeepsTheRefusalOfTheServiceAndWaitingIsNeither() = runTest {
+        val app = app()
+        answer = { json(it, HttpStatusCode.TooManyRequests) }
+        assertFails { app.search() }
+        val refusedAt = now
+        answer = { json(it) }
+
+        now += 30 * SECOND
+        assertFails { app.search() }
+        assertEquals(OpenMeteoUsage(1, dayStop = 5_000, lastStop = null, refusedAt), app.usage())
+
+        now += 30 * SECOND
+        repeat(35) { app.forecast() }
+        assertFails { app.forecast() }
+        for (restarted in listOf(app, app())) {
+            val usage = restarted.usage()
+            assertEquals(OpenMeteoStop(now, OpenMeteoStopReason.MINUTE, limit = 300), usage.lastStop)
+            assertEquals(refusedAt, usage.refusedAtMillis)
+        }
+    }
+
+    @Test
+    fun theUsageCountsTheLast24HoursAndOpensACountSavedBefore() = runTest {
+        val day = START / DAY
+        val window = """{"index":$day,"used":10.2,"before":100.0}"""
+        val saved = """{"hour":{"index":${day * 24}},"day":$window,"waitUntilMillis":5}"""
+        storage.putString("open_meteo_calls", saved)
+        now = START + DAY / 4
+
+        // Three quarters of the day before still count.
+        assertEquals(OpenMeteoUsage(86, dayStop = 5_000, lastStop = null, refusedAtMillis = null), app().usage())
+        now += DAY
+        assertEquals(8, app().usage().dayCalls)
+        assertEquals(saved, storage.getString("open_meteo_calls"))
+    }
+
+    @Test
     fun aStorageThatFailsStopsNoRequest() = runTest {
         val broken = object : KeyValueStorage by storage {
             override fun getString(key: String): String? = throw StorageUnavailableException("Off")
@@ -299,6 +381,8 @@ class OpenMeteoCallBudgetTest {
         repeat(35) { app.forecast() }
 
         assertFailsWith<RemoteApiException> { app.forecast() }
+        assertEquals(298, app.usage().dayCalls)
+        assertEquals(300, app.usage().lastStop?.limit)
         storage.putString("open_meteo_calls", "not what the app wrote")
         app().forecast()
     }
@@ -318,7 +402,7 @@ class OpenMeteoCallBudgetTest {
     )
 
     /** The requests of the app through its own HTTP client. */
-    private class App(engine: MockEngine, budget: OpenMeteoCallBudget) {
+    private class App(engine: MockEngine, private val budget: OpenMeteoCallBudget) {
         private val client = createCloudbaseHttpClient(
             engine,
             Json { ignoreUnknownKeys = true },
@@ -337,6 +421,8 @@ class OpenMeteoCallBudgetTest {
         suspend fun search() {
             OpenMeteoGeocodingDataSource(client).search("Interlaken")
         }
+
+        suspend fun usage() = budget.usage()
 
         suspend fun modelRun() {
             KtorModelRunApi(client).latestRun(KeyModel.entries.first())
