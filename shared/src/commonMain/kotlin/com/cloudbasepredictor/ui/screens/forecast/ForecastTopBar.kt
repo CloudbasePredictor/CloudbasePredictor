@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Star
@@ -260,7 +261,7 @@ internal fun rememberForecastHeaderWidths(
                     maxLines = 1,
                 ).size.width
                 val paddings = NAME_START_PADDING.roundToPx() + NAME_END_PADDING.roundToPx()
-                (text + paddings + LIST_HINT_SIZE.roundToPx()).toDp().value
+                (text + paddings + LIST_HINT_WIDTH.roundToPx()).toDp().value
             },
             control = with(density) { CONTROL_SIZE.roundToPx().toDp().value },
             viewSegments = mapOf(
@@ -330,7 +331,7 @@ internal fun ForecastPlaceName(
             // ellipsized, and on the web the line never says so, so a long name stayed at full size.
             BoxWithConstraints(contentAlignment = Alignment.CenterStart) {
                 val measurer = rememberTextMeasurer()
-                val hintPx = with(LocalDensity.current) { LIST_HINT_SIZE.roundToPx() }
+                val hintPx = with(LocalDensity.current) { LIST_HINT_WIDTH.roundToPx() }
                 val room = (constraints.maxWidth - hintPx).coerceAtLeast(0)
                 val fontSize = remember(measurer, name, style, room) { placeNameFontSize(measurer, name, style, room) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -341,11 +342,17 @@ internal fun ForecastPlaceName(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    // The name opens the list of places; the button says so to screen readers.
+                    // The name opens the list of places; the button says so to screen readers. The icon is
+                    // mostly empty around its ▾: it takes only the room of the ▾, so that the header keeps
+                    // its controls at the widths it had before.
                     Icon(
                         imageVector = Icons.Filled.ArrowDropDown,
                         contentDescription = null,
-                        modifier = Modifier.size(LIST_HINT_SIZE).testTag(ForecastTestTags.PLACE_NAME_LIST_HINT),
+                        modifier = Modifier
+                            .width(LIST_HINT_WIDTH)
+                            .wrapContentWidth(unbounded = true)
+                            .size(LIST_HINT_SIZE)
+                            .testTag(ForecastTestTags.PLACE_NAME_LIST_HINT),
                     )
                 }
             }
@@ -414,6 +421,9 @@ private val HORIZONTAL_PADDING = 4.dp
 private val NAME_START_PADDING = 4.dp
 private val NAME_END_PADDING = 12.dp
 private val LIST_HINT_SIZE = 20.dp
+
+/** The ▾ of a [LIST_HINT_SIZE] icon is 10/24 of it wide. */
+private val LIST_HINT_WIDTH = 10.dp
 private val ONE_ROW_VERTICAL_PADDING = 4.dp
 private val VIEW_ROW_BOTTOM_PADDING = 4.dp
 // Text measured in whole pixels may need a little more to stay on one line.
