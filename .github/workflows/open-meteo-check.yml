@@ -1,0 +1,89 @@
+name: Open-Meteo answers
+run-name: Open-Meteo answers${{ inputs.request && format(' ({0})', inputs.request) || '' }}
+
+# Asks Open-Meteo once a day for one forecast, through the request and parsing code of the app, and
+# opens an issue when the answer no longer fits the app (docs/ci.md). The models of the app and the
+# foehn requests take turns by the date, each with an issue of its own. Open-Meteo provides its API
+# for free: keep this at one request a day.
+#
+# On master, for one request: gh workflow run open-meteo-check.yml -f request=icon_seamless
+#
+# GitHub disables this workflow after 60 days without repository activity, like every workflow with
+# a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
+on:
+  schedule:
+    - cron: "53 6 * * *"
+  workflow_dispatch:
+    inputs:
+      request:
+        description: >-
+          Request to check: the API name of a model (such as icon_seamless) or foehn-<sector key>;
+          empty takes the one of the day. An unknown name fails and lists the known ones
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-meteo-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check one answer
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      title: ${{ steps.check.outputs.title }}
+      status: ${{ steps.check.outputs.status }}
+      details: ${{ steps.check.outputs.details }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Ask Open-Meteo and check the answer
+        id: check
+        env:
+          REQUEST: ${{ inputs.request }}
+        # Gradle refuses an empty --args.
+        run: ./gradlew :shared:openMeteoCheck ${REQUEST:+"--args=$REQUEST"}
+
+  report:
+    name: Report status
+    needs: check
+    # Only the code of the default branch may change an issue. Without a title nothing was checked.
+    if: >-
+      !cancelled() && needs.check.outputs.title != ''
+      && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # On "unreachable" the issue stays as it is.
+      - name: Open or close the alert issue
+        uses: ./.github/actions/ci-alert
+        with:
+          title: ${{ needs.check.outputs.title }}
+          status: ${{ needs.check.outputs.status }}
+          details: ${{ needs.check.outputs.details }}

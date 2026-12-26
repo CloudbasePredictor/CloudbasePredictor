@@ -113,3 +113,12 @@ val generateTerrainGridIndex by tasks.registering {
 kotlin.sourceSets.named("commonMain") {
     kotlin.srcDir(generateTerrainGridIndex)
 }
+
+// Sends one real request to Open-Meteo, so no other task may depend on it (docs/ci.md, "Open-Meteo answers").
+tasks.register<JavaExec>("openMeteoCheck") {
+    description = "Asks Open-Meteo for one forecast and checks that the answer fits the app (--args=<request id>)."
+    group = "verification"
+    val tests = kotlin.jvm().compilations.getByName("test")
+    classpath(tests.output.allOutputs, tests.runtimeDependencyFiles)
+    mainClass = "com.cloudbasepredictor.data.remote.OpenMeteoCheckMainKt"
+}

@@ -7,7 +7,8 @@ run-name: >-
 # suites, both screenshot sets, the release smoke test of the minified APK, the F-Droid scanner and
 # build, and the CodeQL Kotlin analysis. Live backend tests (real Open-Meteo API) are manual only:
 # they run only when selected (`-f checks=live-backend`), never on the schedule, in the default
-# selection or on a ci-probe push, because upstream slowness fails them. The schedule fires every
+# selection or on a ci-probe push, because upstream slowness fails them (one request a day goes out
+# from open-meteo-check.yml). The schedule fires every
 # four hours; a scheduled run on master is skipped when that commit already passed a scheduled run,
 # or failed one in the last 24 hours (so a red commit is retried once a day, not six times). A
 # failed scheduled run opens an alert issue, and the next passing one closes it.
