@@ -40,9 +40,10 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
         "for likely, a dot in a ring for dangerous foehn; 6/10 tells on how many of 10 such days foehn came " +
         "to the valley. A question mark means that values are missing.",
     helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON; south of the ridge it also " +
-        "checks whether the air at {south} is dry. The numbers count on how many of 10 days like this foehn, and " +
-        "dangerous foehn with gusts of 40 km/h or more, came to the valley stations of the zone in 2024 to 2026. The " +
-        "last day is less certain, and no mark does not mean that it is safe.",
+        "checks whether the air at {south} is dry. North of the ridge in Tyrol, a pool of cold air in the valley " +
+        "lowers the level. The numbers count on how many of 10 days like this foehn, and dangerous foehn with gusts " +
+        "of 40 km/h or more, came to the valley stations of the zone in 2024 to 2026. The last day is less certain, " +
+        "and no mark does not mean that it is safe.",
     tenths = "{n} of 10",
     valleyLine = "Foehn in the valley: on about {n} of 10 days like this",
     dangerLine = "Dangerous at the landing: on about {n} of 10 (gusts of 40 km/h or more)",
