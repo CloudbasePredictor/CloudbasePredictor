@@ -2674,6 +2674,38 @@ async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) 
   await waitForStatus("DENIED", "Near me refused in the question");
   await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: prompt });
 
+  // A browser that keeps saying that it asks after the user allowed: the position it gave proves the grant, so a
+  // second tap, on a device that does not move, shows My location again rather than the question.
+  const { identifier: stillPrompt } = await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      const status = new EventTarget();
+      status.state = "prompt";
+      navigator.permissions.query = () => Promise.resolve(status);
+      Geolocation.prototype.watchPosition = (success) => {
+        setTimeout(() => success({
+          coords: { latitude: ${MOCK_LOCATION.latitude}, longitude: ${MOCK_LOCATION.longitude}, accuracy: 10 },
+          timestamp: Date.now(),
+        }), 300);
+        return 1;
+      };
+    })();`,
+  });
+  await openMap();
+  await tapNearMe();
+  await waitForStatus("FOUND", "Near me with a browser that still says it asks");
+  await pressKey(client, "Escape", 27);
+  await waitForExpression(client, `${card}.style.display === "none"`, timeout, "card closed before the second tap");
+  await recordStates();
+  await tapNearMe();
+  await waitForStatus("FOUND", "a second Near me with a browser that still says it asks");
+  const again = await evaluate(client, cardState);
+  check(
+    "a second Near me shows My location without the question when the browser still says that it asks",
+    again.shown && !again.history.includes("ASKING"),
+    JSON.stringify(again),
+  );
+  await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: stillPrompt });
+
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   // Without coordinates the browser reports that the position is unavailable.
   await client.send("Emulation.setGeolocationOverride", {});

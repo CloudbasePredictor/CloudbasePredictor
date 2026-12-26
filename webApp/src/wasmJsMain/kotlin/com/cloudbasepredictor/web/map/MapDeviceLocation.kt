@@ -50,7 +50,13 @@ internal class MapDeviceLocation(
                 isRequested = false
                 onAccess(LocationAccess.DENIED, null)
             }
-            "prompt" -> onAccess(LocationAccess.ASK, null)
+            // A browser may keep saying that it asks after the user allowed; a position it gave proves the grant.
+            "prompt" -> if (location == null) {
+                onAccess(LocationAccess.ASK, null)
+            } else {
+                isRequested = false
+                onAccess(LocationAccess.ALLOWED, location)
+            }
             // Allowed, or the browser cannot tell: then it asks once the watch starts.
             else -> {
                 onAccess(LocationAccess.ALLOWED, location)
