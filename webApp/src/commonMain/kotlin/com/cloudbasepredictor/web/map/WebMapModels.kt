@@ -14,6 +14,9 @@ import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 data class WebMapMarker(
     val id: String,
@@ -30,9 +33,16 @@ class WebMapPlaces(
     val recent: RecentPlacesStore,
     val timeFormat: LocalTimeFormat,
     val nowMillis: () -> Long,
-    /** The device location as the map learns it; null while it is unknown. */
-    val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
-)
+) {
+    private val device = MutableStateFlow<PlaceLocation?>(null)
+
+    /** The device location as the map learns it, for the distances of the lists; null while it is unknown. */
+    val deviceLocation: StateFlow<PlaceLocation?> = device.asStateFlow()
+
+    fun onDeviceLocationChanged(location: PlaceLocation?) {
+        device.value = location
+    }
+}
 
 enum class WebMapMarkerKind {
     FAVORITE,

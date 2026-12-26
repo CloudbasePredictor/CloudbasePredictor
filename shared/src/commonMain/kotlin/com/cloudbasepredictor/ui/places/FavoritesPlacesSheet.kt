@@ -35,6 +35,7 @@ import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
@@ -116,9 +117,12 @@ fun FavoritesPlacesSheetBody(
     /** Null where places are not added by their coordinates. */
     addManually: AddManually?,
     modifier: Modifier = Modifier,
+    /** Where the device is, once that is known: the distances are measured from it. */
+    deviceLocation: PlaceLocation? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val overview by state.controller.state.collectAsState()
+    val sortByDistance = rememberSortByDistance(deviceLocation)
     val dialogs = rememberPlaceListDialogs()
     Column(modifier = modifier.fillMaxWidth().testTag(FavoritesPlacesTestTags.SHEET)) {
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
@@ -126,7 +130,13 @@ fun FavoritesPlacesSheetBody(
                 strings = strings.places,
                 formatAge = strings::age,
                 errorText = strings::loadError,
-                rows = buildPlacesOverviewRows(current = null, favorites = favorites, state = overview),
+                rows = buildPlacesOverviewRows(
+                    current = null,
+                    favorites = favorites,
+                    state = overview,
+                    device = deviceLocation,
+                    byDistanceFromDevice = sortByDistance?.isSelected == true,
+                ),
                 days = days,
                 selectedDate = null,
                 modelName = (overview.model ?: model).displayName,
@@ -137,6 +147,7 @@ fun FavoritesPlacesSheetBody(
                 onLoad = onLoad,
                 onPlaceActions = dialogs::showActions,
                 onShareAll = onShareAll.takeIf { favorites.isNotEmpty() },
+                sortByDistance = sortByDistance?.takeIf { favorites.size > 1 },
             )
         }
         if (addManually != null) {
@@ -188,7 +199,7 @@ private fun FavoritesPlacesSheetBodyPreview() {
                 onDaySelected = { _, _ -> },
                 onLoad = {},
                 onShareAll = {},
-                addManually = AddManually("Add manually") {},
+                addManually = AddManually(PlacesOverviewPreviewData.addManually) {},
             )
         }
     }

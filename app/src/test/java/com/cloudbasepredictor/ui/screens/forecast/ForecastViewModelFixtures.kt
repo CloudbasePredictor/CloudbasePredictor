@@ -1,13 +1,14 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import androidx.lifecycle.SavedStateHandle
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
@@ -24,11 +25,11 @@ import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.text.AppStringResources
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.testTimeSource
+import java.time.LocalDate
 
 /** Shared parts of the forecast view model tests on the JVM. */
 internal object ForecastViewModelFixtures {
@@ -61,6 +62,7 @@ internal object ForecastViewModelFixtures {
         favoriteWritesSucceed: Boolean = true,
         favorites: List<SavedPlace> = emptyList(),
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
+        deviceLocationState: DeviceLocationState = DeviceLocationState(),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -100,6 +102,7 @@ internal object ForecastViewModelFixtures {
         clock = clock,
         savedState = savedState,
         placesOverviewSource = placesOverviewSource,
+        deviceLocationState = deviceLocationState,
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

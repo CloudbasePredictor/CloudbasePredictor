@@ -12,6 +12,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.places.PlacesOverviewList
 import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
+import com.cloudbasepredictor.ui.places.rememberSortByDistance
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
@@ -44,6 +45,7 @@ internal fun ForecastPlaces(
     val current = uiState.selectedPlace
     val model = placesOverview.state.model ?: uiState.selectedModel
     val dialogs = rememberPlaceListDialogs()
+    val sortByDistance = rememberSortByDistance(placesOverview.deviceLocation)
     val openPlace = { place: SavedPlace ->
         if (place.id != current?.id) actions.onFavoriteSelected(place)
         onDismiss()
@@ -52,7 +54,13 @@ internal fun ForecastPlaces(
         strings = strings.places,
         formatAge = strings::age,
         errorText = strings::loadError,
-        rows = buildPlacesOverviewRows(current, uiState.favoritePlaces, placesOverview.state),
+        rows = buildPlacesOverviewRows(
+            current = current,
+            favorites = uiState.favoritePlaces,
+            state = placesOverview.state,
+            device = placesOverview.deviceLocation,
+            byDistanceFromDevice = sortByDistance?.isSelected == true,
+        ),
         days = dayChips,
         selectedDate = dayChips.getOrNull(uiState.selectedDayIndex)?.date,
         modelName = model.displayName,
@@ -66,6 +74,7 @@ internal fun ForecastPlaces(
         onLoad = actions.onLoadPlaceForecast,
         onPlaceActions = dialogs::showActions,
         onShareAll = shareFavoritesDialog?.let { dialogs::showShareAll },
+        sortByDistance = sortByDistance?.takeIf { uiState.favoritePlaces.size > 1 },
     )
     // The place on screen goes the ways of the star, so that its header and link follow it.
     val isCurrent = { place: SavedPlace -> place.id == current?.id }

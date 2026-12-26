@@ -23,6 +23,7 @@ import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.FavoritesPlacesSheetBody
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
@@ -58,6 +59,8 @@ fun WebFavoritesDialog(
     modifier: Modifier = Modifier,
     onShareClick: () -> Unit = {},
     edits: WebFavoriteEdits = WebFavoriteEdits(),
+    /** Where the map last saw the device: the distances of the list are measured from it. */
+    deviceLocation: PlaceLocation? = null,
 ) {
     val strings = LocalWebStrings.current
     val forecastStrings = remember(strings) { WebForecastScreenStrings(strings) }
@@ -75,6 +78,7 @@ fun WebFavoritesDialog(
                 days = days,
                 units = units,
                 nowMillis = nowMillis,
+                deviceLocation = deviceLocation,
                 strings = forecastStrings,
                 platform = WebForecastScreenPlatform,
                 callbacks = PlaceListCallbacks(

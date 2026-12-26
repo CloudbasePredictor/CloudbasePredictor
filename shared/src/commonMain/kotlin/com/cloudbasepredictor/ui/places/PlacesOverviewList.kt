@@ -24,20 +24,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import com.cloudbasepredictor.ui.screens.forecast.fittingFontSize
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,8 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,15 +62,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.forecast.ForecastAge
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.places.DayKind
-import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.places.DaySummary
 import com.cloudbasepredictor.data.places.GoodHour
 import com.cloudbasepredictor.data.places.NoFlyingReason
@@ -76,14 +81,16 @@ import com.cloudbasepredictor.data.places.SUMMARY_FIRST_HOUR
 import com.cloudbasepredictor.data.places.SUMMARY_LAST_HOUR
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.data.units.DisplayUnits
-import com.cloudbasepredictor.data.units.convertWindSpeedKmh
 import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.convertWindSpeedKmh
 import com.cloudbasepredictor.data.units.formatAltitudeMeters
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
+import com.cloudbasepredictor.ui.screens.forecast.fittingFontSize
 import com.cloudbasepredictor.ui.screens.forecast.thermicStrengthColor
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.roundToInt
@@ -115,6 +122,8 @@ fun PlacesOverviewList(
     onPlaceActions: ((SavedPlace) -> Unit)? = null,
     /** Shares all favorites; without it the header has no button. */
     onShareAll: (() -> Unit)? = null,
+    /** Offers to order the favorites by their distance from the device; null while the device is unknown. */
+    sortByDistance: PlacesSortChoice? = null,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth().testTag(ForecastTestTags.PLACES_LIST)) {
         val actionsWidth = if (onPlaceActions != null) ACTIONS_WIDTH else 0.dp
@@ -128,9 +137,10 @@ fun PlacesOverviewList(
                 .map { cellValue(it, strings, units) }
         }.distinct()
         val reasonStyle = rememberFittedStyle(reasons, MaterialTheme.typography.labelSmall, VALUE_WIDTH)
-        val context = CellContext(strings, units, nowMillis, formatAge, errorText, reasonStyle)
+        val context = CellContext(strings, units, nowMillis, formatAge, errorText, reasonStyle, rows.isFromDevice)
         Column(modifier = Modifier.padding(horizontal = SIDE_PADDING).padding(bottom = 12.dp)) {
             PlacesTitle(strings, modelName, onShareAll)
+            if (sortByDistance != null) SortByDistanceChip(sortByDistance, strings.sortByDistanceFromYou)
             DayHeader(shownDays, selectedDate)
             val currentName = rows.near.firstOrNull { it.isCurrent }?.place?.name
             if (rows.near.isNotEmpty() && currentName != null) {
@@ -144,7 +154,10 @@ fun PlacesOverviewList(
             }
             if (rows.farther.isNotEmpty()) {
                 // Farther from the place on screen; without one, as on the map, the favorites are just a list.
-                if (currentName != null) SectionTitle(strings.fartherSection)
+                when {
+                    rows.isByDistanceFromDevice -> SectionTitle(strings.byDistanceFromYouSection)
+                    currentName != null -> SectionTitle(strings.fartherSection)
+                }
                 rows.farther.forEach {
                     PlaceRow(
                         it, true, shownDays, selectedDate, context, onDaySelected, onPlaceSelected, onLoad,
@@ -174,7 +187,33 @@ private class CellContext(
     val errorText: (ForecastLoadError) -> String,
     /** The style of the reasons without good hours, the same in all cells. */
     val reasonStyle: TextStyle,
+    /** The distances are measured from the device. */
+    val isFromDevice: Boolean = false,
 )
+
+@Composable
+private fun SortByDistanceChip(choice: PlacesSortChoice, label: String) {
+    FilterChip(
+        selected = choice.isSelected,
+        onClick = { choice.onChange(!choice.isSelected) },
+        label = { Text(label, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Outlined.NearMe, contentDescription = null, modifier = Modifier.size(16.dp)) },
+        modifier = Modifier.padding(horizontal = 4.dp).testTag(ForecastTestTags.PLACES_SORT_BY_DISTANCE),
+    )
+}
+
+/** The choice of ordering the favorites by their distance from the device. */
+class PlacesSortChoice(val isSelected: Boolean, val onChange: (Boolean) -> Unit)
+
+/**
+ * The choice of ordering the favorites by their distance from [device], kept while the list is open and when
+ * the device turns; null while [device] is unknown. The list starts in its usual order.
+ */
+@Composable
+fun rememberSortByDistance(device: PlaceLocation?): PlacesSortChoice? {
+    var isSelected by rememberSaveable { mutableStateOf(false) }
+    return device?.let { PlacesSortChoice(isSelected) { isSelected = it } }
+}
 
 @Composable
 private fun PlacesTitle(strings: PlacesOverviewStrings, modelName: String, onShareAll: (() -> Unit)?) {
@@ -349,6 +388,20 @@ private fun PlaceNameAndActions(
     }
 }
 
+/** Under the name: the distance and, where it matters, how old the forecast is. */
+private fun placeDetails(row: PlacesOverviewRow, isFarther: Boolean, context: CellContext): String {
+    if (row.isCurrent) return context.strings.shownNow
+    val forecast = row.entry.forecast
+    return listOfNotNull(
+        row.distanceMeters?.let { meters ->
+            val distance = formatDistance(meters, context.units, context.strings)
+            if (context.isFromDevice) context.strings.distanceFromYou.replace("%s", distance) else distance
+        },
+        forecast?.takeIf { isFarther || it.isOutdated(context.nowMillis) }
+            ?.let { context.formatAge(forecastAge(it.fetchedAtMillis, context.nowMillis)) },
+    ).joinToString(" · ")
+}
+
 @Composable
 private fun PlaceName(
     row: PlacesOverviewRow,
@@ -364,14 +417,7 @@ private fun PlaceName(
     val contentColor = if (row.isCurrent) colors.onPrimaryContainer else colors.onSurface
     val forecast = row.entry.forecast
     val error = row.entry.error
-    val details = when {
-        row.isCurrent -> context.strings.shownNow
-        else -> listOfNotNull(
-            row.distanceMeters?.let { formatDistance(it, context.units, context.strings) },
-            forecast?.takeIf { isFarther || it.isOutdated(context.nowMillis) }
-                ?.let { context.formatAge(forecastAge(it.fetchedAtMillis, context.nowMillis)) },
-        ).joinToString(" · ")
-    }
+    val details = placeDetails(row, isFarther, context)
     Column(
         modifier = modifier
             .heightIn(min = MIN_TOUCH)

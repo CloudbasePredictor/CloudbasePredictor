@@ -54,6 +54,7 @@ internal fun FavoritesSheet(
     onDismiss: () -> Unit,
     edits: FavoriteEdits = FavoriteEdits(),
     onPlaceDayClick: (SavedPlace, String) -> Unit = { place, _ -> onPlaceClick(place) },
+    deviceLocation: PlaceLocation? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -78,6 +79,7 @@ internal fun FavoritesSheet(
             onAddManualClick = onAddManualClick,
             onShareClick = onShareClick,
             edits = edits,
+            deviceLocation = deviceLocation,
             modifier = Modifier.navigationBarsPadding(),
         )
     }
@@ -104,6 +106,7 @@ private fun FavoritesSheetContent(
     modifier: Modifier = Modifier,
     onPlaceDayClick: (SavedPlace, String) -> Unit = { place, _ -> onPlaceClick(place) },
     edits: FavoriteEdits = FavoriteEdits(),
+    deviceLocation: PlaceLocation? = null,
 ) {
     val context = LocalContext.current
     FavoritesPlacesSheetBody(
@@ -129,6 +132,7 @@ private fun FavoritesSheetContent(
         onShareAll = onShareClick,
         addManually = AddManually(stringResource(R.string.action_add_manually), onAddManualClick),
         modifier = modifier,
+        deviceLocation = deviceLocation,
     )
 }
 

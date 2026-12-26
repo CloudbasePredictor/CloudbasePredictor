@@ -53,4 +53,10 @@ data class PlacesOverviewStrings(
     val renameTitle: String,
     /** In the header of the list: the link of all favorites. */
     val shareAll: String,
+    /** `%s` is a distance measured from the device. */
+    val distanceFromYou: String,
+    /** The choice that orders the favorites by their distance from the device. */
+    val sortByDistanceFromYou: String,
+    /** Above the favorites in that order. */
+    val byDistanceFromYouSection: String,
 )

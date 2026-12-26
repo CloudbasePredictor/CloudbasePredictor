@@ -203,6 +203,7 @@ fun CloudbaseWebApp(
                     } else if (showFavorites) {
                         FavoritesList(
                             environment = environment,
+                            mapPlaces = mapPlaces,
                             favoritePlaces = favoritePlaces,
                             preferences = preferences,
                             timeFormat = mapPlaces.timeFormat,
@@ -257,6 +258,7 @@ private fun rememberMapPlaces(
 @Composable
 private fun FavoritesList(
     environment: WebAppEnvironment,
+    mapPlaces: WebMapPlaces,
     favoritePlaces: List<SavedPlace>,
     preferences: WebPreferencesState,
     timeFormat: LocalTimeFormat,
@@ -270,6 +272,7 @@ private fun FavoritesList(
     val scope = rememberCoroutineScope()
     val state = rememberFavoritesPlacesState(environment.placesOverviewSource, repository::now)
     val isVisible by environment.isPageVisible.collectAsState()
+    val deviceLocation by mapPlaces.deviceLocation.collectAsState()
     val model = preferences.forecastModel
     FavoritesPlacesEffects(state, favoritePlaces, model, isVisible)
     val forecastTexts = LocalWebStrings.current.forecast
@@ -294,6 +297,7 @@ private fun FavoritesList(
         onDismiss = onDismiss,
         onShareClick = onShareClick,
         edits = edits,
+        deviceLocation = deviceLocation,
     )
 }
 
@@ -412,6 +416,7 @@ private fun WebPanes(content: WebAppContent) {
                 nowMillis = environment.nowMillis,
                 terrainHeightsRepository = environment.terrainHeightsRepository,
                 placesOverviewSource = environment.placesOverviewSource,
+                deviceLocation = content.mapPlaces.deviceLocation,
                 isPageVisible = environment.isPageVisible,
                 preferences = content.preferences,
                 favoritePlaces = content.favoritePlaces,

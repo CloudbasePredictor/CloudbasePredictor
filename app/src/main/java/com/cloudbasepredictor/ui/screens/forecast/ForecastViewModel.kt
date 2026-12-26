@@ -25,6 +25,7 @@ import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.map.MapLayerRepository
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.places.PlacesOverviewController
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
@@ -93,6 +94,8 @@ class ForecastViewModel(
     /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
     @Assisted savedState: SavedStateHandle,
     placesOverviewSource: PlacesOverviewSource,
+    /** Where the map last saw the device, for the distances of the list of places. */
+    deviceLocationState: DeviceLocationState,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -315,7 +318,8 @@ class ForecastViewModel(
     val placesOverview: StateFlow<ForecastPlacesOverview> = combine(
         placesOverviewController.state,
         forecastClock(clock::nowMillis) { now -> now + AGE_UPDATE_MILLIS },
-    ) { state, _ -> ForecastPlacesOverview(state, clock.nowMillis()) }
+        deviceLocationState.location,
+    ) { state, _, device -> ForecastPlacesOverview(state, clock.nowMillis(), device) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

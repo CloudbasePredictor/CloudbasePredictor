@@ -53,6 +53,7 @@ internal fun FavoritesDialogsRoute(
     val sharedFavoritesSelection by viewModel.sharedFavoritesSelection.collectAsStateWithLifecycle()
     val receivedSharedLinks by viewModel.receivedSharedFavoritesLinks.collectAsStateWithLifecycle()
     val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
+    val deviceLocation by viewModel.deviceLocation.collectAsStateWithLifecycle()
     val model by placesViewModel.model.collectAsStateWithLifecycle()
     val timeFormat = rememberLocalTimeFormat()
     val isStarted = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
@@ -71,6 +72,7 @@ internal fun FavoritesDialogsRoute(
             nowMillis = placesViewModel.nowMillis(),
             onLoad = placesViewModel::load,
             edits = FavoriteEdits(onRename = viewModel::renameFavorite, onDelete = viewModel::deleteFavorite),
+            deviceLocation = deviceLocation,
         ),
         opensAtStart = uiState.startWithFavorites,
         sharedFavoritesImport = sharedFavoritesImport,
@@ -154,6 +156,7 @@ internal fun FavoritesDialogs(
             onPlaceDayClick = onPlaceDayClick,
             onLoad = places.onLoad,
             edits = places.edits,
+            deviceLocation = places.deviceLocation,
             onAddManualClick = {
                 state.isListOpen = false
                 state.isManualOpen = true
@@ -236,9 +239,11 @@ internal class FavoritesPlacesContent(
     val nowMillis: Long,
     val onLoad: (SavedPlace) -> Unit,
     val edits: FavoriteEdits = FavoriteEdits(),
+    /** Where the map last saw the device: the distances of the list are measured from it. */
+    val deviceLocation: PlaceLocation? = null,
 ) {
     fun copyWithEdits(edits: FavoriteEdits) =
-        FavoritesPlacesContent(state, model, days, units, nowMillis, onLoad, edits)
+        FavoritesPlacesContent(state, model, days, units, nowMillis, onLoad, edits, deviceLocation)
 }
 
 /** The list of places without saved forecasts, for previews and tests of the dialogs. */
