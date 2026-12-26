@@ -2529,7 +2529,7 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const isCardShown = `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`;
   check("close button hides the selection card", !await evaluate(client, isCardShown));
 
-  const nearMe = await exerciseNearMe(client, origin, openMap, elementCenter);
+  const nearMe = await exerciseNearMe(client, origin, openMap, elementCenter, apiMocks);
   const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   await client.send("Emulation.setGeolocationOverride", position);
@@ -2588,7 +2588,7 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
 // refusal says where to allow it, the question of the browser shows while it is open, a fix that does not come
 // is waited for until the card says so, and a fix that comes then shows "My location" at the device, whose
 // "Show forecast" opens the forecast there. Escape, as Back, closes the card.
-async function exerciseNearMe(client, origin, openMap, elementCenter) {
+async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // NEAR_ME_TIMEOUT of the shared code: how long Near me waits for a fix.
   const nearMeTimeoutMillis = 15_000;
@@ -2720,9 +2720,17 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
 
   await tapNearMe();
   await waitForStatus("FOUND", "Near me for the forecast");
+  // The forecast of the device is not the place that the mocks expect.
+  apiMocks.location = null;
+  const requestsBefore = apiMocks.forecastRequestParams.length;
   await clickPoint(client, await elementCenter(".cloudbase-map-confirm"));
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of my location");
   const hash = await evaluate(client, "location.hash");
+  // Its request comes before the mocks expect their place again.
+  const askedForMyLocation = () => apiMocks.forecastRequestParams.slice(requestsBefore)
+    .some((request) => Math.abs(Number(request.latitude) - position.latitude) < 1e-3);
+  for (let waited = 0; !askedForMyLocation() && waited < timeout; waited += 100) await delay(100);
+  apiMocks.location = MOCK_LOCATION;
   const route = new URLSearchParams(hash.slice(hash.indexOf("?") + 1));
   check(
     "Show forecast of My location opens the forecast at the device",
