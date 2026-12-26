@@ -1,0 +1,62 @@
+<!-- Generated from scripts/store/launcher-icon.svg by scripts/store/render-launcher-icon.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <path
+        android:name="cloud"
+        android:pathData="M124 281V257H385A17 17 0 0 0 384 224A80 80 0 0 0 304 155A100 100 0 0 0 117 159L110 166A59 58 0 0 0 59 223A59 58 0 0 0 124 281Z"
+        android:fillColor="#E9F7F0"
+        android:strokeColor="#9ACEB5"
+        android:strokeWidth="13.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="canopy"
+        android:pathData="M105 174C138 120 294 120 327 174Q216 159 105 174Z"
+        android:fillColor="#1AFF9A"
+        android:strokeColor="#13AD69"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="ribs"
+        android:pathData="M148 167Q154 145 177 127M196 161Q201 140 221 125M244 161Q250 140 270 125M292 167Q299 145 320 129"
+        android:strokeColor="#72FFC6"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="lines"
+        android:pathData="M154 170L210 247M216 166V247M278 170L222 247"
+        android:strokeColor="#4B6559"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="head"
+        android:pathData="M204.5 264A11.5 11.5 0 0 0 227.5 264A11.5 11.5 0 0 0 204.5 264Z"
+        android:fillColor="#102920" />
+    <path
+        android:name="helmet"
+        android:pathData="M199 257Q216 250 233 257"
+        android:strokeColor="#102920"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="body"
+        android:pathData="M216 264V308"
+        android:strokeColor="#102920"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:name="limbs"
+        android:pathData="M198 301L216 287L234 301M203 331L216 308L233 329"
+        android:strokeColor="#102920"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

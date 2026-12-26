@@ -3,9 +3,9 @@
 // Renders the Google Play hi-res icon and feature graphic, and the framed
 // pictures of the README.
 //
-// - docs/store/images/icon.png: 512x512 32-bit PNG (RGBA, fully opaque), from
-//   the adaptive launcher icon layers (white background shape + xxxhdpi
-//   foreground), composed with ImageMagick.
+// - docs/store/images/icon.png and the same icon for F-Droid in fastlane/:
+//   512x512 32-bit PNG (RGBA, fully opaque), from the launcher icon source
+//   scripts/store/launcher-icon.svg, drawn with ImageMagick.
 // - docs/store/images/featureGraphic.png: 1024x500, an HTML template with the
 //   brand colours, the icon and crops of the phone screenshots, rendered with
 //   Playwright Chromium.
@@ -24,7 +24,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { describe, launcherIconArgs, magick } from "./launcher-icon.mjs";
+import { describe, magick, renderStoreIcons } from "./launcher-icon.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const imagesDirectory = join(repositoryRoot, "docs/store/images");
@@ -58,7 +58,6 @@ const PLAY_SCREENSHOTS = {
 const PLAY_SCREEN = { width: 1080, height: 1920 };
 const WEB_ADDRESS = "cloudbasepredictor.github.io";
 
-const ICON_SIZE = 512;
 const FEATURE = { width: 1024, height: 500 };
 
 // Brand colours from app/src/main/java/com/cloudbasepredictor/ui/theme/Color.kt.
@@ -70,14 +69,6 @@ const COLORS = {
   iceBlue: "#9FC9F3",
   white: "#FBFDFF",
 };
-
-function renderIcon(outputPath) {
-  magick([
-    ...launcherIconArgs(ICON_SIZE),
-    // Play asks for a 32-bit PNG: keep an (opaque) alpha channel.
-    "-alpha", "set", "-strip", `PNG32:${outputPath}`,
-  ]);
-}
 
 function dataUri(path, mime) {
   return `data:${mime};base64,${readFileSync(path).toString("base64")}`;
@@ -251,11 +242,9 @@ async function renderFramedScreenshots() {
 
 async function main() {
   mkdirSync(imagesDirectory, { recursive: true });
-  const iconPath = join(imagesDirectory, "icon.png");
-  renderIcon(iconPath);
-  console.log(`wrote ${iconPath} (${describe(iconPath)})`);
+  for (const path of renderStoreIcons()) console.log(`wrote ${path} (${describe(path)})`);
   const featurePath = join(imagesDirectory, "featureGraphic.png");
-  await renderFeatureGraphic(iconPath, featurePath);
+  await renderFeatureGraphic(join(imagesDirectory, "icon.png"), featurePath);
   console.log(`wrote ${featurePath} (${describe(featurePath)})`);
   await renderPlayScreenshots();
   await renderFramedScreenshots();
