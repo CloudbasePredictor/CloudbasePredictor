@@ -67,6 +67,32 @@ class MapButtonPlacementTest {
         assertEquals(400 - column.full, placement.columnY)
     }
 
+    @Test
+    fun aTurnedMap_countsNorthInTheColumn() {
+        // North above the layers: 48 + 8 + 48.
+        val withNorth = MapButtonColumn(upper = 104, zoom = 104, lower = 48, gap = 8)
+        val tall = placeMapButtons(withNorth, room(aboveAttribution = 420))
+        assertEquals(ZoomPlace.COLUMN, tall.zoom)
+        assertEquals(420 - 16 - withNorth.full, tall.columnY)
+
+        // Room for the column without north, 224, but not with it, 280.
+        val short = placeMapButtons(withNorth, room(aboveAttribution = 330))
+        assertEquals(ZoomPlace.BESIDE, short.zoom)
+        assertEquals(330 - 16 - withNorth.essential, short.columnY)
+    }
+
+    @Test
+    fun aTurnedMap_withACard_givesZoomWayFirst() {
+        val withNorth = MapButtonColumn(upper = 104, zoom = 104, lower = 48, gap = 8)
+        val beside = placeMapButtons(withNorth, room(aboveAttribution = 600, cardHeight = 300, hasCard = true))
+        assertEquals(ZoomPlace.BESIDE, beside.zoom)
+        assertEquals(600 - 300 - withNorth.essential, beside.columnY)
+
+        val none = placeMapButtons(withNorth, room(aboveAttribution = 600, cardHeight = 380, hasCard = true))
+        assertEquals(ZoomPlace.NONE, none.zoom)
+        assertNull(none.columnY)
+    }
+
     private fun room(
         aboveAttribution: Int,
         cardHeight: Int = 16,

@@ -104,7 +104,10 @@ private fun LayoutCheck.checkZoomButtons(
     if (zoomButtons.isEmpty()) {
         val attribution = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
         val lowest = if (card != null && !isBesideCard) card.top - MAP_CARD_SLOT_TOP_PADDING_DP else attribution.top
-        val room = lowest - (topEnd.boundsDp().bottom + MAP_BUTTON_GAP_DP)
+        // North, shown on a turned map, stands above the layers and takes its room from the column.
+        val north = nodes(hasTestTag(MapTestTags.NORTH_BUTTON)).filter { it.layoutInfo.isPlaced }
+        val northRoom = if (north.isEmpty()) 0f else MAP_BUTTON_SIZE_DP + MAP_BUTTON_GAP_DP
+        val room = lowest - (topEnd.boundsDp().bottom + MAP_BUTTON_GAP_DP) - northRoom
         require(room < MAP_BUTTON_COLUMN_WITH_ZOOM_DP - 1) {
             "+ and − are missing although $room dp would hold the column with them"
         }
@@ -220,8 +223,9 @@ internal const val MAP_BUTTONS_ABOVE_ATTRIBUTION_DP = 32f
 
 // The layer and location buttons with the gaps below each: 48 + 8 + 48 + 8 dp.
 internal const val MAP_BUTTON_GROUP_DP = 112f
-// The column with + and −: the layers, +, − and the location, each with the gap below it.
+// The column with + and −: the layers, +, − and the location, each with the gap below it, without north.
 private const val MAP_BUTTON_COLUMN_WITH_ZOOM_DP = 224f
+private const val MAP_BUTTON_SIZE_DP = 48f
 // + and − beside the layers and the location reach 8 dp higher than the layers.
 private const val MAP_ZOOM_BESIDE_DP = 120f
 // The card slot's top padding and the gap below its message line, which is there also while
