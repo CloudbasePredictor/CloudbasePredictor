@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.content.ContextWrapper
 import androidx.lifecycle.ViewModelStore
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
@@ -163,7 +164,7 @@ class PlacesOverviewViewModelTest {
                 favorites = listOf(CURRENT, NEAR, FAR),
                 placesOverviewSource = AppPlacesOverviewSource(
                     forecastRepository = repository,
-                    dataSourceRepository = sources,
+                    isReal = { sources.preference.value == DataSourcePreference.REAL },
                     cacheStore = store,
                     terrainHeightsRepository = terrain,
                     json = json,

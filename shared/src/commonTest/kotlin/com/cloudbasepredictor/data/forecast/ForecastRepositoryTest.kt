@@ -453,6 +453,75 @@ class ForecastRepositoryTest {
         assertNull(fixture.repository.peek(PLACE, MODEL))
     }
 
+    @Test
+    fun aDownloadIsSavedAndOpensAfterARestartWithoutARequest() = runTest {
+        val fixture = fixture()
+        fixture.load()
+        val downloaded = fixture.repository.peek(PLACE, MODEL)
+        val restarted = fixture(store = fixture.store)
+
+        restarted.load(forceRefresh = false)
+
+        assertEquals(downloaded, restarted.repository.peek(PLACE, MODEL))
+        assertEquals(0, restarted.api.forecastRequests)
+        assertEquals(0, restarted.terrainRequests)
+    }
+
+    @Test
+    fun aRefreshDownloadsAForecastWhoseRunIsUnknown() = runTest {
+        val fixture = fixture()
+
+        repeat(2) { fixture.load(forceRefresh = true) }
+
+        assertEquals(2, fixture.api.forecastRequests)
+    }
+
+    @Test
+    fun forecastExpiresAtMidnightOfTheLocation() = runTest {
+        val fixture = fixture()
+        // 21:30 UTC is 22:30 in Berlin, before the next model update at 00:00 UTC.
+        fixture.nowMillis = NOW + 9 * HOUR + HOUR / 2
+        fixture.api.nextResponse = response().copy(timezone = "Europe/Berlin", utcOffsetSeconds = 3_600)
+
+        fixture.load()
+
+        assertEquals(NOW + 11 * HOUR, fixture.repository.peek(PLACE, MODEL)?.expiresAtMillis(MODEL))
+    }
+
+    @Test
+    fun theModelRunIsSavedWithTheForecastAndDecidesWhenItIsOutdated() = runTest {
+        val asked = mutableListOf<ForecastModel>()
+        val lookup = ModelRunLookup { model, _, _ -> asked += model; D2_RUN }
+        val fixture = fixture(modelRuns = lookup)
+        fixture.load()
+        val restarted = fixture(store = fixture.store, modelRuns = lookup)
+        restarted.nowMillis = NOW + HOUR
+
+        restarted.load(forceRefresh = false)
+
+        assertEquals(listOf(MODEL), asked)
+        val opened = requireNotNull(restarted.repository.peek(PLACE, MODEL))
+        assertEquals(D2_RUN, opened.modelRun)
+        val due = D2_RUN.nextRunExpectedAtMillis(NOW)
+        assertEquals(due, opened.expiresAtMillis(MODEL))
+        assertFalse(opened.isOutdatedFor(MODEL, dayIndex = 0, nowMillis = due - 1))
+        assertTrue(opened.isOutdatedFor(MODEL, dayIndex = 1, nowMillis = due))
+        assertFalse(opened.isOutdatedFor(MODEL, dayIndex = 2, nowMillis = due))
+    }
+
+    @Test
+    fun aForecastSavedWithoutARunStillOpens() = runTest {
+        val fixture = fixture()
+        fixture.store.upsert(record())
+        fixture.api.failure = IOException("offline")
+
+        fixture.load(forceRefresh = false)
+
+        val opened = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+        assertNull(opened.modelRun)
+        assertEquals(nextExpectedModelUpdateMillis(NOW, MODEL), opened.expiresAtMillis(MODEL))
+    }
+
     /** A download that a source change or a cleared cache made obsolete fails and keeps nothing. */
     private suspend fun assertSuperseded(load: suspend () -> Unit) {
         val error = runCatching { load() }.exceptionOrNull()
@@ -484,16 +553,19 @@ class ForecastRepositoryTest {
         networkGate: Gate? = null,
         model: ForecastModel = MODEL,
         terrain: KeyValueStorage = InMemoryKeyValueStorage(),
-    ) = Fixture(this, networkGate, model, terrain)
+        store: GatedStore = GatedStore(),
+        modelRuns: ModelRunLookup = ModelRunLookup.NONE,
+    ) = Fixture(this, networkGate, model, terrain, store, modelRuns)
 
     private class Fixture(
         scope: TestScope,
         networkGate: Gate?,
         private val model: ForecastModel,
         terrain: KeyValueStorage,
+        val store: GatedStore,
+        modelRuns: ModelRunLookup,
     ) {
         private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
-        val store = GatedStore()
         val source = MutableStateFlow(DataSourcePreference.REAL)
         val api = FakeApi(networkGate, model)
         var nowMillis = NOW
@@ -506,7 +578,7 @@ class ForecastRepositoryTest {
                 ForecastSnapshot(nowMillis, resolvedModel = model, forecastDays = days)
             },
             store = store,
-            modelRuns = ModelRunLookup.NONE,
+            modelRuns = modelRuns,
             terrain = TerrainHeightsRepository(
                 storage = terrain,
                 fetch = { _, _ ->
@@ -611,6 +683,8 @@ class ForecastRepositoryTest {
         /** Noon UTC of the first day in the responses below. */
         private const val NOW = 4_070_952_000_000L
         private const val HOUR = 3_600_000L
+        /** ICON D2 of 09:00 UTC, available since 11:00. */
+        private val D2_RUN = ModelRun(KeyModel.ICON_D2, NOW - 3 * HOUR, NOW - HOUR, updateIntervalMillis = 3 * HOUR)
         private val HEIGHTS = List(25) { 100.0 + it }
         private val PLACE = SavedPlace("brauneck", "Brauneck", 47.663, 11.523)
 

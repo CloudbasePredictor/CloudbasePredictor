@@ -54,7 +54,6 @@ class WebForecastPresentationTest {
                 hourlyData = sampleHourlyData(),
                 resolvedModel = ForecastModel.ICON_EU,
                 fetchedAtMillis = NOW_MILLIS,
-                fromCache = false,
             ),
             mode = ForecastMode.THERMIC,
             dayIndex = 0,
@@ -78,7 +77,6 @@ class WebForecastPresentationTest {
                     hourlyData = sampleHourlyData(),
                     resolvedModel = ForecastModel.ICON_EU,
                     fetchedAtMillis = NOW_MILLIS,
-                    fromCache = false,
                 ),
                 mode = ForecastMode.STUVE,
                 dayIndex = 99,
@@ -113,7 +111,6 @@ class WebForecastPresentationTest {
                     hourlyData = sampleHourlyData(),
                     resolvedModel = ForecastModel.ICON_EU,
                     fetchedAtMillis = NOW_MILLIS,
-                    fromCache = false,
                 ),
                 mode = ForecastMode.THERMIC,
                 dayIndex = 0,
@@ -200,7 +197,7 @@ class WebForecastPresentationTest {
     fun savedForecastPastItsUpdateTimeIsMarkedStaleWithTheReason() {
         val input = presentationInput(sampleHourlyData())
         val expired = input.copy(
-            result = input.result.copy(fromCache = true, expiresAtMillis = NOW_MILLIS),
+            result = input.result.copy(expiresAtMillis = NOW_MILLIS),
             refreshError = ForecastLoadError.Offline,
         )
 
@@ -260,7 +257,7 @@ class WebForecastPresentationTest {
     private fun presentationInput(data: HourlyForecastData) = WebForecastPresentationInput(
         location = PlaceLocation(47.67, 11.56, "Brauneck"),
         requestedModel = ForecastModel.ICON_D2,
-        result = WebForecastResult(data, ForecastModel.ICON_EU, NOW_MILLIS, false),
+        result = WebForecastResult(data, ForecastModel.ICON_EU, NOW_MILLIS),
         mode = ForecastMode.THERMIC,
         dayIndex = 0,
         hour = 12,

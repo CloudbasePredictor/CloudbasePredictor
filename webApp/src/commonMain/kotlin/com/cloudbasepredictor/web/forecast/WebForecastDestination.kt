@@ -28,9 +28,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.model.forecastHorizonDays
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
@@ -60,6 +60,7 @@ import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
+import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
@@ -67,6 +68,7 @@ import com.cloudbasepredictor.data.forecast.FIRST_LATER_DAY_INDEX
 import com.cloudbasepredictor.data.forecast.FORECAST_CACHE_RETENTION_MILLIS
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
+import com.cloudbasepredictor.data.forecast.forecastLoadController
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
@@ -91,7 +93,8 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 fun WebForecastDestination(
     routeState: WebRouteState,
-    repository: WebForecastRepository,
+    repository: ForecastRepository,
+    nowMillis: () -> Long,
     terrainHeightsRepository: TerrainHeightsRepository,
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
@@ -134,7 +137,7 @@ fun WebForecastDestination(
     val currentRoute by rememberUpdatedState(routeState)
     // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
     val point = location.copy(name = null)
-    val controller = rememberForecastController(point, currentRoute, repository) { currentRoute }
+    val controller = rememberForecastController(point, currentRoute, repository, nowMillis) { currentRoute }
     val loadState by controller.state.collectAsState()
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
@@ -147,7 +150,8 @@ fun WebForecastDestination(
     }
     val foehn by remember(point, foehnStates) { foehnStates.observe(point.latitude, point.longitude) }
         .collectAsState(null)
-    val readyState = loadState.value?.let { loaded ->
+    val shown = remember(loadState.value, routeState.model) { loadState.value?.toWebForecastResult(routeState.model) }
+    val readyState = shown?.let { loaded ->
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
         rememberReadyState(
             routeState = routeState,
@@ -155,7 +159,7 @@ fun WebForecastDestination(
             foehn = foehn,
             isLoading = loadState.isLoading,
             refreshError = loadState.error,
-            repository = repository,
+            readClock = nowMillis,
             visibleTopAltitudeKm = visibleTopAltitudeKm,
             preferences = preferences,
             favoritePlaces = favoritePlaces,
@@ -181,8 +185,8 @@ fun WebForecastDestination(
         current = location.resolveWebForecastPlace(favoritePlaces),
         favoritePlaces = favoritePlaces,
         model = routeState.model,
-        shownForecastAtMillis = loadState.value?.fetchedAtMillis,
-        nowMillis = repository::now,
+        shownForecastAtMillis = loadState.value?.updatedAtUtcMillis,
+        nowMillis = nowMillis,
     )
     val routeForDate: (PlaceLocation, String) -> WebRouteState? = { place, date ->
         val index = lastDays.indexOfFirst { it.date == date }
@@ -322,34 +326,18 @@ private const val PLACES_OVERVIEW_READ_MILLIS = 5 * 60_000L
 private fun rememberForecastController(
     point: PlaceLocation,
     routeState: WebRouteState,
-    repository: WebForecastRepository,
+    repository: ForecastRepository,
+    nowMillis: () -> Long,
     currentRoute: () -> WebRouteState,
-): ForecastLoadController<WebForecastResult> {
+): ForecastLoadController<ForecastSnapshot> {
     val model = routeState.model
     val controller = remember(point, model, repository) {
-        val location = requireNotNull(routeState.location)
-        ForecastLoadController(
-            fetch = { forceRefresh ->
-                val result = repository.load(
-                    location = location,
-                    requestedModel = model,
-                    forecastDays = model.forecastHorizonDays,
-                    forceRefresh = forceRefresh,
-                )
-                val now = repository.now()
-                val shownData = result.hourlyData.withoutPastDays(now)
-                val route = currentRoute()
-                val selectedDay = route.withSelectedDate(shownData.firstShownDateAt(now)).dayIndex.coerceIn(
-                    0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
-                )
-                if (!shownData.hasRequiredForecastInputs(selectedDay, route.hour)) {
-                    throw IncompleteForecastDataException()
-                }
-                result
-            },
-            refreshAtMillis = WebForecastResult::refreshAtMillis,
-            nowMillis = repository::now,
-            readSaved = { repository.savedForecast(location, model) },
+        forecastLoadController(
+            repository = repository,
+            place = SavedPlace.fromCoordinates(point.latitude, point.longitude),
+            model = model,
+            nowMillis = nowMillis,
+            accept = { snapshot -> requireShowable(snapshot, currentRoute(), nowMillis()) },
         )
     }
     LaunchedEffect(controller) { controller.load() }
@@ -359,6 +347,15 @@ private fun rememberForecastController(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
     }
     return controller
+}
+
+/** Throws when the day and hour of [route] cannot be drawn from [snapshot]. */
+private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, now: Long) {
+    val shownData = snapshot.hourlyData?.withoutPastDays(now) ?: throw IncompleteForecastDataException()
+    val selectedDay = route.withSelectedDate(shownData.firstShownDateAt(now)).dayIndex.coerceIn(
+        0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
+    )
+    if (!shownData.hasRequiredForecastInputs(selectedDay, route.hour)) throw IncompleteForecastDataException()
 }
 
 /** [result] with the terrain heights around [point]; the first ones of a new place follow a moment later. */
@@ -384,7 +381,7 @@ private fun rememberReadyState(
     foehn: FoehnState?,
     isLoading: Boolean,
     refreshError: ForecastLoadError?,
-    repository: WebForecastRepository,
+    readClock: () -> Long,
     visibleTopAltitudeKm: Float,
     preferences: WebPreferencesState,
     favoritePlaces: List<SavedPlace>,
@@ -393,13 +390,13 @@ private fun rememberReadyState(
 ): ForecastReadyUiState? {
     val forecastStrings = LocalWebStrings.current.forecast
     val location = requireNotNull(routeState.location)
-    val nowMillis by remember(result) { repository.clockFor(result) }.collectAsState(repository.now())
+    val nowMillis by remember(result) { clockFor(result, readClock) }.collectAsState(readClock())
     val datedRoute = rememberDatedRoute(
         routeState = routeState,
         hourlyData = result.hourlyData,
         isLoading = isLoading,
         nowMillis = nowMillis,
-        readClock = repository::now,
+        readClock = readClock,
         onRouteChanged = onRouteChanged,
         onDayUnavailable = onDayUnavailable,
     )
@@ -440,9 +437,9 @@ private fun rememberReadyState(
     }
     // The age moves on every minute without preparing the charts again.
     val age by remember(result) {
-        forecastClock(repository::now) { now -> now + AGE_UPDATE_MILLIS }
+        forecastClock(readClock) { now -> now + AGE_UPDATE_MILLIS }
             .map { now -> forecastAge(result.fetchedAtMillis, now) }
-    }.collectAsState(forecastAge(result.fetchedAtMillis, repository.now()))
+    }.collectAsState(forecastAge(result.fetchedAtMillis, readClock()))
     return readyState?.copy(age = age)
 }
 
@@ -483,7 +480,7 @@ private fun rememberDatedRoute(
 /** The screen without a forecast that can be shown: it loads, or says why there is none. */
 private fun messageState(
     routeState: WebRouteState,
-    loadState: ForecastLoadController.State<WebForecastResult>,
+    loadState: ForecastLoadController.State<ForecastSnapshot>,
     place: SavedPlace,
     favoritePlaces: List<SavedPlace>,
 ): ForecastUiState {
@@ -512,8 +509,8 @@ private fun messageState(
 }
 
 /** The time, emitted again when the date at the location or the freshness of [result] changes. */
-private fun WebForecastRepository.clockFor(result: WebForecastResult): Flow<Long> =
-    forecastClock(::now) { now ->
+private fun clockFor(result: WebForecastResult, readClock: () -> Long): Flow<Long> =
+    forecastClock(readClock) { now ->
         val tooOldAtMillis = result.fetchedAtMillis + FORECAST_CACHE_RETENTION_MILLIS + 1
         val laterDaysOutdatedAtMillis = result.modelRun?.laterDaysOutdatedAtMillis ?: Long.MAX_VALUE
         listOf(

@@ -179,30 +179,3 @@ private class LoadedForecastHeader(
 
 private fun LoadedForecast.toPlaceSummary(summary: ForecastSummary, nextExpectedUpdateMillis: Long) =
     LoadedForecastHeader(resolvedModel, fetchedAtMillis, modelRun).toPlaceSummary(summary, nextExpectedUpdateMillis)
-
-/**
- * The [PlacesOverviewSource] of saved forecasts: their summaries come from [summaries], a download from
- * [download], which saves it like the forecast screen does. A place loaded from the list waits for its
- * terrain heights too, for a moment, so that its summary matches the chart.
- */
-class SavedPlacesOverviewSource(
-    private val summaries: ForecastSummaryStore,
-    private val download: suspend (SavedPlace, ForecastModel) -> LoadedForecast,
-    private val awaitTerrain: suspend (SavedPlace) -> Unit = {},
-    private val inMemory: (SavedPlace, ForecastModel) -> LoadedForecast? = { _, _ -> null },
-    private val mayLoad: () -> Boolean = { true },
-) : PlacesOverviewSource {
-    /** Kept as long as the source: one per page or per process. */
-    override val loadBudget = PlacesLoadBudget()
-
-    override suspend fun saved(places: List<SavedPlace>, model: ForecastModel): Map<String, PlaceForecastSummary> =
-        summaries.saved(places, model) { inMemory(it, model) }
-
-    override suspend fun load(place: SavedPlace, model: ForecastModel): PlaceForecastSummary {
-        val forecast = download(place, model)
-        awaitTerrain(place)
-        return summaries.summarize(place, model, forecast, keep = true)
-    }
-
-    override fun mayLoadByItself(): Boolean = mayLoad()
-}

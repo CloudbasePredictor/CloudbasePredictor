@@ -2,10 +2,14 @@
 
 package com.cloudbasepredictor.web
 
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.foehn.FoehnRepository
+import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
+import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
+import com.cloudbasepredictor.data.places.AppPlacesOverviewSource
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.remote.KtorModelRunApi
@@ -21,8 +25,7 @@ import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.isAndroidDevice
 import com.cloudbasepredictor.web.favorites.isAppleDevice
-import com.cloudbasepredictor.web.forecast.WebForecastRepository
-import com.cloudbasepredictor.web.forecast.WebForecastSource
+import com.cloudbasepredictor.web.forecast.CachePlaceIdSource
 import com.cloudbasepredictor.web.i18n.WebLanguages
 import com.cloudbasepredictor.web.i18n.browserLanguageTag
 import com.cloudbasepredictor.web.launch.KtorLaunchSiteSnapshotSource
@@ -86,9 +89,17 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     return WebAppEnvironment(
         forecastRepository = forecastRepository,
         terrainHeightsRepository = terrainHeightsRepository,
-        placesOverviewSource = forecastRepository.placesOverviewSource(terrainHeightsRepository) {
-            !browserAsksToSaveData()
-        },
+        nowMillis = ::browserCurrentTimeMillis,
+        placesOverviewSource = CachePlaceIdSource(
+            AppPlacesOverviewSource(
+                forecastRepository = forecastRepository,
+                isReal = { true },
+                cacheStore = cacheStore,
+                terrainHeightsRepository = terrainHeightsRepository,
+                json = json,
+                allowsBackgroundData = { !browserAsksToSaveData() },
+            ),
+        ),
         isPageVisible = isPageVisible,
         foehnRepository = foehnRepository(cacheStore, remoteDataSource, preferences, json),
         preferences = preferences,
@@ -121,24 +132,19 @@ private fun webForecastRepository(
     cacheStore: BrowserIndexedDbForecastCacheStore,
     json: Json,
     terrainHeights: TerrainHeightsRepository,
-) = WebForecastRepository(
-    source = WebForecastSource { location, requestedModel, forecastDays ->
-        remoteDataSource.getHourlyForecastWithFallback(
-            latitude = location.latitude,
-            longitude = location.longitude,
-            requestedModel = requestedModel,
-            forecastDays = forecastDays,
-        )
-    },
-    cacheStore = cacheStore,
-    json = json,
-    nowMillis = ::browserCurrentTimeMillis,
+): ForecastRepository = DefaultForecastRepository(
+    source = MutableStateFlow(DataSourcePreference.REAL),
+    fetch = remoteDataSource::getHourlyForecastWithFallback,
+    madeUp = { _, _, _, _ -> error("The web shows real forecasts only.") },
+    store = cacheStore,
     modelRuns = ModelRunRepository(
         fetch = KtorModelRunApi(httpClient, cacheBustingMillis = ::browserCurrentTimeMillis)::latestRun,
         nowMillis = ::browserCurrentTimeMillis,
     ),
-    terrainHeights = terrainHeights::saved,
-    askForTerrain = terrainHeights::askWithForecast,
+    terrain = terrainHeights,
+    json = json,
+    nowMillis = ::browserCurrentTimeMillis,
+    dispatcher = Dispatchers.Default,
 )
 
 /** Saved with the forecasts; asked for only while the setting is on. */
