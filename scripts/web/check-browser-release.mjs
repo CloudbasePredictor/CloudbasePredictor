@@ -1245,6 +1245,8 @@ function installDeterministicApiMocks(client) {
     // Requests for the metadata file of a model, which names its latest run, and their paths.
     modelRunRequests: 0,
     modelRunPaths: [],
+    // When the last of them was answered, by the real clock.
+    lastModelRunAtMillis: 0,
     // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
     modelRunClockOffsetMillis: 0,
     // The cell of each requested file of the terrain grid, such as "47/11".
@@ -1324,6 +1326,7 @@ async function fulfillModelRunRequest(client, params, url, state) {
   }
   state.modelRunRequests++;
   state.modelRunPaths.push(metaPath);
+  state.lastModelRunAtMillis = Date.now();
   const nowSeconds = Math.floor((Date.now() + state.modelRunClockOffsetMillis) / 1_000);
   const availableAt = nowSeconds - 30 * 60;
   const metadata = {
@@ -4675,6 +4678,11 @@ async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
   await open("thermic", { width: 1440, height: 900 });
   results.refreshTabs = await tabToControl(client, "Refresh");
   check("Tab reaches Refresh", results.refreshTabs !== null);
+  // A run that is newer than the forecast, and that a download now has for certain: Refresh downloads.
+  // Refresh reads the runs again only once the ones it read last are a minute old.
+  const runsReadAgain = () => delay(Math.max(0, apiMocks.lastModelRunAtMillis + 61_000 - Date.now()));
+  apiMocks.modelRunClockOffsetMillis = 15 * 60_000;
+  await runsReadAgain();
   let answer;
   apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
   const before = apiMocks.forecastRequests;
@@ -4707,10 +4715,32 @@ async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
     "refresh done",
   );
   await delay(500);
+  // No newer model run than the forecast just loaded: Refresh downloads nothing and is done at once,
+  // neither stuck as running nor disabled, and keeps the focus.
   const afterRefresh = apiMocks.forecastRequests;
   await pressKey(client, "Enter", 13);
-  await checkEventually("Refresh keeps the focus while it runs", () => apiMocks.forecastRequests, (count) => count > afterRefresh);
+  const upToDate = await waitForAccessibility(
+    client,
+    (nodes) => refreshButton(nodes) !== undefined && !isRunning(nodes),
+    timeout,
+    "Refresh without a newer model run",
+  ).catch(() => accessibilitySnapshot(client));
+  await delay(1_000);
+  const idleButton = refreshButton(await accessibilitySnapshot(client));
+  results.upToDateRefresh = { name: idleButton?.name, properties: idleButton?.properties };
+  check(
+    "Refresh without a newer model run downloads nothing and is ready again",
+    apiMocks.forecastRequests === afterRefresh && refreshButton(upToDate) !== undefined && !isRunning(upToDate) &&
+      idleButton !== undefined && !isRunning([idleButton]) && idleButton.properties?.disabled !== true,
+    JSON.stringify({ downloads: apiMocks.forecastRequests - afterRefresh, ...results.upToDateRefresh }),
+  );
+  // A newer run again: the next Enter still reaches Refresh and downloads.
+  apiMocks.modelRunClockOffsetMillis = 30 * 60_000;
+  await runsReadAgain();
+  await pressKey(client, "Enter", 13);
+  await checkEventually("Refresh keeps the focus after it ran", () => apiMocks.forecastRequests, (count) => count > afterRefresh);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the refresh");
+  apiMocks.modelRunClockOffsetMillis = 0;
 
   // A narrower window: the header goes from one row to two, and the chart tab keeps the focus.
   const wind = config.browser.forecastModes.find(({ routeValue }) => routeValue === "wind").controlName;
