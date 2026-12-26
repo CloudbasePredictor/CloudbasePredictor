@@ -2,12 +2,8 @@
 
 package com.cloudbasepredictor.ui.screens.map
 
-import android.view.WindowManager
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -122,12 +118,8 @@ internal fun MapSearchWindow(
         onDismissRequest = state::dismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        // Below Android 11 the keyboard reaches the insets of the window only when the window resizes for it.
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            @Suppress("DEPRECATION")
-            window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        }
+        // A dialog that draws under the system bars resizes for the keyboard below Android 12 and hands its
+        // inset to the panel from 12 on, which pads for it either way.
         MapSearchPanel(state = state, strings = strings, onRowClick = onRowClick, onStarClick = onStarClick)
     }
 }

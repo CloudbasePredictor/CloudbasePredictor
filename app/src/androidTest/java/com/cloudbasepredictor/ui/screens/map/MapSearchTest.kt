@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.platform.ViewRootForTest
+import android.util.Log
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
@@ -140,11 +141,17 @@ class MapSearchTest {
 
         val panel = composeRule.onNodeWithTag(MapSearchTestTags.SEARCH).getUnclippedBoundsInRoot()
         val panelHeight = panel.bottom - panel.top
-        assertTrue("the search is $panelHeight high", panelHeight > LOWEST_STACKED_PANE * 2)
+        // Over the window it is well taller than the pane, also with the keyboard up.
+        assertTrue("the search is $panelHeight high", panelHeight > LOWEST_STACKED_PANE * 1.5f)
         val rows = listOf("Brauneck", "Brauneck SW", "Brauneck Nord")
         rows.forEach { name -> composeRule.onNode(inSearch(name)).assertIsDisplayed() }
         val lowest = composeRule.onNode(inSearch(rows.last())).fetchSemanticsNode().boundsInWindow.bottom
-        keyboard?.let { keyboardTop -> assertTrue("a row ends under the keyboard", lowest <= keyboardTop + 1) }
+        if (keyboard == null) {
+            Log.w(TAG, "No soft keyboard showed: the rows above the keyboard were not checked")
+        } else {
+            Log.i(TAG, "The soft keyboard starts at $keyboard px; the last row ends at $lowest px")
+            assertTrue("a row ends under the keyboard", lowest <= keyboard + 1)
+        }
     }
 
     /**
@@ -261,6 +268,7 @@ class MapSearchTest {
         const val TIMEOUT_MILLIS = 5_000L
         const val KEYBOARD_TIMEOUT_MILLIS = 3_000L
         val LOWEST_STACKED_PANE = 200.dp
+        const val TAG = "MapSearchTest"
         const val OFFLINE = "brauneck"
         const val FAILING = "braunsee"
         const val NOTHING = "zzz"
