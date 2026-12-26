@@ -1817,11 +1817,17 @@ async function exerciseForecastMapPanel(client) {
     `chart ${open.height} -> ${dragged.height} px after 80 px`,
   );
   await sendTouch(client, "touchCancel", []);
-  await delay(500);
-  const rested = await chartBounds();
+  const isOpenAgain = ({ height }) => Math.abs(height - open.height) <= 1;
+  const cancelledAt = performance.now();
+  let rested = await chartBounds();
+  // A busy machine starts the way back late.
+  while (!isOpenAgain(rested) && performance.now() - cancelledAt < timeout) {
+    await delay(250);
+    rested = await chartBounds();
+  }
   check(
     "map panel opens again after an interrupted drag",
-    Math.abs(rested.height - open.height) <= 1,
+    isOpenAgain(rested),
     `chart ${dragged.height} -> ${rested.height} px`,
   );
 
