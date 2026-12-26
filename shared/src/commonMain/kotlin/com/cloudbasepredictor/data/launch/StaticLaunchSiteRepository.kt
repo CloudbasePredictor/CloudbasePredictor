@@ -53,7 +53,7 @@ class StaticLaunchSiteRepository(
 
     /**
      * The name index of the snapshot, loaded and parsed once. Null while it cannot be read (no network on the
-     * web, a snapshot without an index, a damaged file); the next call tries again.
+     * web, no index anywhere, a damaged file); the next call tries again. Concurrent calls share one load.
      */
     suspend fun getNameIndex(): LaunchSiteNameIndex? {
         cachedNameIndex?.let { return it }
@@ -64,9 +64,9 @@ class StaticLaunchSiteRepository(
 
     @Suppress("TooGenericExceptionCaught")
     private suspend fun loadNameIndex(): LaunchSiteNameIndex? {
-        val file = loadManifestOnce()?.nameIndex ?: return null
+        val file = loadManifestOnce()?.nameIndex
         return try {
-            LaunchSiteNameIndex.parse(source.loadNameIndex(file))
+            source.loadNameIndex(file)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Throwable) {

@@ -27,7 +27,12 @@ data class LaunchSiteNameIndexFile(
     val entryCount: Int = 0,
     val bytes: Long = 0,
     val sha256: String = "",
-)
+) {
+    companion object {
+        /** The paths a client accepts for the index: a plain file name next to the manifest. */
+        val PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
+    }
+}
 
 @Serializable
 data class LaunchSiteSnapshotAttribution(

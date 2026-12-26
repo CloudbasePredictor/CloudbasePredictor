@@ -84,6 +84,7 @@ object NetworkModule {
         context: Context,
         httpClient: HttpClient,
         json: Json,
+        @ApplicationScope scope: CoroutineScope,
     ): StaticLaunchSiteRepository {
         val assets = context.applicationContext.assets
         val bundled = BundledLaunchSiteSnapshot { relativePath ->
@@ -101,6 +102,7 @@ object NetworkModule {
                 baseUrl = CachingLaunchSiteSnapshotSource.PUBLISHED_SNAPSHOT_URL,
                 cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.BUNDLED_ASSET_DIRECTORY),
                 bundled = bundled,
+                refreshScope = scope,
             ),
         )
     }

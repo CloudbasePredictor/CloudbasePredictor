@@ -199,9 +199,9 @@ class StaticLaunchSiteRepositoryTest {
             return ParaglidingEarthFeatureCollection(features = features)
         }
 
-        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String {
+        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
             nameIndexLoads++
-            return nameIndexText()
+            return file?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
         }
     }
 
@@ -227,7 +227,7 @@ class StaticLaunchSiteRepositoryTest {
         val source = FakeSnapshotSource(nameIndexFile = null)
 
         assertNull(StaticLaunchSiteRepository(source).getNameIndex())
-        assertEquals(0, source.nameIndexLoads)
+        assertEquals(1, source.nameIndexLoads, "the source decides, it may have a local copy")
     }
 
     @Test

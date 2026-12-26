@@ -34,19 +34,21 @@ internal class SearchQueryKey(text: String) {
 /** A folded name, prepared once and matched against many queries. */
 internal class SearchNameKey(name: String) {
     private val folded: String = name.foldForSearch()
-    private val words: List<String> = folded.searchWords()
 
-    fun match(query: SearchQueryKey): MatchTier? {
-        val text = query.folded
-        return when {
-            text.isEmpty() -> null
-            folded == text -> MatchTier.EXACT
-            folded.startsWith(text) -> MatchTier.PREFIX
-            folded.contains(" $text") -> MatchTier.WORD_PREFIX
-            query.words.size > 1 && query.words.all { queryWord -> words.any { it.startsWith(queryWord) } } ->
-                MatchTier.ALL_WORDS
-            else -> null
-        }
+    fun match(query: SearchQueryKey): MatchTier? = matchFolded(folded, query)
+}
+
+/** The tier at which the folded [name] matches [query], or null when it does not. */
+internal fun matchFolded(name: String, query: SearchQueryKey): MatchTier? {
+    val text = query.folded
+    return when {
+        text.isEmpty() -> null
+        name == text -> MatchTier.EXACT
+        name.startsWith(text) -> MatchTier.PREFIX
+        name.contains(" $text") -> MatchTier.WORD_PREFIX
+        query.words.size > 1 && query.words.all { word -> name.startsWith(word) || name.contains(" $word") } ->
+            MatchTier.ALL_WORDS
+        else -> null
     }
 }
 

@@ -10,13 +10,15 @@ internal fun String.foldForSearch(): String {
     val builder = StringBuilder(length)
     var pendingSpace = false
     for (char in this) {
-        val folded = if (char in COMBINING_MARKS) "" else foldChar(char)
+        val single = foldSingle(char)
+        val separates = single == SEPARATES && char !in COMBINING_MARKS && char !in MULTI_LETTER_FOLDS
         when {
-            folded == null -> pendingSpace = builder.isNotEmpty()
-            folded.isNotEmpty() -> {
+            separates -> pendingSpace = builder.isNotEmpty()
+            single == SEPARATES && char in COMBINING_MARKS -> Unit
+            else -> {
                 if (pendingSpace) builder.append(' ')
                 pendingSpace = false
-                builder.append(folded)
+                if (single == SEPARATES) builder.append(MULTI_LETTER_FOLDS.getValue(char)) else builder.append(single)
             }
         }
     }
@@ -26,9 +28,20 @@ internal fun String.foldForSearch(): String {
 /** The words of a folded text. */
 internal fun String.searchWords(): List<String> = if (isEmpty()) emptyList() else split(' ')
 
-/** The folded form of one character, or null for a character that separates words. */
-private fun foldChar(char: Char): CharSequence? {
-    MULTI_LETTER_FOLDS[char]?.let { return it }
+/**
+ * The one character [char] folds to, or [SEPARATES] for a character that separates words, a combining mark and
+ * a letter of [MULTI_LETTER_FOLDS]. Plain ASCII, nearly all of the launch-site names, takes the first branches.
+ */
+private fun foldSingle(char: Char): Char = when (char) {
+    in 'a'..'z', in '0'..'9' -> char
+    in 'A'..'Z' -> char + ('a' - 'A')
+    else -> foldNonAscii(char)
+}
+
+@Suppress("ReturnCount")
+private fun foldNonAscii(char: Char): Char {
+    if (char in COMBINING_MARKS || char in MULTI_LETTER_FOLDS) return SEPARATES
+    if (char.code < LATIN_START) return if (char.isLetterOrDigit()) char.lowercaseChar() else SEPARATES
     val code = char.code
     val tableFold = when (code) {
         in LATIN_START..LATIN_END -> LATIN_FOLDS[code - LATIN_START]
@@ -36,12 +49,13 @@ private fun foldChar(char: Char): CharSequence? {
         else -> NO_FOLD
     }
     return when {
-        tableFold != NO_FOLD -> tableFold.toString()
-        else -> OTHER_FOLDS[char]?.toString()
-            ?: char.takeIf(Char::isLetterOrDigit)?.lowercase()
+        tableFold != NO_FOLD -> tableFold
+        else -> OTHER_FOLDS[char] ?: if (char.isLetterOrDigit()) char.lowercaseChar() else SEPARATES
     }
 }
 
+/** Not a character of any name: marks a separator in [foldSingle]. */
+private const val SEPARATES = '\u0000'
 private const val NO_FOLD = '.'
 private val COMBINING_MARKS = '\u0300'..'\u036f'
 

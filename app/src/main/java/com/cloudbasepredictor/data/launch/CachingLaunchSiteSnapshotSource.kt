@@ -11,6 +11,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -34,9 +35,9 @@ fun interface BundledLaunchSiteSnapshot {
  *   dataset invalidates exactly the tiles that changed. The APK carries a compact copy of every tile;
  *   it is used while the bundled manifest lists the same hash, which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
- * - The name index (`names.tsv`) is kept the same way as a tile, against the hash the manifest lists for it.
+ * - The name index (`names.tsv`) answers from a local copy at once; see [loadNameIndex].
  *
- * Callers run this on an IO dispatcher.
+ * Callers run this on an IO dispatcher. [refreshScope] outlives a screen (the application scope).
  */
 class CachingLaunchSiteSnapshotSource(
     private val httpClient: HttpClient,
@@ -44,11 +45,20 @@ class CachingLaunchSiteSnapshotSource(
     baseUrl: String,
     private val cacheDir: File,
     private val bundled: BundledLaunchSiteSnapshot,
+    private val refreshScope: CoroutineScope,
 ) : LaunchSiteSnapshotSource {
     private val normalizedBaseUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
     private val manifestFile = File(cacheDir, MANIFEST_PATH)
     private val validatorsFile = File(cacheDir, VALIDATORS_PATH)
 
+    private val nameIndexCache = LaunchSiteNameIndexCache(
+        httpClient = httpClient,
+        baseUrl = normalizedBaseUrl,
+        cacheDir = cacheDir,
+        bundled = bundled,
+        bundledEntry = { loadBundledManifest()?.nameIndex },
+        refreshScope = refreshScope,
+    )
     private val bundledManifestMutex = Mutex()
     private var bundledManifestLoaded = false
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
@@ -78,15 +88,8 @@ class CachingLaunchSiteSnapshotSource(
         )
     }
 
-    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String {
-        require(NAME_INDEX_PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
-        return loadSnapshotFile(
-            path = file.path,
-            sha256 = file.sha256,
-            bundledSha256 = { loadBundledManifest()?.nameIndex?.takeIf { it.path == file.path }?.sha256 },
-            parse = ByteArray::decodeToString,
-        )
-    }
+    /** See [LaunchSiteNameIndexCache.load]. */
+    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? = nameIndexCache.load(file)
 
     /**
      * One file of the snapshot: the stored copy when its hash is current, else the bundled one when the bundled
@@ -203,11 +206,10 @@ class CachingLaunchSiteSnapshotSource(
         private const val ETAG_LINE = 0
         private const val LAST_MODIFIED_LINE = 1
         private val TILE_PATH_PATTERN = Regex("""tiles/\d{1,3}/\d{1,3}\.json""")
-        private val NAME_INDEX_PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
     }
 }
 
-private fun ensureSuccess(response: HttpResponse) {
+internal fun ensureSuccess(response: HttpResponse) {
     if (!response.status.isSuccess()) {
         throw RemoteApiException(
             statusCode = response.status.value,
@@ -216,14 +218,14 @@ private fun ensureSuccess(response: HttpResponse) {
     }
 }
 
-private fun readOrNull(file: File): ByteArray? =
+internal fun readOrNull(file: File): ByteArray? =
     runCatching { file.takeIf(File::isFile)?.readBytes() }.rethrowError().getOrNull()
 
 /** Only exceptions mean an unusable file; an [Error] such as [OutOfMemoryError] must not be hidden. */
 private fun <T> Result<T>.rethrowError(): Result<T> = onFailure { if (it is Error) throw it }
 
 /** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */
-private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
+internal fun writeAtomically(file: File, bytes: ByteArray): Boolean {
     val stored = runCatching {
         file.parentFile?.mkdirs()
         val temporary = File(file.parentFile, "${file.name}.tmp")
@@ -233,5 +235,5 @@ private fun writeAtomically(file: File, bytes: ByteArray): Boolean {
     return stored.getOrDefault(false)
 }
 
-private fun sha256(bytes: ByteArray): String =
+internal fun sha256(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

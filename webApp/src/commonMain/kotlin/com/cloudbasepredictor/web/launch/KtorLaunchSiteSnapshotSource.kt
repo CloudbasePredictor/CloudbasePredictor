@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.launch
 
+import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndexFile
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
@@ -37,11 +38,12 @@ class KtorLaunchSiteSnapshotSource(
         return response.body()
     }
 
-    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile): String {
-        require(NAME_INDEX_PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
+    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
+        if (file == null) return null
+        require(LaunchSiteNameIndexFile.PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
         val response = httpClient.get("$normalizedBaseUrl${file.path}")
         ensureSuccess(response)
-        return response.bodyAsText()
+        return LaunchSiteNameIndex.parse(response.bodyAsText())
     }
 
     private fun ensureSuccess(response: HttpResponse) {
@@ -51,9 +53,5 @@ class KtorLaunchSiteSnapshotSource(
                 message = "Launch-site snapshot request returned HTTP ${response.status.value}.",
             )
         }
-    }
-
-    private companion object {
-        val NAME_INDEX_PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
     }
 }

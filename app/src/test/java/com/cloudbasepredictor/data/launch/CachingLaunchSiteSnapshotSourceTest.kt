@@ -6,12 +6,19 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
@@ -21,6 +28,8 @@ class CachingLaunchSiteSnapshotSourceTest {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val server = FakeSnapshotServer()
+    private val refreshJob = SupervisorJob()
+    private val refreshScope = CoroutineScope(refreshJob + Dispatchers.IO)
 
     @Test
     fun offlineAfterBrowsing_reusesStoredManifestAndTiles() = runBlocking {
@@ -89,28 +98,34 @@ class CachingLaunchSiteSnapshotSourceTest {
     fun nameIndex_bundledCopyWithThePublishedHashIsUsedWithoutDownload() = runBlocking {
         val tiles = mapOf(ALPS to tileJson("Beatenberg"))
         server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
-        val bundled = bundledSnapshot("v1", tiles, namesTsv("Beatenberg"))
+        val source = source(bundledSnapshot("v1", tiles, namesTsv("Beatenberg")))
 
-        val source = source(bundled)
-        val index = source.loadNameIndex(checkNotNull(source.loadManifest().nameIndex))
+        val index = source.loadNameIndex(source.loadManifest().nameIndex)
+        awaitRefresh()
 
-        assertEquals(namesTsv("Beatenberg"), index)
+        assertEquals(listOf("Beatenberg"), index?.siteNames())
         assertEquals(0, server.tileRequests.count { it == NAMES })
     }
 
     @Test
-    fun nameIndex_aNewerPublishedIndexIsDownloadedStoredAndReadOffline() = runBlocking {
+    fun nameIndex_aNewerPublishedIndexAnswersLocallyAtOnceAndIsStoredForTheNextLoad() = runBlocking {
         val tiles = mapOf(ALPS to tileJson("Beatenberg"))
         val bundled = bundledSnapshot("v0", tiles, namesTsv("Old name"))
         server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        server.holdNames = CompletableDeferred()
         val online = source(bundled)
-        assertEquals(namesTsv("Beatenberg"), online.loadNameIndex(checkNotNull(online.loadManifest().nameIndex)))
+
+        // The download is held, yet the bundled index answers.
+        val first = online.loadNameIndex(online.loadManifest().nameIndex)
+        assertEquals(listOf("Old name"), first?.siteNames())
+        checkNotNull(server.holdNames).complete(Unit)
+        awaitRefresh()
 
         server.offline = true
         val offline = source(bundled)
-        val index = offline.loadNameIndex(checkNotNull(offline.loadManifest().nameIndex))
+        val next = offline.loadNameIndex(offline.loadManifest().nameIndex)
 
-        assertEquals(namesTsv("Beatenberg"), index)
+        assertEquals(listOf("Beatenberg"), next?.siteNames())
         assertEquals(1, server.tileRequests.count { it == NAMES })
     }
 
@@ -119,9 +134,41 @@ class CachingLaunchSiteSnapshotSourceTest {
         server.offline = true
         val source = source(bundledSnapshot("bundled", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Beatenberg")))
 
-        val index = source.loadNameIndex(checkNotNull(source.loadManifest().nameIndex))
+        val index = source.loadNameIndex(source.loadManifest().nameIndex)
 
-        assertEquals(namesTsv("Beatenberg"), index)
+        assertEquals(listOf("Beatenberg"), index?.siteNames())
+    }
+
+    @Test
+    fun nameIndex_anUpgradeOfflineWithAStoredManifestWithoutIndexUsesTheBundledIndex() = runBlocking {
+        // An older app version stored the published manifest of the same dataset, from before the index.
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish(dataset = "v1", tiles = tiles)
+        source().loadManifest()
+        server.offline = true
+        val upgraded = source(bundledSnapshot("v1", tiles, namesTsv("Beatenberg")))
+
+        val manifest = upgraded.loadManifest()
+        val index = upgraded.loadNameIndex(manifest.nameIndex)
+
+        assertEquals(null, manifest.nameIndex)
+        assertEquals(listOf("Beatenberg"), index?.siteNames())
+    }
+
+    @Test
+    fun nameIndex_aPortalPageAnsweredWithHttp200IsNotTakenForTheIndex() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        val manifest = source().loadManifest()
+        server.namesBody = "<!DOCTYPE html><title>Hut Wi-Fi login</title>"
+
+        val withoutLocalCopy = runCatching { source().loadNameIndex(manifest.nameIndex) }
+        val withBundled = source(bundledSnapshot("v0", tiles, namesTsv("Old name"))).loadNameIndex(manifest.nameIndex)
+        awaitRefresh()
+
+        assertEquals(IllegalArgumentException::class, withoutLocalCopy.exceptionOrNull()?.let { it::class })
+        assertEquals(listOf("Old name"), withBundled?.siteNames())
+        assertFalse("the portal page is never stored", File(cacheFolder.root, NAMES).exists())
     }
 
     private fun bundledSnapshot(dataset: String, tiles: Map<String, String>, names: String): BundledLaunchSiteSnapshot {
@@ -140,13 +187,20 @@ class CachingLaunchSiteSnapshotSourceTest {
             baseUrl = BASE_URL,
             cacheDir = cacheFolder.root,
             bundled = bundled,
+            refreshScope = refreshScope,
         )
+
+    private suspend fun awaitRefresh() = refreshJob.children.toList().joinAll()
+
+    private fun LaunchSiteNameIndex.siteNames() = entries.map { it.name }
 
     private fun com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection.siteNames() =
         features.mapNotNull { it.properties?.name }
 
     private class FakeSnapshotServer {
         var offline = false
+        var holdNames: CompletableDeferred<Unit>? = null
+        var namesBody: String? = null
         var lastIfNoneMatch: String? = null
         val tileRequests = mutableListOf<String>()
         private var dataset = ""
@@ -167,6 +221,9 @@ class CachingLaunchSiteSnapshotSourceTest {
                 respond(manifest, HttpStatusCode.OK, headersOf(HttpHeaders.ETag, "\"$dataset\""))
             } else {
                 tileRequests += path
+                if (path == NAMES) holdNames?.await()
+                val portalPage = namesBody.takeIf { path == NAMES }
+                if (portalPage != null) return@MockEngine respond(portalPage, HttpStatusCode.OK)
                 tiles[path]?.let { respond(it, HttpStatusCode.OK) } ?: respond("", HttpStatusCode.NotFound)
             }
         }

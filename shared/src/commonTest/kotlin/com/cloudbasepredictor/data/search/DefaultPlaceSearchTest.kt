@@ -173,6 +173,63 @@ class DefaultPlaceSearchTest {
     }
 
     @Test
+    fun typingDuringTheFirstIndexLoadWaitsForThatLoadInsteadOfRestartingIt() = runTest {
+        var loads = 0
+        val search = placeSearch(
+            index = {
+                loads++
+                delay(SLOW_REQUEST_MILLIS)
+                INDEX
+            },
+        )
+        val typing = flow {
+            for (text in listOf("gr", "gra", "grap", "grappa")) {
+                emit(PlaceSearchQuery(text))
+                delay(TYPING_INTERVAL_MILLIS)
+            }
+        }
+
+        val last = search.results(typing).last()
+
+        assertEquals(1, loads)
+        assertEquals(SearchSourceStatus.READY, last.launchSites)
+        assertEquals(listOf("Monte Grappa Nord"), last.results.map { it.name })
+    }
+
+    @Test
+    fun aNewOriginWithTheSameTextRanksTheTownsAgainWithoutAskingAgain() = runTest {
+        val search = placeSearch(towns = { listOf(town("Bern", 46.95, 7.45), town("Bern", 35.11, -77.04)) })
+        val moving = flow {
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
+            delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + TYPING_INTERVAL_MILLIS)
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(35.0, -77.0)))
+        }
+
+        val states = search.results(moving).toList()
+
+        assertEquals(listOf("bern"), townRequests)
+        assertEquals(46.95, states.first { it.towns == SearchSourceStatus.READY }.results.first().latitude)
+        assertEquals(35.11, states.last().results.first().latitude, "nearest first for the new origin")
+        assertEquals(SearchSourceStatus.READY, states.last().towns)
+    }
+
+    @Test
+    fun aNewOriginDuringThePauseKeepsTheRequestAndItsTiming() = runTest {
+        val search = placeSearch(towns = { listOf(town("Bern", 46.95, 7.45)) })
+        val moving = flow {
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
+            delay(TYPING_INTERVAL_MILLIS)
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(47.0, 7.5)))
+        }
+
+        val last = search.results(moving).last()
+
+        assertEquals(listOf("bern"), townRequests)
+        assertEquals(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS, currentTime, "400 ms after the typed text")
+        assertEquals(SearchSourceStatus.READY, last.towns)
+    }
+
+    @Test
     fun withoutNetworkTownsAreOfflineAndTheOfflineSourcesStillAnswer() = runTest {
         val search = placeSearch(towns = { throw RemoteConnectionException(IllegalStateException("no route")) })
 
@@ -289,8 +346,8 @@ class DefaultPlaceSearchTest {
         const val REQUEST_IN_FLIGHT_MILLIS = 1_000L
         val BASSANO = SearchOrigin(45.77, 11.73)
 
-        val INDEX = LaunchSiteNameIndex(
-            entries = listOf(
+        val INDEX = LaunchSiteNameIndex.of(
+            sites = listOf(
                 site("1", "Monte Cucco", 43.36, 12.75, "it"),
                 site("2", "Monte Grappa Nord", 45.87, 11.80, "it"),
                 site("3", "Col del Monte", 45.90, 11.90, "it"),
