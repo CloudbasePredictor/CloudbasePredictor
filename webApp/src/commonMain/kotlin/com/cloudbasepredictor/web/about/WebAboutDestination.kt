@@ -39,6 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
 import com.cloudbasepredictor.data.remote.OpenMeteoUsage
+import com.cloudbasepredictor.data.search.GEONAMES_NAME
+import com.cloudbasepredictor.data.search.GEONAMES_URL
+import com.cloudbasepredictor.data.search.OPEN_METEO_GEOCODING_NAME
+import com.cloudbasepredictor.data.search.OPEN_METEO_GEOCODING_URL
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
@@ -146,6 +150,15 @@ fun WebAboutDestination(
                     AboutLink(title = "ParaglidingEarth", url = PARAGLIDINGEARTH_URL, onOpenUrl = openUrl)
                     Text(
                         text = strings.aboutLaunchSitesDetail,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                AboutProvider(title = strings.aboutTownSearch) {
+                    AboutLink(title = OPEN_METEO_GEOCODING_NAME, url = OPEN_METEO_GEOCODING_URL, onOpenUrl = openUrl)
+                    AboutLink(title = GEONAMES_NAME, url = GEONAMES_URL, onOpenUrl = openUrl)
+                    Text(
+                        text = strings.aboutTownSearchDetail,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )

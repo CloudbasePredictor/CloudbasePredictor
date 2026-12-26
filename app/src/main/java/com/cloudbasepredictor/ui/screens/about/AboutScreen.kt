@@ -45,6 +45,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.remote.OpenMeteoUsage
+import com.cloudbasepredictor.data.search.GEONAMES_NAME
+import com.cloudbasepredictor.data.search.GEONAMES_URL
+import com.cloudbasepredictor.data.search.OPEN_METEO_GEOCODING_NAME
+import com.cloudbasepredictor.data.search.OPEN_METEO_GEOCODING_URL
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
@@ -256,6 +260,25 @@ fun AboutScreen(
                                 url = PARAGLIDINGEARTH_URL,
                             ),
                             detail = stringResource(R.string.about_paraglidingearth_detail),
+                            linkColor = linkColor,
+                            onOpenUrl = ::openUrl,
+                        )
+                    },
+                )
+
+                DataSourceGroup(
+                    label = stringResource(R.string.about_town_search_label),
+                    content = {
+                        ProviderBlock(
+                            primaryLink = DataSourceLink(
+                                title = OPEN_METEO_GEOCODING_NAME,
+                                url = OPEN_METEO_GEOCODING_URL,
+                            ),
+                            detail = stringResource(R.string.about_town_search_detail),
+                            relatedLinks = listOf(
+                                DataSourceLink(title = GEONAMES_NAME, url = GEONAMES_URL),
+                                DataSourceLink(title = "CC BY 4.0", url = CC_BY_4_URL),
+                            ),
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )
