@@ -390,11 +390,12 @@ private fun PlaceName(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (details.isNotEmpty()) {
+                // Two lines beside the "⋮" of a narrow window, so that a farther place still tells its age.
                 Text(
                     text = details,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (row.isCurrent) contentColor else colors.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
