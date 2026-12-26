@@ -1,0 +1,58 @@
+name: WebKit on macOS
+
+# The mobile WebKit input gate on macOS, whose WebKit port is closer to Safari. Pull requests,
+# pushes to master, deploys and releases run the same gate on Linux (web-verify.yml).
+#
+# It has a workflow of its own because GitHub often has no free macOS runner. It then gives up after
+# 15 minutes and ends the whole run as failed, also when every other job passed. Here that hides no
+# other check. The alert issue opens only when a check failed, not when no runner was free.
+#
+# On any branch: gh workflow run webkit-macos.yml --ref <branch>
+#
+# GitHub disables this workflow after 60 days without repository activity, like every workflow with
+# a `schedule` trigger. web-deploy.yml enables it again with the next push to the default branch.
+on:
+  schedule:
+    - cron: "11 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webkit-macos-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web
+    uses: ./.github/workflows/web-verify.yml
+    with:
+      snapshot: fixture
+      dist-artifact: webkit-macos-production
+      dist-retention-days: 1
+      reports-artifact: webkit-macos-reports
+      webkit-runner: macos-latest
+
+  report:
+    name: Report status
+    needs: web
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Without a runner the result is neither "failure" nor "success", and the issue stays as it is.
+      - name: Open or close the alert issue
+        uses: ./.github/actions/ci-alert
+        with:
+          title: WebKit on macOS is failing
+          status: ${{ needs.web.result }}
+          details: Open the run for the failing check and its report artifacts.
