@@ -20,6 +20,7 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
@@ -50,13 +51,13 @@ private val LayoutSizes = listOf(
 private val FontScales = listOf(1f, 1.3f, 2f)
 
 /**
- * Panes beside the navigation rail that are wider than the readable width: a phone on its side
- * (800 x 360 dp less the 80 dp rail) and a tablet on its side (1280 x 800 dp less the rail).
+ * Pages beside the navigation rail that are wider than the readable width: a phone on its side
+ * (800 x 360 dp less the 80 dp rail), and the foldable both ways and the tablet both ways of
+ * [LargeWindows] less the rail.
  */
-private val PaneBesideRailSizes = listOf(
-    DpSize(720.dp, 360.dp),
-    DpSize(1200.dp, 800.dp),
-)
+private val PaneBesideRailSizes = listOf(DpSize(720.dp, 360.dp)) +
+    listOf(largeWindow(841, 701), largeWindow(701, 841), largeWindow(800, 1280), largeWindow(1280, 800))
+        .map { it.forecastPane(besideMap = false) }
 
 internal fun layoutCases(vararg languages: String = arrayOf("en")): List<LayoutCase> =
     cases(LayoutSizes, languages)
@@ -116,7 +117,22 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
 
     private val screenNode = rule.onNodeWithTag(LAYOUT_SCREEN_TAG).fetchSemanticsNode()
     private val density = screenNode.layoutInfo.density.density
-    private val screen = Rect(Offset.Zero, screenNode.size.toSize() / density)
+    val screen = Rect(Offset.Zero, screenNode.size.toSize() / density)
+
+    // One walk of the tree instead of one query for each tag.
+    private val byTag: Map<String, List<SemanticsNode>> by lazy {
+        buildMap<String, MutableList<SemanticsNode>> {
+            fun walk(node: SemanticsNode) {
+                node.config.getOrNull(SemanticsProperties.TestTag)?.let { getOrPut(it) { mutableListOf() } += node }
+                node.children.forEach(::walk)
+            }
+            // An insets override adds a root of its own.
+            rule.onAllNodes(isRoot()).fetchSemanticsNodes().forEach(::walk)
+        }
+    }
+
+    /** The nodes of the merged tree with [tag]. */
+    fun tagged(tag: String): List<SemanticsNode> = byTag[tag].orEmpty()
 
     fun require(condition: Boolean, problem: () -> String) {
         if (!condition) problems += problem()
@@ -131,27 +147,34 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
     /**
      * Every control lies inside the screen and has at least [minTarget] to itself. Compose extends
      * the touch area of a smaller control to 48 dp, so the extended areas must not overlap either.
-     * In a [scrolling] screen the controls may be below or above the visible part.
+     * In a [scrolling] screen the controls may be below or above the visible part. [area] is the part
+     * of the screen that the controls belong to, such as a pane.
      */
     fun checkControls(
         controls: List<SemanticsNode>,
         scrolling: Boolean = false,
         minTarget: DpSize = TOUCH_TARGET,
+        area: Rect = screen,
     ) {
         controls.forEach { control ->
             val bounds = control.boundsDp()
-            val inside = bounds.left >= -TOLERANCE_DP && bounds.right <= screen.right + TOLERANCE_DP &&
-                (scrolling || bounds.top >= -TOLERANCE_DP && bounds.bottom <= screen.bottom + TOLERANCE_DP)
-            require(inside) { "${control.label()} is outside the screen: $bounds" }
+            val inside = bounds.left >= area.left - TOLERANCE_DP && bounds.right <= area.right + TOLERANCE_DP &&
+                (scrolling || bounds.top >= area.top - TOLERANCE_DP && bounds.bottom <= area.bottom + TOLERANCE_DP)
+            require(inside) { "${control.label()} is outside ${if (area == screen) "the screen" else area}: $bounds" }
 
             // A control squeezed out by its neighbours keeps a touch area but is not visible.
-            require(bounds.width >= MIN_VISIBLE_SIZE_DP && bounds.height >= MIN_VISIBLE_SIZE_DP) {
+            val minSize = MIN_VISIBLE_SIZE_DP - FLOAT_SLACK_DP
+            require(bounds.width >= minSize && bounds.height >= minSize) {
                 "${control.label()} is only ${bounds.width} x ${bounds.height} dp"
             }
 
             val target = control.touchTargetDp(minTarget)
-            val width = minOf(target.right, screen.right) - maxOf(target.left, 0f)
-            val height = if (scrolling) target.height else minOf(target.bottom, screen.bottom) - maxOf(target.top, 0f)
+            val width = minOf(target.right, area.right) - maxOf(target.left, area.left)
+            val height = if (scrolling) {
+                target.height
+            } else {
+                minOf(target.bottom, area.bottom) - maxOf(target.top, area.top)
+            }
             require(width >= minTarget.width.value - TOLERANCE_DP && height >= minTarget.height.value - TOLERANCE_DP) {
                 "${control.label()} has a touch target of $width x $height dp"
             }
@@ -185,7 +208,7 @@ internal class LayoutCheck(private val rule: ComposeContentTestRule, val case: L
         )
     }
 
-    private fun SemanticsNode.label(): String =
+    fun SemanticsNode.label(): String =
         config.getOrNull(SemanticsProperties.TestTag)
             ?: config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
             ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
@@ -203,8 +226,11 @@ internal fun SemanticsNode.textLayout(): TextLayoutResult {
 
 internal val TOUCH_TARGET = DpSize(48.dp, 48.dp)
 
-private const val LAYOUT_SCREEN_TAG = "layout_screen"
+internal const val LAYOUT_SCREEN_TAG = "layout_screen"
 private const val MIN_VISIBLE_SIZE_DP = 16f
+
+// A line exactly 16 dp high may come out a few millionths short after the conversion from pixels.
+private const val FLOAT_SLACK_DP = 0.01f
 
 // Rounding to whole pixels moves an edge by up to one pixel on each side.
 private const val TOLERANCE_DP = 1f

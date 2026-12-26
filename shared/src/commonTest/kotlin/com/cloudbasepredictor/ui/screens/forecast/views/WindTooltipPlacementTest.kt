@@ -34,6 +34,35 @@ class WindTooltipPlacementTest {
         }
     }
 
+    /** On every plot from a phone to a desktop pane and for every tap, the read-out keeps off the axis labels. */
+    @Test
+    fun theReadOutNeverCoversTheAltitudeLabels() {
+        for (plotWidth in 200..1_100 step 25) {
+            val plotRight = PLOT_LEFT + plotWidth
+            for (step in 0..40) {
+                val reticleX = PLOT_LEFT + plotWidth * step / 40f
+                for (reticleY in listOf(0f, RETICLE_Y, PLOT_BOTTOM - RADIUS)) {
+                    for (inSurfaceRow in listOf(false, true)) {
+                        val topLeft = windTooltipTopLeft(
+                            reticle = Offset(reticleX, reticleY),
+                            reticleRadius = RADIUS,
+                            tooltip = TOOLTIP,
+                            plot = Rect(PLOT_LEFT, 0f, plotRight, PLOT_BOTTOM),
+                            gap = GAP,
+                            inSurfaceRow = inSurfaceRow,
+                        )
+                        val readOut = Rect(topLeft, TOOLTIP)
+                        val case = "plot $plotWidth wide, tap at $reticleX, $reticleY"
+                        val axis = Rect(0f, 0f, PLOT_LEFT, PLOT_BOTTOM)
+                        assertTrue(!readOut.overlaps(axis), "read-out covers the axis: $case")
+                        val isInside = readOut.right <= plotRight && readOut.top >= 0f && readOut.bottom <= PLOT_BOTTOM
+                        assertTrue(isInside, "read-out leaves the plot: $case")
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     fun theReadOutOfTheSurfaceRowStandsAboveTheRow() {
         val topLeft = place(reticleX = 380f, plotRight = 400f, inSurfaceRow = true)
