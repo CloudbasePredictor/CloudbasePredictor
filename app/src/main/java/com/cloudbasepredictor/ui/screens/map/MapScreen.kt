@@ -74,6 +74,7 @@ import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.components.ForecastMapTimer
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
 import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.map.mapLayerAttributionDetailRes
@@ -331,7 +332,7 @@ fun MapScreen(
         }
     }
 
-    if (pane != null) FollowForecastPlace(cameraState, pane)
+    val followedMap = pane?.let { rememberMapFollowedByForecast(cameraState, it) }
     val selection = if (pane == null) uiState else pane.selectionIn(uiState)
     val markerLayerData = buildMapMarkerLayerData(selection)
 
@@ -551,6 +552,7 @@ fun MapScreen(
             zoom = rememberMapZoomControls(cameraState, zoomLimits),
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
+            timer = { if (followedMap != null) ForecastMapTimer(followedMap, pane.isForecastLoading) },
             card = {
                 val nearMeCard = nearMe.card(nearMeTexts)
                 if (nearMeCard != null) {

@@ -19,12 +19,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -38,28 +35,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.HtmlElementView
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
-import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_RATE_LIMIT_MS
-import com.cloudbasepredictor.model.ForecastMapLocation
-import com.cloudbasepredictor.model.ForecastMapLocationUpdateDecision
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.model.forecastMapDistanceMeters
-import com.cloudbasepredictor.model.forecastMapLocationUpdateDecision
-import com.cloudbasepredictor.util.toFixedDecimalString
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.map.MapLibreMap
 import com.cloudbasepredictor.web.map.MapLibreMarker
 import com.cloudbasepredictor.web.map.MapLibreSubscription
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.map.WebForecastMapPoint
+import com.cloudbasepredictor.web.map.WebMapForecastFollower
 import com.cloudbasepredictor.web.map.WebForecastPanelInterop
 import com.cloudbasepredictor.web.map.WebResizeObserver
 import com.cloudbasepredictor.web.map.applyTo
+import com.cloudbasepredictor.web.map.rememberWebMapForecastFollower
 import com.cloudbasepredictor.web.map.rememberWebMapOverlay
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.math.roundToInt
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -78,12 +70,13 @@ internal actual fun WebForecastMapPanel(
     maxMapHeight: Dp,
     onHeightChanged: (Float) -> Unit,
     onLocationChanged: (PlaceLocation) -> Unit,
+    loads: ForecastMapLoads,
+    isForecastLoading: Boolean,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val strings = LocalWebStrings.current
-    val currentStrings = rememberUpdatedState(strings)
     val handleHeightPx = with(density) { MapPanelHandleHeight.toPx() }
     val panelHeight = remember { Animatable(0f) }
     val maxPanelPx = with(density) { maxMapHeight.toPx() }
@@ -106,39 +99,11 @@ internal actual fun WebForecastMapPanel(
         }
     }
 
-    var lastUpdateMs by remember { mutableLongStateOf(0L) }
-    var lastLocation by remember {
-        mutableStateOf(ForecastMapLocation(currentLocation.latitude, currentLocation.longitude))
-    }
-    val currentOnLocationChanged = rememberUpdatedState(onLocationChanged)
-    val binding = remember {
-        ForecastMapPanelBinding(
-            scope = scope,
-            onCenterIdle = { latitude, longitude ->
-                val candidate = ForecastMapLocation(latitude, longitude)
-                val nowMs = panelNowMillis()
-                val decision = forecastMapLocationUpdateDecision(
-                    nowMs = nowMs,
-                    lastUpdateTimeMs = lastUpdateMs,
-                    lastLocation = lastLocation,
-                    candidate = candidate,
-                )
-                if (decision == ForecastMapLocationUpdateDecision.UPDATE) {
-                    lastUpdateMs = nowMs
-                    lastLocation = candidate
-                    currentOnLocationChanged.value(PlaceLocation(latitude = latitude, longitude = longitude))
-                }
-                forecastMapUpdateMessage(decision, currentStrings.value)
-            },
-        )
-    }
+    val follower = rememberWebMapForecastFollower(loads, isForecastLoading, onLocationChanged)
+    val binding = remember(follower) { ForecastMapPanelBinding(scope, follower) }
 
-    // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite
-    // jump), suppressing the resulting idle event so it does not echo back as an update.
-    LaunchedEffect(currentLocation.latitude, currentLocation.longitude) {
-        lastLocation = ForecastMapLocation(currentLocation.latitude, currentLocation.longitude)
-        binding.recenter(currentLocation)
-    }
+    // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite jump).
+    LaunchedEffect(binding, currentLocation.latitude, currentLocation.longitude) { binding.recenter(currentLocation) }
 
     Box(
         modifier = modifier,
@@ -221,10 +186,9 @@ private fun ForecastPanelMapArea(binding: ForecastMapPanelBinding, content: Fore
     )
 }
 
-/** [onCenterIdle] gets the new center and returns the message to show, if any. */
 private class ForecastMapPanelBinding(
     private val scope: CoroutineScope,
-    private val onCenterIdle: (Double, Double) -> String?,
+    private val follower: WebMapForecastFollower,
 ) {
     private var disposed = false
     private var loadJob: Job? = null
@@ -239,8 +203,6 @@ private class ForecastMapPanelBinding(
     private var content: ForecastPanelMapContent? = null
     private var appliedLayer: MapLayerPreference? = null
     private var points = emptyList<MapLibreMarker>()
-    private var lastIdleCenter: ForecastMapLocation? = null
-    private var programmaticTarget: ForecastMapLocation? = null
 
     fun attach(host: HTMLDivElement, content: ForecastPanelMapContent) {
         root = host
@@ -253,10 +215,10 @@ private class ForecastMapPanelBinding(
             setAttribute("role", "status")
             style.display = "none"
         }.also { host.appendChild(it) }
+        follower.attach(host, onMessageShown = ::showStatus, onMessageCleared = { showStatus(null) })
         render(content)
         appliedLayer = content.layer
         val camera = MapCameraPosition(content.location.latitude, content.location.longitude, PANEL_MAP_ZOOM)
-        lastIdleCenter = content.location.toMapLocation()
         loadJob = scope.launch {
             val module = try {
                 WebForecastPanelInterop.loadBundle().await<kotlin.js.JsAny>()
@@ -277,9 +239,7 @@ private class ForecastMapPanelBinding(
         mapModule = module
         map = created
         appliedLayer = current.layer
-        subscriptions += created.on("moveend") { handleIdle(created) }
-        subscriptions += created.on("dragstart") { showStatus(null) }
-        subscriptions += created.on("zoomstart") { showStatus(null) }
+        subscriptions += follower.listenTo(created)
         resizeObserver = WebForecastPanelInterop.observeResize(canvas) { created.resize() }
         renderPoints(current)
         recenter(current.location)
@@ -348,20 +308,13 @@ private class ForecastMapPanelBinding(
     }
 
     fun recenter(location: PlaceLocation) {
-        val currentMap = map ?: return
-        val center = currentMap.getCenter()
-        val target = location.toMapLocation()
-        val distance = forecastMapDistanceMeters(ForecastMapLocation(center.lat, center.lng), target)
-        if (distance > RECENTER_EPSILON_METERS) {
-            programmaticTarget = target
-            showStatus(null)
-            WebForecastPanelInterop.flyTo(currentMap, location.longitude, location.latitude)
-        }
+        map?.let { follower.follow(location, it) }
     }
 
     fun release(host: HTMLDivElement) {
         if (root !== host) return
         disposed = true
+        follower.release()
         loadJob?.cancel()
         loadJob = null
         resizeObserver?.disconnect()
@@ -377,45 +330,12 @@ private class ForecastMapPanelBinding(
         attributionDetail = null
         status = null
         content = null
-        programmaticTarget = null
         root = null
-    }
-
-    private fun handleIdle(currentMap: MapLibreMap) {
-        val center = currentMap.getCenter().let { ForecastMapLocation(it.lat, it.lng) }
-        // Resizing the map also ends with "moveend", but nobody moved it.
-        val isUnmoved = lastIdleCenter?.let { forecastMapDistanceMeters(it, center) < UNMOVED_EPSILON_METERS } == true
-        val isProgrammatic = programmaticTarget
-            ?.let { forecastMapDistanceMeters(it, center) <= RECENTER_EPSILON_METERS } == true
-        lastIdleCenter = center
-        if (isUnmoved) return
-        programmaticTarget = null
-        if (!isProgrammatic) showStatus(onCenterIdle(center.latitude, center.longitude))
     }
 }
 
-/** Tells the user why the forecast did not follow the map; the limits are the same as on Android. */
-internal fun forecastMapUpdateMessage(decision: ForecastMapLocationUpdateDecision, strings: WebStrings): String? =
-    when (decision) {
-        ForecastMapLocationUpdateDecision.UPDATE -> null
-        ForecastMapLocationUpdateDecision.TOO_SOON -> strings.mapUpdateTooSoon.replace(
-            "%s",
-            (FORECAST_MAP_LOCATION_UPDATE_RATE_LIMIT_MS / MILLIS_PER_SECOND).toFixedDecimalString(1),
-        )
-        ForecastMapLocationUpdateDecision.TOO_CLOSE -> strings.mapUpdateTooClose.replace(
-            "%s",
-            FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS.roundToInt().toString(),
-        )
-    }
-
 private fun divElement(cssClass: String): HTMLDivElement =
     (document.createElement("div") as HTMLDivElement).apply { className = cssClass }
-
-private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
-
-internal fun panelNowMillis(): Long = panelNowMillisAsDouble().toLong()
-
-private fun panelNowMillisAsDouble(): Double = js("Date.now()")
 
 private val MapPanelHandleHeight = 24.dp
 private val HandleBarWidth = 32.dp
@@ -426,9 +346,6 @@ private const val HANDLE_ALPHA = 0.4f
 private const val SNAP_THRESHOLD_FRACTION = 0.25f
 private const val SNAP_ANIMATION_MILLIS = 200
 private const val PANEL_MAP_ZOOM = 12.0
-private const val RECENTER_EPSILON_METERS = 5.0
-private const val UNMOVED_EPSILON_METERS = 1.0
-private const val MILLIS_PER_SECOND = 1_000.0
 
 @Preview
 @Composable
@@ -440,6 +357,8 @@ private fun WebForecastMapPanelPreview() {
         maxMapHeight = 200.dp,
         onHeightChanged = {},
         onLocationChanged = {},
+        loads = remember { ForecastMapLoads() },
+        isForecastLoading = false,
         modifier = Modifier.fillMaxSize(),
     )
 }

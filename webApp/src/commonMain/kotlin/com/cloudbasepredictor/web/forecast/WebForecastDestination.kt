@@ -11,6 +11,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -32,6 +33,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
@@ -123,6 +125,8 @@ fun WebForecastDestination(
     isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
     /** What the list of places does to a favorite other than the place on screen. */
     placeListActions: WebPlaceListActions = WebPlaceListActions(),
+    mapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
+    onLoadingChanged: (Boolean) -> Unit = {},
 ) {
     val location = routeState.location
     if (location == null) {
@@ -142,6 +146,7 @@ fun WebForecastDestination(
     val point = location.copy(name = null)
     val controller = rememberForecastController(point, currentRoute, repository, nowMillis) { currentRoute }
     val loadState by controller.state.collectAsState()
+    ReportLoading(loadState.isLoading, onLoadingChanged)
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
     var visibleTopAltitudeKm by remember(point, routeState.model) {
@@ -258,6 +263,8 @@ fun WebForecastDestination(
                         maxMapHeight = maxHeight / MAP_SHARE,
                         onHeightChanged = onHeightChanged,
                         onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
+                        loads = mapLoads,
+                        isForecastLoading = loadState.isLoading,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -273,6 +280,16 @@ fun WebForecastDestination(
                 WebShareFavoritesDialog(favorites = favoritePlaces, onDismiss = onDismiss)
             },
         )
+    }
+}
+
+/** For the timer on the map beside the forecast; a forecast that closes loads no more. */
+@Composable
+private fun ReportLoading(isLoading: Boolean, onLoadingChanged: (Boolean) -> Unit) {
+    val currentOnLoadingChanged by rememberUpdatedState(onLoadingChanged)
+    DisposableEffect(isLoading) {
+        currentOnLoadingChanged(isLoading)
+        onDispose { currentOnLoadingChanged(false) }
     }
 }
 

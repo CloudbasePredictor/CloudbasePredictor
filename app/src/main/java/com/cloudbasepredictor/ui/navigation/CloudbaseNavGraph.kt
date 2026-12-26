@@ -35,6 +35,7 @@ import androidx.navigation.navArgument
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.screens.about.AboutRoute
@@ -76,6 +77,8 @@ class ForecastDestinationState internal constructor(
     /** The day (yyyy-MM-dd) that the forecast is asked to show, until [onRequestedDateShown]. */
     val requestedDate: String? = null,
     val onRequestedDateShown: () -> Unit = {},
+    val mapLoads: ForecastMapLoads = ForecastMapLoads(),
+    val onLoadingChanged: (Boolean) -> Unit = {},
 )
 
 /** The favorites over the pages. */
@@ -97,6 +100,7 @@ fun CloudbaseNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     panePreferences: PanePreferences = remember { PanePreferences(InMemoryKeyValueStorage()) },
+    forecastMapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
     mapDestination: @Composable (MapDestinationState) -> Unit = { state ->
         MapRoute(
             onOpenForecast = state.onOpenForecast,
@@ -117,6 +121,8 @@ fun CloudbaseNavGraph(
             isBesideMap = state.isBesideMap,
             requestedDate = state.requestedDate,
             onRequestedDateShown = state.onRequestedDateShown,
+            mapLoads = state.mapLoads,
+            onLoadingChanged = state.onLoadingChanged,
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
@@ -132,7 +138,7 @@ fun CloudbaseNavGraph(
     val layout = navigator.layout
     val dialogs = rememberFavoritesDialogsState()
     LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
-    val forecasts = rememberForecastPages(forecastDestination)
+    val forecasts = rememberForecastPages(forecastMapLoads, forecastDestination)
     var isMapPageShown by remember { mutableStateOf(false) }
 
     RailAndContent(navigator, onFavoritesClick = dialogs::open, modifier = modifier) {
@@ -249,6 +255,8 @@ private fun PageNavHost(
                         onClose = null,
                         requestedDate = backStackEntry.requestedForecastDate(),
                         onRequestedDateShown = backStackEntry::forecastDateShown,
+                        mapLoads = forecasts.mapLoads,
+                        onLoadingChanged = { forecasts.isLoading = it },
                     ),
                 )
             }

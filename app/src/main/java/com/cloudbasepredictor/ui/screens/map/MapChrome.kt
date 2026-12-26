@@ -106,6 +106,8 @@ internal fun MapChrome(
     onClose: (() -> Unit)? = null,
     /** The selected place, at most [ReadableContentMaxWidth] wide in the middle. */
     card: @Composable () -> Unit = {},
+    /** Tells when the forecast beside the map loads; it stands at the bottom left, above [card]. */
+    timer: @Composable () -> Unit = {},
     attribution: @Composable () -> Unit = {},
     /** The height the [attribution] keeps whatever else needs room: one line of its text above the bar. */
     attributionMinHeight: Dp = mapAttributionStripMinHeight(),
@@ -152,6 +154,7 @@ internal fun MapChrome(
                 )
             },
             card = card,
+            timer = timer,
             attribution = attribution,
             attributionMinHeight = attributionMinHeight,
             // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
@@ -309,6 +312,9 @@ internal data class MapZoomControls(
         val Inert = MapZoomControls(canZoomIn = true, canZoomOut = true, onZoomIn = {}, onZoomOut = {})
     }
 }
+
+/** 0 for a slot lower than any card. */
+private fun heightOfCard(slotHeight: Int, leastHeight: Int): Int = if (slotHeight >= leastHeight) slotHeight else 0
 
 /** A round 48 dp button that takes touches on all of itself. */
 @Composable

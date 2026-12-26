@@ -35,7 +35,8 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
  * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
  * the ones at the top and the card has no room left. Only where not even its least height is left do
- * the buttons other than zoom climb over the top ones.
+ * the buttons other than zoom climb over the top ones. The timer takes no touches, so it needs no room of
+ * its own.
  */
 @Composable
 internal fun MapBottomLayout(
@@ -44,6 +45,7 @@ internal fun MapBottomLayout(
     zoomButtons: @Composable () -> Unit,
     lowerButtons: @Composable () -> Unit,
     card: @Composable () -> Unit,
+    timer: @Composable () -> Unit,
     attribution: @Composable () -> Unit,
     attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
@@ -51,7 +53,7 @@ internal fun MapBottomLayout(
     cardFloor: Dp = CARD_SLOT_PADDING + selectionCardStackedMinHeight() + 1.dp,
 ) {
     Layout(
-        contents = listOf(upperButtons, zoomButtons, lowerButtons, card, attribution),
+        contents = listOf(upperButtons, zoomButtons, lowerButtons, card, attribution, { Box { timer() } }),
         modifier = modifier,
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -73,6 +75,7 @@ internal fun MapBottomLayout(
             it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0)))
         }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
+        val shownCardHeight = heightOfCard(cardHeight, leastHeight = BUTTON_SIZE.roundToPx())
         val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
         val isBesideCard = (width - cardWidth) / 2 >= columnWidth
         val belowTop = height - top
@@ -93,12 +96,16 @@ internal fun MapBottomLayout(
                 top = top,
                 aboveAttribution = (height - attributionHeight).coerceAtLeast(0),
                 cardHeight = cardHeight,
-                // Without a selection the card slot keeps only its padding, which takes no taps.
-                hasCard = cardHeight >= BUTTON_SIZE.roundToPx(),
+                hasCard = shownCardHeight > 0,
                 isBesideCard = isBesideCard,
                 hasSideRoom = sideRoom >= columnWidth + gap + zoom.width(),
             ),
         )
+
+        val timerPlaceable = measurables.last().first().measure(loose)
+        val timerBottom = placement.aboveAttribution - shownCardHeight - gap
+        // Over the top of a card that leaves no room above it, but never over the buttons at the top.
+        val timerY = maxOf(timerBottom - timerPlaceable.height, top)
 
         layout(width, height) {
             fun placeColumn(placeables: List<Placeable>, right: Int, startY: Int): Int {
@@ -118,12 +125,16 @@ internal fun MapBottomLayout(
             }
             placement.zoomBesideY?.let { placeColumn(zoom, right - (columnWidth - edge) - gap, it) }
             cardPlaceables.forEach { it.place((width - it.width) / 2, placement.aboveAttribution - it.height) }
+            timerPlaceable.place(edge, timerY)
             attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
         }
     }
 }
 
 private const val BUTTON_SLOTS = 3
+
+/** 0 without a selection: the card slot then keeps only its padding, lower than any card, which takes no taps. */
+private fun heightOfCard(slotHeight: Int, leastHeight: Int): Int = if (slotHeight >= leastHeight) slotHeight else 0
 
 /** The card slot's padding and message gap, above and below the card. */
 private val CARD_SLOT_PADDING = 24.dp
@@ -221,6 +232,7 @@ private fun MapBottomLayoutPreview() {
             },
             lowerButtons = { PreviewDisc() },
             card = { Box(Modifier.fillMaxWidth().height(16.dp)) },
+            timer = { PreviewDisc() },
             attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
             attributionMinHeight = 20.dp,
         )
