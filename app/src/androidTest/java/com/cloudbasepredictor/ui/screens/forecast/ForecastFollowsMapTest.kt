@@ -185,7 +185,7 @@ class ForecastFollowsMapTest {
                     bearing = 0.0,
                     onFavoritesClick = {},
                     onSettingsClick = {},
-                    onCurrentLocationClick = {},
+                    onNearMeClick = {},
                     onResetNorthClick = {},
                     onMapLayerSelected = {},
                     card = { if (hasCard) Box(Modifier.fillMaxWidth().height(CARD_HEIGHT).testTag(CARD)) },

@@ -313,9 +313,6 @@ internal data class MapZoomControls(
     }
 }
 
-/** 0 for a slot lower than any card. */
-private fun heightOfCard(slotHeight: Int, leastHeight: Int): Int = if (slotHeight >= leastHeight) slotHeight else 0
-
 /** A round 48 dp button that takes touches on all of itself. */
 @Composable
 private fun MapChromeIconButton(
