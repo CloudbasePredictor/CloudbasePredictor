@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
+import com.cloudbasepredictor.ui.components.mapAttributionStripMinHeight
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -90,6 +91,8 @@ internal fun MapChrome(
     /** The selected place, at most [ReadableContentMaxWidth] wide in the middle. */
     card: @Composable () -> Unit = {},
     attribution: @Composable () -> Unit = {},
+    /** The height the [attribution] keeps whatever else needs room: one line of its text above the bar. */
+    attributionMinHeight: Dp = mapAttributionStripMinHeight(),
 ) {
     val top = if (showsNavigation) 42.dp else EDGE_MARGIN
     val topEndButtons = (if (showsNavigation) 1 else 0) + (if (onClose != null) 1 else 0)
@@ -154,6 +157,7 @@ internal fun MapChrome(
             },
             card = card,
             attribution = attribution,
+            attributionMinHeight = attributionMinHeight,
             // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
             // itself; at the sides the bars and cutouts keep everything clear.
             modifier = Modifier
@@ -243,6 +247,13 @@ private fun MapButtonGroup(
  * card leaves room at the right edge, the buttons stay at the bottom beside it. Where the buttons do
  * not fit whole between [groupTop] and the card, they are not placed until the card goes away: a
  * button that the card covers only in part would keep a sliver that still takes taps.
+ *
+ * The height goes, in this order, to the buttons at the top (above [groupTop]), to
+ * [attributionMinHeight] of the attribution (one line of the credits, which must stay readable), to the
+ * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
+ * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
+ * the ones at the top and the card has no room left. Only where not even its least height is left do
+ * the buttons climb over the top ones.
  */
 @Composable
 private fun MapBottomLayout(
@@ -250,6 +261,7 @@ private fun MapBottomLayout(
     buttons: @Composable () -> Unit,
     card: @Composable () -> Unit,
     attribution: @Composable () -> Unit,
+    attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
 ) {
     Layout(
@@ -259,14 +271,22 @@ private fun MapBottomLayout(
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val attributionPlaceables = attributionMeasurables.map { it.measure(loose) }
-        val attributionHeight = attributionPlaceables.maxOfOrNull { it.height } ?: 0
-        val aboveAttribution = (height - attributionHeight).coerceAtLeast(0)
-        val cardPlaceables = cardMeasurables.map { it.measure(loose.copy(maxHeight = aboveAttribution)) }
-        val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
         val buttonPlaceables = buttonMeasurables.map { it.measure(loose) }
         val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
         val buttonsHeight = buttonPlaceables.sumOf { it.height }
+        val minAttribution = attributionMinHeight.roundToPx()
+        val cardPlaceables = cardMeasurables.map {
+            it.measure(loose.copy(maxHeight = (height - minAttribution).coerceAtLeast(0)))
+        }
+        val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
+        // The card and the buttons come first; the attribution scrolls in what they leave.
+        val attributionRoom = minOf(height - groupTop.roundToPx() - buttonsHeight, height - cardHeight)
+            .coerceAtLeast(minAttribution)
+        val attributionPlaceables = attributionMeasurables.map {
+            it.measure(loose.copy(maxHeight = minOf(loose.maxHeight, attributionRoom)))
+        }
+        val attributionHeight = attributionPlaceables.maxOfOrNull { it.height } ?: 0
+        val aboveAttribution = (height - attributionHeight).coerceAtLeast(0)
 
         val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
         val isBesideCard = (width - cardWidth) / 2 >= buttonsWidth
