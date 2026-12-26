@@ -5,7 +5,6 @@ import android.content.ContextWrapper
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
@@ -14,6 +13,7 @@ import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.di.DatabaseModule
 import com.cloudbasepredictor.di.NetworkModule
 import com.cloudbasepredictor.model.DEFAULT_FORECAST_DAYS
+import com.cloudbasepredictor.testutil.RecordedDayFixture
 import java.io.File
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -180,8 +180,7 @@ class ForecastCacheRowSizeTest {
      * requests is present.
      */
     private fun largestForecast(): HourlyForecastData {
-        val asset = context.assets.open(SimulatedForecastDataSource.ASSET_PATH)
-            .bufferedReader().use { it.readText() }
+        val asset = RecordedDayFixture.read()
         val response = json.parseToJsonElement(asset).jsonObject
         val assetDaily = response.getValue("daily").jsonObject
         val firstDay = LocalDate.parse(assetDaily.getValue("time").jsonArray[0].jsonPrimitive.content)

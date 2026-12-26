@@ -2,8 +2,6 @@ package com.cloudbasepredictor.testutil
 
 import android.content.Context
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
-import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
-import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
@@ -21,7 +19,7 @@ import com.cloudbasepredictor.ui.screens.forecast.buildWindChartFromData
 import kotlinx.serialization.json.Json
 
 /**
- * Loads the simulated Brauneck ICON-Seamless forecast from app assets and builds
+ * Loads the simulated Brauneck ICON-Seamless showcase days from app assets and builds
  * [ForecastReadyUiState] with real chart data. Use in instrumentation and screenshot tests.
  */
 object SimulatedTestData {
@@ -55,7 +53,7 @@ object SimulatedTestData {
         dayIndex: Int = 0,
         topAltitudeKm: Float = ForecastChartViewport().visibleTopAltitudeKm,
     ): ForecastReadyUiState {
-        val hourlyData = loadHourlyData(context).repeatedThroughDay(dayIndex)
+        val hourlyData = loadHourlyData(context)
         val elevationKm = ((hourlyData.elevation ?: 0.0) / 1000.0).toFloat()
 
         val dayChips = hourlyData.dailyForecasts.mapIndexed { index, daily ->
@@ -81,16 +79,6 @@ object SimulatedTestData {
             resolvedModel = ForecastModel.ICON_SEAMLESS,
             forecastUpdatedAtMillis = System.currentTimeMillis(),
             elevationKm = elevationKm,
-        )
-    }
-
-    /** The snapshot holds one day; a later one shows it again. */
-    private fun HourlyForecastData.repeatedThroughDay(lastDayIndex: Int): HourlyForecastData {
-        val firstDay = requireNotNull(epochDayOfIsoDate(dailyForecasts.single().date))
-        val dates = (0..lastDayIndex).map { isoDateOfEpochDay(firstDay + it) }
-        return copy(
-            dailyForecasts = dates.map { dailyForecasts.single().copy(date = it) },
-            hourlyPoints = dates.flatMap { date -> hourlyPoints.map { it.copy(date = date) } },
         )
     }
 }

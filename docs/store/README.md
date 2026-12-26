@@ -47,10 +47,12 @@ How the script works:
 - It installs the APK on a clean state (uninstall, then `adb install -g`) and
   drives the app with uiautomator dumps and `adb shell input` events.
 - Forecast views use the app's **Simulated** data source (Settings > Data
-  source): a bundled Open-Meteo ICON Seamless snapshot for Brauneck from
-  18 April 2026 (`app/src/main/assets/simulated/`). While those views are
-  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin so the
-  day chips match the data; the clock and time zone are restored afterwards.
+  source): five recorded Open-Meteo ICON Seamless days for Brauneck
+  (`app/src/main/assets/simulated/`), whose dates the app moves to today. The
+  views show the first of them, a day of strong thermals. While those views are
+  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin, which
+  fixes the day chips and the status bar; the clock and time zone are restored
+  afterwards.
 - The map and launch-site views use live map tiles (OpenFreeMap), so the
   device needs network access. Launch sites come from the snapshot bundled in
   the APK.

@@ -1,32 +1,69 @@
-# Simulated Forecast Snapshots
+# Simulated Forecast Data
 
-Real Open-Meteo API responses saved as JSON for deterministic testing and screenshots.
+Recorded Open-Meteo answers that the "Simulated" data source shows: deterministic, network-free forecasts for
+screenshots, store images and instrumentation tests. All come from the
+[Open-Meteo historical forecast API](https://open-meteo.com/en/docs/historical-forecast-api) with the model
+`icon_seamless` (DWD ICON), recorded once by `scripts/simulated/record-showcase.mjs`. Weather data by
+[Open-Meteo.com](https://open-meteo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## brauneck_icon_seamless_20260418.json
+The answers keep the shape of the API, so the app reads them with its own decoder. Only `generationtime_ms` is
+dropped, the UTC offset is that of the recorded days (the archive gives the offset of the moment it is asked), and
+the dates are moved to 2026-07-01 and the days after it. The app moves them to today again.
 
-- **Location**: Brauneck Süd, Bavaria, Germany
-- **Coordinates**: 47.66347, 11.52365 (N 47°39'48.48" E 11°31'25.14")
-- **Elevation**: 1523 m ASL (Open-Meteo grid cell)
+## brauneck_showcase.json
 
-### Contents
+Five past days at Brauneck Süd (47.66347, 11.52365; grid cell 1523 m ASL), each asked for with the app's full
+hourly and daily request (`HOURLY_VARIABLES`, `DAILY_VARIABLES` of `OpenMeteoApi.kt`) and stitched into five
+consecutive days:
 
-| Block        | Entries | Interval | Description                                      |
-|--------------|---------|----------|--------------------------------------------------|
-| `hourly`     | 24      | 1 h      | Full surface + 14 pressure levels (1000–500 hPa) |
-| `minutely_15`| 96      | 15 min   | Surface T, Td, precip, wind, radiation, is_day   |
-| `daily`      | 1       | —        | Tmax, Tmin, weather_code, sunrise, sunset         |
+| Day | Shown as   | Recorded day | Shows                                                        |
+|-----|------------|--------------|--------------------------------------------------------------|
+| 0   | 2026-07-01 | 2025-07-01   | strong thermals with cumulus                                 |
+| 1   | 2026-07-02 | 2025-07-19   | cumulus towers and thunderstorm threat, showers later        |
+| 2   | 2026-07-03 | 2024-09-26   | south foehn: gusts, a jet to the top of the wind chart, rain |
+| 3   | 2026-07-04 | 2025-06-22   | blue thermals without cumulus                                |
+| 4   | 2026-07-05 | 2026-04-18   | spring cumulus (the day of the test fixture, asked in full)  |
+
+The levels 875, 750, 650, 550, 450 and 350 hPa and `lifted_index`, `convective_inhibition` and
+`boundary_layer_height` are null: ICON Seamless has none of them in the archive.
+
+Source of each day:
+`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=47.66347&longitude=11.52365&models=icon_seamless&timezone=auto&start_date=<day>&end_date=<day>&hourly=<HOURLY_VARIABLES>&daily=<DAILY_VARIABLES>`
 
 ## brauneck_terrain_heights.json
 
-The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the
-place itself and then 8 directions clockwise from north at 2, 5 and 10 km.
+The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the place itself and
+then 8 directions clockwise from north at 2, 5 and 10 km.
 
-The hourly `wind_gusts_10m` values were added later from the Open-Meteo historical forecast API for
-the same day and model (`icon_seamless`), since the snapshot predates the gust request.
+## showcase_places.json
 
-### Usage
+A varied week for the list of places at more favourites, recorded from 2025-07-14 to 2025-07-27 (two weeks weigh as
+much as one day) and shown from 2025-07-19 to 2025-07-23: full and short days, rain, wind and low thermals. Each
+entry holds the place as asked for and the answer of the API as `forecast`. To keep the request small it has only
+the variables of the summary of the list: the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m
+gusts and `is_day`, and no terrain heights; the charts of these places therefore miss the extra levels, the rain
+probability, sunshine, CAPE and the freezing level.
 
-When `DataSourcePreference.SIMULATED` is selected in settings, the app reads both
-files via the Android AssetManager and converts them to `HourlyForecastData` — the same
-model the real API path produces. This gives deterministic, network-free forecasts for
-all chart views, unit tests, instrumentation tests, and screenshot captures.
+| Place       | Asked for         |
+|-------------|-------------------|
+| Blomberg    | 47.74, 11.505     |
+| Herzogstand | 47.608, 11.329    |
+| Wallberg    | 47.6611, 11.7907  |
+| Nebelhorn   | 47.421, 10.342    |
+| Bassano     | 45.804, 11.766    |
+
+A place within 2 km of one of them gets its days in the app, every other place the Brauneck days.
+
+## showcase_foehn_points.json
+
+The sea-level pressure (`pressure_msl`) and the relative humidity at 2 m (`relative_humidity_2m`) at the fixed
+points of the foehn rule, Lugano (46.00, 8.96), Zurich-Kloten (47.48, 8.54), Bolzano (46.50, 11.35) and Innsbruck
+(47.26, 11.39), for the same five days as `brauneck_showcase.json` and stitched the same way; entries as in
+`showcase_places.json`. The app does not read it yet: the simulated foehn still comes from the invented series of
+`SimulatedFoehnPressure.kt`.
+
+## Usage
+
+When `DataSourcePreference.SIMULATED` is selected in settings, the app reads these files via the Android
+AssetManager and converts them to `HourlyForecastData`, the same model the real API path produces. The tests that
+pin numbers use the frozen day in `app/src/fixtures/simulated/` instead.

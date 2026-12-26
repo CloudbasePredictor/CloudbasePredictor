@@ -96,6 +96,8 @@ android {
 
     // Room's exported schemas, read by the database migration test.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/src/fixtures")
     // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
     sourceSets.getByName("test").kotlin.directories.add(
         "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre"
