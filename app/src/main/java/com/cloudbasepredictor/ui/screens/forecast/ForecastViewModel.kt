@@ -15,11 +15,11 @@ import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
-import com.cloudbasepredictor.data.forecast.androidForecastLoadController
 import com.cloudbasepredictor.data.forecast.expiresAtMillis
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
 import com.cloudbasepredictor.data.forecast.forecastClock
+import com.cloudbasepredictor.data.forecast.forecastLoadController
 import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
@@ -362,7 +362,8 @@ class ForecastViewModel(
      * cleared while it was hidden; automatic refreshes run only while the screen is shown.
      */
     private suspend fun runTarget(target: ForecastLoadTarget, place: SavedPlace, waitForScreen: Boolean) {
-        val controller = androidForecastLoadController(forecastRepository, clock, place, target.model)
+        val controller =
+            forecastLoadController(forecastRepository, place, target.model, clock::nowMillis, clock.timeSource)
         targetLoad.value = TargetLoad(target, controller.state.value)
         coroutineScope {
             launch {
