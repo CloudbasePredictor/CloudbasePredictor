@@ -2590,6 +2590,8 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
 // "Show forecast" opens the forecast there. Escape, as Back, closes the card.
 async function exerciseNearMe(client, origin, openMap, elementCenter) {
   const timeout = config.browser.interactionTimeoutMillis;
+  // NEAR_ME_TIMEOUT of the shared code: how long Near me waits for a fix.
+  const nearMeTimeoutMillis = 15_000;
   const card = `document.querySelector(".cloudbase-map-selection-card")`;
   const cardState = `(() => {
     const card = ${card};
@@ -2626,7 +2628,7 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
   await setPermission("denied");
   await openMap();
   await tapNearMe();
-  await waitForStatus("Denied", "Near me refused");
+  await waitForStatus("DENIED", "Near me refused");
   const denied = await evaluate(client, cardState);
   check(
     "Near me without the permission says to allow it in the site settings and offers to try again",
@@ -2635,17 +2637,34 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
     JSON.stringify(denied),
   );
 
-  await setPermission("prompt");
+  // A browser without a window for its question refuses at once; the page here sees one that stays open.
+  const { identifier: prompt } = await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      const status = new EventTarget();
+      status.state = "prompt";
+      globalThis.__cloudbasePermission = status;
+      navigator.permissions.query = () => Promise.resolve(status);
+      Geolocation.prototype.watchPosition = () => 1;
+    })();`,
+  });
   await openMap();
   await recordStates();
   await tapNearMe();
-  await waitForExpression(client, `(globalThis.__cloudbaseNearMeHistory ?? []).length > 0`, timeout, "Near me asks");
+  await waitForStatus("ASKING", "Near me asks");
   const asking = await evaluate(client, cardState);
   check(
-    "Near me shows that the browser asks for the location while it does",
-    asking.history[0] === "Asking" && asking.shown,
+    "Near me shows that the browser asks for the location while it does, without a button",
+    asking.shown && asking.label === "My location" && asking.detail.includes("question of your browser") &&
+      asking.action === null,
     JSON.stringify(asking),
   );
+  // The answer of the user: no.
+  await evaluate(client, `(() => {
+    globalThis.__cloudbasePermission.state = "denied";
+    globalThis.__cloudbasePermission.dispatchEvent(new Event("change"));
+  })()`);
+  await waitForStatus("DENIED", "Near me refused in the question");
+  await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: prompt });
 
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   // Without coordinates the browser reports that the position is unavailable.
@@ -2653,14 +2672,14 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
   await openMap();
   await recordStates();
   await tapNearMe();
-  await waitForStatus("Waiting", "Near me waits for a fix");
+  await waitForStatus("WAITING", "Near me waits for a fix");
   const waiting = await evaluate(client, cardState);
   check(
     "Near me waits for a fix with a message and without a button",
     waiting.detail.includes("Finding your location") && waiting.action === null,
     JSON.stringify(waiting),
   );
-  await waitForStatus("TimedOut", "Near me gives up waiting", NEAR_ME_TIMEOUT_MILLIS + timeout);
+  await waitForStatus("TIMED_OUT", "Near me gives up waiting", nearMeTimeoutMillis + timeout);
   const timedOut = await evaluate(client, cardState);
   check(
     "Near me says that no fix came and offers to try again",
@@ -2670,7 +2689,7 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
 
   const position = { latitude: MOCK_LOCATION.latitude + 0.01, longitude: MOCK_LOCATION.longitude + 0.01, accuracy: 10 };
   await client.send("Emulation.setGeolocationOverride", position);
-  await waitForStatus("Found", "a fix that comes late");
+  await waitForStatus("FOUND", "a fix that comes late");
   await waitForExpression(client, `document.querySelector(".cloudbase-device-location") !== null`, timeout, "dot");
   // The map flies there.
   await delay(2_000);
@@ -2693,14 +2712,14 @@ async function exerciseNearMe(client, origin, openMap, elementCenter) {
 
   // Escape, as Back, closes the card; the button keeps the focus after the tap.
   await tapNearMe();
-  await waitForStatus("Found", "Near me again");
+  await waitForStatus("FOUND", "Near me again");
   await pressKey(client, "Escape", 27);
   await waitForExpression(client, `${card}.style.display === "none"`, timeout, "card closed by Escape").catch(() => {});
   const closed = await evaluate(client, cardState);
   check("Escape closes the My location card", !closed.shown, JSON.stringify(closed));
 
   await tapNearMe();
-  await waitForStatus("Found", "Near me for the forecast");
+  await waitForStatus("FOUND", "Near me for the forecast");
   await clickPoint(client, await elementCenter(".cloudbase-map-confirm"));
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of my location");
   const hash = await evaluate(client, "location.hash");
@@ -6125,9 +6144,6 @@ function formatBytes(bytes) {
 function toPosix(path) {
   return path.split(sep).join("/");
 }
-
-/** NEAR_ME_TIMEOUT of the shared code: how long Near me waits for a fix. */
-const NEAR_ME_TIMEOUT_MILLIS = 15_000;
 
 function delay(milliseconds) {
   return new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));

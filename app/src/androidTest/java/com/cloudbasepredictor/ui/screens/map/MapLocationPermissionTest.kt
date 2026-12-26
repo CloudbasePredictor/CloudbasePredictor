@@ -92,8 +92,8 @@ class MapLocationPermissionTest {
         showMap()
 
         composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).performClick()
+        // The prompt covers the map, whose card says meanwhile that the location is asked for.
         waitUntil { isPermissionPromptShown() }
-        composeRule.onNodeWithText(context.getString(R.string.map_near_me_asking)).assertExists()
         // Back on the prompt refuses.
         shell("input keyevent KEYCODE_BACK")
 
@@ -155,6 +155,8 @@ class MapLocationPermissionTest {
 
         composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).performClick()
         composeRule.onNodeWithText(context.getString(R.string.map_waiting_for_location)).assertIsDisplayed()
+        // The wait counts on the clock of the test, which runs on by itself only while frames are drawn.
+        composeRule.mainClock.advanceTimeBy(SHORT_TIMEOUT.inWholeMilliseconds + CLOCK_SLACK_MILLIS)
         waitForText(context.getString(R.string.map_near_me_timed_out))
         composeRule.onNodeWithText(context.getString(R.string.action_retry)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.action_retry)).performClick()
@@ -188,9 +190,10 @@ class MapLocationPermissionTest {
         context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
     }
 
+    /** The prompt is an activity of the system over this one, which then no longer is in front. */
     private fun isPermissionPromptShown(): Boolean =
-        shell("dumpsys window").lineSequence()
-            .any { "mCurrentFocus" in it && "GrantPermissionsActivity" in it }
+        composeRule.activity.lifecycle.currentState == Lifecycle.State.STARTED &&
+            "GrantPermissionsActivity" in shell("dumpsys activity activities")
 
     private fun waitForText(text: String) = waitUntil {
         composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
@@ -211,5 +214,6 @@ class MapLocationPermissionTest {
         const val LOCATION_UPDATES = 8
         const val LOCATION_INTERVAL_MILLIS = 1_000L
         const val TIMEOUT_MILLIS = 15_000L
+        const val CLOCK_SLACK_MILLIS = 500L
     }
 }

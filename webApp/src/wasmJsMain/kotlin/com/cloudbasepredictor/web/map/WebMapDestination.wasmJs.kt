@@ -24,7 +24,7 @@ import com.cloudbasepredictor.ui.places.NearMeCard
 import com.cloudbasepredictor.ui.places.NearMeEffects
 import com.cloudbasepredictor.ui.places.NearMeState
 import com.cloudbasepredictor.ui.places.NearMeStatus
-import com.cloudbasepredictor.ui.places.key
+import com.cloudbasepredictor.ui.places.kind
 import com.cloudbasepredictor.ui.places.rememberNearMeState
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
@@ -112,7 +112,7 @@ internal actual fun WebMapDestination(
         showsNavigation = !LocalWindowLayout.current.hasNavigationRail,
         pane = pane,
         nearMe = nearMe.card(strings.nearMe),
-        nearMeStatus = nearMe.status.key.takeIf { nearMe.isShown },
+        nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
     )
 
     WebMapSurface(

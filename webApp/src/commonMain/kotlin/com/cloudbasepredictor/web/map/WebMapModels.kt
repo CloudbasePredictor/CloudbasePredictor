@@ -68,7 +68,7 @@ data class WebMapRenderState(
     val pane: WebMapPane? = null,
     /** The "My location" card of Near me, in the place of that of a selection; null while it is closed. */
     val nearMe: NearMeCard? = null,
-    /** [com.cloudbasepredictor.ui.places.key] of the status of Near me, for the pages of the browser to tell. */
+    /** [com.cloudbasepredictor.ui.places.NearMeKind] of the status of Near me, for the checks of the page. */
     val nearMeStatus: String? = null,
 )
 

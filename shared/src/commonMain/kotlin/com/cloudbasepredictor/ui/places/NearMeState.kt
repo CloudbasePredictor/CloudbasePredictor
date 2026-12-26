@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** What the platform may do with the location when Near me is tapped. */
@@ -157,7 +158,7 @@ class NearMeState(
             save = { state ->
                 val found = state.status as? NearMeStatus.Found
                 listOf(
-                    state.status.key,
+                    state.status.kind.name,
                     found?.location?.latitude ?: Double.NaN,
                     found?.location?.longitude ?: Double.NaN,
                     state.timeout.inWholeMilliseconds,
@@ -165,16 +166,15 @@ class NearMeState(
             },
             restore = { saved ->
                 val latitude = saved[1] as Double
-                val status = if (saved[0] == FOUND) {
+                val status = if (saved[0] == NearMeKind.FOUND.name) {
                     NearMeStatus.Found(PlaceLocation(latitude = latitude, longitude = saved[2] as Double))
                 } else {
-                    STATUSES.firstOrNull { it.key == saved[0] } ?: NearMeStatus.Off
+                    STATUSES.firstOrNull { it.kind.name == saved[0] } ?: NearMeStatus.Off
                 }
-                NearMeState(status, timeout = Duration.parse("${saved[3] as Long}ms"))
+                NearMeState(status, timeout = (saved[3] as Long).milliseconds)
             },
         )
 
-        private const val FOUND = "Found"
         private val STATUSES = listOf(
             NearMeStatus.Off,
             NearMeStatus.Asking,
@@ -185,15 +185,17 @@ class NearMeState(
     }
 }
 
-/** A stable name of the status, for the saved state and the pages of the browser. */
-val NearMeStatus.key: String
+/** Which [NearMeStatus] it is, without its data: for the saved state and the pages of the browser. */
+enum class NearMeKind { OFF, ASKING, WAITING, TIMED_OUT, DENIED, FOUND }
+
+val NearMeStatus.kind: NearMeKind
     get() = when (this) {
-        NearMeStatus.Off -> "Off"
-        NearMeStatus.Asking -> "Asking"
-        NearMeStatus.Waiting -> "Waiting"
-        NearMeStatus.TimedOut -> "TimedOut"
-        NearMeStatus.Denied -> "Denied"
-        is NearMeStatus.Found -> "Found"
+        NearMeStatus.Off -> NearMeKind.OFF
+        NearMeStatus.Asking -> NearMeKind.ASKING
+        NearMeStatus.Waiting -> NearMeKind.WAITING
+        NearMeStatus.TimedOut -> NearMeKind.TIMED_OUT
+        NearMeStatus.Denied -> NearMeKind.DENIED
+        is NearMeStatus.Found -> NearMeKind.FOUND
     }
 
 /** The card of this status in [texts]; null for [NearMeStatus.Off]. */
