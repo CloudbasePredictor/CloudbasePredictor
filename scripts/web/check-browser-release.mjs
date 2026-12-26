@@ -2656,8 +2656,11 @@ async function exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecast
     config.browser.mapMountTimeoutMillis,
     "pins before the device is found",
   );
-  // Whether the favorites open at the start is a setting; a tap on the chip opens them either way.
-  if (!isPlacesListOpen(await accessibilitySnapshot(client))) await clickAccessibleControl(client, "Favorites", timeout);
+  // Whether the favorites open at the start is a setting; a tap on the chip opens them either way. They open
+  // by themselves a moment after the pins, and then cover the chip, so the tap waits for that moment to pass.
+  const opensByItself = await waitForAccessibility(client, isPlacesListOpen, 5_000, "favorites at start")
+    .then(() => true, () => false);
+  if (!opensByItself) await clickAccessibleControl(client, "Favorites", timeout);
   const unlocated = await waitForAccessibility(
     client,
     (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, zurich.name) !== undefined,
