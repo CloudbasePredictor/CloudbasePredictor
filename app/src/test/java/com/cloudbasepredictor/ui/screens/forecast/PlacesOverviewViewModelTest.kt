@@ -201,6 +201,7 @@ class PlacesOverviewViewModelTest {
             model: String,
             forecastDays: Int,
             timezone: String,
+            withHumidity: Boolean,
         ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
 
         override suspend fun getHourlyForecast(
