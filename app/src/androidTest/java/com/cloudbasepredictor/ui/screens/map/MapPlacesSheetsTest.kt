@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
@@ -83,6 +84,17 @@ class MapPlacesSheetsTest {
     @Test
     fun anotherPlaceTappedOnTheMap_backNoLongerReopensTheSheet() {
         var tapped = 0
+        // Registered first, so it gets only a Back that the screen leaves: the activity stays for the check.
+        var leftToTheActivity = false
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.addCallback(
+                object : OnBackPressedCallback(true) {
+                    override fun handleOnBackPressed() {
+                        leftToTheActivity = true
+                    }
+                },
+            )
+        }
         setMap(
             MapPlacesState(
                 recentPlaces = PlacesSheetPreviewData.recentPlaces,
@@ -109,6 +121,8 @@ class MapPlacesSheetsTest {
         composeRule.waitForIdle()
 
         assertFalse(exists(MapTestTags.RECENT_SHEET))
+        // The selection closes, or Back leaves the screen; either way it does not bring the sheet back.
+        assertTrue(leftToTheActivity || uiState.value.selectedPlace == null)
     }
 
     @Test
@@ -248,6 +262,45 @@ class MapPlacesSheetsTest {
         composeRule.waitUntil(TIMEOUT_MILLIS) { opened == hill to day }
         composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapTestTags.FAVORITES_DIALOG) }
     }
+
+    @Test
+    fun favorites_withTheDeviceKnown_measureFromItAndSortByThatDistance() {
+        val activity = composeRule.activity
+        // By name Annecy comes first; from Bassano's take-off it is the farther one.
+        val annecy = SavedPlace("annecy", "Annecy", 45.8130, 6.2470, isFavorite = true)
+        val bassano = SavedPlace("bassano", "Bassano", 45.8040, 11.7660, isFavorite = true)
+        val device = mutableStateOf<PlaceLocation?>(null)
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                FavoritesDialogs(
+                    state = FavoritesDialogsState(isListOpen = true),
+                    favorites = listOf(bassano, annecy),
+                    opensAtStart = false,
+                    onPlaceClick = {},
+                    onManualFavoriteSave = {},
+                    places = previewFavoritesPlacesContent().copyWithDevice(device.value),
+                )
+            }
+        }
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_SORT_BY_DISTANCE).assertDoesNotExist()
+
+        device.value = PlaceLocation(latitude = 45.80, longitude = 11.75)
+        composeRule.waitUntil(TIMEOUT_MILLIS) { exists(ForecastTestTags.PLACES_SORT_BY_DISTANCE) }
+        assertTrue(top(annecy.name) < top(bassano.name))
+        composeRule.onAllNodesWithText("from you", substring = true).onFirst().assertIsDisplayed()
+
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_SORT_BY_DISTANCE).performClick()
+
+        val sectionTitle = activity.getString(R.string.places_by_distance_from_you_section)
+        composeRule.waitUntil(5_000L) {
+            composeRule.onAllNodesWithText(sectionTitle, ignoreCase = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { top(bassano.name) < top(annecy.name) }
+    }
+
+    private fun top(text: String): Float =
+        composeRule.onAllNodesWithText(text).onFirst().fetchSemanticsNode().boundsInRoot.top
 
     @Test
     fun favorites_deleteFromTheRowActions_afterTheQuestion() {

@@ -43,6 +43,7 @@ import com.cloudbasepredictor.data.places.PlaceForecastSummary
 import com.cloudbasepredictor.data.places.PlaceOverviewEntry
 import com.cloudbasepredictor.data.places.PlacesOverviewState
 import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
@@ -102,6 +103,48 @@ class PlacesListScreenTest {
             assertEquals(false, isListShown)
         }
     }
+
+    @Test
+    fun forecastScreen_theListOffersToSortByTheDistanceFromTheDevice_onceItIsKnown() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val brauneck = SimulatedTestData.brauneckPlace
+        // From Brauneck, Kössen is the nearer; from a device in Zurich, Zurich is.
+        val koessen = SavedPlace("favorite-koessen", "Koessen", 47.6700, 12.4000, isFavorite = true)
+        val zurich = SavedPlace("favorite-zurich", "Zurich", 47.3769, 8.5417, isFavorite = true)
+        var device by mutableStateOf<PlaceLocation?>(null)
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = SimulatedTestData.forecastUiState(context).copy(
+                        favoritePlaces = listOf(brauneck, koessen, zurich),
+                    ),
+                    onDateSelected = {},
+                    onFavoriteSelected = {},
+                    onOpenMap = {},
+                    placesOverview = ForecastPlacesOverview(PlacesOverviewState.EMPTY, 0L, device),
+                    onPlacesShown = {},
+                    onLoadPlaceForecast = {},
+                )
+            }
+        }
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertIsDisplayed()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_SORT_BY_DISTANCE).assertDoesNotExist()
+        assertTrue(top(koessen.name) < top(zurich.name))
+
+        device = PlaceLocation(latitude = 47.37, longitude = 8.54)
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_SORT_BY_DISTANCE).performClick()
+
+        val sectionTitle = context.getString(R.string.places_by_distance_from_you_section)
+        composeRule.waitUntil(5_000L) {
+            composeRule.onAllNodesWithText(sectionTitle, ignoreCase = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitUntil(5_000L) { top(zurich.name) < top(koessen.name) }
+    }
+
+    private fun top(text: String): Float =
+        composeRule.onAllNodesWithText(text).fetchSemanticsNodes().first().boundsInRoot.top
 
     @Test
     fun forecastScreen_aDayOfAPlaceInTheListOpensThatPlaceOnThatDay() {

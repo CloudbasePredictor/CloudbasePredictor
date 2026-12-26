@@ -244,6 +244,9 @@ internal class FavoritesPlacesContent(
 ) {
     fun copyWithEdits(edits: FavoriteEdits) =
         FavoritesPlacesContent(state, model, days, units, nowMillis, onLoad, edits, deviceLocation)
+
+    fun copyWithDevice(deviceLocation: PlaceLocation?) =
+        FavoritesPlacesContent(state, model, days, units, nowMillis, onLoad, edits, deviceLocation)
 }
 
 /** The list of places without saved forecasts, for previews and tests of the dialogs. */
