@@ -10,7 +10,7 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test`; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
+| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test`; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
@@ -110,6 +110,7 @@ bash scripts/ci/check-secrets.sh
 bash scripts/ci/lint-workflows.sh        # needs shellcheck; zizmor runs offline without GH_TOKEN
 node scripts/release/verify-version.mjs --remote-tags
 npm test
+node scripts/launch-sites/verify-snapshot.mjs app/src/main/assets/launch-sites --min-sites 10000 --compact-tiles
 node scripts/i18n/compare-catalogs.mjs   # --fail exits with 1 when a text is on one platform only
 
 # After a release build (ANDROID_HOME set):

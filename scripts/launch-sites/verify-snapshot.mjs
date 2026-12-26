@@ -11,6 +11,7 @@ import crypto from "node:crypto";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
+import { compactTileJson } from "./export-android-snapshot.mjs";
 import { buildNameIndex, NAME_INDEX_PATH, NAME_INDEX_VERSION, parseNameIndex } from "./name-index.mjs";
 
 const DEFAULT_MIN_SITES = 1;
@@ -76,11 +77,17 @@ function isWithinTileBounds(lon, lat, tileMeta) {
  * Verifies a snapshot directory against its own manifest.
  * Returns `{ ok, errors }`; never throws for expected validation failures
  * (missing/corrupt files, mismatched counts, etc).
+ *
+ * `compactTiles: true` checks the copy the Android app ships (export-android-snapshot.mjs): its manifest is
+ * the published one, so the tile sizes and sha256 values name the published tiles, not the compact files.
+ * Each tile must then be exactly the compact form the export writes; the name index, rebuilt from the tiles
+ * and checked against its manifest entry, ties the ids, names and coordinates to the published dataset.
  */
 export async function verifySnapshot(dir, options = {}) {
   const minSites = options.minSites ?? DEFAULT_MIN_SITES;
   const maxTileBytes = options.maxTileBytes ?? DEFAULT_MAX_TILE_BYTES;
   const maxNameIndexBytes = options.maxNameIndexBytes ?? DEFAULT_MAX_NAME_INDEX_BYTES;
+  const compactTiles = options.compactTiles ?? false;
   const errors = [];
 
   let manifest;
@@ -126,11 +133,11 @@ export async function verifySnapshot(dir, options = {}) {
     }
 
     const actualBytes = Buffer.byteLength(raw, "utf8");
-    if (actualBytes !== tileMeta.bytes) {
+    if (!compactTiles && actualBytes !== tileMeta.bytes) {
       errors.push(`Tile ${tileMeta.path} byte size mismatch: manifest says ${tileMeta.bytes}, actual ${actualBytes}`);
     }
     const actualSha256 = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
-    if (actualSha256 !== tileMeta.sha256) {
+    if (!compactTiles && actualSha256 !== tileMeta.sha256) {
       errors.push(`Tile ${tileMeta.path} sha256 mismatch: manifest says ${tileMeta.sha256}, actual ${actualSha256}`);
     }
     if (actualBytes > maxTileBytes) {
@@ -143,6 +150,9 @@ export async function verifySnapshot(dir, options = {}) {
     } catch (error) {
       errors.push(`Tile ${tileMeta.path} is not valid JSON: ${error.message}`);
       continue;
+    }
+    if (compactTiles && compactTileJson(raw) !== raw) {
+      errors.push(`Tile ${tileMeta.path} is not in the compact form export-android-snapshot.mjs writes`);
     }
     tileJsons.push(raw);
 
@@ -251,28 +261,33 @@ async function verifyNameIndex(dir, manifest, tileJsons, maxNameIndexBytes) {
 
 function parseArgs(argv) {
   if (argv.length === 0 || argv[0].startsWith("--")) {
-    throw new Error("Usage: verify-snapshot.mjs <snapshot-dir> [--min-sites <n>] [--max-tile-bytes <n>]");
+    throw new Error(
+      "Usage: verify-snapshot.mjs <snapshot-dir> [--min-sites <n>] [--max-tile-bytes <n>] [--compact-tiles]",
+    );
   }
   const dir = argv[0];
   let minSites = DEFAULT_MIN_SITES;
   let maxTileBytes = DEFAULT_MAX_TILE_BYTES;
+  let compactTiles = false;
   for (let i = 1; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--min-sites") {
       minSites = Number(argv[(i += 1)]);
     } else if (arg === "--max-tile-bytes") {
       maxTileBytes = Number(argv[(i += 1)]);
+    } else if (arg === "--compact-tiles") {
+      compactTiles = true;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
-  return { dir, minSites, maxTileBytes };
+  return { dir, minSites, maxTileBytes, compactTiles };
 }
 
 async function main() {
-  const { dir, minSites, maxTileBytes } = parseArgs(process.argv.slice(2));
+  const { dir, minSites, maxTileBytes, compactTiles } = parseArgs(process.argv.slice(2));
   const resolvedDir = path.resolve(dir);
-  const result = await verifySnapshot(resolvedDir, { minSites, maxTileBytes });
+  const result = await verifySnapshot(resolvedDir, { minSites, maxTileBytes, compactTiles });
 
   if (!result.ok) {
     console.error(`Snapshot verification FAILED for ${resolvedDir}:`);
