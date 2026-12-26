@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.cloudbasepredictor.model.SavedPlace
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -41,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
-import com.cloudbasepredictor.ui.places.PlacesOverviewList
-import com.cloudbasepredictor.ui.places.buildPlacesOverviewRows
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
