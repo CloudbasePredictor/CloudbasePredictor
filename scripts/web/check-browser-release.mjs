@@ -4283,12 +4283,9 @@ async function exerciseWideWindows(client, appUrl) {
     const views = [];
     for (const mode of config.browser.forecastModes) {
       await clickControlWithMouse(client, mode.controlName, timeout);
-      const renderer = findChart(
-        await waitForAccessibility(client, (snapshot) => findChart(snapshot, mode.rendererName) !== undefined, timeout, `${mode.controlName} at ${label}`),
-        mode.rendererName,
-      );
+      await waitForAccessibility(client, (snapshot) => findChart(snapshot, mode.rendererName) !== undefined, timeout, `${mode.controlName} at ${label}`);
       await waitForBrowserPaint(client);
-      const visual = await captureRendererVisualMetrics(client, renderer.backendDOMNodeId);
+      const visual = await captureRendererVisualMetrics(client, mode.rendererName);
       const chart = visual.bounds;
       views.push({ view: mode.routeValue, chart, drawn: isChartDrawn(visual, config.browser.chartVisual) });
     }
