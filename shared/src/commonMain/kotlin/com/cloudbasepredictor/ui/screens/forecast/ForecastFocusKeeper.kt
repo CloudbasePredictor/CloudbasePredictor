@@ -8,7 +8,6 @@ import androidx.compose.ui.focus.requestFocus
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.findNearestAncestor
-import androidx.compose.ui.platform.InspectorInfo
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
@@ -34,10 +33,6 @@ private object FocusKeeperElement : ModifierNodeElement<FocusKeeperNode>() {
     override fun create() = FocusKeeperNode()
 
     override fun update(node: FocusKeeperNode) = Unit
-
-    override fun InspectorInfo.inspectableProperties() {
-        name = "keepsFocusOfControls"
-    }
 
     override fun hashCode() = 0
 
@@ -96,11 +91,6 @@ private data class KeepFocusElement(val key: Any) : ModifierNodeElement<KeepFocu
 
     override fun update(node: KeepFocusNode) {
         node.key = key
-    }
-
-    override fun InspectorInfo.inspectableProperties() {
-        name = "keepsFocus"
-        properties["key"] = key
     }
 }
 

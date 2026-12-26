@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.cloudbasepredictor.ui.screens.forecast.views.CHART_TEXT_COLORS
 import com.cloudbasepredictor.ui.screens.forecast.views.chartBackground
 import kotlin.test.Test
@@ -53,8 +54,9 @@ class ThemeContrastTest {
     fun colouredChartLabelsHaveAaContrastOnTheChart() {
         val problems = THEMES.flatMap { (theme, colors) ->
             val background = colors.chartBackground()
-            CHART_TEXT_COLORS.mapNotNull { (label, color) ->
-                problem("$theme $label", color.readableOn(background), background)
+            CHART_TEXT_COLORS.mapNotNull { color ->
+                val name = "$theme chart text ${color.toArgb().toUInt().toString(16)}"
+                problem(name, color.readableOn(background), background)
             }
         }
 

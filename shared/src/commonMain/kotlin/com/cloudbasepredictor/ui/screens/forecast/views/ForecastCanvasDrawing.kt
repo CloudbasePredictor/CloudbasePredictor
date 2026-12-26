@@ -258,17 +258,9 @@ internal object ChartTextColors {
     val Parcel = Color(0xFF59A36A)
 }
 
-internal val CHART_TEXT_COLORS = listOf(
-    "sunshine" to ChartTextColors.Sunshine,
-    "precipitation" to ChartTextColors.Precipitation,
-    "mixing ratio" to ChartTextColors.MixingRatio,
-    "Stüve CCL" to ChartTextColors.StuveCcl,
-    "wind CCL" to ChartTextColors.WindCcl,
-    "freezing level" to ChartTextColors.FreezingLevel,
-    "temperature" to ChartTextColors.Temperature,
-    "dewpoint" to ChartTextColors.Dewpoint,
-    "parcel" to ChartTextColors.Parcel,
-)
+internal val CHART_TEXT_COLORS = with(ChartTextColors) {
+    listOf(Sunshine, Precipitation, MixingRatio, StuveCcl, WindCcl, FreezingLevel, Temperature, Dewpoint, Parcel)
+}
 
 /** [color] as text on the chart background of the current theme. */
 @Composable
