@@ -771,7 +771,9 @@ class ScreenLayoutTest {
 
         // The layer and location buttons with the gaps below each: 48 + 8 + 48 + 8 dp.
         const val MAP_BUTTON_GROUP_DP = 112f
-        const val MAP_CARD_SLOT_TOP_PADDING_DP = 8f
+        // The card slot's top padding and the gap below its message line, which is there also while
+        // it shows no message: the card starts 16 dp below the top of the slot.
+        const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
 
         /** The map beside the forecast on a phone on its side: 800 x 360 dp less the rail and the forecast. */
         val MAP_PANE_BESIDE_FORECAST = DpSize(264.dp, 320.dp)
