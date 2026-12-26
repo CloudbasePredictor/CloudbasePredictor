@@ -63,11 +63,25 @@ was tuned, at that time with measured weather instead of a forecast. The lidar h
   Samedan, Bolzano, Aosta, Chambéry, Garmisch-Partenkirchen, Oberstdorf.
 - The five lidar sites used for the check only.
 
+**What counts as measured:**
+
+- **Top, soundings:** the height up to which the air is mixed, the median of three readings of the same sounding: how
+  far air rises from the ground without extra warmth, where the virtual potential temperature first is 1.5 K above its
+  lowest value further down, and the method of Liu and Liang 2010 (see [Sources](#sources)).
+- **Top, flights:** the height below which 90 % of the climbs of an hour ended, in a square of about 33 km around the
+  place, with at least six climbs. Pilots leave a thermal before it ends, so the true top is higher.
+- **Strength, flights:** the median of the climb rates of an hour in the same square, with at least eight climbs, plus
+  1.3 m/s for the sink of the glider.
+- **Strength, lidars:** 1.47 times the largest standard deviation of the vertical wind in an hour, with the sun at
+  least 10 degrees up. The factor is an assumption and can be off by about 20 %.
+
 **Forecasts.** The soundings, airports and flight sites were compared with archived forecasts of the default model of
 Open-Meteo ("best match"). The app offers it too, but starts with another model, ICON Seamless, whose thermal errors
-were not measured. These are forecasts made a short time ahead, not on the day before, so a forecast for tomorrow or
-later can be further off than the numbers here. How many hours ahead is unknown. The forecasts for 2024 come from the
-weather models of that year. The lidars were compared with forecasts of a third model, ECMWF IFS.
+were not measured. The archive joins the first hours of every model run ([Historical Forecast
+API](https://open-meteo.com/en/docs/historical-forecast-api)), and most global models run every 6 hours. So these are
+forecasts made a few hours ahead, not on the day before, and a forecast for tomorrow or later can be further off than
+the numbers here. The exact number of hours of each case is unknown. The forecasts for 2024 come from the weather
+models of that year. The lidars were compared with forecasts of a third model, ECMWF IFS.
 
 ### Thermal top
 
@@ -115,12 +129,14 @@ How often strong hours occur, on the 1,702 lidar hours:
 
 - At the lidar sites middle strengths are somewhat too high: where the app shows 1.5 to 2 m/s, the lidars measured
   1.26 m/s on average.
-- Against the climbs of paraglider pilots the strength is about 0.4 m/s too low.
-- For a model that does not deliver lifted index, convective inhibition and boundary-layer height (see
-  [Missing model values](forecast-calculation-references.md#missing-model-values)), the older formula now shows 0.16
-  m/s more on average than when its numbers above were measured. The nominal top and the strength of this formula do
-  not use those values, so their numbers stay as they are, apart from the few hours in which those values decide
-  whether thermals are drawn at all.
+- Against the climbs of paraglider pilots the strength is 0.42 m/s too low on average, with the older formula 0.67 m/s
+  (the 476 cases above, at all flight sites but Disentis, which has too few).
+- For a model that does not deliver lifted index, convective inhibition and boundary-layer height (see [Missing model
+  values](forecast-calculation-references.md#missing-model-values)), the older formula now shows 0.16 m/s more on
+  average than when its numbers above were measured (ICON Seamless, archived forecasts of June and July 2025, 4,148
+  daytime hours at Brauneck, Innsbruck, Eggishorn and Warsaw). The nominal top and the strength of this formula do not
+  use those values, so their numbers stay as they are, apart from the few hours in which those values decide whether
+  thermals are drawn at all.
 
 ### Hours with thermals
 
@@ -135,6 +151,13 @@ flight sites:
 | Pilots climb, the app shows no thermals (964 hours, 18 places) | 0.1 % | 0.1 % |
 | The app shows thermals, the ground is less than 1 °C warmer than the air (2,184 hours, 8 airports in the USA) | 12.1 % | 11.8 % |
 
+- **Soundings:** the 16 stations above, Pittsburgh, Greensboro and Peachtree City (Georgia). A sounding shows thermals
+  when air from the ground rises 500 m or more.
+- **Cumulus:** the 26 airports listed under [Cloud base](#cloud-base), with the sun at least 10 degrees up.
+- **Pilots:** the 15 flight sites above, Zermatt, Gornergrat and Crap Masegn, in hours with at least three climbs.
+- **Ground:** Boise, Albuquerque, Flagstaff, Glasgow (Montana), Topeka, Pittsburgh, Greensboro and Peachtree City. The
+  ground temperature comes from a climate station 40 to 130 km away, so single hours can differ.
+
 ### Cloud base
 
 - **Airports:** the cloud bases are identical to those of the older formula. They were compared with airport weather
@@ -142,15 +165,18 @@ flight sites:
   Peachtree City (Georgia), Nuremberg and Leipzig/Halle, and in the Alps Innsbruck, Sion, Lugano,
   Garmisch-Partenkirchen and Oberstdorf.
   - Where a base is drawn and cumulus is reported, its height is off by 169 m (median per airport, averaged over 25
-    airports, 727 hours): 101 m in the eastern USA, 147 m in the western USA, 182 m in the European lowland and 240 m in
-    the Alps (only 37 hours). Only clouds near the condensation level at the airport count as cumulus here, which keeps
-    this error small.
+    airports, all but Lugano, 727 hours): 101 m in the eastern USA, 147 m in the western USA, 182 m in the European
+    lowland and 240 m in the Alps (only 37 hours). Only clouds near the condensation level at the airport count as
+    cumulus here, which keeps this error small.
   - In 53 % of the hours in which airports report cumulus, no base is drawn, in the Alps in 80 %; for those hours the
     chart can show a "cumulus possible" mark (see
     [Cumulus possible](forecast-calculation-references.md#cumulus-possible)).
-  - In 6 % of the hours without clouds a base is drawn (2,577 hours, 15 airports).
+  - In 6 % of the hours without clouds a base is drawn (2,577 hours). Counted at the 15 airports that report a sky
+    without clouds up to 3,650 m: the 11 in the USA, Nuremberg, Leipzig/Halle, Garmisch-Partenkirchen and Oberstdorf.
 - **Crests:** fewer cloud bases are drawn, and more of them are right: 19 of 28 instead of 17 of 63 are within 300 m
-  of the flight ceiling. On the earlier set about half of the correct bases disappear.
+  of the flight ceiling (161 hours at Eggishorn, Les Attelas, Les Diablerets, Gütsch, Gornergrat and Crap Masegn, on
+  the flight days above). On the earlier set about half of the correct bases disappear: 7 of 10 are right instead of 13
+  of 28.
 
 ### Not checked
 
@@ -305,6 +331,8 @@ Crest wind and cold-air measures improved the rule too little and are not used.
 - Flights: Korner, J., 2026: Paraglider flight logs as hypsometers: derived data and code,
   [doi:10.5281/zenodo.23474337](https://doi.org/10.5281/zenodo.23474337), CC BY 4.0.
 - Soundings: [Integrated Global Radiosonde Archive](https://www.ncei.noaa.gov/pub/data/igra/) (IGRA), NOAA.
+- Mixed height in soundings: Liu, S., and Liang, X.-Z., 2010: Observed diurnal cycle climatology of planetary boundary
+  layer height. Journal of Climate, 23, 5790-5809, [doi:10.1175/2010JCLI3552.1](https://doi.org/10.1175/2010JCLI3552.1).
 - Airport weather reports: archive of the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/).
 - German ceilometers: German Weather Service, [open data](https://opendata.dwd.de/), CC BY 4.0.
 - Ground temperature in the USA: [U.S. Climate Reference Network](https://www.ncei.noaa.gov/pub/data/uscrn/), NOAA.
