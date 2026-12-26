@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
+import com.cloudbasepredictor.ui.components.mapAttributionStripMinHeight
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -67,9 +68,6 @@ private val BUTTON_SIZE = 48.dp
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
 private val BUTTON_GAP = 8.dp
 private val EDGE_MARGIN = 12.dp
-
-/** Where even the buttons leave no room, the attribution keeps a line of its own. */
-private val MIN_ATTRIBUTION_HEIGHT = 24.dp
 
 /**
  * The buttons over the map: favorites and settings at the top, where there is no navigation rail, and
@@ -93,6 +91,8 @@ internal fun MapChrome(
     /** The selected place, at most [ReadableContentMaxWidth] wide in the middle. */
     card: @Composable () -> Unit = {},
     attribution: @Composable () -> Unit = {},
+    /** The height the [attribution] keeps whatever else needs room: one line of its text above the bar. */
+    attributionMinHeight: Dp = mapAttributionStripMinHeight(),
 ) {
     val top = if (showsNavigation) 42.dp else EDGE_MARGIN
     val topEndButtons = (if (showsNavigation) 1 else 0) + (if (onClose != null) 1 else 0)
@@ -157,6 +157,7 @@ internal fun MapChrome(
             },
             card = card,
             attribution = attribution,
+            attributionMinHeight = attributionMinHeight,
             // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
             // itself; at the sides the bars and cutouts keep everything clear.
             modifier = Modifier
@@ -245,10 +246,14 @@ private fun MapButtonGroup(
  * Stacks the attribution at the bottom, the card above it and the buttons above the card. Where the
  * card leaves room at the right edge, the buttons stay at the bottom beside it. Where the buttons do
  * not fit whole between [groupTop] and the card, they are not placed until the card goes away: a
- * button that the card covers only in part would keep a sliver that still takes taps. The attribution
- * leaves the card and the buttons their room below [groupTop] and scrolls in the rest: in a narrow
- * pane at a large font scale its text would otherwise wrap so high that the buttons climb over the
- * ones at the top and the card has no room left.
+ * button that the card covers only in part would keep a sliver that still takes taps.
+ *
+ * The height goes, in this order, to the buttons at the top (above [groupTop]), to
+ * [attributionMinHeight] of the attribution (one line of the credits, which must stay readable), to the
+ * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
+ * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
+ * the ones at the top and the card has no room left. Only where not even its least height is left do
+ * the buttons climb over the top ones.
  */
 @Composable
 private fun MapBottomLayout(
@@ -256,6 +261,7 @@ private fun MapBottomLayout(
     buttons: @Composable () -> Unit,
     card: @Composable () -> Unit,
     attribution: @Composable () -> Unit,
+    attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
 ) {
     Layout(
@@ -268,7 +274,7 @@ private fun MapBottomLayout(
         val buttonPlaceables = buttonMeasurables.map { it.measure(loose) }
         val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
         val buttonsHeight = buttonPlaceables.sumOf { it.height }
-        val minAttribution = MIN_ATTRIBUTION_HEIGHT.roundToPx()
+        val minAttribution = attributionMinHeight.roundToPx()
         val cardPlaceables = cardMeasurables.map {
             it.measure(loose.copy(maxHeight = (height - minAttribution).coerceAtLeast(0)))
         }

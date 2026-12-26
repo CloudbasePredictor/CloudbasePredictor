@@ -3,9 +3,12 @@ package com.cloudbasepredictor.testutil
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,7 +44,7 @@ internal data class LayoutCase(
     val size: DpSize,
     val fontScale: Float,
     val language: String = "en",
-    /** The status bar at the top and the navigation bar at the bottom, in dp. */
+    /** The system bars and the cutout the window shows. */
     val systemBars: SystemBars = SystemBars.NONE,
 ) {
     override fun toString() =
@@ -49,12 +52,14 @@ internal data class LayoutCase(
             if (systemBars == SystemBars.NONE) "" else " $systemBars"
 }
 
+/** The sizes, each with the bars a device of that size shows; the bars change from size to size. */
 private val LayoutSizes = listOf(
-    DpSize(320.dp, 568.dp),
-    DpSize(360.dp, 740.dp),
-    DpSize(412.dp, 915.dp),
-    DpSize(600.dp, 960.dp),
-    DpSize(840.dp, 1180.dp),
+    DpSize(320.dp, 568.dp) to listOf(SystemBars.GESTURE),
+    DpSize(360.dp, 740.dp) to listOf(SystemBars.THREE_BUTTON),
+    DpSize(412.dp, 915.dp) to listOf(SystemBars.TOP_CUTOUT),
+    DpSize(600.dp, 960.dp) to listOf(SystemBars.GESTURE),
+    // A tablet's taskbar is as high as three-button navigation.
+    DpSize(840.dp, 1180.dp) to listOf(SystemBars.THREE_BUTTON),
 )
 private val FontScales = listOf(1f, 1.3f, 2f)
 
@@ -63,9 +68,11 @@ private val FontScales = listOf(1f, 1.3f, 2f)
  * (800 x 360 dp less the 80 dp rail), and the foldable both ways and the tablet both ways of
  * [LargeWindows] less the rail.
  */
-private val PaneBesideRailSizes = listOf(DpSize(720.dp, 360.dp)) +
-    listOf(largeWindow(841, 701), largeWindow(701, 841), largeWindow(800, 1280), largeWindow(1280, 800))
-        .map { it.forecastPane(besideMap = false) }
+private val PaneBesideRailSizes = listOf(
+    // Turned one way the buttons stand at the right, turned the other way the cutout does.
+    DpSize(720.dp, 360.dp) to listOf(SystemBars.SIDE_BUTTONS, SystemBars.SIDE_CUTOUT),
+) + listOf(largeWindow(841, 701), largeWindow(701, 841), largeWindow(800, 1280), largeWindow(1280, 800))
+    .map { it.forecastPane(besideMap = false) to listOf(SystemBars.THREE_BUTTON) }
 
 internal fun layoutCases(vararg languages: String = arrayOf("en")): List<LayoutCase> =
     cases(LayoutSizes, languages)
@@ -74,25 +81,59 @@ internal fun layoutCases(vararg languages: String = arrayOf("en")): List<LayoutC
 internal fun layoutCasesWithRail(vararg languages: String = arrayOf("en")): List<LayoutCase> =
     cases(LayoutSizes + PaneBesideRailSizes, languages)
 
-private fun cases(sizes: List<DpSize>, languages: Array<out String>): List<LayoutCase> =
+private fun cases(sizes: List<Pair<DpSize, List<SystemBars>>>, languages: Array<out String>): List<LayoutCase> =
     languages.flatMap { language ->
-        sizes.flatMap { size -> FontScales.map { LayoutCase(size, it, language) } }
+        sizes.flatMap { (size, bars) ->
+            bars.flatMap { bar -> FontScales.map { LayoutCase(size, it, language, bar) } }
+        }
     }
 
-/** A status bar of [top] dp and a navigation bar of [bottom] dp, as a phone shows them. */
-internal data class SystemBars(val top: Float, val bottom: Float) {
-    override fun toString() = "bars ${top.toInt()}/${bottom.toInt()} dp"
+/**
+ * The system bars and the display cutout of a window, in dp: a status bar at the top, a navigation
+ * bar at the bottom or at the right ([navigationEnd]), and a cutout at the top or at the right.
+ */
+internal data class SystemBars(
+    val name: String,
+    val status: Float = 0f,
+    val navigationBottom: Float = 0f,
+    val navigationEnd: Float = 0f,
+    val cutoutTop: Float = 0f,
+    val cutoutEnd: Float = 0f,
+) {
+    override fun toString() = name
 
-    fun compat(density: Float): WindowInsetsCompat = WindowInsetsCompat.Builder()
-        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (top * density).roundToInt(), 0, 0))
-        .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (bottom * density).roundToInt()))
-        .build()
+    /** What a layout that keeps clear of both the navigation bar and the cutout leaves free at the right. */
+    val safeEnd: Float get() = maxOf(navigationEnd, cutoutEnd)
+
+    fun compat(density: Float): WindowInsetsCompat {
+        fun px(dp: Float) = (dp * density).roundToInt()
+        return WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, px(status), 0, 0))
+            .setInsets(
+                WindowInsetsCompat.Type.navigationBars(),
+                Insets.of(0, 0, px(navigationEnd), px(navigationBottom)),
+            )
+            .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(0, px(cutoutTop), px(cutoutEnd), 0))
+            .build()
+    }
 
     companion object {
-        val NONE = SystemBars(0f, 0f)
+        val NONE = SystemBars("no bars")
 
-        /** A phone on its side with gesture navigation. */
-        val PHONE_ON_ITS_SIDE = SystemBars(24f, 24f)
+        /** Gesture navigation: a thin bar at the bottom. */
+        val GESTURE = SystemBars("gesture bars", status = 24f, navigationBottom = 24f)
+
+        /** Three-button navigation at the bottom, or a tablet's taskbar. */
+        val THREE_BUTTON = SystemBars("three-button bars", status = 24f, navigationBottom = 48f)
+
+        /** A camera cutout in a status bar made as tall as it, with gesture navigation. */
+        val TOP_CUTOUT = SystemBars("top cutout", status = 52f, navigationBottom = 24f, cutoutTop = 52f)
+
+        /** A phone on its side with three-button navigation at the right edge. */
+        val SIDE_BUTTONS = SystemBars("buttons at the right", status = 24f, navigationEnd = 48f)
+
+        /** A phone on its side with the camera cutout at the right edge. */
+        val SIDE_CUTOUT = SystemBars("cutout at the right", status = 24f, cutoutEnd = 32f)
     }
 }
 
@@ -103,8 +144,8 @@ internal data class SystemBars(val top: Float, val bottom: Float) {
  * The cases see only the [LayoutCase.systemBars] they name. Without that, an emulator that draws the
  * test activity edge to edge (API 35 and later) would hand them the bars of its own upright window, and
  * the forced size would scale them with its lower density: a 24 dp status bar turned into 42 dp at the
- * top of a 720 x 360 dp window, which no phone on its side has. Bars are given in pixels of the
- * screen's density, so a case with bars must fit the screen without a lower density.
+ * top of a 720 x 360 dp window, which no phone on its side has. The bars are given in pixels of the
+ * density the forced size ends up with, so they keep their size in dp at any size.
  */
 internal fun <T> ComposeContentTestRule.checkLayouts(
     cases: List<LayoutCase>,
@@ -113,21 +154,21 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
     check: LayoutCheck.(T) -> Unit,
 ) {
     var current by mutableStateOf(cases.first() to variants.first())
-    var scaledCase: LayoutCase? = null
     setContent {
         val (case, variant) = current
         val screenDensity = LocalDensity.current.density
         key(case, variant) {
+            // The density inside the forced size, known only after the first pass.
+            var forcedDensity by remember { mutableFloatStateOf(screenDensity) }
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.WindowInsets(case.systemBars.compat(screenDensity)) then
+                DeviceConfigurationOverride.WindowInsets(case.systemBars.compat(forcedDensity)) then
                     DeviceConfigurationOverride.ForcedSize(case.size) then
                     DeviceConfigurationOverride.FontScale(case.fontScale) then
                     DeviceConfigurationOverride.Locales(LocaleList(case.language)),
             ) {
+                val density = LocalDensity.current.density
+                SideEffect { forcedDensity = density }
                 CloudbasePredictorTheme {
-                    if (case.systemBars != SystemBars.NONE && LocalDensity.current.density != screenDensity) {
-                        scaledCase = case
-                    }
                     Box(Modifier.fillMaxSize().testTag(LAYOUT_SCREEN_TAG)) { content(variant) }
                 }
             }
@@ -139,10 +180,6 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
         for (variant in variants) {
             runOnIdle { current = case to variant }
             waitForIdle()
-            if (scaledCase == case) {
-                problems += "$case, $variant: the forced size lowers the density, so its system bars are off"
-                continue
-            }
             LayoutCheck(this, case).apply { check(variant) }
                 .problems.mapTo(problems) { "$case, $variant: $it" }
         }
