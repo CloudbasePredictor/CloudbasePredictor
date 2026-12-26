@@ -3,9 +3,9 @@ package com.cloudbasepredictor.di
 import android.content.Context
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
+import com.cloudbasepredictor.data.datasource.SimulatedFoehnPressure
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
-import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
@@ -180,8 +180,8 @@ object NetworkModule {
     )
 
     /**
-     * The real foehn with real data. The simulated and fake sources get an invented pressure series instead, kept
-     * in memory only, so screenshots and tests show foehn without a request.
+     * The real foehn with real data. The simulated and fake sources get the pressure recorded for the showcase days
+     * instead ([SimulatedFoehnPressure]), kept in memory only, so screenshots and tests show foehn without a request.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Provides
@@ -192,11 +192,12 @@ object NetworkModule {
         dataSourceRepository: DataSourceRepository,
         clock: AppClock,
         json: Json,
+        simulatedFoehnPressure: SimulatedFoehnPressure,
     ): FoehnStateSource {
         val isReal = dataSourceRepository.preference.map { it == DataSourcePreference.REAL }.distinctUntilChanged()
         val simulated = FoehnRepository(
             store = InMemoryForecastCacheStore(),
-            fetch = { sector -> simulatedFoehnPressureSeries(sector, clock.nowMillis()) },
+            fetch = { sector -> simulatedFoehnPressure.series(sector, clock.nowMillis()) },
             enabled = combine(preferences.showFoehn, isReal) { showFoehn, real -> showFoehn && !real },
             nowMillis = clock::nowMillis,
             json = json,
