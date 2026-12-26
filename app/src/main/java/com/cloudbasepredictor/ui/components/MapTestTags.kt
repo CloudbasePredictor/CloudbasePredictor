@@ -9,7 +9,7 @@ object MapTestTags {
     const val ADD_MANUAL_FAVORITE_BUTTON = FavoritesPlacesTestTags.ADD_MANUALLY
     const val CLOSE_BUTTON = "map_close_button"
     /** Near me: the map goes to the device and shows the "My location" card. */
-    const val CURRENT_LOCATION_BUTTON = "map_current_location_button"
+    const val NEAR_ME_BUTTON = "map_near_me_button"
     const val FAVORITES_CHIP = "map_favorites_chip"
     const val FAVORITES_DIALOG = FavoritesPlacesTestTags.SHEET
     const val SHARE_FAVORITES_BUTTON = ForecastTestTags.PLACES_SHARE_ALL

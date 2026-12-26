@@ -19,7 +19,7 @@
     <string name="cd_favorites">Favorites</string>
     <string name="cd_settings">Settings</string>
     <string name="cd_map_layer">Map layer</string>
-    <string name="cd_current_location">Near me</string>
+    <string name="cd_near_me">Near me</string>
     <string name="cd_reset_north">Reset north</string>
     <string name="cd_open_map">Open map</string>
     <string name="cd_close_forecast">Close forecast</string>

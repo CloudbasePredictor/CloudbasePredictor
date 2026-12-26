@@ -19,7 +19,7 @@
     <string name="cd_favorites">რჩეულები</string>
     <string name="cd_settings">პარამეტრები</string>
     <string name="cd_map_layer">რუკის შრე</string>
-    <string name="cd_current_location">ჩემთან ახლოს</string>
+    <string name="cd_near_me">ჩემთან ახლოს</string>
     <string name="cd_reset_north">ჩრდილოეთის გადატვირთვა</string>
     <string name="cd_open_map">რუკის გახსნა</string>
     <string name="cd_close_forecast">პროგნოზის დახურვა</string>

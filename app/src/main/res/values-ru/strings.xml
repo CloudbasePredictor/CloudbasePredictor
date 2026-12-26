@@ -19,7 +19,7 @@
     <string name="cd_favorites">Избранное</string>
     <string name="cd_settings">Настройки</string>
     <string name="cd_map_layer">Слой карты</string>
-    <string name="cd_current_location">Рядом со мной</string>
+    <string name="cd_near_me">Рядом со мной</string>
     <string name="cd_reset_north">Сбросить на север</string>
     <string name="cd_open_map">Открыть карту</string>
     <string name="cd_close_forecast">Закрыть прогноз</string>

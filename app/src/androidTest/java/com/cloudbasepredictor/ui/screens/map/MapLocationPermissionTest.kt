@@ -91,7 +91,7 @@ class MapLocationPermissionTest {
         assumeFalse("the location was allowed earlier in this process", isGranted())
         showMap()
 
-        composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         // The prompt covers the map, whose card says meanwhile that the location is asked for.
         waitUntil { isPermissionPromptShown() }
         // Back on the prompt refuses.
@@ -106,7 +106,7 @@ class MapLocationPermissionTest {
         PERMISSIONS.forEach { shell("pm set-permission-flags ${context.packageName} $it user-set user-fixed") }
         showMap()
 
-        composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         val action = context.getString(R.string.action_open_settings)
         // The permission request covers the screen for a moment.
         waitForText(action)
@@ -153,7 +153,7 @@ class MapLocationPermissionTest {
         shell("cmd location set-location-enabled false")
         showMap(NearMeState(timeout = SHORT_TIMEOUT))
 
-        composeRule.onNodeWithTag(MapTestTags.CURRENT_LOCATION_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         composeRule.onNodeWithText(context.getString(R.string.map_waiting_for_location)).assertIsDisplayed()
         // The wait counts on the clock of the test, which runs on by itself only while frames are drawn.
         composeRule.mainClock.advanceTimeBy(SHORT_TIMEOUT.inWholeMilliseconds + CLOCK_SLACK_MILLIS)

@@ -257,8 +257,8 @@ private fun MapButtonGroup(
         MapChromeIconButton(
             onClick = onNearMeClick,
             imageVector = Icons.Outlined.MyLocation,
-            contentDescription = stringResource(R.string.cd_current_location),
-            modifier = Modifier.testTag(MapTestTags.CURRENT_LOCATION_BUTTON),
+            contentDescription = stringResource(R.string.cd_near_me),
+            modifier = Modifier.testTag(MapTestTags.NEAR_ME_BUTTON),
             contentColor = MaterialTheme.colorScheme.primary,
         )
     }

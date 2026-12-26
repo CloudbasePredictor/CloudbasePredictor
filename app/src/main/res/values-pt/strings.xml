@@ -19,7 +19,7 @@
     <string name="cd_favorites">Favoritos</string>
     <string name="cd_settings">Definições</string>
     <string name="cd_map_layer">Camada do mapa</string>
-    <string name="cd_current_location">Perto de mim</string>
+    <string name="cd_near_me">Perto de mim</string>
     <string name="cd_reset_north">Repor o norte</string>
     <string name="cd_open_map">Abrir o mapa</string>
     <string name="cd_close_forecast">Fechar previsão</string>
