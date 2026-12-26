@@ -23,7 +23,11 @@ internal fun ForecastHelpButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = modifier.testTag(ForecastTestTags.HELP_BUTTON)) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.testTag(ForecastTestTags.HELP_BUTTON).keepsFocus(FocusKey.HELP),
+    ) {
         Icon(
             imageVector = Icons.Outlined.Info,
             contentDescription = strings.openHelp,

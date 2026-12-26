@@ -14,11 +14,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatAltitudeMeters
 import com.cloudbasepredictor.ui.screens.forecast.StuveForecastChartUiModel
@@ -79,7 +77,7 @@ internal fun DrawScope.drawMarkerLabel(
         baselineY = y - with(density) { 3.dp.toPx() } + yOffsetPx,
         style = TextStyle(
             color = color,
-            fontSize = 9.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         ),
@@ -234,7 +232,7 @@ internal fun DrawScope.drawWindSpeedLabels(
     layouts.sortedByDescending { (y, _) -> y }.forEach { (y, layout) ->
         val top = y - layout.size.height / 2f
         if (top + layout.size.height > previousTop) return@forEach
-        drawText(textLayoutResult = layout, topLeft = Offset(left, top))
+        drawCanvasLayout(layout, left, top + layout.firstBaseline)
         previousTop = top
     }
 }

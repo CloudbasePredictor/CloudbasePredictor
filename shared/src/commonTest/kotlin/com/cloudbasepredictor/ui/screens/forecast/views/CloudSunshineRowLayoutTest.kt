@@ -64,7 +64,9 @@ class CloudSunshineRowLayoutTest {
     @Test
     fun phoneRowKeepsItsHeight() {
         assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1f).height)
-        assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1.3f).height)
+        // A larger font takes the little more room its 11 sp values need.
+        val grown = rowLayout(screenWidth = 360, fontScale = 1.3f).height
+        assertTrue(grown in 32f..33f, "Row is $grown dp at font scale 1.3")
     }
 
     private fun rowLayout(screenWidth: Int, fontScale: Float) = with(Density(density = 1f, fontScale = fontScale)) {
@@ -74,6 +76,6 @@ class CloudSunshineRowLayoutTest {
     private companion object {
         const val AXIS_WIDTH = 60
         const val HOURS = 17
-        const val VALUE_FONT_SIZE = 9f
+        const val VALUE_FONT_SIZE = 11f
     }
 }

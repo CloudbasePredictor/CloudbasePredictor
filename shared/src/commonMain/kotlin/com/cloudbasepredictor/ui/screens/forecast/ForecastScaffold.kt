@@ -96,7 +96,8 @@ fun ForecastScaffold(
     }
 
     Surface(
-        modifier = modifier.fillMaxSize(),
+        // The controls keep the keyboard focus when a turned phone or a narrower window moves them.
+        modifier = modifier.fillMaxSize().keepsFocusOfControls(),
         color = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {

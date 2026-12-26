@@ -120,7 +120,7 @@ internal fun ForecastDayChip(
             )
         }
     }
-    val chipModifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index")
+    val chipModifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index").keepsFocus(dayChip.date)
     ForecastFoehnMarkedChip(
         mark = dayChip.foehnMark,
         index = index,

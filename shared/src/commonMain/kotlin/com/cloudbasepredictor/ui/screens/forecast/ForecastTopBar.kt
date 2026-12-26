@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -166,7 +167,7 @@ fun ForecastTopBar(
                 }
                 ForecastRefreshButton(strings, isRefreshEnabled, isRefreshing, onClick = onRefresh)
                 if (onOpenMap != null) {
-                    IconButton(onClick = onOpenMap) {
+                    IconButton(onClick = onOpenMap, modifier = Modifier.keepsFocus(FocusKey.MAP)) {
                         Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
                     }
                 }
@@ -289,7 +290,7 @@ internal fun ForecastFavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = Modifier.keepsFocus(FocusKey.FAVORITE)) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
             contentDescription = strings.favoriteButtonName(isFavorite),
@@ -315,6 +316,7 @@ internal fun ForecastPlaceName(
         Box(
             modifier = Modifier
                 .testTag(ForecastTestTags.PLACE_NAME_BUTTON)
+                .keepsFocus(FocusKey.PLACE_NAME)
                 .clickable(
                     onClickLabel = strings.places.openList,
                     role = Role.Button,
@@ -376,6 +378,9 @@ internal fun placeNameFontSize(measurer: TextMeasurer, name: String, style: Text
 /** In a browser an element has one role, so there the heading has to be an element around the button. */
 internal expect val HEADING_HIDES_BUTTON: Boolean
 
+/** A browser does not hear the state description of a control, only its name. */
+internal expect val STATE_DESCRIPTION_IS_SPOKEN: Boolean
+
 @Composable
 internal fun ForecastRefreshButton(
     strings: ForecastScreenStrings,
@@ -384,11 +389,18 @@ internal fun ForecastRefreshButton(
     onClick: () -> Unit,
 ) {
     val refreshDescription = strings.refresh
+    val refreshingState = strings.loading(placeName = null)
+    // A running refresh ignores the press but keeps the button enabled: a disabled button would lose the
+    // keyboard focus. A screen reader hears that it runs, in a browser as part of the name.
     IconButton(
-        onClick = onClick,
-        enabled = enabled && !isRefreshing,
-        modifier = Modifier.semantics {
-            contentDescription = refreshDescription
+        onClick = { if (!isRefreshing) onClick() },
+        enabled = enabled,
+        modifier = Modifier.keepsFocus(FocusKey.REFRESH).semantics {
+            contentDescription = when {
+                !isRefreshing || STATE_DESCRIPTION_IS_SPOKEN -> refreshDescription
+                else -> "$refreshDescription ($refreshingState)"
+            }
+            if (isRefreshing && STATE_DESCRIPTION_IS_SPOKEN) stateDescription = refreshingState
         },
     ) {
         if (isRefreshing) {
@@ -408,7 +420,10 @@ internal fun ForecastRefreshButton(
 /** Leaves only the map on the screen. */
 @Composable
 fun ForecastCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.testTag(ForecastTestTags.CLOSE_BUTTON)) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.testTag(ForecastTestTags.CLOSE_BUTTON).keepsFocus(FocusKey.CLOSE),
+    ) {
         Icon(imageVector = Icons.Outlined.Close, contentDescription = label)
     }
 }

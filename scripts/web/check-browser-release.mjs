@@ -1027,6 +1027,7 @@ try {
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const wideWindows = await exerciseWideWindows(browser, baseUrl);
+  const keyboardFocus = await exerciseKeyboardFocus(browser, baseUrl, apiMocks);
   if (cpuThrottleRate > 1) await browser.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const fullMap = await exerciseFullMap(browser, origin, baseUrl, apiMocks);
   const softwareCompositing = await exerciseSoftwareCompositing(baseUrl);
@@ -1100,6 +1101,7 @@ try {
       panes,
       landscape,
       wideWindows,
+      keyboardFocus,
       fullMap,
       softwareCompositing,
       startup,
@@ -3979,7 +3981,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
     // A saved forecast counts the days it asked for. One from the checks before, which got a single
     // recorded day, would still be current and leave the links below without their days.
-    await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
+    await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
     // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
     for (const { link, shown, message } of [
       { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
@@ -4647,6 +4649,147 @@ async function exerciseWideWindows(client, appUrl) {
 }
 
 /** What the rail highlights, by the state in the names of its items, and which pane has a close button. */
+/**
+ * The keyboard focus stays on a control while the page changes around it: a refresh that runs, a window
+ * that narrows until the header takes two rows, a phone that is turned, and a forecast that arrives. The
+ * canvas keeps the DOM focus to itself, so a control is reached by Tab until it shows the focus mark, and
+ * whether it kept the focus is told by what Enter does afterwards.
+ */
+async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const results = {};
+  const hashParam = (name) => evaluate(client, `new URLSearchParams(location.hash.split("?")[1] ?? "").get(${JSON.stringify(name)})`);
+  const open = async (view, size) => {
+    await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, view), size);
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `forecast at ${size.width}x${size.height}`);
+    await waitForExpression(
+      client, `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`, timeout, "terrain heights",
+    );
+    await delay(1_000);
+  };
+  const enterSelects = async (label, read, expected) => {
+    await pressKey(client, "Enter", 13);
+    return checkEventually(label, read, (value) => value === expected);
+  };
+
+  // Refresh: pressed while it runs it is ignored, says that it runs, and keeps the focus for the next press.
+  await open("thermic", { width: 1440, height: 900 });
+  results.refreshTabs = await tabToControl(client, "Refresh");
+  check("Tab reaches Refresh", results.refreshTabs !== null);
+  let answer;
+  apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
+  const before = apiMocks.forecastRequests;
+  await pressKey(client, "Enter", 13);
+  await checkEventually("Enter on Refresh starts a refresh", () => apiMocks.forecastRequests, (count) => count > before);
+  const isRunning = (nodes) => findAccessibleControl(nodes, "Refresh")?.name.includes("Loading forecast") === true;
+  const running = await waitForAccessibility(client, isRunning, timeout, "Refresh while it runs")
+    .catch(() => accessibilitySnapshot(client));
+  const runningButton = findAccessibleControl(running, "Refresh");
+  results.runningRefresh = { name: runningButton?.name, description: runningButton?.description, properties: runningButton?.properties };
+  check(
+    "a running Refresh stays enabled and says that it loads",
+    isRunning(running) && runningButton.properties?.disabled !== true,
+    JSON.stringify(results.runningRefresh),
+  );
+  const whileRunning = apiMocks.forecastRequests;
+  await pressKey(client, "Enter", 13);
+  await delay(500);
+  check("Enter on a running Refresh starts no second refresh", apiMocks.forecastRequests === whileRunning,
+    `${apiMocks.forecastRequests - whileRunning} more`);
+  answer();
+  apiMocks.forecastGate = undefined;
+  await waitForAccessibility(
+    client,
+    (nodes) => findAccessibleControl(nodes, "Refresh") !== undefined && !isRunning(nodes),
+    config.browser.forecastReadyTimeoutMillis,
+    "refresh done",
+  );
+  await delay(500);
+  const afterRefresh = apiMocks.forecastRequests;
+  await pressKey(client, "Enter", 13);
+  await checkEventually("Refresh keeps the focus while it runs", () => apiMocks.forecastRequests, (count) => count > afterRefresh);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the refresh");
+
+  // A narrower window: the header goes from one row to two, and the chart tab keeps the focus.
+  const wind = config.browser.forecastModes.find(({ routeValue }) => routeValue === "wind").controlName;
+  const cloud = config.browser.forecastModes.find(({ routeValue }) => routeValue === "cloud").controlName;
+  await open("thermic", { width: 1440, height: 900 });
+  results.narrowTabs = await tabToControl(client, wind);
+  check("Tab reaches the Wind tab", results.narrowTabs !== null);
+  await resizeWindow(client, { width: 700, height: 900, mobile: false });
+  await resizeWindow(client, { width: 390, height: 844, mobile: false });
+  await enterSelects("a chart tab keeps the focus when the window narrows", () => hashParam("view"), "wind");
+
+  // A turned phone: the controls go from the header into the column beside the chart. A week of days.
+  apiMocks.repeatsDay = true;
+  const origin = new URL(appUrl).origin;
+  await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  await open("thermic", { width: 390, height: 844 });
+  results.turnTabs = await tabToControl(client, cloud);
+  check("Tab reaches the Cloud tab on a phone", results.turnTabs !== null);
+  await resizeWindow(client, { width: 844, height: 390, mobile: true });
+  await enterSelects("a chart tab keeps the focus when the phone is turned", () => hashParam("view"), "cloud");
+  await resizeWindow(client, { width: 390, height: 844, mobile: true });
+  const days = (await accessibilitySnapshot(client)).filter(({ role, name }) => role === "button" && DAY_CHIP.test(name));
+  results.dayTabs = days.length > 1 ? await tabToControl(client, days[1].name.trim(), 60, findAccessibleNode) : null;
+  check("Tab reaches the second day on a phone", results.dayTabs !== null, `${days.length} days`);
+  await resizeWindow(client, { width: 844, height: 390, mobile: true });
+  // A later day stands in the address by its date.
+  await enterSelects(
+    "a day keeps the focus when the phone is turned",
+    async () => {
+      const [day, date] = [await hashParam("day"), await hashParam("date")];
+      return day === "1" || date === dateAfter(apiMocks.today, 1) ? "the second day" : `day ${day}, date ${date}`;
+    },
+    "the second day",
+  );
+  apiMocks.repeatsDay = false;
+
+  // A forecast that arrives while a chart tab has the focus.
+  apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
+  await evaluate(client, `(() => {
+    localStorage.clear();
+    localStorage.setItem(${JSON.stringify(FAVORITES_STORAGE_KEY)}, ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places: [MOCK_FAVORITE] }))});
+  })()`);
+  await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  await client.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await client.send("Page.navigate", { url: "about:blank" });
+  await client.send("Page.navigate", { url: forecastUrl(appUrl, MOCK_LOCATION, "thermic") });
+  results.loadTabs = await tabToControl(client, wind);
+  check("Tab reaches the Wind tab while the forecast loads", results.loadTabs !== null);
+  answer();
+  apiMocks.forecastGate = undefined;
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast that arrives");
+  await delay(1_000);
+  await enterSelects("a chart tab keeps the focus when the forecast arrives", () => hashParam("view"), "wind");
+  return results;
+}
+
+/**
+ * Presses Tab until the control named [name] shows the focus mark, at most [maxTabs] times; the number of
+ * presses, or null. The canvas keeps the DOM focus, so the mark the control draws tells where the focus is.
+ */
+async function tabToControl(client, name, maxTabs = 40, find = findAccessibleControl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+  await waitForAccessibility(client, (nodes) => find(nodes, name) !== undefined, timeout, `${name} to tab to`);
+  await waitForStillControl(client, name, timeout).catch(() => {});
+  const node = find(await accessibilitySnapshot(client), name);
+  const bounds = await nodeBounds(client, node.backendDOMNodeId, "border");
+  await waitForBrowserPaint(client);
+  const unfocused = (await readPixels(client, bounds)).pixels;
+  for (let tabs = 1; tabs <= maxTabs; tabs++) {
+    await pressKey(client, "Tab", 9);
+    await delay(150);
+    await waitForBrowserPaint(client);
+    const { pixels } = await readPixels(client, bounds);
+    const changed = pixels.filter((pixel, index) => pixel.some((value, channel) =>
+      Math.abs(value - unfocused[index][channel]) > 8)).length;
+    if (changed > pixels.length * 0.2) return tabs;
+  }
+  return null;
+}
+
 async function railPage(client) {
   const nodes = await accessibilitySnapshot(client);
   const isSelected = (name) => findAccessibleControl(nodes, `${name} selected`)?.name.trim() === `${name} selected`;
