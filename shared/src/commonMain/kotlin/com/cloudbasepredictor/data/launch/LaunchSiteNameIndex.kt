@@ -1,0 +1,105 @@
+package com.cloudbasepredictor.data.launch
+
+import com.cloudbasepredictor.data.search.foldForSearch
+import kotlinx.coroutines.delay
+
+/** One row of the launch-site name index: enough to find a site by name and move the map to it. */
+data class LaunchSiteName(
+    /** The site id of [com.cloudbasepredictor.model.ParaglidingLaunchSite.id], to find the full site in its tile. */
+    val id: String,
+    val name: String,
+    val latitude: Double,
+    val longitude: Double,
+    /** ISO 3166 alpha-2 code in lower case, or null when the source has none. */
+    val countryCode: String?,
+)
+
+/**
+ * The name index `names.tsv` of the launch-site snapshot, written by `scripts/launch-sites/name-index.mjs`:
+ * every named site of the snapshot with its coordinates. The file names its source and licence in its header,
+ * as the manifest does; they are kept in [attribution] for the screens that credit the data.
+ *
+ * The names are folded for search ([foldForSearch]) once, while parsing, and kept in [foldedNames] in the
+ * order of [entries].
+ */
+class LaunchSiteNameIndex private constructor(
+    val attribution: LaunchSiteSnapshotAttribution,
+    val entries: List<LaunchSiteName>,
+    internal val foldedNames: List<String>,
+) {
+    companion object {
+        const val FORMAT = "launch-site-names"
+        const val VERSION = 1
+
+        /** Rows parsed between two pauses of the parse: a few milliseconds of work, even on a slow phone. */
+        const val ROWS_PER_PAUSE = 500
+
+        /**
+         * Parses the index. Every [ROWS_PER_PAUSE] rows it pauses for 1 ms, a timer that hands a browser back
+         * its only thread to draw and take input; a coroutine `yield()` alone may resume in the same browser task.
+         * A row that cannot be read is skipped, so one bad row does not cost the search. A text that is not an
+         * index of this version, or that does not name its source and licence, throws [IllegalArgumentException]:
+         * a captive-portal page or an error page answered with HTTP 200 is no index.
+         */
+        suspend fun parse(text: String): LaunchSiteNameIndex {
+            val lines = text.lineSequence().iterator()
+            require(lines.hasNext() && lines.next() == "#$FORMAT$SEPARATOR$VERSION") {
+                "Not a launch-site name index of version $VERSION."
+            }
+            val sites = ArrayList<LaunchSiteName>()
+            val folded = ArrayList<String>()
+            var source = ""
+            var license = ""
+            for (line in lines) {
+                when {
+                    line.startsWith(SOURCE_PREFIX) -> source = line.removePrefix(SOURCE_PREFIX).trim()
+                    line.startsWith(LICENSE_PREFIX) -> license = line.removePrefix(LICENSE_PREFIX).trim()
+                    line.isEmpty() || line.startsWith('#') -> Unit
+                    else -> parseRow(line)?.let { site ->
+                        sites += site
+                        folded += site.name.foldForSearch()
+                        if (sites.size % ROWS_PER_PAUSE == 0) delay(1)
+                    }
+                }
+            }
+            require(source.isNotEmpty() && license.isNotEmpty()) {
+                "The launch-site name index does not name its source and licence."
+            }
+            return LaunchSiteNameIndex(LaunchSiteSnapshotAttribution(name = source, license = license), sites, folded)
+        }
+
+        /** An index of the given sites, as the parser would build it. */
+        fun of(sites: List<LaunchSiteName>, attribution: LaunchSiteSnapshotAttribution) =
+            LaunchSiteNameIndex(attribution, sites, sites.map { it.name.foldForSearch() })
+
+        private fun parseRow(line: String): LaunchSiteName? {
+            val fields = line.split(SEPARATOR).takeIf { it.size == COLUMN_COUNT } ?: return null
+            val latitude = fields[LATITUDE_COLUMN].toDoubleOrNull()
+                ?.takeIf { it.isFinite() && it in MINIMUM_LATITUDE..MAXIMUM_LATITUDE }
+            val longitude = fields[LONGITUDE_COLUMN].toDoubleOrNull()
+                ?.takeIf { it.isFinite() && it in MINIMUM_LONGITUDE..MAXIMUM_LONGITUDE }
+            val id = fields[ID_COLUMN].trim()
+            val name = fields[NAME_COLUMN].trim()
+            val country = fields[COUNTRY_COLUMN].trim().lowercase().ifEmpty { null }
+            return if (latitude == null || longitude == null || "" in listOf(id, name)) {
+                null
+            } else {
+                LaunchSiteName(id, name, latitude, longitude, country)
+            }
+        }
+
+        private const val SEPARATOR = '\t'
+        private const val SOURCE_PREFIX = "#source\t"
+        private const val LICENSE_PREFIX = "#license\t"
+        private const val COLUMN_COUNT = 5
+        private const val ID_COLUMN = 0
+        private const val LATITUDE_COLUMN = 1
+        private const val LONGITUDE_COLUMN = 2
+        private const val COUNTRY_COLUMN = 3
+        private const val NAME_COLUMN = 4
+        private const val MINIMUM_LATITUDE = -90.0
+        private const val MAXIMUM_LATITUDE = 90.0
+        private const val MINIMUM_LONGITUDE = -180.0
+        private const val MAXIMUM_LONGITUDE = 180.0
+    }
+}

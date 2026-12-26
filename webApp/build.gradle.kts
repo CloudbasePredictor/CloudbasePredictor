@@ -66,6 +66,7 @@ kotlin {
         wasmJsTest.dependencies {
             implementation(libs.kotlinx.browser)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }

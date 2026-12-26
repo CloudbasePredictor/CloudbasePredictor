@@ -9,6 +9,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class StaticLaunchSiteRepositoryTest {
@@ -144,8 +146,14 @@ class StaticLaunchSiteRepositoryTest {
             feature("1002", 7.75, 46.71),
         ),
         private val tileGate: CompletableDeferred<Unit>? = null,
+        private val nameIndexFile: LaunchSiteNameIndexFile? = LaunchSiteNameIndexFile(path = "names.tsv"),
+        var nameIndexText: () -> String = { NAME_INDEX_TEXT },
+        private val localNameIndex: LaunchSiteNameIndex? = null,
+        private val manifestGate: CompletableDeferred<Unit>? = null,
     ) : LaunchSiteSnapshotSource {
         var manifestLoads = 0
+            private set
+        var nameIndexLoads = 0
             private set
         private val tileLoads = mutableMapOf<String, Int>()
 
@@ -153,12 +161,14 @@ class StaticLaunchSiteRepositoryTest {
 
         override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
             manifestLoads++
+            manifestGate?.await()
             return LaunchSiteSnapshotManifest(
                 schemaVersion = 1,
                 datasetId = "test",
                 siteCount = 3,
                 tileSizeDegrees = 2,
                 source = LaunchSiteSnapshotAttribution("ParaglidingEarth", "CC BY-SA 3.0"),
+                nameIndex = nameIndexFile,
                 tiles = listOf(
                     LaunchSiteSnapshotTile(
                         key = "68:93",
@@ -191,9 +201,49 @@ class StaticLaunchSiteRepositoryTest {
             }
             return ParaglidingEarthFeatureCollection(features = features)
         }
+
+        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
+            nameIndexLoads++
+            return file?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
+        }
+
+        override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = localNameIndex
+    }
+
+    @Test
+    fun aLocalNameIndexAnswersWithoutWaitingForAHangingManifest() = runTest {
+        val local = LaunchSiteNameIndex.parse(NAME_INDEX_TEXT)
+        val source = FakeSnapshotSource(localNameIndex = local, manifestGate = CompletableDeferred())
+
+        assertSame(local, StaticLaunchSiteRepository(source).getNameIndex())
+        assertEquals(0, source.manifestLoads, "the manifest is not awaited")
+        assertEquals(0, source.nameIndexLoads)
+    }
+
+    @Test
+    fun readsTheNameIndexTheManifestNamesOnlyWhenAsked() = runTest {
+        val source = FakeSnapshotSource()
+        val repository = StaticLaunchSiteRepository(source)
+
+        repository.getLaunchSites(alpsBounds)
+        assertEquals(0, source.nameIndexLoads, "the map alone does not load the index")
+
+        assertEquals(listOf("Beatenberg"), repository.getNameIndex()?.entries?.map { it.name })
+        source.nameIndexText = { "not an index" }
+        assertNull(repository.getNameIndex(), "a file of another format is no index")
+    }
+
+    @Test
+    fun aSnapshotWithoutNameIndexGivesNone() = runTest {
+        val source = FakeSnapshotSource(nameIndexFile = null)
+
+        assertNull(StaticLaunchSiteRepository(source).getNameIndex())
+        assertEquals(1, source.nameIndexLoads, "the source decides, it may have a local copy")
     }
 
     private companion object {
+        const val NAME_INDEX_TEXT = "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
+            "1001\t46.696\t7.7986\tch\tBeatenberg\n"
         const val ALPS_TILE = "tiles/68/93.json"
         const val BERLIN_TILE = "tiles/71/96.json"
         val alpsBounds = LaunchSiteBounds(north = 47.0, south = 46.0, west = 7.0, east = 8.0)

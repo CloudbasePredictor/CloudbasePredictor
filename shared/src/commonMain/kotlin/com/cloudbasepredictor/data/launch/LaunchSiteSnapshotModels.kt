@@ -15,8 +15,24 @@ data class LaunchSiteSnapshotManifest(
     val siteCount: Int = 0,
     val tileSizeDegrees: Int = 0,
     val source: LaunchSiteSnapshotAttribution? = null,
+    /** The name index of the snapshot; null in a snapshot published before it existed. */
+    val nameIndex: LaunchSiteNameIndexFile? = null,
     val tiles: List<LaunchSiteSnapshotTile> = emptyList(),
 )
+
+/** The manifest entry of the name index file ([LaunchSiteNameIndex]); [sha256] names the published file. */
+@Serializable
+data class LaunchSiteNameIndexFile(
+    val path: String = "",
+    val entryCount: Int = 0,
+    val bytes: Long = 0,
+    val sha256: String = "",
+) {
+    companion object {
+        /** The paths a client accepts for the index: a plain file name next to the manifest. */
+        val PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
+    }
+}
 
 @Serializable
 data class LaunchSiteSnapshotAttribution(

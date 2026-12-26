@@ -9,6 +9,7 @@ import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
+import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.panes.PanePreferences
@@ -26,6 +27,8 @@ class WebAppEnvironment(
     val favoritesStorageNotice: FavoritesStorageNotice,
     val mapCameraStore: MapCameraStore,
     val launchSiteRepository: LaunchSiteRepository,
+    /** Search by name; the launch-site name index is fetched on the first search, not at start. */
+    val placeSearch: PlaceSearch,
     val chartViewportStore: ForecastChartViewportStore,
     val panePreferences: PanePreferences,
     val systemLanguageTag: String? = null,

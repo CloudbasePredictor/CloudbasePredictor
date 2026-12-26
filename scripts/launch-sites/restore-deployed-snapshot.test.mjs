@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildSnapshot, writeSnapshot } from "./build-snapshot.mjs";
 import { restoreSnapshot, snapshotAgeDays, validateManifest } from "./restore-deployed-snapshot.mjs";
 import { verifySnapshot } from "./verify-snapshot.mjs";
+import { withNameIndex } from "./name-index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE_PATH = path.join(__dirname, "fixtures", "sample.geojson");
@@ -66,13 +67,32 @@ test("restores a published snapshot that is byte-identical and passes verificati
   const outputDir = path.join(base, "snapshot");
   try {
     const restored = await restoreSnapshot(`${site.baseUrl}/`, FAST);
-    await writeSnapshot(outputDir, restored);
+    await writeSnapshot(outputDir, withNameIndex(restored));
 
     assert.equal(restored.manifest.generatedAt, built.manifest.generatedAt, "the dataset date must survive");
     assert.equal(restored.manifest.datasetId, built.manifest.datasetId);
     for (const tile of built.tiles) {
       assert.equal(await readFile(path.join(outputDir, ...tile.path.split("/")), "utf8"), tile.json);
     }
+    const verification = await verifySnapshot(outputDir, { minSites: built.manifest.siteCount });
+    assert.deepEqual(verification, { ok: true, errors: [] });
+  } finally {
+    await site.close();
+    await rm(base, { recursive: true, force: true });
+  }
+});
+
+test("a snapshot published before the name index existed restores with the index built from its tiles", async () => {
+  const built = await builtFixture();
+  const { nameIndex: _ignored, ...publishedManifest } = built.manifest;
+  const site = await serveSnapshot({ ...built, manifest: publishedManifest });
+  const base = await mkdtemp(path.join(os.tmpdir(), "launch-sites-restore-"));
+  const outputDir = path.join(base, "snapshot");
+  try {
+    await writeSnapshot(outputDir, withNameIndex(await restoreSnapshot(site.baseUrl, FAST)));
+
+    assert.equal(await readFile(path.join(outputDir, "names.tsv"), "utf8"), built.nameIndex.text);
+    assert.equal(site.hits.get("/names.tsv"), undefined, "the index is rebuilt, not downloaded");
     const verification = await verifySnapshot(outputDir, { minSites: built.manifest.siteCount });
     assert.deepEqual(verification, { ok: true, errors: [] });
   } finally {

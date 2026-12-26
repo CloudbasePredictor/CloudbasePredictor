@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.theme.ThemeRepository
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.ui.panes.PanePreferences
@@ -45,6 +46,7 @@ interface AppGraph : ViewModelGraph {
     val openMeteoRemoteDataSource: OpenMeteoRemoteDataSource
     val panePreferences: PanePreferences
     val placeRepository: PlaceRepository
+    val placeSearch: PlaceSearch
     val sharedFavoritesInbox: SharedFavoritesInbox
     val themeRepository: ThemeRepository
     val unitSettingsRepository: UnitSettingsRepository

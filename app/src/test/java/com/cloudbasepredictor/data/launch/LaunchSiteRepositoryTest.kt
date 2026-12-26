@@ -60,6 +60,9 @@ class LaunchSiteRepositoryTest {
 
         override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection =
             throw checkNotNull(tileFailure)
+
+        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? =
+            error("Not used by this test")
     }
 
     private class FakeLaunchSiteDisplayRepository(
@@ -84,6 +87,9 @@ class LaunchSiteRepositoryTest {
 
         override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection =
             ParaglidingEarthFeatureCollection()
+
+        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? =
+            error("Not used by this test")
     }
 
     private companion object {

@@ -138,7 +138,7 @@ versionCode = <nextBaseCode>        // increment
 ```
 
 Refresh the launch-site snapshot bundled in the APK, which the app uses until it
-can download the published one:
+can download the published one (the tiles, the manifest and the name index `names.tsv`):
 
 ```bash
 node scripts/launch-sites/export-android-snapshot.mjs \

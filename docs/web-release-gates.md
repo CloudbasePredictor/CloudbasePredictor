@@ -415,6 +415,15 @@ The Android app reads the same published `data/launch-sites/` manifest and tiles
 at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the
 manifest format (`schemaVersion` 1, tile `sha256`) are a contract with installed apps.
 
+The snapshot also holds `names.tsv`, the name index that search reads offline:
+one tab-separated row per named site (id, latitude, longitude, country code,
+name), listed in the manifest as `nameIndex` with its size, SHA-256 and row count.
+Its header lines repeat the manifest `source` (ParaglidingEarth, CC BY-SA 3.0),
+so the file keeps its attribution on its own. The index is derived from the tiles
+(`scripts/launch-sites/name-index.mjs`): the build, the restore and the Android
+export all rebuild it, so a restored snapshot published before the index existed
+still gets one, and `verify-snapshot.mjs` rebuilds it to check the published file.
+
 `verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
 was produced, so a near-empty map cannot be published either way.
 

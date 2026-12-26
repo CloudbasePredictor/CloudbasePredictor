@@ -68,6 +68,16 @@ jobs:
       - name: Test repository scripts
         run: npm test
 
+      # The launch-site snapshot the APK ships is committed (RELEASE.md refreshes it). Its manifest is the
+      # published one, so the tiles are checked for the compact form and against the name index, and
+      # names.tsv against its manifest checksum and the index rebuilt from the tiles.
+      - name: Verify the Android launch-site snapshot
+        run: >
+          node scripts/launch-sites/verify-snapshot.mjs
+          app/src/main/assets/launch-sites
+          --min-sites 10000
+          --compact-tiles
+
       # Android and the web keep separate text catalogs. A report, not a gate: many texts belong to
       # one platform only (docs/ci.md). It fails only when a catalog cannot be found.
       - name: Report texts of one platform only
