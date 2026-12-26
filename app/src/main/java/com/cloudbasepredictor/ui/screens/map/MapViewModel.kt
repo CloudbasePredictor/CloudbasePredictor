@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.ui.places.findSearchedLaunchSite
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
@@ -85,6 +87,8 @@ class MapViewModel @Inject constructor(
     private val recentPlacesStore: RecentPlacesStore,
     private val deviceLocationState: DeviceLocationState,
     private val unitSettingsRepository: UnitSettingsRepository,
+    /** The search by name of the map: favorites, launch sites and towns. */
+    val placeSearch: PlaceSearch,
 ) : ViewModel() {
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)
     private val selectedLaunchSiteDraft = MutableStateFlow<ParaglidingLaunchSite?>(null)
@@ -286,13 +290,27 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /** A row of a sheet: selects its favorite, its launch site or the point, as the shared rule says. */
-    fun selectSheetPlace(row: PlaceSheetRow) {
-        when (val selection = row.selection(sheetLaunchSitesCache + visibleLaunchSites.value)) {
+    /**
+     * A row of a sheet: selects its favorite, its launch site or the point, as the shared rule says, then opens
+     * its forecast when [openForecast]. A launch site of the search carries only its id and point, so its details
+     * load first, also while the map hides launch sites; without them the place opens as the point.
+     */
+    fun selectSheetPlace(row: PlaceSheetRow, openForecast: Boolean = false) {
+        val selection = row.selection(sheetLaunchSitesCache + visibleLaunchSites.value)
+        if (selection is SheetPlaceSelection.Point && row.searchedLaunchSiteId != null) {
+            viewModelScope.launch {
+                val site = row.findSearchedLaunchSite(launchSiteRepository::getLaunchSitesOrFail)
+                if (site != null) selectLaunchSite(site) else selectFavoritePlace(selection.place)
+                if (openForecast) openSelectedForecast()
+            }
+            return
+        }
+        when (selection) {
             is SheetPlaceSelection.Favorite -> selectFavoritePlace(selection.place)
             is SheetPlaceSelection.LaunchSite -> selectLaunchSite(selection.site)
             is SheetPlaceSelection.Point -> selectFavoritePlace(selection.place)
         }
+        if (openForecast) openSelectedForecast()
     }
 
     /** The star of a sheet: saves the place as a favorite under its name. */

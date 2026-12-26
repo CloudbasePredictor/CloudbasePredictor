@@ -1,5 +1,10 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.data.search.PlaceSearchState
+import com.cloudbasepredictor.data.search.SearchOrigin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlaceSheetRowKind
 import com.cloudbasepredictor.ui.places.launchSiteSheetBounds
@@ -329,6 +334,9 @@ class MapViewModelFavoriteFailureTest {
             override val unitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
             override val displayUnits = MutableStateFlow(UnitPreset.METRIC_KMH.resolveDisplayUnits())
             override fun setUnitPreset(unitPreset: UnitPreset) = Unit
+        },
+        placeSearch = object : PlaceSearch {
+            override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
         },
     ).also { viewModelStore.put("map", it) }
 
