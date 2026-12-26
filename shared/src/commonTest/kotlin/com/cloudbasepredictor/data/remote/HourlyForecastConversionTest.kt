@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.remote
 
 import kotlinx.serialization.json.Json
+import kotlin.math.ln
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -112,6 +113,68 @@ class HourlyForecastConversionTest {
         assertTrue(level250.temperatureC < level450.temperatureC)
         assertTrue(level250.dewPointC!! < level250.temperatureC)
         assertTrue(requireNotNull(level250.geopotentialHeightM) > requireNotNull(level450.geopotentialHeightM))
+    }
+
+    @Test
+    fun aMissingLevelInWarmAirGetsTheTemperatureAndHeightOfItsPressure() {
+        val filled = warmLevels(missing = setOf(750)).getValue(750)
+
+        assertTrue(filled.isSynthetic)
+        assertEquals(warmTemperatureC(750), filled.temperatureC, 0.01)
+        assertEquals(warmTemperatureC(750) - WARM_DEW_POINT_SPREAD_C, filled.dewPointC!!, 0.01)
+        assertEquals(warmHeightM(750), filled.geopotentialHeightM!!, 5.0)
+    }
+
+    @Test
+    fun neighbouringMissingLevelsAreFilledFromTheRealLevelsAroundThem() {
+        val missing = setOf(900, 875, 650, 600, 550)
+        val levels = warmLevels(missing)
+
+        assertEquals(expectedPressureLevels, levels.keys.toList())
+        missing.forEach { pressure ->
+            val filled = levels.getValue(pressure)
+            assertEquals(warmTemperatureC(pressure), filled.temperatureC, 0.01, "$pressure hPa")
+            assertEquals(warmHeightM(pressure), filled.geopotentialHeightM!!, 35.0, "$pressure hPa")
+        }
+    }
+
+    @Test
+    fun aDewPointMissingAtOneNeighbourIsTakenFromTheNextLevelThatHasOne() {
+        val filled = warmLevels(missing = setOf(750), withoutDewPoint = setOf(800)).getValue(750)
+
+        assertEquals(warmTemperatureC(750), filled.temperatureC, 0.01)
+        assertEquals(warmTemperatureC(750) - WARM_DEW_POINT_SPREAD_C, filled.dewPointC!!, 0.01)
+    }
+
+    @Test
+    fun windOfAMissingLevelTurnsTheShortWayAcrossNorth() {
+        val filled = warmLevels(
+            missing = setOf(750),
+            windDirectionDeg = { pressure -> if (pressure >= 800) 350.0 else 20.0 },
+            windSpeedKmh = { pressure -> if (pressure >= 800) 20.0 else 30.0 },
+        ).getValue(750)
+        val share = ln(800.0 / 750.0) / ln(800.0 / 700.0)
+
+        assertEquals(350.0 + share * 30.0 - 360.0, filled.windDirectionDeg!!, 0.01)
+        assertEquals(20.0 + share * 10.0, filled.windSpeedKmh!!, 0.01)
+    }
+
+    @Test
+    fun aLevelBetweenSaturatedLevelsStaysSaturated() {
+        val filled = warmLevels(missing = setOf(750), dewPointSpreadC = 0.0).getValue(750)
+
+        assertEquals(filled.temperatureC, filled.dewPointC!!, 0.01)
+    }
+
+    @Test
+    fun levelsAboveTheHighestRealOneFollowTheHeightsOfTheWarmAirBelowThem() {
+        val levels = warmLevels(missing = setOf(300, 250))
+
+        listOf(300, 250).forEach { pressure ->
+            val filled = levels.getValue(pressure)
+            assertEquals(warmHeightM(pressure), filled.geopotentialHeightM!!, 100.0, "$pressure hPa")
+            assertEquals(warmTemperatureC(pressure), filled.temperatureC, 3.0, "$pressure hPa")
+        }
     }
 
     @Test
@@ -315,5 +378,42 @@ class HourlyForecastConversionTest {
         val point = saved.hourlyPoints.single()
         assertEquals(11.0, point.windSpeed10mKmh)
         assertNull(point.windGusts10mKmh)
+    }
+
+    /** Levels of one warm hour by pressure, highest pressure first; [missing] ones are not in the answer. */
+    private fun warmLevels(
+        missing: Set<Int>,
+        withoutDewPoint: Set<Int> = emptySet(),
+        dewPointSpreadC: Double = WARM_DEW_POINT_SPREAD_C,
+        windDirectionDeg: (Int) -> Double = { 270.0 },
+        windSpeedKmh: (Int) -> Double = { 20.0 },
+    ): Map<Int, PressureLevelPoint> {
+        val fields = (expectedPressureLevels - missing).flatMap { pressure ->
+            listOf(
+                "temperature_${pressure}hPa" to warmTemperatureC(pressure),
+                "dew_point_${pressure}hPa" to
+                    (warmTemperatureC(pressure) - dewPointSpreadC).takeIf { pressure !in withoutDewPoint },
+                "geopotential_height_${pressure}hPa" to warmHeightM(pressure),
+                "wind_speed_${pressure}hPa" to windSpeedKmh(pressure),
+                "wind_direction_${pressure}hPa" to windDirectionDeg(pressure),
+            )
+        }.joinToString { (name, value) -> "\"$name\": [$value]" }
+        val response = Json.decodeFromString<OpenMeteoHourlyForecastResponse>(
+            """{"latitude": 40.0, "longitude": -105.0, "hourly": {"time": ["2026-07-18T14:00"], $fields}}""",
+        )
+        return response.toHourlyForecastData().hourlyPoints.single().pressureLevels.associateBy { it.pressureHpa }
+    }
+
+    /** Warm air: 32 °C at 1000 hPa, falling evenly with the logarithm of the pressure to about -10 °C at 500 hPa. */
+    private fun warmTemperatureC(pressureHpa: Int): Double = 32.0 - 60.0 * ln(1000.0 / pressureHpa)
+
+    /** Hypsometric height of the level in that air, 100 m at 1000 hPa. */
+    private fun warmHeightM(pressureHpa: Int): Double {
+        val meanTemperatureK = 273.15 + (32.0 + warmTemperatureC(pressureHpa)) / 2.0
+        return 100.0 + 29.27 * meanTemperatureK * ln(1000.0 / pressureHpa)
+    }
+
+    private companion object {
+        const val WARM_DEW_POINT_SPREAD_C = 12.0
     }
 }

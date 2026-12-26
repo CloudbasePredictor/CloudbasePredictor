@@ -18,9 +18,7 @@
     <ID>MagicNumber:DisplayUnits.kt:3.6f</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:0.1903</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:1013.25</ID>
-    <ID>MagicNumber:HourlyForecastConversion.kt:180.0</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:1e-6</ID>
-    <ID>MagicNumber:HourlyForecastConversion.kt:360.0</ID>
     <ID>MagicNumber:HourlyForecastConversion.kt:44330.0</ID>
     <ID>MagicNumber:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$1000</ID>
     <ID>MagicNumber:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$250</ID>
@@ -70,10 +68,6 @@
     <ID>MagicNumber:WeatherCode.kt:WeatherCode$99</ID>
     <ID>MaxLineLength:OpenMeteoApi.kt:"geopotential_height_1000hPa,geopotential_height_975hPa,geopotential_height_950hPa,geopotential_height_925hPa,geopotential_height_900hPa,"</ID>
     <ID>MaxLineLength:OpenMeteoApi.kt:"geopotential_height_700hPa,geopotential_height_650hPa,geopotential_height_600hPa,geopotential_height_550hPa,geopotential_height_500hPa,"</ID>
-    <ID>ReturnCount:HourlyForecastConversion.kt:private fun extrapolateDirection: Double?</ID>
-    <ID>ReturnCount:HourlyForecastConversion.kt:private fun extrapolateField: Double?</ID>
-    <ID>ReturnCount:HourlyForecastConversion.kt:private fun regressLinear: Double?</ID>
-    <ID>ReturnCount:HourlyForecastConversion.kt:private fun synthesizePressureLevel: PressureLevelPoint?</ID>
     <ID>ReturnCount:PlaceLocation.kt:PlaceLocation.Companion$fun fromRouteValue: PlaceLocation?</ID>
   </CurrentIssues>
 </SmellBaseline>

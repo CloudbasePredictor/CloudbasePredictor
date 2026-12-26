@@ -185,6 +185,27 @@ hours, with and without terrain heights). GFS did not change in a single hour. I
   1,588 / 713 / 116 now; without terrain heights 0 / 1,392 / 1,228 before, 1,586 / 699 / 335 now. GFS at the same
   places and days, unchanged: 1,425 / 766 / 59 with terrain heights, 1,229 / 989 / 176 without.
 
+### Missing pressure levels
+
+The app works with 19 pressure levels from 1000 to 250 hPa. ICON Seamless delivers 13 of them (not 875, 750, 650, 550,
+450 and 350 hPa) and ECMWF IFS 9 (1000, 925, 850, 700, 600, 500, 400, 300 and 250 hPa). `HourlyForecastConversion.kt`
+fills the others and marks them as synthetic:
+
+- between two delivered levels, temperature, dew point, wind speed, wind direction (the short way round) and height are
+  each linear in the logarithm of the pressure;
+- below the lowest or above the highest delivered level, the height is that of the standard atmosphere plus the mean
+  difference of the four nearest levels from it. The other values continue the line through the same four levels to
+  that height. The dew point stays at least 1.5 °C below the temperature and the wind at most 180 km/h. A value that is
+  delivered on one side only is continued in the same way;
+- a filled level is never a source for another one. A value missing at a neighbour is taken from the next level that
+  has it.
+
+The wind chart does not draw filled levels.
+
+Checked by leaving those levels out of 497 stored forecasts that have all 19. The mean error of the nominal top at the
+airports (2,296 hours) is 321 m with all levels, 320 m with the levels of ICON Seamless and 332 m with those of ECMWF
+IFS.
+
 ### Measured accuracy
 
 Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
