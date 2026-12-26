@@ -78,6 +78,19 @@ class RecordedFoehnPressureTest {
         }
     }
 
+    @Test
+    fun aRecordingWithABadRecordedDateIsRefusedInsideTheFetch() = runTest {
+        val bad = recording.meta!!.days.map { RecordedFoehnDay(it.shown, recorded = "2024-9-26") }
+        val state = FoehnRepository(
+            store = InMemoryForecastCacheStore(),
+            fetch = { sector -> recordedFoehnPressureSeries(recording.points, sector, DECEMBER_26, bad) },
+            enabled = flowOf(true),
+            nowMillis = { DECEMBER_26 },
+        ).observe(INNSBRUCK_LATITUDE, INNSBRUCK_LONGITUDE).first { it != null && it !is FoehnState.Loading }
+
+        assertTrue(state.toString(), state is FoehnState.Unavailable)
+    }
+
     private fun assertCalmOnTheOtherDays(days: List<FoehnLevelDay>) {
         days.filterIndexed { index, _ -> index != SHOWCASE_FOEHN_DAY }.forEach { day ->
             assertTrue(day.date, day.hours.isNotEmpty() && day.hours.all { it.signal == FoehnSignal.NONE })

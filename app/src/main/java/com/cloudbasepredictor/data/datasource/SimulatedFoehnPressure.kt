@@ -85,6 +85,10 @@ internal fun recordedFoehnPressureSeries(
     require(recorded.all { it == null || it.time == north.time }) { "The points of ${sector.key} have different hours" }
     val firstRecordedDay = requireNotNull(epochDayOfIsoDate(north.time.first().substringBefore('T')))
     val shift = foehnEpochDay(nowMillis) - firstRecordedDay
+    // A bad date would only fail later, when the rule reads its month; refuse the recording here instead.
+    days.forEach { day ->
+        require(epochDayOfIsoDate(day.recorded) != null) { "Recorded date ${day.recorded} is not yyyy-MM-dd" }
+    }
     val recordedOn = days.associate { it.shown to it.recorded }
     val ruleDates = mutableMapOf<String, String>()
     val hours = north.time.indices.map { index ->
