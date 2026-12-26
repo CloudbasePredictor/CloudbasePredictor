@@ -378,8 +378,6 @@ internal fun placeNameFontSize(measurer: TextMeasurer, name: String, style: Text
 /** In a browser an element has one role, so there the heading has to be an element around the button. */
 internal expect val HEADING_HIDES_BUTTON: Boolean
 
-/** A browser does not hear the state description of a control, only its name. */
-internal expect val STATE_DESCRIPTION_IS_SPOKEN: Boolean
 
 @Composable
 internal fun ForecastRefreshButton(
@@ -390,17 +388,15 @@ internal fun ForecastRefreshButton(
 ) {
     val refreshDescription = strings.refresh
     val refreshingState = strings.loading(placeName = null)
+    val runningName = strings.refreshRunning
     // A running refresh ignores the press but keeps the button enabled: a disabled button would lose the
-    // keyboard focus. A screen reader hears that it runs, in a browser as part of the name.
+    // keyboard focus. A screen reader hears that it runs: as its state, or in a browser by its name.
     IconButton(
         onClick = { if (!isRefreshing) onClick() },
         enabled = enabled,
         modifier = Modifier.keepsFocus(FocusKey.REFRESH).semantics {
-            contentDescription = when {
-                !isRefreshing || STATE_DESCRIPTION_IS_SPOKEN -> refreshDescription
-                else -> "$refreshDescription ($refreshingState)"
-            }
-            if (isRefreshing && STATE_DESCRIPTION_IS_SPOKEN) stateDescription = refreshingState
+            contentDescription = if (isRefreshing && runningName != null) runningName else refreshDescription
+            if (isRefreshing && runningName == null) stateDescription = refreshingState
         },
     ) {
         if (isRefreshing) {

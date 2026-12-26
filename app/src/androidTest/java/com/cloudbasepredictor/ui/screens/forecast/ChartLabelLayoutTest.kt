@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbe
+import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbeApi
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
@@ -32,6 +33,7 @@ import org.junit.Test
  * The labels of the four charts on a 360 dp phone: each inside its canvas and none over another, at the
  * default font size and at 1.3 times it.
  */
+@OptIn(ChartTextProbeApi::class)
 class ChartLabelLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()

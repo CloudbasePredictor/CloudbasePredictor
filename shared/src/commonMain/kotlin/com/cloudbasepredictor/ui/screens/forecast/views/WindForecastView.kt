@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
@@ -84,7 +85,7 @@ import com.cloudbasepredictor.ui.screens.forecast.windSurfaceTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.windGustStripColor
 import com.cloudbasepredictor.ui.screens.forecast.windGustTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.hasWindGustStrip
-import com.cloudbasepredictor.ui.screens.forecast.windGustLabelSizeDp
+import com.cloudbasepredictor.ui.screens.forecast.windGustLabelSize
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
 import com.cloudbasepredictor.ui.screens.forecast.buildWindProfiles
 import com.cloudbasepredictor.ui.screens.forecast.interpolateWind
@@ -265,18 +266,14 @@ private fun WindChartCanvas(
     val surfaceTextLayout: (String) -> TextLayoutResult = { text ->
         surfaceTextLayouts.getOrPut(text) { textMeasurer.measureCanvasText(text, surfaceValueStyle) }
     }
-    // The gust label keeps its dp size at any font scale and shrinks to stay inside the axis column.
+    // The gust label grows with the font like the other labels, and shrinks where it would leave the axis column.
     val gustLabelLayout = remember(textMeasurer, gustsText, axisLabelColor, density) {
-        fun layoutAt(sizeDp: Float) = textMeasurer.measureCanvasText(
+        fun layoutAt(size: TextUnit) = textMeasurer.measureCanvasText(
             gustsText,
-            TextStyle(
-                color = axisLabelColor,
-                fontSize = with(density) { sizeDp.dp.toSp() },
-                fontFamily = FontFamily.Monospace,
-            ),
+            TextStyle(color = axisLabelColor, fontSize = size, fontFamily = FontFamily.Monospace),
         )
-        val maxWidthDp = (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).value
-        layoutAt(windGustLabelSizeDp(maxWidthDp) { layoutAt(it).size.width / density.density })
+        val maxWidth = with(density) { (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).toPx() }
+        layoutAt(windGustLabelSize(maxWidth) { layoutAt(it).size.width.toFloat() })
     }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
@@ -330,13 +327,13 @@ private fun WindChartCanvas(
             val valueHeight = surfaceTextLayout(WIND_SURFACE_CALM_NUMBER).size.height
             max(WIND_SURFACE_ROW_HEIGHT.toPx(), valueHeight + 1.dp.toPx())
         }
-        // The gust strip goes with the 10 m row when at least one hour has a gust. Its label may reach into the
-        // space above the legend; only a larger font scale makes the slot grow.
+        // The gust strip goes with the 10 m row when at least one hour has a gust. The slot is as tall as its
+        // label, which starts at the top of the strip.
         val showGustStrip = surfaceRowHeight > 0f && hasWindGustStrip(chart.surfaceWind)
         val gustSlotHeight = if (!showGustStrip) {
             0f
         } else {
-            max(WIND_GUST_SLOT_HEIGHT.toPx(), gustLabelLayout.size.height - WIND_GUST_LABEL_OVERHANG.toPx())
+            max(WIND_GUST_SLOT_HEIGHT.toPx(), WIND_GUST_STRIP_GAP.toPx() + gustLabelLayout.size.height)
         }
 
         val plotLeft = axisWidth
@@ -629,8 +626,8 @@ private fun WindChartCanvas(
                 drawCanvasLayout(
                     layout = gustLabelLayout,
                     x = WIND_GUST_LABEL_START.toPx(),
-                    baselineY = stripTop + stripHeight / 2f - gustLabelLayout.size.height / 2f +
-                        gustLabelLayout.firstBaseline,
+                    // From the top of the strip down, clear of the "10 m" title above it.
+                    baselineY = stripTop + gustLabelLayout.firstBaseline,
                 )
             }
         }
@@ -1310,8 +1307,6 @@ private val WIND_GUST_STRIP_GAP = 1.dp
 private val WIND_GUST_STRIP_HEIGHT = 6.dp
 private val WIND_GUST_SLOT_HEIGHT = WIND_GUST_STRIP_GAP + WIND_GUST_STRIP_HEIGHT
 
-/** How far the gust label may reach below the slot, into the space above the legend. */
-private val WIND_GUST_LABEL_OVERHANG = 4.dp
 private val WIND_GUST_HATCH_STEP = 4.dp
 
 /** Where the gust label starts in the axis column, the same as the "10 m" title above it. */

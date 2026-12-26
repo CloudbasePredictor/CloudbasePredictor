@@ -4648,7 +4648,6 @@ async function exerciseWideWindows(client, appUrl) {
   return results;
 }
 
-/** What the rail highlights, by the state in the names of its items, and which pane has a close button. */
 /**
  * The keyboard focus stays on a control while the page changes around it: a refresh that runs, a window
  * that narrows until the header takes two rows, a phone that is turned, and a forecast that arrives. The
@@ -4681,7 +4680,7 @@ async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
   const before = apiMocks.forecastRequests;
   await pressKey(client, "Enter", 13);
   await checkEventually("Enter on Refresh starts a refresh", () => apiMocks.forecastRequests, (count) => count > before);
-  const isRunning = (nodes) => findAccessibleControl(nodes, "Refresh")?.name.includes("Loading forecast") === true;
+  const isRunning = (nodes) => findAccessibleControl(nodes, "Refresh")?.name.toLowerCase().includes("loading forecast") === true;
   const running = await waitForAccessibility(client, isRunning, timeout, "Refresh while it runs")
     .catch(() => accessibilitySnapshot(client));
   const runningButton = findAccessibleControl(running, "Refresh");
@@ -4790,6 +4789,7 @@ async function tabToControl(client, name, maxTabs = 40, find = findAccessibleCon
   return null;
 }
 
+/** What the rail highlights, by the state in the names of its items, and which pane has a close button. */
 async function railPage(client) {
   const nodes = await accessibilitySnapshot(client);
   const isSelected = (name) => findAccessibleControl(nodes, `${name} selected`)?.name.trim() === `${name} selected`;

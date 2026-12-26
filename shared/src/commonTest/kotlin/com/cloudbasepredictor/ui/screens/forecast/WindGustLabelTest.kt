@@ -1,45 +1,40 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
+import com.cloudbasepredictor.ui.screens.forecast.views.CHART_TEXT_MIN_SIZE
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class WindGustLabelTest {
     @Test
-    fun theGustLabelKeepsItsSizeAndStaysInTheAxisColumnAtLargeFontScales() {
+    fun theGustLabelStaysInTheAxisColumnAtLargeFontScales() {
         for (fontScale in listOf(1f, 1.3f, 2f)) {
             val density = Density(density = DEVICE_DENSITY, fontScale = fontScale)
             for ((label, em) in LONGEST_LABELS) {
-                val sizeDp = windGustLabelSizeDp(AXIS_LABEL_WIDTH_DP) { widthDp(label, em, it, density) }
+                val size = windGustLabelSize(AXIS_LABEL_WIDTH_DP) { widthDp(label, em, it, density) }
                 val message = "$label at font scale $fontScale"
-                // Drawn through sp, the label is as tall as at font scale 1, not taller.
-                assertTrue(fontHeightDp(sizeDp, density) <= WIND_GUST_LABEL_SIZE_DP + EPSILON, message)
-                assertTrue(widthDp(label, em, sizeDp, density) <= AXIS_LABEL_WIDTH_DP + EPSILON, message)
+                assertTrue(size.value <= CHART_TEXT_MIN_SIZE.value + EPSILON, message)
+                assertTrue(widthDp(label, em, size, density) <= AXIS_LABEL_WIDTH_DP + EPSILON, message)
             }
         }
     }
 
     @Test
-    fun aLabelThatFitsKeepsTheFullSizeAndAWiderOneShrinksToTheColumn() {
-        val density = Density(density = DEVICE_DENSITY, fontScale = 2f)
-        assertEquals(
-            WIND_GUST_LABEL_SIZE_DP,
-            windGustLabelSizeDp(AXIS_LABEL_WIDTH_DP) { widthDp("rafales", MONOSPACE_EM, it, density) },
-        )
+    fun aLabelThatFitsKeepsTheChartTextSizeAndAWiderOneShrinksToTheColumn() {
+        val density = Density(density = DEVICE_DENSITY, fontScale = 1f)
+        val fitting = windGustLabelSize(AXIS_LABEL_WIDTH_DP) { widthDp("gusts", MONOSPACE_EM, it, density) }
+        assertEquals(CHART_TEXT_MIN_SIZE, fitting)
         val wide = "ลมกระโชก"
-        val sizeDp = windGustLabelSizeDp(AXIS_LABEL_WIDTH_DP) { widthDp(wide, WIDE_SCRIPT_EM, it, density) }
-        assertTrue(sizeDp < WIND_GUST_LABEL_SIZE_DP)
-        assertEquals(AXIS_LABEL_WIDTH_DP, widthDp(wide, WIDE_SCRIPT_EM, sizeDp, density), EPSILON)
+        val size = windGustLabelSize(AXIS_LABEL_WIDTH_DP) { widthDp(wide, WIDE_SCRIPT_EM, it, density) }
+        assertTrue(size.value < CHART_TEXT_MIN_SIZE.value)
+        assertEquals(AXIS_LABEL_WIDTH_DP, widthDp(wide, WIDE_SCRIPT_EM, size, density), EPSILON)
     }
 
-    /** How a text measurer sizes [label]: the font size goes to sp and back to pixels with the font scale. */
-    private fun widthDp(label: String, em: Float, sizeDp: Float, density: Density): Float =
-        label.length * em * fontHeightDp(sizeDp, density)
-
-    private fun fontHeightDp(sizeDp: Float, density: Density): Float =
-        with(density) { sizeDp.dp.toSp().toPx() } / density.density
+    /** How a text measurer sizes [label]: the font size in sp goes to pixels with the font scale. */
+    private fun widthDp(label: String, em: Float, size: TextUnit, density: Density): Float =
+        label.length * em * with(density) { size.toPx() } / density.density
 
     private companion object {
         const val DEVICE_DENSITY = 3f

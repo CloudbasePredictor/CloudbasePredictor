@@ -51,6 +51,7 @@ internal fun DrawScope.drawCanvasText(
 }
 
 /** Draws [layout], measured by [measureCanvasText], with its baseline at [baselineY]. */
+@OptIn(ChartTextProbeApi::class)
 internal fun DrawScope.drawCanvasLayout(
     layout: TextLayoutResult,
     x: Float,

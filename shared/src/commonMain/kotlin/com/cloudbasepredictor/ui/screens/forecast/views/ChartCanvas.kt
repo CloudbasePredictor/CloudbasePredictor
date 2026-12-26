@@ -25,6 +25,7 @@ import com.cloudbasepredictor.ui.theme.readableOn
  * A chart's canvas. Each text it draws by [drawCanvasLayout] goes to the [chartTextProbe] of a test, with
  * its box in this canvas, so the test can tell that no two labels overlap and none is cut off.
  */
+@OptIn(ChartTextProbeApi::class)
 @Composable
 internal fun ChartCanvas(modifier: Modifier, onDraw: DrawScope.() -> Unit) {
     val chart = remember { Any() }
@@ -48,6 +49,7 @@ internal fun ChartCanvas(modifier: Modifier, onDraw: DrawScope.() -> Unit) {
  * What a test learns of the text the charts draw: each chart canvas as it starts a frame, then each text it
  * draws, with its box in that canvas. Drawing runs on the main thread.
  */
+@ChartTextProbeApi
 interface ChartTextProbe {
     fun onChart(chart: Any, size: Size)
 
@@ -55,7 +57,14 @@ interface ChartTextProbe {
 }
 
 /** Set by a test only, to learn where the charts draw their text. */
+@ChartTextProbeApi
 var chartTextProbe: ChartTextProbe? = null
+
+/** The probe is for tests: app code that sets it would slow every chart frame and leak what it holds. */
+@RequiresOptIn(message = "Only tests listen to the text the charts draw.")
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS, AnnotationTarget.PROPERTY)
+annotation class ChartTextProbeApi
 
 /** The chart whose frame is being drawn, while a probe listens. */
 internal var drawingChart: Any? = null

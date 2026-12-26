@@ -1,8 +1,10 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatWindSpeed
+import com.cloudbasepredictor.ui.screens.forecast.views.CHART_TEXT_MIN_SIZE
 
 /** Opacity of a gust in the strip under the 10 m row, the same as the swatches of the color legend. */
 internal const val WIND_GUST_STRIP_ALPHA = 0.92f
@@ -28,17 +30,11 @@ internal fun windGustTooltipValue(sample: WindSurfaceSample?, units: DisplayUnit
 }
 
 /**
- * Height of the gust label in the axis column, in dp. The label does not grow with the font scale: the column
- * and the 6 dp strip it names do not grow either.
- */
-internal const val WIND_GUST_LABEL_SIZE_DP = 8f
-
-/**
- * The font size of the gust label in dp: [WIND_GUST_LABEL_SIZE_DP], or smaller so that the label is at most
- * [maxWidthDp] wide. [widthDpAt] gives the width of the label at a font size in dp; text width grows in
+ * The font size of the gust label: [CHART_TEXT_MIN_SIZE], or smaller so that the label is at most [maxWidth]
+ * wide in the axis column. [widthAt] gives the width of the label at a font size; text width grows in
  * proportion to the font size.
  */
-internal fun windGustLabelSizeDp(maxWidthDp: Float, widthDpAt: (sizeDp: Float) -> Float): Float {
-    val width = widthDpAt(WIND_GUST_LABEL_SIZE_DP)
-    return if (width <= maxWidthDp) WIND_GUST_LABEL_SIZE_DP else WIND_GUST_LABEL_SIZE_DP * maxWidthDp / width
+internal fun windGustLabelSize(maxWidth: Float, widthAt: (size: TextUnit) -> Float): TextUnit {
+    val width = widthAt(CHART_TEXT_MIN_SIZE)
+    return if (width <= maxWidth) CHART_TEXT_MIN_SIZE else CHART_TEXT_MIN_SIZE * (maxWidth / width)
 }

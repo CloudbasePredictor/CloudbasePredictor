@@ -34,6 +34,12 @@ interface ForecastScreenStrings {
     /** The list of places, which a tap on the place name opens. */
     val places: PlacesOverviewStrings
 
+    /**
+     * The name of the Refresh button while a refresh runs, where the platform does not speak a state
+     * description (the browser); null where it does.
+     */
+    val refreshRunning: String? get() = null
+
     fun placeDialogTitle(isFavorite: Boolean): String
     fun deleteFavoriteQuestion(placeName: String): String
     fun loading(placeName: String?): String
