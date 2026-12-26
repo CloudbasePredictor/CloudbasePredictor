@@ -84,9 +84,6 @@ const TOP_ALTITUDE_EXPRESSION =
 // The modifier bit of the DevTools protocol.
 const SHIFT_KEY = 8;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
-// Compose replaces the DOM node of a control when it lays out again, so a node of the last snapshot
-// can be gone, or not laid out yet, when its box is read.
-const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
 const INTERACTIVE_ROLES = new Set([
   "button",
   "checkbox",
