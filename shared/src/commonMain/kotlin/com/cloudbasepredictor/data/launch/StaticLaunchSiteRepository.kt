@@ -79,7 +79,7 @@ class StaticLaunchSiteRepository(
         return sites
             .distinctBy(ParaglidingLaunchSite::id)
             .filter { bounds.contains(it.latitude, it.longitude) }
-            .sortedBy { squaredDistanceToCenter(bounds, it) }
+            .sortedBy { bounds.squaredDistanceToCenter(it) }
             .take(maxResults)
             .sortedBy(ParaglidingLaunchSite::name)
     }
@@ -159,17 +159,6 @@ class StaticLaunchSiteRepository(
         }
     }
 
-    private fun squaredDistanceToCenter(
-        bounds: LaunchSiteBounds,
-        site: ParaglidingLaunchSite,
-    ): Double {
-        val centerLatitude = (bounds.north + bounds.south) / 2.0
-        val centerLongitude = (bounds.west + bounds.east) / 2.0
-        val deltaLatitude = site.latitude - centerLatitude
-        val deltaLongitude = site.longitude - centerLongitude
-        return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
-    }
-
     private companion object {
         // The nearest 150 sites to the viewport centre: the same cap the Android app used with the
         // live API, which keeps dense regions at low zoom readable without marker clustering.
@@ -180,3 +169,9 @@ class StaticLaunchSiteRepository(
 
 /** The sites of one tile; [failed] when it did not load and stands for none. */
 private class TileSites(val sites: List<ParaglidingLaunchSite>, val failed: Boolean = false)
+
+private fun LaunchSiteBounds.squaredDistanceToCenter(site: ParaglidingLaunchSite): Double {
+    val deltaLatitude = site.latitude - (north + south) / 2.0
+    val deltaLongitude = site.longitude - (west + east) / 2.0
+    return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
+}
