@@ -2,16 +2,9 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
@@ -19,15 +12,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
-import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
-import com.cloudbasepredictor.ui.theme.readableOn
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -111,45 +98,6 @@ internal val CHART_TEXT_MIN_SIZE = 11.sp
 
 // Digits and capitals of the chart fonts are about 0.7 of the font size high.
 private const val CAP_HEIGHT_FRACTION = 0.7f
-
-/**
- * A chart's canvas. Each text it draws by [drawCanvasLayout] goes to the [chartTextProbe] of a test, with
- * its box in this canvas, so the test can tell that no two labels overlap and none is cut off.
- */
-@Composable
-internal fun ChartCanvas(modifier: Modifier, onDraw: DrawScope.() -> Unit) {
-    val chart = remember { Any() }
-    Canvas(modifier = modifier) {
-        val probe = chartTextProbe
-        if (probe == null) {
-            onDraw()
-        } else {
-            probe.onChart(chart, size)
-            drawingChart = chart
-            try {
-                onDraw()
-            } finally {
-                drawingChart = null
-            }
-        }
-    }
-}
-
-/**
- * What a test learns of the text the charts draw: each chart canvas as it starts a frame, then each text it
- * draws, with its box in that canvas. Drawing runs on the main thread.
- */
-interface ChartTextProbe {
-    fun onChart(chart: Any, size: Size)
-
-    fun onText(chart: Any, text: String, box: Rect)
-}
-
-/** Set by a test only, to learn where the charts draw their text. */
-var chartTextProbe: ChartTextProbe? = null
-
-// The chart whose frame is being drawn, while a probe listens.
-private var drawingChart: Any? = null
 
 /**
  * Altitude axis ticks: both bounds plus every multiple of [stepKm] between them. A multiple closer
@@ -241,52 +189,3 @@ private const val MIN_TICK_GAP_STEP_FRACTION = 0.25f
 internal fun ColorScheme.chartBackground(): Color = lerp(surface, onSurface, CHART_BACKGROUND_TINT)
 
 internal const val CHART_BACKGROUND_TINT = 0.035f
-
-/**
- * Colours of chart text that names a line or a value in the line's colour. Each is drawn [readableOn] the
- * chart, so it keeps its hue and has WCAG AA contrast in both themes.
- */
-internal object ChartTextColors {
-    val Sunshine = Color(0xFFFF8F00)
-    val Precipitation = Color(0xFF1565C0)
-    val MixingRatio = Color(0xFF5C88B4)
-    val StuveCcl = Color(0xFFB36A27)
-    val WindCcl = Color(0xFFFF8C00)
-    val FreezingLevel = Color(0xFF00BCD4)
-    val Temperature = Color(0xFFD83A3A)
-    val Dewpoint = Color(0xFF2E6FB5)
-    val Parcel = Color(0xFF59A36A)
-}
-
-internal val CHART_TEXT_COLORS = with(ChartTextColors) {
-    listOf(Sunshine, Precipitation, MixingRatio, StuveCcl, WindCcl, FreezingLevel, Temperature, Dewpoint, Parcel)
-}
-
-/** [color] as text on the chart background of the current theme. */
-@Composable
-internal fun chartTextColor(color: Color): Color {
-    val background = MaterialTheme.colorScheme.chartBackground()
-    return remember(color, background) { color.readableOn(background) }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 40)
-@Composable
-private fun ChartCanvasPreview() {
-    CloudbasePredictorTheme {
-        val textMeasurer = rememberTextMeasurer()
-        val hours = ForecastPreviewData.readyState.cloudChart.hours
-        val style = TextStyle(
-            color = chartTextColor(ChartTextColors.Sunshine),
-            fontSize = CHART_TEXT_MIN_SIZE,
-            fontFamily = FontFamily.Monospace,
-        )
-        ChartCanvas(modifier = Modifier.fillMaxSize()) {
-            val step = size.width / hours.size
-            hours.forEachIndexed { index, hour ->
-                if (index % 3 == 0) {
-                    drawCanvasTextBelow(textMeasurer, formatPaddedInt(hour, 2), step * (index + 0.5f), 4f, style)
-                }
-            }
-        }
-    }
-}
