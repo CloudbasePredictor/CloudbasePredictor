@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -111,21 +114,27 @@ fun CloudbaseNavGraph(
     val layout = navigator.layout
     val dialogs = rememberFavoritesDialogsState()
     LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
-    // The pages move between the back stack and the panes, so that turning the device keeps them.
-    val pages = rememberPages(mapDestination, forecastDestination)
-    val mapState = @Composable { pane: MapPane? ->
-        MapDestinationState(
-            onOpenForecast = navigator::openForecast,
-            onOpenSettings = navigator::openSettings,
-            onFavoritesClick = dialogs::open,
-            hasNavigationRail = layout.hasNavigationRail,
-            pane = pane,
-        )
-    }
+    val forecasts = rememberForecastPages(forecastDestination)
+    var isMapPageShown by remember { mutableStateOf(false) }
 
     RailAndContent(navigator, onFavoritesClick = dialogs::open, modifier = modifier) {
-        PageNavHost(navController, navigator, pages, mapState)
-        PanesOverPages(navigator, pages, mapState)
+        MapAndPanes(
+            navigator = navigator,
+            forecasts = forecasts,
+            map = { pane ->
+                mapDestination(
+                    MapDestinationState(
+                        onOpenForecast = navigator::openForecast,
+                        onOpenSettings = navigator::openSettings,
+                        onFavoritesClick = dialogs::open,
+                        hasNavigationRail = layout.hasNavigationRail,
+                        pane = pane,
+                    ),
+                )
+            },
+            isMapPageShown = isMapPageShown,
+        )
+        PageNavHost(navController, navigator, forecasts, onMapPageShown = { isMapPageShown = it })
     }
     navigator.mapEntry?.let { entry ->
         CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
@@ -136,25 +145,30 @@ fun CloudbaseNavGraph(
     }
 }
 
-/** The pages as they are in the back stack. The map and the forecast are left to the panes where both fit. */
+/**
+ * The pages as they are in the back stack, in front of [MapAndPanes]. The page of the map is only a window
+ * to the map there; the forecast is left to the panes where both fit.
+ */
 @Suppress("LongMethod")
 @Composable
 private fun PageNavHost(
     navController: NavHostController,
     currentNavigator: PaneNavigator,
-    pages: Pages,
-    currentMapState: @Composable (MapPane?) -> MapDestinationState,
+    forecasts: ForecastPages,
+    onMapPageShown: (Boolean) -> Unit,
 ) {
     // Behind a state: the graph must not be built again for every new navigator.
     val navigator by rememberUpdatedState(currentNavigator)
-    val mapState by rememberUpdatedState(currentMapState)
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.Map.route,
         modifier = Modifier.fillMaxSize(),
     ) {
         composable(route = TopLevelDestination.Map.route) {
-            if (!navigator.hasPanes) pages.map(mapState(null))
+            DisposableEffect(Unit) {
+                onMapPageShown(true)
+                onDispose { onMapPageShown(false) }
+            }
         }
         composable(
             route = TopLevelDestination.Forecast.route,
@@ -192,7 +206,7 @@ private fun PageNavHost(
                     onOpenCleanMap = { navController.openCleanMapDestination() },
                 )
             } else if (!navigator.hasPanes) {
-                pages.forecast(
+                forecasts.Page(
                     backStackEntry,
                     ForecastDestinationState(
                         placeLocation = placeLocation,
