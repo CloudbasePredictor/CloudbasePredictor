@@ -56,7 +56,9 @@ class OpenMeteoCallBudgetTest {
         for (model in ForecastModel.entries) {
             assertEquals(expected[model] ?: 11.7, weightOf { app.forecast(model) }!!, 1e-9, model.name)
         }
-        assertEquals(2.0, weightOf { app.foehn() })
+        // One call for each point: Lugano and Zurich; Bolzano, Innsbruck and the Brenner pass point.
+        assertEquals(2.0, weightOf { app.foehn(FoehnSector.SWISS) })
+        assertEquals(3.0, weightOf { app.foehn(FoehnSector.TYROL) })
         assertEquals(1.0, weightOf { app.search() })
         assertEquals(0.0, weightOf { app.modelRun() })
     }
@@ -328,8 +330,8 @@ class OpenMeteoCallBudgetTest {
             source.getHourlyForecast(46.5, 7.8, model, model.forecastHorizonDays)
         }
 
-        suspend fun foehn() {
-            source.getFoehnPressure(FoehnSector.SWISS)
+        suspend fun foehn(sector: FoehnSector = FoehnSector.SWISS) {
+            source.getFoehnPressure(sector)
         }
 
         suspend fun search() {
@@ -355,12 +357,14 @@ private fun MockRequestHandleScope.json(
     status: HttpStatusCode = HttpStatusCode.OK,
     vararg headers: Pair<String, String>,
 ): HttpResponseData {
-    val point = """{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1026.3]}}"""
+    val point = """{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1026.3],""" +
+        """"relative_humidity_2m":[60.0],"temperature_2m":[5.0]}}"""
+    val points = request.url.parameters["latitude"].orEmpty().split(',').joinToString(",") { point }
     val content = when {
         request.url.host.startsWith("geocoding") -> """{"results":[]}"""
         request.url.encodedPath.startsWith("/data/") ->
             """{"last_run_initialisation_time":1,"last_run_availability_time":2,"update_interval_seconds":3}"""
-        request.url.parameters["hourly"]?.startsWith(PRESSURE_MSL) == true -> "[$point,$point]"
+        request.url.parameters["hourly"]?.startsWith(PRESSURE_MSL) == true -> "[$points]"
         else -> """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]}}"""
     }
     val all = headers.toList() + (HttpHeaders.ContentType to ContentType.Application.Json.toString())
