@@ -1,5 +1,19 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.junit.Assert.assertTrue
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
@@ -117,6 +131,44 @@ class MapSearchTest {
         composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapSearchTestTags.SEARCH) }
     }
 
+    @Test
+    fun inTheLowestPaneUnderTheForecast_theSearchTakesTheWindow_andShowsSeveralRowsAboveTheKeyboard() {
+        setMap(stackedPaneHeight = LOWEST_STACKED_PANE)
+        composeRule.onNodeWithTag(MapSearchTestTags.BAR).performClick()
+        composeRule.onNodeWithTag(MapSearchTestTags.FIELD).performTextReplacement(PlacesSheetPreviewData.searchText)
+        val keyboard = showKeyboard()
+
+        val panel = composeRule.onNodeWithTag(MapSearchTestTags.SEARCH).getUnclippedBoundsInRoot()
+        val panelHeight = panel.bottom - panel.top
+        assertTrue("the search is $panelHeight high", panelHeight > LOWEST_STACKED_PANE * 2)
+        val rows = listOf("Brauneck", "Brauneck SW", "Brauneck Nord")
+        rows.forEach { name -> composeRule.onNode(inSearch(name)).assertIsDisplayed() }
+        val lowest = composeRule.onNode(inSearch(rows.last())).fetchSemanticsNode().boundsInWindow.bottom
+        keyboard?.let { keyboardTop -> assertTrue("a row ends under the keyboard", lowest <= keyboardTop + 1) }
+    }
+
+    /**
+     * The top of the keyboard in the window of the search, in pixels of that window, once the keyboard shows; null
+     * where none comes, such as with a hardware keyboard.
+     */
+    private fun showKeyboard(): Float? {
+        val view = (composeRule.onNodeWithTag(MapSearchTestTags.FIELD).fetchSemanticsNode().root as? ViewRootForTest)
+            ?.view ?: return null
+        composeRule.runOnUiThread {
+            ViewCompat.getWindowInsetsController(view)?.show(WindowInsetsCompat.Type.ime())
+        }
+        var top: Float? = null
+        runCatching {
+            composeRule.waitUntil(KEYBOARD_TIMEOUT_MILLIS) {
+                val ime = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+                if (ime > 0) top = (view.rootView.height - ime).toFloat()
+                ime > 0
+            }
+        }
+        composeRule.waitForIdle()
+        return top
+    }
+
     private fun openAndType(text: String) {
         setMap()
         composeRule.onNodeWithTag(MapSearchTestTags.BAR).performClick()
@@ -124,9 +176,35 @@ class MapSearchTest {
         composeRule.waitForIdle()
     }
 
-    private fun setMap() {
+    private fun setMap(stackedPaneHeight: Dp? = null) {
         composeRule.setContent {
             CloudbasePredictorTheme {
+                if (stackedPaneHeight == null) Map(pane = null) else StackedUnderAForecast(stackedPaneHeight)
+            }
+        }
+    }
+
+    /** The map in the pane under the forecast, as on a tablet held upright. */
+    @Composable
+    private fun StackedUnderAForecast(height: Dp) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().weight(1f))
+            Box(Modifier.fillMaxWidth().height(height)) {
+                Map(
+                    pane = MapPane(
+                        place = null,
+                        isForecastOpen = true,
+                        isBelowForecast = true,
+                        onClose = {},
+                        onPlaceMoved = {},
+                    ),
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun Map(pane: MapPane?) {
                 MapScreen(
                     uiState = uiState.value,
                     onMapTapped = { _, _ -> },
@@ -143,9 +221,8 @@ class MapSearchTest {
                             uiState.value = uiState.value.copy(selectedPlace = point.copy(name = row.title))
                         },
                     ),
+                    pane = pane,
                 )
-            }
-        }
     }
 
     private fun inSearch(text: String) = hasText(text) and inSearchPanel()
@@ -182,6 +259,8 @@ class MapSearchTest {
     private companion object {
         val BRAUNECK_CAMERA = MapCameraData(latitude = 47.665, longitude = 11.53, zoom = 12.0)
         const val TIMEOUT_MILLIS = 5_000L
+        const val KEYBOARD_TIMEOUT_MILLIS = 3_000L
+        val LOWEST_STACKED_PANE = 200.dp
         const val OFFLINE = "brauneck"
         const val FAILING = "braunsee"
         const val NOTHING = "zzz"
