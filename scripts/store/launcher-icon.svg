@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432">
+  <!--
+    Source of every launcher icon: 4 units are 1 dp of the 108 dp adaptive icon.
+    scripts/store/render-launcher-icon.mjs renders the app, store and web files from it.
+    It reads the paths itself: each one needs its own id, colours and stroke width on one line.
+  -->
+  <g id="colour" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="cloud" fill="#E9EEF6" stroke="#9FB3CA" stroke-width="13.5" d="M124 281V257H385A17 17 0 0 0 384 224A80 80 0 0 0 304 155A100 100 0 0 0 117 159L110 166A59 58 0 0 0 59 223A59 58 0 0 0 124 281Z"/>
+    <path id="canopy" fill="#2D7BEE" stroke="#1E50A0" stroke-width="10" d="M105 174C138 120 294 120 327 174Q216 159 105 174Z"/>
+    <path id="ribs" stroke="#80B0FF" stroke-width="6" d="M148 167Q154 145 177 127M196 161Q201 140 221 125M244 161Q250 140 270 125M292 167Q299 145 320 129"/>
+    <path id="lines" stroke="#4D5464" stroke-width="5" d="M154 170L210 247M216 166V247M278 170L222 247"/>
+    <path id="head" fill="#121727" d="M204.5 264A11.5 11.5 0 0 0 227.5 264A11.5 11.5 0 0 0 204.5 264Z"/>
+    <path id="helmet" stroke="#121727" stroke-width="7" d="M199 257Q216 250 233 257"/>
+    <path id="body" stroke="#121727" stroke-width="9" d="M216 264V308"/>
+    <path id="limbs" stroke="#121727" stroke-width="8" d="M198 301L216 287L234 301M203 331L216 308L233 329"/>
+  </g>
+  <!-- Themed icon: one colour, so the cloud is an open outline and gaps separate the parts. -->
+  <g id="monochrome" display="none" transform="translate(50 64) scale(0.72)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="mono-cloud" stroke="#000000" stroke-width="13.5" d="M181 257H124V281A59 58 0 0 1 59 223A59 58 0 0 1 85 174M142 121A100 100 0 0 1 281 121M346 167A80 80 0 0 1 384 224A17 17 0 0 1 385 257H251"/>
+    <path id="mono-canopy" fill="#000000" stroke="#000000" stroke-width="10" d="M105 174C114 159 132 149 154 142L138 170Q121 172 105 174ZM174 137C183 136 192 135 201 134L186 167Q172 168 158 169ZM221 134C231 134 241 135 250 136L234 167Q220 166 206 167ZM270 140C277 141 283 143 289 146L279 169Q266 168 254 167ZM309 156C317 161 323 167 327 174Q313 172 299 171Z"/>
+    <path id="mono-lines" stroke="#000000" stroke-width="8" d="M154 170L205 240M216 166V240M278 170L227 240"/>
+    <path id="mono-head" fill="#000000" d="M204.5 264A11.5 11.5 0 0 0 227.5 264A11.5 11.5 0 0 0 204.5 264Z"/>
+    <path id="mono-helmet" stroke="#000000" stroke-width="7" d="M199 257Q216 250 233 257"/>
+    <path id="mono-body" stroke="#000000" stroke-width="9" d="M216 264V308"/>
+    <path id="mono-limbs" stroke="#000000" stroke-width="8" d="M198 301L216 287L234 301M203 331L216 308L233 329"/>
+  </g>
+</svg>
