@@ -12,9 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -24,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -33,6 +38,7 @@ import com.cloudbasepredictor.testutil.ShellInput
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -85,6 +91,107 @@ class MapScreenTest {
         }
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).assertIsDisplayed()
+    }
+
+    /**
+     * + goes one whole level in around the middle of the map and turns off at the closest level; − goes back
+     * out and turns + on again.
+     */
+    @Test
+    fun zoomButtons_stepAroundTheMiddle_andTurnOffAtTheLimit() {
+        val start = MapCameraData(latitude = 47.6631, longitude = 11.5217, zoom = MAP_ZOOM_LIMITS.max - 1)
+        val view = AtomicReference<DoubleArray>()
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                MapScreen(
+                    uiState = MapUiState(initialCamera = start),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    onVisibleBoundsChanged = { north, south, west, east, zoom ->
+                        view.set(doubleArrayOf((north + south) / 2, (west + east) / 2, zoom))
+                    },
+                )
+            }
+        }
+        fun waitForZoom(zoom: Double) = composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+            view.get()?.let { abs(it[2] - zoom) < ZOOM_EPSILON } == true
+        }
+
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled().performClick()
+        waitForZoom(MAP_ZOOM_LIMITS.max)
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsNotEnabled()
+        val (latitude, longitude) = view.get().let { it[0] to it[1] }
+        assertEquals(start.latitude, latitude, CENTER_EPSILON_DEGREES)
+        assertEquals(start.longitude, longitude, CENTER_EPSILON_DEGREES)
+        // The map itself goes no closer either: + did not turn off before its limit.
+        pinchMap(PINCH_IN_RATIO)
+        assertEquals(MAP_ZOOM_LIMITS.max, view.get()[2], ZOOM_EPSILON)
+
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON).assertIsEnabled().performClick()
+        waitForZoom(MAP_ZOOM_LIMITS.max - 1)
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled()
+    }
+
+    /** − turns off where the map stops zooming out, the world as high as the map, not before and not after. */
+    @Test
+    fun zoomOut_turnsOffWhereTheMapStops() {
+        val start = MapCameraData(latitude = 47.66, longitude = 11.52, zoom = 3.0)
+        val view = AtomicReference<Double>()
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                MapScreen(
+                    uiState = MapUiState(initialCamera = start),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    onVisibleBoundsChanged = { _, _, _, _, zoom -> view.set(zoom) },
+                )
+            }
+        }
+        val zoomOut = composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON)
+        fun isOff() = zoomOut.fetchSemanticsNode().config.contains(SemanticsProperties.Disabled)
+        composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) { view.get() != null }
+        repeat(MAX_ZOOM_OUT_STEPS) {
+            if (isOff()) return@repeat
+            val before = view.get()
+            zoomOut.performClick()
+            composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+                view.get() != before || isOff()
+            }
+            composeRule.waitForIdle()
+        }
+        assertTrue("− is still on at zoom ${view.get()}", isOff())
+        val floor = view.get()
+        // A tap on the off button moves nothing.
+        zoomOut.performClick()
+        composeRule.waitForIdle()
+        Thread.sleep(MAP_SETTLE_MILLIS)
+        assertEquals(floor, view.get(), ZOOM_EPSILON)
+        // Nor does a pinch: − did not turn off before the map stops.
+        pinchMap(PINCH_OUT_RATIO)
+        assertEquals(floor, view.get(), ZOOM_EPSILON)
+    }
+
+    /** Pinches the middle of the map, the fingers ending [ratio] times as far apart, and lets it settle. */
+    private fun pinchMap(ratio: Float) {
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).performTouchInput {
+            val startHalfSpan = width / PINCH_START_SPAN_DIVISOR
+            val endHalfSpan = startHalfSpan * ratio
+            pinch(
+                start0 = Offset(centerX - startHalfSpan, centerY),
+                end0 = Offset(centerX - endHalfSpan, centerY),
+                start1 = Offset(centerX + startHalfSpan, centerY),
+                end1 = Offset(centerX + endHalfSpan, centerY),
+                durationMillis = PINCH_MILLIS,
+            )
+        }
+        composeRule.waitForIdle()
+        Thread.sleep(MAP_SETTLE_MILLIS)
     }
 
     @Test
@@ -516,6 +623,18 @@ class MapScreenTest {
     private companion object {
         private const val MAP_INTERACTION_TIMEOUT_MILLIS = 15_000L
         private const val CAMERA_MOVE_EPSILON_DEGREES = 0.00001
+        private const val ZOOM_EPSILON = 0.01
+
+        // From zoom 3 to the least zoom of any phone or tablet, below 2.
+        private const val MAX_ZOOM_OUT_STEPS = 8
+        private const val MAP_SETTLE_MILLIS = 1_000L
+        private const val PINCH_IN_RATIO = 2.5f
+        private const val PINCH_OUT_RATIO = 0.3f
+        private const val PINCH_START_SPAN_DIVISOR = 6f
+        private const val PINCH_MILLIS = 400L
+
+        // The middle of the visible bounds, which the projection rounds a little.
+        private const val CENTER_EPSILON_DEGREES = 0.0005
 
         val favoritePlaces = listOf(
             SavedPlace(

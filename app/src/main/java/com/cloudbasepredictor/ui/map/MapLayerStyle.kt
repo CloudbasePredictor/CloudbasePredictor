@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.ESRI_WORLD_IMAGERY_MAX_NATIVE_ZOOM
 import com.cloudbasepredictor.data.map.NASA_GIBS_MAX_NATIVE_ZOOM
 import com.cloudbasepredictor.data.map.NASA_GIBS_ATTRIBUTION_FULL
 import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
@@ -40,7 +41,6 @@ private const val ESRI_WORLD_IMAGERY_TILE_URL =
 private const val ESRI_WORLD_IMAGERY_ATTRIBUTION_HTML =
     "Sources: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, " +
         "AeroGRID, IGN, OpenStreetMap contributors, TomTom, Garmin, FAO, NOAA, and the GIS User Community"
-private const val ESRI_WORLD_IMAGERY_MAX_NATIVE_ZOOM = 23
 private const val ESRI_WORLD_IMAGERY_TILE_SIZE = 256
 
 internal fun mapBaseStyle(layer: MapLayerPreference): BaseStyle {

@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,10 +50,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -61,6 +65,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.MapZoomLimits
+import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -71,10 +77,12 @@ import com.cloudbasepredictor.ui.map.mapLayerAttributionRes
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraState
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.location.DesiredAccuracy
 import org.maplibre.compose.location.LocationPuck
@@ -82,6 +90,8 @@ import org.maplibre.compose.location.rememberDefaultLocationProvider
 import org.maplibre.compose.location.rememberNullLocationProvider
 import org.maplibre.compose.location.rememberUserLocationState
 import org.maplibre.spatialk.geojson.Position
+import kotlin.math.log2
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val USER_LOCATION_LAYER_ID_PREFIX = "user-location"
@@ -427,10 +437,13 @@ fun MapScreen(
         uiState.launchSites.mapNotNull { site -> numbers[site.id]?.let { NumberedLaunchSite(site, it) } }
     }
 
+    // The height of the map sets its least zoom.
+    var mapHeight by remember { mutableIntStateOf(0) }
+    val zoomLimits = mapZoomLimits(with(LocalDensity.current) { mapHeight.toDp() })
     Box(
         modifier = modifier.fillMaxSize(),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().onSizeChanged { mapHeight = it.height }) {
             key(mapRetryKey, uiState.mapLayer) {
                 MapContent(
                     mapLayer = uiState.mapLayer,
@@ -511,6 +524,7 @@ fun MapScreen(
                 }
             },
             onMapLayerSelected = onMapLayerSelected,
+            zoom = rememberMapZoomControls(cameraState, zoomLimits),
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
             card = {
@@ -554,6 +568,50 @@ fun MapScreen(
 }
 
 private const val SHEET_PLACE_MIN_ZOOM = 12.0
+
+/**
+ * The zoom range of maplibre-compose's map, which [MapContent] keeps: the buttons turn off where pinches stop.
+ * MapScreenTest zooms to both ends with the buttons, so a change of the library's range shows there.
+ */
+internal val MAP_ZOOM_LIMITS = MapZoomLimits(min = 0.0, max = 20.0)
+
+/**
+ * The zoom limits that a map of [height] really has: MapLibre does not zoom out further than where the
+ * world, 512 dp high at zoom 0, is as high as the map.
+ */
+internal fun mapZoomLimits(height: Dp): MapZoomLimits {
+    val worldFloor = if (height.value > 0f) log2(height.value / MAP_WORLD_HEIGHT_AT_ZOOM_0_DP) else 0.0
+    return MAP_ZOOM_LIMITS.copy(min = maxOf(MAP_ZOOM_LIMITS.min, worldFloor))
+}
+
+private const val MAP_WORLD_HEIGHT_AT_ZOOM_0_DP = 512.0
+
+/**
+ * The + and − of the map: a step to the next whole level around the middle of the map, each button off at
+ * its limit. Reads the zoom only to turn the buttons on and off, so the screen does not recompose for each
+ * frame of a pinch.
+ */
+@Composable
+private fun rememberMapZoomControls(cameraState: CameraState, limits: MapZoomLimits): MapZoomControls {
+    val scope = rememberCoroutineScope()
+    val steps = remember { MapZoomSteps() }
+    var step by remember { mutableStateOf<Job?>(null) }
+    val canZoomIn by remember(cameraState, limits) { derivedStateOf { limits.canZoomIn(cameraState.position.zoom) } }
+    val canZoomOut by remember(cameraState, limits) { derivedStateOf { limits.canZoomOut(cameraState.position.zoom) } }
+    fun zoom(zoomIn: Boolean) {
+        val position = cameraState.position
+        val target = steps.next(limits, position.zoom, isAnimating = step?.isActive == true, zoomIn = zoomIn)
+        step = scope.launch {
+            cameraState.animateTo(position.copy(zoom = target), duration = MapZoomLimits.STEP_MILLIS.milliseconds)
+        }
+    }
+    return MapZoomControls(
+        canZoomIn = canZoomIn,
+        canZoomOut = canZoomOut,
+        onZoomIn = { zoom(zoomIn = true) },
+        onZoomOut = { zoom(zoomIn = false) },
+    )
+}
 
 private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
 

@@ -21,6 +21,8 @@
     <string name="cd_map_layer">Kartenebene</string>
     <string name="cd_near_me">In meiner Nähe</string>
     <string name="cd_reset_north">Norden zurücksetzen</string>
+    <string name="cd_zoom_in">Vergrößern</string>
+    <string name="cd_zoom_out">Verkleinern</string>
     <string name="cd_open_map">Karte öffnen</string>
     <string name="cd_close_forecast">Vorhersage schließen</string>
     <string name="cd_close_map">Karte schließen</string>

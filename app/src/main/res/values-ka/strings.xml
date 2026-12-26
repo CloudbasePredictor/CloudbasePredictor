@@ -21,6 +21,8 @@
     <string name="cd_map_layer">რუკის შრე</string>
     <string name="cd_near_me">ჩემთან ახლოს</string>
     <string name="cd_reset_north">ჩრდილოეთის გადატვირთვა</string>
+    <string name="cd_zoom_in">გადიდება</string>
+    <string name="cd_zoom_out">დაპატარავება</string>
     <string name="cd_open_map">რუკის გახსნა</string>
     <string name="cd_close_forecast">პროგნოზის დახურვა</string>
     <string name="cd_close_map">რუკის დახურვა</string>

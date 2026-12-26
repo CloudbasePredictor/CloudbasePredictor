@@ -5,8 +5,10 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
+import com.cloudbasepredictor.data.map.MapZoomLimits
 import kotlin.js.JsAny
 import kotlin.js.Promise
+import kotlin.math.log2
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLElement
 
@@ -14,6 +16,7 @@ internal external interface MapLibreMap : JsAny {
     fun on(type: String, listener: (JsAny) -> Unit): MapLibreSubscription
     fun setStyle(style: JsAny): MapLibreMap
     fun flyTo(options: JsAny): MapLibreMap
+    fun easeTo(options: JsAny): MapLibreMap
     fun getCenter(): MapLibreLngLat
     fun getBounds(): MapLibreBounds
     fun getZoom(): Double
@@ -112,6 +115,10 @@ internal fun lngLat(longitude: Double, latitude: Double): JsAny =
 internal fun flyToOptions(longitude: Double, latitude: Double, zoom: Double): JsAny =
     js("({ center: [longitude, latitude], zoom: zoom })")
 
+/** A step of the zoom buttons: around the middle of the map, as the + and − keys of MapLibre. */
+internal fun zoomStepOptions(zoom: Double, durationMillis: Int): JsAny =
+    js("({ zoom: zoom, duration: durationMillis })")
+
 // Reads a DOM KeyboardEvent's `key` across the wasmJs interop boundary without an external cast.
 internal fun isEscapeKey(event: JsAny): Boolean = js("event.key === 'Escape'")
 
@@ -199,3 +206,25 @@ internal fun MapLibreMap.cameraPosition(): MapCameraPosition {
     val center = getCenter()
     return MapCameraPosition(latitude = center.lat, longitude = center.lng, zoom = getZoom())
 }
+
+/**
+ * The zoom limits the map really has: MapLibre's own, and above its least zoom the level at which the world is
+ * as high as the map, below which MapLibre does not zoom out (a tall window, the 512 px tiles of the map).
+ */
+internal fun MapLibreMap.zoomLimits(): MapZoomLimits {
+    val worldFloor = log2(mapContainerHeight(this) / MAP_TILE_SIZE_PX)
+    return MapZoomLimits(min = maxOf(mapMinZoom(this), worldFloor), max = mapMaxZoom(this))
+}
+
+/** Whether the map still eases to the end of a step; with reduced motion MapLibre jumps there at once. */
+internal fun MapLibreMap.isEasing(): Boolean = mapIsEasing(this)
+
+private fun mapMinZoom(map: MapLibreMap): Double = js("map.getMinZoom()")
+
+private fun mapMaxZoom(map: MapLibreMap): Double = js("map.getMaxZoom()")
+
+private fun mapContainerHeight(map: MapLibreMap): Double = js("map.getContainer().clientHeight")
+
+private fun mapIsEasing(map: MapLibreMap): Boolean = js("map.isEasing()")
+
+private const val MAP_TILE_SIZE_PX = 512.0

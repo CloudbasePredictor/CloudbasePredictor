@@ -23,10 +23,12 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,13 +48,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
@@ -64,23 +65,20 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.min
 
 private const val NORTH_BUTTON_VISIBILITY_THRESHOLD_DEGREES = 1.0
-private val BUTTON_SIZE = 48.dp
-
-/**
- * The least height of the card slot: the slot's top padding and message gap, the card's padding, its gap
- * and its row of buttons, plus [CARD_FLOOR_LINE] for the first line of the name, which grows with the font.
- */
-private val CARD_FLOOR = 108.dp
-private val CARD_FLOOR_LINE = 24.sp
+internal val BUTTON_SIZE = 48.dp
 
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
-private val BUTTON_GAP = 8.dp
-private val EDGE_MARGIN = 12.dp
+internal val BUTTON_GAP = 8.dp
+internal val EDGE_MARGIN = 12.dp
+
+/** Material's alpha for the content of a control that is off. */
+private const val DISABLED_CONTENT_ALPHA = 0.38f
 
 /**
  * The controls over the map: at the top the row of chips that lead to places, beside it settings,
  * where there is no navigation rail, and the close button of a map beside the forecast; the map's own
- * buttons at the bottom right, in thumb reach. Those stand above [card] where there is room and
+ * buttons at the bottom right, in thumb reach: north while the map is turned, the layers, + and − and
+ * lowest Near me. Those stand above [card] where there is room and
  * beside it where the card leaves the edge free; the [attribution] spans the bottom edge.
  */
 @Composable
@@ -94,6 +92,8 @@ internal fun MapChrome(
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
+    /** The + and − between the layers and Near me. */
+    zoom: MapZoomControls = MapZoomControls.Inert,
     onRecentClick: () -> Unit = {},
     /** Opens the launch sites around the map; null while the map shows none. */
     onLaunchSitesClick: (() -> Unit)? = null,
@@ -129,14 +129,22 @@ internal fun MapChrome(
         MapBottomLayout(
             // The map buttons stay below the top row, also when a tall card pushes them up.
             groupTop = EDGE_MARGIN + BUTTON_SIZE + BUTTON_GAP,
-            buttons = {
-                MapButtonGroup(
+            upperButtons = {
+                MapUpperButtons(
                     mapLayer = mapLayer,
                     bearing = bearing,
-                    onNearMeClick = onNearMeClick,
                     onResetNorthClick = onResetNorthClick,
                     onMapLayerSelected = onMapLayerSelected,
-                    modifier = Modifier.padding(end = EDGE_MARGIN, bottom = BUTTON_GAP),
+                )
+            },
+            zoomButtons = { MapZoomButtons(zoom) },
+            lowerButtons = {
+                MapChromeIconButton(
+                    onClick = onNearMeClick,
+                    imageVector = Icons.Outlined.MyLocation,
+                    contentDescription = stringResource(R.string.cd_near_me),
+                    modifier = Modifier.testTag(MapTestTags.NEAR_ME_BUTTON),
+                    contentColor = MaterialTheme.colorScheme.primary,
                 )
             },
             card = card,
@@ -194,21 +202,16 @@ private fun MapTopBar(
     }
 }
 
-/** Nearest to the thumb Near me, above it the layers and, while the map is turned, north. */
+/** North while the map is turned, below it the layers. */
 @Composable
-private fun MapButtonGroup(
+private fun MapUpperButtons(
     mapLayer: MapLayerPreference,
     bearing: Double,
-    onNearMeClick: () -> Unit,
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
         if (shouldShowNorthButton(bearing)) {
             MapChromeIconButton(
                 onClick = onResetNorthClick,
@@ -253,91 +256,43 @@ private fun MapButtonGroup(
                 }
             }
         }
-
-        MapChromeIconButton(
-            onClick = onNearMeClick,
-            imageVector = Icons.Outlined.MyLocation,
-            contentDescription = stringResource(R.string.cd_near_me),
-            modifier = Modifier.testTag(MapTestTags.NEAR_ME_BUTTON),
-            contentColor = MaterialTheme.colorScheme.primary,
-        )
     }
 }
 
 /**
- * Stacks the attribution at the bottom, the card above it and the buttons above the card. Where the
- * card leaves room at the right edge, the buttons stay at the bottom beside it. Where the buttons do
- * not fit whole between [groupTop] and the card, they are not placed until the card goes away: a
- * button that the card covers only in part would keep a sliver that still takes taps.
- *
- * The height goes, in this order, to the buttons at the top (above [groupTop]), to
- * [attributionMinHeight] of the attribution (one line of the credits, which must stay readable), to the
- * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
- * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
- * the ones at the top and the card has no room left. Only where not even its least height is left do
- * the buttons climb over the top ones.
+ * The + and − of the map, each off at its limit. An off button still takes its touches, so that a tap
+ * beside the limit does not choose the place under it.
  */
 @Composable
-private fun MapBottomLayout(
-    groupTop: Dp,
-    buttons: @Composable () -> Unit,
-    card: @Composable () -> Unit,
-    attribution: @Composable () -> Unit,
-    attributionMinHeight: Dp,
-    modifier: Modifier = Modifier,
+private fun MapZoomButtons(zoom: MapZoomControls) {
+    Column(verticalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+        MapChromeIconButton(
+            onClick = zoom.onZoomIn,
+            imageVector = Icons.Outlined.Add,
+            contentDescription = stringResource(R.string.cd_zoom_in),
+            modifier = Modifier.testTag(MapTestTags.ZOOM_IN_BUTTON),
+            enabled = zoom.canZoomIn,
+        )
+        MapChromeIconButton(
+            onClick = zoom.onZoomOut,
+            imageVector = Icons.Outlined.Remove,
+            contentDescription = stringResource(R.string.cd_zoom_out),
+            modifier = Modifier.testTag(MapTestTags.ZOOM_OUT_BUTTON),
+            enabled = zoom.canZoomOut,
+        )
+    }
+}
+
+/** What the + and − buttons do and whether the map can go further in or out. */
+internal data class MapZoomControls(
+    val canZoomIn: Boolean,
+    val canZoomOut: Boolean,
+    val onZoomIn: () -> Unit,
+    val onZoomOut: () -> Unit,
 ) {
-    Layout(
-        contents = listOf(buttons, card, attribution),
-        modifier = modifier,
-    ) { (buttonMeasurables, cardMeasurables, attributionMeasurables), constraints ->
-        val width = constraints.maxWidth
-        val height = constraints.maxHeight
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val buttonPlaceables = buttonMeasurables.map { it.measure(loose) }
-        val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
-        val buttonsHeight = buttonPlaceables.sumOf { it.height }
-        val minAttribution = attributionMinHeight.roundToPx()
-        // The card scrolls below the buttons at the top rather than draw over them, as in the short pane
-        // beside the forecast. Where even its buttons and the first line of its name do not fit there, as in
-        // the short pane under the forecast, it keeps that much and draws over the buttons at the top.
-        val belowTopRoom = height - groupTop.roundToPx() - minAttribution
-        val cardFloor = CARD_FLOOR.roundToPx() + CARD_FLOOR_LINE.roundToPx()
-        val cardRoom = if (belowTopRoom >= cardFloor) belowTopRoom else minOf(cardFloor, height - minAttribution)
-        val cardPlaceables = cardMeasurables.map { it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0))) }
-        val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
-        // The card and the buttons come first; the attribution scrolls in what they leave.
-        val belowTop = height - groupTop.roundToPx()
-        val attributionRoom = minOf(belowTop - buttonsHeight, belowTop - cardHeight).coerceAtLeast(minAttribution)
-        val attributionPlaceables = attributionMeasurables.map {
-            it.measure(loose.copy(maxHeight = minOf(loose.maxHeight, attributionRoom)))
-        }
-        val attributionHeight = attributionPlaceables.maxOfOrNull { it.height } ?: 0
-        val aboveAttribution = (height - attributionHeight).coerceAtLeast(0)
-
-        val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
-        val isBesideCard = (width - cardWidth) / 2 >= buttonsWidth
-        val lowest = aboveAttribution - buttonsHeight
-        val aboveCard = aboveAttribution - cardHeight - buttonsHeight
-        // Without a selection the card slot keeps only its padding, which takes no taps.
-        val hasCard = cardHeight >= BUTTON_SIZE.roundToPx()
-        val buttonsY = when {
-            isBesideCard -> lowest
-            !hasCard -> aboveCard.coerceIn(minOf(groupTop.roundToPx(), lowest), lowest)
-            aboveCard >= groupTop.roundToPx() -> minOf(aboveCard, lowest)
-            else -> null
-        }
-
-        layout(width, height) {
-            var y = buttonsY ?: 0
-            if (buttonsY != null) {
-                buttonPlaceables.forEach { placeable ->
-                    placeable.place(width - placeable.width, y)
-                    y += placeable.height
-                }
-            }
-            cardPlaceables.forEach { it.place((width - it.width) / 2, aboveAttribution - it.height) }
-            attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
-        }
+    companion object {
+        /** For previews and tests of the other controls: both buttons on, doing nothing. */
+        val Inert = MapZoomControls(canZoomIn = true, canZoomOut = true, onZoomIn = {}, onZoomOut = {})
     }
 }
 
@@ -350,16 +305,21 @@ private fun MapChromeIconButton(
     modifier: Modifier = Modifier,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconModifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val elevation by animateDpAsState(if (isPressed) 6.dp else 2.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.size(BUTTON_SIZE),
+        // Off, it still takes its touches rather than let the map under it choose a place.
+        modifier = modifier
+            .size(BUTTON_SIZE)
+            .then(if (enabled) Modifier else Modifier.pointerInput(Unit) {}),
+        enabled = enabled,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        contentColor = contentColor,
+        contentColor = if (enabled) contentColor else contentColor.copy(alpha = DISABLED_CONTENT_ALPHA),
         shadowElevation = elevation,
         interactionSource = interactionSource,
     ) {
@@ -443,6 +403,29 @@ private fun MapChromeBesideForecastPreview() {
             onMapLayerSelected = {},
             showsNavigation = false,
             onClose = {},
+            attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
+        )
+    }
+}
+
+/**
+ * A phone on its side with the map turned and as close as it goes: the column with north does not fit, so
+ * + and − stand beside it, + off.
+ */
+@Preview(showBackground = true, widthDp = 720, heightDp = 336)
+@Composable
+private fun MapChromeZoomBesidePreview() {
+    CloudbasePredictorTheme {
+        MapChrome(
+            mapLayer = MapLayerPreference.OPENTOPOMAP,
+            bearing = 40.0,
+            onFavoritesClick = {},
+            onSettingsClick = {},
+            onNearMeClick = {},
+            onResetNorthClick = {},
+            onMapLayerSelected = {},
+            zoom = PreviewData.mapZoomAtClosest,
+            showsNavigation = false,
             attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
         )
     }
