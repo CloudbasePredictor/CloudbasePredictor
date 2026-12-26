@@ -408,9 +408,9 @@ Opening the list only reads saved forecasts. While it is open and seen (not with
 background or in a hidden browser tab), the places load by themselves only in this bound
 (`PlacesOverviewController`): within one update of one model, a window of the model's update
 interval, at most six places, each once, and only of the six nearest near ones that have an outdated saved
-forecast; one after another, not on data saver and not after an answer 429 until its wait is over.
-The six and the wait count for the whole app (`PlacesLoadBudget`, one per process on Android and
-one per browser page), whichever forecast screen shows the list, also after the map was opened in
+forecast; one after another and not on data saver. A place refused with too many requests ends the
+round and may load by itself later. The six count for the whole app (`PlacesLoadBudget`, one per process
+on Android and one per browser page), whichever forecast screen shows the list, also after the map was opened in
 between. Each model keeps its own six, so a switch to another model and back within the update
 loads nothing again. A tap on "Load forecast" is not counted: it is one request the user asked for.
 With a run every three hours that is at most 48 forecasts a day for each model the list is shown
@@ -426,7 +426,8 @@ costs its hourly and daily variables divided by ten (8.5 calls for ICON Seamless
 others), the foehn pressure one call for each point, a search one, the file of a model run none. It stops at 300 calls a
 minute, 2,500 an hour and 5,000 a day, half of what the free service allows to one address, and at half of
 that for loads the user did not ask for: a refresh by itself, the near places of the list and the foehn. Such a stop
-shows the message of an answer 429 and sends nothing. The hour and the day are kept on the device and shared by
+shows the message of an answer 429 and sends nothing. A real answer 429 stops every kind of request until the wait it
+names is over, 15 minutes when it names none. The hour, the day and the wait are kept on the device and shared by
 browser tabs.
 
 ## Moist adiabats of the Stüve grid

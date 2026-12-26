@@ -59,13 +59,15 @@ class PlacesOverviewControllerTest {
         val controller = PlacesOverviewController(source, nowMillis = { now })
 
         controller.show(current, near, model)
-        // Out of date again after the next run, but the service asked to wait.
-        now += RATE_LIMIT_PAUSE_MILLIS / 2
-        controller.show(current, near, model)
-        controller.load(near.last(), model)
 
         assertEquals(listOf(near.first().id), source.loads)
-        assertTrue(controller.state.value.entries.getValue(near.last().id).error is ForecastLoadError.RateLimited)
+        assertTrue(controller.state.value.entries.getValue(near.first().id).error is ForecastLoadError.RateLimited)
+
+        // The refused place did not use up its turn of this model update.
+        source.failWith = null
+        controller.show(current, near, model)
+
+        assertEquals(near.take(MAX_PLACES_LOADED_BY_THEMSELVES).map { it.id }, source.loads.drop(1))
     }
 
     @Test
@@ -144,20 +146,6 @@ class PlacesOverviewControllerTest {
 
         assertEquals(MAX_PLACES_LOADED_BY_THEMSELVES, source.loads.size)
         assertEquals(source.loads.toSet().size, source.loads.size)
-    }
-
-    @Test
-    fun anAnswer429OnOneForecastScreenHoldsTheNextOneToo() = runTest {
-        val places = near.take(2)
-        val source = FakeSource(saved = outdated(places), failWith = RemoteApiException(429, "Too many requests"))
-        PlacesOverviewController(source, nowMillis = { now }).show(current, places, model)
-        assertEquals(1, source.loads.size)
-
-        val next = PlacesOverviewController(source, nowMillis = { now })
-        next.load(places.last(), model)
-
-        assertEquals(1, source.loads.size)
-        assertTrue(next.state.value.entries.getValue(places.last().id).error is ForecastLoadError.RateLimited)
     }
 
     @Test
@@ -240,7 +228,7 @@ class PlacesOverviewControllerTest {
 
     private inner class FakeSource(
         var saved: Map<String, PlaceForecastSummary>,
-        private val failWith: Throwable? = null,
+        var failWith: Throwable? = null,
         private val mayLoad: Boolean = true,
         /** The time between model runs: a download expires at the next one. */
         private val runMillis: Long = HOUR,
@@ -291,8 +279,8 @@ class PlacesOverviewControllerTest {
         const val HOUR = 60 * MINUTE_MILLIS
         const val THREE_HOURS = 3 * HOUR
         const val DAY_MILLIS = 24 * HOUR
-        const val WEIGHTED_CALLS_PER_FORECAST = 15.4
-        const val MAX_WEIGHTED_CALLS_A_DAY = 740.0
+        const val WEIGHTED_CALLS_PER_FORECAST = 8.5
+        const val MAX_WEIGHTED_CALLS_A_DAY = 408.0
 
         /** A place [meters] north of [origin], by the distance the list measures. */
         fun placeAtMeters(id: String, origin: SavedPlace, meters: Double): SavedPlace {

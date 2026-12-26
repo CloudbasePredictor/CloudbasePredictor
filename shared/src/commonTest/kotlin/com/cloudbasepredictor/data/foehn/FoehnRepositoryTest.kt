@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.foehn
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.FoehnZone
@@ -222,6 +223,19 @@ class FoehnRepositoryTest {
         runCurrent()
 
         assertIs<FoehnState.Ready>(states.last())
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aWaitTheServiceNamesIsKept() = runTest {
+        failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
+        backgroundScope.launch { repository().observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        advanceTimeBy(HOUR_MILLIS - 1)
+        runCurrent()
+        assertEquals(1, requests.size)
+
+        advanceTimeBy(2)
+        runCurrent()
         assertEquals(2, requests.size)
     }
 

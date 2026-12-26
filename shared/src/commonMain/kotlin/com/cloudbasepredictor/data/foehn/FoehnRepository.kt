@@ -2,12 +2,14 @@ package com.cloudbasepredictor.data.foehn
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
 import com.cloudbasepredictor.data.forecast.forecastRefreshAtMillis
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
+import com.cloudbasepredictor.data.forecast.toForecastLoadError
 import com.cloudbasepredictor.data.forecast.utcOffsetSecondsAt
 import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
@@ -103,9 +105,9 @@ class FoehnRepository(
         var failures = 0
         while (true) {
             emit(result.state)
-            failures = if (result.failed) failures + 1 else 0
-            val waitMillis = if (result.failed) {
-                ForecastRefreshScheduler.retryDelayMillis(failures)
+            failures = if (result.error != null) failures + 1 else 0
+            val waitMillis = if (result.error != null) {
+                ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
             } else {
                 result.checkAtMillis - nowMillis()
             }
@@ -114,8 +116,8 @@ class FoehnRepository(
         }
     }
 
-    /** A state and when to check again. */
-    private class Checked(val state: FoehnState, val checkAtMillis: Long, val failed: Boolean)
+    /** A state and when to check again; after a failure, [error] decides that. */
+    private class Checked(val state: FoehnState, val checkAtMillis: Long, val error: ForecastLoadError? = null)
 
     /** The saved answer when it is current, without a request. */
     private suspend fun current(place: FoehnPlace): Checked? = mutex.withLock {
@@ -142,7 +144,7 @@ class FoehnRepository(
             if (failure.isFatalRuntimeError()) throw failure
             val state = saved?.takeIf { it.isUsableOffline(nowMillis()) }?.let { place.stateOf(it, isStale = true) }
                 ?: FoehnState.Unavailable(place)
-            Checked(state, checkAtMillis = nowMillis(), failed = true)
+            Checked(state, checkAtMillis = nowMillis(), error = failure.toForecastLoadError())
         }
     }
 
@@ -152,7 +154,7 @@ class FoehnRepository(
             forecastRefreshAtMillis(saved.fetchedAtMillis, saved.expiresAtMillis, now),
             startOfLocalDayMillis(foehnLocalEpochDay(now) + 1),
         )
-        return Checked(stateOf(saved, isStale = false), checkAt, failed = false)
+        return Checked(stateOf(saved, isStale = false), checkAt)
     }
 
     private fun FoehnPlace.stateOf(saved: SavedFoehnPressure, isStale: Boolean): FoehnState.Ready {
