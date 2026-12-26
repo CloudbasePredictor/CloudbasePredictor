@@ -56,7 +56,8 @@ internal fun ForecastFoehnMarkedChip(
         Box(modifier = modifier) { chip() }
         return
     }
-    // Large text reaches nearer the corner: the badge moves a little further out of the way.
+    // Large text reaches nearer the corner: the badge moves a little further right, not up, where the row would
+    // cut it.
     val shift = if (LocalDensity.current.fontScale > MAX_FONT_SCALE_WITH_NUMBER) LARGE_TEXT_MARK_SHIFT else 0.dp
     Box(modifier = modifier) {
         chip()
@@ -69,7 +70,7 @@ internal fun ForecastFoehnMarkedChip(
                 .align(Alignment.TopEnd)
                 .offset(
                     x = 4.dp + shift,
-                    y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG + shift / 2),
+                    y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG),
                 )
                 .testTag("${ForecastTestTags.FOEHN_DAY_MARK_PREFIX}$index"),
         )
