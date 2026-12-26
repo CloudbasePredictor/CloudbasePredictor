@@ -1,0 +1,111 @@
+package com.cloudbasepredictor.domain.foehn
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.floor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Every zone, limit and tenth of [FOEHN_ZONE_TABLES] against the frozen tables of the study
+ * (`engine/src/commonTest/resources/foehn_tables_2026-12-26.json`), read the way
+ * `scripts/foehn/generate_foehn_tables.py` reads them: a share becomes tenths rounded half up, the steps start at the
+ * zone's lowest limit and equal neighbours are joined.
+ */
+class FoehnTablesTest {
+    private val frozen = Json.parseToJsonElement(frozenFoehnTablesJson).jsonObject
+    private val zones = frozen.getValue("zones").jsonArray.map { it.jsonObject }
+
+    @Test
+    fun everyZoneOfTheAppHasATableOfTheStudy() {
+        assertEquals(FoehnZone.entries.map { it.name }.toSet(), zones.map { it.text("zone") }.toSet())
+        assertEquals(FoehnZone.entries.toSet(), FOEHN_ZONE_TABLES.keys)
+        assertEquals(FOEHN_DRY_MAX_HUMIDITY_PERCENT, frozen.getValue("meta").jsonObject.number("dryMaxHumidityPercent"))
+    }
+
+    @Test
+    fun everyLimitAndEveryTenthIsTheStudys() {
+        zones.forEach { zone ->
+            val name = zone.text("zone")
+            val table = FoehnZone.valueOf(name).table
+            val limits = zone.obj("limits")
+            val possible = limits.number("possible")
+            val expected = FoehnZoneTable(
+                possibleHpa = possible,
+                likelyHpa = limits.numberOrNull("likely"),
+                dangerousHpa = limits.numberOrNull("dangerousFrom5"),
+                dangerousFromThreeTenthsHpa = limits.numberOrNull("dangerousFrom3"),
+                foehn = zone.obj("season").steps("foehn", possible),
+                danger = zone.obj("season").steps("danger", possible),
+                winterFoehn = zone.objOrNull("winter")?.steps("foehn", possible).orEmpty(),
+                winterDanger = zone.objOrNull("winter")?.steps("danger", possible).orEmpty(),
+                dry = zone.objOrNull("dry")?.let { dry ->
+                    val dryLimits = dry.obj("limits")
+                    val dryPossible = dryLimits.number("possible")
+                    FoehnDryTable(
+                        likelyHpa = dryLimits.numberOrNull("likely"),
+                        dangerousHpa = dryLimits.numberOrNull("dangerousFrom5"),
+                        dangerousFromThreeTenthsHpa = dryLimits.numberOrNull("dangerousFrom3"),
+                        foehn = dry.steps("foehn", dryPossible),
+                        danger = dry.steps("danger", dryPossible),
+                        otherDaysFoehnTenths = tenths(dry.obj("otherDays").firstNumber("foehn")),
+                        otherDaysDangerTenths = tenths(dry.obj("otherDays").firstNumber("danger")),
+                    )
+                },
+            )
+            assertEquals(expected, table, name)
+        }
+    }
+
+    @Test
+    fun theSidesOfTheStudyAreTheSidesOfTheZones() {
+        zones.forEach { zone ->
+            val side = FoehnZone.valueOf(zone.text("zone")).side
+            assertEquals(zone.text("side"), side.name, zone.text("zone"))
+            // North of the ridge winter has its own table, south of it the dry-air step.
+            assertEquals(side == RidgeSide.NORTH, zone.objOrNull("winter") != null)
+            assertEquals(side == RidgeSide.SOUTH, zone.objOrNull("dry") != null)
+        }
+    }
+
+    private fun JsonObject.steps(key: String, start: Double): List<FoehnStep> {
+        val rows = getValue(key).jsonArray
+            .map { row -> row.jsonArray.let { it[0].jsonPrimitive.double to it[1].jsonPrimitive.double } }
+            .sortedBy { it.first }
+        val steps = mutableListOf<FoehnStep>()
+        rows.forEachIndexed { index, (from, share) ->
+            val following = rows.getOrNull(index + 1)?.first ?: Double.POSITIVE_INFINITY
+            val value = tenths(share)
+            if (following > start && steps.lastOrNull()?.tenths != value) {
+                steps += FoehnStep(maxOf(from, start), value)
+            }
+        }
+        return steps
+    }
+
+    private fun tenths(share: Double): Int = floor(share * TENTHS + HALF).toInt()
+
+    private fun JsonObject.obj(key: String): JsonObject = getValue(key).jsonObject
+
+    private fun JsonObject.objOrNull(key: String): JsonObject? = (get(key) as? JsonObject)
+
+    private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
+
+    private fun JsonObject.number(key: String): Double = getValue(key).jsonPrimitive.double
+
+    /** The share of a row such as `[share, station-days]`. */
+    private fun JsonObject.firstNumber(key: String): Double = getValue(key).jsonArray[0].jsonPrimitive.double
+
+    private fun JsonObject.numberOrNull(key: String): Double? =
+        get(key)?.takeUnless { it is JsonNull }?.jsonPrimitive?.double
+
+    private companion object {
+        const val TENTHS = 10.0
+        const val HALF = 0.5
+    }
+}

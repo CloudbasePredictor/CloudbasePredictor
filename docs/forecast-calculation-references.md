@@ -302,7 +302,10 @@ A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" 
   "possible" at most: foehn reaches the valley floor there about a third as often as from March to October.
 - A missing value of either point gives "no data" for that hour, never an empty hour.
 - Levels exist for today and the next 4 days, all computed alike; the last day is the least certain (see Checks).
-- The tables are generated from the frozen tables of the study (`FoehnTables.kt`) and are not edited by hand.
+- The tables (`FoehnTables.kt`) are generated from the frozen tables of the study and are not edited by hand. A
+  public copy of those is `engine/src/commonTest/resources/foehn_tables_2026-12-26.json`;
+  `python3 scripts/foehn/generate_foehn_tables.py` rebuilds `FoehnTables.kt` from it, and `FoehnTablesTest` checks
+  every zone, limit and tenth against it.
 
 ### Numbers
 
