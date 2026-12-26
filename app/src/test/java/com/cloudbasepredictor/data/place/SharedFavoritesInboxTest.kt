@@ -63,4 +63,18 @@ class SharedFavoritesInboxTest {
         inbox.clear()
         assertNull(inbox.toSaved())
     }
+
+    @Test
+    fun aLinkAfterTheProcessWasEndedCountsAsNewerThanAnySeenBefore() {
+        val before = SharedFavoritesInbox()
+        before.receive(link)
+        before.receive(link)
+        val seen = before.received.value
+
+        val after = SharedFavoritesInbox()
+        after.restoreReceived(seen)
+        after.receive(link)
+
+        assertTrue(after.received.value > seen)
+    }
 }

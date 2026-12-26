@@ -48,6 +48,14 @@ class SharedFavoritesInbox @Inject constructor() {
             .takeIf { payload.length <= MAX_SAVED_PAYLOAD_LENGTH }
     }
 
+    /**
+     * Counts on from [count] links of the process before, kept in the saved state with [received], so that
+     * a link that comes in now counts as newer than any that the pages have seen.
+     */
+    fun restoreReceived(count: Int) {
+        mutableReceived.value += count
+    }
+
     /** Brings back what [toSaved] kept, after the process was ended; places that came in since stay. */
     fun restore(saved: SavedSharedLink) {
         if (mutablePending.value != null) return

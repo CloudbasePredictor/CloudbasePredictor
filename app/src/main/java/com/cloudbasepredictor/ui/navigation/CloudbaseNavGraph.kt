@@ -146,7 +146,9 @@ fun CloudbaseNavGraph(
                     dialogs = dialogs,
                     onOpenForecast = navigator::openForecast,
                     opensAddedFavorite = layout.hasNavigationRail,
-                    isMapOnTop = navigator.isAtStart,
+                    // Also the map alone in a window with panes, as after closing the forecast pane.
+                    isMapOnTop = navigator.isAtStart ||
+                        navigator.hasPanes && navigator.isPanePageOnTop && !navigator.visiblePanes.forecast,
                     topEntryId = navigator.topEntryId,
                     onOpenForecastOnce = navigator::openForecastOnce,
                 ),

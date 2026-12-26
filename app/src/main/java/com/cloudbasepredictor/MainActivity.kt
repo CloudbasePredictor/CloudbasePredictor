@@ -38,7 +38,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        (application as CloudbasePredictorApplication).appGraph.sharedFavoritesInbox.toSaved()?.let { saved ->
+        val inbox = (application as CloudbasePredictorApplication).appGraph.sharedFavoritesInbox
+        outState.putInt(SHARED_FAVORITES_RECEIVED_KEY, inbox.received.value)
+        inbox.toSaved()?.let { saved ->
             outState.putString(SHARED_FAVORITES_KEY, saved.payload)
             outState.putIntArray(SHARED_FAVORITES_UNTICKED_KEY, saved.unticked)
         }
@@ -57,9 +59,12 @@ class MainActivity : AppCompatActivity() {
 }
 
 private fun Bundle.restoreSharedFavorites(inbox: SharedFavoritesInbox) {
+    // A recreation in the same process has the count already.
+    if (inbox.received.value == 0) inbox.restoreReceived(getInt(SHARED_FAVORITES_RECEIVED_KEY))
     val payload = getString(SHARED_FAVORITES_KEY) ?: return
     inbox.restore(SavedSharedLink(payload, getIntArray(SHARED_FAVORITES_UNTICKED_KEY) ?: IntArray(0)))
 }
 
 private const val SHARED_FAVORITES_KEY = "sharedFavorites"
 private const val SHARED_FAVORITES_UNTICKED_KEY = "sharedFavoritesUnticked"
+private const val SHARED_FAVORITES_RECEIVED_KEY = "sharedFavoritesReceived"
