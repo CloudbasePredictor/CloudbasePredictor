@@ -202,7 +202,9 @@ class DefaultForecastRepository(
             forecastDays = daysAsked,
             modelRun = modelRun,
         )
-        return commit(request, snapshot) { store.upsert(record) }
+        return commit(request, snapshot) { store.upsert(record) }.also {
+            stored("clean") { store.deleteOlderThan(fetchedAtMillis - FORECAST_CACHE_RETENTION_MILLIS) }
+        }
     }
 
     private suspend fun commit(
@@ -233,10 +235,6 @@ class DefaultForecastRepository(
         if (request.generation != requestGeneration || request.source != source.value) {
             throw SupersededForecastException()
         }
-    }
-
-    override suspend fun cleanupOldForecasts(cutoffMillis: Long) {
-        withContext(dispatcher) { stored("clean") { store.deleteOlderThan(cutoffMillis) } }
     }
 
     override suspend fun clearAllCaches() {

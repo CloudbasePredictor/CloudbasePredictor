@@ -389,8 +389,6 @@ private class BlockingForecastRepository : ForecastRepository {
         return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
 
-    override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
-
     override val cacheGeneration: Flow<ForecastCacheGeneration> =
         flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
 
@@ -423,8 +421,6 @@ private class SameLocationBlockingForecastRepository : ForecastRepository {
         }
         return ForecastSnapshot(updatedAtUtcMillis = 0)
     }
-
-    override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
 
     override val cacheGeneration: Flow<ForecastCacheGeneration> =
         flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))

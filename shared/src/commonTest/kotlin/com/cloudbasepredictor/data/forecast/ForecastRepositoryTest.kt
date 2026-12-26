@@ -705,6 +705,20 @@ class ForecastRepositoryTest {
         assertTrue(fixture.isCurrent())
     }
 
+    @Test
+    fun aDownloadDeletesTheForecastsTooOldToStandIn() = runTest {
+        val fixture = fixture()
+        val old = record().copy(placeId = "old", fetchedAtMillis = NOW - FORECAST_CACHE_RETENTION_MILLIS - 1)
+        val kept = record().copy(placeId = "kept", fetchedAtMillis = NOW - FORECAST_CACHE_RETENTION_MILLIS)
+        fixture.store.upsert(old)
+        fixture.store.upsert(kept)
+
+        fixture.load()
+
+        assertNull(fixture.store.read("old", MODEL.apiName))
+        assertEquals(kept, fixture.store.read("kept", MODEL.apiName))
+    }
+
     /** A download that a source change or a cleared cache made obsolete fails and keeps nothing. */
     private suspend fun assertSuperseded(load: suspend () -> Unit) {
         val error = runCatching { load() }.exceptionOrNull()

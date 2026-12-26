@@ -36,9 +36,6 @@ interface ForecastRepository {
     /** [snapshot] with the terrain heights around [place], again when they arrive. */
     fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot>
 
-    /** Delete cached forecasts older than [cutoffMillis]. */
-    suspend fun cleanupOldForecasts(cutoffMillis: Long)
-
     /** Clear all forecast caches (in-memory and DB). */
     suspend fun clearAllCaches()
 }
