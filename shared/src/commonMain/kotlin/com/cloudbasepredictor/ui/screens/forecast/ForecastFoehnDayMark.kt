@@ -161,7 +161,9 @@ private fun DrawScope.drawLevelDot(mark: FoehnSignal, color: Color, center: Offs
     when (mark) {
         FoehnSignal.POSSIBLE -> drawCircle(color = color, radius = ringRadius, center = center, style = ring)
         FoehnSignal.STRONG -> {
-            drawCircle(color = color, radius = ringRadius, center = center, style = ring)
+            // A thinner ring and a small centre leave a clear gap of 1.3 dp, visible at 1x too.
+            val thin = MARK_STRONG_RING.toPx()
+            drawCircle(color = color, radius = MARK_DOT.toPx() / 2f - thin / 2f, center = center, style = Stroke(thin))
             drawCircle(color = color, radius = MARK_INNER_DOT.toPx() / 2f, center = center)
         }
         else -> drawCircle(color = color, radius = MARK_DOT.toPx() / 2f, center = center)
@@ -174,7 +176,8 @@ private fun markWidth(start: Dp, dotted: Boolean, textWidth: Dp?): Dp =
 
 private val MARK_START = 17.dp
 private val MARK_DOT = 7.dp
-private val MARK_INNER_DOT = 3.dp
+private val MARK_INNER_DOT = 2.2.dp
+private val MARK_STRONG_RING = 1.1.dp
 private val MARK_GAP = 2.dp
 private val MARK_END = 4.dp
 private val MARK_TEXT_SIZE = 10.dp
