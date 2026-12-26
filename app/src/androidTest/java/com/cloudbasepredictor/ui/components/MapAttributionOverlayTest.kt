@@ -48,6 +48,7 @@ private val TEXT_PADDING = 3.dp
 private val GESTURE_BAR = 24.dp
 private const val TALL_CARD_TAG = "tall_card"
 private const val SWIPES = 6
+private val DRAG = 100.dp
 
 class MapAttributionOverlayTest {
     @get:Rule
@@ -128,8 +129,11 @@ class MapAttributionOverlayTest {
         // A screen reader gets the whole text from the strip.
         composeRule.onNodeWithTag(ATTRIBUTION_OVERLAY).assert(hasText(PreviewData.mapAttributionText))
 
-        // A drag scrolls the text to its end.
-        repeat(SWIPES) { composeRule.onNodeWithTag(ATTRIBUTION_OVERLAY).performTouchInput { swipeUp() } }
+        // A drag scrolls the text to its end. It starts on the visible line, not on the bar below it.
+        repeat(SWIPES) {
+            composeRule.onNodeWithText(PreviewData.mapAttributionText, useUnmergedTree = true)
+                .performTouchInput { swipeUp(startY = centerY, endY = centerY - DRAG.toPx()) }
+        }
         composeRule.waitForIdle()
         val range = scrollRange()
         assertEquals("the drag stops before the end of the credits", range.maxValue(), range.value(), 0.5f)

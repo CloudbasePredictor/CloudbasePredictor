@@ -530,11 +530,14 @@ class ScreenLayoutTest {
         )
         // The node is the visible part of the scrolling text, from the strip's top to the bar.
         val visible = text.boundsDp()
+        val barTop = screen.bottom - case.systemBars.navigationBottom
+        require(visible.bottom <= barTop + 1) {
+            "the credits reach down to ${visible.bottom} dp, below the top of the bar at $barTop dp"
+        }
         val lineBottom = visible.top + MAP_CREDITS_PADDING_DP +
             text.textLayout().getLineBottom(0) / text.layoutInfo.density.density
-        val visibleBottom = visible.bottom - case.systemBars.navigationBottom
-        require(lineBottom <= visibleBottom + 1) {
-            "the first line of the credits ends at $lineBottom dp, below the bar at $visibleBottom dp"
+        require(lineBottom <= visible.bottom + 1) {
+            "the first line of the credits ends at $lineBottom dp, below their visible part at ${visible.bottom} dp"
         }
         nodes(hasTestTag(MapTestTags.SELECTION_CARD)).forEach { card ->
             require(card.boundsDp().bottom <= strip.top + 1) {
