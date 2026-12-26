@@ -6,8 +6,11 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +24,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.screens.map.AndroidShareFavoritesDialog
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.panes.WindowLayout
@@ -48,6 +52,8 @@ fun ForecastRoute(
     /** The day (yyyy-MM-dd) to show; [onRequestedDateShown] says that it is selected. */
     requestedDate: String? = null,
     onRequestedDateShown: () -> Unit = {},
+    mapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
+    onLoadingChanged: (Boolean) -> Unit = {},
     viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,6 +70,13 @@ fun ForecastRoute(
             viewModel.selectDay(requestedDate)
             onRequestedDateShown()
         }
+    }
+
+    val isLoading = uiState.isLoading
+    val currentOnLoadingChanged by rememberUpdatedState(onLoadingChanged)
+    DisposableEffect(viewModel, isLoading) {
+        currentOnLoadingChanged(isLoading)
+        onDispose { currentOnLoadingChanged(false) }
     }
 
     // The list of places loads only while it is seen: not with the app in the background.
@@ -110,6 +123,7 @@ fun ForecastRoute(
         onMapLocationChanged = { latitude, longitude ->
             onMapLocationChanged(PlaceLocation(latitude = latitude, longitude = longitude))
         },
+        mapLoads = mapLoads,
         initiallyExpandedMap = isMapPanelExpanded,
         onMapExpandedChanged = viewModel::setMapPanelExpanded,
         layout = layout,
@@ -124,6 +138,9 @@ fun ForecastRoute(
         onLoadPlaceForecast = viewModel::loadPlaceForecast,
     )
 }
+
+private val ForecastUiState.isLoading: Boolean
+    get() = this is ForecastLoadingUiState || this is ForecastReadyUiState && isRefreshing
 
 private val PhoneInPortrait = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null)
 
@@ -142,6 +159,7 @@ fun ForecastScreen(
     onModelSelected: (ForecastModel) -> Unit = {},
     onOpenMap: () -> Unit,
     onMapLocationChanged: (Double, Double) -> Unit = { _, _ -> },
+    mapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
     initiallyExpandedMap: Boolean = false,
     onMapExpandedChanged: (Boolean) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
@@ -194,6 +212,8 @@ fun ForecastScreen(
                         favoritePlaces = uiState.favoritePlaces,
                         mapLayer = uiState.mapLayer,
                         onLocationChanged = onMapLocationChanged,
+                        loads = mapLoads,
+                        isForecastLoading = uiState.isLoading,
                         initiallyExpanded = initiallyExpandedMap,
                         onExpandedChanged = onMapExpandedChanged,
                         onPanelHeightChanged = onHeightChanged,

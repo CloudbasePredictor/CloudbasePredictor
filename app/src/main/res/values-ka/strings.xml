@@ -145,7 +145,10 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">სამწუხაროდ, თერმიკი მოსალოდნელი არ არის.</string>
-    <string name="forecast_map_update_too_frequent">პროგნოზი არ განახლდა: დაელოდეთ %1$.1f წამს, სანამ რუკას ხელახლა გადააადგილებთ.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">პროგნოზი განახლდება %1$d წამში</item>
+        <item quantity="other">პროგნოზი განახლდება %1$d წამში</item>
+    </plurals>
     <string name="forecast_map_update_too_close">პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %1$d მ.</string>
 
     <!-- Forecast summary -->

@@ -14,6 +14,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.ui.panes.ForecastMapWait
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastErrorUiState
@@ -29,6 +30,9 @@ import java.util.Calendar
 import java.util.Locale
 
 object PreviewData {
+    /** In the middle of the pause of ten seconds. */
+    val forecastMapWait = ForecastMapWait(leftMs = 5_700, totalMs = 10_000)
+
     val settingsFakeDataSource = DataSourcePreference.FAKE
     val settingsRealDataSource = DataSourcePreference.REAL
     val settingsAutoTheme = ThemePreference.AUTO

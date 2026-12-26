@@ -145,7 +145,11 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Infelizmente, não se esperam térmicas.</string>
-    <string name="forecast_map_update_too_frequent">Previsão não atualizada: aguarde %1$.1f segundos antes de mover novamente o mapa.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">A previsão é atualizada dentro de %1$d segundo</item>
+        <item quantity="many">A previsão é atualizada dentro de %1$d segundos</item>
+        <item quantity="other">A previsão é atualizada dentro de %1$d segundos</item>
+    </plurals>
     <string name="forecast_map_update_too_close">Previsão não atualizada: afaste-se pelo menos %1$d m do ponto de previsão atual.</string>
 
     <!-- Forecast summary -->

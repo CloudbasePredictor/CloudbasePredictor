@@ -196,10 +196,9 @@ class WebLanguageTest {
     }
 
     @Test
-    fun ignoredMapMovesNameTheLimit() {
+    fun aMapMoveTooShortToCountNamesTheLimit() {
         AppLanguage.entries.forEach { language ->
             val strings = webStringsFor(language)
-            assertTrue("%s" in strings.mapUpdateTooSoon, language.name)
             assertTrue("%s" in strings.mapUpdateTooClose, language.name)
         }
     }

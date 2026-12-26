@@ -92,7 +92,7 @@ class HardcodedUiTextTest {
             "CCL", "CAPE", "CIN", "PBL", "hPa", "- hPa",
             "EEE", "dMMM", "UTC", "dd.MM.yyyy h:mma",
             "name", "placeId", "launchSiteId", "debug", "release", "package",
-            "cursor", "idle", "pinned", "tracking",
+            "cursor", "idle", "pinned", "tracking", "tnum",
             "Legacy forecast route restored without placeLocation",
             "Invalid forecast placeLocation route argument:",
             "Both panes are closed",

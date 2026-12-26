@@ -2,7 +2,6 @@
 
 package com.cloudbasepredictor.ui.screens.map
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,26 +11,22 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
-import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_RATE_LIMIT_MS
 import com.cloudbasepredictor.model.ForecastMapLocation
-import com.cloudbasepredictor.model.ForecastMapLocationUpdateDecision
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.resolveForecastPlace
-import com.cloudbasepredictor.ui.panes.ForecastMapFollower
+import com.cloudbasepredictor.ui.components.FollowedMap
+import com.cloudbasepredictor.ui.components.rememberFollowedMap
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.drop
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraState
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.spatialk.geojson.Position
-import kotlin.math.roundToInt
 
 /** The map in a window where the forecast can stand beside it: a tap opens the forecast at once. */
 data class MapPane(
@@ -43,6 +38,8 @@ data class MapPane(
     /** Closes the map; null where it is the only pane. */
     val onClose: (() -> Unit)?,
     val onPlaceMoved: (PlaceLocation) -> Unit,
+    val loads: ForecastMapLoads = ForecastMapLoads(),
+    val isForecastLoading: Boolean = false,
 ) {
     val isFollowedByForecast: Boolean get() = isForecastOpen && place != null
 
@@ -59,27 +56,31 @@ data class MapPane(
         forecastMapDistanceMeters(ForecastMapLocation(latitude, longitude), place.toMapLocation()) < SAME_SITE_METERS
 }
 
-/** Moves the map with the forecast beside it, and the forecast with the center of the map. */
+/** Moves the map with the forecast beside it, and the forecast with the center of the map once it rests. */
 @Composable
-internal fun FollowForecastPlace(cameraState: CameraState, pane: MapPane) {
+internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPane): FollowedMap {
     val place = pane.place.takeIf { pane.isForecastOpen }
-    val follower = remember(place == null) { ForecastMapFollower() }
     val currentPane by rememberUpdatedState(pane)
-    val showDecision = rememberUpdateMessages()
+    val map = rememberFollowedMap(
+        loads = pane.loads,
+        key = place == null,
+        onLoad = { currentPane.onPlaceMoved(PlaceLocation(it.latitude, it.longitude)) },
+    )
+    val loader = map.loader
     var isOpening by rememberSaveable { mutableStateOf(true) }
     // The app itself moves the map: a flight that is cut short is not a move of the user.
     var isFlying by remember { mutableStateOf(false) }
 
-    LaunchedEffect(follower, place?.latitude, place?.longitude) {
+    LaunchedEffect(loader, place?.latitude, place?.longitude) {
         val wasOpening = isOpening
         isOpening = false
         if (place == null) return@LaunchedEffect
         val center = cameraState.position.target.toMapLocation()
         val target = place.toMapLocation()
-        if (!follower.showPlace(target, center)) return@LaunchedEffect
+        if (!loader.showPlace(target, center)) return@LaunchedEffect
         val position = cameraState.position.copy(
             target = Position(place.longitude, place.latitude),
-            zoom = follower.placeZoom(cameraState.position.zoom),
+            zoom = loader.placeZoom(cameraState.position.zoom),
         )
         val isFar = forecastMapDistanceMeters(center, target) > FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
         if (wasOpening && isFar) {
@@ -94,36 +95,16 @@ internal fun FollowForecastPlace(cameraState: CameraState, pane: MapPane) {
         }
     }
 
-    LaunchedEffect(cameraState, follower) {
+    LaunchedEffect(cameraState, loader) {
         snapshotFlow { cameraState.isCameraMoving }.drop(1).collect { isMoving ->
-            if (isMoving || isFlying || !currentPane.isFollowedByForecast) return@collect
-            val center = cameraState.position.target
-            val decision = follower.onMapIdle(center.toMapLocation(), System.currentTimeMillis())
-            if (decision == ForecastMapLocationUpdateDecision.UPDATE) {
-                currentPane.onPlaceMoved(PlaceLocation(center.latitude, center.longitude))
-            } else if (decision != null) {
-                showDecision(decision)
+            when {
+                isMoving -> loader.onMapMove()
+                !isFlying && currentPane.isFollowedByForecast ->
+                    loader.onMapIdle(cameraState.position.target.toMapLocation())
             }
         }
     }
-}
-
-/** Says why the forecast did not follow the map. */
-@Composable
-private fun rememberUpdateMessages(): (ForecastMapLocationUpdateDecision) -> Unit {
-    val context = LocalContext.current.applicationContext
-    val tooSoon = stringResource(
-        R.string.forecast_map_update_too_frequent,
-        FORECAST_MAP_LOCATION_UPDATE_RATE_LIMIT_MS / MILLIS_PER_SECOND,
-    )
-    val tooClose = stringResource(
-        R.string.forecast_map_update_too_close,
-        FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS.roundToInt(),
-    )
-    return { decision ->
-        val message = if (decision == ForecastMapLocationUpdateDecision.TOO_SOON) tooSoon else tooClose
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-    }
+    return map
 }
 
 private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
@@ -131,13 +112,12 @@ private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longit
 private fun Position.toMapLocation() = ForecastMapLocation(latitude, longitude)
 
 private const val SAME_SITE_METERS = 50.0
-private const val MILLIS_PER_SECOND = 1_000f
 
 @Preview
 @Composable
-private fun FollowForecastPlacePreview() {
+private fun MapFollowedByForecastPreview() {
     CloudbasePredictorTheme {
-        FollowForecastPlace(
+        rememberMapFollowedByForecast(
             cameraState = rememberCameraState(CameraPosition()),
             pane = MapPane(
                 place = null,

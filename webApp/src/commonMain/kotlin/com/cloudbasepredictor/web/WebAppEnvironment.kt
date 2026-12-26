@@ -15,6 +15,7 @@ import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.panes.ForecastMapPace
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
@@ -49,6 +50,8 @@ class WebAppEnvironment(
     val placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     /** True while the page is seen, not in a hidden tab: only then the list of places loads. */
     val isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** The pace of all maps that load forecasts, until the page is loaded again. */
+    val forecastMapPace: ForecastMapPace = ForecastMapPace(),
 ) {
     fun close() = closeAction()
 }

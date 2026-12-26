@@ -4420,12 +4420,11 @@ async function exercisePanes(client, appUrl, apiMocks) {
     const { x, y, width, height } = await mapBounds(client);
     const from = { x: x + width / 2, y: y + height / 2 + 100 };
     const hash = await evaluate(client, "location.hash");
-    // Moves that follow each other too fast are refused.
-    await delay(1_700);
     await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
     await waitForExpression(client, `location.hash !== ${JSON.stringify(hash)}`, timeout, "forecast that follows the map");
     return historyState();
   };
+  await checkForecastWaitsForMap(client, apiMocks);
   // The browser keeps 50 entries, which the checks before this one have used up.
   await client.send("Page.resetNavigationHistory");
   const beforeMoves = await historyState();
@@ -4459,7 +4458,6 @@ async function exercisePanes(client, appUrl, apiMocks) {
     const requestsBefore = apiMocks.forecastRequests;
     const { x, y, width, height } = await mapBounds(client);
     const from = { x: x + width / 2, y: y + height / 2 + 100 };
-    await delay(1_700);
     await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
     for (let waited = 0; apiMocks.forecastRequests === requestsBefore && waited < timeout; waited += 100) await delay(100);
     check("the forecast follows the map at the history limit", apiMocks.forecastRequests > requestsBefore);
@@ -4528,6 +4526,82 @@ async function exercisePanes(client, appUrl, apiMocks) {
   await evaluate(client, `document.querySelector(".cloudbase-map-root").style.width = ""`);
   await settleLayout(client);
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
+}
+
+/**
+ * A move right after a load waits for its turn, the timer on the map shows that, and the forecast then loads by
+ * itself. The place before is loaded again at the end, from memory.
+ */
+async function checkForecastWaitsForMap(client, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const timer = () => evaluate(client, `(() => {
+    const disc = document.querySelector('.cloudbase-map-root [data-testid="forecast-map-timer"]');
+    const box = disc.getBoundingClientRect();
+    const map = document.querySelector(".cloudbase-map-root").getBoundingClientRect();
+    const credits = document.querySelector(".cloudbase-map-credits").getBoundingClientRect();
+    return {
+      state: disc.dataset.state ?? "hidden",
+      seconds: disc.textContent.trim(),
+      spoken: document.querySelector(".cloudbase-map-root .cloudbase-visually-hidden[role=status]").textContent,
+      left: box.left - map.left,
+      aboveCredits: credits.top - box.bottom,
+      takesTouches: disc.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)),
+    };
+  })()`);
+  const drag = async (distance) => {
+    const { x, y, width, height } = await mapBounds(client);
+    const from = { x: x + width / 2, y: y + height / 2 + 100 };
+    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
+  };
+  const waitForRequest = async (before) => {
+    for (let waited = 0; apiMocks.forecastRequests === before && waited < timeout; waited += 50) await delay(50);
+  };
+  const place = await evaluate(client, "location.hash");
+  let requests = apiMocks.forecastRequests;
+  await drag(90);
+  await waitForRequest(requests);
+  check("the forecast follows a map that rests", apiMocks.forecastRequests === requests + 1);
+
+  requests = apiMocks.forecastRequests;
+  let answer;
+  apiMocks.forecastGate = new Promise((resolve) => { answer = resolve; });
+  try {
+    await drag(-130);
+    await delay(300);
+    const waiting = await timer();
+    const isEarly = apiMocks.forecastRequests !== requests;
+    check(
+      "a move in the pause after a load waits, and a timer on the map shows the seconds",
+      !isEarly && waiting.state === "waiting" && /^[1-9]$/.test(waiting.seconds) &&
+        /^The forecast updates in \d seconds?$/.test(waiting.spoken),
+      JSON.stringify({ isEarly, waiting }),
+    );
+    check(
+      "the timer stands at the bottom left above the credits and takes no touches",
+      Math.abs(waiting.left - 12) <= 1 && Math.abs(waiting.aboveCredits - 8) <= 1 && !waiting.takesTouches,
+      JSON.stringify(waiting),
+    );
+    await waitForRequest(requests);
+    await delay(400);
+    const loading = await timer();
+    check(
+      "then the forecast loads by itself, once, and the timer shows that",
+      apiMocks.forecastRequests === requests + 1 && loading.state === "loading" && loading.spoken === "Loading forecast…",
+      JSON.stringify({ requests: apiMocks.forecastRequests - requests, loading }),
+    );
+  } finally {
+    apiMocks.forecastGate = undefined;
+    answer();
+  }
+  await waitForExpression(
+    client,
+    `document.querySelector('.cloudbase-map-root [data-testid="forecast-map-timer"]').dataset.state === undefined`,
+    timeout,
+    "timer gone after the load",
+  );
+  await evaluate(client, `location.hash = ${JSON.stringify(place)}`);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the counted moves");
+  await delay(1_500);
 }
 
 /** Every layer of a narrow map can be chosen from the menu, and none of its controls covers another one. */

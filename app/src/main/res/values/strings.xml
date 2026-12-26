@@ -145,7 +145,10 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Unfortunately, no thermals are expected.</string>
-    <string name="forecast_map_update_too_frequent">Forecast not updated: wait %1$.1f seconds before moving the map again.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">The forecast updates in %1$d second</item>
+        <item quantity="other">The forecast updates in %1$d seconds</item>
+    </plurals>
     <string name="forecast_map_update_too_close">Forecast not updated: move at least %1$d m from the current forecast point.</string>
 
     <!-- Forecast summary -->

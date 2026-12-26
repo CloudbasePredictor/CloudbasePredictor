@@ -145,7 +145,11 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Malheureusement, aucune ascendance thermique n\'est attendue.</string>
-    <string name="forecast_map_update_too_frequent">Prévisions non mises à jour : attendez %1$.1f secondes avant de déplacer à nouveau la carte.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">Les prévisions seront mises à jour dans %1$d seconde</item>
+        <item quantity="many">Les prévisions seront mises à jour dans %1$d secondes</item>
+        <item quantity="other">Les prévisions seront mises à jour dans %1$d secondes</item>
+    </plurals>
     <string name="forecast_map_update_too_close">Prévisions non mises à jour : déplacez-vous d\'au moins %1$d m du point de prévision actuel.</string>
 
     <!-- Forecast summary -->

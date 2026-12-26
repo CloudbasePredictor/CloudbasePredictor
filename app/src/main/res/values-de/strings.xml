@@ -145,7 +145,10 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Leider ist keine Thermik zu erwarten.</string>
-    <string name="forecast_map_update_too_frequent">Vorhersage nicht aktualisiert: Warte %1$.1f Sekunden, bevor du die Karte erneut bewegst.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">Die Vorhersage wird in %1$d Sekunde aktualisiert</item>
+        <item quantity="other">Die Vorhersage wird in %1$d Sekunden aktualisiert</item>
+    </plurals>
     <string name="forecast_map_update_too_close">Vorhersage nicht aktualisiert: Bewege dich mindestens %1$d m vom aktuellen Vorhersagepunkt weg.</string>
 
     <!-- Forecast summary -->

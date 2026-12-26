@@ -8,13 +8,14 @@ import androidx.compose.ui.unit.Dp
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 
 /**
  * Draggable bottom map panel for the forecast screen (mirrors Android's `ForecastMapPanel`). Drag the
  * handle up to reveal a live map of up to [maxMapHeight] with a center crosshair; panning it updates
- * the forecast location in place, rate-limited via the shared
- * [com.cloudbasepredictor.model.forecastMapLocationUpdateDecision]. A move that the limits ignore is
- * explained on the map. The height with the handle goes in pixels to [onHeightChanged] so the chart can shrink.
+ * the forecast location in place once the map rests, at the pace of [loads]; a timer on the map shows the
+ * wait. A move too short to count is explained on the map. The height with the handle goes in pixels to
+ * [onHeightChanged] so the chart can shrink.
  * MapLibre lazy-loads only when the panel is first expanded so it stays out of the initial bundle.
  */
 @Suppress("LongParameterList")
@@ -26,5 +27,7 @@ internal expect fun WebForecastMapPanel(
     maxMapHeight: Dp,
     onHeightChanged: (Float) -> Unit,
     onLocationChanged: (PlaceLocation) -> Unit,
+    loads: ForecastMapLoads,
+    isForecastLoading: Boolean,
     modifier: Modifier,
 )

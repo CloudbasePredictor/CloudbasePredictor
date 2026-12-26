@@ -12,6 +12,7 @@ object MapTestTags {
     const val FAVORITES_CHIP = "map_favorites_chip"
     const val FAVORITES_DIALOG = FavoritesPlacesTestTags.SHEET
     const val SHARE_FAVORITES_BUTTON = ForecastTestTags.PLACES_SHARE_ALL
+    const val FORECAST_TIMER = "map_forecast_timer"
     const val LAUNCH_SITES_CHIP = "map_launch_sites_chip"
     const val LAUNCH_SITES_SHEET = PlacesSheetTestTags.LAUNCH_SITES_SHEET
     const val LAYER_BUTTON = "map_layer_button"

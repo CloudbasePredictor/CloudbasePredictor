@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -9,6 +10,7 @@ import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
@@ -71,6 +73,7 @@ data class WebMapPane(
     val forecastPlace: PlaceLocation?,
     /** Whether the map can be closed: it cannot when it stands alone. */
     val canClose: Boolean,
+    val isForecastLoading: Boolean = false,
 )
 
 @Composable
@@ -92,6 +95,7 @@ internal expect fun WebMapDestination(
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
+    forecastLoads: ForecastMapLoads = remember { ForecastMapLoads() },
 )
 
 /** What the DOM controls of the map tell about the sheets. */

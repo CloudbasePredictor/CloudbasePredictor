@@ -102,6 +102,8 @@ internal fun MapChrome(
     onClose: (() -> Unit)? = null,
     /** The selected place, at most [ReadableContentMaxWidth] wide in the middle. */
     card: @Composable () -> Unit = {},
+    /** Tells when the forecast beside the map loads; it stands at the bottom left, above [card]. */
+    timer: @Composable () -> Unit = {},
     attribution: @Composable () -> Unit = {},
     /** The height the [attribution] keeps whatever else needs room: one line of its text above the bar. */
     attributionMinHeight: Dp = mapAttributionStripMinHeight(),
@@ -139,6 +141,7 @@ internal fun MapChrome(
                 )
             },
             card = card,
+            timer = timer,
             attribution = attribution,
             attributionMinHeight = attributionMinHeight,
             // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
@@ -274,21 +277,23 @@ private fun MapButtonGroup(
  * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
  * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
  * the ones at the top and the card has no room left. Only where not even its least height is left do
- * the buttons climb over the top ones.
+ * the buttons climb over the top ones. The timer takes no touches, so it needs no room of its own.
  */
 @Composable
 private fun MapBottomLayout(
     groupTop: Dp,
     buttons: @Composable () -> Unit,
     card: @Composable () -> Unit,
+    timer: @Composable () -> Unit,
     attribution: @Composable () -> Unit,
     attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
 ) {
     Layout(
-        contents = listOf(buttons, card, attribution),
+        contents = listOf(buttons, card, attribution, { Box { timer() } }),
         modifier = modifier,
-    ) { (buttonMeasurables, cardMeasurables, attributionMeasurables), constraints ->
+    ) { measurables, constraints ->
+        val (buttonMeasurables, cardMeasurables, attributionMeasurables) = measurables
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -318,13 +323,19 @@ private fun MapBottomLayout(
         val lowest = aboveAttribution - buttonsHeight
         val aboveCard = aboveAttribution - cardHeight - buttonsHeight
         // Without a selection the card slot keeps only its padding, which takes no taps.
-        val hasCard = cardHeight >= BUTTON_SIZE.roundToPx()
+        val shownCardHeight = heightOfCard(cardHeight, leastHeight = BUTTON_SIZE.roundToPx())
+        val hasCard = shownCardHeight > 0
         val buttonsY = when {
             isBesideCard -> lowest
             !hasCard -> aboveCard.coerceIn(minOf(groupTop.roundToPx(), lowest), lowest)
             aboveCard >= groupTop.roundToPx() -> minOf(aboveCard, lowest)
             else -> null
         }
+
+        val timerPlaceable = measurables.last().first().measure(loose)
+        val timerBottom = aboveAttribution - shownCardHeight - BUTTON_GAP.roundToPx()
+        // Over the top of a card that leaves no room above it, but never over the buttons at the top.
+        val timerY = maxOf(timerBottom - timerPlaceable.height, groupTop.roundToPx())
 
         layout(width, height) {
             var y = buttonsY ?: 0
@@ -335,10 +346,14 @@ private fun MapBottomLayout(
                 }
             }
             cardPlaceables.forEach { it.place((width - it.width) / 2, aboveAttribution - it.height) }
+            timerPlaceable.place(EDGE_MARGIN.roundToPx(), timerY)
             attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
         }
     }
 }
+
+/** 0 for a slot lower than any card. */
+private fun heightOfCard(slotHeight: Int, leastHeight: Int): Int = if (slotHeight >= leastHeight) slotHeight else 0
 
 /** A round 48 dp button that takes touches on all of itself. */
 @Composable

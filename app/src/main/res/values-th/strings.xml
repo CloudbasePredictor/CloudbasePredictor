@@ -145,7 +145,9 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">ขออภัย คาดว่าจะไม่มีกระแสอากาศร้อน</string>
-    <string name="forecast_map_update_too_frequent">ไม่ได้อัปเดตการพยากรณ์: รอ %1$.1f วินาทีก่อนเลื่อนแผนที่อีกครั้ง</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="other">การพยากรณ์จะอัปเดตใน %1$d วินาที</item>
+    </plurals>
     <string name="forecast_map_update_too_close">ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %1$d ม.</string>
 
     <!-- Forecast summary -->

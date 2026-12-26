@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity() {
                     databaseErrorManager = appGraph.databaseErrorManager,
                     themeRepository = appGraph.themeRepository,
                     panePreferences = appGraph.panePreferences,
+                    forecastMapLoads = appGraph.forecastMapLoads,
                 )
             }
         }

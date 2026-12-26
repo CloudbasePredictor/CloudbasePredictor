@@ -133,7 +133,10 @@ The browser gate verifies:
   the only pane has no close button, beside a forecast without a place the map is the
   page and only that forecast closes, a
   border that goes away during its drag leaves the map and its place as they were, and
-  a map opened by its address is still alone after the settings, one step back leads
+  a map opened by its address is still alone after the settings, a move of the map right
+  after a load waits for its turn under a timer at the bottom left that takes no touches
+  and tells the screen reader the seconds, and its forecast then loads by itself and once,
+  one step back leads
   from a map that was moved several times to the place before, and a map beside the
   forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
   controls apart and offer every layer in the menu of the layer button among the map

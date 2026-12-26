@@ -153,7 +153,7 @@ internal fun MapAndPanes(
                         LocalLifecycleOwner provides mapLifecycle,
                     ) {
                         savedMap.SaveableStateProvider(mapEntry.id) {
-                            map(arrangement?.let(navigator::mapPane))
+                            map(arrangement?.let { navigator.mapPane(it, forecasts) })
                         }
                     }
                 }
@@ -163,12 +163,14 @@ internal fun MapAndPanes(
     }
 }
 
-private fun PaneNavigator.mapPane(arrangement: PaneArrangement) = MapPane(
+private fun PaneNavigator.mapPane(arrangement: PaneArrangement, forecasts: ForecastPages) = MapPane(
     place = place,
     isForecastOpen = visiblePanes.forecast,
     isBelowForecast = visiblePanes.areBoth && !arrangement.isSideBySide,
     onClose = ::closeMap.takeIf { canClose(MainNavigationItem.MAP) },
     onPlaceMoved = { location -> forecastEntry?.moveForecastTo(location) },
+    loads = forecasts.mapLoads,
+    isForecastLoading = forecasts.isLoading,
 )
 
 /** That edge of the window belongs to the other pane. */
@@ -200,6 +202,8 @@ private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, can
                 isBesideMap = navigator.visiblePanes.areBoth,
                 requestedDate = entry.requestedForecastDate(),
                 onRequestedDateShown = entry::forecastDateShown,
+                mapLoads = forecasts.mapLoads,
+                onLoadingChanged = { forecasts.isLoading = it },
             ),
         )
     }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
 import com.cloudbasepredictor.ui.places.recentPlaceKind
 import com.cloudbasepredictor.ui.places.selection
@@ -71,6 +72,7 @@ internal actual fun WebMapDestination(
     modifier: Modifier,
     pane: WebMapPane?,
     onClose: () -> Unit,
+    forecastLoads: ForecastMapLoads,
 ) {
     val strings = LocalWebStrings.current
     var selectedLocation by remember(routeState.location) { mutableStateOf(routeState.location) }
@@ -131,7 +133,7 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
-        onMapMoved = onMapMoved,
+        follower = rememberWebMapForecastFollower(forecastLoads, pane?.isForecastLoading == true, onMapMoved),
         onCameraChanged = onCameraChanged,
         onAddFavorite = onAddFavorite,
         onFavoritesClick = onFavoritesClick,
@@ -273,7 +275,7 @@ private fun WebMapSurface(
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
+    follower: WebMapForecastFollower,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -290,7 +292,6 @@ private fun WebMapSurface(
     val currentViewportChanged = rememberUpdatedState(onViewportChanged)
     val currentLayerSelected = rememberUpdatedState(onLayerSelected)
     val currentLocationConfirmed = rememberUpdatedState(onLocationConfirmed)
-    val currentMapMoved = rememberUpdatedState(onMapMoved)
     val currentCameraChanged = rememberUpdatedState(onCameraChanged)
     val currentAddFavorite = rememberUpdatedState(onAddFavorite)
     val currentFavoritesClick = rememberUpdatedState(onFavoritesClick)
@@ -307,7 +308,7 @@ private fun WebMapSurface(
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
             onLocationConfirmed = { currentLocationConfirmed.value(it) },
-            onMapMoved = { currentMapMoved.value(it) },
+            follower = follower,
             onCameraChanged = { currentCameraChanged.value(it) },
             onAddFavorite = { currentAddFavorite.value(it) },
             onFavoritesClick = { currentFavoritesClick.value() },
@@ -357,7 +358,7 @@ private class MapLibreBinding(
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
     private val onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
+    private val follower: WebMapForecastFollower,
     private val onCameraChanged: (MapCameraPosition) -> Unit,
     private val onAddFavorite: (SavedPlace) -> Unit,
     private val onFavoritesClick: () -> Unit,
@@ -395,7 +396,6 @@ private class MapLibreBinding(
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
     private var hasTileSinceError = false
-    private val follower = WebMapForecastFollower(strings, status, onMapMoved)
     private var chipRow: WebMapChipRow? = null
     private val deviceLocation = MapDeviceLocation(
         onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
@@ -459,6 +459,7 @@ private class MapLibreBinding(
         loadJob = null
         deviceLocation.stop()
         releaseCurrentMap()
+        follower.release()
         root = null
         mapContainer = null
         northResetButton = null
@@ -511,6 +512,7 @@ private class MapLibreBinding(
         buildManualAddForm(host)
 
         host.appendChild(status.element)
+        follower.attach(host, onMessageShown = status::showNotice, onMessageCleared = status::clearNotice)
 
         // The card stands on the credits, however many lines they take, and the map buttons on the
         // card, or beside it on a short map.
@@ -790,10 +792,8 @@ private class MapLibreBinding(
         subscriptions += createdMap.on("moveend") {
             saveCamera(createdMap)
             reportViewport(createdMap)
-            follower.onMapIdle(createdMap)
         }
-        subscriptions += createdMap.on("dragstart") { follower.clearMessage() }
-        subscriptions += createdMap.on("zoomstart") { follower.clearMessage() }
+        subscriptions += follower.listenTo(createdMap)
         subscriptions += createdMap.on("rotate") {
             updateNorthReset(createdMap)
         }

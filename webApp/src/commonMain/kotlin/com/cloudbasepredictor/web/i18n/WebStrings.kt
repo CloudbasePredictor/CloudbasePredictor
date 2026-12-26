@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.panes.ForecastMapTimerStrings
 import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
@@ -33,7 +34,7 @@ data class WebForecastAgeStrings(
  * the browser release gate asserts several of them as control names (with English as its default).
  *
  * Fields whose name ends in `...ContentDescription`, `...Suffix`, `...Prefix`, `loadingForecastFor`,
- * `addedToFavorites`, `mapUpdateToo*`, `forecastModelFellBack` and the `launchDetail*` group carry a single
+ * `addedToFavorites`, `mapUpdateTooClose`, `forecastModelFellBack` and the `launchDetail*` group carry a single
  * `%s` placeholder that call sites fill via [String.replace]; keep the placeholder in every
  * translation.
  */
@@ -172,7 +173,7 @@ class WebStrings(
     val forecastModelFellBack: String,
     // Forecast help and map panel
     val openForecastHelp: String,
-    val mapUpdateTooSoon: String,
+    val forecastMapTimer: ForecastMapTimerStrings,
     val mapUpdateTooClose: String,
     // Map DOM overlay
     val mapAriaLabel: String,
@@ -363,7 +364,7 @@ val englishWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Fell back to %s",
     openForecastHelp = "Open forecast help",
-    mapUpdateTooSoon = "Forecast not updated: wait %s seconds before moving the map again.",
+    forecastMapTimer = englishForecastMapTimerStrings,
     mapUpdateTooClose = "Forecast not updated: move at least %s m from the current forecast point.",
     mapAriaLabel = "Forecast location map",
     loadingMap = "Loading map…",
@@ -525,7 +526,7 @@ val germanWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Auf %s zurückgegriffen",
     openForecastHelp = "Vorhersagehilfe öffnen",
-    mapUpdateTooSoon = "Vorhersage nicht aktualisiert: Warte %s Sekunden, bevor du die Karte erneut bewegst.",
+    forecastMapTimer = germanForecastMapTimerStrings,
     mapUpdateTooClose = "Vorhersage nicht aktualisiert: Bewege dich mindestens %s m vom aktuellen Vorhersagepunkt weg.",
     mapAriaLabel = "Karte zur Vorhersage-Ortsauswahl",
     loadingMap = "Karte wird geladen…",
@@ -690,7 +691,7 @@ val spanishWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Se recurrió a %s",
     openForecastHelp = "Abrir la ayuda del pronóstico",
-    mapUpdateTooSoon = "Pronóstico no actualizado: espera %s segundos antes de volver a mover el mapa.",
+    forecastMapTimer = spanishForecastMapTimerStrings,
     mapUpdateTooClose = "Pronóstico no actualizado: aléjate al menos %s m del punto de pronóstico actual.",
     mapAriaLabel = "Mapa de selección de ubicación del pronóstico",
     loadingMap = "Cargando el mapa…",
@@ -854,7 +855,7 @@ val frenchWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Repli sur %s",
     openForecastHelp = "Ouvrir l'aide des prévisions",
-    mapUpdateTooSoon = "Prévisions non mises à jour : attendez %s secondes avant de déplacer à nouveau la carte.",
+    forecastMapTimer = frenchForecastMapTimerStrings,
     mapUpdateTooClose = "Prévisions non mises à jour : déplacez-vous d'au moins %s m du point de prévision actuel.",
     mapAriaLabel = "Carte de sélection du lieu de prévision",
     loadingMap = "Chargement de la carte…",
@@ -1016,7 +1017,7 @@ val portugueseWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Recorreu a %s",
     openForecastHelp = "Abrir a ajuda da previsão",
-    mapUpdateTooSoon = "Previsão não atualizada: aguarde %s segundos antes de mover novamente o mapa.",
+    forecastMapTimer = portugueseForecastMapTimerStrings,
     mapUpdateTooClose = "Previsão não atualizada: afaste-se pelo menos %s m do ponto de previsão atual.",
     mapAriaLabel = "Mapa de seleção do local de previsão",
     loadingMap = "A carregar o mapa…",
@@ -1178,7 +1179,7 @@ val russianWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Выполнен переход на %s",
     openForecastHelp = "Открыть справку по прогнозу",
-    mapUpdateTooSoon = "Прогноз не обновлён: подождите %s с, прежде чем снова двигать карту.",
+    forecastMapTimer = russianForecastMapTimerStrings,
     mapUpdateTooClose = "Прогноз не обновлён: переместитесь не менее чем на %s м от текущей точки прогноза.",
     mapAriaLabel = "Карта выбора места прогноза",
     loadingMap = "Загрузка карты…",
@@ -1341,7 +1342,7 @@ val georgianWebStrings = WebStrings(
     ),
     forecastModelFellBack = "დაბრუნდა %s-ზე",
     openForecastHelp = "პროგნოზის დახმარების გახსნა",
-    mapUpdateTooSoon = "პროგნოზი არ განახლდა: დაელოდეთ %s წამს, სანამ რუკას ხელახლა გადააადგილებთ.",
+    forecastMapTimer = georgianForecastMapTimerStrings,
     mapUpdateTooClose = "პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %s მ.",
     mapAriaLabel = "პროგნოზის ადგილის ასარჩევი რუკა",
     loadingMap = "იტვირთება რუკა…",
@@ -1503,7 +1504,7 @@ val thaiWebStrings = WebStrings(
     ),
     forecastModelFellBack = "เปลี่ยนไปใช้ %s",
     openForecastHelp = "เปิดวิธีใช้การพยากรณ์",
-    mapUpdateTooSoon = "ไม่ได้อัปเดตการพยากรณ์: รอ %s วินาทีก่อนเลื่อนแผนที่อีกครั้ง",
+    forecastMapTimer = thaiForecastMapTimerStrings,
     mapUpdateTooClose = "ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %s ม.",
     mapAriaLabel = "แผนที่เลือกตำแหน่งพยากรณ์",
     loadingMap = "กำลังโหลดแผนที่…",
@@ -1664,7 +1665,7 @@ val chineseWebStrings = WebStrings(
     ),
     forecastModelFellBack = "已回退到 %s",
     openForecastHelp = "打开预报帮助",
-    mapUpdateTooSoon = "预报未更新：请等待 %s 秒后再移动地图。",
+    forecastMapTimer = chineseForecastMapTimerStrings,
     mapUpdateTooClose = "预报未更新：请从当前预报点移动至少 %s 米。",
     mapAriaLabel = "预报地点选择地图",
     loadingMap = "正在加载地图…",
