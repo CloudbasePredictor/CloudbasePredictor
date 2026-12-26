@@ -205,8 +205,8 @@ The browser gate verifies:
 - the Launch sites and Recent chips of the map: the Launch sites sheet lists the
   nearest sites with an add star, their flags on the map carry the numbers of the
   rows, a row closes the sheet and shows the site with its card, and closing that
-  card opens the sheet again; Recent lists the place whose forecast was opened,
-  and Clear empties it;
+  card opens the sheet again; the forecast opened from that card makes the site
+  the newest row of Recent, and Clear empties it;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;

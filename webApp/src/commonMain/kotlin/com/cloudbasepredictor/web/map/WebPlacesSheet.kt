@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.launch
 import com.cloudbasepredictor.ui.places.MapPlacesSheet
 import com.cloudbasepredictor.ui.places.MapPlacesSheetBody
 import com.cloudbasepredictor.ui.places.MapPlacesSheetsState
@@ -41,9 +44,13 @@ internal fun WebPlacesSheet(
     onClearRecent: () -> Unit,
 ) {
     val webStrings = LocalWebStrings.current
+    // A tap that closes the overlay is handled a frame later: removing the overlay within the click
+    // detaches the clickable while it still reads its composition locals.
+    val scope = rememberCoroutineScope()
+    val later: (() -> Unit) -> Unit = { action -> scope.launch { withFrameNanos { }; action() } }
     BoxWithConstraints {
         val maxListHeight = maxHeight * if (sheet == MapPlacesSheet.LAUNCH_SITES) LAUNCH_SITES_HEIGHT else RECENT_HEIGHT
-        WebOverlay(onDismiss = state::dismiss, style = SheetStyle) {
+        WebOverlay(onDismiss = { later(state::dismiss) }, style = SheetStyle) {
             MapPlacesSheetBody(
                 state = state,
                 sheet = sheet,
@@ -51,9 +58,10 @@ internal fun WebPlacesSheet(
                 onRowClick = onRowClick,
                 onStarClick = onStarClick,
                 onClearRecent = onClearRecent,
+                deferClose = later,
                 footer = {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = state::dismiss) { Text(webStrings.actionClose) }
+                        TextButton(onClick = { later(state::dismiss) }) { Text(webStrings.actionClose) }
                     }
                 },
                 modifier = Modifier.heightIn(max = maxListHeight),

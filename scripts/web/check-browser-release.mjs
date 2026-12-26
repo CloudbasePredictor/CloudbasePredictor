@@ -84,6 +84,9 @@ const TOP_ALTITUDE_EXPRESSION =
 // The modifier bit of the DevTools protocol.
 const SHIFT_KEY = 8;
 const TEXT_INPUT_ROLES = new Set(["textbox", "searchbox"]);
+// Compose replaces the DOM node of a control when it lays out again, so a node of the last snapshot
+// can be gone, or not laid out yet, when its box is read.
+const GONE_NODE = /Could not compute box model|No node with given id|Node with given id does not belong/u;
 const INTERACTIVE_ROLES = new Set([
   "button",
   "checkbox",
@@ -4465,8 +4468,12 @@ async function exerciseMapLayers(client) {
     const controls = [...document.querySelectorAll(
       ".cloudbase-map-root :is(button, select), .cloudbase-map-credits"
     )].map((element) => {
-      const { left, top, right, bottom } = element.getBoundingClientRect();
-      return { name: element.className, element, left, top, right, bottom };
+      const box = element.getBoundingClientRect();
+      // A chip scrolled past the end of its row is clipped by the row; only what shows counts.
+      const row = element.closest(".cloudbase-map-chips")?.getBoundingClientRect();
+      const left = row ? Math.max(box.left, row.left) : box.left;
+      const right = row ? Math.min(box.right, row.right) : box.right;
+      return { name: element.className, element, left, top: box.top, right, bottom: box.bottom };
     }).filter(({ left, right }) => right > left);
     const outside = controls.filter(({ left, top, right, bottom }) =>
       left < root.left || right > root.right || top < root.top || bottom > root.bottom);
@@ -5184,11 +5191,27 @@ function describeAccessibleState(node) {
 
 // The Recent and Launch sites chips of the map open their sheets over the map. The launch sites are the
 // nearest around the map center, numbered like their flags; a row shows the site with its card, and
-// closing that card goes back to the sheet. Recent lists the place whose forecast was opened, and Clear
-// empties it.
+// closing that card goes back to the sheet. Recent lists the site whose forecast was then opened from
+// its card, and Clear empties it.
+/** The title of the first row of the Launch sites sheet: the nearest site, whose star tells it apart. */
+function numbersFirst(nodes) {
+  const star = nodes.find((node) => / is a favorite$|^Add .+ to favorites$/u.test(node.name.trim()));
+  return star.name.trim().replace(/ is a favorite$/u, "").replace(/^Add /u, "").replace(/ to favorites$/u, "");
+}
+
 async function exercisePlacesSheets(client) {
   const timeout = config.browser.interactionTimeoutMillis;
-  const sheetOpen = (title) => (nodes) => nodes.some((node) => node.name.trim() === title && !INTERACTIVE_ROLES.has(node.role));
+  // The chips carry the same names as the sheets: the subtitle and the empty text tell the sheets apart.
+  const sheetOpen = (title) => (nodes) => nodes.some((node) => (title === "Launch sites" ?
+    ["Near the map center", "Near you"] :
+    ["Clear", "The places whose forecast you open appear here."]).includes(node.name.trim()));
+  // An open sheet makes the map behind it inert.
+  const waitSheetClosed = (label) => waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-root")?.hasAttribute("inert") === false`,
+    timeout,
+    label,
+  );
   await clickAccessibleControl(client, "Launch sites", timeout);
   const sitesNodes = await waitForAccessibility(
     client,
@@ -5206,7 +5229,7 @@ async function exercisePlacesSheets(client) {
   const row = sitesNodes.find(
     (node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(firstSite) && !node.name.includes("favorite"),
   );
-  check("the nearest launch site is a row of the sheet", row?.backendDOMNodeId !== undefined, firstSite);
+  check("a launch site that is no favorite yet is a row of the sheet", row?.backendDOMNodeId !== undefined, firstSite);
   await clickBackendNode(client, row.backendDOMNodeId);
   await waitForExpression(
     client,
@@ -5215,12 +5238,34 @@ async function exercisePlacesSheets(client) {
     timeout,
     "card of the launch site of the sheet",
   );
-  check("a row of the sheet closes it", !sheetOpen("Launch sites")(await accessibilitySnapshot(client)));
+  await waitSheetClosed("a row closes the sheet");
+  check("a row of the sheet closes it", true);
   await evaluate(client, `document.querySelector(".cloudbase-map-selection-close").click()`);
-  await waitForAccessibility(client, sheetOpen("Launch sites"), timeout, "Launch sites sheet back after the card");
+  const reopenedNodes = await waitForAccessibility(
+    client,
+    sheetOpen("Launch sites"),
+    timeout,
+    "Launch sites sheet back after the card",
+  );
   check("closing the card of a row opens the sheet again", true);
-  await pressKey(client, "Escape", 27);
-  await waitForAccessibility(client, (nodes) => !sheetOpen("Launch sites")(nodes), timeout, "Launch sites sheet closes");
+
+  // The forecast of the favorite on the nearest site, opened from the card of its row, makes it the
+  // newest recent place. The API mock serves the forecast of that place only.
+  const favoriteRow = reopenedNodes.find((node) => INTERACTIVE_ROLES.has(node.role) &&
+    node.name.trim().startsWith(numbersFirst(reopenedNodes)) && !node.name.includes("favorite"));
+  await clickBackendNode(client, favoriteRow.backendDOMNodeId);
+  await waitSheetClosed("a row closes the sheet again");
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
+    timeout,
+    "card of the favorite of the sheet",
+  );
+  const recentName = await evaluate(client, `document.querySelector(".cloudbase-map-selection-label")?.textContent ?? ""`);
+  await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
+  await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of the launch site");
+  await clickAccessibleControl(client, "Open map", timeout);
+  await waitForExpression(client, `location.hash.startsWith("#/map")`, timeout, "map again");
 
   await clickAccessibleControl(client, "Recent", timeout);
   const recentNodes = await waitForAccessibility(
@@ -5231,8 +5276,8 @@ async function exercisePlacesSheets(client) {
   );
   check(
     "Recent lists the place whose forecast was opened",
-    recentNodes.some((node) => node.name.trim().startsWith(MOCK_LOCATION.name)),
-    MOCK_LOCATION.name,
+    recentNodes.some((node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(`${recentName} `)),
+    recentName,
   );
   await clickAccessibleControl(client, "Clear", timeout);
   await waitForAccessibility(
@@ -5242,8 +5287,8 @@ async function exercisePlacesSheets(client) {
     "Recent after Clear",
   );
   check("Clear empties the recent places", true);
-  await pressKey(client, "Escape", 27);
-  await waitForAccessibility(client, (nodes) => !sheetOpen("Recent")(nodes), timeout, "Recent sheet closes");
+  await clickAccessibleControl(client, "Close", timeout);
+  await waitSheetClosed("Recent sheet closes");
 }
 
 async function waitForAccessibleControl(client, name, timeoutMillis, label = name) {

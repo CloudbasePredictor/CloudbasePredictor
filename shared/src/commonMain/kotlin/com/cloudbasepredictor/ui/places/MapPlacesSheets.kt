@@ -72,6 +72,8 @@ fun MapPlacesSheetBody(
     onStarClick: (PlaceSheetRow) -> Unit,
     onClearRecent: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Runs a tap that closes the sheet; the browser runs it a frame later, outside the click. */
+    deferClose: (() -> Unit) -> Unit = { it() },
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val rows = state.rows(sheet)
@@ -88,8 +90,10 @@ fun MapPlacesSheetBody(
         emptyText = if (isLaunchSites) strings.launchSitesEmpty else strings.recentEmpty,
         strings = strings,
         onRowClick = { row ->
-            state.showRow(row)
-            onRowClick(row)
+            deferClose {
+                state.showRow(row)
+                onRowClick(row)
+            }
         },
         onStarClick = onStarClick,
         listState = state.listState(sheet),
