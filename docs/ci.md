@@ -56,6 +56,9 @@ The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that a
   reports that something was not undone, reboot the emulator.
 - When a screen changes, add its new label to the table at the top of `update-check.sh` and keep the old one.
 
+When tests fail, the job summary lists them with the first line of their message
+(`scripts/ci/failed-tests.mjs`, from the result XML).
+
 Emulator checks do not run for pull requests. To check a change on a branch, start selected
 checks and, optionally, a test filter for the emulator checks (the runner's `class` argument:
 `Class`, `Class#method`, comma-separated), which replaces each check's own test selection:
