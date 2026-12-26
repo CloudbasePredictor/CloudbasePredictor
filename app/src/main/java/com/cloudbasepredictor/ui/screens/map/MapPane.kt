@@ -3,6 +3,7 @@
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,8 +38,9 @@ data class MapPane(
     val isBelowForecast: Boolean,
     /** Closes the map; null where it is the only pane. */
     val onClose: (() -> Unit)?,
-    val onPlaceMoved: (PlaceLocation) -> Unit,
-    val loads: ForecastMapLoads = ForecastMapLoads(),
+    /** Kept with the forecast, so that a stop of the map loads also when the map closes. */
+    val loader: RestingMapLoader,
+    val loads: ForecastMapLoads,
 ) {
     val isFollowedByForecast: Boolean get() = isForecastOpen && place != null
 
@@ -57,25 +59,28 @@ data class MapPane(
 
 /** Moves the map with the forecast beside it, and the forecast with the center of the map once it rests. */
 @Composable
-internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPane): RestingMapLoader {
+internal fun MapFollowedByForecast(cameraState: CameraState, pane: MapPane) {
     val place = pane.place.takeIf { pane.isForecastOpen }
     val currentPane by rememberUpdatedState(pane)
-    val loader = rememberRestingMapLoader(
-        loads = pane.loads,
-        key = place == null,
-        onLoad = { currentPane.onPlaceMoved(PlaceLocation(it.latitude, it.longitude)) },
-    )
+    val loader = pane.loader
     var isOpening by rememberSaveable { mutableStateOf(true) }
     // The app itself moves the map: a flight that is cut short is not a move of the user.
     var isFlying by remember { mutableStateOf(false) }
+    var isNewMap by remember { mutableStateOf(true) }
 
     LaunchedEffect(loader, place?.latitude, place?.longitude, pane.loads.openings) {
         val wasOpening = isOpening
         isOpening = false
         if (place == null) return@LaunchedEffect
+        // A map that closed while its forecast waits comes back there.
+        loader.waitingCenter?.takeIf { isNewMap }?.let {
+            cameraState.position = cameraState.position.copy(target = Position(it.longitude, it.latitude))
+        }
         val center = cameraState.position.target.toMapLocation()
         val target = place.toMapLocation()
-        if (!loader.showPlace(target, center)) return@LaunchedEffect
+        val hasToMove = loader.showPlace(target, center, isNewMap)
+        isNewMap = false
+        if (!hasToMove) return@LaunchedEffect
         val position = cameraState.position.copy(
             target = Position(place.longitude, place.latitude),
             zoom = loader.placeZoom(cameraState.position.zoom),
@@ -102,7 +107,15 @@ internal fun rememberMapFollowedByForecast(cameraState: CameraState, pane: MapPa
             }
         }
     }
-    return loader
+    // A map that closes while the user moves it stops there; not when the forecast closes.
+    DisposableEffect(cameraState, loader) {
+        onDispose {
+            val isFollowed = currentPane.isFollowedByForecast && currentPane.loader === loader
+            if (isFollowed && !isFlying && cameraState.isCameraMoving) {
+                loader.onMapIdle(cameraState.position.target.toMapLocation())
+            }
+        }
+    }
 }
 
 private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
@@ -115,14 +128,16 @@ private const val SAME_SITE_METERS = 50.0
 @Composable
 private fun MapFollowedByForecastPreview() {
     CloudbasePredictorTheme {
-        rememberMapFollowedByForecast(
+        val loads = remember { ForecastMapLoads() }
+        MapFollowedByForecast(
             cameraState = rememberCameraState(CameraPosition()),
             pane = MapPane(
                 place = null,
                 isForecastOpen = false,
                 isBelowForecast = false,
                 onClose = null,
-                onPlaceMoved = {},
+                loader = rememberRestingMapLoader(loads, onLoad = {}),
+                loads = loads,
             ),
         )
     }

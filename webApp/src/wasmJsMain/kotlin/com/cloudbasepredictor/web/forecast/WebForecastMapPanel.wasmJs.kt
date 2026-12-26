@@ -50,6 +50,7 @@ import com.cloudbasepredictor.web.map.WebForecastPanelInterop
 import com.cloudbasepredictor.web.map.WebResizeObserver
 import com.cloudbasepredictor.web.map.applyTo
 import com.cloudbasepredictor.web.map.rememberWebMapForecastFollower
+import com.cloudbasepredictor.web.map.rememberWebRestingMapLoader
 import com.cloudbasepredictor.web.map.rememberWebMapOverlay
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import kotlin.coroutines.cancellation.CancellationException
@@ -99,7 +100,7 @@ internal actual fun WebForecastMapPanel(
         }
     }
 
-    val follower = rememberWebMapForecastFollower(loads, onLocationChanged)
+    val follower = rememberWebMapForecastFollower(loads, rememberWebRestingMapLoader(loads, onLocationChanged))
     val binding = remember(follower) { ForecastMapPanelBinding(scope, follower) }
 
     // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite jump), and when it is

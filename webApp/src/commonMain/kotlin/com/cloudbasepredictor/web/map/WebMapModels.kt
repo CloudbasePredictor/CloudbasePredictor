@@ -12,6 +12,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.LocationAccess
 import com.cloudbasepredictor.ui.places.NearMeAction
@@ -114,8 +115,6 @@ internal expect fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    /** The user moved the map to this center, with a forecast beside it that follows. */
-    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -125,6 +124,8 @@ internal expect fun WebMapDestination(
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
     forecastLoads: ForecastMapLoads = remember { ForecastMapLoads() },
+    /** Loads the forecast beside the map once the user has moved it; also after the map closes. */
+    forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(forecastLoads, onLocationChanged = {}),
 )
 
 /** What the DOM controls of the map tell about the sheets. */
@@ -165,7 +166,6 @@ private fun WebMapModelsPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
-        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

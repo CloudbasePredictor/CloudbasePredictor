@@ -8,7 +8,8 @@ import com.cloudbasepredictor.model.forecastMapDistanceMeters
  * Lets the forecast follow the center of the map beside it: a forecast loads once the map has rested for a second and
  * the pause of [pace] is over, both counted at the same time. A stop during the pause waits for its end.
  *
- * One for each map with a forecast beside it; when the forecast closes, drop it, and the waiting load is gone with it.
+ * One for each map with a forecast beside it, also while that map is closed; when the forecast closes, drop it, and the
+ * waiting load is gone with it.
  * It has no clock: after [onMapIdle] ask [placeToLoad], and while it gives null, again after the time that [waitAt]
  * tells, until that is null too. Moves of the app itself, to the place of the forecast or by a resize, change nothing.
  */
@@ -28,12 +29,19 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
 
     /**
      * The forecast shows [place] now; returns whether a map around [center] has to move there. [isOpened] tells that
-     * the user opened it, which ends the wait also when it is the place that was shown before.
+     * the user opened it, which ends the wait also when it is the place that was shown before. [isNewMap] tells that
+     * the map has just appeared: it stands at [waitingCenter], or has to come to the place.
      */
-    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation, isOpened: Boolean = false): Boolean {
+    fun showPlace(
+        place: ForecastMapLocation,
+        center: ForecastMapLocation,
+        isOpened: Boolean = false,
+        isNewMap: Boolean = false,
+    ): Boolean {
         // Known already: the map may be on its way there, or in the middle of the user's next move.
-        if (!isOpened && isUnmoved(this.place, place)) return false
-        isFirstPlace = this.place == null
+        val isInPlace = !isNewMap || stop != null
+        if (!isOpened && isInPlace && isUnmoved(this.place, place)) return false
+        isFirstPlace = this.place == null || isNewMap
         this.place = place
         lastCenter = center
         stop = null

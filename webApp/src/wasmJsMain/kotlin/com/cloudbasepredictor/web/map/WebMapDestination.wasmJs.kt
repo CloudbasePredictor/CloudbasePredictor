@@ -16,6 +16,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.HtmlElementView
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
 import com.cloudbasepredictor.ui.places.recentPlaceKind
 import com.cloudbasepredictor.ui.places.selection
@@ -38,6 +39,7 @@ import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.nearestWithinReach
@@ -72,7 +74,6 @@ internal actual fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -82,6 +83,7 @@ internal actual fun WebMapDestination(
     pane: WebMapPane?,
     onClose: () -> Unit,
     forecastLoads: ForecastMapLoads,
+    forecastLoader: RestingMapLoader,
 ) {
     val strings = LocalWebStrings.current
     var selectedLocation by remember(routeState.location) { mutableStateOf(routeState.location) }
@@ -90,7 +92,9 @@ internal actual fun WebMapDestination(
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites)
-    val initialCamera = resolveInitialCamera(routeState, preferences, favoritePlaces, savedCamera, pane)
+    val waitingCenter = forecastLoader.waitingCenter
+    val initialCamera =
+        resolveInitialCamera(routeState, preferences, favoritePlaces, savedCamera, pane, waitingCenter)
     // Beside a forecast the card describes the launch site of that forecast.
     val shownLaunchSite = selectedLaunchSite?.takeIf {
         showLaunchSites && (pane == null || launchSiteLocation?.isSamePoint(routeState.location) == true)
@@ -173,7 +177,7 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
-        follower = rememberWebMapForecastFollower(forecastLoads, onMapMoved),
+        follower = rememberWebMapForecastFollower(forecastLoads, forecastLoader),
         onCameraChanged = { camera ->
             mapCenter = camera.center()
             onCameraChanged(camera)
@@ -323,11 +327,14 @@ private fun resolveInitialCamera(
     favoritePlaces: List<SavedPlace>,
     savedCamera: MapCameraPosition?,
     pane: WebMapPane?,
+    waitingCenter: ForecastMapLocation?,
 ): MapCameraPosition {
     val location = routeState.location
     val favorite = favoritePlaces.firstOrNull()?.takeIf { preferences.startWithFavorites }
     return when {
-        // A map that was closed beside the forecast comes back as it was.
+        // A map that was closed beside the forecast comes back as it was, also where the forecast is not yet.
+        waitingCenter != null ->
+            MapCameraPosition(waitingCenter.latitude, waitingCenter.longitude, savedCamera?.zoom ?: INITIAL_MAP_ZOOM)
         pane?.forecastPlace != null && savedCamera?.shows(pane.forecastPlace) == true -> savedCamera
         location != null ->
             MapCameraPosition(location.latitude, location.longitude, INITIAL_MAP_ZOOM)
@@ -547,6 +554,7 @@ private class MapLibreBinding(
         val camera = map?.cameraPosition() ?: state.initialCamera
         loadJob?.cancel()
         releaseCurrentMap()
+        follower.stop()
         loadMap(host, camera)
     }
 
@@ -565,8 +573,8 @@ private class MapLibreBinding(
         loadJob?.cancel()
         loadJob = null
         deviceLocation.stop()
+        follower.release(map)
         releaseCurrentMap()
-        follower.release()
         root = null
         mapContainer = null
         northResetButton = null
@@ -1063,7 +1071,6 @@ private class MapLibreBinding(
         map = null
         mapModule = null
         appliedLayer = null
-        follower.stop()
     }
 
     // Pairs a live MapLibre marker with the model it was built from, so [syncMap] can tell whether a
@@ -1132,7 +1139,6 @@ private fun WebMapDestinationPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
-        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -69,6 +70,8 @@ import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.NAVIGATION_RAIL_WIDTH_DP
@@ -510,6 +513,7 @@ class ScreenLayoutTest {
             },
             variants = listOf(MapUiState(), MapUiState(selectedLaunchSite = site)),
             content = { uiState ->
+                val loads = remember { ForecastMapLoads() }
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     MapScreen(
                         uiState = uiState,
@@ -525,7 +529,8 @@ class ScreenLayoutTest {
                             isForecastOpen = true,
                             isBelowForecast = false,
                             onClose = {},
-                            onPlaceMoved = {},
+                            loader = rememberRestingMapLoader(loads, onLoad = {}),
+                            loads = loads,
                         ),
                     )
                 }
@@ -564,6 +569,7 @@ class ScreenLayoutTest {
             },
             variants = listOf(MapUiState(selectedLaunchSite = site)),
             content = { uiState ->
+                val loads = remember { ForecastMapLoads() }
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     MapScreen(
                         uiState = uiState,
@@ -579,7 +585,8 @@ class ScreenLayoutTest {
                             isForecastOpen = true,
                             isBelowForecast = true,
                             onClose = {},
-                            onPlaceMoved = {},
+                            loader = rememberRestingMapLoader(loads, onLoad = {}),
+                            loads = loads,
                         ),
                     )
                 }

@@ -292,6 +292,19 @@ class RestingMapLoaderTest {
         assertNull(map.loader.timer, "its load did not wait for the pause")
     }
 
+    @Test
+    fun aMapThatClosedAndCameBackStandsWhereItsForecastWaits() = runTest {
+        val map = TestMap(this)
+        map.stopAt(place(1))
+        assertEquals(place(1), map.loader.waitingCenter)
+        assertFalse(map.loader.showPlace(HOME, center = place(1), isNewMap = true), "it is at the stop")
+        advance(1_000)
+
+        assertEquals(listOf(place(1)), map.loaded)
+        assertFalse(map.loader.showPlace(place(1), center = place(1), isNewMap = true))
+        assertTrue(map.loader.showPlace(place(1), center = place(2), isNewMap = true), "it was left elsewhere")
+    }
+
     /** The second load waits for the pause, under the timer. */
     private fun TestMap.loadTwice() {
         stopAt(place(1))
@@ -320,7 +333,6 @@ class RestingMapLoaderTest {
             loads = loads,
             scope = scope,
             callbacks = RestingMapCallbacks(
-                onTooClose = { tooClose++ },
                 onLoad = { loaded += it },
                 awaitShown = awaitShown,
             ),
@@ -328,6 +340,7 @@ class RestingMapLoaderTest {
         private val runNow = scope::runCurrent
 
         init {
+            loader.onTooClose = { tooClose++ }
             loader.showPlace(HOME, center = HOME)
         }
 

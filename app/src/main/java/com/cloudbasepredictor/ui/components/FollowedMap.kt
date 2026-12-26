@@ -36,7 +36,10 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
-/** The rules for a map beside the forecast, until it leaves the screen or [key] changes: then nothing waits on. */
+/**
+ * The rules for a map beside the forecast, until this leaves the composition or [key] changes: then nothing waits on.
+ * So it belongs where the forecast is, not in a map that can close before it.
+ */
 @Composable
 internal fun rememberRestingMapLoader(
     loads: ForecastMapLoads,
@@ -52,19 +55,20 @@ internal fun rememberRestingMapLoader(
     val currentOnTooClose by rememberUpdatedState(onTooClose)
     val loader = remember(loads, key) {
         val callbacks = RestingMapCallbacks(
-            onTooClose = {
+            onLoad = { currentOnLoad(it) },
+            // Not while another page comes over the forecast either.
+            awaitShown = { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } },
+        )
+        RestingMapLoader(loads, scope, callbacks).apply {
+            this.onTooClose = {
                 val message = resources.getString(
                     R.string.forecast_map_update_too_close,
                     FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS.roundToInt(),
                 )
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                 currentOnTooClose()
-            },
-            onLoad = { currentOnLoad(it) },
-            // Not while another page comes over the forecast either.
-            awaitShown = { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } },
-        )
-        RestingMapLoader(loads, scope, callbacks)
+            }
+        }
     }
     DisposableEffect(loader) { onDispose { loader.cancel() } }
     return loader

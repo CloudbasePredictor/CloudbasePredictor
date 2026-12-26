@@ -110,6 +110,25 @@ class RealPanesInstrumentedTest {
         assertTrue("the forecast left the favorite that was opened", isForecastOf(FIRST))
     }
 
+    @Test
+    fun closingTheMapPane_keepsTheWaitOfTheMovedMap() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+        repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
+        openFavorite(FIRST)
+
+        composeRule.mainClock.autoAdvance = false
+        swipeMap()
+        repeat(FRAMES_OF_A_STOP) { drawFrame() }
+        composeRule.runOnUiThread { graph.panePreferences.setMapOpen(currentLayout(), false) }
+        repeat(2) { drawFrame() }
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertDoesNotExist()
+        assertTrue("it loaded before the map was closed", isForecastOf(FIRST))
+        repeat(FRAMES_AFTER_LOAD) { drawFrame() }
+
+        assertFalse("the stop was dropped with the map", isForecastOf(FIRST))
+    }
+
     /** The map and the saved places need real time as well. */
     private fun drawFrame() {
         composeRule.mainClock.advanceTimeByFrame()
@@ -241,6 +260,7 @@ class RealPanesInstrumentedTest {
         const val TIMEOUT_MILLIS = 30_000L
         const val RETRY_MILLIS = 4_000L
         const val FRAME_MILLIS = 60L
+        const val FRAMES_OF_A_STOP = 20
         const val FRAMES_BEFORE_LOAD = 40
         const val FRAMES_AFTER_LOAD = 150
     }

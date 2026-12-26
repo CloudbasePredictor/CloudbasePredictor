@@ -2,7 +2,6 @@
 
 package com.cloudbasepredictor.web.map
 
-import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.RestingMapCallbacks
@@ -19,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import org.w3c.dom.HTMLElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -82,6 +82,22 @@ class WebMapForecastFollowerTest {
     }
 
     @Test
+    fun aNewMapPaneTakesTheWaitOver() = followerTest {
+        userMovesTo(place(1))
+        follower.release(map)
+        val next = follower()
+        next.follow(HOME, map)
+        assertEquals(0, map.flights(), "it opened at the stop")
+        assertNotNull(next.waitingCenter)
+        pass(REST)
+
+        assertEquals(listOf(place(1)), loaded)
+        map.moveTo(HOME.latitude, HOME.longitude)
+        follower().follow(place(1), map)
+        assertEquals(1, map.flights(), "it opened elsewhere")
+    }
+
+    @Test
     fun aMapThatGoesWhileTheUserMovesItStopsThere() = followerTest {
         map.fire("movestart")
         map.moveTo(place(1).latitude, place(1).longitude)
@@ -126,16 +142,22 @@ class WebMapForecastFollowerTest {
         val messages = mutableListOf<String>()
         val loads = ForecastMapLoads(nowMillis = { scope.currentTime })
         val map = fakeMap(HOME.latitude, HOME.longitude)
-        val follower = WebMapForecastFollower(loads.nowMillis, { webStringsFor(AppLanguage.ENGLISH) }) { onTooClose ->
-            val onLoad = { center: ForecastMapLocation -> loaded += PlaceLocation(center.latitude, center.longitude) }
-            RestingMapLoader(loads, scope, RestingMapCallbacks(onTooClose, onLoad))
-        }
+        private val loader = RestingMapLoader(
+            loads,
+            scope,
+            RestingMapCallbacks(onLoad = { loaded += PlaceLocation(it.latitude, it.longitude) }),
+        )
+        val follower = follower()
 
         init {
             follower.attach(document.createElement("div") as HTMLElement, messages::add) { messages.remove(it) }
             follower.listenTo(map)
             follower.follow(HOME, map)
         }
+
+        /** That of another map with the same forecast. */
+        fun follower() =
+            WebMapForecastFollower(loads.nowMillis, { webStringsFor(AppLanguage.ENGLISH) }) { loader }
 
         fun userMovesTo(place: PlaceLocation) {
             map.fire("movestart")

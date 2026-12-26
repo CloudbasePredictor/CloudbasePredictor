@@ -332,7 +332,7 @@ fun MapScreen(
         }
     }
 
-    val loader = pane?.let { rememberMapFollowedByForecast(cameraState, it) }
+    if (pane != null) MapFollowedByForecast(cameraState, pane)
     val selection = if (pane == null) uiState else pane.selectionIn(uiState)
     val markerLayerData = buildMapMarkerLayerData(selection)
 
@@ -552,7 +552,7 @@ fun MapScreen(
             zoom = rememberMapZoomControls(cameraState, zoomLimits),
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
-            timer = { if (loader != null) ForecastMapTimer(loader.timer, pane.loads.nowMillis) },
+            timer = { if (pane != null) ForecastMapTimer(pane.loader.timer, pane.loads.nowMillis) },
             card = {
                 val nearMeCard = nearMe.card(nearMeTexts)
                 if (nearMeCard != null) {

@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.panes
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,8 +15,6 @@ import kotlinx.coroutines.launch
 
 /** What a map does while its forecast follows it. */
 class RestingMapCallbacks(
-    /** The user moved the map less than the minimum distance. */
-    val onTooClose: () -> Unit,
     val onLoad: (ForecastMapLocation) -> Unit,
     /** Returns once the app is on the screen: a forecast nobody sees does not load. */
     val awaitShown: suspend () -> Unit = {},
@@ -29,6 +29,9 @@ class RestingMapLoader(
     private val scope: CoroutineScope,
     private val callbacks: RestingMapCallbacks,
 ) {
+    /** The user moved the map less than the minimum distance. Of the map that is there now. */
+    var onTooClose: () -> Unit = {}
+
     private val follower = RestingMapFollower(loads.pace)
     private var seenOpenings = loads.openings
 
@@ -50,11 +53,11 @@ class RestingMapLoader(
     val waitingCenter: ForecastMapLocation? get() = follower.waitingCenter
 
     /** See [RestingMapFollower.showPlace]; call it for each new place and after each of [ForecastMapLoads.openings]. */
-    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation): Boolean {
+    fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation, isNewMap: Boolean = false): Boolean {
         val isOpened = isPlaceOpened()
         seenOpenings = loads.openings
         if (isOpened) waiting?.cancel()
-        val hasToMove = follower.showPlace(place, center, isOpened)
+        val hasToMove = follower.showPlace(place, center, isOpened, isNewMap)
         if (loading?.isNear(place) == false) loading = null
         showWait()
         return hasToMove
@@ -82,7 +85,7 @@ class RestingMapLoader(
         waiting = scope.launch {
             val isTooClose = follower.onMapIdle(center, restsSinceMs, loads.isSaved(center))
             showWait()
-            if (isTooClose) callbacks.onTooClose()
+            if (isTooClose) onTooClose()
             loadAfterWait()
         }
     }
@@ -130,6 +133,15 @@ class RestingMapLoader(
     }
 
     private fun ForecastMapLocation.isLoaded() = loads.loadedPlace?.isNear(this) == true
+}
+
+/** While the map of [loader] is closed: another [place], or the same one opened again, ends the wait all the same. */
+@Suppress("FunctionNaming")
+@Composable
+fun ClosedMapEffect(loader: RestingMapLoader, openings: Int, place: ForecastMapLocation?, isMapShown: Boolean) {
+    LaunchedEffect(loader, openings, place, isMapShown) {
+        if (!isMapShown && place != null) loader.showPlace(place, center = place)
+    }
 }
 
 /** A place within this distance shows the same forecast: it takes over the point of a favorite nearby. */

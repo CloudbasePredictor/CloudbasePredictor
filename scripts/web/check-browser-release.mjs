@@ -5336,7 +5336,7 @@ async function exercisePanes(client, appUrl, apiMocks) {
 
 /**
  * A stop of the map in the pause after a load waits for its turn under a timer and then loads by itself, a tap on the
- * pin of the shown place takes it back, and a closed map panel does not. Each in a page of its own, which starts with a
+ * pin of the shown place takes it back, and a closed map does not. Each window in a page of its own, which starts with a
  * pace of its own: five loads make the pause 5 seconds long, enough for a slow machine.
  */
 async function checkForecastWaitsForMap(client, appUrl, apiMocks) {
@@ -5344,6 +5344,7 @@ async function checkForecastWaitsForMap(client, appUrl, apiMocks) {
   await waitForMap(client, "map that the forecast follows");
   await checkTimerOfWaitingForecast(client, apiMocks);
   await checkOpenedPlaceEndsTheWait(client, apiMocks);
+  await checkClosedMapPaneKeepsTheWait(client, apiMocks);
   await openForecastToMove(client, appUrl, apiMocks, { width: 390, height: 844 });
   await checkClosedMapPanelKeepsTheWait(client, apiMocks);
   apiMocks.location = MOCK_LOCATION;
@@ -5433,6 +5434,27 @@ async function checkOpenedPlaceEndsTheWait(client, apiMocks) {
     apiMocks.forecastRequests === requests + 1,
     String(apiMocks.forecastRequests - requests),
   );
+}
+
+/** Beside the rail no map panel takes the place of the closed pane. */
+async function checkClosedMapPaneKeepsTheWait(client, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const requests = apiMocks.forecastRequests;
+  const place = await evaluate(client, "location.hash");
+  await dragMap(client, ".cloudbase-map-root", -61);
+  await evaluate(client, `document.querySelector(".cloudbase-map-close").click()`);
+  await waitForExpression(client, `document.querySelector(".cloudbase-map-root") === null`, timeout, "closed map pane");
+  const isEarly = apiMocks.forecastRequests !== requests;
+  await waitForForecastRequest(apiMocks, requests);
+  await waitForExpression(client, `location.hash !== ${JSON.stringify(place)}`, timeout, "forecast of the closed pane");
+  check(
+    "a move of the map pane loads after the pane is closed too",
+    !isEarly && apiMocks.forecastRequests === requests + 1,
+    JSON.stringify({ isEarly, requests: apiMocks.forecastRequests - requests }),
+  );
+  // The next pages remember a closed map.
+  await clickControlWithMouse(client, "Map", timeout);
+  await waitForMap(client, "map pane opened again");
 }
 
 async function checkClosedMapPanelKeepsTheWait(client, apiMocks) {

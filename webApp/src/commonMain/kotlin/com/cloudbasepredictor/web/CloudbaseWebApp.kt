@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
@@ -35,11 +36,13 @@ import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.ui.panes.ClosedMapEffect
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.ForecastMapPanes
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.PaneBorder
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.panes.windowLayout
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.about.WebAboutDestination
@@ -59,6 +62,7 @@ import com.cloudbasepredictor.web.i18n.webStringsFor
 import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.map.WebMapPane
 import com.cloudbasepredictor.web.map.WebMapPlaces
+import com.cloudbasepredictor.web.map.rememberWebRestingMapLoader
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preferences.collectAsWebState
@@ -409,6 +413,7 @@ private fun WebPanes(content: WebAppContent) {
     val environment = content.environment
     val arrangement = navigation.layout.arrangement
     val visible = navigation.visiblePanes
+    val mapLoader = rememberMapPaneLoader(content)
     ForecastMapPanes(
         arrangement = arrangement,
         visible = visible,
@@ -466,7 +471,6 @@ private fun WebPanes(content: WebAppContent) {
                 onCameraChanged = environment.mapCameraStore::write,
                 onAddFavorite = content.onAddFavorite,
                 onLocationConfirmed = navigation::openForecast,
-                onMapMoved = navigation::followMap,
                 onFavoritesClick = content.onFavoritesClick,
                 onSettingsClick = { navigation.open(WebDestination.Settings) },
                 places = content.mapPlaces,
@@ -480,10 +484,27 @@ private fun WebPanes(content: WebAppContent) {
                 },
                 onClose = navigation::closeMap,
                 forecastLoads = content.mapLoads,
+                forecastLoader = mapLoader,
             )
         },
         modifier = Modifier.fillMaxSize(),
     )
+}
+
+/** Not in the map pane: a stop there loads also when that pane closes, until the forecast leaves the screen. */
+@Composable
+private fun rememberMapPaneLoader(content: WebAppContent): RestingMapLoader {
+    val navigation = content.navigation
+    val visible = navigation.visiblePanes
+    val place = navigation.route.location.takeIf { visible.forecast }
+    val loader = rememberWebRestingMapLoader(content.mapLoads, navigation::followMap, key = place == null)
+    ClosedMapEffect(
+        loader = loader,
+        openings = content.mapLoads.openings,
+        place = place?.let { ForecastMapLocation(it.latitude, it.longitude) },
+        isMapShown = visible.map,
+    )
+    return loader
 }
 
 /** What both maps load with; whether a forecast is saved depends on the [model] of the address. */
