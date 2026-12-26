@@ -68,7 +68,8 @@ How the script works:
   24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
   device to `build/store/fonts/` for the feature graphic.
 
-The screenshots were captured from master at commit `f21d2e6`.
+The screenshots were captured at commit `f1385d8`, the first with the showcase
+days of the Simulated data, on a 1080×1920 emulator at density 420.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
