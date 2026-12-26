@@ -260,7 +260,9 @@ fun WebForecastDestination(
             messages = { SnackbarHost(snackbarHostState) },
             modifier = modifier,
             placesOverview = placesOverview.shown,
-            shareFavoritesDialog = { onDismiss -> WebShareFavoritesDialog(favorites = favoritePlaces, onDismiss = onDismiss) },
+            shareFavoritesDialog = { onDismiss ->
+                WebShareFavoritesDialog(favorites = favoritePlaces, onDismiss = onDismiss)
+            },
         )
     }
 }
