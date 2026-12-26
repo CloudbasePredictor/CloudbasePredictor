@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
+import com.cloudbasepredictor.data.remote.MINIMUM_GEOCODING_QUERY_LENGTH
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.search.PlaceSearchResult
 import com.cloudbasepredictor.data.search.PlaceSearchResultKind
@@ -37,6 +38,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.dropWhile
 
 /**
  * The texts of the search, from the resources on Android and from the web strings in the browser.
@@ -70,6 +72,10 @@ class MapSearchState(text: String = "", val list: LazyListState = LazyListState(
     val current: PlaceSearchState?
         get() = results?.takeIf { it.query == text }
 }
+
+/** Nothing more will come for this text, and the towns, where they were asked, answered. */
+internal val PlaceSearchState.isComplete: Boolean
+    get() = !isLoading && towns != TownSearchStatus.OFFLINE && towns != TownSearchStatus.ERROR
 
 /**
  * The rows of the results, in the order of the search: favorites, then launch sites and towns. A launch site
@@ -138,7 +144,11 @@ fun MapSearchEffects(
     val currentOrigin by rememberUpdatedState(origin)
     LaunchedEffect(state, placeSearch) {
         val origin = { (state.deviceLocation ?: currentOrigin())?.let { SearchOrigin(it.latitude, it.longitude) } }
-        placeSearch.results(snapshotFlow { state.search.text }, origin).collect { state.search.results = it }
+        // Opened again with the text of a complete answer, such as by Back from a card: that answer stays and the
+        // towns are not asked for again until the text changes.
+        val answered = state.search.current?.takeIf { it.isComplete }?.query
+        val texts = snapshotFlow { state.search.text }.dropWhile { it == answered }
+        placeSearch.results(texts, origin).collect { state.search.results = it }
     }
 }
 
@@ -226,7 +236,12 @@ val MapSearchState.isSearching: Boolean
 
 /** What the search says while it has no rows: what it looks through, or that nothing was found. */
 fun MapSearchState.emptyText(texts: MapSearchStrings): String =
-    if (text.isBlank()) texts.hint else texts.nothingFound.replace("%s", text.trim())
+    // Below two characters only the favorites are searched: what the search looks through, rather than nothing.
+    if (text.trim().length < MINIMUM_GEOCODING_QUERY_LENGTH) {
+        texts.hint
+    } else {
+        texts.nothingFound.replace("%s", text.trim())
+    }
 
 /** The test tags of the search, the same on Android and in the browser. */
 object MapSearchTestTags {
