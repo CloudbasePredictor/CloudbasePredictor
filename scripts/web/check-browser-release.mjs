@@ -5779,7 +5779,8 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   await waitForAccessibleControl(client, "Source code on GitHub", timeout, "About beside the rail");
   await clickControlWithMouse(client, "Map", timeout);
   await waitForMap(client, "map beside the forecast after the settings");
-  // The card of a launch site in the narrowest map: beside or below the buttons, never over them.
+  // The card of a launch site in the narrowest map: beside or below the buttons, never over them, and under the
+  // search bar and the chips.
   await waitForExpression(client, `document.querySelector(".cloudbase-launch-marker") !== null`, timeout, "launch site");
   apiMocks.location = null;
   await evaluate(client, `document.querySelector(".cloudbase-launch-marker").click()`);
@@ -5792,14 +5793,14 @@ async function exercisePhoneLandscape(client, appUrl, apiMocks) {
   const beside = await evaluate(client, `(() => {
     const boundsOf = (name) => document.querySelector(".cloudbase-map-" + name).getBoundingClientRect();
     const card = boundsOf("selection-card");
-    const covered = ["close", "geolocate", "add-point", "zoom-in", "zoom-out"].filter((name) => {
+    const covered = ["close", "geolocate", "add-point", "zoom-in", "zoom-out", "search", "chips"].filter((name) => {
       const button = boundsOf(name);
       return card.left < button.right && card.right > button.left && card.top < button.bottom && card.bottom > button.top;
     });
     return { left: card.left, right: card.right, height: card.height, map: boundsOf("root").left, covered };
   })()`);
   check(
-    "640x320 selection card leaves the map buttons free",
+    "640x320 selection card leaves the map buttons, the search bar and the chips free",
     beside.covered.length === 0 && beside.left >= beside.map && beside.height >= 60,
     JSON.stringify(beside),
   );
