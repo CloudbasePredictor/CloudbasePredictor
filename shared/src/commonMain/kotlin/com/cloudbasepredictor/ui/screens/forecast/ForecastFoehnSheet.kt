@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cloudbasepredictor.domain.foehn.FoehnProbability
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
@@ -129,7 +130,7 @@ internal fun ForecastFoehnSheet(
             }
             Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(
-                    text = strings.sheetTitle(foehn.side, mark, foehn.note),
+                    text = strings.sheetTitle(foehn.side, mark),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -143,6 +144,7 @@ internal fun ForecastFoehnSheet(
                 }
             }
         }
+        foehn.selectedDayProbability?.let { FoehnProbabilityBars(it, mark, strings, colors) }
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = strings.pressureDifference,
@@ -165,7 +167,6 @@ internal fun ForecastFoehnSheet(
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
         if (foehn.isStale) FoehnNote(strings.staleNote)
         if (foehn.oftenMissesValley) FoehnNote(strings.valleyNote)
-        strings.note(foehn.note)?.let { FoehnNote(it) }
         FoehnNote(strings.notSafeNote)
     }
 }
@@ -185,6 +186,76 @@ private fun FoehnFact(label: String, value: String) {
         }
     }
 }
+
+/**
+ * The numbers of the day as two bars of ten: on how many of 10 such days foehn came to the valley stations of the
+ * zone, and dangerous foehn to the landing; at the top level the second bar says about half. The small print says
+ * where they were counted.
+ */
+@Composable
+private fun FoehnProbabilityBars(
+    probability: FoehnProbability,
+    mark: FoehnSignal?,
+    strings: ForecastFoehnStrings,
+    colors: FoehnColors,
+) {
+    Column(
+        modifier = Modifier.testTag(ForecastTestTags.FOEHN_PROBABILITY),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FoehnTenthsBar(
+            text = strings.valleyText(probability.foehnTenths),
+            tenths = probability.foehnTenths,
+            color = colors.of(mark?.takeIf { it.isLevel } ?: FoehnSignal.POSSIBLE),
+            outline = colors.outline,
+        )
+        FoehnTenthsBar(
+            text = strings.dangerText(probability.dangerTenths, probability.dangerAboutHalf),
+            tenths = if (probability.dangerAboutHalf) HALF_OF_TEN else probability.dangerTenths,
+            color = colors.strong,
+            outline = colors.outline,
+        )
+        Text(
+            text = strings.smallPrint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A line of text over ten segments, [tenths] of them filled. */
+@Composable
+private fun FoehnTenthsBar(text: String, tenths: Int, color: Color, outline: Color) {
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
+        Canvas(modifier = Modifier.fillMaxWidth().height(10.dp)) {
+            val gap = 3.dp.toPx()
+            val width = (size.width - gap * (TEN - 1)) / TEN
+            val corner = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+            repeat(TEN) { index ->
+                val topLeft = Offset(index * (width + gap), 0f)
+                val segment = Size(width, size.height)
+                if (index < tenths) {
+                    drawRoundRect(color = color, topLeft = topLeft, size = segment, cornerRadius = corner)
+                } else {
+                    drawRoundRect(
+                        color = outline,
+                        topLeft = topLeft + Offset(0.5f, 0.5f),
+                        size = Size(width - 1f, size.height - 1f),
+                        cornerRadius = corner,
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val TEN = 10
+private const val HALF_OF_TEN = 5
 
 /** The grey stripes with "no data": the chart has room for the word only over a long run of missing hours. */
 @Composable
@@ -257,6 +328,7 @@ private fun ForecastFoehnPressureChart(
         )
         drawLevelBands(foehn, sign, plot, strings, textMeasurer, style)
         drawPressureGrid(plot, textMeasurer, style)
+        drawHalfNames(plot, strings, textMeasurer, style)
         drawDayLabels(foehn, plot, textMeasurer, style)
         drawMissingHours(foehn, plot, strings, textMeasurer, style)
         drawPressureCurve(foehn, plot, style)
@@ -368,6 +440,43 @@ private fun DrawScope.drawPressureGrid(plot: PressurePlot, textMeasurer: TextMea
         )
         tick += GRID_STEP_HPA
     }
+}
+
+/**
+ * The names of the halves at the right end, as on the public foehn charts: south foehn with an arrow up above zero,
+ * north foehn with an arrow down below it.
+ */
+private fun DrawScope.drawHalfNames(
+    plot: PressurePlot,
+    strings: ForecastFoehnStrings,
+    textMeasurer: TextMeasurer,
+    style: PressureChartStyle,
+) {
+    val right = plot.area.right - 4.dp.toPx()
+    val arrow = 7.dp.toPx()
+    val textRight = right - arrow - 3.dp.toPx()
+    val topBaseline = plot.area.top + 12.dp.toPx()
+    val bottomBaseline = plot.area.bottom - 4.dp.toPx()
+    if (plot.y(0.0) - plot.area.top > 16.dp.toPx()) {
+        drawCanvasText(textMeasurer, strings.southFoehn, textRight, topBaseline, style.word, CanvasTextAnchor.END)
+        drawHalfArrow(Offset(right - arrow / 2f, topBaseline - 4.dp.toPx()), arrow, up = true, color = style.line)
+    }
+    if (plot.area.bottom - plot.y(0.0) > 16.dp.toPx()) {
+        drawCanvasText(textMeasurer, strings.northFoehn, textRight, bottomBaseline, style.word, CanvasTextAnchor.END)
+        drawHalfArrow(Offset(right - arrow / 2f, bottomBaseline - 4.dp.toPx()), arrow, up = false, color = style.line)
+    }
+}
+
+/** A small arrow of [length] centred on [center], up or down. */
+private fun DrawScope.drawHalfArrow(center: Offset, length: Float, up: Boolean, color: Color) {
+    val sign = if (up) -1f else 1f
+    val tip = Offset(center.x, center.y + sign * length / 2f)
+    val tail = Offset(center.x, center.y - sign * length / 2f)
+    val stroke = 1.4.dp.toPx()
+    drawLine(color, tail, tip, strokeWidth = stroke, cap = StrokeCap.Round)
+    val wing = length * 0.4f
+    drawLine(color, tip, Offset(tip.x - wing, tip.y - sign * wing), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, tip, Offset(tip.x + wing, tip.y - sign * wing), strokeWidth = stroke, cap = StrokeCap.Round)
 }
 
 /** A line before each day and its name below; today in bold. */
@@ -536,8 +645,8 @@ internal fun ForecastFoehnHelp(
                 .replace(FOEHN_NORTH_POINT_PLACEHOLDER, foehn.northPointName),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (foehn.side == RidgeSide.NORTH) Text(text = strings.helpAloft, style = MaterialTheme.typography.bodyMedium)
         if (foehn.oftenMissesValley) Text(text = strings.valleyNote, style = MaterialTheme.typography.bodyMedium)
-        strings.note(foehn.note)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
@@ -589,12 +698,12 @@ private fun ForecastFoehnSheetSouthTyrolPreview() {
     }
 }
 
-@Preview(name = "Foehn sheet, launch height in South Tyrol", showBackground = true, widthDp = 400)
+@Preview(name = "Foehn sheet, far north without numbers", showBackground = true, widthDp = 400)
 @Composable
-private fun ForecastFoehnSheetSouthTyrolLaunchPreview() {
+private fun ForecastFoehnSheetFarNorthPreview() {
     CloudbasePredictorTheme {
         ForecastFoehnSheet(
-            foehn = ForecastFoehnPreviewData.southTyrolLaunchFoehn,
+            foehn = ForecastFoehnPreviewData.farNorthFoehn,
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
             strings = englishForecastFoehnStrings,
         )

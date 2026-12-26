@@ -17,6 +17,7 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_DAY_MARK_PREFIX
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_PROBABILITY
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_SHEET
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_STRIP
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
@@ -51,7 +52,7 @@ class ForecastFoehnInstrumentedTest {
         show()
 
         composeRule.onNodeWithTag(FOEHN_STRIP).assertIsDisplayed()
-        // Strong, likely, none, none (north foehn counts only south of the ridge), missing values.
+        // Dangerous, likely, none, none (north foehn counts only south of the ridge), missing values.
         assertEquals(listOf(0, 1, 4), markedDays())
 
         uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND)
@@ -61,6 +62,9 @@ class ForecastFoehnInstrumentedTest {
         assertEquals(0, count(FOEHN_SHEET))
         composeRule.onNodeWithTag(FOEHN_STRIP).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) { count(FOEHN_SHEET) == 1 }
+        // The numbers of the day as days of 10, with where they were counted.
+        assertEquals(1, count(FOEHN_PROBABILITY))
+        assertEquals(1, countText(englishForecastFoehnStrings.smallPrint))
     }
 
     @Test
@@ -120,6 +124,7 @@ class ForecastFoehnInstrumentedTest {
         val strings = englishForecastFoehnStrings
         assertEquals(1, countText(strings.noFoehnData))
         assertEquals(1, countText(strings.downloadFailed, substring = true))
+        assertEquals(0, count(FOEHN_PROBABILITY))
         listOf(strings.southFoehn, strings.strongSouthFoehn, strings.likelySouthFoehn, strings.possibleSouthFoehn)
             .forEach { assertEquals(0, countText(it)) }
     }

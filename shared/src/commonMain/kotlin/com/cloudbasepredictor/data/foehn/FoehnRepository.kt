@@ -15,13 +15,14 @@ import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
 import com.cloudbasepredictor.domain.foehn.FoehnChart
 import com.cloudbasepredictor.domain.foehn.FoehnDayInput
-import com.cloudbasepredictor.domain.foehn.FoehnHourInput
-import com.cloudbasepredictor.domain.foehn.FoehnPlaceHour
-import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
+import com.cloudbasepredictor.domain.foehn.FoehnPointValues
+import com.cloudbasepredictor.domain.foehn.FoehnProbability
+import com.cloudbasepredictor.domain.foehn.FoehnRuleHour
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
+import com.cloudbasepredictor.domain.foehn.centralEuropeanUtcOffsetHours
 import com.cloudbasepredictor.model.ForecastModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,8 +45,7 @@ sealed interface FoehnState {
 
     /**
      * The values at the fixed points for today and the next 4 days, one entry per day. [isStale] when a newer
-     * download failed and these come from the saved answer. The signals need the weather of the place as well, see
-     * [levelDays].
+     * download failed and these come from the saved answer.
      */
     data class Ready(
         override val place: FoehnPlace,
@@ -53,40 +53,32 @@ sealed interface FoehnState {
         val fetchedAtMillis: Long,
         val isStale: Boolean,
     ) : FoehnState {
-        /** The days with levels at the place, with the signal of each hour of the answer. */
-        fun levelDays(weather: FoehnPlaceWeather = FoehnPlaceWeather.NONE): List<FoehnLevelDay> =
-            days.mapNotNull { day ->
-                val dayInput = FoehnDayInput(day.month, day.dayIndex, weather.elevationM)
-                if (!place.hasLevels(dayInput)) return@mapNotNull null
-                val chart = place.chart(dayInput)
-                FoehnLevelDay(
-                    date = day.date,
-                    dayIndex = day.dayIndex,
-                    chart = chart,
-                    hours = day.hours.map { hour ->
-                        val input = FoehnHourInput(
-                            pressureDifferenceHpa = hour.points.sectorDifferenceHpa(place.sector),
-                            month = day.month,
-                            dayIndex = day.dayIndex,
-                            points = hour.points,
-                            placeHour = weather.at(day.date, hour.hour),
-                            placeElevationM = weather.elevationM,
-                        )
-                        FoehnHour(
-                            hour = hour.hour,
-                            pressureDifferenceHpa = hour.points.pressureDifferenceHpa(chart.south, chart.north),
-                            signal = place.signal(input),
-                        )
-                    },
-                )
-            }
+        /** The days with levels at the place, with the signal of each hour of the answer and the day's numbers. */
+        fun levelDays(): List<FoehnLevelDay> = days.mapNotNull { day ->
+            val dayInput = day.input
+            if (!place.hasLevels(dayInput)) return@mapNotNull null
+            val levels = place.day(dayInput, day.hours.map { FoehnRuleHour(it.hour, it.points) })
+            FoehnLevelDay(
+                date = day.date,
+                dayIndex = day.dayIndex,
+                chart = levels.chart,
+                probability = levels.probability,
+                hours = day.hours.map { hour ->
+                    FoehnHour(
+                        hour = hour.hour,
+                        pressureDifferenceHpa = hour.points.sectorDifferenceHpa(place.sector),
+                        signal = levels.signals[hour.hour] ?: FoehnSignal.NO_DATA,
+                    )
+                },
+            )
+        }
 
         /**
          * The signal of a local hour: null on a day without levels, [FoehnSignal.NO_DATA] on a day with levels but
          * without a value for that hour.
          */
-        fun signalAt(date: String, hour: Int, weather: FoehnPlaceWeather = FoehnPlaceWeather.NONE): FoehnSignal? =
-            levelDays(weather).firstOrNull { it.date == date }?.let { day ->
+        fun signalAt(date: String, hour: Int): FoehnSignal? =
+            levelDays().firstOrNull { it.date == date }?.let { day ->
                 day.hours.firstOrNull { it.hour == hour }?.signal ?: FoehnSignal.NO_DATA
             }
     }
@@ -98,29 +90,28 @@ sealed interface FoehnState {
 /** A local day of the answer: its date, month and index from today, and its hours. */
 data class FoehnDay(val date: String, val dayIndex: Int, val hours: List<FoehnPointHour>) {
     val month: Int get() = date.substring(MONTH_START, MONTH_END).toInt()
+
+    /** What the rule needs to know about the day itself. */
+    val input: FoehnDayInput get() = FoehnDayInput(month, dayIndex, centralEuropeanUtcOffsetHours(date))
 }
 
 /** The values at the fixed points in one local hour; an hour the answer does not have is missing from its day. */
 data class FoehnPointHour(val hour: Int, val points: FoehnPointValues)
 
-/** A day with levels at a place: the curve and limits of the sheet, and the hours with their signals. */
-data class FoehnLevelDay(val date: String, val dayIndex: Int, val chart: FoehnChart, val hours: List<FoehnHour>)
-
-/** One local hour: the difference of the pair of the curve, south minus north, hPa, and the signal for the place. */
-data class FoehnHour(val hour: Int, val pressureDifferenceHpa: Double?, val signal: FoehnSignal)
-
 /**
- * The weather of the place's own forecast that some rules need: its height and, by local date and hour, the gust,
- * humidity and wind at 10 m.
+ * A day with levels at a place: the curve and limits of the sheet, the day's numbers (null where none is shown) and
+ * the hours with their signals.
  */
-class FoehnPlaceWeather(val elevationM: Double?, private val hours: Map<String, Map<Int, FoehnPlaceHour>>) {
-    fun at(date: String, hour: Int): FoehnPlaceHour? = hours[date]?.get(hour)
+data class FoehnLevelDay(
+    val date: String,
+    val dayIndex: Int,
+    val chart: FoehnChart,
+    val hours: List<FoehnHour>,
+    val probability: FoehnProbability? = null,
+)
 
-    companion object {
-        /** No forecast of the place: rules that need it show "no data" where it decides. */
-        val NONE = FoehnPlaceWeather(elevationM = null, hours = emptyMap())
-    }
-}
+/** One local hour: the difference of the sector's pair, south minus north, hPa, and the signal for the place. */
+data class FoehnHour(val hour: Int, val pressureDifferenceHpa: Double?, val signal: FoehnSignal)
 
 /**
  * The foehn signals of places in the Alps. Only places of the [FoehnRegion] ask for anything, and only while

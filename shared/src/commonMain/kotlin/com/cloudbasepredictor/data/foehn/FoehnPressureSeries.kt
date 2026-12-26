@@ -3,51 +3,50 @@ package com.cloudbasepredictor.data.foehn
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnSector
-import com.cloudbasepredictor.domain.foehn.potentialTemperatureK
 import kotlinx.serialization.Serializable
 
 /**
- * The sea-level pressure, and where the rule needs it the 2 m temperature, at the fixed points of a [FoehnSector],
+ * The sea-level pressure and, for the dry-air step, the relative humidity at the fixed points of a [FoehnSector],
  * hour by hour in [FOEHN_TIME_ZONE]. It is the same for every place of the sector and is saved like a forecast.
  *
- * @property points the names of the points, in the order of [FoehnSector.points]; an answer saved before a point
- *   was added has other names and is asked for again
- * @property elevationsM the height of the model's answer for each point, metres
+ * @property points the names of the points, in the order of [FoehnSector.points]; an answer saved with other points
+ *   is asked for again
+ * @property withHumidity the answer has the humidity; one saved without it is asked for again while the rule needs it
  */
 @Serializable
 data class FoehnPressureSeries(
     val sectorKey: String,
     val points: List<String> = emptyList(),
-    val elevationsM: List<Double?> = emptyList(),
+    val withHumidity: Boolean = false,
     val hours: List<FoehnPressureHour>,
 ) {
-    /** The values of [hour] by point name, potential temperatures from the temperature and height of each point. */
+    /** The values of [hour] by point name. */
     fun valuesAt(hour: FoehnPressureHour): FoehnPointValues {
         val pressure = mutableMapOf<String, Double>()
-        val theta = mutableMapOf<String, Double>()
+        val humidity = mutableMapOf<String, Double>()
         points.forEachIndexed { index, name ->
             hour.pressureHpa.getOrNull(index)?.let { pressure[name] = it }
-            val temperature = hour.temperatureC.getOrNull(index)
-            val elevation = elevationsM.getOrNull(index)
-            if (temperature != null && elevation != null) theta[name] = potentialTemperatureK(temperature, elevation)
+            hour.humidityPercent.getOrNull(index)?.let { humidity[name] = it }
         }
-        return FoehnPointValues(pressure, theta)
+        return FoehnPointValues(pressure, humidity)
     }
 
-    /** True when this series answers for [sector] with its current points. */
-    fun matches(sector: FoehnSector): Boolean = sectorKey == sector.key && points == sector.points.map { it.name }
+    /** True when this series answers for [sector] with its current points and variables. */
+    fun matches(sector: FoehnSector): Boolean = sectorKey == sector.key &&
+        points == sector.points.map { it.name } &&
+        withHumidity == sector.needsHumidity
 }
 
 /**
  * One hour: the local date (yyyy-MM-dd), the local hour, and per point of [FoehnPressureSeries.points] the pressure,
- * hPa, and the temperature, degrees C; null where the answer has none.
+ * hPa, and the relative humidity, percent; null where the answer has none.
  */
 @Serializable
 data class FoehnPressureHour(
     val date: String,
     val hour: Int,
     val pressureHpa: List<Double?> = emptyList(),
-    val temperatureC: List<Double?> = emptyList(),
+    val humidityPercent: List<Double?> = emptyList(),
 )
 
 /** The difference of the pair of the sector, south minus north, hPa, or null when one of them is missing. */
@@ -72,12 +71,12 @@ internal fun List<OpenMeteoPressureResponse>.toFoehnPressureSeries(sector: Foehn
     val byPoint = map { answer ->
         val hourly = answer.hourly
         require(hourly.time.size == hourly.pressureMsl.size) { "Times and values differ in length" }
-        val temperatures = hourly.temperature2m
-        if (sector.needsTemperature) {
-            require(temperatures != null && temperatures.size == hourly.time.size) { "Temperatures missing" }
+        val humidities = hourly.relativeHumidity2m
+        if (sector.needsHumidity) {
+            require(humidities != null && humidities.size == hourly.time.size) { "Humidity missing" }
         }
         hourly.time.mapIndexed { index, time ->
-            time to (hourly.pressureMsl[index] to temperatures?.getOrNull(index))
+            time to (hourly.pressureMsl[index] to humidities?.getOrNull(index))
         }.toMap()
     }
     val times = byPoint.flatMap { it.keys }.distinct().sorted()
@@ -90,7 +89,7 @@ internal fun List<OpenMeteoPressureResponse>.toFoehnPressureSeries(sector: Foehn
             date = date,
             hour = hour,
             pressureHpa = byPoint.map { it[time]?.first?.takeIf(Double::isFinite) },
-            temperatureC = if (sector.needsTemperature) {
+            humidityPercent = if (sector.needsHumidity) {
                 byPoint.map { it[time]?.second?.takeIf(Double::isFinite) }
             } else {
                 emptyList()
@@ -100,7 +99,7 @@ internal fun List<OpenMeteoPressureResponse>.toFoehnPressureSeries(sector: Foehn
     return FoehnPressureSeries(
         sectorKey = sector.key,
         points = points.map { it.name },
-        elevationsM = map { it.elevation?.takeIf(Double::isFinite) },
+        withHumidity = sector.needsHumidity,
         hours = hours,
     )
 }

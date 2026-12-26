@@ -113,17 +113,17 @@
     ],
     "foehn": {
       "stripNamePrefix": "Foehn: ",
-      "sheetTitle": "Strong south foehn",
+      "sheetTitle": "Dangerous south foehn likely",
       "sheetChartNamePrefix": "Pressure south − north, hPa: ",
       "dayMarkNames": [
         "Foehn possible",
         "Foehn likely",
-        "Strong foehn",
+        "Dangerous foehn likely",
         "No foehn data"
       ],
       "expectedDayMarks": [
-        "Strong foehn",
-        "Foehn likely",
+        "Dangerous foehn likely",
+        "Foehn possible",
         "No foehn data"
       ],
       "outsideLocation": {

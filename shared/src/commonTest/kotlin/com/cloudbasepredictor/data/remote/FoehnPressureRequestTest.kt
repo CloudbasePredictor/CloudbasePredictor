@@ -29,7 +29,7 @@ class FoehnPressureRequestTest {
         assertEquals("/v1/forecast", url.encodedPath)
         assertEquals("46.00000,47.48000", url.parameters["latitude"], "Lugano, then Zurich-Kloten")
         assertEquals("8.96000,8.54000", url.parameters["longitude"])
-        assertEquals("pressure_msl", url.parameters["hourly"])
+        assertEquals("pressure_msl,relative_humidity_2m", url.parameters["hourly"], "humidity for the dry-air step")
         assertEquals("icon_seamless", url.parameters["models"])
         assertEquals("5", url.parameters["forecast_days"])
         assertEquals("Europe/Zurich", url.parameters["timezone"])
@@ -41,39 +41,30 @@ class FoehnPressureRequestTest {
     }
 
     @Test
-    fun tyrolAsksForTheSixPointsWithTheirTemperaturesInTheSameRequest() = runTest {
+    fun tyrolAsksForItsTwoPointsWithTheirHumidity() = runTest {
         val series = source { json(TYROL_ANSWER) }.getFoehnPressure(FoehnSector.TYROL)
 
         val url = requests.single().url
-        assertEquals(
-            "46.50000,47.26000,47.00000,47.21000,47.14000,46.67000",
-            url.parameters["latitude"],
-            "Bolzano, Innsbruck, Brenner, Patscherkofel, Landeck, Merano",
-        )
-        assertEquals("11.35000,11.39000,11.51000,11.46000,10.57000,11.16000", url.parameters["longitude"])
-        assertEquals("pressure_msl,temperature_2m", url.parameters["hourly"])
+        assertEquals("46.50000,47.26000", url.parameters["latitude"], "Bolzano, then Innsbruck")
+        assertEquals("11.35000,11.39000", url.parameters["longitude"])
+        assertEquals("pressure_msl,relative_humidity_2m", url.parameters["hourly"])
         assertEquals(
             setOf("latitude", "longitude", "hourly", "models", "forecast_days", "timezone"),
             url.parameters.names(),
         )
-        assertEquals(listOf("Bolzano", "Innsbruck", "Brenner", "Patscherkofel", "Landeck", "Merano"), series.points)
-        assertEquals(listOf(262.0, 578.0, 1370.0, 2246.0, 816.0, 325.0), series.elevationsM)
+        assertEquals(listOf("Bolzano", "Innsbruck"), series.points)
         val hour = series.hours.single()
-        assertEquals(listOf(1010.0, 1014.5, 1012.0, 1013.0, 1015.0, 1011.0), hour.pressureHpa)
-        assertEquals(listOf(8.0, 2.0, -3.0, -9.0, null, 7.0), hour.temperatureC)
+        assertEquals(listOf(1010.0, 1014.5), hour.pressureHpa)
+        assertEquals(listOf(35.0, null), hour.humidityPercent)
         val values = series.valuesAt(hour)
         assertEquals(-4.5, values.sectorDifferenceHpa(FoehnSector.TYROL)!!, 1e-9)
-        assertEquals(
-            setOf("Bolzano", "Innsbruck", "Brenner", "Patscherkofel", "Merano"),
-            values.potentialTemperatureK.keys,
-            "Landeck has no temperature in this answer",
-        )
+        assertEquals(mapOf("Bolzano" to 35.0), values.humidityPercent, "Innsbruck has no humidity in this answer")
     }
 
     @Test
-    fun tyrolWithoutTemperaturesIsInvalid() = runTest {
+    fun anAnswerWithoutHumidityIsInvalid() = runTest {
         assertFailsWith<InvalidRemoteDataException> {
-            source { json("[" + List(6) { POINT_SOUTH }.joinToString(",") + "]") }.getFoehnPressure(FoehnSector.TYROL)
+            source { json(ANSWER_WITHOUT_HUMIDITY) }.getFoehnPressure(FoehnSector.SWISS)
         }
     }
 
@@ -85,9 +76,9 @@ class FoehnPressureRequestTest {
         assertEquals(listOf("Lugano", "Zurich-Kloten"), series.points)
         assertEquals(
             listOf(
-                FoehnPressureHour("2026-12-24", 0, pressureHpa = listOf(1026.3, 1029.5)),
-                FoehnPressureHour("2026-12-24", 1, pressureHpa = listOf(1026.4, null)),
-                FoehnPressureHour("2026-12-24", 2, pressureHpa = listOf(null, 1029.0)),
+                FoehnPressureHour("2026-12-24", 0, listOf(1026.3, 1029.5), listOf(48.0, 91.0)),
+                FoehnPressureHour("2026-12-24", 1, listOf(1026.4, null), listOf(47.0, 92.0)),
+                FoehnPressureHour("2026-12-24", 2, listOf(null, 1029.0), listOf(null, 93.0)),
             ),
             series.hours,
         )
@@ -99,9 +90,13 @@ class FoehnPressureRequestTest {
     fun anAnswerOfAnotherShapeIsInvalid() = runTest {
         listOf(
             "[$POINT_SOUTH]",
+            """[{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1.0],"relative_humidity_2m":[]}},""" +
+                "$POINT_NORTH]",
             """{"hourly":{"time":[],"pressure_msl":[]}}""",
-            """[{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[]}},$POINT_NORTH]""",
-            """[{"hourly":{"time":["yesterday"],"pressure_msl":[1.0]}},$POINT_NORTH]""",
+            """[{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[],"relative_humidity_2m":[1.0]}},""" +
+                "$POINT_NORTH]",
+            """[{"hourly":{"time":["yesterday"],"pressure_msl":[1.0],"relative_humidity_2m":[1.0]}},""" +
+                "$POINT_NORTH]",
         ).forEach { answer ->
             assertFailsWith<InvalidRemoteDataException>(answer) {
                 source { json(answer) }.getFoehnPressure(FoehnSector.SWISS)
@@ -126,27 +121,26 @@ class FoehnPressureRequestTest {
     private companion object {
         // The shape of a real answer of 2026-12-24, shortened to three hours.
         const val POINT_SOUTH = """{"latitude":45.99724,"longitude":8.945581,"utc_offset_seconds":3600,""" +
-            """"timezone":"Europe/Zurich","elevation":270.0,"hourly_units":{"time":"iso8601","pressure_msl":"hPa"},""" +
-            """"hourly":{"time":["2026-12-24T00:00","2026-12-24T01:00","2026-12-24T02:00"],""" +
-            """"pressure_msl":[1026.3,1026.4,null]}}"""
+            """"timezone":"Europe/Zurich","elevation":270.0,"hourly_units":{"time":"iso8601","pressure_msl":"hPa",""" +
+            """"relative_humidity_2m":"%"},"hourly":{"time":["2026-12-24T00:00","2026-12-24T01:00",""" +
+            """"2026-12-24T02:00"],"pressure_msl":[1026.3,1026.4,null],"relative_humidity_2m":[48,47,null]}}"""
         const val POINT_NORTH = """{"latitude":47.470825,"longitude":8.540748,"utc_offset_seconds":3600,""" +
             """"timezone":"Europe/Zurich","elevation":424.0,"location_id":1,""" +
             """"hourly":{"time":["2026-12-24T00:00","2026-12-24T01:00","2026-12-24T02:00"],""" +
-            """"pressure_msl":[1029.5,null,1029.0]}}"""
+            """"pressure_msl":[1029.5,null,1029.0],"relative_humidity_2m":[91,92,93]}}"""
         const val ANSWER = "[$POINT_SOUTH,$POINT_NORTH]"
 
-        fun tyrolPoint(elevation: Double, pressure: Double, temperature: Double?) =
-            """{"elevation":$elevation,"hourly":{"time":["2026-12-24T12:00"],"pressure_msl":[$pressure],""" +
-                """"temperature_2m":[$temperature]}}"""
+        /** The first version of the request: the pressure alone. */
+        const val ANSWER_WITHOUT_HUMIDITY =
+            """[{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1026.3]}},""" +
+                """{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1029.5]}}]"""
 
-        val TYROL_ANSWER = listOf(
-            tyrolPoint(262.0, 1010.0, 8.0),
-            tyrolPoint(578.0, 1014.5, 2.0),
-            tyrolPoint(1370.0, 1012.0, -3.0),
-            tyrolPoint(2246.0, 1013.0, -9.0),
-            tyrolPoint(816.0, 1015.0, null),
-            tyrolPoint(325.0, 1011.0, 7.0),
-        ).joinToString(",", prefix = "[", postfix = "]")
+        fun tyrolPoint(pressure: Double, humidity: Double?) =
+            """{"hourly":{"time":["2026-12-24T12:00"],"pressure_msl":[$pressure],""" +
+                """"relative_humidity_2m":[$humidity]}}"""
+
+        val TYROL_ANSWER = listOf(tyrolPoint(1010.0, 35.0), tyrolPoint(1014.5, null))
+            .joinToString(",", prefix = "[", postfix = "]")
     }
 }
 

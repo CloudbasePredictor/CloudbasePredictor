@@ -19,6 +19,8 @@ data class ForecastDayChipUiModel(
     val date: String,
     /** The foehn mark of the day, see [foehnDayMark]; null without one. */
     val foehnMark: FoehnSignal? = null,
+    /** On how many of 10 such days foehn came to the valley, beside a mark of a level; null without a number. */
+    val foehnTenths: Int? = null,
 )
 
 /**

@@ -15,8 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,18 +32,11 @@ import com.cloudbasepredictor.ui.screens.forecast.views.CanvasTextAnchor
 import com.cloudbasepredictor.ui.screens.forecast.views.drawCanvasText
 import com.cloudbasepredictor.ui.screens.forecast.views.drawFoehnIcon
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnColors
+import com.cloudbasepredictor.ui.screens.forecast.views.measureCanvasText
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** The foehn texts of the day chips, which stand in several places; the screen of each platform provides them. */
 val LocalForecastFoehnStrings = staticCompositionLocalOf { englishForecastFoehnStrings }
-
-/** The filled bars of a mark, one to three like a signal meter; none for missing data, which shows "?". */
-fun foehnMarkBars(mark: FoehnSignal): Int = when (mark) {
-    FoehnSignal.POSSIBLE -> 1
-    FoehnSignal.LIKELY -> 2
-    FoehnSignal.STRONG -> 3
-    FoehnSignal.NO_DATA, FoehnSignal.NONE -> 0
-}
 
 /**
  * [chip] with the foehn mark of its day on its upper corner. The mark lies over the edge, so the chip keeps its size
@@ -55,9 +48,10 @@ internal fun ForecastFoehnMarkedChip(
     index: Int,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    tenths: Int? = null,
     chip: @Composable () -> Unit,
 ) {
-    val name = LocalForecastFoehnStrings.current.dayMark(mark)
+    val name = LocalForecastFoehnStrings.current.dayLabel(mark, tenths.takeIf { mark?.isLevel == true })
     if (mark == null || name == null) {
         Box(modifier = modifier) { chip() }
         return
@@ -67,6 +61,7 @@ internal fun ForecastFoehnMarkedChip(
         ForecastFoehnDayMark(
             mark = mark,
             name = name,
+            tenths = tenths.takeIf { mark.isLevel },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = 4.dp, y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG))
@@ -84,22 +79,33 @@ val FOEHN_DAY_MARK_OVERHANG = 11.dp
 /** A filter chip has a touch margin above it, so its mark reaches less far beyond its bounds. */
 private val FILTER_CHIP_MARK_OVERHANG = 6.dp
 
-/** The badge: the foehn sign with one to three bars, or with "?" when values are missing. */
+/**
+ * The badge: the foehn sign with a dot in the colour of the level and, where the zone has a number, "6/10": on how
+ * many of 10 such days foehn came to the valley. "?" stands for missing values. A dot is filled from likely on.
+ */
 @Composable
 internal fun ForecastFoehnDayMark(
     mark: FoehnSignal,
     name: String,
     modifier: Modifier = Modifier,
+    tenths: Int? = null,
 ) {
     val colors = foehnColors()
     val textMeasurer = rememberTextMeasurer()
-    val questionStyle = remember(colors) {
-        TextStyle(color = colors.onBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    val textStyle = remember(colors) {
+        TextStyle(color = colors.onBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
-    val bars = foehnMarkBars(mark)
+    val text = if (mark == FoehnSignal.NO_DATA) "?" else tenths?.let { "$it/$TEN" }
+    val density = LocalDensity.current
+    val textWidth = remember(text, textStyle, density) {
+        text?.let { with(density) { textMeasurer.measureCanvasText(it, textStyle).size.width.toDp() } } ?: 0.dp
+    }
+    val dotted = mark != FoehnSignal.NO_DATA
+    val width = MARK_START + (if (dotted) MARK_DOT + MARK_GAP else 0.dp) +
+        (if (text != null) textWidth + MARK_GAP else 0.dp) + MARK_END
     Canvas(
         modifier = modifier
-            .size(width = 33.dp, height = 16.dp)
+            .size(width = width, height = 16.dp)
             .semantics { contentDescription = name },
     ) {
         val frame = colors.of(mark)
@@ -107,38 +113,39 @@ internal fun ForecastFoehnDayMark(
         drawRoundRect(color = colors.background, cornerRadius = radius)
         drawRoundRect(color = frame, cornerRadius = radius, style = Stroke(width = 1.4.dp.toPx()))
         drawFoehnIcon(Offset(4.dp.toPx(), 2.5.dp.toPx()), 11.dp.toPx(), colors.onBackground)
-        if (mark == FoehnSignal.NO_DATA) {
+        var x = MARK_START.toPx()
+        if (dotted) {
+            val center = Offset(x + MARK_DOT.toPx() / 2f, size.height / 2f)
+            if (mark == FoehnSignal.POSSIBLE) {
+                drawCircle(
+                    color = frame,
+                    radius = MARK_DOT.toPx() / 2f - 0.7.dp.toPx(),
+                    center = center,
+                    style = Stroke(width = 1.4.dp.toPx()),
+                )
+            } else {
+                drawCircle(color = frame, radius = MARK_DOT.toPx() / 2f, center = center)
+            }
+            x += (MARK_DOT + MARK_GAP).toPx()
+        }
+        if (text != null) {
             drawCanvasText(
                 textMeasurer = textMeasurer,
-                text = "?",
-                x = 23.dp.toPx(),
-                baselineY = 12.dp.toPx(),
-                style = questionStyle,
-                anchor = CanvasTextAnchor.CENTER,
+                text = text,
+                x = x,
+                baselineY = 11.5.dp.toPx(),
+                style = textStyle,
+                anchor = CanvasTextAnchor.START,
             )
-            return@Canvas
-        }
-        repeat(MARK_BAR_COUNT) { bar ->
-            val height = (4 + bar * 3).dp.toPx()
-            val topLeft = Offset((17 + bar * 4.4f).dp.toPx(), 13.dp.toPx() - height)
-            val barSize = Size(3.2.dp.toPx(), height)
-            val corner = CornerRadius(0.7.dp.toPx())
-            if (bar < bars) {
-                drawRoundRect(color = frame, topLeft = topLeft, size = barSize, cornerRadius = corner)
-            } else {
-                drawRoundRect(
-                    color = colors.noData,
-                    topLeft = topLeft,
-                    size = barSize,
-                    cornerRadius = corner,
-                    style = Stroke(width = 0.8.dp.toPx()),
-                )
-            }
         }
     }
 }
 
-private const val MARK_BAR_COUNT = 3
+private val MARK_START = 17.dp
+private val MARK_DOT = 7.dp
+private val MARK_GAP = 2.dp
+private val MARK_END = 3.dp
+private const val TEN = 10
 
 @Preview(name = "Foehn day marks", showBackground = true)
 @Composable
@@ -149,6 +156,7 @@ private fun ForecastFoehnDayMarkPreview() {
                 ForecastFoehnMarkedChip(
                     mark = chip.foehnMark,
                     index = index,
+                    tenths = chip.foehnTenths,
                     modifier = Modifier.padding(end = 10.dp, top = 8.dp),
                 ) {
                     ForecastDayChip(dayChip = chip, index = index, selected = index == 0, onDateSelected = {})

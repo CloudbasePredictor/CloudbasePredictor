@@ -66,7 +66,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
     if (resolvedDayChips.isEmpty()) return null
     val safeDayIndex = input.selectedDayIndex.coerceIn(0, resolvedDayChips.lastIndex)
     val selection = input.hourlyData.validatedSelection(safeDayIndex, input.stuveHour) ?: return null
-    val foehn = buildForecastFoehn(input.foehn, resolvedDayChips, safeDayIndex, input.hourlyData.toFoehnPlaceWeather())
+    val foehn = buildForecastFoehn(input.foehn, resolvedDayChips, safeDayIndex)
 
     return ForecastReadyUiState(
         selectedPlace = input.place,

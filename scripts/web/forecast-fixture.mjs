@@ -49,24 +49,17 @@ export function withDailyHigh(body, celsius) {
   return JSON.stringify(forecast);
 }
 
-/**
- * The fixed points of the foehn sectors in the order the app asks for them: the south point, the north point and,
- * for Tyrol, Brenner, Patscherkofel, Landeck and Merano.
- */
+/** The fixed points of the foehn sectors in the order the app asks for them: the south point, then the north point. */
 export const FOEHN_SECTOR_POINTS = Object.freeze([
   [[46.0, 8.96], [47.48, 8.54]],
-  [[46.5, 11.35], [47.26, 11.39], [47.0, 11.51], [47.21, 11.46], [47.14, 10.57], [46.67, 11.16]],
+  [[46.5, 11.35], [47.26, 11.39]],
 ]);
 
-/** Points other than the first that lie south of the ridge: Merano. */
-const FOEHN_SOUTH_POINTS = Object.freeze([[46.67, 11.16]]);
-
 /**
- * The answer to a foehn pressure request ([url] asks for the sea-level pressure, and for Tyrol the 2 m temperature,
- * of its points): the invented series of the app's simulated source, for today and the next 4 days in Central
- * Europe. Strong south foehn today, likely tomorrow, none on day 2, north foehn on day 3 and no values on the
- * afternoon of day 4. The first point and Merano take the south pressure, the others the north one; all points
- * stand at 500 m with one temperature, so no cold air lies in a valley.
+ * The answer to a foehn pressure request ([url] asks for the sea-level pressure and the 2 m relative humidity of
+ * the two points of a sector): the invented series of the app's simulated source, for today and the next 4 days in
+ * Central Europe. Dangerous south foehn today, likely tomorrow, none on day 2, north foehn with dry air at the south
+ * point on day 3 and no values on the afternoon of day 4.
  */
 export function foehnPressureBody(url, now = new Date()) {
   const days = Number(url.searchParams.get("forecast_days") ?? 5);
@@ -75,43 +68,39 @@ export function foehnPressureBody(url, now = new Date()) {
   });
   const today = Date.parse(dayFormat.format(now));
   const differences = [
-    (hour) => (hour < 9 ? 1.0 : hour < 11 ? 2.6 : hour < 15 ? 5.4 : 9.4),
-    (hour) => (hour < 6 ? 8.6 : hour < 11 ? 5.0 : hour < 16 ? 2.8 : 0.8),
+    (hour) => (hour < 9 ? 1.0 : hour < 11 ? 3.0 : hour < 15 ? 7.0 : 9.4),
+    (hour) => (hour < 6 ? 8.6 : hour < 11 ? 6.5 : hour < 16 ? 2.8 : 0.8),
     () => -0.4,
-    (hour) => (hour >= 8 && hour <= 18 ? -6.5 : -2.5),
+    (hour) => (hour >= 8 && hour <= 18 ? -7.5 : -2.5),
     (hour) => (hour < 12 ? 0.6 : null),
   ];
   const time = [];
   const values = [];
+  const dry = [];
   for (let day = 0; day < days; day++) {
     const date = new Date(today + day * 86_400_000).toISOString().slice(0, 10);
     for (let hour = 0; hour < 24; hour++) {
       time.push(`${date}T${String(hour).padStart(2, "0")}:00`);
-      values.push(differences[day]?.(hour) ?? null);
+      const value = differences[day]?.(hour) ?? null;
+      values.push(value);
+      dry.push(value !== null && value < 0 && hour >= 8 && hour <= 18);
     }
   }
-  const withTemperature = (url.searchParams.get("hourly") ?? "").split(",").includes("temperature_2m");
-  const [latitudes, longitudes] = ["latitude", "longitude"]
-    .map((name) => (url.searchParams.get(name) ?? "46.5,47.26").split(",").map(Number));
-  const point = (sign) => ({
-    elevation: 500,
+  const latitudes = (url.searchParams.get("latitude") ?? "46.5,47.26").split(",").map(Number);
+  const point = (south) => ({
     hourly: {
       time,
-      pressure_msl: values.map((value) => (value === null ? null : 1013 + (sign * value) / 2)),
-      ...(withTemperature ? { temperature_2m: values.map((value) => (value === null ? null : 5)) } : {}),
+      pressure_msl: values.map((value) => (value === null ? null : 1013 + ((south ? 1 : -1) * value) / 2)),
+      relative_humidity_2m: values.map((value, index) => (value === null ? null : south && dry[index] ? 35 : 70)),
     },
   });
-  const isSouth = (latitude, index) =>
-    index === 0 ||
-    FOEHN_SOUTH_POINTS.some(([lat, lon]) =>
-      Math.abs(lat - latitude) < 1e-6 && Math.abs(lon - longitudes[index]) < 1e-6);
-  return JSON.stringify(latitudes.map((latitude, index) => point(isSouth(latitude, index) ? 1 : -1)));
+  return JSON.stringify(latitudes.map((_, index) => point(index === 0)));
 }
 
 /** Whether [url] is the foehn pressure request rather than a forecast. */
 export function isFoehnPressureRequest(url) {
   const hourly = url.searchParams.get("hourly");
-  return url.pathname === "/v1/forecast" && (hourly === "pressure_msl" || hourly === "pressure_msl,temperature_2m");
+  return url.pathname === "/v1/forecast" && hourly === "pressure_msl,relative_humidity_2m";
 }
 
 /** The files of the terrain grid; the groups are the south and the west edge of the cell. */

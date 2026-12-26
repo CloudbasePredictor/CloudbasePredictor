@@ -5,21 +5,21 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
     title = "Foehn",
     possible = "possible",
     likely = "likely",
-    strong = "strong",
+    strong = "dangerous",
     noData = "no data",
     openDetails = "Foehn details",
     dayMarkPossible = "Foehn possible",
     dayMarkLikely = "Foehn likely",
-    dayMarkStrong = "Strong foehn",
+    dayMarkStrong = "Dangerous foehn likely",
     dayMarkNoData = "No foehn data",
     southFoehn = "South foehn",
     northFoehn = "North foehn",
     possibleSouthFoehn = "Possible south foehn",
     likelySouthFoehn = "Likely south foehn",
-    strongSouthFoehn = "Strong south foehn",
+    strongSouthFoehn = "Dangerous south foehn likely",
     possibleNorthFoehn = "Possible north foehn",
     likelyNorthFoehn = "Likely north foehn",
-    strongNorthFoehn = "Strong north foehn",
+    strongNorthFoehn = "Dangerous north foehn likely",
     noFoehnData = "No foehn data",
     downloadFailed = "The pressure could not be downloaded. Try again later.",
     pressureDifference = "Pressure south − north, hPa",
@@ -33,21 +33,21 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
         "No mark does not mean that it is safe to fly.",
     staleNote = "A newer download failed; these are the last saved values.",
     helpStrip = "The strip above the time axis marks the hours of foehn: dots for possible, hatching for likely, " +
-        "solid for strong. Tap it for the pressure curve of the next days.",
-    helpThermals = "At likely and strong foehn the thermals are hatched too: the foehn can tear them apart.",
-    helpDays = "The bars on a day show its strongest level, one to three; a question mark means that values " +
-        "are missing.",
-    helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON. It describes the flow " +
-        "over the Alps, not whether the foehn reaches a given valley, and no mark does not mean that it is safe.",
-    twoStepsNote = "Here “possible” comes from the pressure alone. “Likely” also needs gusts at this place near " +
-        "the ridge, or farther away no cold air lying in the valley, so the curve has no band for it.",
-    southTyrolNote = "South of the main ridge the app warns of north foehn, so the curve falls below zero. In the " +
-        "valleys it takes Bolzano − Innsbruck, near the ridge Merano − Landeck, with the gust, the humidity or the " +
-        "temperatures. Within 15 km of the ridge there are no levels from April to September.",
-    launchHeightNote = "South of the main ridge above about 1,550 m the level comes from the gust and a wind between " +
-        "west and east over north at this place, for today and tomorrow only, not from the curve; only “strong” also " +
-        "needs Bolzano − Innsbruck at −8 hPa or lower. Within 15 km of the ridge there are no levels from April to " +
-        "September.",
-    heightUnknownNote = "The forecast gives no height for this place, so the app cannot tell a valley from a launch " +
-        "above about 1,550 m and shows no levels south of the main ridge.",
+        "solid for dangerous foehn. Its label gives the level of the day and on how many of 10 such days foehn came. " +
+        "Tap it for the details and the pressure curve.",
+    helpThermals = "At likely and dangerous foehn the thermals are hatched too: the foehn can tear them apart.",
+    helpDays = "The dot on a day shows its strongest level, and 6/10 on how many of 10 such days foehn came to the " +
+        "valley; a question mark means that values are missing.",
+    helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON; south of the ridge it also " +
+        "checks whether the air at {south} is dry. The numbers count on how many of 10 days like this foehn, and " +
+        "dangerous foehn with gusts of 40 km/h or more, came to the valley stations of the zone in 2024 to 2026. The " +
+        "last day is less certain, and no mark does not mean that it is safe.",
+    tenths = "{n} of 10",
+    valleyLine = "Foehn in the valley: on about {n} of 10 days like this",
+    dangerLine = "Dangerous at the landing: on about {n} of 10 (gusts of 40 km/h or more)",
+    dangerHalfLine = "Dangerous at the landing: on about half of the days like this (gusts of 40 km/h or more)",
+    smallPrint = "Counted at the valley stations of this zone, 2024 to 2026. Valleys differ a lot; this is not a " +
+        "forecast for your landing field. At launch height the foehn wind is stronger and starts earlier.",
+    helpAloft = "Aloft the foehn wind is stronger than in the valley: the guides advise against flying north of the " +
+        "ridge from about 4 hPa.",
 )

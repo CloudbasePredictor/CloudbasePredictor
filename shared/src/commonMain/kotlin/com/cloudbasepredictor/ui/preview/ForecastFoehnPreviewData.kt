@@ -6,13 +6,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.foehn.FoehnDay
-import com.cloudbasepredictor.data.foehn.FoehnPlaceWeather
 import com.cloudbasepredictor.data.foehn.FoehnPointHour
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
-import com.cloudbasepredictor.domain.foehn.FoehnPlaceHour
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.model.ForecastMode
@@ -24,8 +22,9 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * Foehn at the preview place, Interlaken, north of the ridge: the invented pressure of the simulated source, from
- * nothing to strong foehn on the first day, falling the day after, and missing values on the last day. Bolzano,
- * south of the ridge in Tyrol, gets north foehn on the fourth day.
+ * nothing to dangerous foehn on the first day, falling the day after, and missing values on the last day. Bolzano,
+ * south of the ridge in Tyrol, gets dry north foehn on the fourth day. Brauneck, far north of the ridge in Bavaria,
+ * gets the levels without numbers: its data are too thin for them.
  */
 object ForecastFoehnPreviewData {
     private val place = requireNotNull(
@@ -33,6 +32,8 @@ object ForecastFoehnPreviewData {
     )
 
     private val bolzano = requireNotNull(FoehnRegion.locate(46.4983, 11.3548))
+
+    private val brauneck = requireNotNull(FoehnRegion.locate(47.6635, 11.5237))
 
     /** The day of north foehn for the south side. */
     const val NORTH_FOEHN_DAY = 3
@@ -65,30 +66,13 @@ object ForecastFoehnPreviewData {
     fun presentation(selectedDayIndex: Int) =
         requireNotNull(buildForecastFoehn(state, dayChipsWithoutMarks, selectedDayIndex))
 
-    /** The height of Bolzano in its forecast; the rules south of the ridge need it. */
-    private const val BOLZANO_ELEVATION_M = 262.0
-
     /** Bolzano on the day of north foehn. */
-    fun southTyrolPresentation(selectedDayIndex: Int = NORTH_FOEHN_DAY) = requireNotNull(
-        buildForecastFoehn(
-            southTyrolState,
-            dayChipsWithoutMarks,
-            selectedDayIndex,
-            FoehnPlaceWeather(BOLZANO_ELEVATION_M, emptyMap()),
-        ),
-    )
+    fun southTyrolPresentation(selectedDayIndex: Int = NORTH_FOEHN_DAY) =
+        requireNotNull(buildForecastFoehn(southTyrolState, dayChipsWithoutMarks, selectedDayIndex))
 
-    /**
-     * A launch at 2,000 m above Bolzano today: gusts of 45 km/h from the north from 10 to 17, so the level comes from
-     * the wind at the place.
-     */
-    val southTyrolLaunchFoehn: ForecastFoehnUiModel by lazy {
-        val today = dayChipsWithoutMarks.first().date
-        val hours = (0..23).associateWith { hour ->
-            FoehnPlaceHour(gustKmh = if (hour in 10..17) 45.0 else 15.0, windDirectionDeg = 0.0)
-        }
-        val weather = FoehnPlaceWeather(elevationM = 2_000.0, hours = mapOf(today to hours))
-        requireNotNull(buildForecastFoehn(southTyrolState, dayChipsWithoutMarks, 0, weather)).foehn
+    /** Brauneck on the first day: the levels, but no numbers. */
+    val farNorthFoehn: ForecastFoehnUiModel by lazy {
+        requireNotNull(buildForecastFoehn(simulatedState(brauneck), dayChipsWithoutMarks, 0)).foehn
     }
 
     /** Bolzano on the day of north foehn: likely through the day. */
@@ -134,6 +118,10 @@ object ForecastFoehnPreviewData {
 @Composable
 private fun ForecastFoehnPreviewDataPreview() {
     CloudbasePredictorTheme {
-        Text(text = ForecastFoehnPreviewData.dayChips.joinToString { "${it.title}: ${it.foehnMark}" })
+        Text(
+            text = ForecastFoehnPreviewData.dayChips.joinToString {
+                "${it.title}: ${it.foehnMark} ${it.foehnTenths?.let { tenths -> "$tenths/10" }.orEmpty()}"
+            },
+        )
     }
 }

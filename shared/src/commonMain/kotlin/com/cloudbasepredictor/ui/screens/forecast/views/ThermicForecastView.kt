@@ -72,6 +72,7 @@ import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
+import com.cloudbasepredictor.ui.screens.forecast.stripLabel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
@@ -135,6 +136,7 @@ fun ThermicForecastView(
                         .align(Alignment.BottomStart)
                         .padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA),
                     touchBelow = FOEHN_STRIP_TOUCH_EXTRA,
+                    label = uiState.foehn?.stripLabel(foehnStrings),
                 )
             }
             if (uiState.thermicChart.cells.isEmpty()) {

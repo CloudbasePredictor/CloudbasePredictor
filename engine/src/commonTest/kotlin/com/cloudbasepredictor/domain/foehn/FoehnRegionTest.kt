@@ -57,23 +57,23 @@ class FoehnRegionTest {
     fun placesInTheRegionGetTheirSectorAndZone() {
         listOf(
             Expected(Place("Brauneck", 47.6656, 11.5214), FoehnSector.TYROL, FoehnZone.NORTH_FAR),
-            Expected(Place("Innsbruck", 47.2692, 11.4041), FoehnSector.TYROL, FoehnZone.TYROL_NORTH_VALLEY),
-            Expected(Place("Mayrhofen", 47.1667, 11.8667), FoehnSector.TYROL, FoehnZone.TYROL_NORTH_RIDGE),
+            Expected(Place("Innsbruck", 47.2692, 11.4041), FoehnSector.TYROL, FoehnZone.NORTH_VALLEY),
+            Expected(Place("Mayrhofen", 47.1667, 11.8667), FoehnSector.TYROL, FoehnZone.NORTH_RIDGE),
             Expected(Place("Sterzing", 46.8967, 11.4306), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_RIDGE),
             Expected(Place("Merano", 46.6713, 11.1525), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
             Expected(Place("Schlanders", 46.6276, 10.7739), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
             Expected(Place("Brixen", 46.7176, 11.6572), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
             Expected(Place("Lienz", 46.8297, 12.7697), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
             Expected(Place("Bolzano", 46.4983, 11.3548), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_FAR),
-            Expected(Place("Mühlbach", 46.7969, 11.6669), FoehnSector.TYROL, FoehnZone.TYROL_PUSTER),
-            Expected(Place("Bruneck", 46.7966, 11.9375), FoehnSector.TYROL, FoehnZone.TYROL_PUSTER),
-            Expected(Place("Innichen", 46.7331, 12.2811), FoehnSector.TYROL, FoehnZone.TYROL_PUSTER),
-            Expected(Place("Altdorf", 46.8804, 8.6444), FoehnSector.SWISS, FoehnZone.NORTH_NEAR),
-            Expected(Place("Locarno", 46.1670, 8.7943), FoehnSector.SWISS, FoehnZone.SOUTH_MIDDLE),
-            Expected(Place("Lugano", 46.0037, 8.9511), FoehnSector.SWISS, FoehnZone.SOUTH_FAR),
-            Expected(Place("Fiesch", 46.4000, 8.1350), FoehnSector.SWISS, FoehnZone.NORTH_NEAR),
+            Expected(Place("Mühlbach", 46.7969, 11.6669), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
+            Expected(Place("Bruneck", 46.7966, 11.9375), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
+            Expected(Place("Innichen", 46.7331, 12.2811), FoehnSector.TYROL, FoehnZone.TYROL_SOUTH_VALLEY),
+            Expected(Place("Altdorf", 46.8804, 8.6444), FoehnSector.SWISS, FoehnZone.NORTH_VALLEY),
+            Expected(Place("Locarno", 46.1670, 8.7943), FoehnSector.SWISS, FoehnZone.SWISS_SOUTH_VALLEY),
+            Expected(Place("Lugano", 46.0037, 8.9511), FoehnSector.SWISS, FoehnZone.SWISS_SOUTH_FAR),
+            Expected(Place("Fiesch", 46.4000, 8.1350), FoehnSector.SWISS, FoehnZone.NORTH_RIDGE),
             Expected(Place("Saentis", 47.2494, 9.3433), FoehnSector.SWISS, FoehnZone.NORTH_FAR),
-            Expected(Place("Aosta", 45.7370, 7.3201), FoehnSector.SWISS, FoehnZone.SOUTH_MIDDLE),
+            Expected(Place("Aosta", 45.7370, 7.3201), FoehnSector.SWISS, FoehnZone.SWISS_SOUTH_VALLEY),
         ).forEach { expected ->
             val place = assertNotNull(FoehnRegion.locate(expected.place.latitude, expected.place.longitude))
             assertEquals(expected.sector, place.sector, expected.place.name)
@@ -92,7 +92,7 @@ class FoehnRegionTest {
             val located = assertNotNull(FoehnRegion.locate(place.latitude, place.longitude), place.name)
             assertTrue(located.inWesternException, place.name)
             assertTrue(located.ridge.distanceKm < FoehnRegion.NORTH_NEAR_LIMIT_KM, place.name)
-            assertEquals(FoehnZone.NORTH_FAR, located.zone, place.name)
+            assertEquals(FoehnZone.NORTH_WEST, located.zone, place.name)
         }
     }
 
@@ -107,7 +107,7 @@ class FoehnRegionTest {
         ).forEach { place ->
             val located = assertNotNull(FoehnRegion.locate(place.latitude, place.longitude), place.name)
             assertFalse(located.inWesternException, place.name)
-            assertEquals(FoehnZone.NORTH_NEAR, located.zone, place.name)
+            assertTrue(located.zone == FoehnZone.NORTH_RIDGE || located.zone == FoehnZone.NORTH_VALLEY, place.name)
         }
     }
 
@@ -122,15 +122,17 @@ class FoehnRegionTest {
     fun zonesChangeAtTheirLimits() {
         fun zone(side: RidgeSide, km: Double) = FoehnRegion.zoneOf(RidgePosition(side, km), inException = false)
 
-        assertEquals(FoehnZone.NORTH_NEAR, zone(RidgeSide.NORTH, 0.0))
-        assertEquals(FoehnZone.NORTH_NEAR, zone(RidgeSide.NORTH, 65.0))
+        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 0.0))
+        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 15.0))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.01))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 65.0))
         assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.01))
-        assertEquals(FoehnZone.SOUTH_NEAR, zone(RidgeSide.SOUTH, 0.0))
-        assertEquals(FoehnZone.SOUTH_NEAR, zone(RidgeSide.SOUTH, 15.0))
-        assertEquals(FoehnZone.SOUTH_MIDDLE, zone(RidgeSide.SOUTH, 15.01))
-        assertEquals(FoehnZone.SOUTH_MIDDLE, zone(RidgeSide.SOUTH, 50.0))
-        assertEquals(FoehnZone.SOUTH_FAR, zone(RidgeSide.SOUTH, 50.01))
-        assertEquals(FoehnZone.NORTH_FAR, FoehnRegion.zoneOf(RidgePosition(RidgeSide.NORTH, 10.0), inException = true))
+        assertEquals(FoehnZone.SWISS_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 0.0))
+        assertEquals(FoehnZone.SWISS_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 15.0))
+        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.01))
+        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 50.0))
+        assertEquals(FoehnZone.SWISS_SOUTH_FAR, zone(RidgeSide.SOUTH, 50.01))
+        assertEquals(FoehnZone.NORTH_WEST, FoehnRegion.zoneOf(RidgePosition(RidgeSide.NORTH, 10.0), inException = true))
     }
 
     @Test
@@ -138,16 +140,16 @@ class FoehnRegionTest {
         fun zone(side: RidgeSide, km: Double, puster: Boolean = false) =
             FoehnRegion.tyrolZoneOf(RidgePosition(side, km), inPusterValley = puster)
 
-        assertEquals(FoehnZone.TYROL_NORTH_RIDGE, zone(RidgeSide.NORTH, 15.0))
-        assertEquals(FoehnZone.TYROL_NORTH_VALLEY, zone(RidgeSide.NORTH, 15.01))
-        assertEquals(FoehnZone.TYROL_NORTH_VALLEY, zone(RidgeSide.NORTH, 65.0))
+        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 15.0))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.01))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 65.0))
         assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.01), "the Bavarian mountains")
         assertEquals(FoehnZone.TYROL_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 15.0))
         assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.01))
         assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 40.0))
         assertEquals(FoehnZone.TYROL_SOUTH_FAR, zone(RidgeSide.SOUTH, 40.01))
         assertEquals(FoehnZone.TYROL_SOUTH_FAR, zone(RidgeSide.SOUTH, 85.0))
-        assertEquals(FoehnZone.TYROL_PUSTER, zone(RidgeSide.SOUTH, 30.0, puster = true))
+        assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 45.0, puster = true), "the Puster valley")
         assertEquals(FoehnZone.TYROL_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 10.0, puster = true), "the ridge zone first")
     }
 

@@ -217,10 +217,12 @@ private fun Resources.forecastFoehnStrings(): ForecastFoehnStrings = ForecastFoe
     helpThermals = getString(R.string.forecast_foehn_help_thermals),
     helpDays = getString(R.string.forecast_foehn_help_days),
     helpRule = getString(R.string.forecast_foehn_help_rule),
-    twoStepsNote = getString(R.string.forecast_foehn_two_steps_note),
-    southTyrolNote = getString(R.string.forecast_foehn_south_tyrol_note),
-    launchHeightNote = getString(R.string.forecast_foehn_launch_height_note),
-    heightUnknownNote = getString(R.string.forecast_foehn_height_unknown_note),
+    tenths = getString(R.string.forecast_foehn_tenths),
+    valleyLine = getString(R.string.forecast_foehn_valley_line),
+    dangerLine = getString(R.string.forecast_foehn_danger_line),
+    dangerHalfLine = getString(R.string.forecast_foehn_danger_half_line),
+    smallPrint = getString(R.string.forecast_foehn_small_print),
+    helpAloft = getString(R.string.forecast_foehn_help_aloft),
 )
 
 /** The list of places. A `%s` stays for the value the shared list puts in. */

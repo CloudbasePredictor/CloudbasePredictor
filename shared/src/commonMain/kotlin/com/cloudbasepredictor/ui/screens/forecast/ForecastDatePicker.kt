@@ -121,7 +121,13 @@ internal fun ForecastDayChip(
         }
     }
     val chipModifier = Modifier.testTag("${ForecastTestTags.DAY_CHIP_PREFIX}$index")
-    ForecastFoehnMarkedChip(mark = dayChip.foehnMark, index = index, modifier = modifier, compact = compact) {
+    ForecastFoehnMarkedChip(
+        mark = dayChip.foehnMark,
+        index = index,
+        modifier = modifier,
+        compact = compact,
+        tenths = dayChip.foehnTenths,
+    ) {
         if (!compact) {
             FilterChip(
                 selected = selected,

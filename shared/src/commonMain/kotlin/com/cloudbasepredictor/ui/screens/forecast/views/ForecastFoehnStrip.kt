@@ -46,7 +46,9 @@ import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.screens.forecast.foehnDayMark
+import com.cloudbasepredictor.ui.screens.forecast.isLevel
 import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
+import com.cloudbasepredictor.ui.screens.forecast.stripLabel
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.sqrt
 
@@ -150,6 +152,8 @@ private fun hourText(hour: Int): String = "${hour.toString().padStart(2, '0')}:0
 /**
  * The strip of the foehn hours for a chart whose plot starts [plotStart] from the left and fills the rest. The
  * columns of the plot come from [columnsForWidth], which gets the plot width in pixels. A tap opens the sheet.
+ * [label] names the day, such as "Foehn likely · 6 of 10"; it stands on the longest run of the day's strongest
+ * level where it fits, else the word of the level does.
  */
 @Composable
 fun ForecastFoehnStrip(
@@ -160,6 +164,7 @@ fun ForecastFoehnStrip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     touchBelow: Dp = FOEHN_STRIP_TOUCH_EXTRA / 2,
+    label: String? = null,
 ) {
     val colors = foehnColors()
     val wordStyle = remember(colors) {
@@ -167,9 +172,10 @@ fun ForecastFoehnStrip(
     }
     // The name lists the hours as they are, without the columns of a narrow chart.
     val hourColumns = remember(signals) { signals.keys.sorted().map(::listOf) }
-    val description = remember(signals, strings) {
+    val description = remember(signals, strings, label) {
         val text = foehnRunsText(foehnStripRuns(hourColumns, signals), hourColumns, strings)
-        "${strings.title}: $text"
+        // The title first: the name starts with it on every day.
+        listOfNotNull("${strings.title}: $text", label).joinToString(". ")
     }
     // The touch area is taller than the drawn strip: by touchBelow below it and the rest of the extra above it.
     Box(
@@ -188,6 +194,7 @@ fun ForecastFoehnStrip(
             plotStart = plotStart,
             colors = colors,
             wordStyle = wordStyle,
+            label = label,
             modifier = Modifier.padding(top = FOEHN_STRIP_TOUCH_EXTRA - touchBelow),
         )
     }
@@ -201,6 +208,7 @@ private fun FoehnStripCanvas(
     plotStart: Dp,
     colors: FoehnColors,
     wordStyle: TextStyle,
+    label: String?,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -226,7 +234,9 @@ private fun FoehnStripCanvas(
         val columns = columnsForWidth(plotWidth)
         if (columns.isEmpty()) return@Canvas
         val columnWidth = plotWidth / columns.size
-        foehnStripRuns(columns, signals).forEach { run ->
+        val runs = foehnStripRuns(columns, signals)
+        val labelled = labelledRun(runs)
+        runs.forEach { run ->
             val rect = Rect(
                 left = plotLeft + run.first * columnWidth + 1.dp.toPx(),
                 top = barTop,
@@ -235,22 +245,31 @@ private fun FoehnStripCanvas(
             )
             if (rect.width <= 0f) return@forEach
             drawFoehnFill(run.signal, rect, colors)
-            drawFoehnWord(strings.level(run.signal), run.signal, rect, textMeasurer, wordStyle, colors)
+            val words = listOfNotNull(label.takeIf { run == labelled }, strings.level(run.signal))
+            drawFoehnWord(words, run.signal, rect, textMeasurer, wordStyle, colors)
         }
     }
 }
 
-/** The word of a level in the middle of its part of the strip, when it fits there. */
+/** The longest run of the strongest level of the day, which carries the label of the day; null without a level. */
+fun labelledRun(runs: List<FoehnStripRun>): FoehnStripRun? {
+    val strongest = runs.filter { it.signal.isLevel }.maxOfOrNull { it.signal.ordinal } ?: return null
+    return runs.filter { it.signal.ordinal == strongest }.maxByOrNull { it.count }
+}
+
+/** The first of [words] that fits in the middle of its part of the strip, if one does. */
 private fun DrawScope.drawFoehnWord(
-    word: String,
+    words: List<String>,
     signal: FoehnSignal,
     rect: Rect,
     textMeasurer: TextMeasurer,
     wordStyle: TextStyle,
     colors: FoehnColors,
 ) {
-    val layout = textMeasurer.measureCanvasText(word, wordStyle)
-    if (layout.size.width + 8.dp.toPx() > rect.width) return
+    val margin = 8.dp.toPx()
+    val (word, layout) = words.asSequence()
+        .map { it to textMeasurer.measureCanvasText(it, wordStyle) }
+        .firstOrNull { (_, layout) -> layout.size.width + margin <= rect.width } ?: return
     val baseline = centeredBaseline(layout)
     val left = rect.center.x - layout.size.width / 2f
     if (signal == FoehnSignal.STRONG) {
@@ -409,6 +428,8 @@ private fun ForecastFoehnStripPreview() {
                     plotStart = 60.dp,
                     onClick = {},
                     modifier = Modifier.padding(vertical = 4.dp),
+                    label = ForecastFoehnPreviewData.foehn.stripLabel(englishForecastFoehnStrings)
+                        .takeIf { _ -> it == ForecastFoehnPreviewData.risingDayHours },
                 )
             }
         }

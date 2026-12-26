@@ -1,49 +1,32 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.foehn.FoehnLevelDay
-import com.cloudbasepredictor.data.foehn.FoehnPlaceWeather
 import com.cloudbasepredictor.data.foehn.FoehnState
-import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
 import com.cloudbasepredictor.domain.foehn.FoehnDayInput
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
-import com.cloudbasepredictor.domain.foehn.FoehnPlaceHour
-import com.cloudbasepredictor.domain.foehn.FoehnSector
+import com.cloudbasepredictor.domain.foehn.FoehnProbability
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.FoehnZone
 import com.cloudbasepredictor.domain.foehn.RidgeSide
-import com.cloudbasepredictor.domain.foehn.TyrolFoehnRule
-import kotlin.math.exp
+import com.cloudbasepredictor.domain.foehn.centralEuropeanUtcOffsetHours
 import kotlin.math.roundToInt
 
 /** The hours of the charts, 6:00 to 22:00; the marks of a day count only these. */
 val FOEHN_SHOWN_HOURS: IntRange = 6..22
 
-/** A text of the sheet and the help for places whose rule has more terms than the pressure. */
-enum class ForecastFoehnNote {
-    /** North Tyrol up to 65 km: "possible" from the pressure, "likely" with a term at the place. */
-    TWO_STEPS,
-
-    /** South of the ridge in the Tyrol sector: north foehn by its own rules. */
-    SOUTH_TYROL,
-
-    /** South of the ridge in Tyrol from the launch height up: the level comes from the gust and wind at the place. */
-    LAUNCH_HEIGHT,
-
-    /** South of the ridge in Tyrol without the height of the place: no rule can be chosen, so no levels. */
-    HEIGHT_UNKNOWN,
-}
-
 /**
  * What the forecast shows of foehn at a place of the region. Outside the region, while the setting is off and while
  * the pressure is still asked for, the forecast has none of it.
  *
- * @property southPointName the south point of the pair of the curve; south of the ridge in Tyrol near the ridge
- *   Merano, and its north point Landeck
+ * @property southPointName the south point of the sector's pair, always the same pair for the curve and the levels
  * @property selectedDayHours the signal of every hour of [FOEHN_SHOWN_HOURS] on the selected day, or null when that
  *   day has neither a level nor a missing value: the charts then keep their height
  * @property selectedDayMark the strongest level of the selected day, [FoehnSignal.NO_DATA] without one but with a
  *   missing value, or null
+ * @property selectedDayProbability the numbers of the selected day: on how many of 10 such days foehn came to the
+ *   valley stations of the zone and dangerous foehn to the landing; null where no number is shown
+ * @property hasNumber whether the zone has numbers at all; where its data are too thin only the word stands
  * @property days the pressure difference of the days with levels, for the curve of the sheet; after a failed
  *   download with nothing saved, the days of the levels without values
  */
@@ -56,12 +39,13 @@ data class ForecastFoehnUiModel(
     val northPointName: String,
     val selectedDayHours: Map<Int, FoehnSignal>?,
     val selectedDayMark: FoehnSignal?,
+    val selectedDayProbability: FoehnProbability? = null,
+    val hasNumber: Boolean = true,
     val days: List<ForecastFoehnDay>,
     /** A newer download failed; the values are the last saved ones. */
     val isStale: Boolean,
     /** The download failed and nothing is saved: no values at all. */
     val isUnavailable: Boolean = false,
-    val note: ForecastFoehnNote? = null,
 )
 
 /**
@@ -77,6 +61,10 @@ data class ForecastFoehnDay(
     val strongHpa: Double?,
 )
 
+/** The label of the selected day for the strip, such as "Foehn likely · 6 of 10"; null without a level. */
+fun ForecastFoehnUiModel.stripLabel(strings: ForecastFoehnStrings): String? =
+    strings.dayLabel(selectedDayMark?.takeIf { it.isLevel }, selectedDayProbability?.foehnTenths)
+
 /** The day chips with the foehn mark of each day, and the foehn of the place; see [buildForecastFoehn]. */
 data class ForecastFoehnPresentation(
     val dayChips: List<ForecastDayChipUiModel>,
@@ -86,15 +74,14 @@ data class ForecastFoehnPresentation(
 /**
  * The foehn of [state] for the forecast, or null when nothing of it is shown: outside the region, with the setting
  * off ([state] null) and while the pressure loads. Days beyond the days with levels get no mark, and so do days the
- * rule of the place gives no level for. [weather] is the place's own forecast, for rules that need it.
+ * rule of the place gives no level for. A chip with a mark also gets the day's number where the zone has one.
  */
 fun buildForecastFoehn(
     state: FoehnState?,
     dayChips: List<ForecastDayChipUiModel>,
     selectedDayIndex: Int,
-    weather: FoehnPlaceWeather = FoehnPlaceWeather.NONE,
 ): ForecastFoehnPresentation? {
-    val levelDays = state?.levelDays(dayChips, weather) ?: return null
+    val levelDays = state?.levelDays(dayChips) ?: return null
     val place = state.place
     val levelsByDate = levelDays.associateBy { it.date }
     val signalsByDay = dayChips.map { chip ->
@@ -104,6 +91,7 @@ fun buildForecastFoehn(
         }
     }
     val marks = signalsByDay.map { it?.values?.let(::foehnDayMark) }
+    val probabilities = dayChips.map { chip -> levelsByDate[chip.date]?.probability }
     val selectedHours = signalsByDay.getOrNull(selectedDayIndex)
     val selectedMark = marks.getOrNull(selectedDayIndex)
     val chipTitles = dayChips.associate { it.date to it.title }
@@ -118,78 +106,47 @@ fun buildForecastFoehn(
             strongHpa = day.chart.strongHpa,
         )
     }
-    val chart = levelDays.firstOrNull()?.chart
-        ?: place.chart(FoehnDayInput(dayChips.firstOrNull()?.date?.monthOfIsoDate() ?: 1, 0, weather.elevationM))
+    val chart = levelDays.firstOrNull()?.chart ?: place.chart(dayChips.firstOrNull()?.date.dayInput(0))
     return ForecastFoehnPresentation(
-        dayChips = dayChips.mapIndexed { index, chip -> chip.copy(foehnMark = marks[index]) },
+        dayChips = dayChips.mapIndexed { index, chip ->
+            val mark = marks[index]
+            val tenths = probabilities[index]?.foehnTenths?.takeIf { mark?.isLevel == true }
+            chip.copy(foehnMark = mark, foehnTenths = tenths)
+        },
         foehn = ForecastFoehnUiModel(
             side = place.ridge.side,
             distanceKm = place.ridge.distanceKm.roundToInt(),
-            oftenMissesValley = place.zone == FoehnZone.NORTH_FAR,
+            oftenMissesValley = place.zone == FoehnZone.NORTH_FAR || place.zone == FoehnZone.NORTH_WEST,
             southPointName = chart.south.name,
             northPointName = chart.north.name,
             selectedDayHours = selectedHours.takeIf { selectedMark != null },
             selectedDayMark = selectedMark,
+            selectedDayProbability = probabilities.getOrNull(selectedDayIndex)
+                ?.takeIf { selectedMark?.isLevel == true },
+            hasNumber = place.zone.hasNumber,
             days = days,
             isStale = (state as? FoehnState.Ready)?.isStale == true,
             isUnavailable = state is FoehnState.Unavailable,
-            note = place.note(weather.elevationM),
         ),
     )
 }
 
 /** The days with levels; null while the pressure loads. After a failed download they stand without values. */
-private fun FoehnState.levelDays(
-    dayChips: List<ForecastDayChipUiModel>,
-    weather: FoehnPlaceWeather,
-): List<FoehnLevelDay>? = when (this) {
+private fun FoehnState.levelDays(dayChips: List<ForecastDayChipUiModel>): List<FoehnLevelDay>? = when (this) {
     is FoehnState.Loading -> null
-    is FoehnState.Ready -> levelDays(weather)
+    is FoehnState.Ready -> levelDays()
     is FoehnState.Unavailable -> dayChips.take(FOEHN_FORECAST_DAYS).mapIndexedNotNull { index, chip ->
-        val day = FoehnDayInput(chip.date.monthOfIsoDate() ?: 1, index, weather.elevationM)
+        val day = chip.date.dayInput(index)
         if (place.hasLevels(day)) FoehnLevelDay(chip.date, index, place.chart(day), emptyList()) else null
     }
 }
 
-private fun FoehnPlace.note(elevationM: Double?): ForecastFoehnNote? = when {
-    sector != FoehnSector.TYROL || ridge.side != RidgeSide.SOUTH -> northNote
-    elevationM == null -> ForecastFoehnNote.HEIGHT_UNKNOWN
-    TyrolFoehnRule.isLaunchHeight(elevationM) -> ForecastFoehnNote.LAUNCH_HEIGHT
-    else -> ForecastFoehnNote.SOUTH_TYROL
-}
-
-private val FoehnPlace.northNote: ForecastFoehnNote?
-    get() = ForecastFoehnNote.TWO_STEPS.takeIf {
-        zone == FoehnZone.TYROL_NORTH_RIDGE || zone == FoehnZone.TYROL_NORTH_VALLEY
-    }
-
-/**
- * The weather of the place's own forecast that the foehn rules of Tyrol need: its height, and per hour the gust, the
- * wind direction at 10 m and the relative humidity at 2 m from the temperature and the dew point.
- */
-fun HourlyForecastData.toFoehnPlaceWeather(): FoehnPlaceWeather = FoehnPlaceWeather(
-    elevationM = elevation,
-    hours = hourlyPoints.groupBy { it.date }.mapValues { (_, points) ->
-        points.associate { point ->
-            point.hour to FoehnPlaceHour(
-                gustKmh = point.windGusts10mKmh,
-                relativeHumidityPercent = relativeHumidityPercent(point.temperature2mC, point.dewPoint2mC),
-                windDirectionDeg = point.windDirection10mDeg,
-            )
-        }
-    },
+/** The rule's input for the day of this ISO date, [index] days after the first day. */
+private fun String?.dayInput(index: Int): FoehnDayInput = FoehnDayInput(
+    month = this?.monthOfIsoDate() ?: 1,
+    dayIndex = index,
+    utcOffsetHours = this?.let(::centralEuropeanUtcOffsetHours) ?: 1,
 )
-
-/** Relative humidity, percent, by the Magnus formula over water; null without both values. */
-internal fun relativeHumidityPercent(temperatureC: Double?, dewPointC: Double?): Double? {
-    if (temperatureC == null || dewPointC == null) return null
-    fun saturation(celsius: Double) = exp(MAGNUS_A * celsius / (MAGNUS_B + celsius))
-    return (PERCENT * saturation(dewPointC) / saturation(temperatureC)).coerceIn(0.0, PERCENT)
-}
-
-private const val MAGNUS_A = 17.625
-private const val MAGNUS_B = 243.04
-private const val PERCENT = 100.0
 
 /**
  * The mark of a day with [signals]: its strongest level; [FoehnSignal.NO_DATA] when there is none but a value is

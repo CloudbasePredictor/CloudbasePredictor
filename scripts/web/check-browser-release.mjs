@@ -3184,9 +3184,9 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
   for (const view of ["thermic", "wind"]) {
     await open(MOCK_LOCATION, view, 0);
     await checkEventually(
-      `${view}: a day with strong foehn has the strip above the time axis`,
+      `${view}: a day with dangerous foehn has the strip above the time axis`,
       async () => stripOf(await accessibilitySnapshot(client))?.name,
-      (name) => name?.includes("strong") === true,
+      (name) => name?.includes("dangerous") === true,
     );
   }
   await checkEventually(

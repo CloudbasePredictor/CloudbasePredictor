@@ -68,4 +68,5 @@ object ForecastTestTags {
     const val FOEHN_STRIP = "forecast_foehn_strip"
     const val FOEHN_DAY_MARK_PREFIX = "forecast_foehn_day_mark_"
     const val FOEHN_SHEET = "forecast_foehn_sheet"
+    const val FOEHN_PROBABILITY = "forecast_foehn_probability"
 }

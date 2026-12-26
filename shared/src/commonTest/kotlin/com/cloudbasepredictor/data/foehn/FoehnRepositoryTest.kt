@@ -32,6 +32,7 @@ class FoehnRepositoryTest {
     private val unasked = mutableListOf<Boolean>()
     private var now = DECEMBER_24_10_H
     private var difference = 2.5
+    private var humidity = 30.0
     private var failure: Exception? = null
 
     private fun repository() = FoehnRepository(
@@ -134,9 +135,11 @@ class FoehnRepositoryTest {
             listOf("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"),
             ready.days.map { it.date },
         )
-        assertEquals(FoehnZone.TYROL_NORTH_VALLEY, ready.place.zone)
-        assertEquals(FoehnSignal.LIKELY, ready.signalAt("2026-12-24", 14))
+        assertEquals(FoehnZone.NORTH_VALLEY, ready.place.zone)
+        // North of the ridge in winter "possible" is the highest level.
+        assertEquals(FoehnSignal.POSSIBLE, ready.signalAt("2026-12-24", 14))
         assertEquals(2.5, ready.levelDays()[0].hours[14].pressureDifferenceHpa)
+        assertEquals(ready.levelDays()[0].probability, ready.levelDays()[4].probability, "all five days alike")
         assertNull(ready.signalAt("2026-12-29", 14), "a sixth day has no levels")
         assertFalse(ready.isStale)
     }
@@ -172,17 +175,19 @@ class FoehnRepositoryTest {
     }
 
     @Test
-    fun theWinterLimitsFollowTheDateOfTheHour() = runTest {
-        difference = -5.0
+    fun theWinterTableFollowsTheDateOfTheDay() = runTest {
+        difference = 6.5
 
-        val december = assertIs<FoehnState.Ready>(repository().observe(LOCARNO.first, LOCARNO.second).settled())
+        val december = assertIs<FoehnState.Ready>(repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled())
         store.deleteAll()
         now = JUNE_15_11_H
-        val june = assertIs<FoehnState.Ready>(repository().observe(LOCARNO.first, LOCARNO.second).settled())
+        val june = assertIs<FoehnState.Ready>(repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled())
 
-        assertEquals(FoehnZone.SOUTH_MIDDLE, june.place.zone)
         assertEquals(FoehnSignal.POSSIBLE, december.signalAt("2026-12-24", 12))
         assertEquals(FoehnSignal.LIKELY, june.signalAt("2026-06-15", 12))
+        val winter = requireNotNull(december.levelDays()[0].probability)
+        val summer = requireNotNull(june.levelDays()[0].probability)
+        assertTrue(winter.foehnTenths < summer.foehnTenths, "fewer foehn days in the valley in winter")
     }
 
     @Test
@@ -202,7 +207,7 @@ class FoehnRepositoryTest {
     @Test
     fun anAnswerSavedWithOtherPointsIsAskedForAgain() = runTest {
         repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
-        // The first version saved Bolzano and Innsbruck only.
+        // The first version saved Bolzano and Innsbruck without the humidity.
         val saved = requireNotNull(store.read("foehn:bolzano-innsbruck", "icon_seamless"))
         store.upsert(
             saved.copy(
@@ -219,18 +224,22 @@ class FoehnRepositoryTest {
     }
 
     @Test
-    fun southTyrolHasNorthFoehnWithItsOwnPair() = runTest {
-        difference = -5.0
+    fun southOfTheRidgeDryAirAtTheSouthPointGivesTheDryTable() = runTest {
+        difference = -8.0
 
-        val bolzano = assertIs<FoehnState.Ready>(repository().observe(BOLZANO.first, BOLZANO.second).settled())
+        val dry = assertIs<FoehnState.Ready>(repository().observe(BOLZANO.first, BOLZANO.second).settled())
+        store.deleteAll()
+        humidity = 80.0
+        val moist = assertIs<FoehnState.Ready>(repository().observe(BOLZANO.first, BOLZANO.second).settled())
 
-        assertEquals(FoehnZone.TYROL_SOUTH_FAR, bolzano.place.zone)
-        // Today needs the temperatures: one height and one temperature at all points, a mixed atmosphere.
-        val valley = FoehnPlaceWeather(elevationM = 262.0, hours = emptyMap())
-        assertEquals(FoehnSignal.LIKELY, bolzano.signalAt("2026-12-24", 12, valley))
-        assertEquals(-5.0, bolzano.levelDays(valley)[0].hours[12].pressureDifferenceHpa)
-        // Without the height of the place the rule cannot choose between a valley and a launch.
-        assertEquals(FoehnSignal.NO_DATA, bolzano.signalAt("2026-12-24", 12))
+        assertEquals(FoehnZone.TYROL_SOUTH_FAR, dry.place.zone)
+        assertEquals(-8.0, dry.levelDays()[0].hours[12].pressureDifferenceHpa)
+        assertEquals(FoehnSignal.LIKELY, dry.signalAt("2026-12-24", 12))
+        assertEquals(FoehnSignal.POSSIBLE, moist.signalAt("2026-12-24", 12), "moist days stay possible")
+        assertTrue(
+            requireNotNull(dry.levelDays()[0].probability).foehnTenths >
+                requireNotNull(moist.levelDays()[0].probability).foehnTenths,
+        )
     }
 
     @Test
@@ -383,10 +392,7 @@ class FoehnRepositoryTest {
     /** The first state after loading; the flow itself goes on while it is collected. */
     private suspend fun Flow<FoehnState?>.settled(): FoehnState? = first { it !is FoehnState.Loading }
 
-    /**
-     * Five local days from the date of [now], every hour with the same [difference] of the pair; the other points
-     * have the north pressure. All points stand at one height with one temperature: no cold air in a valley.
-     */
+    /** Five local days from the date of [now], every hour with the same [difference] of the pair and [humidity]. */
     private fun series(sector: FoehnSector, difference: Double): FoehnPressureSeries {
         val firstDay = if (now >= DECEMBER_24_10_H) 24 else 15
         val month = if (now >= DECEMBER_24_10_H) "12" else "06"
@@ -398,11 +404,11 @@ class FoehnRepositoryTest {
                     date = date,
                     hour = hour,
                     pressureHpa = points.mapIndexed { index, _ -> if (index == 0) 1_015.0 + difference else 1_015.0 },
-                    temperatureC = if (sector.needsTemperature) points.map { 5.0 } else emptyList(),
+                    humidityPercent = if (sector.needsHumidity) points.map { humidity } else emptyList(),
                 )
             }
         }
-        return FoehnPressureSeries(sector.key, points.map { it.name }, points.map { 500.0 }, hours)
+        return FoehnPressureSeries(sector.key, points.map { it.name }, sector.needsHumidity, hours)
     }
 
     private companion object {
