@@ -140,7 +140,8 @@ internal fun WebAddSharedFavoritesDialog(
     onOpenPlace: (PlaceLocation) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val strings = LocalWebStrings.current.favoritesShare
+    val webStrings = LocalWebStrings.current
+    val strings = webStrings.favoritesShare
     val openInApp: @Composable () -> Unit = {
         TextButton(
             onClick = {
@@ -152,7 +153,11 @@ internal fun WebAddSharedFavoritesDialog(
         }
     }
     AddSharedFavoritesDialog(
-        strings = strings.share,
+        // The browser hears of no check box state: the name carries it, as on the other choices here.
+        strings = strings.share.copy(
+            selectedState = webStrings.stateSelected,
+            notSelectedState = webStrings.stateNotSelected,
+        ),
         platform = WebForecastScreenPlatform,
         plan = plan,
         selection = selection,

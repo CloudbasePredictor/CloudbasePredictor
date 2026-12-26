@@ -29,6 +29,12 @@ data class FavoritesShareStrings(
     val incompleteLink: String,
     val close: String,
     val cancel: String,
+    /**
+     * Added to the name of a ticked check box, and [notSelectedState] to that of another one, where the
+     * platform does not tell the state itself: on the web. Android reads it out on its own.
+     */
+    val selectedState: String = "",
+    val notSelectedState: String = "",
 )
 
 /** Copies the link where the platform has no share menu of its own: [label] on the button, then [copiedMessage]. */

@@ -113,9 +113,13 @@ private fun NewPlaces(
                 showForecastLabel = strings.showForecast,
                 onOpen = { onOpenPlace(place.toPlaceLocation()) },
             ) {
-                val label = strings.addPlace.replace("%s", place.name)
+                val isTicked = selection.isTicked(place)
+                val state = if (isTicked) strings.selectedState else strings.notSelectedState
+                val label = listOf(strings.addPlace.replace("%s", place.name), state)
+                    .filter(String::isNotEmpty)
+                    .joinToString(" ")
                 Checkbox(
-                    checked = selection.isTicked(place),
+                    checked = isTicked,
                     onCheckedChange = { onSelectionChange(selection.toggled(place)) },
                     modifier = Modifier.semantics { contentDescription = label },
                 )
