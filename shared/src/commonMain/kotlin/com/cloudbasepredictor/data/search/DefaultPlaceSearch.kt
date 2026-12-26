@@ -152,7 +152,7 @@ class DefaultPlaceSearch(
     )
 
     companion object {
-        /** Long enough to skip the letters of a word typed in one go, short enough to feel immediate. */
+        /** The pause after the last typed character before the geocoder is asked (owner rule: 400 ms). */
         const val DEFAULT_TOWN_DEBOUNCE_MILLIS = 400L
 
         /** Launch sites need two characters: one matches thousands of names. */

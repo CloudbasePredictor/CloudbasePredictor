@@ -146,6 +146,33 @@ class DefaultPlaceSearchTest {
     }
 
     @Test
+    fun aSlowAnswerToAnOldQueryNeverReplacesTheNewerOne() = runTest {
+        val search = placeSearch(
+            towns = { query ->
+                if (query == "bern") {
+                    delay(SLOW_REQUEST_MILLIS)
+                    listOf(town("Bern", 46.95, 7.45))
+                } else {
+                    listOf(town("Berneck", 47.42, 9.61))
+                }
+            },
+        )
+        val typing = flow {
+            emit(PlaceSearchQuery("bern"))
+            // The first request has started and is still waiting for its answer.
+            delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + REQUEST_IN_FLIGHT_MILLIS)
+            emit(PlaceSearchQuery("berne"))
+        }
+
+        val states = search.results(typing).toList()
+
+        assertEquals(listOf("bern", "berne"), townRequests)
+        assertTrue(states.none { state -> state.results.any { it.name == "Bern" } }, "the slow answer is dropped")
+        assertEquals(listOf("Berneck"), states.last().results.map { it.name })
+        assertEquals("berne", states.last().query.text)
+    }
+
+    @Test
     fun withoutNetworkTownsAreOfflineAndTheOfflineSourcesStillAnswer() = runTest {
         val search = placeSearch(towns = { throw RemoteConnectionException(IllegalStateException("no route")) })
 
@@ -259,6 +286,7 @@ class DefaultPlaceSearchTest {
     private companion object {
         const val TYPING_INTERVAL_MILLIS = 120L
         const val SLOW_REQUEST_MILLIS = 5_000L
+        const val REQUEST_IN_FLIGHT_MILLIS = 1_000L
         val BASSANO = SearchOrigin(45.77, 11.73)
 
         val INDEX = LaunchSiteNameIndex(
