@@ -56,6 +56,8 @@ internal fun ForecastFoehnMarkedChip(
         Box(modifier = modifier) { chip() }
         return
     }
+    // Large text reaches nearer the corner: the badge moves a little further out of the way.
+    val shift = if (LocalDensity.current.fontScale > MAX_FONT_SCALE_WITH_NUMBER) LARGE_TEXT_MARK_SHIFT else 0.dp
     Box(modifier = modifier) {
         chip()
         ForecastFoehnDayMark(
@@ -65,7 +67,10 @@ internal fun ForecastFoehnMarkedChip(
             tenths = tenths.takeIf { mark.isLevel && LocalDensity.current.fontScale <= MAX_FONT_SCALE_WITH_NUMBER },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = 4.dp, y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG))
+                .offset(
+                    x = 4.dp + shift,
+                    y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG + shift / 2),
+                )
                 .testTag("${ForecastTestTags.FOEHN_DAY_MARK_PREFIX}$index"),
         )
     }
@@ -160,6 +165,8 @@ private val MARK_TEXT_SIZE = 10.dp
 
 /** Above this font scale the badge shows the dot without the number; its name still says it. */
 private const val MAX_FONT_SCALE_WITH_NUMBER = 1.15f
+
+private val LARGE_TEXT_MARK_SHIFT = 4.dp
 
 @Preview(name = "Foehn day marks", showBackground = true)
 @Composable
