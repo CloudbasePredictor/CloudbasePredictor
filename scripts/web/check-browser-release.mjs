@@ -1951,8 +1951,35 @@ async function exerciseDialogsOverMap(client, appUrl) {
     // The "⋮" of a row deletes its favorite after the question; the list stays open.
     await clickControlWithMouse(client, star, timeout);
     await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before a removal`);
+    const beforeRemoval = await storedFavorites();
     await clickControlWithMouse(client, `Actions for ${removed}`, timeout);
-    await clickControlWithMouse(client, "Delete", timeout);
+    // The second tap of a double tap on Delete must not answer the question that the first one opens.
+    await waitForBrowserPaint(client);
+    const deleteAction = await requiredBounds(client, "Delete");
+    const deleteCenter = { x: deleteAction.x + deleteAction.width / 2, y: deleteAction.y + deleteAction.height / 2 };
+    await clickPoint(client, deleteCenter);
+    await clickPoint(client, deleteCenter);
+    await delay(1_000);
+    check(`${label} a double tap on Delete removes nothing`, await storedFavorites() === beforeRemoval);
+    if (!asksToDelete(await accessibilitySnapshot(client), removed)) {
+      await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites after a double tap`);
+      await clickControlWithMouse(client, `Actions for ${removed}`, timeout);
+      await clickControlWithMouse(client, "Delete", timeout);
+    }
+    // A click on the text of the question is no answer.
+    const asking = await waitForAccessibility(client, (nodes) => asksToDelete(nodes, removed), timeout, `${label} question`);
+    await delay(300);
+    const questionText = await nodeBounds(
+      client,
+      findAccessibleNode(asking, `Delete ${removed} from favorites?`).backendDOMNodeId,
+    );
+    await clickPoint(client, { x: questionText.x + questionText.width / 2, y: questionText.y + questionText.height / 2 });
+    await delay(500);
+    const afterText = await accessibilitySnapshot(client);
+    check(
+      `${label} a click on the text of the question keeps the question and the list`,
+      asksToDelete(afterText, removed) && isPlacesListOpen(afterText) && await storedFavorites() === beforeRemoval,
+    );
     await answerDeletion(client, removed, "Delete", timeout);
     const withoutRemoved = await waitForAccessibility(
       client,
@@ -2555,7 +2582,88 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
 
   const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
+  await exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecastUrl(appUrl, MOCK_LOCATION, "thermic"));
   return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+// Once the map has found the device, the favorites on the map and the list of places of the forecast say how far
+// each is from it and offer to sort them by that distance; by name, Brauneck comes before Zurich.
+async function exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecastAddress) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const zurich = { id: "place:47.3769:8.5417", name: "Zurich", latitude: 47.3769, longitude: 8.5417, isFavorite: true };
+  const sortName = "Nearest to me";
+  const rowTop = async (nodes, name) => {
+    const row = nodes.find((node) => node.role === "button" && node.name.trim().startsWith(`${name}, `)) ??
+      findAccessibleNode(nodes, name);
+    return row === undefined ? null : (await nodeBounds(client, row.backendDOMNodeId)).y;
+  };
+  const sortsByDevice = async (label) => {
+    const offered = await waitForAccessibility(
+      client,
+      (nodes) => findAccessibleControl(nodes, sortName) !== undefined,
+      timeout,
+      `${label}: ${sortName}`,
+    );
+    const before = [await rowTop(offered, MOCK_LOCATION.name), await rowTop(offered, zurich.name)];
+    const isFromYou = offered.some((node) => node.name.includes("from you"));
+    await clickAccessibleControl(client, sortName, timeout);
+    const sorted = await waitForAccessibility(
+      client,
+      (nodes) => nodes.some((node) => node.name.trim().toLowerCase() === "by distance from you"),
+      timeout,
+      `${label}: sorted by distance`,
+    );
+    const after = [await rowTop(sorted, MOCK_LOCATION.name), await rowTop(sorted, zurich.name)];
+    return { before, after, isFromYou };
+  };
+
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  await client.send("Emulation.setGeolocationOverride", { latitude: 47.37, longitude: 8.54, accuracy: 10 });
+  await openWithFavorites(client, mapUrl, { width: 390, height: 844 }, [MOCK_FAVORITE, zurich]);
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-root .maplibregl-marker") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "pins before the device is found",
+  );
+  // Whether the favorites open at the start is a setting; a tap on the chip opens them either way.
+  if (!isPlacesListOpen(await accessibilitySnapshot(client))) await clickAccessibleControl(client, "Favorites", timeout);
+  const unlocated = await waitForAccessibility(
+    client,
+    (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, zurich.name) !== undefined,
+    timeout,
+    "favorites before the device is found",
+  );
+  check(
+    "the favorites offer no sort by distance before the device is found",
+    findAccessibleControl(unlocated, sortName) === undefined,
+  );
+  // Above the sheet, which stands at the bottom of the window.
+  const sheetTop = (await nodeBounds(client, unlocated.find(isPlacesHeading).backendDOMNodeId)).y;
+  await clickPoint(client, { x: 195, y: Math.max(20, sheetTop / 2) });
+  await waitForAccessibility(client, (nodes) => !isPlacesListOpen(nodes), timeout, "favorites closed");
+  await evaluate(client, `document.querySelector(".cloudbase-map-geolocate").click()`);
+  await waitForExpression(client, `document.querySelector(".cloudbase-device-location") !== null`, timeout, "device");
+  await clickAccessibleControl(client, "Favorites", timeout);
+  const map = await sortsByDevice("map favorites");
+  check(
+    "the favorites of the map measure from the device and sort by that distance",
+    map.isFromYou && map.before[0] < map.before[1] && map.after[1] < map.after[0],
+    JSON.stringify(map),
+  );
+
+  // The forecast of the same page, where the map is no longer on screen, keeps where the device was.
+  await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastAddress).hash)}`);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the map");
+  await clickControlWithMouse(client, `Places: ${MOCK_LOCATION.name}`, timeout);
+  const forecast = await sortsByDevice("list of places");
+  check(
+    "the list of places of the forecast sorts by the distance from the device",
+    forecast.after[1] < forecast.after[0],
+    JSON.stringify(forecast),
+  );
+  await client.send("Emulation.clearGeolocationOverride");
+  await client.send("Browser.resetPermissions");
 }
 
 // A favorite must open as itself: from the flag it shares with a launch site, and from its own pin

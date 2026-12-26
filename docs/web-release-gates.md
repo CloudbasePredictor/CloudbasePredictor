@@ -77,6 +77,11 @@ The browser gate verifies:
 - the list of places that the place name opens: it leads to the favorites from a
   place that is not saved, while a forecast loads and after a failed one, and a click
   on another place there opens its forecast, which Back of the browser leaves again;
+- the distance from the device: once the map has found it, the Favorites sheet of
+  the map says how far each favorite is "from you" and offers "Nearest to me",
+  which it does not before; the choice sorts the favorites by that distance under
+  "By distance from you", and so does the list of places of the forecast that
+  opens next on the same page;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and
@@ -94,7 +99,8 @@ The browser gate verifies:
   pixels above the map, `Close` and the name of a favorite take real mouse
   clicks, a click on the empty card keeps it, a click outside closes it without
   reaching the map, Escape closes it, the "⋮" of a row deletes only its favorite
-  after the question and keeps the list open, and the name opens the forecast;
+  after the question and keeps the list open (a double tap on Delete and a click
+  on the text of the question remove nothing), and the name opens the forecast;
 - the Favorites sheet clicked through the accessibility tree, as a screen reader
   does: `Load forecast` loads the forecast of its favorite while the list stays
   open; `Close` closes it;
