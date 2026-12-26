@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import kotlinx.io.IOException
 
 class FoehnRepositoryTest {
@@ -35,7 +37,7 @@ class FoehnRepositoryTest {
     private var humidity = 30.0
     private var failure: Exception? = null
 
-    private fun repository() = FoehnRepository(
+    private fun TestScope.repository() = FoehnRepository(
         store = store,
         fetch = { sector ->
             requests += sector
@@ -45,6 +47,7 @@ class FoehnRepositoryTest {
         },
         enabled = enabled,
         nowMillis = { now },
+        timeSource = testTimeSource,
     )
 
     @Test
@@ -276,6 +279,47 @@ class FoehnRepositoryTest {
         runCurrent()
         assertEquals("2026-12-25", assertIs<FoehnState.Ready>(states.last()).days.first().date)
         assertEquals(1, states.count { it is FoehnState.Loading }, "only the first answer shows loading")
+    }
+
+    // The wall clock jumps 4 hours while the wait for the next run is on, as after a sleep of the device or the tab: a
+    // delay stands still meanwhile. Within a minute the answer is asked for again, whether the run was due in seconds,
+    // minutes or hours: just before 18 UTC, at it or just after.
+    @Test
+    fun afterASleepTenMinutesBeforeARunTheRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = -10)
+
+    @Test
+    fun afterASleepFiveMinutesBeforeARunTheRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = -5)
+
+    @Test
+    fun afterASleepTwoMinutesBeforeARunTheRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = -2)
+
+    @Test
+    fun afterASleepAtARunTheNextRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = 0)
+
+    @Test
+    fun afterASleepFiveMinutesAfterARunTheNextRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = 5)
+
+    private fun sleepAcrossTheRunOf18Utc(minutesFrom18: Int) = runTest {
+        val startMillis = DECEMBER_24_10_H + 9 * HOUR_MILLIS + minutesFrom18 * 60_000L
+        var sleptMillis = 0L
+        val repository = FoehnRepository(
+            store = store,
+            fetch = { sector ->
+                requests += sector
+                series(sector, difference)
+            },
+            enabled = enabled,
+            nowMillis = { startMillis + sleptMillis + testScheduler.currentTime },
+            timeSource = testTimeSource,
+        )
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+        assertEquals(1, requests.size, "the first answer")
+
+        sleptMillis = 4 * HOUR_MILLIS
+        advanceTimeBy(60_001)
+        runCurrent()
+        assertEquals(2, requests.size, "the run due during the sleep")
     }
 
     @Test

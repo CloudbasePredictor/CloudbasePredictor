@@ -109,6 +109,26 @@ export function foehnPressureBody(url, now = new Date()) {
   return JSON.stringify(latitudes.map((_, index) => point(index)));
 }
 
+/**
+ * The hidden-tab check of the browser gate cuts page waits of at least this to a second. The app waits for a wall-clock
+ * time in steps of a minute, so with the cut it follows a page clock that the check moves; shorter waits run in real
+ * time.
+ */
+export const GATE_CUT_WAIT_MILLIS = 60_000;
+
+const MODEL_RUN_INTERVAL_MILLIS = 3 * 3_600_000;
+
+/**
+ * How far the hidden-tab check moves the page clock ahead of [wallMillis] before it opens the page: to half an hour
+ * after the next three-hourly model run in UTC. The next run or the end of the day in Central Europe is then at least
+ * half an hour away, so the last step of the wait does not run in real time while the check looks, whatever the time
+ * of day, and four hours later the next run is due.
+ */
+export function foehnGateClockOffsetMillis(wallMillis) {
+  const nextRun = (Math.floor(wallMillis / MODEL_RUN_INTERVAL_MILLIS) + 1) * MODEL_RUN_INTERVAL_MILLIS;
+  return nextRun + 30 * 60_000 - wallMillis;
+}
+
 /** Whether [url] is the foehn pressure request rather than a forecast. */
 export function isFoehnPressureRequest(url) {
   const hourly = url.searchParams.get("hourly");

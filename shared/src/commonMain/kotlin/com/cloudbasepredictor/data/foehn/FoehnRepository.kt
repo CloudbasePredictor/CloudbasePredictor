@@ -4,6 +4,8 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastRefreshScheduler
+import com.cloudbasepredictor.data.forecast.RetryWait
+import com.cloudbasepredictor.data.forecast.delayUntil
 import com.cloudbasepredictor.data.forecast.forecastRefreshAtMillis
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
@@ -24,9 +26,9 @@ import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.centralEuropeanUtcOffsetHours
 import com.cloudbasepredictor.model.ForecastModel
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -138,6 +140,7 @@ class FoehnRepository(
     private val enabled: Flow<Boolean>,
     private val nowMillis: () -> Long,
     private val json: Json = Json { ignoreUnknownKeys = true },
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : FoehnStateSource {
     private val mutex = Mutex()
     private val loaded = mutableMapOf<FoehnSector, SavedFoehnPressure>()
@@ -164,12 +167,15 @@ class FoehnRepository(
         while (true) {
             emit(result.state)
             failures = if (result.error != null) failures + 1 else 0
-            val waitMillis = if (result.error != null) {
-                ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
+            // One long delay stands still while the device or the tab sleeps, so the wait follows the wall clock.
+            if (result.error != null) {
+                val retryMillis = ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
+                val wait = RetryWait(retryMillis, nowMillis, timeSource)
+                delayUntil(nowMillis) { now -> now + wait.remainingMillis }
             } else {
-                result.checkAtMillis - nowMillis()
+                val checkAtMillis = maxOf(result.checkAtMillis, nowMillis() + MIN_CHECK_MILLIS)
+                delayUntil(nowMillis) { checkAtMillis }
             }
-            delay(waitMillis.coerceAtLeast(MIN_CHECK_MILLIS))
             result = load(place)
         }
     }

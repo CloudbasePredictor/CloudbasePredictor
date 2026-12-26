@@ -11,6 +11,8 @@ import { gzipSync } from "node:zlib";
 import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import {
   FOEHN_SECTOR_POINTS,
+  GATE_CUT_WAIT_MILLIS,
+  foehnGateClockOffsetMillis,
   foehnPressureBody,
   forecastFixtureForToday,
   isFoehnPressureRequest,
@@ -3796,15 +3798,18 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
 
 // The foehn is asked for again when the next model run is due, three hours later, but not in a hidden tab, which
 // catches up when it is shown. The page runs with a clock that the check moves and with hours of waiting cut to a
-// second; an answer that is not due yet is not asked for again, however often the page looks.
+// second, the step in which the app waits for a wall-clock time; an answer that is not due yet is not asked for again,
+// however often the page looks. The clock starts half an hour after a model run: from the wall clock, a run due within
+// the last step would be waited for in real time.
 async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
+  const startOffsetMillis = foehnGateClockOffsetMillis(Date.now());
   const page = await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{
       const now = Date.now.bind(Date);
       const wait = window.setTimeout.bind(window);
-      window.gateClockOffsetMillis = 0;
+      window.gateClockOffsetMillis = ${startOffsetMillis};
       Date.now = () => now() + window.gateClockOffsetMillis;
-      window.setTimeout = (task, millis, ...rest) => wait(task, millis > 600_000 ? 1_000 : millis, ...rest);
+      window.setTimeout = (task, millis, ...rest) => wait(task, millis >= ${GATE_CUT_WAIT_MILLIS} ? 1_000 : millis, ...rest);
       let visibility = "visible";
       Object.defineProperty(document, "visibilityState", { get: () => visibility });
       window.gateSetVisibility = (value) => {
@@ -3823,9 +3828,10 @@ async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
     return apiMocks.foehnRequests.length - before;
   };
   const moveClock = (hours) => {
-    apiMocks.modelRunClockOffsetMillis = hours * 3_600_000;
-    return `void (window.gateClockOffsetMillis = ${hours * 3_600_000})`;
+    apiMocks.modelRunClockOffsetMillis = startOffsetMillis + hours * 3_600_000;
+    return `void (window.gateClockOffsetMillis = ${apiMocks.modelRunClockOffsetMillis})`;
   };
+  apiMocks.modelRunClockOffsetMillis = startOffsetMillis;
   await open();
   const requests = {
     notDue: await requestsAfter("void 0", false),
