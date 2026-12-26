@@ -3,9 +3,10 @@ package com.cloudbasepredictor.data.forecast
 import com.cloudbasepredictor.model.ForecastModel
 
 /**
- * The model whose run is taken for a forecast: the finest one that feeds today and tomorrow at the
- * place. [metaPath] names its metadata file at Open-Meteo, which differs from the forecast model
- * names; the DWD paths answer with a redirect.
+ * A model whose runs Open-Meteo reports. The one taken for a forecast is the finest one that feeds
+ * today and tomorrow at the place, see [keyModelFor]; the others only feed a part of it, see
+ * [memberModelsFor]. [metaPath] names its metadata file at Open-Meteo, which differs from the
+ * forecast model names; the DWD paths answer with a redirect.
  */
 enum class KeyModel(val metaPath: String, val displayName: String) {
     ICON_D2("dwd_icon_d2", "ICON D2"),
@@ -15,6 +16,14 @@ enum class KeyModel(val metaPath: String, val displayName: String) {
     GFS("ncep_gfs025", "GFS"),
     AROME_HD("meteofrance_arome_france_hd", "AROME HD"),
     ARPEGE_EUROPE("meteofrance_arpege_europe", "ARPEGE EU"),
+    ICON_D2_RUC("dwd_icon_d2_ruc_native", "ICON D2 RUC"),
+    ICON_D2_EPS("dwd_icon_d2_eps", "ICON D2 EPS"),
+    ICON_EU_EPS("dwd_icon_eu_eps", "ICON EU EPS"),
+    ICON_GLOBAL_EPS("dwd_icon_eps", "ICON Global EPS"),
+    ECMWF_IFS_ENSEMBLE("ecmwf_ifs025_ensemble", "ECMWF IFS ensemble"),
+    GFS_SURFACE("ncep_gfs013", "GFS surface"),
+    GEFS_025("ncep_gefs025", "GEFS 0.25"),
+    GEFS_05("ncep_gefs05", "GEFS 0.5"),
     ;
 
     companion object {
@@ -82,6 +91,37 @@ fun keyModelFor(model: ForecastModel, latitude: Double, longitude: Double): KeyM
     ForecastModel.ICON_GLOBAL -> KeyModel.ICON_GLOBAL
 }
 
+/**
+ * Every model that feeds a forecast of [model] at the place, the key model of [keyModelFor] first, or null
+ * where they are not known: Open-Meteo does not publish the members of best match, and HRRR brings GFS Seamless
+ * a new run every hour. The ensembles (EPS, GEFS) give the rain probability only; ICON D2 RUC, with a new run
+ * every hour, is a part of ICON D2 and ICON Seamless (https://open-meteo.com/en/docs/dwd-api).
+ */
+fun memberModelsFor(model: ForecastModel, latitude: Double, longitude: Double): List<KeyModel>? = when (model) {
+    ForecastModel.BEST_MATCH -> null
+    ForecastModel.ICON_SEAMLESS -> buildList {
+        if (ICON_D2_BOX.contains(latitude, longitude)) addAll(listOf(KeyModel.ICON_D2, KeyModel.ICON_D2_RUC))
+        if (ICON_EU_BOX.contains(latitude, longitude)) addAll(listOf(KeyModel.ICON_EU, KeyModel.ICON_EU_EPS))
+        addAll(listOf(KeyModel.ICON_GLOBAL, KeyModel.ICON_GLOBAL_EPS))
+    }
+    ForecastModel.ECMWF_IFS -> listOf(KeyModel.ECMWF_IFS, KeyModel.ECMWF_IFS_ENSEMBLE)
+    ForecastModel.GFS_SEAMLESS ->
+        listOf(KeyModel.GFS, KeyModel.GFS_SURFACE, KeyModel.GEFS_025, KeyModel.GEFS_05)
+            .takeUnless { HRRR_BOX.contains(latitude, longitude) }
+    ForecastModel.METEOFRANCE_AROME -> listOf(KeyModel.AROME_HD)
+    ForecastModel.METEOFRANCE_ARPEGE -> listOf(KeyModel.ARPEGE_EUROPE)
+    ForecastModel.ICON_D2 -> listOf(KeyModel.ICON_D2, KeyModel.ICON_D2_RUC, KeyModel.ICON_D2_EPS)
+    ForecastModel.ICON_EU -> listOf(KeyModel.ICON_EU, KeyModel.ICON_EU_EPS)
+    ForecastModel.ICON_GLOBAL -> listOf(KeyModel.ICON_GLOBAL, KeyModel.ICON_GLOBAL_EPS)
+}
+
+/**
+ * True when a download at [fetchedAtMillis] has these runs for certain: each was available
+ * [RUN_SPREAD_MILLIS] before.
+ */
+fun List<ModelRun>.areAllIn(fetchedAtMillis: Long): Boolean =
+    all { it.availableAtMillis + RUN_SPREAD_MILLIS <= fetchedAtMillis }
+
 /** The run's model in brackets after the run time when it is not the shown model itself, else null. */
 fun ModelRun.componentNameFor(shownModel: ForecastModel): String? =
     keyModel.displayName.takeIf { it != shownModel.displayName }
@@ -114,6 +154,15 @@ private val CENTRAL_EUROPE_BOXES = listOf(
 
 /** France and Corsica, roughly; best match takes AROME HD there outside [CENTRAL_EUROPE_BOXES]. */
 private val FRANCE_BOX = LatLonBox(south = 41.3, north = 51.1, west = -5.2, east = 9.6)
+
+/** HRRR and the NBM rain probability of GFS Seamless: the contiguous USA and around it, with room at the edges. */
+private val HRRR_BOX = LatLonBox(south = 19.0, north = 58.0, west = -140.0, east = -58.0)
+
+/**
+ * All servers of Open-Meteo have a run only this long after its availability time
+ * (https://open-meteo.com/en/docs/model-updates).
+ */
+const val RUN_SPREAD_MILLIS = 10L * 60L * 1000L
 
 /** A device clock this much behind still counts a download after the run as fitting. */
 private const val RUN_CLOCK_TOLERANCE_MILLIS = 30L * 60L * 1000L

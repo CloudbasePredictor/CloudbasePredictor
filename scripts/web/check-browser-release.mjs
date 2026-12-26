@@ -3963,11 +3963,27 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     }
 
     await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
-    await openWithScript(client, url, "IDBFactory.prototype.open = () => ({});");
-    await waitForForecastReady(client, ready, "forecast with a database that does not answer");
-    const requests = mocks.forecastRequests;
+    const openWithoutAnswers = async () => {
+      await openWithScript(client, url, "IDBFactory.prototype.open = () => ({});");
+      await waitForForecastReady(client, ready, "forecast with a database that does not answer");
+    };
+    await openWithoutAnswers();
+    let requests = mocks.forecastRequests;
+    const runRequests = mocks.modelRunRequests;
+    await clickControlWithMouse(client, "Refresh", timeout);
+    for (let waited = 0; mocks.modelRunRequests === runRequests && waited < timeout; waited += 100) await delay(100);
+    await delay(1_000);
+    check(
+      "Refresh without a newer model run asks for the runs only",
+      mocks.modelRunRequests > runRequests && mocks.forecastRequests === requests,
+    );
+    // Runs that are available just now can be newer than the forecast.
+    mocks.modelRunClockOffsetMillis = 30 * 60_000;
+    await openWithoutAnswers();
+    requests = mocks.forecastRequests;
     await clickControlWithMouse(client, "Refresh", timeout);
     for (let waited = 0; mocks.forecastRequests === requests && waited < timeout; waited += 100) await delay(100);
+    mocks.modelRunClockOffsetMillis = 0;
     check("a database that does not answer stops neither the forecast nor Refresh", mocks.forecastRequests > requests);
 
     // The hour slider can reach this limit; the address catches up once it is over.

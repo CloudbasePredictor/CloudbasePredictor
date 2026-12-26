@@ -110,6 +110,44 @@ class ModelRunRepositoryTest {
     }
 
     @Test
+    fun theFreshRunsAreReadAgainAfterAMinuteAndServeTheNextLookup() = runTest {
+        var now = 23 * HOUR
+        val asked = mutableListOf<KeyModel>()
+        val repository = ModelRunRepository(
+            fetch = { keyModel -> asked += keyModel; d2Run.copy(keyModel = keyModel) },
+            nowMillis = { now },
+        )
+        val members = listOf(KeyModel.ICON_EU, KeyModel.ICON_EU_EPS, KeyModel.ICON_GLOBAL, KeyModel.ICON_GLOBAL_EPS)
+        repository.latestRun(ForecastModel.ICON_SEAMLESS, 60.0, 25.0)
+        now += 60_000
+
+        val runs = repository.freshRuns(ForecastModel.ICON_SEAMLESS, 60.0, 25.0)
+
+        assertEquals(members, runs?.map(ModelRun::keyModel))
+        assertEquals(listOf(KeyModel.ICON_EU) + members, asked)
+        now += 59_999
+        repeat(6) { repository.freshRuns(ForecastModel.ICON_SEAMLESS, 60.0, 25.0 + it / 10.0) }
+        repository.latestRun(ForecastModel.ICON_SEAMLESS, 60.0, 25.0)
+        assertEquals(5, asked.size, "several places within a minute read the runs once")
+        now += 1
+        repository.freshRuns(ForecastModel.ICON_SEAMLESS, 60.0, 25.0)
+        assertEquals(9, asked.size)
+    }
+
+    @Test
+    fun theFreshRunsAreReadSideBySideAndOneThatFailsGivesNone() = runTest {
+        val hanging = ModelRunRepository(fetch = { awaitCancellation() }, nowMillis = { 0L })
+        assertNull(hanging.freshRuns(ForecastModel.ICON_SEAMLESS, 47.66, 11.52))
+        assertEquals(5_000, currentTime)
+
+        val oneMissing = ModelRunRepository(
+            fetch = { if (it == KeyModel.ICON_GLOBAL) throw RemoteApiException(500, "down") else d2Run },
+            nowMillis = { 0L },
+        )
+        assertNull(oneMissing.freshRuns(ForecastModel.ICON_SEAMLESS, 47.66, 11.52))
+    }
+
+    @Test
     fun aFailedOrSlowRequestGivesNoRun() = runTest {
         val failing = ModelRunRepository(fetch = { throw RemoteApiException(500, "down") }, nowMillis = { 0L })
         val slow = ModelRunRepository(fetch = { awaitCancellation() }, nowMillis = { 0L })

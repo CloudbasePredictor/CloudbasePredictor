@@ -112,16 +112,63 @@ class DefaultForecastRepository(
             CacheRequest(requestGeneration, currentSource, place, model, forecastDays)
         }
         return current ?: if (request.source == DataSourcePreference.REAL) {
-            (if (forceRefresh) null else currentSaved(request)) ?: download(request)
+            loadReal(request, forceRefresh)
         } else {
             commit(request, madeUp(request.source, place, model, forecastDays))
         }
     }
 
-    private suspend fun currentSaved(request: CacheRequest): ForecastSnapshot? =
-        readSaved(request.place, request.model)
+    private suspend fun loadReal(request: CacheRequest, forceRefresh: Boolean): ForecastSnapshot {
+        val record = readRecord(request.place, request.model)
+        val current = record?.takeUnless { forceRefresh }?.toSavedForecast(json)
             ?.takeIf { it.isCurrent(request.forecastDays, nowMillis()) }
-            ?.let { commit(request, it.toSnapshot()) }
+        return if (current != null) {
+            commit(request, current.toSnapshot())
+        } else {
+            record?.let { confirm(request, it) } ?: download(request)
+        }
+    }
+
+    /**
+     * The saved forecast [record] as if downloaded now, when a download would bring the same data for certain: it is
+     * whole, and no model in it has a newer run. Its age starts again then, as after a download. Null otherwise.
+     */
+    private suspend fun confirm(request: CacheRequest, record: ForecastCacheRecord): ForecastSnapshot? {
+        val saved = record.takeIf { it.canStillServe(request) && hasNoNewerRun(request, it) }?.toSavedForecast(json)
+        val now = nowMillis()
+        if (saved == null || !saved.hasCompleteDays() || now >= (saved.hourlyData.endOfFirstDayMillis() ?: now)) {
+            return null
+        }
+        terrain.askWithForecast(request.place.latitude, request.place.longitude)
+        return commitMutex.withLock {
+            ensureWanted(request)
+            // Another load or browser tab can have saved a newer forecast during the check.
+            readRecord(request.place, request.model)?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }?.let {
+                val nextRunMillis = nextExpectedRunMillis(now, saved.resolvedModel, saved.modelRun)
+                log("Forecast kept, no newer model run: model=${request.model.apiName}", null)
+                keep(request, saved.copy(fetchedAtMillis = now).toSnapshot()) {
+                    store.upsert(it.copy(fetchedAtMillis = now, nextExpectedUpdateMillis = nextRunMillis))
+                }
+            }
+        }
+    }
+
+    /** What the record alone tells: the model and days asked for, a known run and a plausible age. */
+    private fun ForecastCacheRecord.canStillServe(request: CacheRequest): Boolean {
+        val now = nowMillis()
+        return resolvedModelApiName == request.model.apiName &&
+            coversForecastDays(forecastDays, request.model, request.forecastDays) &&
+            modelRun.usableFor(fetchedAtMillis) != null &&
+            fetchedAtMillis <= now && !isForecastTooOld(fetchedAtMillis, now)
+    }
+
+    private suspend fun hasNoNewerRun(request: CacheRequest, record: ForecastCacheRecord): Boolean {
+        val runs = modelRuns.freshRuns(request.model, request.place.latitude, request.place.longitude).orEmpty()
+        val keyRun = runs.firstOrNull()
+        return keyRun != null && keyRun.keyModel == record.modelRun?.keyModel &&
+            keyRun.initialisedAtMillis == record.modelRun.initialisedAtMillis &&
+            runs.areAllIn(record.fetchedAtMillis)
+    }
 
     private suspend fun download(request: CacheRequest): ForecastSnapshot {
         val place = request.place
@@ -155,23 +202,29 @@ class DefaultForecastRepository(
             forecastDays = daysAsked,
             modelRun = modelRun,
         )
-        return commit(request, snapshot) { stored("write") { store.upsert(record) } }
+        return commit(request, snapshot) { store.upsert(record) }
     }
 
-    /**
-     * Puts [snapshot] in memory unless the request was cancelled or superseded. [save], the durable write, runs
-     * inside the commit, so that a clear cannot be overtaken by it.
-     */
     private suspend fun commit(
         request: CacheRequest,
         snapshot: ForecastSnapshot,
         save: suspend () -> Unit = {},
-    ): ForecastSnapshot = commitMutex.withLock {
+    ): ForecastSnapshot = commitMutex.withLock { keep(request, snapshot, save) }
+
+    /**
+     * Puts [snapshot] in memory unless the request was cancelled or superseded. [save], the durable write, runs
+     * inside the commit, so that a clear cannot be overtaken by it. Called while holding [commitMutex].
+     */
+    private suspend fun keep(
+        request: CacheRequest,
+        snapshot: ForecastSnapshot,
+        save: suspend () -> Unit,
+    ): ForecastSnapshot {
         ensureWanted(request)
-        save()
+        stored("write", save)
         ensureWanted(request)
         memory.put(cacheKey(request.place, request.model), snapshot)
-        snapshot
+        return snapshot
     }
 
     /** Called while holding [commitMutex]. */
@@ -206,7 +259,10 @@ class DefaultForecastRepository(
     }
 
     private suspend fun readSaved(place: SavedPlace, model: ForecastModel): SavedForecast? =
-        stored("read") { store.read(place.id, model.apiName) }?.toSavedForecast(json)
+        readRecord(place, model)?.toSavedForecast(json)
+
+    private suspend fun readRecord(place: SavedPlace, model: ForecastModel): ForecastCacheRecord? =
+        stored("read") { store.read(place.id, model.apiName) }
 
     /** The summary of the list of places, or null: a failure there must not cost the forecast. */
     private suspend fun summaryJsonOf(place: SavedPlace, hourlyData: HourlyForecastData): String? =

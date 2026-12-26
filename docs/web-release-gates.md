@@ -214,7 +214,8 @@ The browser gate verifies:
   without downloading it, and no change to the page by an error after the start;
 - links that name a day by `date=` or by the older `day=`: the right day, and a message with
   today for a day that is over and with the last day for one the forecast does not reach;
-- a forecast and a working `Refresh` while IndexedDB does not answer;
+- a forecast and a working `Refresh` while IndexedDB does not answer: without a newer model
+  run it reads the runs only, with one it downloads the forecast;
 - the app and its address bar after the browser refused history calls, as Safari does
   after 100 of them in 10 seconds, also for a page that is left meanwhile and for moves of
   the map, which still share one entry;

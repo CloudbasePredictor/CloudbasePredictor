@@ -522,6 +522,189 @@ class ForecastRepositoryTest {
         assertEquals(nextExpectedModelUpdateMillis(NOW, MODEL), opened.expiresAtMillis(MODEL))
     }
 
+    @Test
+    fun aRefreshWithoutANewerRunOfAnyMemberKeepsTheForecastAndStartsItsAgeAgain() = runTest {
+        val runs = Runs()
+        val fixture = fixture(runs = runs)
+        fixture.load()
+        val downloaded = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+        val summary = requireNotNull(fixture.store.read(PLACE.id, MODEL.apiName)?.summaryJson)
+
+        repeat(2) { round ->
+            fixture.nowMillis = NOW + (round + 1) * 20 * MINUTE
+            fixture.load(forceRefresh = true)
+        }
+
+        assertEquals(1, fixture.api.forecastRequests)
+        val kept = downloaded.copy(updatedAtUtcMillis = NOW + 40 * MINUTE)
+        assertEquals(kept, fixture.repository.peek(PLACE, MODEL))
+        val record = requireNotNull(fixture.store.read(PLACE.id, MODEL.apiName))
+        assertEquals(kept.updatedAtUtcMillis, record.fetchedAtMillis)
+        assertEquals(kept.expiresAtMillis(MODEL), record.nextExpectedUpdateMillis)
+        assertEquals(summary, record.summaryJson)
+        assertEquals(kept, fixture.repository.savedForecast(PLACE, MODEL))
+    }
+
+    @Test
+    fun aNewerRunOfAnyMemberDownloads() = runTest {
+        for (member in requireNotNull(memberModelsFor(MODEL, PLACE.latitude, PLACE.longitude))) {
+            val runs = Runs()
+            val fixture = fixture(runs = runs)
+            fixture.load()
+            runs.publish(member, availableAtMillis = NOW + 5 * MINUTE)
+            fixture.nowMillis = NOW + 20 * MINUTE
+
+            fixture.load(forceRefresh = true)
+
+            assertEquals(2, fixture.api.forecastRequests, "a newer run of $member")
+        }
+    }
+
+    @Test
+    fun aMemberThatCannotBeReadDownloads() = runTest {
+        for (member in requireNotNull(memberModelsFor(MODEL, PLACE.latitude, PLACE.longitude))) {
+            val runs = Runs()
+            val fixture = fixture(runs = runs)
+            fixture.load()
+            runs.byModel -= member
+            fixture.nowMillis = NOW + 20 * MINUTE
+
+            fixture.load(forceRefresh = true)
+
+            assertEquals(2, fixture.api.forecastRequests, "no run of $member")
+        }
+    }
+
+    @Test
+    fun aRunThatWasAvailableLessThanTheSpreadBeforeTheDownloadDownloads() = runTest {
+        for (member in listOf(KeyModel.ICON_D2, KeyModel.ICON_GLOBAL)) {
+            for ((age, requests) in listOf(RUN_SPREAD_MILLIS to 1, RUN_SPREAD_MILLIS - 1 to 2)) {
+                val runs = Runs()
+                runs.publish(member, availableAtMillis = NOW - age)
+                val fixture = fixture(runs = runs)
+                fixture.load()
+                fixture.nowMillis = NOW + 20 * MINUTE
+
+                fixture.load(forceRefresh = true)
+
+                assertEquals(requests, fixture.api.forecastRequests, "$member available $age ms before")
+            }
+        }
+    }
+
+    @Test
+    fun bestMatchDownloadsOnEveryRefresh() = runTest {
+        val fixture = fixture(model = ForecastModel.BEST_MATCH, runs = Runs())
+
+        repeat(2) { fixture.load(forceRefresh = true) }
+
+        assertEquals(2, fixture.api.forecastRequests)
+    }
+
+    @Test
+    fun theSameRunAfterLocalMidnightDownloads() = runTest {
+        val runs = Runs()
+        val fixture = fixture(runs = runs)
+        val evening = NOW + 11 * HOUR + 50 * MINUTE
+        KeyModel.entries.forEach { runs.publish(it, availableAtMillis = evening - HOUR) }
+        fixture.nowMillis = evening
+        fixture.load()
+        fixture.nowMillis = NOW + 12 * HOUR
+
+        fixture.load(forceRefresh = true)
+
+        assertEquals(2, fixture.api.forecastRequests)
+    }
+
+    @Test
+    fun onlyAWholeForecastOfAKnownRunAndTimeIsKept() = runTest {
+        val whole = record().copy(modelRun = D2_RUN)
+        val records = mapOf(
+            "whole" to whole,
+            "of a fallback model" to whole.copy(resolvedModelApiName = ForecastModel.ICON_D2.apiName),
+            "without a run" to whole.copy(modelRun = null),
+            "from a clock that was ahead" to whole.copy(fetchedAtMillis = NOW + HOUR),
+            "for fewer days" to whole.copy(forecastDays = 0),
+        )
+        for ((name, record) in records) {
+            val fixture = fixture(runs = Runs())
+            fixture.store.upsert(record)
+            fixture.nowMillis = NOW + 20 * MINUTE
+
+            fixture.load(forceRefresh = true)
+
+            assertEquals(if (name == "whole") 0 else 1, fixture.api.forecastRequests, "a forecast $name")
+        }
+    }
+
+    @Test
+    fun aForecastThatAnotherTabSavedWithTheNewestRunIsTakenFromTheStore() = runTest {
+        val runs = Runs()
+        val store = GatedStore()
+        val thisTab = fixture(store = store, runs = runs)
+        val otherTab = fixture(store = store, runs = runs)
+        thisTab.load()
+        KeyModel.entries.forEach { runs.publish(it, availableAtMillis = NOW + HOUR) }
+        otherTab.nowMillis = NOW + 2 * HOUR
+        otherTab.load(forceRefresh = true)
+        thisTab.nowMillis = NOW + 2 * HOUR + 20 * MINUTE
+
+        thisTab.load(forceRefresh = true)
+
+        assertEquals(listOf(1, 1), listOf(thisTab, otherTab).map { it.api.forecastRequests })
+        val shown = requireNotNull(thisTab.repository.peek(PLACE, MODEL))
+        assertEquals(runs.byModel[KeyModel.ICON_D2], shown.modelRun)
+    }
+
+    @Test
+    fun aForecastSavedDuringTheRunCheckIsNotReplacedByTheOlderOne() = runTest {
+        val runs = Runs()
+        val fixture = fixture(runs = runs)
+        fixture.load()
+        val gate = Gate()
+        runs.gate = gate
+        fixture.nowMillis = NOW + 20 * MINUTE
+        val load = launch { fixture.load(forceRefresh = true) }
+        gate.entered.await()
+
+        fixture.store.upsert(record().copy(fetchedAtMillis = NOW + 19 * MINUTE, modelRun = D2_RUN))
+        gate.release.complete(Unit)
+        load.join()
+
+        assertEquals(2, fixture.api.forecastRequests)
+    }
+
+    @Test
+    fun clearDuringTheRunCheckKeepsNothing() = runTest {
+        val runs = Runs()
+        val fixture = fixture(runs = runs)
+        fixture.load()
+        val gate = Gate()
+        runs.gate = gate
+        fixture.nowMillis = NOW + 20 * MINUTE
+        val load = launch { assertSuperseded { fixture.load(forceRefresh = true) } }
+        gate.entered.await()
+
+        fixture.repository.clearAllCaches()
+        gate.release.complete(Unit)
+        load.join()
+
+        fixture.assertEmpty()
+        assertEquals(1, fixture.api.forecastRequests)
+    }
+
+    @Test
+    fun anExpiredForecastWithTheSameRunLoadsWithoutARequest() = runTest {
+        val fixture = fixture(runs = Runs())
+        fixture.load()
+        fixture.nowMillis = requireNotNull(fixture.repository.peek(PLACE, MODEL)).expiresAtMillis(MODEL)
+
+        fixture.load(forceRefresh = false)
+
+        assertEquals(1, fixture.api.forecastRequests)
+        assertTrue(fixture.isCurrent())
+    }
+
     /** A download that a source change or a cleared cache made obsolete fails and keeps nothing. */
     private suspend fun assertSuperseded(load: suspend () -> Unit) {
         val error = runCatching { load() }.exceptionOrNull()
@@ -555,7 +738,8 @@ class ForecastRepositoryTest {
         terrain: KeyValueStorage = InMemoryKeyValueStorage(),
         store: GatedStore = GatedStore(),
         modelRuns: ModelRunLookup = ModelRunLookup.NONE,
-    ) = Fixture(this, networkGate, model, terrain, store, modelRuns)
+        runs: Runs? = null,
+    ) = Fixture(this, networkGate, model, terrain, store, modelRuns, runs)
 
     private class Fixture(
         scope: TestScope,
@@ -564,6 +748,7 @@ class ForecastRepositoryTest {
         terrain: KeyValueStorage,
         val store: GatedStore,
         modelRuns: ModelRunLookup,
+        runs: Runs?,
     ) {
         private val dispatcher = UnconfinedTestDispatcher(scope.testScheduler)
         val source = MutableStateFlow(DataSourcePreference.REAL)
@@ -578,7 +763,7 @@ class ForecastRepositoryTest {
                 ForecastSnapshot(nowMillis, resolvedModel = model, forecastDays = days)
             },
             store = store,
-            modelRuns = modelRuns,
+            modelRuns = runs?.let { ModelRunRepository(it::read) { nowMillis } } ?: modelRuns,
             terrain = TerrainHeightsRepository(
                 storage = terrain,
                 fetch = { _, _ ->
@@ -608,6 +793,21 @@ class ForecastRepositoryTest {
         suspend fun assertEmpty() {
             assertNull(repository.peek(PLACE, model))
             assertNull(store.read(PLACE.id, model.apiName))
+        }
+    }
+
+    /** What Open-Meteo names as the latest run of each model: at first the one of 09:00, available since 11:00. */
+    private class Runs {
+        val byModel = KeyModel.entries.associateWith { D2_RUN.copy(keyModel = it) }.toMutableMap()
+        var gate: Gate? = null
+
+        fun publish(model: KeyModel, availableAtMillis: Long) {
+            byModel[model] = ModelRun(model, availableAtMillis - 2 * HOUR, availableAtMillis, 3 * HOUR)
+        }
+
+        suspend fun read(model: KeyModel): ModelRun {
+            gate?.await()
+            return byModel[model] ?: throw IOException("Unreadable")
         }
     }
 
@@ -671,7 +871,7 @@ class ForecastRepositoryTest {
         ): OpenMeteoHourlyForecastResponse {
             forecastRequests += 1
             assertEquals(expectedForecastDays, forecastDays)
-            assertEquals(model.apiName, models)
+            assertEquals(model.apiName, models ?: ForecastModel.BEST_MATCH.apiName)
             gate?.await()
             failure?.let { throw it }
             return nextResponse.copy(latitude = latitude, longitude = longitude)
@@ -682,7 +882,8 @@ class ForecastRepositoryTest {
         private val MODEL = ForecastModel.ICON_SEAMLESS
         /** Noon UTC of the first day in the responses below. */
         private const val NOW = 4_070_952_000_000L
-        private const val HOUR = 3_600_000L
+        private const val MINUTE = 60_000L
+        private const val HOUR = 60 * MINUTE
         /** ICON D2 of 09:00 UTC, available since 11:00. */
         private val D2_RUN = ModelRun(KeyModel.ICON_D2, NOW - 3 * HOUR, NOW - HOUR, updateIntervalMillis = 3 * HOUR)
         private val HEIGHTS = List(25) { 100.0 + it }
