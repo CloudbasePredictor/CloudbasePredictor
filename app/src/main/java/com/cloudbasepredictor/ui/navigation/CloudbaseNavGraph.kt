@@ -43,6 +43,7 @@ import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsRoute
 import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsState
 import com.cloudbasepredictor.ui.screens.map.MapPane
 import com.cloudbasepredictor.ui.screens.map.MapRoute
+import com.cloudbasepredictor.ui.screens.map.SharedPlaceNavigation
 import com.cloudbasepredictor.ui.screens.map.rememberFavoritesDialogsState
 import com.cloudbasepredictor.ui.screens.settings.SettingsRoute
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -79,6 +80,12 @@ class FavoritesDialogsDestinationState internal constructor(
     val dialogs: FavoritesDialogsState,
     val onOpenForecast: (PlaceLocation) -> Unit,
     val opensAddedFavorite: Boolean,
+    /** Whether the map is the page on top: no forecast, settings or About over it. */
+    val isMapOnTop: Boolean,
+    /** The id of the back stack entry on top. */
+    val topEntryId: String?,
+    /** Opens a forecast over the page on top for Back; gives the id of the entry under it. */
+    val onOpenForecastOnce: (PlaceLocation) -> String?,
 )
 
 @Composable
@@ -107,7 +114,12 @@ fun CloudbaseNavGraph(
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
-        FavoritesDialogsRoute(state.dialogs, state.onOpenForecast, state.opensAddedFavorite)
+        FavoritesDialogsRoute(
+            state = state.dialogs,
+            onOpenForecast = state.onOpenForecast,
+            opensAddedFavorite = state.opensAddedFavorite,
+            navigation = SharedPlaceNavigation(state.isMapOnTop, state.topEntryId, state.onOpenForecastOnce),
+        )
     },
 ) {
     val navigator = rememberPaneNavigator(navController, panePreferences)
@@ -139,7 +151,16 @@ fun CloudbaseNavGraph(
     navigator.mapEntry?.let { entry ->
         CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
             favoritesDialogs(
-                FavoritesDialogsDestinationState(dialogs, navigator::openForecast, layout.hasNavigationRail),
+                FavoritesDialogsDestinationState(
+                    dialogs = dialogs,
+                    onOpenForecast = navigator::openForecast,
+                    opensAddedFavorite = layout.hasNavigationRail,
+                    // Also the map alone in a window with panes, as after closing the forecast pane.
+                    isMapOnTop = navigator.isAtStart ||
+                        navigator.hasPanes && navigator.isPanePageOnTop && !navigator.visiblePanes.forecast,
+                    topEntryId = navigator.topEntryId,
+                    onOpenForecastOnce = navigator::openForecastOnce,
+                ),
             )
         }
     }

@@ -56,6 +56,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testutil.RecordedDayFixture
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.text.AppStringResources
@@ -351,8 +352,7 @@ class ForecastRouteInstrumentedTest {
         )
 
     private fun savedAnswer(): OpenMeteoHourlyForecastResponse =
-        context.assets.open(SimulatedForecastDataSource.ASSET_PATH).bufferedReader()
-            .use { json.decodeFromString(it.readText()) }
+        json.decodeFromString(RecordedDayFixture.read())
 
     private companion object {
         /** 2026-04-18 08:30 UTC, the morning of the recorded forecast. */

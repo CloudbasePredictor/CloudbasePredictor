@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 
@@ -43,6 +44,9 @@ object WebDestinationPreviewData {
             SharedFavorite("Monte Cucco", 43.3612, 12.7406),
         ),
     )
+
+    /** Monte Cucco taken off, Pilatus Kulm still ticked. */
+    val sharedFavoritesSelection = SharedFavoritesSelection().toggled(SharedFavorite("Monte Cucco", 43.3612, 12.7406))
 
     val preferences = WebPreferencesState(
         unitPreset = UnitPreset.AVIATION,

@@ -104,6 +104,8 @@ fun CloudbaseWebApp(
         }
     }
 
+    LaunchedEffect(routeState) { incoming.onRoute(routeState) }
+
     // Auto-open the favorites dialog on the map when the user opted in and has at least two saved
     // locations, once per app load — matching the Android app's startup behavior.
     LaunchedEffect(favoritePlaces, routeState.destination, preferences.startWithFavorites) {
@@ -163,13 +165,18 @@ fun CloudbaseWebApp(
                             offersAndroidApp = storageNotice.offersAndroidApp,
                             onDismiss = storageNotice::dismiss,
                         )
-                    } else if (incoming.places != null) {
+                    } else if (incoming.isAsking) {
                         IncomingFavoritesDialog(
                             state = incoming,
                             store = environment.favoritePlaceStore,
                             favoritePlaces = favoritePlaces,
                             offersAndroidApp = environment.offersAndroidAppForLinks,
                             onAdd = addSharedFavorites,
+                            // Once, without saving it: Back to this page brings the list back.
+                            onOpenPlace = { place ->
+                                incoming.openPlace(routeState)
+                                navigation.openForecast(place)
+                            },
                         )
                     } else if (showShareFavorites) {
                         WebShareFavoritesDialog(

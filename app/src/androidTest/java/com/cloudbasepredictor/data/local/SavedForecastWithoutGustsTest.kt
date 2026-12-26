@@ -3,13 +3,13 @@ package com.cloudbasepredictor.data.local
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.di.NetworkModule
+import com.cloudbasepredictor.testutil.RecordedDayFixture
 import com.cloudbasepredictor.ui.screens.forecast.buildWindChartFromData
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -81,7 +81,7 @@ class SavedForecastWithoutGustsTest {
     }
 
     private fun simulatedForecast(): HourlyForecastData {
-        val asset = context.assets.open(SimulatedForecastDataSource.ASSET_PATH).bufferedReader().use { it.readText() }
+        val asset = RecordedDayFixture.read()
         return json.decodeFromString(OpenMeteoHourlyForecastResponse.serializer(), asset).toHourlyForecastData()
     }
 

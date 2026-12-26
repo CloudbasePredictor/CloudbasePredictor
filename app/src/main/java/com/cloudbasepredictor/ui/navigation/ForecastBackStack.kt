@@ -69,4 +69,16 @@ internal fun NavHostController.openCleanMapDestination() {
     }
 }
 
+/** Whether this forecast shows a place once, as one of a received link: the rail does not come back to it. */
+@Composable
+internal fun NavBackStackEntry.isOpenedOnce(): Boolean {
+    val once by remember(this) { savedStateHandle.getStateFlow(OPENED_ONCE_KEY, false) }.collectAsState()
+    return once
+}
+
+internal fun NavBackStackEntry.markOpenedOnce(once: Boolean) {
+    savedStateHandle[OPENED_ONCE_KEY] = once
+}
+
 private const val MOVED_LOCATION_KEY = "moved_location"
+private const val OPENED_ONCE_KEY = "opened_once"

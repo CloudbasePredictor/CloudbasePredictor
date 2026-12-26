@@ -90,8 +90,9 @@ class ForecastSummaryStore(
     }
 
     /**
-     * The summary of [forecast] of [place], with the terrain heights known now. With [keep] it is kept with the
-     * saved forecast of the same download.
+     * The summary of [forecast] of [place], with the terrain heights known now, or else those that came with the
+     * forecast, as the simulated data bring them. With [keep] it is kept with the saved forecast of the same
+     * download.
      */
     suspend fun summarize(
         place: SavedPlace,
@@ -100,7 +101,8 @@ class ForecastSummaryStore(
         keep: Boolean,
         nextExpectedUpdateMillis: Long = Long.MAX_VALUE,
     ): PlaceForecastSummary {
-        val withTerrain = forecast.hourlyData.copy(terrainHeightsM = terrainHeights(place.latitude, place.longitude))
+        val heights = terrainHeights(place.latitude, place.longitude) ?: forecast.hourlyData.terrainHeightsM
+        val withTerrain = forecast.hourlyData.copy(terrainHeightsM = heights)
         val summary = withContext(Dispatchers.Default) { summarizeForecast(withTerrain) }
         if (keep) {
             store.writeSummary(

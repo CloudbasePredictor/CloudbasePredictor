@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">Código QR da ligação</string>
     <string name="dialog_title_add_shared_favorites">Adicionar favoritos</string>
     <string name="favorites_from_link">Locais de uma ligação</string>
-    <string name="action_add_shared_favorites" formatted="false">Adicionar %s</string>
-    <string name="favorites_already_saved" formatted="false">Já guardados: %s</string>
+    <string name="action_add_shared_favorites" formatted="false">Adicionar selecionados (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">Adicionar %s</string>
+    <string name="favorites_already_saved">Já guardados</string>
     <string name="favorites_all_already_saved">Todos os locais desta ligação já estão guardados.</string>
     <string name="favorites_link_incomplete">Esta ligação está incompleta, por isso nada foi adicionado. Peça a ligação novamente.</string>
 

@@ -16,10 +16,21 @@ class FavoritesDialogsState internal constructor(
     isManualOpen: Boolean = false,
     isStartOver: Boolean = false,
     isShareOpen: Boolean = false,
+    sharedPlaceOpenedFrom: String? = null,
+    seenSharedLink: Int = 0,
 ) {
     internal var isListOpen by mutableStateOf(isListOpen)
     internal var isManualOpen by mutableStateOf(isManualOpen)
     internal var isShareOpen by mutableStateOf(isShareOpen)
+
+    /**
+     * The back stack entry under the forecast of a place of a received link, which shows once: its list
+     * waits until that entry, or the map, is on top again. Null while the list is shown.
+     */
+    internal var sharedPlaceOpenedFrom by mutableStateOf(sharedPlaceOpenedFrom)
+
+    /** The number of the last received link that the list has seen; a newer one is asked at once. */
+    internal var seenSharedLink by mutableStateOf(seenSharedLink)
 
     /** The list opens by itself only at the start of the app, never in the middle of the user's work. */
     internal var isStartOver by mutableStateOf(isStartOver)
@@ -36,11 +47,27 @@ class FavoritesDialogsState internal constructor(
     }
 
     internal companion object {
+        // In this order; the UI sources keep no texts of their own, so no keys either.
         val Saver: Saver<FavoritesDialogsState, Any> = listSaver(
-            save = { listOf(it.isListOpen, it.isManualOpen, it.isStartOver, it.isShareOpen) },
+            save = {
+                listOf(
+                    it.isListOpen,
+                    it.isManualOpen,
+                    it.isStartOver,
+                    it.isShareOpen,
+                    it.sharedPlaceOpenedFrom,
+                    it.seenSharedLink,
+                )
+            },
             restore = { saved ->
-                val (isListOpen, isManualOpen, isStartOver) = saved
-                FavoritesDialogsState(isListOpen, isManualOpen, isStartOver, isShareOpen = saved.last())
+                FavoritesDialogsState(
+                    isListOpen = saved[0] == true,
+                    isManualOpen = saved[1] == true,
+                    isStartOver = saved[2] == true,
+                    isShareOpen = saved[3] == true,
+                    sharedPlaceOpenedFrom = saved[4] as String?,
+                    seenSharedLink = saved[5] as? Int ?: 0,
+                )
             },
         )
     }

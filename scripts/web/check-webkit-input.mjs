@@ -25,7 +25,7 @@ const reportPath = resolve(
 );
 const forecastFixturePath = resolve(
   repositoryRoot,
-  "app/src/main/assets/simulated/brauneck_icon_seamless_20260418.json",
+  "app/src/fixtures/simulated/brauneck_icon_seamless_20260418.json",
 );
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;

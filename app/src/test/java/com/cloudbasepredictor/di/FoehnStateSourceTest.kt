@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.foehn.FoehnState
+import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.testing.FakeSharedPreferences
@@ -17,7 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The foehn of Real data comes from the network only; Simulated and Fake data get the built-in series. */
+/** The foehn of Real data comes from the network only; Simulated and Fake data get the given series. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FoehnStateSourceTest {
     private val nowMillis = 1_783_764_000_000L // 2026-07-11 10:00 UTC
@@ -40,6 +41,7 @@ class FoehnStateSourceTest {
         dataSourceRepository = dataSource,
         clock = AppClock { nowMillis },
         json = NetworkModule.provideJson(),
+        simulatedFoehnPressure = { sector, now -> simulatedFoehnPressureSeries(sector, now) },
     )
 
     @Test

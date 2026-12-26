@@ -19,7 +19,7 @@ import kotlin.time.measureTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 
-/** The summary of the recorded Brauneck day that the simulated data source of the app shows. */
+/** The summary of the recorded Brauneck day of the test fixture, the day the simulated data source showed before. */
 class ForecastSummaryFixtureTest {
     private val json = Json { ignoreUnknownKeys = true }
     private val place = SavedPlace("place:brauneck", "Brauneck", LATITUDE, LONGITUDE, isFavorite = true)
@@ -136,6 +136,18 @@ class ForecastSummaryFixtureTest {
     }
 
     @Test
+    fun aForecastThatBringsItsTerrainKeepsItWhenNoneIsKnown() = runTest {
+        val summaries = ForecastSummaryStore(InMemoryForecastCacheStore(), json) { _, _ -> null }
+        val withTerrain = forecast.copy(terrainHeightsM = terrain)
+        val loaded = LoadedForecast(withTerrain, ForecastModel.ICON_SEAMLESS, FETCHED_AT, modelRun = null)
+
+        val summary = summaries.summarize(place, ForecastModel.ICON_SEAMLESS, loaded, keep = false).summary
+
+        assertEquals(summarizeForecast(withTerrain), summary)
+        assertTrue(summary.terrainKnown)
+    }
+
+    @Test
     fun aSummaryOfAnotherCalculationOrAnotherDownloadIsNotUsed() = runTest {
         val store = InMemoryForecastCacheStore()
         val old = summarizeForecast(forecast.copy(terrainHeightsM = terrain)).copy(version = PLACES_SUMMARY_VERSION - 1)
@@ -197,7 +209,7 @@ class ForecastSummaryFixtureTest {
 
     private fun readForecast(): HourlyForecastData = json.decodeFromString(
         OpenMeteoHourlyForecastResponse.serializer(),
-        File(SIMULATED_DIR, "brauneck_icon_seamless_20260418.json").readText(),
+        File(FIXTURE_DIR, "brauneck_icon_seamless_20260418.json").readText(),
     ).toHourlyForecastData()
 
     private fun readTerrain(): List<Double> = json.decodeFromString(
@@ -209,7 +221,8 @@ class ForecastSummaryFixtureTest {
     ) = copy(hourlyPoints = hourlyPoints.map(change))
 
     private companion object {
-        /** The simulated forecast of the app, recorded from Open-Meteo. */
+        /** The recorded day the tests pin, and the terrain of the place, which the simulated source shares. */
+        val FIXTURE_DIR = File("../app/src/fixtures/simulated")
         val SIMULATED_DIR = File("../app/src/main/assets/simulated")
         const val LATITUDE = 47.66347
         const val LONGITUDE = 11.52365

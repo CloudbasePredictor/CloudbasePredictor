@@ -8,10 +8,11 @@
 // fastlane metadata (F-Droid). Raw captures and the device's Roboto font go to
 // build/store/, where render-graphics.mjs takes them for Google Play and the README.
 //
-// Forecast views use the app's "Simulated" data source: a bundled Open-Meteo
-// ICON Seamless snapshot for Brauneck (18 April 2026). The device clock is set
-// to that day while those views are captured so the day chips match the data,
-// and restored afterwards. Map views need network access for map tiles.
+// Forecast views use the app's "Simulated" data source: five recorded Open-Meteo
+// ICON Seamless days for Brauneck, moved to today by the app; each view is taken
+// on the day that shows it best (FORECAST_VIEWS). The device clock
+// is set to a fixed day while those views are captured so the day chips stay
+// the same, and restored afterwards. Map views need network access for map tiles.
 //
 // Usage: node scripts/store/capture-screenshots.mjs --apk <signed release APK>
 // Environment: ADB (default: $ANDROID_HOME/platform-tools/adb or adb), plus the
@@ -57,7 +58,7 @@ const MANUAL_FAVOURITES = [
 const MAP_OVERVIEW_CENTER = { lat: 46.935, lon: 8.43 };
 // Somewhere off screen, so the location dot does not cover the markers.
 const PARKED_LOCATION = { lat: 0.5, lon: 0.5 };
-// Local time of the simulated forecast snapshot (Europe/Berlin, CEST).
+// The fixed local time of the forecast captures (Europe/Berlin, CEST).
 const SIMULATED_TIME_UTC = "2026-04-18T08:30:00Z";
 const SIMULATED_TIME_ZONE = "Europe/Berlin";
 const DEMO_CLOCK = "1030";
@@ -373,13 +374,33 @@ function captureLaunchSiteCard() {
   capture("launch-site-card");
 }
 
+// Each view on the recorded day that shows it best (app/src/main/assets/simulated/README.md): thermic and the
+// sounding on the thermals day, wind with the foehn strip on the foehn day, clouds on the thunderstorm day.
+const FORECAST_VIEWS = [
+  { label: "Thermic", name: "thermic", day: 0 },
+  { label: "Wind", name: "wind", day: 2 },
+  { label: "Stuve", name: "stuve", day: 0 },
+  { label: "Cloud", name: "cloud", day: 1 },
+];
+
+const WEEKDAY = /^(Today|Tomorrow|Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
+
+function selectDay(day) {
+  const chips = readNodes()
+    .filter((node) => WEEKDAY.test(node.text) && node.y > SCREEN.height / 2)
+    .sort((a, b) => a.x - b.x);
+  if (!chips[day]) throw new Error(`Day chip ${day} not found`);
+  tapPoint(chips[day]);
+}
+
 // The sounding raises the altitude range all views share, so it comes after thermic and wind.
 function captureForecastViews(theme) {
   findNode("Thermic", { timeoutMs: 30000 });
   tapLabel("Thermic");
   refreshDemoMode();
   findNode("Thermic forecast chart renderer", { timeoutMs: 30000 });
-  for (const [label, name] of [["Thermic", "thermic"], ["Wind", "wind"], ["Stuve", "stuve"], ["Cloud", "cloud"]]) {
+  for (const { label, name, day } of FORECAST_VIEWS) {
+    selectDay(day);
     tapLabel(label);
     sleep(VIEW_SETTLE_MS);
     capture(`${name}-${theme}`);

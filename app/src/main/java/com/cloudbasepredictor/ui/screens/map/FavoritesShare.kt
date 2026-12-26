@@ -12,8 +12,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.FavoritesShareLink
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.ui.favorites.AddSharedFavoritesDialog
 import com.cloudbasepredictor.ui.favorites.FavoritesShareStrings
 import com.cloudbasepredictor.ui.favorites.ShareFavoritesDialog
@@ -41,18 +43,24 @@ internal fun AndroidShareFavoritesDialog(
     )
 }
 
-/** Asks before the places of a received link become favorites. */
+/** Asks before the ticked places of a received link become favorites; a place's name opens its forecast once. */
 @Composable
 internal fun AndroidAddSharedFavoritesDialog(
     plan: FavoritesImportPlan,
+    selection: SharedFavoritesSelection,
+    onSelectionChange: (SharedFavoritesSelection) -> Unit,
     onAdd: (List<SharedFavorite>) -> Unit,
+    onOpenPlace: (PlaceLocation) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AddSharedFavoritesDialog(
         strings = favoritesShareStrings(),
         platform = AndroidForecastScreenPlatform,
         plan = plan,
+        selection = selection,
+        onSelectionChange = onSelectionChange,
         onAdd = onAdd,
+        onOpenPlace = onOpenPlace,
         onDismiss = onDismiss,
     )
 }
@@ -69,7 +77,9 @@ private fun favoritesShareStrings() = FavoritesShareStrings(
     qrCodeContentDescription = stringResource(R.string.cd_favorites_qr_code),
     addFavorites = stringResource(R.string.dialog_title_add_shared_favorites),
     fromLink = stringResource(R.string.favorites_from_link),
-    addCount = stringResource(R.string.action_add_shared_favorites),
+    addSelected = stringResource(R.string.action_add_shared_favorites),
+    addPlace = stringResource(R.string.cd_add_shared_favorite),
+    showForecast = stringResource(R.string.action_show_forecast),
     alreadySaved = stringResource(R.string.favorites_already_saved),
     allAlreadySaved = stringResource(R.string.favorites_all_already_saved),
     incompleteLink = stringResource(R.string.favorites_link_incomplete),
@@ -100,6 +110,13 @@ private fun AndroidShareFavoritesDialogPreview() {
 @Composable
 private fun AndroidAddSharedFavoritesDialogPreview() {
     CloudbasePredictorTheme {
-        AndroidAddSharedFavoritesDialog(plan = PreviewData.sharedFavoritesImport, onAdd = {}, onDismiss = {})
+        AndroidAddSharedFavoritesDialog(
+            plan = PreviewData.sharedFavoritesImport,
+            selection = PreviewData.sharedFavoritesSelection,
+            onSelectionChange = {},
+            onAdd = {},
+            onOpenPlace = {},
+            onDismiss = {},
+        )
     }
 }

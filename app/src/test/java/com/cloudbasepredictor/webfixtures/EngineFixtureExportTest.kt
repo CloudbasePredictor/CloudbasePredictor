@@ -187,11 +187,11 @@ class EngineFixtureExportTest {
 
     private fun resolveAssetFile(assetName: String): File {
         val candidates = listOf(
-            File("src/main/assets/simulated/$assetName"),
-            File("app/src/main/assets/simulated/$assetName"),
+            File("src/fixtures/simulated/$assetName"),
+            File("app/src/fixtures/simulated/$assetName"),
         )
         return candidates.firstOrNull { it.exists() }
-            ?: error("Could not locate simulated asset $assetName from ${File(".").absolutePath}")
+            ?: error("Could not locate the recorded fixture $assetName from ${File(".").absolutePath}")
     }
 
     /** The engine commonTest resource is the canonical output. */

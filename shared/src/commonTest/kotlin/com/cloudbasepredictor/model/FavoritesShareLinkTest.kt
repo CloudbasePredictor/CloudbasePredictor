@@ -225,7 +225,7 @@ class FavoritesImportPlanTest {
             listOf(SharedFavorite("Stanserhorn", 46.9313, 8.3473), SharedFavorite("Wallberg Ost", 47.6611, 11.7913)),
             plan.newPlaces,
         )
-        assertEquals(listOf("Wallberg"), plan.alreadySavedNames)
+        assertEquals(listOf(wallberg), plan.alreadySaved)
     }
 
     @Test
@@ -241,7 +241,7 @@ class FavoritesImportPlanTest {
         )
 
         assertEquals(listOf(SharedFavorite("Tegelberg", 47.5584, 10.7556)), plan.newPlaces)
-        assertEquals(listOf("Wallberg"), plan.alreadySavedNames)
+        assertEquals(listOf(wallberg), plan.alreadySaved)
     }
 
     @Test
@@ -261,5 +261,72 @@ class FavoritesImportPlanTest {
 
         assertTrue(plan.newPlaces.isEmpty())
         assertTrue(plan.isIncompleteLink)
+    }
+
+    @Test
+    fun aFavoriteThatTheLinkHasTwiceIsListedOnceInTheOrderOfTheLink() {
+        val tegelberg = SavedPlace("place:47.5584:10.7556", "Tegelberg", 47.5584, 10.7556, isFavorite = true)
+
+        val plan = planFavoritesImport(
+            saved = listOf(wallberg, tegelberg),
+            incoming = listOf(
+                SharedFavorite("Tegelberg", 47.5584, 10.7556),
+                SharedFavorite("Wallberg", 47.6611, 11.7907),
+                SharedFavorite("Tegelberg", 47.5584, 10.7556),
+            ),
+        )
+
+        assertEquals(listOf(tegelberg, wallberg), plan.alreadySaved)
+    }
+}
+
+class SharedFavoritesSelectionTest {
+    private val pilatus = SharedFavorite("Pilatus Kulm", 46.9792, 8.2555)
+    private val rigi = SharedFavorite("Rigi Kulm", 47.0549, 8.4862)
+    private val stanserhorn = SharedFavorite("Stanserhorn", 46.9313, 8.3473)
+    private val plan = planFavoritesImport(saved = emptyList(), incoming = listOf(pilatus, rigi, stanserhorn))
+
+    @Test
+    fun everyNewPlaceIsTickedAtFirst() {
+        assertEquals(listOf(pilatus, rigi, stanserhorn), SharedFavoritesSelection().tickedIn(plan))
+    }
+
+    @Test
+    fun aPlaceTakenOffIsLeftOutAndTheOthersKeepTheOrderOfTheLink() {
+        val selection = SharedFavoritesSelection().toggled(rigi)
+
+        assertFalse(selection.isTicked(rigi))
+        assertEquals(listOf(pilatus, stanserhorn), selection.tickedIn(plan))
+    }
+
+    @Test
+    fun aPlaceTickedAgainIsAddedAgain() {
+        val selection = SharedFavoritesSelection().toggled(rigi).toggled(pilatus).toggled(rigi)
+
+        assertEquals(listOf(rigi, stanserhorn), selection.tickedIn(plan))
+    }
+
+    @Test
+    fun theSelectionStaysWhenThePlanIsMadeAgain() {
+        val selection = SharedFavoritesSelection().toggled(stanserhorn)
+        val saved = listOf(pilatus.toSavedPlace())
+
+        val again = planFavoritesImport(saved = saved, incoming = listOf(pilatus, rigi, stanserhorn))
+
+        assertEquals(listOf(rigi), selection.tickedIn(again))
+    }
+
+    @Test
+    fun allPlacesTakenOffLeaveNothingToAdd() {
+        val selection = listOf(pilatus, rigi, stanserhorn).fold(SharedFavoritesSelection()) { taken, place ->
+            taken.toggled(place)
+        }
+
+        assertTrue(selection.tickedIn(plan).isEmpty())
+    }
+
+    @Test
+    fun aPlaceOpensOnceUnderItsNameWithoutBeingAFavorite() {
+        assertEquals(PlaceLocation(46.9792, 8.2555, "Pilatus Kulm"), pilatus.toPlaceLocation())
     }
 }

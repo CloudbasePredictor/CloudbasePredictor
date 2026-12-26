@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">链接的二维码</string>
     <string name="dialog_title_add_shared_favorites">添加收藏</string>
     <string name="favorites_from_link">来自链接的地点</string>
-    <string name="action_add_shared_favorites" formatted="false">添加 %s 个</string>
-    <string name="favorites_already_saved" formatted="false">已保存：%s</string>
+    <string name="action_add_shared_favorites" formatted="false">添加所选 (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">添加 %s</string>
+    <string name="favorites_already_saved">已保存</string>
     <string name="favorites_all_already_saved">此链接中的所有地点都已保存。</string>
     <string name="favorites_link_incomplete">此链接不完整，因此未添加任何地点。请重新索取链接。</string>
 

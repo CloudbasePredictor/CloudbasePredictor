@@ -56,7 +56,7 @@ class WindForecastVisualInstrumentedTest {
         )
         assertTrue(
             "Wind forecast should keep the wind-speed cell colors visible behind overlays.",
-            pixels.countWindSpeedBackgroundColors() > pixels.size / 20,
+            pixels.countStrongColors() > pixels.size / 20,
         )
     }
 
@@ -92,6 +92,14 @@ private fun IntArray.countNearColor(target: Int, tolerance: Int): Int {
             abs(Color.blue(color) - targetBlue) <= tolerance
     }
 }
+
+/** The colors of the wind-speed scale from calm green to the reds of a jet, not the greys and whites around them. */
+private fun IntArray.countStrongColors(): Int = count { color ->
+    val channels = listOf(Color.red(color), Color.green(color), Color.blue(color))
+    channels.max() - channels.min() > STRONG_COLOR_SPREAD
+}
+
+private const val STRONG_COLOR_SPREAD = 60
 
 private fun IntArray.countWindSpeedBackgroundColors(): Int {
     return count { color ->

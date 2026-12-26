@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">QR code of the link</string>
     <string name="dialog_title_add_shared_favorites">Add favorites</string>
     <string name="favorites_from_link">Places from a link</string>
-    <string name="action_add_shared_favorites" formatted="false">Add %s</string>
-    <string name="favorites_already_saved" formatted="false">Already saved: %s</string>
+    <string name="action_add_shared_favorites" formatted="false">Add selected (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">Add %s</string>
+    <string name="favorites_already_saved">Already saved</string>
     <string name="favorites_all_already_saved">All places of this link are saved already.</string>
     <string name="favorites_link_incomplete">This link is incomplete, so nothing was added. Ask for the link again.</string>
 

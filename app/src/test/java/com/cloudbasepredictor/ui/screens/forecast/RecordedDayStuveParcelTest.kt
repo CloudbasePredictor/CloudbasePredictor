@@ -16,7 +16,7 @@ class RecordedDayStuveParcelTest {
 
     private val recordedDay = Json { ignoreUnknownKeys = true }
         .decodeFromString<OpenMeteoHourlyForecastResponse>(
-            File("src/main/assets/simulated/brauneck_icon_seamless_20260418.json").readText(),
+            File("src/fixtures/simulated/brauneck_icon_seamless_20260418.json").readText(),
         )
         .toHourlyForecastData()
 
