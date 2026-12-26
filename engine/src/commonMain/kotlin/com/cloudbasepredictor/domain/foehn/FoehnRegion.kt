@@ -50,10 +50,10 @@ enum class FoehnSector(
  * @property hasNumber false where the data are too thin for a probability: only the level is shown
  */
 enum class FoehnZone(val side: RidgeSide, val hasNumber: Boolean = true) {
-    /** North of the ridge, up to 15 km. */
+    /** North of the ridge, under 15 km. */
     NORTH_RIDGE(RidgeSide.NORTH),
 
-    /** North of the ridge, 15 to 65 km. */
+    /** North of the ridge, 15 km to under 65 km. */
     NORTH_VALLEY(RidgeSide.NORTH),
 
     /** North of the ridge, beyond 65 km: the Bavarian mountains and the Saentis. Four stations, no number. */
@@ -62,7 +62,7 @@ enum class FoehnZone(val side: RidgeSide, val hasNumber: Boolean = true) {
     /** The west of the Swiss sector north of the ridge, [FoehnRegion.westernException], at any distance. No number. */
     NORTH_WEST(RidgeSide.NORTH, hasNumber = false),
 
-    /** Swiss sector, south of the ridge, up to 15 km. */
+    /** Swiss sector, south of the ridge, under 15 km. */
     SWISS_SOUTH_RIDGE(RidgeSide.SOUTH),
 
     /** Swiss sector, south of the ridge, 15 to 50 km. */
@@ -71,7 +71,7 @@ enum class FoehnZone(val side: RidgeSide, val hasNumber: Boolean = true) {
     /** Swiss sector, south of the ridge, beyond 50 km. */
     SWISS_SOUTH_FAR(RidgeSide.SOUTH),
 
-    /** Tyrol sector, south of the ridge, up to 15 km. */
+    /** Tyrol sector, south of the ridge, under 15 km. */
     TYROL_SOUTH_RIDGE(RidgeSide.SOUTH),
 
     /** Tyrol sector, south of the ridge, 15 to 40 km, and the Puster valley at any distance. */
@@ -164,22 +164,22 @@ object FoehnRegion {
 
     internal fun tyrolZoneOf(ridge: RidgePosition, inPusterValley: Boolean): FoehnZone = when {
         ridge.side == RidgeSide.NORTH -> northZoneOf(ridge, inException = false)
-        ridge.distanceKm <= RIDGE_LIMIT_KM -> FoehnZone.TYROL_SOUTH_RIDGE
-        inPusterValley || ridge.distanceKm <= TYROL_SOUTH_MIDDLE_LIMIT_KM -> FoehnZone.TYROL_SOUTH_VALLEY
+        ridge.distanceKm < RIDGE_LIMIT_KM -> FoehnZone.TYROL_SOUTH_RIDGE
+        inPusterValley || ridge.distanceKm < TYROL_SOUTH_MIDDLE_LIMIT_KM -> FoehnZone.TYROL_SOUTH_VALLEY
         else -> FoehnZone.TYROL_SOUTH_FAR
     }
 
     internal fun zoneOf(ridge: RidgePosition, inException: Boolean): FoehnZone = when {
         ridge.side == RidgeSide.NORTH -> northZoneOf(ridge, inException)
-        ridge.distanceKm <= RIDGE_LIMIT_KM -> FoehnZone.SWISS_SOUTH_RIDGE
-        ridge.distanceKm <= SOUTH_MIDDLE_LIMIT_KM -> FoehnZone.SWISS_SOUTH_VALLEY
+        ridge.distanceKm < RIDGE_LIMIT_KM -> FoehnZone.SWISS_SOUTH_RIDGE
+        ridge.distanceKm < SOUTH_MIDDLE_LIMIT_KM -> FoehnZone.SWISS_SOUTH_VALLEY
         else -> FoehnZone.SWISS_SOUTH_FAR
     }
 
     private fun northZoneOf(ridge: RidgePosition, inException: Boolean): FoehnZone = when {
         inException -> FoehnZone.NORTH_WEST
-        ridge.distanceKm <= RIDGE_LIMIT_KM -> FoehnZone.NORTH_RIDGE
-        ridge.distanceKm <= NORTH_NEAR_LIMIT_KM -> FoehnZone.NORTH_VALLEY
+        ridge.distanceKm < RIDGE_LIMIT_KM -> FoehnZone.NORTH_RIDGE
+        ridge.distanceKm < NORTH_NEAR_LIMIT_KM -> FoehnZone.NORTH_VALLEY
         else -> FoehnZone.NORTH_FAR
     }
 }

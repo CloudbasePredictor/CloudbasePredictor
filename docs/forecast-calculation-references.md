@@ -273,6 +273,7 @@ One rule for the whole year and for all five days (`FoehnRule`). `D` = sea-level
 `icon_seamless`) at the south point minus the north point of the sector, hPa, hour by hour. North of the ridge a
 positive `D` means south foehn; south of it a negative `D` means north foehn. Each hour gets the level whose limit
 the size of `D` towards the place reaches. Nothing else enters: no value at the place, no height of the place.
+A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" means under 15 km).
 
 | Zone | Distance from the main ridge | possible | likely | dangerous foehn likely | Number |
 |---|---|---|---|---|---|

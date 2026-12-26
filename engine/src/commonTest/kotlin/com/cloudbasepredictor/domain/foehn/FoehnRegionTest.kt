@@ -120,34 +120,36 @@ class FoehnRegionTest {
 
     @Test
     fun zonesChangeAtTheirLimits() {
+        // As in the study: a place exactly at a limit belongs to the zone beyond it.
         fun zone(side: RidgeSide, km: Double) = FoehnRegion.zoneOf(RidgePosition(side, km), inException = false)
 
         assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 0.0))
-        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 15.0))
-        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.01))
-        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 65.0))
-        assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.01))
+        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 14.99))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.0))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 64.99))
+        assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.0))
         assertEquals(FoehnZone.SWISS_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 0.0))
-        assertEquals(FoehnZone.SWISS_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 15.0))
-        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.01))
-        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 50.0))
-        assertEquals(FoehnZone.SWISS_SOUTH_FAR, zone(RidgeSide.SOUTH, 50.01))
+        assertEquals(FoehnZone.SWISS_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 14.99))
+        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.0))
+        assertEquals(FoehnZone.SWISS_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 49.99))
+        assertEquals(FoehnZone.SWISS_SOUTH_FAR, zone(RidgeSide.SOUTH, 50.0))
         assertEquals(FoehnZone.NORTH_WEST, FoehnRegion.zoneOf(RidgePosition(RidgeSide.NORTH, 10.0), inException = true))
     }
 
     @Test
     fun tyrolZonesChangeAtTheirLimits() {
+        // A place exactly at a limit belongs to the zone beyond it.
         fun zone(side: RidgeSide, km: Double, puster: Boolean = false) =
             FoehnRegion.tyrolZoneOf(RidgePosition(side, km), inPusterValley = puster)
 
-        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 15.0))
-        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.01))
-        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 65.0))
-        assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.01), "the Bavarian mountains")
-        assertEquals(FoehnZone.TYROL_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 15.0))
-        assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.01))
-        assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 40.0))
-        assertEquals(FoehnZone.TYROL_SOUTH_FAR, zone(RidgeSide.SOUTH, 40.01))
+        assertEquals(FoehnZone.NORTH_RIDGE, zone(RidgeSide.NORTH, 14.99))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 15.0))
+        assertEquals(FoehnZone.NORTH_VALLEY, zone(RidgeSide.NORTH, 64.99))
+        assertEquals(FoehnZone.NORTH_FAR, zone(RidgeSide.NORTH, 65.0), "the Bavarian mountains")
+        assertEquals(FoehnZone.TYROL_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 14.99))
+        assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 15.0))
+        assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 39.99))
+        assertEquals(FoehnZone.TYROL_SOUTH_FAR, zone(RidgeSide.SOUTH, 40.0))
         assertEquals(FoehnZone.TYROL_SOUTH_FAR, zone(RidgeSide.SOUTH, 85.0))
         assertEquals(FoehnZone.TYROL_SOUTH_VALLEY, zone(RidgeSide.SOUTH, 45.0, puster = true), "the Puster valley")
         assertEquals(FoehnZone.TYROL_SOUTH_RIDGE, zone(RidgeSide.SOUTH, 10.0, puster = true), "the ridge zone first")
