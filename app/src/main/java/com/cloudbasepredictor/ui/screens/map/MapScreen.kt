@@ -50,6 +50,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -194,7 +195,6 @@ fun MapScreen(
     var mapRetryKey by rememberSaveable { mutableIntStateOf(0) }
     var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
     var hasLocationPermission by remember { mutableStateOf(context.hasAnyLocationPermission()) }
-    var isInAppSettings by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(mapLoadError) {
         val error = mapLoadError ?: return@LaunchedEffect
@@ -246,13 +246,18 @@ fun MapScreen(
     }
     NearMeEffects(nearMe)
 
-    // The permission may have changed in the settings.
+    // The permission may have changed in the settings, however the user went there, or the system may have taken
+    // it while the app was away: the card says so. A preview shows the status that it was given.
+    val isPreview = LocalInspectionMode.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasLocationPermission = context.hasAnyLocationPermission()
-        if (isInAppSettings && hasLocationPermission && nearMe.status == NearMeStatus.Denied) {
-            nearMe.allowed(deviceLocation)
+        val status = nearMe.status
+        when {
+            isPreview -> Unit
+            hasLocationPermission && status == NearMeStatus.Denied -> nearMe.allowed(deviceLocation)
+            !hasLocationPermission && (status == NearMeStatus.Waiting || status == NearMeStatus.TimedOut) ->
+                nearMe.denied()
         }
-        isInAppSettings = false
     }
 
     fun requestLaunchSitesForVisibleBounds() {
@@ -395,12 +400,13 @@ fun MapScreen(
 
     fun onNearMeAction(action: NearMeAction) {
         when (action) {
-            NearMeAction.SHOW_FORECAST -> (nearMe.status as? NearMeStatus.Found)?.let { onOpenForecastAt(it.location) }
-            NearMeAction.RETRY -> showNearMe()
-            NearMeAction.OPEN_SETTINGS -> {
-                isInAppSettings = true
-                context.startActivity(context.appSettingsIntent())
+            NearMeAction.SHOW_FORECAST -> (nearMe.status as? NearMeStatus.Found)?.let {
+                // The forecast takes over; beside the map its place is the selection now.
+                nearMe.dismiss()
+                onOpenForecastAt(it.location)
             }
+            NearMeAction.RETRY -> showNearMe()
+            NearMeAction.OPEN_SETTINGS -> context.startActivity(context.appSettingsIntent())
         }
     }
 
