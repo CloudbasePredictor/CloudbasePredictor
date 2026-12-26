@@ -149,8 +149,8 @@ class MapLocationPermissionTest {
     @Test
     fun c_allowedWithoutAFix_waits_thenSaysSo_andBackClosesTheCard() {
         PERMISSIONS.forEach { instrumentation.uiAutomation.grantRuntimePermission(context.packageName, it) }
-        // With the location turned off no fix comes.
-        shell("cmd location set-location-enabled false")
+        // The test providers stand in for the real ones and report no fix. Turning the location off instead
+        // makes Google Play services cover the app with a warning.
         showMap(NearMeState(timeout = SHORT_TIMEOUT))
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
