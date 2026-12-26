@@ -127,7 +127,8 @@ internal fun MapAndPanes(
         exit = fadeOut(tween(PANES_FADE_MILLIS)),
     ) {
         val visible = if (arrangement == null) MapAlone else navigator.visiblePanes
-        // Back brings a closed forecast back before it leaves it.
+        // Back brings a closed forecast back before it leaves it. This stands before the NavHost, but it is
+        // composed after it, once the back stack is there, so it is registered later and gets Back first.
         BackHandler(enabled = navigator.isForecastOnTop && arrangement != null && !visible.forecast) {
             navigator.openForecast()
         }

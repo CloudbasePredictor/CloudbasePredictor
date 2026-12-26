@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.about
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ fun AboutScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
