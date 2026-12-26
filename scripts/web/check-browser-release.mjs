@@ -3024,6 +3024,34 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
     check(`${width} px: the search stays closed after its back arrow, with its text`,
       !refocused.open && refocused.text === "Br", JSON.stringify(refocused));
 
+    // The focus moving on by Tab past the buttons of the bar closes the search.
+    await clickPoint(client, await center(".cloudbase-map-search-input"));
+    await waitSearch(`({ open }) => open`, "search opened before Tab");
+    const inBar = `document.querySelector(".cloudbase-map-search").contains(document.activeElement)`;
+    for (let step = 0; step < 4 && await evaluate(client, inBar); step++) await pressKey(client, "Tab", 9);
+    await waitForExpression(client, isClosed, timeout, "search closed by Tab").catch(() => {});
+    const tabbed = await searchState();
+    check(`${width} px: Tab out of the search bar closes the search`,
+      !(await evaluate(client, inBar)) && !tabbed.open, JSON.stringify(tabbed));
+    if (width >= 1000) {
+      // Beside the panel the map takes no clicks while it is open: a press there closes the search.
+      await clickPoint(client, await center(".cloudbase-map-search-input"));
+      await waitSearch(`({ open }) => open`, "search opened before a press beside it");
+      const beforePress = await searchState();
+      const beside = await evaluate(client, `(() => {
+        const bounds = ${panel}.getBoundingClientRect();
+        return { x: bounds.right + (innerWidth - bounds.right) / 2, y: bounds.top + bounds.height / 2 };
+      })()`);
+      await clickPoint(client, beside);
+      await waitForExpression(client, isClosed, timeout, "search closed by a press beside it").catch(() => {});
+      await delay(500);
+      const pressed = await searchState();
+      // The press only closes the search: it picks no place on the map.
+      check(`${width} px: a press on the map beside the results closes the search and picks nothing`,
+        !pressed.open && pressed.label === beforePress.label && pressed.card === beforePress.card,
+        JSON.stringify({ beside, pressed }));
+    }
+
     // The mouse empties the field with its clear button and opens a row.
     await clickPoint(client, await center(".cloudbase-map-search-input"));
     await waitSearch(`({ open }) => open`, "search opened again");
