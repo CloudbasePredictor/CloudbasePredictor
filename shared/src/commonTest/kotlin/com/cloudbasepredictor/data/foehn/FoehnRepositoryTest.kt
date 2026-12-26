@@ -67,15 +67,17 @@ class FoehnRepositoryTest {
     }
 
     @Test
-    fun onlyTheRenewalOfASavedAnswerIsALoadNobodyAskedFor() = runTest {
+    fun onlyTheRenewalOfAnAnswerThatCanBeShownIsALoadNobodyAskedFor() = runTest {
         failure = IOException("offline")
         repository().observe(INNSBRUCK.first, INNSBRUCK.second).take(2).toList()
         failure = null
         repository().observe(INNSBRUCK.first, INNSBRUCK.second).take(2).toList()
         now += 6 * HOUR_MILLIS
         repository().observe(INNSBRUCK.first, INNSBRUCK.second).first { requests.size == 3 }
+        now += 80 * HOUR_MILLIS
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).first { requests.size == 4 }
 
-        assertEquals(listOf(false, false, true), unasked)
+        assertEquals(listOf(false, false, true, false), unasked)
     }
 
     @Test
