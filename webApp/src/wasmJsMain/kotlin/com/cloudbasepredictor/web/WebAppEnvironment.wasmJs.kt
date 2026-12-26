@@ -14,6 +14,7 @@ import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoCallBudget
 import com.cloudbasepredictor.data.remote.OpenMeteoGeocodingDataSource
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
@@ -53,7 +54,13 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
-    val httpClient = createCloudbaseHttpClient(jsonConfiguration = json)
+    val httpClient = createCloudbaseHttpClient(
+        jsonConfiguration = json,
+        openMeteoBudget = OpenMeteoCallBudget(
+            storage = BrowserLocalStorageKeyValueStorage(OPEN_METEO_CALLS_STORAGE_KEY, legacySettingsKey = null),
+            nowMillis = ::browserCurrentTimeMillis,
+        ),
+    )
     val remoteDataSource = OpenMeteoRemoteDataSource(KtorOpenMeteoApi(httpClient))
     val cacheStore = BrowserIndexedDbForecastCacheStore()
     val keyValueStorage = BrowserLocalStorageKeyValueStorage()
@@ -161,6 +168,7 @@ private fun foehnRepository(
     json = json,
 )
 
+private const val OPEN_METEO_CALLS_STORAGE_KEY = "cbp.kmp.open-meteo-calls"
 private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()

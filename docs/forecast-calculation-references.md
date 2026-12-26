@@ -419,6 +419,16 @@ loaded from the list also needs its terrain heights, as its chart does; they com
 own files, and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
 places and models, so with more favourites, or two models, the oldest fall back to "Load forecast".
 
+### The app's own stop
+
+`OpenMeteoCallBudget` counts every request to Open-Meteo in the HTTP client, by the rule of the service: a forecast
+costs its hourly and daily variables divided by ten (8.5 calls for ICON Seamless, 6.3 for ECMWF, 11.7 for the
+others), the foehn pressure one call for each point, a search one, the file of a model run none. It stops at 300 calls a
+minute, 2,500 an hour and 5,000 a day, half of what the free service allows to one address, and at half of
+that for loads the user did not ask for: a refresh by itself, the near places of the list and the foehn. Such a stop
+shows the message of an answer 429 and sends nothing. The hour and the day are kept on the device and shared by
+browser tabs.
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from

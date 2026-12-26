@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.data.remote.unaskedLoad
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -129,7 +130,7 @@ class ForecastLoadController<T : Any>(
     suspend fun runAutoRefresh() {
         scheduledRefresh.filterNotNull().collectLatest { schedule ->
             delayUntil(nowMillis, schedule.deadlineMillis)
-            load(forceRefresh = true)
+            unaskedLoad { load(forceRefresh = true) }
         }
     }
 

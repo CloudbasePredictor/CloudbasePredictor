@@ -3,6 +3,7 @@ package com.cloudbasepredictor.data.places
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.forecast.toForecastLoadError
+import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CancellationException
@@ -135,7 +136,7 @@ class PlacesOverviewController(
             val mayLoad = !budget.mustWait(takenAt) && source.mayLoadByItself()
             if (!mayLoad || !budget.take(place.id, model, takenAt)) break
             try {
-                download(place, model)
+                unaskedLoad { download(place, model) }
             } catch (exception: CancellationException) {
                 // Closed or shown again before it ended: the place may load the next time.
                 budget.giveBack(place.id, model, takenAt)

@@ -20,6 +20,7 @@ import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.KtorModelRunApi
 import com.cloudbasepredictor.data.remote.KtorOpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
+import com.cloudbasepredictor.data.remote.OpenMeteoCallBudget
 import com.cloudbasepredictor.data.remote.OpenMeteoGeocodingDataSource
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
@@ -61,10 +62,16 @@ object NetworkModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHttpClient(json: Json): HttpClient {
+    fun provideHttpClient(json: Json, context: Context, clock: AppClock): HttpClient {
         return createCloudbaseHttpClient(
             jsonConfiguration = json,
             userAgent = cloudbasePredictorUserAgent(),
+            openMeteoBudget = OpenMeteoCallBudget(
+                storage = SharedPreferencesKeyValueStorage(
+                    context.getSharedPreferences("open_meteo_calls", Context.MODE_PRIVATE),
+                ),
+                nowMillis = clock::nowMillis,
+            ),
         )
     }
 

@@ -9,6 +9,7 @@ import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.nextExpectedModelUpdateMillis
 import com.cloudbasepredictor.data.forecast.utcOffsetSecondsAt
+import com.cloudbasepredictor.data.remote.unaskedLoad
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
 import com.cloudbasepredictor.domain.foehn.FoehnHourInput
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
@@ -131,7 +132,7 @@ class FoehnRepository(
         val saved = saved(sector)
         if (saved != null && saved.isCurrent(nowMillis())) return@withLock place.checkedOf(saved)
         try {
-            val fresh = SavedFoehnPressure.of(fetch(sector), nowMillis())
+            val fresh = SavedFoehnPressure.of(unaskedLoad { fetch(sector) }, nowMillis())
             loaded[sector] = fresh
             save(sector, fresh)
             place.checkedOf(fresh)
