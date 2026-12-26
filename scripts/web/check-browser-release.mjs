@@ -2866,7 +2866,8 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
 }
 
 // A name too long for its room shrinks before it is cut: on a phone and beside the map of a wide window
-// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis.
+// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis. After the
+// name stands the ▾ that tells that it opens the list of places.
 async function exercisePlaceName(client, appUrl) {
   const results = {};
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -2876,8 +2877,9 @@ async function exercisePlaceName(client, appUrl) {
     await delay(500);
     const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Places: ${MOCK_LOCATION.name}`);
     const bounds = button && await requiredBounds(client, button.name.trim(), findAccessibleNode, "border");
-    const ending = bounds && await textEnding(client, bounds);
+    const ending = bounds && await textEnding(client, bounds, { endsInHint: true });
     check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
+    check(`${label} shows the ▾ after the place name`, ending?.hasHint === true, JSON.stringify(ending));
     results[label] = ending;
   }
   return results;
@@ -2885,9 +2887,10 @@ async function exercisePlaceName(client, appUrl) {
 
 /**
  * How the dark text inside [clip] ends: an ellipsis ends in three dots on the baseline, far lower than
- * the text, while every letter of a name is at least as high as an "e".
+ * the text, while every letter of a name is at least as high as an "e". With [endsInHint] the last mark
+ * is the ▾ after the text, a point down, and the text ends before it.
  */
-async function textEnding(client, clip) {
+async function textEnding(client, clip, { endsInHint = false } = {}) {
   const { width, pixels } = await readPixels(client, clip);
   const inkRowsOfColumn = Array.from({ length: width }, () => []);
   pixels.forEach((pixel, index) => {
@@ -2901,14 +2904,20 @@ async function textEnding(client, clip) {
       last.end = column;
       last.rows.push(...rows);
     } else {
-      marks.push({ end: column, rows: [...rows] });
+      marks.push({ start: column, end: column, rows: [...rows] });
     }
   });
-  if (marks.length === 0) return { isWhole: false, marks: 0 };
   const span = (rows) => Math.max(...rows) - Math.min(...rows) + 1;
+  // A ▾ is widest at its top and comes to a point: its top row is far wider than its bottom row.
+  const rowWidth = ({ start, end }, row) => inkRowsOfColumn.slice(start, end + 1).filter((rows) => rows.includes(row)).length;
+  const hint = marks[marks.length - 1];
+  const hasHint = endsInHint && hint !== undefined && hint.end - hint.start + 1 >= span(hint.rows) &&
+    rowWidth(hint, Math.min(...hint.rows)) >= 2 * rowWidth(hint, Math.max(...hint.rows));
+  if (hasHint) marks.pop();
+  if (marks.length === 0) return { isWhole: false, marks: 0, hasHint };
   const textHeight = span(marks.flatMap(({ rows }) => rows));
   const lastHeight = span(marks[marks.length - 1].rows);
-  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight };
+  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight, hasHint };
 }
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
@@ -3561,14 +3570,44 @@ async function exercisePlaceActions(client, appUrl) {
     client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed",
   );
 
-  // The keyboard: the button takes the focus and Enter.
+  // A screen reader clicks the element of the button in the accessibility tree.
+  const named = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
+  await clickBackendNode(client, named.backendDOMNodeId);
+  const byScreenReader = await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by screen reader",
+  ).then(() => true, () => false);
+  check("an accessibility click on the row button opens its actions", byScreenReader);
+  await clickControlWithMouse(client, "Cancel", timeout);
+  await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed again",
+  );
+
+  // The keyboard: Tab walks the list until the button shows the focus, and Enter opens its actions. The
+  // canvas keeps the focus to itself, so the focus is told by the mark that the button draws.
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
   const button = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
-  await client.send("DOM.focus", { backendNodeId: button.backendDOMNodeId });
-  await pressKey(client, "Enter", 13);
-  const byKeyboard = await waitForAccessibility(
+  const buttonBounds = await nodeBounds(client, button.backendDOMNodeId, "border");
+  await waitForBrowserPaint(client);
+  const unfocused = (await readPixels(client, buttonBounds)).pixels;
+  const looksFocused = async () => {
+    const { pixels } = await readPixels(client, buttonBounds);
+    const changed = pixels.filter((pixel, index) => pixel.some((value, channel) =>
+      Math.abs(value - unfocused[index][channel]) > 8)).length;
+    return changed > pixels.length * 0.2;
+  };
+  let tabs = 0;
+  let isFocused = false;
+  for (; tabs < 12 && !isFocused; tabs++) {
+    await pressKey(client, "Tab", 9);
+    await delay(200);
+    await waitForBrowserPaint(client);
+    isFocused = await looksFocused();
+  }
+  if (isFocused) await pressKey(client, "Enter", 13);
+  const byKeyboard = isFocused && await waitForAccessibility(
     client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by keyboard",
   ).then(() => true, () => false);
-  check("the row button opens its actions with Enter", byKeyboard);
+  check("Tab reaches the row button and Enter opens its actions", byKeyboard, `${tabs} tabs`);
 
   // Rename keeps one favorite under the new name; the list stays open.
   await clickControlWithMouse(client, "Rename", timeout);
@@ -3580,6 +3619,12 @@ async function exercisePlaceActions(client, appUrl) {
   await exerciseTextInput(client, input.backendDOMNodeId, renamed);
   await clickControlWithMouse(client, "Save", timeout);
   await waitForAccessibleControl(client, `Actions for ${renamed}`, timeout, "renamed row");
+  // The first save of this browser tells where favorites are kept.
+  await delay(500);
+  if (hasStorageNotice(await accessibilitySnapshot(client))) {
+    await clickControlWithMouse(client, "OK", timeout);
+    await waitForAccessibility(client, (snapshot) => !hasStorageNotice(snapshot), timeout, "storage notice closes");
+  }
   const afterRename = await storedNames();
   check("rename is prefilled with the saved name", prefilled === second.name, prefilled);
   check(
@@ -3607,7 +3652,7 @@ async function exercisePlaceActions(client, appUrl) {
     client, (snapshot) => findAccessibleNode(snapshot, "Share favorites") !== undefined, timeout, "share all dialog",
   ).then(() => true, () => false);
   check("Share all opens the dialog that shares the favorites", sharesAll);
-  return { byMouse, byKeyboard, afterRename, afterDelete, sharesAll };
+  return { byMouse, byScreenReader, byKeyboard, afterRename, afterDelete, sharesAll };
 }
 
 async function exerciseHistory(client, appUrl, apiMocks) {
