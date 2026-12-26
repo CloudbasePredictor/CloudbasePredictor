@@ -34,8 +34,8 @@ internal val FOEHN_ZONE_TABLES: Map<FoehnZone, FoehnZoneTable> = mapOf(
             winterWithoutColdAir = FoehnSplitTable(
                 likelyHpa = 6.5,
                 dangerousHpa = null,
-                foehn = steps(2.0 to 5, 6.5 to 7),
-                danger = steps(2.0 to 2, 6.0 to 4),
+                foehn = steps(1.5 to 5, 6.5 to 7),
+                danger = steps(1.5 to 2, 6.0 to 4),
             ),
             winterWithColdAir = FoehnSplitTable(
                 likelyHpa = null,
@@ -70,8 +70,8 @@ internal val FOEHN_ZONE_TABLES: Map<FoehnZone, FoehnZoneTable> = mapOf(
             winterWithoutColdAir = FoehnSplitTable(
                 likelyHpa = 9.0,
                 dangerousHpa = null,
-                foehn = steps(3.0 to 1, 3.5 to 3, 6.5 to 4, 9.0 to 5),
-                danger = steps(3.0 to 1, 4.0 to 2, 9.0 to 4),
+                foehn = steps(2.5 to 1, 3.5 to 3, 6.5 to 4, 9.0 to 5),
+                danger = steps(2.5 to 1, 4.0 to 2, 9.0 to 4),
             ),
             winterWithColdAir = FoehnSplitTable(
                 likelyHpa = null,

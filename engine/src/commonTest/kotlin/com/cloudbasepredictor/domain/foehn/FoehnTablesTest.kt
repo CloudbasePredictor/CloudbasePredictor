@@ -13,9 +13,9 @@ import kotlin.test.assertEquals
 
 /**
  * Every zone, limit and tenth of [FOEHN_ZONE_TABLES] against the frozen tables of the study
- * (`engine/src/commonTest/resources/foehn_tables_2026-12-26.json`), read the way
- * `scripts/foehn/generate_foehn_tables.py` reads them: a share becomes tenths rounded half up, the steps start at the
- * zone's lowest limit and equal neighbours are joined.
+ * (`engine/src/commonTest/resources/foehn_tables_2026-12-26.json`), read the way the study reads them: a pressure
+ * difference takes the share of the last row at or below it, below the first row the first row's share; a share
+ * becomes tenths rounded half up.
  */
 class FoehnTablesTest {
     private val frozen = Json.parseToJsonElement(frozenFoehnTablesJson).jsonObject
@@ -92,17 +92,21 @@ class FoehnTablesTest {
         }
     }
 
+    /**
+     * The steps of a table as the study reads it: at a pressure difference the share of the last row that starts at or
+     * below it, and below the first row the first row's share; read at the lowest limit and at every row above it,
+     * equal neighbours joined.
+     */
     private fun JsonObject.steps(key: String, start: Double): List<FoehnStep> {
         val rows = getValue(key).jsonArray
             .map { row -> row.jsonArray.let { it[0].jsonPrimitive.double to it[1].jsonPrimitive.double } }
             .sortedBy { it.first }
+        fun share(hpa: Double): Double = (rows.lastOrNull { it.first <= hpa } ?: rows.first()).second
+        val points = (listOf(start) + rows.map { it.first }.filter { it > start }).distinct().sorted()
         val steps = mutableListOf<FoehnStep>()
-        rows.forEachIndexed { index, (from, share) ->
-            val following = rows.getOrNull(index + 1)?.first ?: Double.POSITIVE_INFINITY
-            val value = tenths(share)
-            if (following > start && steps.lastOrNull()?.tenths != value) {
-                steps += FoehnStep(maxOf(from, start), value)
-            }
+        points.forEach { hpa ->
+            val value = tenths(share(hpa))
+            if (steps.lastOrNull()?.tenths != value) steps += FoehnStep(hpa, value)
         }
         return steps
     }

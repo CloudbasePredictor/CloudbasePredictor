@@ -208,6 +208,12 @@ class FoehnRuleTest {
         assertEquals(POSSIBLE, winter.daySignal)
         // The winter table without cold air: 5 of 10 at 9 hPa, shown as 4 at most below "likely".
         assertEquals(4, winter.probability?.foehnTenths)
+        // Just above the lowest limit the first row of the winter table holds, also where it starts above the limit.
+        val ridge = place(FoehnZone.NORTH_RIDGE)
+        val lowRidge = ridge.day(JANUARY, listOf(hour(NOON, south = 1.6, innsbruckC = 0.0, brennerC = -10.0)))
+        assertEquals(FoehnProbability(foehnTenths = 4, dangerTenths = 2, dangerAboutHalf = false), lowRidge.probability)
+        val lowValley = valley.day(JANUARY, listOf(hour(NOON, south = 2.6, innsbruckC = 0.0, brennerC = -10.0)))
+        assertEquals(FoehnProbability(foehnTenths = 1, dangerTenths = 1, dangerAboutHalf = false), lowValley.probability)
 
         // A missing temperature: the decided rule holds.
         val missing = valley.day(JUNE, listOf(hour(NOON, south = 9.0, innsbruckC = 20.0, brennerC = null)))

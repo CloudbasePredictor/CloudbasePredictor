@@ -282,10 +282,12 @@ class ForecastFoehnTest {
 
     @Test
     fun aDayOf0Of10ShowsTheWordAloneOnTheChipAndTheStrip() {
-        // Innsbruck in January at 2.5 hPa without cold air in the valley: possible, and foehn came on 0 of 10 such
+        // Innsbruck in January at 2.5 hPa with cold air in the valley: possible, and foehn came on 0 of 10 such
         // winter days.
         val innsbruck = ForecastFoehnPreviewData.innsbruck
-        val state = ForecastFoehnPreviewData.pressureDayState(innsbruck, "2027-01-12") { 2.5 }
+        val state = ForecastFoehnPreviewData.pressureDayState(innsbruck, "2027-01-12", coldAirInTheValley = true) {
+            2.5
+        }
         val chips = listOf(ForecastDayChipUiModel(title = "Tue", subtitle = "12 Jan", date = "2027-01-12"))
 
         val presentation = assertNotNull(buildForecastFoehn(state, chips, selectedDayIndex = 0))

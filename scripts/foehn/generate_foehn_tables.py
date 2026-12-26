@@ -33,7 +33,11 @@ def tenths(share):
 
 
 def steps(rows, start):
-    """Steps from the zone's lowest limit up: (from hPa, tenths), equal neighbours joined."""
+    """Steps from the zone's lowest limit up: (from hPa, tenths), equal neighbours joined.
+
+    As the study reads a table, a D below the first row takes the first row's share, so the first step always starts
+    at the limit, also when the first row starts above it.
+    """
     rows = sorted(rows, key=lambda r: r[0])
     out = []
     for i, row in enumerate(rows):
@@ -43,7 +47,7 @@ def steps(rows, start):
         value = tenths(row[1])
         if out and out[-1][1] == value:
             continue
-        out.append((max(row[0], start), value))
+        out.append((max(row[0], start) if out else start, value))
     return out
 
 

@@ -13,7 +13,7 @@
   "minStationDays": 60,
   "minDays": 15,
   "dryMaxHumidityPercent": 50.0,
-  "rows": "[from hPa towards the place, share of days], from the row that holds the lowest limit up; the first row may start below the limit, its step starts at the limit. otherDays: the share of the other days",
+  "rows": "[from hPa towards the place, share of days], from the row that holds the lowest limit up; the first row may start below or above the limit; its step starts at the limit, and a D below the first row takes its share. otherDays: the share of the other days",
   "seasons": "season: March to October; winter: November to February, north of the ridge",
   "coldAirMade": "2026-12-26T04:44:56Z",
   "coldAir": "north of the ridge, Tyrol sector, up to 65 km: a day has no cold air in the valley when in some hour between 06 and 18 UTC D reaches the lowest limit and the potential temperature at 2 m at the Brenner pass point (47.00 N, 11.51 E, 1,598 m) is at most 2 K above that at Innsbruck (584 m); withoutColdAir holds on such days, withColdAir on the other days with a level; fitted on both north sectors together, March to October and November to February"
