@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">คิวอาร์โค้ดของลิงก์</string>
     <string name="dialog_title_add_shared_favorites">เพิ่มรายการโปรด</string>
     <string name="favorites_from_link">สถานที่จากลิงก์</string>
-    <string name="action_add_shared_favorites" formatted="false">เพิ่ม %s</string>
-    <string name="favorites_already_saved" formatted="false">บันทึกไว้แล้ว: %s</string>
+    <string name="action_add_shared_favorites" formatted="false">เพิ่มที่เลือก (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">เพิ่ม %s</string>
+    <string name="favorites_already_saved">บันทึกไว้แล้ว</string>
     <string name="favorites_all_already_saved">สถานที่ทั้งหมดในลิงก์นี้บันทึกไว้แล้ว</string>
     <string name="favorites_link_incomplete">ลิงก์นี้ไม่สมบูรณ์ จึงไม่ได้เพิ่มสถานที่ใด ขอลิงก์ใหม่อีกครั้ง</string>
 

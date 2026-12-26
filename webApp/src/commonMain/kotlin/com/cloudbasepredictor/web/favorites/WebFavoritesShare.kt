@@ -14,16 +14,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.place.FavoritePlaceStore
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.FavoritesShareLink
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.ui.favorites.AddSharedFavoritesDialog
 import com.cloudbasepredictor.ui.favorites.LinkCopyAction
 import com.cloudbasepredictor.ui.favorites.ShareFavoritesDialog
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.web.WebDestination
+import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.canShareWebLink
 import com.cloudbasepredictor.web.copyWebText
 import com.cloudbasepredictor.web.forecast.WebForecastScreenPlatform
+import com.cloudbasepredictor.web.isRouteNavigation
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.openInThisTab
 import com.cloudbasepredictor.web.preview.WebDestinationPreviewData
@@ -48,14 +53,42 @@ internal fun WebShareFavoritesDialog(
     )
 }
 
-/** The places of the link of favorites that opened the page, until the user adds them or not. */
+/**
+ * The places of the link of favorites that opened the page, until the user adds them or not, and which
+ * of them are ticked. While the forecast of one of them is open, the list waits for the way back.
+ */
 @Stable
 internal class IncomingFavoritesState(places: List<SharedFavorite>?) {
     var places by mutableStateOf(places)
         private set
 
+    var selection by mutableStateOf(SharedFavoritesSelection())
+
+    /** The page that a place of the link was opened from; null while the list is shown. */
+    private var openedFrom by mutableStateOf<WebRouteState?>(null)
+
+    /** Whether the list is up: there are places, and none of them shows its forecast. */
+    val isAsking: Boolean get() = places != null && openedFrom == null
+
+    /** A place of the link shows its forecast once, opened from [route]. */
+    fun openPlace(route: WebRouteState) {
+        openedFrom = route
+    }
+
+    /**
+     * The list comes back once [route] has left the forecast of the place: Back to the page it was opened
+     * from, or to the map alone. A forecast that follows the map, or another day, keeps it away.
+     */
+    fun onRoute(route: WebRouteState) {
+        val from = openedFrom ?: return
+        val isBack = !isRouteNavigation(from, route) ||
+            route.destination == WebDestination.Map || route.location == null
+        if (isBack) openedFrom = null
+    }
+
     fun close() {
         places = null
+        openedFrom = null
     }
 }
 
@@ -67,17 +100,29 @@ internal fun IncomingFavoritesDialog(
     favoritePlaces: List<SavedPlace>,
     offersAndroidApp: Boolean,
     onAdd: (List<SharedFavorite>) -> Unit,
+    onOpenPlace: (PlaceLocation) -> Unit,
 ) {
     val incoming = state.places ?: return
     val plan by produceState<FavoritesImportPlan?>(null, incoming, favoritePlaces) {
         value = planFavoritesImport(saved = store.readAll(), incoming = incoming)
     }
-    plan?.let { WebAddSharedFavoritesDialog(it, incoming, offersAndroidApp, onAdd, onDismiss = state::close) }
+    plan?.let {
+        WebAddSharedFavoritesDialog(
+            plan = it,
+            incoming = incoming,
+            selection = state.selection,
+            onSelectionChange = { selection -> state.selection = selection },
+            offersAndroidApp = offersAndroidApp,
+            onAdd = onAdd,
+            onOpenPlace = onOpenPlace,
+            onDismiss = state::close,
+        )
+    }
 }
 
-/** Adds [places] of a link; the favorites already saved stay as they are. */
-internal suspend fun FavoritePlaceStore.addShared(places: List<SharedFavorite>) {
-    places.forEach { upsert(it.toSavedPlace()) }
+/** Adds [places] of a link, first in the list and in the order of the link; the favorites already saved stay. */
+internal suspend fun WebFavoritePlaceStore.addShared(places: List<SharedFavorite>) {
+    addAll(places.map(SharedFavorite::toSavedPlace))
 }
 
 /**
@@ -88,11 +133,15 @@ internal suspend fun FavoritePlaceStore.addShared(places: List<SharedFavorite>) 
 internal fun WebAddSharedFavoritesDialog(
     plan: FavoritesImportPlan,
     incoming: List<SharedFavorite>,
+    selection: SharedFavoritesSelection,
+    onSelectionChange: (SharedFavoritesSelection) -> Unit,
     offersAndroidApp: Boolean,
     onAdd: (List<SharedFavorite>) -> Unit,
+    onOpenPlace: (PlaceLocation) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val strings = LocalWebStrings.current.favoritesShare
+    val webStrings = LocalWebStrings.current
+    val strings = webStrings.favoritesShare
     val openInApp: @Composable () -> Unit = {
         TextButton(
             onClick = {
@@ -104,10 +153,17 @@ internal fun WebAddSharedFavoritesDialog(
         }
     }
     AddSharedFavoritesDialog(
-        strings = strings.share,
+        // The browser hears of no check box state: the name carries it, as on the other choices here.
+        strings = strings.share.copy(
+            selectedState = webStrings.stateSelected,
+            notSelectedState = webStrings.stateNotSelected,
+        ),
         platform = WebForecastScreenPlatform,
         plan = plan,
+        selection = selection,
+        onSelectionChange = onSelectionChange,
         onAdd = onAdd,
+        onOpenPlace = onOpenPlace,
         onDismiss = onDismiss,
         extraAction = openInApp.takeIf { offersAndroidApp },
     )
@@ -165,8 +221,11 @@ private fun WebAddSharedFavoritesDialogPreview() {
         WebAddSharedFavoritesDialog(
             plan = WebDestinationPreviewData.sharedFavoritesImport,
             incoming = WebDestinationPreviewData.sharedFavoritesImport.newPlaces,
+            selection = WebDestinationPreviewData.sharedFavoritesSelection,
+            onSelectionChange = {},
             offersAndroidApp = true,
             onAdd = {},
+            onOpenPlace = {},
             onDismiss = {},
         )
     }

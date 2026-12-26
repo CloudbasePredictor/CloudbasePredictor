@@ -1,4 +1,4 @@
-@file:Suppress("ComplexCondition", "ReturnCount")
+@file:Suppress("ComplexCondition", "ReturnCount", "TooManyFunctions")
 
 package com.cloudbasepredictor.web.storage
 
@@ -58,6 +58,16 @@ class BrowserLocalStorageFavoritePlaceStore(
             } else {
                 listOf(favorite) + saved
             }
+        }
+    }
+
+    override suspend fun addAll(places: List<SavedPlace>) {
+        update { saved ->
+            val savedIds = saved.mapTo(HashSet(), SavedPlace::id)
+            val added = places.map { it.copy(isFavorite = true) }
+                .filter { it.id !in savedIds }
+                .distinctBy(SavedPlace::id)
+            added + saved
         }
     }
 

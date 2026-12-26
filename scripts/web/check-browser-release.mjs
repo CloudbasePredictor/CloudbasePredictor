@@ -1009,7 +1009,7 @@ try {
   const shortScreenDialogs = await exerciseDialogsOnShortScreen(browser, baseUrl);
   const narrowScreen = await exerciseNarrowScreen(browser, baseUrl, apiMocks);
   const storageNotice = await exerciseStorageNotice(browser, baseUrl);
-  const sharedFavorites = await exerciseSharedFavorites(browser, baseUrl);
+  const sharedFavorites = await exerciseSharedFavorites(browser, baseUrl, apiMocks);
   const portrait = await exercisePhonePortrait(browser, baseUrl, apiMocks);
   const placeName = await exercisePlaceName(browser, baseUrl);
   const mapTap = await exerciseMapTap(browser, baseUrl, apiMocks);
@@ -2709,7 +2709,7 @@ async function exerciseSoftwareCompositing(appUrl) {
 // A phone in portrait has no navigation bars: the forecast leads to the map, and the map to the
 // favorites and the settings. The other favorites are in reach from the star on every forecast.
 // "Share favorites" copies a link with the places after #, and the page of such a link asks before it adds them.
-async function exerciseSharedFavorites(client, appUrl) {
+async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const size = { width: 390, height: 844 };
   await openWithFavorites(client, `${appUrl}#/map`, size);
@@ -2734,39 +2734,92 @@ async function exerciseSharedFavorites(client, appUrl) {
   check("Show QR code shows the QR code of the link in the same window", qrCode);
   await clickControlWithMouse(client, "Close", timeout);
 
-  // The saved favorite and a new place, opened through the page that the link names.
-  // The last field counts the places, so the new one goes before it and the count becomes 2.
-  const fragment = copiedLink.split("#")[1].replace(/~n1$/, "") + "~46.9792,8.2555,Pilatus+Kulm~n2";
+  // The saved favorite and three new places, opened through the page that the link names.
+  // The last field counts the places, so the new ones go before it and the count becomes 4.
+  const linked = [
+    { name: "Pilatus Kulm", latitude: 46.9792, longitude: 8.2555 },
+    { name: "Rigi Kulm", latitude: 47.0549, longitude: 8.4862 },
+    { name: "Stanserhorn", latitude: 46.9313, longitude: 8.3473 },
+  ];
+  const fragment = copiedLink.split("#")[1].replace(/~n1$/, "") +
+    linked.map(({ name, latitude, longitude }) => `~${latitude},${longitude},${name.replace(/ /g, "+")}`).join("") +
+    `~n${linked.length + 1}`;
   await client.send("Page.navigate", { url: `${appUrl}favorites/#${fragment}` });
-  await waitForAccessibleControl(client, "Add 1", config.browser.forecastReadyTimeoutMillis, "shared favorites dialog");
+  await waitForAccessibleControl(
+    client, "Add selected (3)", config.browser.forecastReadyTimeoutMillis, "shared favorites dialog",
+  );
   const nodes = await accessibilitySnapshot(client);
   const asked = {
-    newPlace: findAccessibleNode(nodes, "Pilatus Kulm") !== undefined,
-    alreadySaved: findAccessibleNode(nodes, `Already saved: ${MOCK_LOCATION.name}`) !== undefined,
+    newPlaces: linked.every(({ name }) => findPlaceControl(nodes, name) !== undefined),
+    ticked: linked.map(({ name }) => accessibleToggleValue(findAccessibleControl(nodes, `Add ${name}`))),
+    alreadySaved: findAccessibleNode(nodes, "Already saved") !== undefined &&
+      findPlaceControl(nodes, MOCK_LOCATION.name) !== undefined,
     hash: await evaluate(client, "location.hash"),
   };
-  check("a link of favorites lists its new place", asked.newPlace, JSON.stringify(asked));
-  check("a link of favorites names the place that is saved already", asked.alreadySaved, JSON.stringify(asked));
+  check("a link of favorites lists its new places", asked.newPlaces, JSON.stringify(asked));
+  check("every new place of a link is ticked at first", asked.ticked.every((value) => value === true), JSON.stringify(asked));
+  check("a link of favorites lists the place that is saved already", asked.alreadySaved, JSON.stringify(asked));
   check("a link of favorites leaves the address", asked.hash === "#/map", asked.hash);
-  await clickAccessibleControl(client, "Add 1", timeout);
+
+  // One place taken off, another one opened once: its forecast, nothing saved, and Back to the same list.
+  await clickAccessibleControl(client, "Add Rigi Kulm", timeout);
+  await waitForAccessibleControl(client, "Add selected (2)", timeout, "a place taken off the link");
+  apiMocks.location = null;
+  const stanserhorn = linked[2];
+  await clickBackendNode(client, (await waitForPlaceControl(client, stanserhorn.name, timeout)).backendDOMNodeId);
+  const forecastNodes = await waitForForecastReady(
+    client, config.browser.forecastReadyTimeoutMillis, "forecast of a place of a link",
+  );
+  const openedOnce = {
+    hash: await evaluate(client, "location.hash"),
+    stored: await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length`),
+    listShown: findAccessibleControl(forecastNodes, "Add selected (2)") !== undefined,
+    savable: findAccessibleControl(forecastNodes, "Save favorite") !== undefined,
+  };
+  check(
+    "a place of a link opens its forecast",
+    openedOnce.hash.startsWith("#/forecast") && openedOnce.hash.includes(`${stanserhorn.latitude}`) && !openedOnce.listShown,
+    JSON.stringify(openedOnce),
+  );
+  check("a place of a link opened once is not saved", openedOnce.stored === 1 && openedOnce.savable, JSON.stringify(openedOnce));
+  await evaluate(client, "history.back()");
+  const backNodes = await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleControl(snapshot, "Add selected (2)") !== undefined,
+    timeout,
+    "shared favorites dialog after Back",
+  ).catch(() => []);
+  const back = {
+    shown: findAccessibleControl(backNodes, "Add selected (2)") !== undefined,
+    ticked: linked.map(({ name }) => accessibleToggleValue(findAccessibleControl(backNodes, `Add ${name}`))),
+    hash: await evaluate(client, "location.hash"),
+  };
+  apiMocks.location = MOCK_LOCATION;
+  check(
+    "Back from the forecast brings the list back with its ticks",
+    back.shown && JSON.stringify(back.ticked) === JSON.stringify([true, false, true]),
+    JSON.stringify(back),
+  );
+
+  await clickAccessibleControl(client, "Add selected (2)", timeout);
   await waitForExpression(
     client,
-    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length === 2`,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length === 3`,
     timeout,
-    "shared favorite saved",
+    "ticked shared favorites saved",
   );
   const names = await evaluate(
     client,
-    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((place) => place.name).sort()`,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((place) => place.name)`,
   );
   check(
-    "Add keeps the saved favorite and adds the new place",
-    JSON.stringify(names) === JSON.stringify([MOCK_LOCATION.name, "Pilatus Kulm"].sort()),
+    "Add selected adds the ticked places first, in the order of the link, and keeps the saved favorite",
+    JSON.stringify(names) === JSON.stringify(["Pilatus Kulm", "Stanserhorn", MOCK_LOCATION.name]),
     JSON.stringify(names),
   );
   await reloadCurrentPage(client);
   await delay(1000);
-  const askedAgain = findAccessibleControl(await accessibilitySnapshot(client), "Add 1") !== undefined;
+  const askedAgain = findAccessibleControl(await accessibilitySnapshot(client), "Add selected") !== undefined;
   check("a reload does not ask about the link again", !askedAgain);
 
   // A messenger that cuts the link short: nothing of it is offered.
@@ -2777,10 +2830,26 @@ async function exerciseSharedFavorites(client, appUrl) {
     (cutNodes) => findAccessibleNode(cutNodes, incompleteText) !== undefined,
     config.browser.forecastReadyTimeoutMillis,
     "incomplete favorites link",
-  ).then(async () => findAccessibleControl(await accessibilitySnapshot(client), "Add 1") === undefined, () => false);
+  ).then(async () => findAccessibleControl(await accessibilitySnapshot(client), "Add selected") === undefined, () => false);
   check("a link cut short says so and offers nothing to add", cutShort);
   await clickControlWithMouse(client, "Close", timeout);
-  return { copiedLink, qrCode, asked, names, cutShort };
+  return { copiedLink, qrCode, asked, openedOnce, back, names, cutShort };
+}
+
+// The name of a place in the list of a link: a control that opens its forecast, named by the place and
+// its coordinates.
+function findPlaceControl(nodes, name) {
+  return nodes.find((node) => node.role === "button" && node.name.trim().startsWith(name));
+}
+
+async function waitForPlaceControl(client, name, timeoutMillis) {
+  const nodes = await waitForAccessibility(
+    client,
+    (snapshot) => findPlaceControl(snapshot, name) !== undefined,
+    timeoutMillis,
+    `${name} in the list of a link`,
+  );
+  return findPlaceControl(nodes, name);
 }
 
 async function exercisePhonePortrait(client, appUrl, apiMocks) {

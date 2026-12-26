@@ -17,6 +17,7 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.planFavoritesImport
 import dev.zacsweers.metro.AppScope
@@ -151,6 +152,14 @@ class MapViewModel @Inject constructor(
     }
 
     fun dismissSharedFavorites() = sharedFavoritesInbox.clear()
+
+    /** Which new places of the received link are ticked; kept while a forecast is opened from the list. */
+    val sharedFavoritesSelection: StateFlow<SharedFavoritesSelection> = sharedFavoritesInbox.selection
+
+    fun selectSharedFavorites(selection: SharedFavoritesSelection) = sharedFavoritesInbox.select(selection)
+
+    /** Counts the received links; a new one is asked at once, also over a forecast opened from the last one. */
+    val receivedSharedFavoritesLinks: StateFlow<Int> = sharedFavoritesInbox.received
 
     init {
         viewModelScope.launch {

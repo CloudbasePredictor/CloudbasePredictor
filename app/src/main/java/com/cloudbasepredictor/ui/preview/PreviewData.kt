@@ -6,6 +6,7 @@ import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
@@ -79,6 +80,9 @@ object PreviewData {
             SharedFavorite("Brauneck", 47.6634, 11.5233),
         ),
     )
+
+    /** Pilatus Kulm taken off, Brauneck still ticked. */
+    val sharedFavoritesSelection = SharedFavoritesSelection().toggled(SharedFavorite("Pilatus Kulm", 46.9792, 8.2555))
 
     val manualFavoriteName = "Brauneck South"
     val manualFavoriteCoordinates = "47.6468, 11.5216"

@@ -12,6 +12,9 @@ data class SharedFavorite(
     fun toSavedPlace(): SavedPlace =
         SavedPlace.fromCoordinates(latitude = latitude, longitude = longitude)
             .copy(name = name, isFavorite = true)
+
+    /** Its forecast, opened once without saving the place. */
+    fun toPlaceLocation(): PlaceLocation = PlaceLocation(latitude = latitude, longitude = longitude, name = name)
 }
 
 /**
@@ -244,14 +247,14 @@ private object FavoriteNameText {
 data class FavoritesImportPlan(
     /** The places to add, in the order of the link. */
     val newPlaces: List<SharedFavorite>,
-    /** The names of the saved favorites that the link also has, each once. */
-    val alreadySavedNames: List<String>,
+    /** The saved favorites that the link also has, each once, in the order of the link. */
+    val alreadySaved: List<SavedPlace>,
 ) {
     /**
      * Whether the link was cut short: a whole link has at least one place, so a plan without any
      * comes only from the empty list that [FavoritesShareLink.decode] gives for half a link.
      */
-    val isIncompleteLink: Boolean get() = newPlaces.isEmpty() && alreadySavedNames.isEmpty()
+    val isIncompleteLink: Boolean get() = newPlaces.isEmpty() && alreadySaved.isEmpty()
 }
 
 /**
@@ -265,14 +268,28 @@ fun planFavoritesImport(
 ): FavoritesImportPlan {
     val favorites = saved.filter { it.isFavorite }
     val newPlaces = mutableListOf<SharedFavorite>()
-    val alreadySaved = linkedSetOf<String>()
+    val alreadySaved = linkedSetOf<SavedPlace>()
     incoming.forEach { place ->
         val savedTwin = favorites.firstOrNull { it.isNearby(place.latitude, place.longitude, thresholdMeters) }
         val newTwin = newPlaces.any { it.toSavedPlace().isNearby(place.latitude, place.longitude, thresholdMeters) }
         when {
-            savedTwin != null -> alreadySaved += savedTwin.name
+            savedTwin != null -> alreadySaved += savedTwin
             !newTwin -> newPlaces += place
         }
     }
-    return FavoritesImportPlan(newPlaces = newPlaces, alreadySavedNames = alreadySaved.toList())
+    return FavoritesImportPlan(newPlaces = newPlaces, alreadySaved = alreadySaved.toList())
+}
+
+/**
+ * Which new places of a [FavoritesImportPlan] the user keeps ticked: all of them at first. It names the
+ * ones taken off, so that it stays right when the plan is made again from the same link.
+ */
+data class SharedFavoritesSelection(private val unticked: Set<SharedFavorite> = emptySet()) {
+    fun isTicked(place: SharedFavorite): Boolean = place !in unticked
+
+    fun toggled(place: SharedFavorite): SharedFavoritesSelection =
+        SharedFavoritesSelection(if (place in unticked) unticked - place else unticked + place)
+
+    /** The ticked places of [plan], in the order of the link. */
+    fun tickedIn(plan: FavoritesImportPlan): List<SharedFavorite> = plan.newPlaces.filter(::isTicked)
 }

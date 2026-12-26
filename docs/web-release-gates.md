@@ -51,10 +51,12 @@ The browser gate verifies:
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
 - `Share favorites` in the list of favorites: `Copy link` writes the link of the
   favorites (`FavoritesShareLink`) to the clipboard and `Show QR code` shows its QR
-  code in the same window; the page of such a link asks before it adds the places,
-  names the ones saved already, adds only the new one, takes the places out of the
-  address and does not ask again after a reload; a link cut short says so and offers
-  nothing to add;
+  code in the same window; the page of such a link asks before it adds the places:
+  it lists the new ones, all ticked, under the ones saved already, and takes the places
+  out of the address; one place taken off and another one opened by its name shows that
+  forecast without saving it, and Back brings the list with the same ticks; `Add selected`
+  then adds only the ticked places, first in the list and in the order of the link, and a
+  reload does not ask again; a link cut short says so and offers nothing to add;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
   drawing region, nonblank screenshot pixels across the chart, and a visual fingerprint distinct
