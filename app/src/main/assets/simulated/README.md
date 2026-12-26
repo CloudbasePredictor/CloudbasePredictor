@@ -38,11 +38,12 @@ then 8 directions clockwise from north at 2, 5 and 10 km.
 ## showcase_places.json
 
 A varied week for the list of places at more favourites, recorded from 2025-07-14 to 2025-07-27 (two weeks weigh as
-much as one day) and shown from 2025-07-19 to 2025-07-23: full and short days, rain, wind and low thermals. Each
-entry holds the place as asked for and the answer of the API as `forecast`. To keep the request small it has only
-the variables of the summary of the list: the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m
-gusts and `is_day`, and no terrain heights; the charts of these places therefore miss the extra levels, the rain
-probability, sunshine, CAPE and the freezing level.
+much as one day) and shown from 2025-07-19 to 2025-07-23: full and short days, rain, wind, low and weak thermals
+(Blomberg on the last day). Each entry holds the place as asked for, the answer of the API as `forecast` and, as `terrainHeightsM`, the
+heights around the place from the Open-Meteo elevation API at the points the app asks for with real data (as in
+`brauneck_terrain_heights.json`). To keep the request small it has only the variables of the summary of the list:
+the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m gusts and `is_day`; the charts of these places
+therefore miss the extra levels, the rain probability, sunshine, CAPE and the freezing level.
 
 | Place       | Asked for         |
 |-------------|-------------------|
@@ -58,9 +59,11 @@ A place within 2 km of one of them gets its days in the app, every other place t
 
 The sea-level pressure (`pressure_msl`) and the relative humidity at 2 m (`relative_humidity_2m`) at the fixed
 points of the foehn rule, Lugano (46.00, 8.96), Zurich-Kloten (47.48, 8.54), Bolzano (46.50, 11.35) and Innsbruck
-(47.26, 11.39), for the same five days as `brauneck_showcase.json` and stitched the same way; entries as in
-`showcase_places.json`. The app does not read it yet: the simulated foehn still comes from the invented series of
-`SimulatedFoehnPressure.kt`.
+(47.26, 11.39), for the same five days as `brauneck_showcase.json` and stitched the same way; each entry holds the
+point as asked for and the answer of the API as `forecast`. The simulated foehn of the app comes from the pressure
+of the foehn day (2024-09-26) at these points; on the other days the south point takes the pressure of the north
+point, so that foehn shows on that day only (`app/.../data/datasource/SimulatedFoehnPressure.kt`). The other days
+are calm in the recording too, but for a short jump of the pressure in a thunderstorm in the evening of day 0.
 
 ## Usage
 

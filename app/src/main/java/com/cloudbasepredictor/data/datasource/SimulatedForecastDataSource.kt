@@ -45,7 +45,7 @@ class SimulatedForecastDataSource @Inject constructor(
         val places = json.decodeFromString<List<RecordedPlace>>(readAsset(PLACES_ASSET_PATH)).map { recorded ->
             ShowcasePlace(
                 place = SavedPlace(recorded.name, recorded.name, recorded.latitude, recorded.longitude),
-                forecast = recorded.forecast.toHourlyForecastData(),
+                forecast = recorded.toHourlyForecastData(),
             )
         }
         return Showcase(
@@ -77,14 +77,21 @@ class SimulatedForecastDataSource @Inject constructor(
     }
 }
 
-/** One place of [SimulatedForecastDataSource.PLACES_ASSET_PATH]: where it was asked for and the answer of the API. */
+/**
+ * One place of [SimulatedForecastDataSource.PLACES_ASSET_PATH]: where it was asked for, the answer of the API and the
+ * heights around it at the points of `terrainSamplePoints`, as the app asks for them with real data.
+ */
 @Serializable
 internal class RecordedPlace(
     val name: String,
     val latitude: Double,
     val longitude: Double,
     val forecast: OpenMeteoHourlyForecastResponse,
-)
+    val terrainHeightsM: List<Double>,
+) {
+    fun toHourlyForecastData(): HourlyForecastData =
+        forecast.toHourlyForecastData().copy(terrainHeightsM = terrainHeightsM)
+}
 
 private fun HourlyForecastData.startingOn(firstDate: String): HourlyForecastData {
     val recordedFirstDay = requireNotNull(epochDayOfIsoDate(dailyForecasts.first().date))

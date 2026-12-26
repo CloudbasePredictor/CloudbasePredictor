@@ -7,10 +7,12 @@
 //   stitched into five consecutive days, one request per day;
 // - showcase_places.json: a varied week at a few more favourite places for the list of places, with only the
 //   variables of its summary (the core variables of the charts, gusts and day light), one request for all places;
-//   each entry holds the name and coordinates of the place and the answer of the API as `forecast`;
+//   each entry holds the name and coordinates of the place, the answer of the API as `forecast` and the heights
+//   around the place from the Open-Meteo elevation API as `terrainHeightsM`, at the points the app asks for
+//   (shared/.../data/remote/TerrainSamplePoints.kt), one request per place;
 // - showcase_foehn_points.json: the sea-level pressure and the relative humidity at the four fixed points of the
-//   foehn rule for the same five days as Brauneck, stitched the same way, one request per day; entries as in
-//   showcase_places.json, in the order of FOEHN_POINTS.
+//   foehn rule for the same five days as Brauneck, stitched the same way, one request per day; each entry
+//   holds the name and coordinates of the point and the answer of the API as `forecast`, in the order of FOEHN_POINTS.
 //
 // The answers keep the shape of the API, so the app reads them with its own decoder; only `generationtime_ms`
 // is dropped and the dates are moved to SHOWN_FIRST_DATE and the days after it. The original dates are in
@@ -35,6 +37,7 @@ const API_SOURCE = path.join(
   "shared/src/commonMain/kotlin/com/cloudbasepredictor/data/remote/OpenMeteoApi.kt",
 );
 const ENDPOINT = "https://historical-forecast-api.open-meteo.com/v1/forecast";
+const ELEVATION_ENDPOINT = "https://api.open-meteo.com/v1/elevation";
 const MODEL = "icon_seamless";
 const USER_AGENT = "CloudbasePredictor/record-showcase (+https://github.com/CloudbasePredictor/CloudbasePredictor)";
 
@@ -133,8 +136,28 @@ export function withOffsetOfDay(answer, date) {
   };
 }
 
-function query(parameters) {
-  return `${ENDPOINT}?${new URLSearchParams(parameters).toString().replaceAll("%2C", ",")}`;
+function query(parameters, endpoint = ENDPOINT) {
+  return `${endpoint}?${new URLSearchParams(parameters).toString().replaceAll("%2C", ",")}`;
+}
+
+const RING_DISTANCES_KM = [2, 5, 10];
+const DIRECTIONS = 8;
+const KM_PER_DEGREE = 111.195;
+
+/** The place and rings of points around it whose heights the app asks for, as in TerrainSamplePoints.kt. */
+export function terrainSamplePoints(latitude, longitude) {
+  const points = [{ latitude, longitude }];
+  for (const distanceKm of RING_DISTANCES_KM) {
+    for (let direction = 0; direction < DIRECTIONS; direction++) {
+      const bearing = (2 * Math.PI * direction) / DIRECTIONS;
+      const longitudeKmPerDegree = KM_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
+      points.push({
+        latitude: Math.min(90, Math.max(-90, latitude + (distanceKm * Math.cos(bearing)) / KM_PER_DEGREE)),
+        longitude: longitude + (distanceKm * Math.sin(bearing)) / longitudeKmPerDegree,
+      });
+    }
+  }
+  return points;
 }
 
 function buildRequests(hourly, daily) {
@@ -160,6 +183,17 @@ function buildRequests(hourly, daily) {
       variables: OVERVIEW_HOURLY.length + daily.length,
       days: daysBetween(OVERVIEW_RECORDED.start, OVERVIEW_RECORDED.end),
     }),
+  });
+  OVERVIEW_PLACES.forEach((place) => {
+    const points = terrainSamplePoints(place.latitude, place.longitude);
+    requests.push({
+      file: `terrain-${place.name}.json`,
+      url: query({
+        latitude: points.map((point) => point.latitude.toFixed(5)).join(","),
+        longitude: points.map((point) => point.longitude.toFixed(5)).join(","),
+      }, ELEVATION_ENDPOINT),
+      weight: 1,
+    });
   });
   SHOWCASE_DAYS.forEach((day) => requests.push({
     file: `foehn-${day.date}.json`,
@@ -271,8 +305,9 @@ async function main() {
   const places = answers[SHOWN_DAYS].map((answer, index) => ({
     ...OVERVIEW_PLACES[index],
     forecast: shownWindow(withOffsetOfDay(answer, OVERVIEW_SHOWN_FROM), OVERVIEW_SHOWN_FROM),
+    terrainHeightsM: answers[SHOWN_DAYS + 1 + index].elevation,
   }));
-  const foehnDays = answers.slice(SHOWN_DAYS + 1);
+  const foehnDays = answers.slice(SHOWN_DAYS + 1 + OVERVIEW_PLACES.length);
   const foehn = FOEHN_POINTS.map((point, pointIndex) => ({
     ...point,
     forecast: stitchDays(foehnDays.map((day, index) => withOffsetOfDay(day[pointIndex], SHOWCASE_DAYS[index].date))),

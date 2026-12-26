@@ -54,7 +54,7 @@ class ShowcaseDataTest {
     @Test
     fun theListOfPlacesShowsAVariedWeek() {
         val places = json.decodeFromString<List<RecordedPlace>>(File(ASSETS, "showcase_places.json").readText())
-        val days = places.flatMap { summarizeForecast(it.forecast.toHourlyForecastData()).days } +
+        val days = places.flatMap { summarizeForecast(it.toHourlyForecastData()).days } +
             summarizeForecast(brauneck).days
 
         assertTrue(places.all { it.forecast.daily?.time?.size == DAYS })
@@ -65,6 +65,7 @@ class ShowcaseDataTest {
             DayKind.NONE to NoFlyingReason.RAIN,
             DayKind.NONE to NoFlyingReason.WIND,
             DayKind.NONE to NoFlyingReason.LOW,
+            DayKind.NONE to NoFlyingReason.WEAK,
         ).forEach { assertTrue("$it in $shown", it in shown) }
     }
 

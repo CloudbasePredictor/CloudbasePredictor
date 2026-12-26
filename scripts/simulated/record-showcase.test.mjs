@@ -10,6 +10,7 @@ import {
   requestWeight,
   shownWindow,
   stitchDays,
+  terrainSamplePoints,
   withOffsetOfDay,
 } from "./record-showcase.mjs";
 
@@ -76,4 +77,14 @@ test("the committed Brauneck days have every variable the app asks for", () => {
   for (const name of kotlinStringConstant(source, "DAILY_VARIABLES").split(",")) {
     assert.equal(recorded.daily[name]?.length, SHOWCASE_DAYS.length, name);
   }
+});
+
+test("the terrain of a place is asked for at the place and three rings of eight points", () => {
+  const points = terrainSamplePoints(47.74, 11.505);
+  assert.equal(points.length, 25);
+  assert.deepEqual(points[0], { latitude: 47.74, longitude: 11.505 });
+  assert.equal(points[1].longitude, 11.505);
+  assert.ok(Math.abs(points[1].latitude - (47.74 + 2 / 111.195)) < 1e-9);
+  const places = JSON.parse(readFileSync(path.join(assets, "showcase_places.json"), "utf8"));
+  assert.ok(places.every((place) => place.terrainHeightsM.length === points.length));
 });
