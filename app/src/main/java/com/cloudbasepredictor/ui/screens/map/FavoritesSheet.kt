@@ -32,9 +32,9 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
-import com.cloudbasepredictor.ui.places.PlacesSheetChoice
 import com.cloudbasepredictor.ui.places.PlacesSheetContent
-import com.cloudbasepredictor.ui.places.favoriteSheetRows
+import com.cloudbasepredictor.ui.places.DistanceReference
+import com.cloudbasepredictor.ui.places.favoritesSheetList
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
@@ -84,32 +84,15 @@ internal fun FavoritesSheetContent(
     modifier: Modifier = Modifier,
 ) {
     val strings = rememberPlacesSheetStrings()
-    // The owner's choice: nearest first is an option of the list once the device location is known.
     var nearestFirst by rememberSaveable { mutableStateOf(false) }
-    val canSortByDistance = reference?.isDevice == true
+    val list = favoritesSheetList(favorites, reference, altitudeUnit, nearestFirst, { nearestFirst = it }, strings)
     PlacesSheetContent(
         title = stringResource(R.string.dialog_title_favorites),
-        subtitle = when {
-            favorites.isEmpty() || reference == null -> null
-            reference.isDevice -> strings.distancesFromYou
-            else -> strings.distancesFromMapCenter
-        },
-        rows = favoriteSheetRows(
-            favorites = favorites,
-            reference = reference?.location,
-            sortByDistance = canSortByDistance && nearestFirst,
-            altitudeUnit = altitudeUnit,
-        ),
+        subtitle = list.subtitle,
+        rows = list.rows,
         emptyText = stringResource(R.string.favorites_empty_message),
         strings = strings,
-        choices = if (canSortByDistance && favorites.size > 1) {
-            listOf(
-                PlacesSheetChoice(strings.savedOrder, isSelected = !nearestFirst, onClick = { nearestFirst = false }),
-                PlacesSheetChoice(strings.nearestFirst, isSelected = nearestFirst, onClick = { nearestFirst = true }),
-            )
-        } else {
-            emptyList()
-        },
+        choices = list.choices,
         onRowClick = { row -> row.favorite?.let(onPlaceClick) },
         modifier = modifier.testTag(MapTestTags.FAVORITES_DIALOG),
         headerActions = {

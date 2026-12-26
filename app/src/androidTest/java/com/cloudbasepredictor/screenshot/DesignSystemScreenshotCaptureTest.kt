@@ -1331,7 +1331,7 @@ class DesignSystemScreenshotCaptureTest {
                             val age = PlacesSheetPreviewData.NOW_MILLIS - place.openedAtMillis
                             place.copy(openedAtMillis = System.currentTimeMillis() - age)
                         },
-                        sheetLaunchSites = PlacesSheetPreviewData.launchSites,
+                        loadLaunchSites = { PlacesSheetPreviewData.launchSites },
                     ),
                 )
             }

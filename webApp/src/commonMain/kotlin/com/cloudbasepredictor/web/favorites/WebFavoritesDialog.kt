@@ -43,9 +43,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.units.AltitudeUnit
-import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.ui.places.favoriteSheetRows
+import com.cloudbasepredictor.ui.places.DistanceReference
+import com.cloudbasepredictor.ui.places.favoritesSheetList
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DeleteFavoriteDialog
 import com.cloudbasepredictor.web.WebOverlay
@@ -70,19 +70,16 @@ fun WebFavoritesDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     onShareClick: (() -> Unit)? = null,
-    distances: FavoriteDistances? = null,
+    distances: DistanceReference? = null,
+    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
 ) {
     val strings = LocalWebStrings.current
     val sheetStrings = strings.placeSheets.sheet
-    // The owner's choice: nearest first is an option of the list once the device location is known.
     var nearestFirst by remember { mutableStateOf(false) }
-    val canSortByDistance = distances?.isFromDevice == true && savedPlaces.size > 1
-    val rows = favoriteSheetRows(
-        favorites = savedPlaces,
-        reference = distances?.reference,
-        sortByDistance = canSortByDistance && nearestFirst,
-        altitudeUnit = distances?.altitudeUnit ?: AltitudeUnit.METERS,
+    val list = favoritesSheetList(
+        savedPlaces, distances, altitudeUnit, nearestFirst, { nearestFirst = it }, sheetStrings,
     )
+    val rows = list.rows
     BoxWithConstraints(modifier = modifier) {
         // On a phone in landscape the usual spacing would leave no room for the first favorite.
         // On a narrow one it would leave none for the name beside the forecast button.
@@ -104,29 +101,22 @@ fun WebFavoritesDialog(
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
                 )
-                if (savedPlaces.isNotEmpty() && distances?.reference != null) {
+                list.subtitle?.let { subtitle ->
                     Text(
-                        text = if (distances.isFromDevice) {
-                            sheetStrings.distancesFromYou
-                        } else {
-                            sheetStrings.distancesFromMapCenter
-                        },
+                        text = subtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                if (canSortByDistance) {
+                if (list.choices.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(ActionSpacing)) {
-                        FilterChip(
-                            selected = !nearestFirst,
-                            onClick = { nearestFirst = false },
-                            label = { Text(sheetStrings.savedOrder) },
-                        )
-                        FilterChip(
-                            selected = nearestFirst,
-                            onClick = { nearestFirst = true },
-                            label = { Text(sheetStrings.nearestFirst) },
-                        )
+                        list.choices.forEach { choice ->
+                            FilterChip(
+                                selected = choice.isSelected,
+                                onClick = choice.onClick,
+                                label = { Text(choice.label) },
+                            )
+                        }
                     }
                 }
                 if (savedPlaces.isEmpty()) {
@@ -268,13 +258,6 @@ private fun OpenForecastTarget(place: SavedPlace, detail: String, onClick: () ->
     }
 }
 
-/** Where the distances of the list are measured from; [reference] is null where nothing is known. */
-data class FavoriteDistances(
-    val reference: PlaceLocation?,
-    val isFromDevice: Boolean,
-    val altitudeUnit: AltitudeUnit,
-)
-
 private const val NAME_MAX_LINES = 2
 private val ShortScreenHeight = 360.dp
 private val NarrowScreenWidth = 440.dp
@@ -292,7 +275,7 @@ private fun WebFavoritesDialogPreview() {
     MaterialTheme {
         WebFavoritesDialog(
             savedPlaces = WebDestinationPreviewData.favoritePlaces,
-            distances = FavoriteDistances(PlacesSheetPreviewData.mapCenter, isFromDevice = true, AltitudeUnit.METERS),
+            distances = DistanceReference(PlacesSheetPreviewData.mapCenter, isDevice = true),
             onPlaceSelected = {},
             onPlaceDeleted = {},
             onDismiss = {},

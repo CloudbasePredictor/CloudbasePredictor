@@ -12,6 +12,7 @@ import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.MapPlacesInputs
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 import com.cloudbasepredictor.ui.places.favoriteSheetRows
@@ -96,6 +97,16 @@ object PlacesSheetPreviewData {
         nowMillis = NOW_MILLIS,
         timeFormat = timeFormat,
         texts = rowTexts,
+    )
+
+    /** What the sheets of the map are built from in the previews. */
+    val inputs = MapPlacesInputs(
+        favorites = ForecastPreviewData.favoritePlaces,
+        recent = recentPlaces,
+        altitudeUnit = AltitudeUnit.METERS,
+        texts = rowTexts,
+        timeFormat = timeFormat,
+        nowMillis = { NOW_MILLIS },
     )
 
     val favoriteRows = favoriteSheetRows(

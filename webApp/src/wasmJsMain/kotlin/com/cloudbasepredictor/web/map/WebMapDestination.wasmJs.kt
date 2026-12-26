@@ -14,6 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.cloudbasepredictor.ui.places.SheetPlaceSelection
+import com.cloudbasepredictor.ui.places.recentPlaceKind
+import com.cloudbasepredictor.ui.places.selection
+import com.cloudbasepredictor.ui.places.toNewFavorite
+import com.cloudbasepredictor.ui.places.FlyTarget
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -84,7 +89,7 @@ internal actual fun WebMapDestination(
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
-        places.recent.record(location, recentKindOf(location, launchSiteKnown, favoritePlaces))
+        places.recent.record(location, recentPlaceKind(location, launchSiteKnown, favoritePlaces))
         onLocationConfirmed(location)
     }
 
@@ -107,14 +112,14 @@ internal actual fun WebMapDestination(
             val location = nearbyFavorite?.toLocation() ?: tapped
             selectedLaunchSite = null
             selectedLocation = location
-            sheets.behindCard = null
+            sheets.forgetBehindCard()
             if (pane != null) confirmLocation(location)
         },
         onLaunchSiteTap = { site, location ->
             selectedLaunchSite = site
             launchSiteLocation = location
             selectedLocation = location
-            sheets.behindCard = null
+            sheets.forgetBehindCard()
             if (pane != null) confirmLocation(location)
         },
         onSelectionClosed = {
@@ -133,8 +138,8 @@ internal actual fun WebMapDestination(
         onSettingsClick = onSettingsClick,
         onClose = onClose,
         sheetCallbacks = WebMapSheetCallbacks(
-            onRecentClick = { sheets.open(WebMapSheet.RECENT, center = null) },
-            onLaunchSitesClick = { center -> sheets.open(WebMapSheet.LAUNCH_SITES, center) },
+            onRecentClick = sheets::openRecent,
+            onLaunchSitesClick = sheets::openLaunchSites,
             onDeviceLocationChanged = { location ->
                 sheets.deviceLocation = location
                 places.onDeviceLocationChanged(location)
@@ -147,17 +152,14 @@ internal actual fun WebMapDestination(
     WebMapSheetHost(
         sheets = sheets,
         onPlaceShown = { row ->
-            val site = row.launchSite ?: launchSites.firstOrNull { it.toPlaceLocation().isSamePoint(row.location) }
             val location = row.favorite?.toLocation() ?: row.location
-            selectedLaunchSite = site?.takeIf { row.favorite == null }
+            selectedLaunchSite = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
             launchSiteLocation = location
             selectedLocation = location
             if (pane != null) confirmLocation(location)
         },
-        onAddFavorite = { row ->
-            val point = SavedPlace.fromCoordinates(row.location.latitude, row.location.longitude)
-            onAddFavorite(point.copy(name = row.location.name ?: point.name, isFavorite = true))
-        },
+        onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
+        onClearRecent = places.recent::clear,
     )
 }
 

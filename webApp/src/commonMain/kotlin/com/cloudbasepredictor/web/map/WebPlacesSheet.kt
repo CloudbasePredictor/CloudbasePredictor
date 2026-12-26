@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,10 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
+import com.cloudbasepredictor.ui.places.MapPlacesSheet
+import com.cloudbasepredictor.ui.places.MapPlacesSheetBody
+import com.cloudbasepredictor.ui.places.MapPlacesSheetsState
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
-import com.cloudbasepredictor.ui.places.PlacesSheetChoice
-import com.cloudbasepredictor.ui.places.PlacesSheetContent
-import com.cloudbasepredictor.ui.places.PlacesSheetTestTags
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebOverlay
@@ -27,62 +26,34 @@ import com.cloudbasepredictor.web.WebOverlayHost
 import com.cloudbasepredictor.web.WebOverlayStyle
 import com.cloudbasepredictor.web.LocalWebOverlayState
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
-import androidx.compose.ui.platform.testTag
 
 /**
- * The Recent or the Launch sites sheet over the map, at the bottom of the window like the sheets of
- * the Android app. The launch sites leave the top of the map free, where their flags show the numbers
- * of the rows. [nearMe] is null while the location of the device is unknown.
+ * The browser container of the shared Recent or Launch sites sheet: an overlay at the bottom of the
+ * window like the sheets of the Android app, as wasmJs has no modal bottom sheet. The launch sites
+ * leave the top of the map free, where their flags show the numbers of the rows.
  */
 @Composable
 internal fun WebPlacesSheet(
-    sheet: WebMapSheet,
-    rows: List<PlaceSheetRow>,
-    nearMe: Boolean?,
-    onNearMeChange: (Boolean) -> Unit,
+    state: MapPlacesSheetsState,
+    sheet: MapPlacesSheet,
     onRowClick: (PlaceSheetRow) -> Unit,
     onStarClick: (PlaceSheetRow) -> Unit,
     onClearRecent: () -> Unit,
-    onDismiss: () -> Unit,
-    listState: LazyListState = rememberLazyListState(),
 ) {
     val webStrings = LocalWebStrings.current
-    val strings = webStrings.placeSheets.sheet
     BoxWithConstraints {
-        val maxListHeight = maxHeight * if (sheet == WebMapSheet.LAUNCH_SITES) LAUNCH_SITES_HEIGHT else RECENT_HEIGHT
-        WebOverlay(onDismiss = onDismiss, style = SheetStyle) {
-            PlacesSheetContent(
-                title = if (sheet == WebMapSheet.LAUNCH_SITES) strings.launchSites else strings.recent,
-                subtitle = when {
-                    sheet != WebMapSheet.LAUNCH_SITES -> null
-                    nearMe == true -> strings.nearYou
-                    else -> strings.nearMapCenter
-                },
-                rows = rows,
-                emptyText = if (sheet == WebMapSheet.LAUNCH_SITES) strings.launchSitesEmpty else strings.recentEmpty,
-                strings = strings,
+        val maxListHeight = maxHeight * if (sheet == MapPlacesSheet.LAUNCH_SITES) LAUNCH_SITES_HEIGHT else RECENT_HEIGHT
+        WebOverlay(onDismiss = state::dismiss, style = SheetStyle) {
+            MapPlacesSheetBody(
+                state = state,
+                sheet = sheet,
+                strings = webStrings.placeSheets.sheet,
                 onRowClick = onRowClick,
                 onStarClick = onStarClick,
-                listState = listState,
-                choices = if (sheet == WebMapSheet.LAUNCH_SITES && nearMe != null) {
-                    listOf(
-                        PlacesSheetChoice(strings.mapArea, isSelected = !nearMe, onClick = { onNearMeChange(false) }),
-                        PlacesSheetChoice(strings.nearMe, isSelected = nearMe, onClick = { onNearMeChange(true) }),
-                    )
-                } else {
-                    emptyList()
-                },
-                headerActions = {
-                    if (sheet == WebMapSheet.RECENT && rows.isNotEmpty()) {
-                        TextButton(
-                            onClick = onClearRecent,
-                            modifier = Modifier.testTag(PlacesSheetTestTags.CLEAR),
-                        ) { Text(strings.clear) }
-                    }
-                },
+                onClearRecent = onClearRecent,
                 footer = {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onDismiss) { Text(webStrings.actionClose) }
+                        TextButton(onClick = state::dismiss) { Text(webStrings.actionClose) }
                     }
                 },
                 modifier = Modifier.heightIn(max = maxListHeight),
@@ -107,15 +78,19 @@ private const val RECENT_HEIGHT = 0.8f
 @Composable
 private fun WebPlacesSheetPreview() {
     CloudbasePredictorTheme {
+        val state = remember {
+            MapPlacesSheetsState().apply {
+                inputs = PlacesSheetPreviewData.inputs
+                sites = PlacesSheetPreviewData.launchSites
+                openLaunchSites(PlacesSheetPreviewData.mapCenter)
+            }
+        }
         WebPlacesSheet(
-            sheet = WebMapSheet.LAUNCH_SITES,
-            rows = PlacesSheetPreviewData.launchSiteRows,
-            nearMe = false,
-            onNearMeChange = {},
+            state = state,
+            sheet = MapPlacesSheet.LAUNCH_SITES,
             onRowClick = {},
             onStarClick = {},
             onClearRecent = {},
-            onDismiss = {},
         )
         WebOverlayHost(LocalWebOverlayState.current)
     }

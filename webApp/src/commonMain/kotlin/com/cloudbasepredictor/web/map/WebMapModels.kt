@@ -84,6 +84,14 @@ internal expect fun WebMapDestination(
     onClose: () -> Unit = {},
 )
 
+/** What the DOM controls of the map tell about the sheets. */
+class WebMapSheetCallbacks(
+    val onRecentClick: () -> Unit,
+    /** [center] is the middle of the map, null before it has loaded. */
+    val onLaunchSitesClick: (center: PlaceLocation?) -> Unit,
+    val onDeviceLocationChanged: (PlaceLocation?) -> Unit,
+)
+
 @Preview
 @Composable
 private fun WebMapModelsPreview() {

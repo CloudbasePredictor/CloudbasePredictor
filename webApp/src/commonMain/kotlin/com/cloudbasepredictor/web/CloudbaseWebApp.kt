@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cloudbasepredictor.ui.places.DistanceReference
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.theme.ThemePreference
@@ -36,7 +37,6 @@ import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesState
 import com.cloudbasepredictor.web.favorites.addShared
-import com.cloudbasepredictor.web.favorites.FavoriteDistances
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
@@ -252,11 +252,8 @@ private fun FavoritesList(
     }
     WebFavoritesDialog(
         savedPlaces = favoritePlaces,
-        distances = FavoriteDistances(
-            reference = deviceLocation ?: mapCenter,
-            isFromDevice = deviceLocation != null,
-            altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
-        ),
+        distances = (deviceLocation ?: mapCenter)?.let { DistanceReference(it, isDevice = deviceLocation != null) },
+        altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
         onPlaceSelected = { place ->
             environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
             onPlaceSelected(place)

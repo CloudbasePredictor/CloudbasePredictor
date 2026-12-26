@@ -9,15 +9,18 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.places.DistanceReference
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlacesSheetTestTags
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
@@ -76,12 +79,14 @@ class MapPlacesSheetsTest {
 
     @Test
     fun launchSites_areLoadedAroundTheMapCenter_andTheStarAddsTheNearest() {
-        var requested: PlaceLocation? = null
+        var requested: LaunchSiteBounds? = null
         var added: PlaceLocation? = null
         setMap(
             MapPlacesState(
-                sheetLaunchSites = PlacesSheetPreviewData.launchSites,
-                onLaunchSitesRequested = { requested = it },
+                loadLaunchSites = { bounds ->
+                    requested = bounds
+                    PlacesSheetPreviewData.launchSites
+                },
                 onAddFavorite = { added = it },
             ),
         )
@@ -89,7 +94,12 @@ class MapPlacesSheetsTest {
         composeRule.onNodeWithTag(MapTestTags.LAUNCH_SITES_CHIP).performClick()
 
         composeRule.onNodeWithTag(MapTestTags.LAUNCH_SITES_SHEET).assertIsDisplayed()
-        assertEquals(BRAUNECK_CAMERA.latitude, requireNotNull(requested).latitude, COORDINATE_TOLERANCE)
+        composeRule.waitUntil(TIMEOUT_MILLIS) { requested != null }
+        val bounds = requireNotNull(requested)
+        assertEquals(BRAUNECK_CAMERA.latitude, (bounds.north + bounds.south) / 2, COORDINATE_TOLERANCE)
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("Brauneck Nord").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Brauneck Nord").assertIsDisplayed()
         // The nearest comes first.
         composeRule.onAllNodesWithTag(PlacesSheetTestTags.STAR).onFirst().performClick()

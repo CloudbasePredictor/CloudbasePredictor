@@ -88,6 +88,8 @@ object PlacesSheetTestTags {
     const val ROW = "places_sheet_row"
     const val STAR = "places_sheet_star"
     const val CLEAR = "places_sheet_clear"
+    const val LAUNCH_SITES_SHEET = "map_launch_sites_sheet"
+    const val RECENT_SHEET = "map_recent_sheet"
 }
 
 /**

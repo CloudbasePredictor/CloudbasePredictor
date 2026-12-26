@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import com.cloudbasepredictor.ui.places.PlaceSheetRow
+import com.cloudbasepredictor.ui.places.PlaceSheetRowKind
+import com.cloudbasepredictor.ui.places.launchSiteSheetBounds
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
@@ -228,13 +231,12 @@ class MapViewModelFavoriteFailureTest {
     fun recentLaunchSite_isSelectedAsItsLaunchSiteOnceLoaded() = runTest {
         val viewModel = createViewModel(saveSucceeds = true, loadLaunchSites = { listOf(LAUNCH_SITE) })
         backgroundScope.launch { viewModel.uiState.collect {} }
-        viewModel.loadSheetLaunchSites(LAUNCH_SITE.toPlaceLocation())
+        val sites = viewModel.sheetLaunchSites(launchSiteSheetBounds(LAUNCH_SITE.toPlaceLocation()))
+
+        viewModel.selectSheetPlace(recentRow(LAUNCH_SITE.toPlaceLocation()))
         runCurrent()
 
-        viewModel.selectSheetPlace(LAUNCH_SITE.toPlaceLocation(), launchSite = null, favorite = null)
-        runCurrent()
-
-        assertEquals(listOf(LAUNCH_SITE), viewModel.sheetLaunchSites.value)
+        assertEquals(listOf(LAUNCH_SITE), sites)
         assertEquals(LAUNCH_SITE, viewModel.uiState.value.selectedLaunchSite)
     }
 
@@ -243,11 +245,21 @@ class MapViewModelFavoriteFailureTest {
         val viewModel = createViewModel(saveSucceeds = true)
         backgroundScope.launch { viewModel.uiState.collect {} }
 
-        viewModel.selectSheetPlace(PlaceLocation(46.0, 10.0, "Somewhere"), launchSite = null, favorite = null)
+        viewModel.selectSheetPlace(recentRow(PlaceLocation(46.0, 10.0, "Somewhere")))
         runCurrent()
 
         assertEquals("Somewhere", viewModel.uiState.value.selectedPlace?.name)
     }
+
+    /** A row of the Recent sheet, which knows only the place. */
+    private fun recentRow(location: PlaceLocation) = PlaceSheetRow(
+        key = location.name.orEmpty(),
+        title = location.name.orEmpty(),
+        detail = "",
+        kind = PlaceSheetRowKind.RECENT,
+        location = location,
+        isFavorite = false,
+    )
 
     private fun MapViewModel.loadBrauneckLaunchSites() =
         loadLaunchSitesForVisibleBounds(north = 47.7, south = 47.6, west = 11.4, east = 11.6, zoom = 12.0)
