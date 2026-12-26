@@ -3981,7 +3981,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await waitForExpression(client, `location.origin === ${JSON.stringify(new URL(appUrl).origin)}`, timeout, "origin");
     // A saved forecast counts the days it asked for. One from the checks before, which got a single
     // recorded day, would still be current and leave the links below without their days.
-    await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+    await client.send("Storage.clearDataForOrigin", { origin: new URL(appUrl).origin, storageTypes: "indexeddb" });
     // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
     for (const { link, shown, message } of [
       { link: (today) => `date=${dateAfter(today, 2)}`, shown: (today) => dateAfter(today, 2) },
