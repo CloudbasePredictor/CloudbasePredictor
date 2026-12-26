@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -90,7 +92,8 @@ fun MapAttributionOverlay(
 
 /**
  * The attribution of the map screen: a band along the bottom edge in the colors of the theme. The
- * text keeps its size, also at a large font scale, and wraps instead of shrinking or being cut.
+ * text keeps its size, also at a large font scale, and wraps instead of shrinking or being cut; where
+ * the band gets less height than the wrapped text, the text scrolls.
  */
 @Composable
 fun MapAttributionStrip(
@@ -114,6 +117,7 @@ fun MapAttributionStrip(
             style = MaterialTheme.typography.labelSmall.copy(fontSize = MapAttributionStripFontSize),
             modifier = Modifier
                 .windowInsetsPadding(textInsets)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }

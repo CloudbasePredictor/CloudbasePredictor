@@ -50,6 +50,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.testutil.LayoutCase
 import com.cloudbasepredictor.testutil.LayoutCheck
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.SystemBars
 import com.cloudbasepredictor.testutil.TOUCH_TARGET
 import com.cloudbasepredictor.testutil.checkLayouts
 import com.cloudbasepredictor.testutil.layoutCases
@@ -498,13 +499,21 @@ class ScreenLayoutTest {
         }
     }
 
-    /** A phone on its side with the forecast beside the map leaves the map a short, narrow pane. */
+    /**
+     * A phone on its side with the forecast beside the map leaves the map a short, narrow pane; the
+     * narrowest is that of a 640 x 360 dp phone, with its status and gesture bars.
+     */
     @Test
     fun mapPaneBesideForecast_keepsControlsApart() {
         val site = PreviewData.paraglidingLaunchSite
         composeRule.checkLayouts(
             cases = LANGUAGES.flatMap { language ->
-                listOf(1f, 1.3f, 2f).map { LayoutCase(MAP_PANE_BESIDE_FORECAST, it, language) }
+                listOf(1f, 1.3f, 2f).flatMap { font ->
+                    listOf(
+                        LayoutCase(MAP_PANE_BESIDE_FORECAST, font, language),
+                        LayoutCase(NARROWEST_MAP_PANE, font, language, SystemBars.PHONE_ON_ITS_SIDE),
+                    )
+                }
             },
             variants = listOf(MapUiState(), MapUiState(selectedLaunchSite = site)),
             content = { uiState ->
@@ -781,6 +790,9 @@ class ScreenLayoutTest {
 
         /** The map beside the forecast on a phone on its side: 800 x 360 dp less the rail and the forecast. */
         val MAP_PANE_BESIDE_FORECAST = DpSize(264.dp, 320.dp)
+
+        /** The map beside the forecast of a 640 x 360 dp phone on its side: the room less the forecast's 60 %. */
+        val NARROWEST_MAP_PANE = DpSize(214.dp, 360.dp)
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

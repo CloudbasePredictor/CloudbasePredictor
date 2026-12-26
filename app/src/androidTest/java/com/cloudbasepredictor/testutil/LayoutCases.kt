@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
@@ -28,16 +30,22 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlin.math.roundToInt
 
 /** A screen size, font scale and language that a layout must work at. */
 internal data class LayoutCase(
     val size: DpSize,
     val fontScale: Float,
     val language: String = "en",
+    /** The status bar at the top and the navigation bar at the bottom, in dp. */
+    val systemBars: SystemBars = SystemBars.NONE,
 ) {
     override fun toString() =
-        "${size.width.value.toInt()}x${size.height.value.toInt()}dp font=$fontScale $language"
+        "${size.width.value.toInt()}x${size.height.value.toInt()}dp font=$fontScale $language" +
+            if (systemBars == SystemBars.NONE) "" else " $systemBars"
 }
 
 private val LayoutSizes = listOf(
@@ -70,9 +78,32 @@ private fun cases(sizes: List<DpSize>, languages: Array<out String>): List<Layou
         sizes.flatMap { size -> FontScales.map { LayoutCase(size, it, language) } }
     }
 
+/** A status bar of [top] dp and a navigation bar of [bottom] dp, as a phone shows them. */
+internal data class SystemBars(val top: Float, val bottom: Float) {
+    override fun toString() = "bars ${top.toInt()}/${bottom.toInt()} dp"
+
+    fun compat(density: Float): WindowInsetsCompat = WindowInsetsCompat.Builder()
+        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (top * density).roundToInt(), 0, 0))
+        .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, (bottom * density).roundToInt()))
+        .build()
+
+    companion object {
+        val NONE = SystemBars(0f, 0f)
+
+        /** A phone on its side with gesture navigation. */
+        val PHONE_ON_ITS_SIDE = SystemBars(24f, 24f)
+    }
+}
+
 /**
  * Renders [content] for every combination of [cases] and [variants] in one composition and runs
  * [check] on each. All failures are reported together, so one run shows every broken size.
+ *
+ * The cases see only the [LayoutCase.systemBars] they name. Without that, an emulator that draws the
+ * test activity edge to edge (API 35 and later) would hand them the bars of its own upright window, and
+ * the forced size would scale them with its lower density: a 24 dp status bar turned into 42 dp at the
+ * top of a 720 x 360 dp window, which no phone on its side has. Bars are given in pixels of the
+ * screen's density, so a case with bars must fit the screen without a lower density.
  */
 internal fun <T> ComposeContentTestRule.checkLayouts(
     cases: List<LayoutCase>,
@@ -81,15 +112,21 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
     check: LayoutCheck.(T) -> Unit,
 ) {
     var current by mutableStateOf(cases.first() to variants.first())
+    var scaledCase: LayoutCase? = null
     setContent {
         val (case, variant) = current
+        val screenDensity = LocalDensity.current.density
         key(case, variant) {
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(case.size) then
+                DeviceConfigurationOverride.WindowInsets(case.systemBars.compat(screenDensity)) then
+                    DeviceConfigurationOverride.ForcedSize(case.size) then
                     DeviceConfigurationOverride.FontScale(case.fontScale) then
                     DeviceConfigurationOverride.Locales(LocaleList(case.language)),
             ) {
                 CloudbasePredictorTheme {
+                    if (case.systemBars != SystemBars.NONE && LocalDensity.current.density != screenDensity) {
+                        scaledCase = case
+                    }
                     Box(Modifier.fillMaxSize().testTag(LAYOUT_SCREEN_TAG)) { content(variant) }
                 }
             }
@@ -101,6 +138,10 @@ internal fun <T> ComposeContentTestRule.checkLayouts(
         for (variant in variants) {
             runOnIdle { current = case to variant }
             waitForIdle()
+            if (scaledCase == case) {
+                problems += "$case, $variant: the forced size lowers the density, so its system bars are off"
+                continue
+            }
             LayoutCheck(this, case).apply { check(variant) }
                 .problems.mapTo(problems) { "$case, $variant: $it" }
         }
