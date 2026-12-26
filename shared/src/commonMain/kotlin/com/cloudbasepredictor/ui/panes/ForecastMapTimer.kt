@@ -24,7 +24,7 @@ class ForecastMapTimer {
         }
         if (isLoading != this.isLoading) {
             // The load after the wait is over; one that starts now is another one.
-            if (isLoading && !isHandover(nowMs)) handedOverMs = null
+            if (isLoading && handedOverMs?.let { nowMs < it + LOAD_REPORT_MS } != true) handedOverMs = null
             this.isLoading = isLoading
         }
     }
@@ -98,3 +98,6 @@ private const val MILLIS_PER_SECOND = 1_000L
 
 /** The end of the wait and the start of its load are told apart by a few frames, on either side. */
 private const val HANDOVER_MS = 250L
+
+/** A busy device tells only after this time that the forecast loads. */
+private const val LOAD_REPORT_MS = 2_000L
