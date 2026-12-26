@@ -414,9 +414,9 @@ one per browser page), whichever forecast screen shows the list, also after the 
 between. Each model keeps its own six, so a switch to another model and back within the update
 loads nothing again. A tap on "Load forecast" is not counted: it is one request the user asked for.
 With a run every three hours that is at most 48 forecasts a day for each model the list is shown
-with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from
-the list also needs its terrain heights, as its chart does; they come from the project's own files,
-and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
+with, about 408 weighted Open-Meteo calls at the 8.5 calls of a forecast of ICON Seamless. A place
+loaded from the list also needs its terrain heights, as its chart does; they come from the project's
+own files, and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
 places and models, so with more favourites, or two models, the oldest fall back to "Load forecast".
 
 ## Moist adiabats of the Stüve grid

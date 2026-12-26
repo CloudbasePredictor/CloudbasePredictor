@@ -26,7 +26,7 @@ class OpenMeteoRemoteDataSource(
         longitude: Double,
         model: ForecastModel,
         forecastDays: Int = 7,
-    ): HourlyForecastData = getHourlyForecast(latitude, longitude, model, forecastDays, ForecastVariables())
+    ): HourlyForecastData = getHourlyForecast(latitude, longitude, model, forecastDays, forecastVariables(model))
 
     private suspend fun getHourlyForecast(
         latitude: Double,
@@ -39,8 +39,8 @@ class OpenMeteoRemoteDataSource(
         val response = openMeteoApi.getHourlyForecast(
             latitude = latitude,
             longitude = longitude,
-            hourly = variables.hourly,
-            daily = variables.daily,
+            hourly = variables.hourly.joinToString(","),
+            daily = variables.daily.joinToString(","),
             models = modelParam,
             forecastDays = forecastDays,
         )
@@ -89,7 +89,7 @@ class OpenMeteoRemoteDataSource(
         forecastDays: Int = 7,
     ): Pair<ForecastModel, HourlyForecastData> {
         var currentModel = requestedModel
-        var variables = ForecastVariables()
+        var variables = forecastVariables(currentModel)
         while (true) {
             try {
                 val days = forecastDaysAsked(requestedModel, currentModel, forecastDays)
@@ -101,31 +101,13 @@ class OpenMeteoRemoteDataSource(
                 when {
                     rejected.isNotEmpty() && variables.isReduced -> throw InvalidRemoteDataException(exception)
                     rejected.isNotEmpty() -> variables = variables.reducedWithout(rejected)
-                    currentModel != ForecastModel.BEST_MATCH ->
+                    currentModel != ForecastModel.BEST_MATCH -> {
                         currentModel = ForecastModel.fallbackFor(currentModel)
+                        variables = forecastVariables(currentModel)
+                    }
                     else -> throw exception
                 }
             }
         }
     }
 }
-
-private class ForecastVariables(
-    val hourly: String = HOURLY_VARIABLES,
-    val daily: String = DAILY_VARIABLES,
-    val isReduced: Boolean = false,
-) {
-    /** The requested variables that the error text of the service mentions. */
-    fun namesIn(reason: String?): Set<String> {
-        val words = reason.orEmpty().split(NOT_A_VARIABLE_NAME).toSet()
-        return (hourly.split(',') + daily.split(',')).filterTo(mutableSetOf()) { it in words }
-    }
-
-    fun reducedWithout(rejected: Set<String>) = ForecastVariables(
-        hourly = CORE_HOURLY_VARIABLES.filterNot { it in rejected }.joinToString(","),
-        daily = daily.split(',').filterNot { it in rejected }.joinToString(","),
-        isReduced = true,
-    )
-}
-
-private val NOT_A_VARIABLE_NAME = Regex("[^A-Za-z0-9_]+")

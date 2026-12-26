@@ -71,8 +71,10 @@ android {
             providers.gradleProperty("android.testInstrumentationRunnerArguments.class").isPresent -> Unit
 
             requestedTasks.any { it.endsWith("connectedLiveBackendTest") } ->
-                testInstrumentationRunnerArguments["class"] =
-                    "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest"
+                testInstrumentationRunnerArguments["class"] = listOf(
+                    "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest",
+                    "com.cloudbasepredictor.livebackend.MissingForecastValuesLiveBackendTest",
+                ).joinToString(",")
 
             requestedTasks.any { it.endsWith("connectedScreenshotTest") } ->
                 testInstrumentationRunnerArguments["class"] = listOf(
@@ -87,6 +89,7 @@ android {
             else ->
                 testInstrumentationRunnerArguments["notClass"] = listOf(
                     "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest",
+                    "com.cloudbasepredictor.livebackend.MissingForecastValuesLiveBackendTest",
                     "com.cloudbasepredictor.screenshot.ScreenshotCaptureTest",
                     "com.cloudbasepredictor.screenshot.LargeScreenScreenshotCaptureTest",
                     "com.cloudbasepredictor.screenshot.DesignSystemScreenshotCaptureTest",

@@ -197,7 +197,7 @@ data class PressureLevelPoint(
     val isSynthetic: Boolean = false,
 )
 
-private val STANDARD_PRESSURE_LEVELS = listOf(
+internal val STANDARD_PRESSURE_LEVELS = listOf(
     1000, 975, 950, 925, 900, 875, 850, 800, 750, 700,
     650, 600, 550, 500, 450, 400, 350, 300, 250,
 )
