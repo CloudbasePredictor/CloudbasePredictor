@@ -8,7 +8,6 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,12 +32,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.domain.forecast.dryAdiabatTempC
@@ -60,6 +60,8 @@ import com.cloudbasepredictor.ui.screens.forecast.interpolateProfileHeightMeters
 import com.cloudbasepredictor.ui.screens.forecast.interpolateProfileTemperature
 import com.cloudbasepredictor.ui.screens.forecast.pressureToApproxHeightMeters
 import androidx.compose.ui.tooling.preview.Preview
+import kotlin.math.abs
+import kotlin.math.max
 
 @Composable
 internal fun StuveDiagramCanvas(
@@ -84,42 +86,41 @@ internal fun StuveDiagramCanvas(
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
-    val altitudeLabelStyle = remember(axisLabelColor) {
-        TextStyle(
-            color = axisLabelColor,
-            fontSize = 9.sp,
-            fontFamily = FontFamily.Monospace,
-        )
-    }
+    val altitudeLabelStyle = axisLabelStyle
     val tempLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
     }
-    val mixingRatioLabelStyle = remember {
+    val mixingRatioColor = chartTextColor(ChartTextColors.MixingRatio)
+    val mixingRatioLabelStyle = remember(mixingRatioColor) {
         TextStyle(
-            color = Color(0xFF5C88B4),
-            fontSize = 8.sp,
+            color = mixingRatioColor,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
-    val windLabelStyle = remember(axisLabelColor) {
-        TextStyle(
-            color = axisLabelColor,
-            fontSize = 8.sp,
-            fontFamily = FontFamily.Monospace,
-        )
+    val windLabelStyle = axisLabelStyle
+    val cclLabelColor = chartTextColor(ChartTextColors.StuveCcl)
+    val readoutColors = StuveReadoutColors(
+        temperature = chartTextColor(ChartTextColors.Temperature),
+        dewpoint = chartTextColor(ChartTextColors.Dewpoint),
+        parcel = chartTextColor(ChartTextColors.Parcel),
+    )
+    // The space around the plot grows with the measured labels, here and in the drawing alike.
+    val margins = remember(textMeasurer, axisLabelStyle, tempLabelStyle, mixingRatioLabelStyle, displayUnits, density) {
+        density.stuveMargins(textMeasurer, axisLabelStyle, tempLabelStyle, mixingRatioLabelStyle, displayUnits)
     }
     var cursorState by remember(
         chart.selectedHour,
@@ -148,12 +149,12 @@ internal fun StuveDiagramCanvas(
     var canvasWidth by remember { mutableFloatStateOf(0f) }
     var canvasHeight by remember { mutableFloatStateOf(0f) }
 
-    // Layout constants that mirror the computation inside the Canvas draw block.
-    val leftAxisWidthPx = with(density) { 40.dp.toPx() }
-    val rightAltitudeWidthPx = with(density) { 42.dp.toPx() }
-    val rightWindWidthPx = with(density) { 58.dp.toPx() }
-    val bottomAxisHeightPx = with(density) { 34.dp.toPx() }
-    val topPaddingPx = with(density) { 16.dp.toPx() }
+    // Layout that mirrors the computation inside the Canvas draw block.
+    val leftAxisWidthPx = margins.left
+    val rightAltitudeWidthPx = margins.rightAltitude
+    val rightWindWidthPx = margins.rightWind
+    val bottomAxisHeightPx = margins.bottom
+    val topPaddingPx = margins.top
 
     // Derived layout (may be zero on first composition before onSizeChanged fires).
     val outerPlotLeft = leftAxisWidthPx
@@ -245,7 +246,7 @@ internal fun StuveDiagramCanvas(
         }
     }
 
-    Canvas(
+    ChartCanvas(
         modifier = modifier
             .clipToBounds()
             .testTag(STUVE_CHART_CANVAS)
@@ -282,11 +283,11 @@ internal fun StuveDiagramCanvas(
         val topPressure = altitudeKmToApproxPressureHpa(visibleTopAltitudeKm)
             .coerceIn(SKEWT_MIN_TOP_PRESSURE, chartBottomPressure - 50f)
 
-        val leftAxisWidth = with(density) { 40.dp.toPx() }
-        val rightAltitudeWidth = with(density) { 42.dp.toPx() }
-        val rightWindWidth = with(density) { 58.dp.toPx() }
-        val bottomAxisHeight = with(density) { 34.dp.toPx() }
-        val topPadding = with(density) { 16.dp.toPx() }
+        val leftAxisWidth = margins.left
+        val rightAltitudeWidth = margins.rightAltitude
+        val rightWindWidth = margins.rightWind
+        val bottomAxisHeight = margins.bottom
+        val topPadding = margins.top
 
         val plotLeft = leftAxisWidth
         val plotTop = topPadding
@@ -295,7 +296,7 @@ internal fun StuveDiagramCanvas(
         val plotWidth = plotRight - plotLeft
         val plotHeight = plotBottom - plotTop
 
-        if (plotWidth <= 0f || plotHeight <= 0f) return@Canvas
+        if (plotWidth <= 0f || plotHeight <= 0f) return@ChartCanvas
 
         val projection = buildSkewTProjection(
             chart = chart,
@@ -594,7 +595,7 @@ internal fun StuveDiagramCanvas(
         // Handle circle — tap / drag target.
         drawCircle(
             color = handleColor,
-            radius = with(density) { 6.dp.toPx() },
+            radius = STUVE_HANDLE_RADIUS.toPx(),
             center = Offset(handleX, plotBottom + with(density) { 8.dp.toPx() }),
         )
         // Small tick on the plot bottom edge to show the handle position.
@@ -619,51 +620,55 @@ internal fun StuveDiagramCanvas(
             }
         }
 
-        pressureLabels.forEach { pressure ->
-            val y = pressureToY(pressure)
-            if (y in plotTop..plotBottom) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = "${pressure.toInt()}",
-                    x = leftAxisWidth - 4.dp.toPx(),
-                    baselineY = y + with(density) { 10.sp.toPx() } * 0.35f,
-                    style = axisLabelStyle,
-                    anchor = CanvasTextAnchor.END,
-                )
-            }
+        // Pressure and altitude labels share one line; where the lines are closer than the text, the round
+        // hundreds keep theirs.
+        val pressureLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
+        val spacedLabels = spacedPressureLabels(
+            labels = pressureLabels.filter { pressureToY(it) in plotTop..plotBottom },
+            minSpacing = pressureLabelSample.size.height + 2.dp.toPx(),
+            y = ::pressureToY,
+        )
+        spacedLabels.forEach { pressure ->
+            drawCanvasText(
+                textMeasurer = textMeasurer,
+                text = "${pressure.toInt()}",
+                x = leftAxisWidth - STUVE_LABEL_GAP.toPx(),
+                baselineY = centredBaseline(pressureToY(pressure), axisLabelStyle),
+                style = axisLabelStyle,
+                anchor = CanvasTextAnchor.END,
+            )
         }
 
-        val temperatureLabelSizePx = with(density) { 10.sp.toPx() }
-        val temperatureAxisBaseline = plotBottom + temperatureLabelSizePx + with(density) { 6.dp.toPx() }
-        val temperatureReadoutBaseline = plotBottom + temperatureLabelSizePx + with(density) { 22.dp.toPx() }
+        val temperatureAxisBaseline = plotBottom + margins.temperatureBaseline
+        val temperatureReadoutBaseline = plotBottom + margins.readoutBaseline
         val temperatureReadoutLabelRight = (plotRight + rightAltitudeWidth + with(density) { 8.dp.toPx() })
             .coerceAtMost(size.width - with(density) { 4.dp.toPx() })
+        // A label the heating handle would cover gives way to it.
+        val handleClearance = STUVE_HANDLE_RADIUS.toPx() + 1.dp.toPx()
         temperatureAxisLabels.forEach { tempLabel ->
             val x = temperatureToX(tempLabel, chartBottomPressure)
             if (x in plotLeft..plotRight) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = "${tempLabel.toInt()}°",
-                    x = x,
-                    baselineY = temperatureAxisBaseline,
-                    style = tempLabelStyle,
-                    anchor = CanvasTextAnchor.CENTER,
-                )
+                val layout = textMeasurer.measureCanvasText("${tempLabel.toInt()}°", tempLabelStyle)
+                if (abs(x - handleX) < layout.size.width / 2f + handleClearance) return@forEach
+                drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER)
             }
         }
 
+        // Mixing ratio labels above the plot; one that would touch the label before it is left out.
+        var mixingRatioLabelEnd = Float.NEGATIVE_INFINITY
         STUVE_MIXING_RATIO_VALUES_GKG.forEach { mixingRatio ->
             val x = temperatureToX(mixingRatioTemperatureC(mixingRatio, topPressure), topPressure)
             if (x in plotLeft..plotRight) {
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = if (mixingRatio < 1f) formatFixedDecimal(mixingRatio, fractionDigits = 1)
-                    else "${mixingRatio.toInt()}",
-                    x = x,
-                    baselineY = plotTop - 2.dp.toPx(),
-                    style = mixingRatioLabelStyle,
-                    anchor = CanvasTextAnchor.CENTER,
-                )
+                val text = if (mixingRatio < 1f) {
+                    formatFixedDecimal(mixingRatio, fractionDigits = 1)
+                } else {
+                    "${mixingRatio.toInt()}"
+                }
+                val layout = textMeasurer.measureCanvasText(text, mixingRatioLabelStyle)
+                val left = x - layout.size.width / 2f
+                if (left < mixingRatioLabelEnd + STUVE_LABEL_GAP.toPx()) return@forEach
+                drawCanvasLayout(layout, x, plotTop - 2.dp.toPx(), CanvasTextAnchor.CENTER)
+                mixingRatioLabelEnd = left + layout.size.width
             }
         }
 
@@ -673,7 +678,7 @@ internal fun StuveDiagramCanvas(
                 text = "CCL",
                 y = pressureToY(pressure),
                 x = plotLeft + 4.dp.toPx(),
-                color = Color(0xFFB36A27),
+                color = cclLabelColor,
                 density = density,
                 yOffsetPx = with(density) { 12.dp.toPx() },
             )
@@ -689,19 +694,16 @@ internal fun StuveDiagramCanvas(
             style = windLabelStyle,
         )
 
-        pressureLabels.forEach { pressure ->
-            val y = pressureToY(pressure)
-            if (y in plotTop..plotBottom) {
-                val heightMeters = interpolateProfileHeightMeters(chart.temperatureProfile, pressure)
-                    ?: pressureToApproxHeightMeters(pressure).toFloat()
-                drawCanvasText(
-                    textMeasurer = textMeasurer,
-                    text = formatAxisHeight(heightMeters, displayUnits),
-                    x = plotRight + 4.dp.toPx(),
-                    baselineY = y + with(density) { 9.sp.toPx() } * 0.35f,
-                    style = altitudeLabelStyle,
-                )
-            }
+        spacedLabels.forEach { pressure ->
+            val heightMeters = interpolateProfileHeightMeters(chart.temperatureProfile, pressure)
+                ?: pressureToApproxHeightMeters(pressure).toFloat()
+            drawCanvasText(
+                textMeasurer = textMeasurer,
+                text = formatAxisHeight(heightMeters, displayUnits),
+                x = plotRight + STUVE_LABEL_GAP.toPx(),
+                baselineY = centredBaseline(pressureToY(pressure), altitudeLabelStyle),
+                style = altitudeLabelStyle,
+            )
         }
 
         cursorState?.let { activeCursor ->
@@ -754,6 +756,8 @@ internal fun StuveDiagramCanvas(
                     displayUnits = displayUnits,
                     density = density,
                     temperatureToX = ::temperatureToX,
+                    colors = readoutColors,
+                    altitudeBadgeCenterX = plotRight + rightAltitudeWidth / 2f - 3.dp.toPx(),
                 )
             }
         }
@@ -764,6 +768,69 @@ internal fun StuveDiagramCanvas(
 internal val WIND_BARB_SIZE = 20.dp
 internal val WIND_BARB_CENTER_X = 16.dp
 internal val WIND_SPEED_LABEL_X = 30.dp
+
+/** Between an axis label and the plot. */
+private val STUVE_LABEL_GAP = 4.dp
+private val STUVE_HANDLE_RADIUS = 6.dp
+
+/** The space around the Stüve plot in pixels, and where the text below the plot stands. */
+internal class StuveMargins(
+    val left: Float,
+    val rightAltitude: Float,
+    val rightWind: Float,
+    val top: Float,
+    val bottom: Float,
+    /** From the plot bottom to the baseline of the temperature labels. */
+    val temperatureBaseline: Float,
+    /** From the plot bottom to the baseline of the cursor's temperatures under them. */
+    val readoutBaseline: Float,
+)
+
+/**
+ * Margins that hold the measured labels: at the default font size the dp the chart always had, more with a
+ * larger font, so that no label is cut off or meets the next column.
+ */
+internal fun Density.stuveMargins(
+    textMeasurer: TextMeasurer,
+    axisStyle: TextStyle,
+    temperatureStyle: TextStyle,
+    mixingRatioStyle: TextStyle,
+    displayUnits: DisplayUnits,
+): StuveMargins {
+    fun width(text: String, style: TextStyle) = textMeasurer.measureCanvasText(text, style).size.width.toFloat()
+    val gap = STUVE_LABEL_GAP.toPx()
+    val pressureWidth = width("1000", axisStyle)
+    // The highest the chart reaches is below 11 km.
+    val altitudeWidth = listOf(999f, 9_999f, 10_999f).maxOf { width(formatAxisHeight(it, displayUnits), axisStyle) }
+    val speedWidth = width("188", axisStyle)
+    val mixingRatio = textMeasurer.measureCanvasText("0.4", mixingRatioStyle)
+    val temperature = textMeasurer.measureCanvasText("-30°", temperatureStyle)
+    val readout = textMeasurer.measureCanvasText("T 20°", stuvePointLabelStyle(Color.Unspecified))
+    val temperatureBaseline = 6.dp.toPx() + temperature.firstBaseline
+    val readoutBaseline = temperatureBaseline + (temperature.size.height - temperature.firstBaseline) +
+        2.dp.toPx() + readout.firstBaseline
+    return StuveMargins(
+        left = max(40.dp.toPx(), pressureWidth + gap * 2f),
+        rightAltitude = max(42.dp.toPx(), altitudeWidth + gap * 2f),
+        rightWind = max(58.dp.toPx(), WIND_SPEED_LABEL_X.toPx() + speedWidth + 2.dp.toPx()),
+        top = max(16.dp.toPx(), mixingRatio.firstBaseline + 2.dp.toPx() + gap),
+        bottom = max(34.dp.toPx(), readoutBaseline + (readout.size.height - readout.firstBaseline) + 2.dp.toPx()),
+        temperatureBaseline = temperatureBaseline,
+        readoutBaseline = readoutBaseline,
+    )
+}
+
+/**
+ * [labels] whose lines lie at least [minSpacing] apart at [y]: the round hundreds first, then the others where
+ * there is room left. Highest pressure first.
+ */
+internal fun spacedPressureLabels(labels: List<Float>, minSpacing: Float, y: (Float) -> Float): List<Float> {
+    val kept = mutableListOf<Float>()
+    labels.sortedBy { if (it.toInt() % 100 == 0) 0 else 1 }.forEach { pressure ->
+        if (kept.all { abs(y(it) - y(pressure)) >= minSpacing }) kept += pressure
+    }
+    return kept.sortedDescending()
+}
 
 @Preview(name = "Stuve Diagram Canvas", showBackground = true, widthDp = 420, heightDp = 640)
 @Composable

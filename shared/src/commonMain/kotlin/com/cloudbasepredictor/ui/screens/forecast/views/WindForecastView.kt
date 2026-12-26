@@ -10,7 +10,6 @@
 package com.cloudbasepredictor.ui.screens.forecast.views
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,13 +46,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.altitudeAxisUnitLabel
 import com.cloudbasepredictor.data.units.formatAltitudeAxisValue
@@ -85,7 +85,7 @@ import com.cloudbasepredictor.ui.screens.forecast.windSurfaceTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.windGustStripColor
 import com.cloudbasepredictor.ui.screens.forecast.windGustTooltipValue
 import com.cloudbasepredictor.ui.screens.forecast.hasWindGustStrip
-import com.cloudbasepredictor.ui.screens.forecast.windGustLabelSizeDp
+import com.cloudbasepredictor.ui.screens.forecast.windGustLabelSize
 import com.cloudbasepredictor.ui.screens.forecast.buildWindHourClusters
 import com.cloudbasepredictor.ui.screens.forecast.buildWindProfiles
 import com.cloudbasepredictor.ui.screens.forecast.interpolateWind
@@ -187,7 +187,7 @@ private fun WindChartCanvas(
     )
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -205,7 +205,7 @@ private fun WindChartCanvas(
     val speedLabelStyle = remember(onSurfaceColor) {
         TextStyle(
             color = onSurfaceColor,
-            fontSize = 9.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -213,7 +213,7 @@ private fun WindChartCanvas(
     val surfaceValueStyle = remember(onSurfaceColor) {
         TextStyle(
             color = onSurfaceColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -229,7 +229,7 @@ private fun WindChartCanvas(
     val legendLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 9.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
@@ -241,18 +241,20 @@ private fun WindChartCanvas(
             fontWeight = FontWeight.Bold,
         )
     }
-    val cclLabelStyle = remember {
+    val cclLabelColor = chartTextColor(ChartTextColors.WindCcl)
+    val cclLabelStyle = remember(cclLabelColor) {
         TextStyle(
-            color = Color(0xFFFF8C00),
-            fontSize = 10.sp,
+            color = cclLabelColor,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
     }
-    val freezingLabelStyle = remember {
+    val freezingLabelColor = chartTextColor(ChartTextColors.FreezingLevel)
+    val freezingLabelStyle = remember(freezingLabelColor) {
         TextStyle(
-            color = Color(0xFF00BCD4),
-            fontSize = 10.sp,
+            color = freezingLabelColor,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -264,18 +266,14 @@ private fun WindChartCanvas(
     val surfaceTextLayout: (String) -> TextLayoutResult = { text ->
         surfaceTextLayouts.getOrPut(text) { textMeasurer.measureCanvasText(text, surfaceValueStyle) }
     }
-    // The gust label keeps its dp size at any font scale and shrinks to stay inside the axis column.
+    // The gust label grows with the font like the other labels, and shrinks where it would leave the axis column.
     val gustLabelLayout = remember(textMeasurer, gustsText, axisLabelColor, density) {
-        fun layoutAt(sizeDp: Float) = textMeasurer.measureCanvasText(
+        fun layoutAt(size: TextUnit) = textMeasurer.measureCanvasText(
             gustsText,
-            TextStyle(
-                color = axisLabelColor,
-                fontSize = with(density) { sizeDp.dp.toSp() },
-                fontFamily = FontFamily.Monospace,
-            ),
+            TextStyle(color = axisLabelColor, fontSize = size, fontFamily = FontFamily.Monospace),
         )
-        val maxWidthDp = (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).value
-        layoutAt(windGustLabelSizeDp(maxWidthDp) { layoutAt(it).size.width / density.density })
+        val maxWidth = with(density) { (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).toPx() }
+        layoutAt(windGustLabelSize(maxWidth) { layoutAt(it).size.width.toFloat() })
     }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
@@ -285,7 +283,7 @@ private fun WindChartCanvas(
         crosshairPos = null
     }
 
-    Canvas(
+    ChartCanvas(
         modifier = modifier
             .testTag(WIND_CHART_CANVAS)
             .semantics {
@@ -313,7 +311,7 @@ private fun WindChartCanvas(
                     onVisibleTopAltitudeChange = onVisibleTopAltitudeChange,
                 )
             },
-    ) {
+    ) onDraw@{
         drawRect(
             color = surfaceColor,
             size = size,
@@ -329,13 +327,13 @@ private fun WindChartCanvas(
             val valueHeight = surfaceTextLayout(WIND_SURFACE_CALM_NUMBER).size.height
             max(WIND_SURFACE_ROW_HEIGHT.toPx(), valueHeight + 1.dp.toPx())
         }
-        // The gust strip goes with the 10 m row when at least one hour has a gust. Its label may reach into the
-        // space above the legend; only a larger font scale makes the slot grow.
+        // The gust strip goes with the 10 m row when at least one hour has a gust. The slot is as tall as its
+        // label, which starts at the top of the strip.
         val showGustStrip = surfaceRowHeight > 0f && hasWindGustStrip(chart.surfaceWind)
         val gustSlotHeight = if (!showGustStrip) {
             0f
         } else {
-            max(WIND_GUST_SLOT_HEIGHT.toPx(), gustLabelLayout.size.height - WIND_GUST_LABEL_OVERHANG.toPx())
+            max(WIND_GUST_SLOT_HEIGHT.toPx(), WIND_GUST_STRIP_GAP.toPx() + gustLabelLayout.size.height)
         }
 
         val plotLeft = axisWidth
@@ -355,7 +353,7 @@ private fun WindChartCanvas(
         )
 
         if (plotWidth <= 0f || plotHeight <= 0f || chart.hours.isEmpty()) {
-            return@Canvas
+            return@onDraw
         }
 
         // Background
@@ -578,6 +576,7 @@ private fun WindChartCanvas(
                     textStyle = speedLabelStyle,
                     foregroundColor = onSurfaceColor,
                     surfaceColor = surfaceColor,
+                    bounds = Rect(plotLeft, plotTop, plotRight, plotBottom),
                 )
             }
         }
@@ -603,7 +602,7 @@ private fun WindChartCanvas(
                 noValueColor = gridBackgroundColor,
                 outlineColor = outlineColor,
             )
-            val titleBaseline = plotBottom + surfaceRowHeight / 2f + with(density) { 11.sp.toPx() } * 0.35f
+            val titleBaseline = centredBaseline(plotBottom + surfaceRowHeight / 2f, unitLabelStyle)
             surfaceRowTitleSpan = drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = WIND_SURFACE_ROW_TITLE,
@@ -624,22 +623,37 @@ private fun WindChartCanvas(
                     hatchBackground = lerp(surfaceColor, onSurfaceColor, 0.1f),
                     hatchLine = lerp(surfaceColor, onSurfaceColor, 0.3f),
                 )
-                drawText(
-                    textLayoutResult = gustLabelLayout,
-                    topLeft = Offset(
-                        WIND_GUST_LABEL_START.toPx(),
-                        stripTop + stripHeight / 2f - gustLabelLayout.size.height / 2f,
-                    ),
+                drawCanvasLayout(
+                    layout = gustLabelLayout,
+                    x = WIND_GUST_LABEL_START.toPx(),
+                    // From the top of the strip down, clear of the "10 m" title above it.
+                    baselineY = stripTop + gustLabelLayout.firstBaseline,
                 )
             }
         }
 
+        // The CCL and 0 °C names first: an altitude label they would cover is left out.
+        val levelLabelBoxes = drawLevelMarkerLabels(
+            textMeasurer = textMeasurer,
+            cclY = chart.cclKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            freezingLevelY = chart.freezingLevelKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            cclStyle = cclLabelStyle,
+            freezingStyle = freezingLabelStyle,
+            plotTop = plotTop,
+            plotBottom = plotBottom,
+            axisRight = plotLeft - 2.dp.toPx(),
+        )
+
         // Axis labels
         fun tickLabelBaseline(altKm: Float): Float = altitudeToY(
             altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
-        ) + with(density) { 12.sp.toPx() } * 0.35f
+        ).let { centredBaseline(it, axisLabelStyle) }
 
-        val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
+        val unitLabelBaseline = plotTop + unitLabelStyle.fontSize.toPx() + 4.dp.toPx()
         val unitLabelSpan = drawCanvasText(
             textMeasurer = textMeasurer,
             text = altitudeAxisUnitLabel(displayUnits),
@@ -671,13 +685,11 @@ private fun WindChartCanvas(
             )
         }.forEach { (altKm, baseline) ->
             if (baseline == null) return@forEach
-            drawCanvasText(
-                textMeasurer = textMeasurer,
-                text = formatAltitudeAxisValue(altKm, displayUnits),
-                x = 8.dp.toPx(),
-                baselineY = baseline,
-                style = axisLabelStyle,
-            )
+            val layout = textMeasurer.measureCanvasText(formatAltitudeAxisValue(altKm, displayUnits), axisLabelStyle)
+            val left = 8.dp.toPx()
+            val box = Rect(Offset(left, baseline - layout.firstBaseline), layout.size.toSize())
+            if (levelLabelBoxes.any { it.overlaps(box) }) return@forEach
+            drawCanvasLayout(layout, left, baseline)
         }
 
         // Wind speed color legend and time axis at bottom.
@@ -685,7 +697,8 @@ private fun WindChartCanvas(
         val legendY = gustSlotBottom + 4.dp.toPx()
         val swatchH = 6.dp.toPx()
         val legendItemWidth = (plotWidth) / legendSteps.size
-        val legendBaseline = legendY + swatchH + with(density) { 9.sp.toPx() } + 1.dp.toPx()
+        val legendBaseline = legendY + swatchH + 1.dp.toPx() +
+            textMeasurer.measureCanvasText("0", legendLabelStyle).firstBaseline
         legendSteps.forEachIndexed { index, speedKmh ->
             val lx = plotLeft + index * legendItemWidth
             val swatchW = legendItemWidth * 0.6f
@@ -707,10 +720,10 @@ private fun WindChartCanvas(
         drawCanvasText(
             textMeasurer = textMeasurer,
             text = displayUnits.windSpeed.label,
-            x = plotLeft - 20.dp.toPx(),
+            x = plotLeft - 4.dp.toPx(),
             baselineY = legendBaseline,
             style = legendLabelStyle,
-            anchor = CanvasTextAnchor.CENTER,
+            anchor = CanvasTextAnchor.END,
         )
 
         val timeBaseline = size.height - 4.dp.toPx()
@@ -732,20 +745,6 @@ private fun WindChartCanvas(
                 anchor = CanvasTextAnchor.CENTER,
             )
         }
-
-        drawLevelMarkerLabels(
-            textMeasurer = textMeasurer,
-            cclY = chart.cclKm.firstOrNull()?.let { marker ->
-                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-            }?.takeIf { it in plotTop..plotBottom },
-            freezingLevelY = chart.freezingLevelKm.firstOrNull()?.let { marker ->
-                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-            }?.takeIf { it in plotTop..plotBottom },
-            cclStyle = cclLabelStyle,
-            freezingStyle = freezingLabelStyle,
-            plotTop = plotTop,
-            plotBottom = plotBottom,
-        )
 
         // Compact right-edge markers point to representative heights where the profile contains
         // direct model data. Every value between these markers uses interpolation. Above the 10 m row
@@ -844,7 +843,7 @@ private fun WindChartCanvas(
             }
 
             val tooltipLayouts = tooltipLines.map { textMeasurer.measureCanvasText(it, tooltipStyle) }
-            val lineH = with(density) { 12.sp.toPx() } * 1.3f
+            val lineH = tooltipLayouts.maxOf { it.size.height }.toFloat()
             val maxTextW = tooltipLayouts.maxOf { it.size.width.toFloat() }
             val padH = with(density) { 8.dp.toPx() }
             val padV = with(density) { 6.dp.toPx() }
@@ -877,7 +876,7 @@ private fun WindChartCanvas(
                     textMeasurer = textMeasurer,
                     text = line,
                     x = ttX + padH,
-                    baselineY = ttY + padV + (idx + 1) * lineH - lineH * 0.15f,
+                    baselineY = ttY + padV + idx * lineH + tooltipLayouts[idx].firstBaseline,
                     style = tooltipStyle,
                 )
             }
@@ -926,10 +925,15 @@ private fun DrawScope.drawLevelMarkerLabels(
     freezingStyle: TextStyle,
     plotTop: Float,
     plotBottom: Float,
-) {
-    val left = 30.dp.toPx()
+    axisRight: Float,
+): List<Rect> {
     val cclLayout = textMeasurer.measureCanvasText("CCL", cclStyle)
     val freezingLayout = textMeasurer.measureCanvasText("0°C", freezingStyle)
+    val radius = SNOWFLAKE_RADIUS.toPx()
+    val freezingTextStart = radius * 2.5f
+    // 30 dp in, or further left where a larger font would reach past the axis column.
+    val widest = max(cclLayout.size.width.toFloat(), freezingTextStart + freezingLayout.size.width)
+    val left = min(30.dp.toPx(), axisRight - widest)
     // Both labels share one font size, so one height fits both.
     val labelHeight = max(cclLayout.size.height, freezingLayout.size.height).toFloat()
     val tops = levelLabelTops(
@@ -939,19 +943,22 @@ private fun DrawScope.drawLevelMarkerLabels(
         minTop = plotTop,
         maxBottom = plotBottom,
     )
+    val boxes = mutableListOf<Rect>()
     if (cclY != null) {
-        drawText(textLayoutResult = cclLayout, topLeft = Offset(left, tops.first()))
+        drawCanvasLayout(cclLayout, left, tops.first() + cclLayout.firstBaseline)
+        boxes += Rect(Offset(left, tops.first()), cclLayout.size.toSize())
     }
     if (freezingLevelY != null) {
-        val radius = SNOWFLAKE_RADIUS.toPx()
         val top = tops.last()
         drawSnowflake(
             center = Offset(left + radius, top + labelHeight / 2f),
             radius = radius,
             color = freezingStyle.color,
         )
-        drawText(textLayoutResult = freezingLayout, topLeft = Offset(left + radius * 2.5f, top))
+        drawCanvasLayout(freezingLayout, left + freezingTextStart, top + freezingLayout.firstBaseline)
+        boxes += Rect(left, top, left + freezingTextStart + freezingLayout.size.width, top + labelHeight)
     }
+    return boxes
 }
 
 /**
@@ -1039,6 +1046,7 @@ private fun DrawScope.drawWindGlyph(
     textStyle: TextStyle,
     foregroundColor: Color,
     surfaceColor: Color,
+    bounds: Rect,
 ) {
     val arrow = windArrowPath(Offset(centerX, centerY), directionDeg, shaftLength)
     val directionX = arrow.directionX
@@ -1061,9 +1069,10 @@ private fun DrawScope.drawWindGlyph(
         x = tail.x - directionX * (labelRadiusAlongArrow + labelGap),
         y = tail.y - directionY * (labelRadiusAlongArrow + labelGap),
     )
+    // A label at the edge of the plot stays whole inside it.
     val labelTopLeft = Offset(
-        x = labelCenter.x - labelWidth / 2f,
-        y = labelCenter.y - labelHeight / 2f,
+        x = (labelCenter.x - labelWidth / 2f).coerceIn(bounds.left, max(bounds.left, bounds.right - labelWidth)),
+        y = (labelCenter.y - labelHeight / 2f).coerceIn(bounds.top, max(bounds.top, bounds.bottom - labelHeight)),
     )
     val labelCornerRadius = CornerRadius(labelHeight / 2f, labelHeight / 2f)
 
@@ -1080,12 +1089,11 @@ private fun DrawScope.drawWindGlyph(
         cornerRadius = labelCornerRadius,
         style = Stroke(width = 0.75.dp.toPx()),
     )
-    drawText(
-        textLayoutResult = labelLayout,
-        topLeft = Offset(
-            x = labelCenter.x - labelLayout.size.width / 2f,
-            y = labelCenter.y - labelLayout.size.height / 2f,
-        ),
+    drawCanvasLayout(
+        layout = labelLayout,
+        x = labelTopLeft.x + labelWidth / 2f,
+        baselineY = labelTopLeft.y + (labelHeight - labelLayout.size.height) / 2f + labelLayout.firstBaseline,
+        anchor = CanvasTextAnchor.CENTER,
     )
 
     drawWindArrowStroke(arrowPath, foregroundColor, surfaceColor)
@@ -1219,7 +1227,7 @@ private fun DrawScope.drawWindSurfaceRow(
         }
         val text = texts[index].text ?: return@forEachIndexed
         val layout = textLayout(text)
-        drawText(layout, topLeft = Offset(texts[index].left, rowCenterY - layout.size.height / 2f))
+        drawCanvasLayout(layout, texts[index].left, rowCenterY - layout.size.height / 2f + layout.firstBaseline)
     }
 }
 
@@ -1299,8 +1307,6 @@ private val WIND_GUST_STRIP_GAP = 1.dp
 private val WIND_GUST_STRIP_HEIGHT = 6.dp
 private val WIND_GUST_SLOT_HEIGHT = WIND_GUST_STRIP_GAP + WIND_GUST_STRIP_HEIGHT
 
-/** How far the gust label may reach below the slot, into the space above the legend. */
-private val WIND_GUST_LABEL_OVERHANG = 4.dp
 private val WIND_GUST_HATCH_STEP = 4.dp
 
 /** Where the gust label starts in the axis column, the same as the "10 m" title above it. */

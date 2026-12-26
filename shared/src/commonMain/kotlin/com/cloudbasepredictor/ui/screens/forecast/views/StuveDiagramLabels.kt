@@ -15,11 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.formatWindSpeed
 import com.cloudbasepredictor.domain.forecast.dryAdiabatTempC
@@ -47,6 +45,8 @@ internal fun DrawScope.drawCursorInlineLabels(
     displayUnits: DisplayUnits,
     density: androidx.compose.ui.unit.Density,
     temperatureToX: (Float, Float) -> Float,
+    colors: StuveReadoutColors,
+    altitudeBadgeCenterX: Float,
 ) {
     drawBadgeLabel(
         textMeasurer = textMeasurer,
@@ -70,7 +70,7 @@ internal fun DrawScope.drawCursorInlineLabels(
     drawBadgeLabel(
         textMeasurer = textMeasurer,
         lines = listOf(formatAxisHeight(readout.altitudeMeters.toFloat(), displayUnits)),
-        centerX = plotRight + with(density) { 18.dp.toPx() },
+        centerX = altitudeBadgeCenterX,
         centerY = cursorY,
         density = density,
         textStyle = altitudeLabelStyle.copy(
@@ -83,14 +83,11 @@ internal fun DrawScope.drawCursorInlineLabels(
         maxX = labelMaxX,
     )
 
-    val pointLabelStyle = fun(color: Color): TextStyle {
-        return TextStyle(
-            color = color,
-            fontSize = 9.sp,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-        )
-    }
+    val pointLabelStyle = ::stuvePointLabelStyle
+    // The dewpoint and the parcel stand on two lines under the cursor, one line apart.
+    val pointLine = textMeasurer.measureCanvasText("0", pointLabelStyle(colors.temperature))
+    val dewpointBaseline = cursorY + with(density) { 4.dp.toPx() } + pointLine.firstBaseline
+    val parcelBaseline = dewpointBaseline + pointLine.size.height
 
     readout.temperatureC?.let { temperature ->
         val pointX = temperatureToX(temperature, readout.pressureHpa)
@@ -99,7 +96,7 @@ internal fun DrawScope.drawCursorInlineLabels(
             text = "T ${formatFixedDecimal(temperature, fractionDigits = 1)}°",
             x = pointX + with(density) { 6.dp.toPx() },
             y = cursorY - with(density) { 6.dp.toPx() },
-            style = pointLabelStyle(Color(0xFFD83A3A)),
+            style = pointLabelStyle(colors.temperature),
             maxX = plotRight - with(density) { 4.dp.toPx() },
             minX = plotLeft + with(density) { 4.dp.toPx() },
         )
@@ -111,8 +108,8 @@ internal fun DrawScope.drawCursorInlineLabels(
             textMeasurer = textMeasurer,
             text = "Td ${formatFixedDecimal(dewpoint, fractionDigits = 1)}°",
             x = pointX - with(density) { 6.dp.toPx() },
-            y = cursorY + with(density) { 16.dp.toPx() },
-            style = pointLabelStyle(Color(0xFF2E6FB5)),
+            y = dewpointBaseline,
+            style = pointLabelStyle(colors.dewpoint),
             anchor = CanvasTextAnchor.END,
             maxX = plotRight - with(density) { 4.dp.toPx() },
             minX = plotLeft + with(density) { 4.dp.toPx() },
@@ -125,8 +122,8 @@ internal fun DrawScope.drawCursorInlineLabels(
             textMeasurer = textMeasurer,
             text = "${strings.parcel} ${formatFixedDecimal(parcelTemperature, fractionDigits = 1)}°",
             x = pointX + with(density) { 6.dp.toPx() },
-            y = cursorY + with(density) { 28.dp.toPx() },
-            style = pointLabelStyle(Color(0xFF59A36A)),
+            y = parcelBaseline,
+            style = pointLabelStyle(colors.parcel),
             maxX = plotRight - with(density) { 4.dp.toPx() },
             minX = plotLeft + with(density) { 4.dp.toPx() },
         )
@@ -138,7 +135,7 @@ internal fun DrawScope.drawCursorInlineLabels(
                 BottomAxisLabel(
                     text = "T ${formatFixedDecimal(temperature, fractionDigits = 0)}°",
                     preferredX = temperatureToX(temperature, bottomPressure),
-                    style = pointLabelStyle(Color(0xFFD83A3A)),
+                    style = pointLabelStyle(colors.temperature),
                 ),
             )
         }
@@ -148,7 +145,7 @@ internal fun DrawScope.drawCursorInlineLabels(
                 BottomAxisLabel(
                     text = "Td ${formatFixedDecimal(dewpoint, fractionDigits = 0)}°",
                     preferredX = temperatureToX(dewpoint, bottomPressure),
-                    style = pointLabelStyle(Color(0xFF2E6FB5)),
+                    style = pointLabelStyle(colors.dewpoint),
                 ),
             )
         }
@@ -159,7 +156,7 @@ internal fun DrawScope.drawCursorInlineLabels(
                 BottomAxisLabel(
                     text = "${strings.parcel} ${formatFixedDecimal(parcelSurfaceTemperature, fractionDigits = 0)}°",
                     preferredX = temperatureToX(bottomTemp, bottomPressure),
-                    style = pointLabelStyle(Color(0xFF59A36A)),
+                    style = pointLabelStyle(colors.parcel),
                 ),
             )
         }
@@ -243,13 +240,7 @@ private fun DrawScope.drawBadgeLabel(
 
     var textTop = topLeft.y + paddingVertical
     textLayouts.forEach { layout ->
-        drawText(
-            textLayoutResult = layout,
-            topLeft = Offset(
-                x = resolvedCenterX - layout.size.width / 2f,
-                y = textTop,
-            ),
-        )
+        drawCanvasLayout(layout, resolvedCenterX, textTop + layout.firstBaseline, CanvasTextAnchor.CENTER)
         textTop += layout.size.height + lineSpacing
     }
 }
@@ -405,3 +396,14 @@ internal fun layoutBottomAxisLabelCenters(
 
     return centers.mapIndexed { index, center -> clampedCenter(index, center) }
 }
+
+/** The colours of the cursor's temperature, dewpoint and parcel values, readable on the chart. */
+internal class StuveReadoutColors(val temperature: Color, val dewpoint: Color, val parcel: Color)
+
+/** The values the cursor shows at its points and under the plot. */
+internal fun stuvePointLabelStyle(color: Color) = TextStyle(
+    color = color,
+    fontSize = CHART_TEXT_MIN_SIZE,
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Bold,
+)

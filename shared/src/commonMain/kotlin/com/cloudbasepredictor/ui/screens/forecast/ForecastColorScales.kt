@@ -2,6 +2,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import kotlin.math.roundToInt
 
 const val THERMIC_STRENGTH_COLOR_SCALE_MAX_MPS = 5f
 const val WIND_SPEED_COLOR_SCALE_MAX_KMH = 60f
@@ -30,19 +31,30 @@ private val windSpeedColorStops = listOf(
     WIND_SPEED_COLOR_SCALE_MAX_KMH to Color(0xFFD32F2F),
 )
 
-fun thermicStrengthColor(strengthMps: Float): Color {
-    return interpolateColorStops(
-        value = strengthMps.coerceIn(0f, THERMIC_STRENGTH_COLOR_SCALE_MAX_MPS),
-        colorStops = thermicStrengthColorStops,
-    )
+fun thermicStrengthColor(strengthMps: Float): Color = thermicStrengthColors.colorAt(strengthMps)
+
+fun windSpeedColor(speedKmh: Float): Color = windSpeedColors.colorAt(speedKmh)
+
+/**
+ * A colour scale worked out once in [steps] steps: a chart asks for thousands of colours a frame (the wind
+ * background, a cursor move), and each mix of two colours costs colour space conversions.
+ */
+private class ColorScaleTable(private val colorStops: List<Pair<Float, Color>>, private val steps: Int) {
+    private val min = colorStops.first().first
+    private val max = colorStops.last().first
+    private val colors by lazy {
+        Array(steps + 1) { index -> interpolateColorStops(min + (max - min) * index / steps, colorStops) }
+    }
+
+    fun colorAt(value: Float): Color {
+        val fraction = ((value - min) / (max - min)).coerceIn(0f, 1f)
+        return colors[(fraction * steps).roundToInt()]
+    }
 }
 
-fun windSpeedColor(speedKmh: Float): Color {
-    return interpolateColorStops(
-        value = speedKmh.coerceIn(0f, WIND_SPEED_COLOR_SCALE_MAX_KMH),
-        colorStops = windSpeedColorStops,
-    )
-}
+// Steps of 0.01 m/s and of 0.1 km/h: finer than any difference the eye can see.
+private val thermicStrengthColors = ColorScaleTable(thermicStrengthColorStops, steps = 500)
+private val windSpeedColors = ColorScaleTable(windSpeedColorStops, steps = 600)
 
 private fun interpolateColorStops(
     value: Float,

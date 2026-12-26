@@ -142,6 +142,7 @@ private fun ForecastModePickerItem(
     Box(
         modifier = modifier
             .testTag(mode.testTag)
+            .keepsFocus(mode)
             .clip(shape)
             .clickable(onClick = onClick)
             .semantics {

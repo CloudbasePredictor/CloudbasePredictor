@@ -32,6 +32,7 @@ internal class WebForecastScreenStrings(private val strings: WebStrings) : Forec
     override val selected: String? get() = null
     override val dataAttribution: String get() = strings.forecastDataAttribution
     override val noThermals: String get() = strings.noThermalsMessage
+    override val refreshRunning: String get() = strings.refreshRunning
     override val openHelp: String get() = strings.openForecastHelp
     override val help: ForecastHelpStrings get() = strings.forecastHelp
     override val chart: ForecastChartStrings get() = strings.forecastChart

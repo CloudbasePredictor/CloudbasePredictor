@@ -12,7 +12,6 @@
 package com.cloudbasepredictor.ui.screens.forecast.views
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -178,7 +177,7 @@ private fun ThermicForecastGrid(
     val foehnColors = foehnColors()
     val bottomAxisHeightPx = with(density) { THERMIC_BOTTOM_AXIS_HEIGHT.toPx() } + foehnStripHeightPx
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -258,14 +257,14 @@ private fun ThermicForecastGrid(
                 )
             },
     ) {
-        Canvas(
+        ChartCanvas(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { chartSize = it }
                 .semantics { contentDescription = description },
         ) {
             if (chart.timeSlots.isEmpty()) {
-                return@Canvas
+                return@ChartCanvas
             }
 
             val axisWidth = axisWidthPx
@@ -298,7 +297,7 @@ private fun ThermicForecastGrid(
             )
 
             if (plotWidth <= 0f || plotHeight <= 0f) {
-                return@Canvas
+                return@ChartCanvas
             }
 
             val displayChart = chart.aggregatedForDisplay(
@@ -313,7 +312,7 @@ private fun ThermicForecastGrid(
                 ),
             )
             if (displayChart.timeSlots.isEmpty()) {
-                return@Canvas
+                return@ChartCanvas
             }
 
             drawRoundRect(
@@ -595,11 +594,11 @@ private fun ThermicForecastGrid(
                     maxAltitudeKm = effectiveTopAltitudeKm,
                     plotTop = plotTop,
                     plotBottom = plotBottom,
-                ) + with(density) { 12.sp.toPx() } * 0.35f,
+                ).let { centredBaseline(it, axisLabelStyle) },
                 lowestTickBaseline,
             )
 
-            val unitLabelBaseline = plotTop + with(density) { 11.sp.toPx() } + 4.dp.toPx()
+            val unitLabelBaseline = plotTop + unitLabelStyle.fontSize.toPx() + 4.dp.toPx()
             val unitLabelSpan = drawCanvasText(
                 textMeasurer = textMeasurer,
                 text = altitudeAxisUnitLabel(displayUnits),
@@ -641,7 +640,7 @@ private fun ThermicForecastGrid(
                     textMeasurer = textMeasurer,
                     text = formatTimeLabel(startMinute),
                     x = plotLeft + (index * columnWidth) + (columnWidth / 2f),
-                    baselineY = plotBottom + foehnStripHeightPx + with(density) { 12.sp.toPx() } + 14.dp.toPx(),
+                    baselineY = plotBottom + foehnStripHeightPx + hourLabelStyle.fontSize.toPx() + 14.dp.toPx(),
                     style = hourLabelStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )

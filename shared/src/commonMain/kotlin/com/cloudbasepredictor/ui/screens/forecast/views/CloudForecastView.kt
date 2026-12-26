@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -156,13 +157,14 @@ fun CloudForecastView(
                             .testTag(CLOUD_LAYERS_ROW),
                     )
 
-                    // Rain row (bar chart)
+                    // Rain row (bar chart). It takes the rest of the column, RAIN_ROW_HEIGHT grown by the row scale,
+                    // so that the rows end on the time axis whatever the rounding of the rows above to pixels.
                     CloudRainCanvas(
                         chart = uiState.cloudChart,
                         label = strings.rain,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(RAIN_ROW_HEIGHT * rows.rowScale)
+                            .weight(1f)
                             .testTag(CLOUD_RAIN_ROW),
                     )
                 }
@@ -285,28 +287,29 @@ private fun CloudSunshineCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
-    val valueStyle = remember {
+    val valueColor = chartTextColor(ChartTextColors.Sunshine)
+    val valueStyle = remember(valueColor) {
         TextStyle(
-            color = Color(0xFFFF8F00),
+            color = valueColor,
             fontSize = SUNSHINE_VALUE_FONT_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
     }
 
-    Canvas(modifier = modifier) {
+    ChartCanvas(modifier = modifier) {
         val leftAxisWidth = with(density) { LEFT_AXIS_WIDTH.toPx() }
         val plotLeft = leftAxisWidth
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f || chart.hours.isEmpty()) return@Canvas
+        if (plotWidth <= 0f || chart.hours.isEmpty()) return@ChartCanvas
 
         drawRect(color = gridBackgroundColor, topLeft = Offset.Zero, size = size)
 
@@ -338,7 +341,7 @@ private fun CloudSunshineCanvas(
             textMeasurer = textMeasurer,
             text = "h",
             x = sunLeft + sunRadius * 3f,
-            baselineY = size.height / 2f + with(density) { 10.sp.toPx() } * 0.35f,
+            baselineY = centredBaseline(size.height / 2f, labelStyle),
             style = labelStyle,
         )
 
@@ -383,27 +386,28 @@ private fun CloudRadiationCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
-    val valueStyle = remember {
+    val valueColor = chartTextColor(ChartTextColors.Sunshine)
+    val valueStyle = remember(valueColor) {
         TextStyle(
-            color = Color(0xFFFF8F00),
-            fontSize = 9.sp,
+            color = valueColor,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
 
-    Canvas(modifier = modifier) {
+    ChartCanvas(modifier = modifier) {
         val leftAxisWidth = with(density) { LEFT_AXIS_WIDTH.toPx() }
         val plotLeft = leftAxisWidth
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f || chart.hours.isEmpty()) return@Canvas
+        if (plotWidth <= 0f || chart.hours.isEmpty()) return@ChartCanvas
 
         drawRect(color = gridBackgroundColor, topLeft = Offset.Zero, size = size)
 
@@ -429,13 +433,7 @@ private fun CloudRadiationCanvas(
             }
         }
 
-        drawCanvasText(
-            textMeasurer = textMeasurer,
-            text = "W/m²",
-            x = 8.dp.toPx(),
-            baselineY = size.height / 2f + with(density) { 10.sp.toPx() } * 0.35f,
-            style = labelStyle,
-        )
+        drawRowName(textMeasurer, "W/m²", size.height / 2f, labelStyle, plotLeft)
 
         val labelWidth = textMeasurer.measureCanvasText("999", valueStyle).size.width
         val cluster = max(1, kotlin.math.ceil(labelWidth * 1.3f / columnWidth).toInt())
@@ -445,11 +443,11 @@ private fun CloudRadiationCanvas(
             if (hourIndex < 0) return@forEachIndexed
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
             if (rad.radiationWm2 > 5f) {
-                drawCanvasText(
+                drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
                     text = "${rad.radiationWm2.toInt()}",
                     x = cx,
-                    baselineY = with(density) { 9.sp.toPx() } + 2.dp.toPx(),
+                    top = 2.dp.toPx(),
                     style = valueStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -478,7 +476,7 @@ private fun CloudLayersCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -489,17 +487,17 @@ private fun CloudLayersCanvas(
     val percentStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 9.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
     }
 
-    Canvas(modifier = modifier) {
+    ChartCanvas(modifier = modifier) {
         val leftAxisWidth = with(density) { LEFT_AXIS_WIDTH.toPx() }
         val plotLeft = leftAxisWidth
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f || chart.hours.isEmpty()) return@Canvas
+        if (plotWidth <= 0f || chart.hours.isEmpty()) return@ChartCanvas
 
         drawRect(color = gridBackgroundColor, topLeft = Offset.Zero, size = size)
 
@@ -542,14 +540,7 @@ private fun CloudLayersCanvas(
 
         val layerNames = listOf(strings.cloudHigh, strings.cloudMid, strings.cloudLow)
         layerNames.forEachIndexed { index, name ->
-            val centerY = layerTopY(index) + layerHeight / 2f
-            drawCanvasText(
-                textMeasurer = textMeasurer,
-                text = name,
-                x = 8.dp.toPx(),
-                baselineY = centerY + with(density) { 11.sp.toPx() } * 0.35f,
-                style = axisLabelStyle,
-            )
+            drawRowName(textMeasurer, name, layerTopY(index) + layerHeight / 2f, axisLabelStyle, plotLeft)
         }
 
         val labelWidth = textMeasurer.measureCanvasText("99%", percentStyle).size.width
@@ -566,7 +557,7 @@ private fun CloudLayersCanvas(
                     textMeasurer = textMeasurer,
                     text = "${layer.highCloudPercent.toInt()}%",
                     x = cx,
-                    baselineY = layerTopY(0) + layerHeight / 2f + with(density) { 9.sp.toPx() } * 0.35f,
+                    baselineY = centredBaseline(layerTopY(0) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -576,7 +567,7 @@ private fun CloudLayersCanvas(
                     textMeasurer = textMeasurer,
                     text = "${layer.midCloudPercent.toInt()}%",
                     x = cx,
-                    baselineY = layerTopY(1) + layerHeight / 2f + with(density) { 9.sp.toPx() } * 0.35f,
+                    baselineY = centredBaseline(layerTopY(1) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -586,7 +577,7 @@ private fun CloudLayersCanvas(
                     textMeasurer = textMeasurer,
                     text = "${layer.lowCloudPercent.toInt()}%",
                     x = cx,
-                    baselineY = layerTopY(2) + layerHeight / 2f + with(density) { 9.sp.toPx() } * 0.35f,
+                    baselineY = centredBaseline(layerTopY(2) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -615,27 +606,28 @@ private fun CloudRainCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 10.sp,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
-    val precipStyle = remember {
+    val precipColor = chartTextColor(ChartTextColors.Precipitation)
+    val precipStyle = remember(precipColor) {
         TextStyle(
-            color = Color(0xFF1565C0),
-            fontSize = 9.sp,
+            color = precipColor,
+            fontSize = CHART_TEXT_MIN_SIZE,
             fontFamily = FontFamily.Monospace,
         )
     }
 
-    Canvas(modifier = modifier) {
+    ChartCanvas(modifier = modifier) {
         val leftAxisWidth = with(density) { LEFT_AXIS_WIDTH.toPx() }
         val plotLeft = leftAxisWidth
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f || chart.hours.isEmpty()) return@Canvas
+        if (plotWidth <= 0f || chart.hours.isEmpty()) return@ChartCanvas
 
         drawRect(color = gridBackgroundColor, topLeft = Offset.Zero, size = size)
 
@@ -660,13 +652,7 @@ private fun CloudRainCanvas(
             }
         }
 
-        drawCanvasText(
-            textMeasurer = textMeasurer,
-            text = label,
-            x = 8.dp.toPx(),
-            baselineY = size.height / 2f + with(density) { 10.sp.toPx() } * 0.35f,
-            style = labelStyle,
-        )
+        drawRowName(textMeasurer, label, size.height / 2f, labelStyle, plotLeft)
 
         val labelWidth = textMeasurer.measureCanvasText("99%", precipStyle).size.width
         val cluster = max(1, kotlin.math.ceil(labelWidth * 1.3f / columnWidth).toInt())
@@ -678,22 +664,26 @@ private fun CloudRainCanvas(
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
 
             val probability = precip.probabilityPercent
-            if (probability != null && (precip.amountMm > 0f || probability > 10f)) {
-                drawCanvasText(
+            // The probability on top, the amount on the line below it.
+            val lineGap = 2.dp.toPx()
+            val probabilityBottom = if (probability != null && (precip.amountMm > 0f || probability > 10f)) {
+                drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
                     text = "${probability.toInt()}%",
                     x = cx,
-                    baselineY = with(density) { 9.sp.toPx() } + 2.dp.toPx(),
+                    top = lineGap,
                     style = precipStyle,
                     anchor = CanvasTextAnchor.CENTER,
-                )
+                ).size.height + lineGap
+            } else {
+                textMeasurer.measureCanvasText("0", precipStyle).size.height + lineGap
             }
             if (precip.amountMm > 0f) {
-                drawCanvasText(
+                drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
                     text = formatFixedDecimal(precip.amountMm, fractionDigits = 1),
                     x = cx,
-                    baselineY = with(density) { 9.sp.toPx() } * 2f + 4.dp.toPx(),
+                    top = probabilityBottom,
                     style = precipStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
@@ -720,7 +710,7 @@ private fun CloudTimeAxisCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val hourLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -730,11 +720,11 @@ private fun CloudTimeAxisCanvas(
         )
     }
 
-    Canvas(modifier = modifier) {
+    ChartCanvas(modifier = modifier) {
         val leftAxisWidth = with(density) { LEFT_AXIS_WIDTH.toPx() }
         val plotLeft = leftAxisWidth
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f || chart.hours.isEmpty()) return@Canvas
+        if (plotWidth <= 0f || chart.hours.isEmpty()) return@ChartCanvas
 
         drawRect(color = gridBackgroundColor, topLeft = Offset.Zero, size = size)
 
@@ -753,13 +743,32 @@ private fun CloudTimeAxisCanvas(
                 textMeasurer = textMeasurer,
                 text = formatPaddedInt(hour, minimumDigits = 2),
                 x = labelCenterX,
-                baselineY = with(density) { 12.sp.toPx() } + 4.dp.toPx(),
+                baselineY = hourLabelStyle.fontSize.toPx() + 4.dp.toPx(),
                 style = hourLabelStyle,
                 anchor = CanvasTextAnchor.CENTER,
             )
         }
     }
 }
+
+/**
+ * The name of a row in the axis column, centred on [centerY]; a long name shrinks until it fits the
+ * column, [axisWidth] wide.
+ */
+private fun DrawScope.drawRowName(
+    textMeasurer: TextMeasurer,
+    name: String,
+    centerY: Float,
+    style: TextStyle,
+    axisWidth: Float,
+) {
+    val left = ROW_NAME_START.toPx()
+    val layout = measureWithinWidth(textMeasurer, listOf(name), style, axisWidth - left - ROW_NAME_END.toPx()).single()
+    drawCanvasLayout(layout, x = left, baselineY = centredBaseline(centerY, layout.layoutInput.style))
+}
+
+private val ROW_NAME_START = 8.dp
+private val ROW_NAME_END = 4.dp
 
 // ── Shared helpers ────────────────────────────────────────────────
 
@@ -851,7 +860,7 @@ private val CLOUD_COLOR = Color(0xFF78909C)
 
 private val LEFT_AXIS_WIDTH = 60.dp
 private val SUNSHINE_ROW_MIN_HEIGHT = 32.dp
-private val SUNSHINE_VALUE_FONT_SIZE = 9.sp
+private val SUNSHINE_VALUE_FONT_SIZE = CHART_TEXT_MIN_SIZE
 private val SUN_SYMBOL_RADIUS = 5.sp
 private val SUN_SYMBOL_COLOR = Color(0xFFFF8F00)
 private const val SUN_SYMBOL_RAY_COUNT = 8

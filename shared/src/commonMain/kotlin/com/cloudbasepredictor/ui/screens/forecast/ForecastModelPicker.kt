@@ -99,7 +99,7 @@ internal fun ForecastModelBlock(
         modifier = modifier
             .width(width)
             .heightIn(min = MODEL_BLOCK_MIN_HEIGHT)
-            .testTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)
+            .testTag(ForecastTestTags.MODEL_SELECTOR_BUTTON).keepsFocus(FocusKey.MODEL)
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { screenReaderName?.let { contentDescription = it } },
