@@ -21,4 +21,10 @@ class MapLayerPreferenceTest {
             assertTrue(layer.attributionFull.isNotBlank())
         }
     }
+
+    /** Closer than level 18 Esri shows its placeholder at most flying sites; the map stretches 18 instead. */
+    @Test
+    fun esriImageryStopsAtLevel18() {
+        assertEquals(18, ESRI_WORLD_IMAGERY_MAX_NATIVE_ZOOM)
+    }
 }

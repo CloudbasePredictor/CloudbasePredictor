@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.ESRI_WORLD_IMAGERY_MAX_NATIVE_ZOOM
 import com.cloudbasepredictor.data.map.NASA_GIBS_MAX_NATIVE_ZOOM
 import com.cloudbasepredictor.data.map.nasaGibsTrueColorTileUrl
 
@@ -42,7 +43,7 @@ internal fun buildWebMapStyle(
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/" +
                 "MapServer/tile/{z}/{y}/{x}",
         ),
-        maxNativeZoom = 23,
+        maxNativeZoom = ESRI_WORLD_IMAGERY_MAX_NATIVE_ZOOM,
         attribution = layer.attributionFull,
     )
 }

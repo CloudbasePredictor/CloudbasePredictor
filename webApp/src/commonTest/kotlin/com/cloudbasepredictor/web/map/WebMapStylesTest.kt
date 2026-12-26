@@ -32,7 +32,7 @@ class WebMapStylesTest {
         val esri = assertIs<WebMapStyle.Raster>(
             buildWebMapStyle(MapLayerPreference.ESRI_WORLD_IMAGERY, "2026-07-10"),
         )
-        assertEquals(23, esri.maxNativeZoom)
+        assertEquals(18, esri.maxNativeZoom)
         assertTrue(esri.attribution.isNotBlank())
     }
 
