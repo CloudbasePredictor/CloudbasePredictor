@@ -9,6 +9,8 @@ import com.cloudbasepredictor.ui.places.isSearching
 import com.cloudbasepredictor.ui.places.emptyText
 import com.cloudbasepredictor.ui.places.MapSearchStrings
 import com.cloudbasepredictor.ui.places.MapPlacesSheet
+import com.cloudbasepredictor.ui.places.MapSearchEffects
+import com.cloudbasepredictor.model.PlaceLocation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,6 +55,16 @@ internal fun rememberWebMapSheets(
 }
 
 /** What the search of the map shows now, from the shared state of the sheets. */
+/** The search of the map while it is open: it asks for the rows of [WebMapPlaces.placeSearch], where there is one. */
+@Composable
+internal fun WebMapSearchEffects(places: WebMapPlaces, sheets: MapPlacesSheetsState, origin: () -> PlaceLocation?) {
+    places.placeSearch?.let { search -> MapSearchEffects(state = sheets, placeSearch = search, origin = origin) }
+}
+
+/** What the search shows; null where the map has no search. */
+internal fun WebMapPlaces.searchView(sheets: MapPlacesSheetsState, strings: MapSearchStrings): WebMapSearchView? =
+    placeSearch?.let { webMapSearchView(sheets, strings) }
+
 internal fun webMapSearchView(sheets: MapPlacesSheetsState, strings: MapSearchStrings): WebMapSearchView {
     val search = sheets.search
     val rows = sheets.searchRows
