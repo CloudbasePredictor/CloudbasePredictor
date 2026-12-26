@@ -576,7 +576,7 @@ fun MapScreen(
                 )
             },
         )
-        if (sheets.openSheet == MapPlacesSheet.SEARCH) {
+        if (sheets.openSheet == MapPlacesSheet.SEARCH && pane == null) {
             MapSearchPanel(
                 state = sheets,
                 strings = sheetStrings,
@@ -586,6 +586,14 @@ fun MapScreen(
         }
     }
 
+    if (sheets.openSheet == MapPlacesSheet.SEARCH && pane != null) {
+        MapSearchWindow(
+            state = sheets,
+            strings = sheetStrings,
+            onRowClick = places.onPlaceSelected,
+            onStarClick = { row -> places.onAddFavorite(row.location) },
+        )
+    }
     val openSheet = sheets.openSheet?.takeIf { it != MapPlacesSheet.SEARCH }
     if (openSheet != null) {
         MapPlacesSheet(

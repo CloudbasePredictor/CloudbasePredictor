@@ -2,6 +2,12 @@
 
 package com.cloudbasepredictor.ui.screens.map
 
+import android.view.WindowManager
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -100,6 +106,31 @@ internal fun MapSearchPanel(
 }
 
 private val SEARCH_INSETS = WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+
+/**
+ * The open search of a map pane beside or under the forecast, over the whole window: the pane alone, less the
+ * keyboard, would leave the results a row or nothing. Back closes it like the search over the map.
+ */
+@Composable
+internal fun MapSearchWindow(
+    state: MapPlacesSheetsState,
+    strings: PlacesSheetStrings,
+    onRowClick: (PlaceSheetRow) -> Unit,
+    onStarClick: (PlaceSheetRow) -> Unit,
+) {
+    Dialog(
+        onDismissRequest = state::dismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        // Below Android 11 the keyboard reaches the insets of the window only when the window resizes for it.
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            @Suppress("DEPRECATION")
+            window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        MapSearchPanel(state = state, strings = strings, onRowClick = onRowClick, onStarClick = onStarClick)
+    }
+}
 
 /** The part of the window that the launch sites take; the numbered flags stay visible above. */
 private const val LAUNCH_SITES_HEIGHT = 0.6f
