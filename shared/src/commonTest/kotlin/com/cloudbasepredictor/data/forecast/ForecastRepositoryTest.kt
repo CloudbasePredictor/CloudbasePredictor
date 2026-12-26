@@ -36,6 +36,7 @@ import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass")
 class ForecastRepositoryTest {
     @Test
     fun savedForecastIsTheUsableRecordOfTheRealSourceOnly() = runTest {
@@ -614,27 +615,60 @@ class ForecastRepositoryTest {
         fixture.load(forceRefresh = true)
 
         assertEquals(2, fixture.api.forecastRequests)
+        assertEquals(listOf(KeyModel.ICON_D2), runs.asked, "no run check before a download that is certain")
     }
 
     @Test
     fun onlyAWholeForecastOfAKnownRunAndTimeIsKept() = runTest {
         val whole = record().copy(modelRun = D2_RUN)
+        val valid = response()
+        val gap = valid.copy(hourly = valid.hourly.copy(dewPoint2m = null)).toHourlyForecastData()
+        val daysAgo = 73 * HOUR
+        val oldRun = D2_RUN.copy(
+            initialisedAtMillis = D2_RUN.initialisedAtMillis - daysAgo,
+            availableAtMillis = D2_RUN.availableAtMillis - daysAgo,
+        )
         val records = mapOf(
             "whole" to whole,
             "of a fallback model" to whole.copy(resolvedModelApiName = ForecastModel.ICON_D2.apiName),
             "without a run" to whole.copy(modelRun = null),
             "from a clock that was ahead" to whole.copy(fetchedAtMillis = NOW + HOUR),
             "for fewer days" to whole.copy(forecastDays = 0),
+            "with a gap" to whole.copy(hourlyDataJson = Json.encodeToString(HourlyForecastData.serializer(), gap)),
+            "of 73 hours ago" to whole.copy(fetchedAtMillis = NOW - daysAgo, modelRun = oldRun),
+            "older than its run" to whole.copy(modelRun = D2_RUN.copy(availableAtMillis = NOW + HOUR)),
         )
         for ((name, record) in records) {
-            val fixture = fixture(runs = Runs())
+            val runs = Runs()
+            if (record.modelRun == oldRun) KeyModel.entries.forEach { runs.byModel[it] = oldRun.copy(keyModel = it) }
+            val fixture = fixture(runs = runs)
             fixture.store.upsert(record)
             fixture.nowMillis = NOW + 20 * MINUTE
 
             fixture.load(forceRefresh = true)
 
             assertEquals(if (name == "whole") 0 else 1, fixture.api.forecastRequests, "a forecast $name")
+            // A download asks for the run of the key model only.
+            if (name != "whole") assertEquals(listOf(KeyModel.ICON_D2), runs.asked, "the runs for a forecast $name")
         }
+    }
+
+    @Test
+    fun aDayThatEndsDuringTheRunCheckDownloads() = runTest {
+        val runs = Runs()
+        val fixture = fixture(runs = runs)
+        fixture.load()
+        val gate = Gate()
+        runs.gate = gate
+        fixture.nowMillis = NOW + 12 * HOUR - 1
+        val load = launch { fixture.load(forceRefresh = true) }
+        gate.entered.await()
+
+        fixture.nowMillis = NOW + 12 * HOUR
+        gate.release.complete(Unit)
+        load.join()
+
+        assertEquals(2, fixture.api.forecastRequests)
     }
 
     @Test
@@ -813,6 +847,7 @@ class ForecastRepositoryTest {
     /** What Open-Meteo names as the latest run of each model: at first the one of 09:00, available since 11:00. */
     private class Runs {
         val byModel = KeyModel.entries.associateWith { D2_RUN.copy(keyModel = it) }.toMutableMap()
+        val asked = mutableListOf<KeyModel>()
         var gate: Gate? = null
 
         fun publish(model: KeyModel, availableAtMillis: Long) {
@@ -820,6 +855,7 @@ class ForecastRepositoryTest {
         }
 
         suspend fun read(model: KeyModel): ModelRun {
+            asked += model
             gate?.await()
             return byModel[model] ?: throw IOException("Unreadable")
         }

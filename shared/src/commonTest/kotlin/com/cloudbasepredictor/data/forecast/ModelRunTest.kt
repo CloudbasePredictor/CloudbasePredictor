@@ -18,8 +18,15 @@ class ModelRunTest {
         assertEquals(alps, members(ForecastModel.ICON_SEAMLESS, 47.66, 11.52))
         assertEquals(europe, members(ForecastModel.ICON_SEAMLESS, 40.4, -3.7))
         assertEquals(global, members(ForecastModel.ICON_SEAMLESS, -33.9, 18.4))
-        // HRRR feeds North America; the members of best match are not published.
-        assertEquals(null, members(ForecastModel.GFS_SEAMLESS, 40.0, -105.0))
+        // Regional models feed GFS in North America: Denver, Anchorage, Honolulu, San Juan.
+        for ((latitude, longitude) in listOf(40.0 to -105.0, 61.2 to -149.9, 21.3 to -157.9, 18.4 to -66.1)) {
+            assertEquals(null, members(ForecastModel.GFS_SEAMLESS, latitude, longitude))
+        }
+        assertEquals(
+            listOf(KeyModel.GFS, KeyModel.GFS_SURFACE, KeyModel.GEFS_025, KeyModel.GEFS_05),
+            members(ForecastModel.GFS_SEAMLESS, 47.66, 11.52),
+        )
+        // The members of best match are not published.
         assertEquals(null, members(ForecastModel.BEST_MATCH, 47.66, 11.52))
         for (model in ForecastModel.entries) {
             for ((latitude, longitude) in listOf(47.66 to 11.52, 40.4 to -3.7, -33.9 to 18.4)) {

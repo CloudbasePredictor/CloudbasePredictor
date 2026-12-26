@@ -134,16 +134,19 @@ class DefaultForecastRepository(
      * whole, and no model in it has a newer run. Its age starts again then, as after a download. Null otherwise.
      */
     private suspend fun confirm(request: CacheRequest, record: ForecastCacheRecord): ForecastSnapshot? {
-        val saved = record.takeIf { it.canStillServe(request) && hasNoNewerRun(request, it) }?.toSavedForecast(json)
-        val now = nowMillis()
-        if (saved == null || !saved.hasCompleteDays() || now >= (saved.hourlyData.endOfFirstDayMillis() ?: now)) {
-            return null
-        }
+        // What needs no request comes first: a download that is certain does not wait for the runs.
+        val saved = record.takeIf { it.canStillServe(request) }?.toSavedForecast(json)
+            ?.takeIf { it.hasCompleteDays() && it.isTimely(nowMillis()) }
+        if (saved == null || !hasNoNewerRun(request, record)) return null
         terrain.askWithForecast(request.place.latitude, request.place.longitude)
         return commitMutex.withLock {
             ensureWanted(request)
             // Another load or browser tab can have saved a newer forecast during the check.
-            readRecord(request.place, request.model)?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }?.let {
+            val latest = readRecord(request.place, request.model)
+                ?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
+            // The day can have ended during the check too.
+            val now = nowMillis()
+            latest?.takeIf { saved.isTimely(now) }?.let {
                 val nextRunMillis = nextExpectedRunMillis(now, saved.resolvedModel, saved.modelRun)
                 log("Forecast kept, no newer model run: model=${request.model.apiName}", null)
                 keep(request, saved.copy(fetchedAtMillis = now).toSnapshot()) {
@@ -153,14 +156,16 @@ class DefaultForecastRepository(
         }
     }
 
-    /** What the record alone tells: the model and days asked for, a known run and a plausible age. */
-    private fun ForecastCacheRecord.canStillServe(request: CacheRequest): Boolean {
-        val now = nowMillis()
-        return resolvedModelApiName == request.model.apiName &&
+    /** What the record alone tells: the model and days asked for, and a run that fits the download. */
+    private fun ForecastCacheRecord.canStillServe(request: CacheRequest): Boolean =
+        resolvedModelApiName == request.model.apiName &&
             coversForecastDays(forecastDays, request.model, request.forecastDays) &&
-            modelRun.usableFor(fetchedAtMillis) != null &&
-            fetchedAtMillis <= now && !isForecastTooOld(fetchedAtMillis, now)
-    }
+            modelRun.usableFor(fetchedAtMillis) != null
+
+    /** Downloaded before [now], not too long ago, and its first day is not over. */
+    private fun SavedForecast.isTimely(now: Long): Boolean =
+        fetchedAtMillis <= now && !isForecastTooOld(fetchedAtMillis, now) &&
+            now < (hourlyData.endOfFirstDayMillis() ?: now)
 
     private suspend fun hasNoNewerRun(request: CacheRequest, record: ForecastCacheRecord): Boolean {
         val runs = modelRuns.freshRuns(request.model, request.place.latitude, request.place.longitude).orEmpty()

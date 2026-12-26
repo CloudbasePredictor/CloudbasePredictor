@@ -93,9 +93,10 @@ fun keyModelFor(model: ForecastModel, latitude: Double, longitude: Double): KeyM
 
 /**
  * Every model that feeds a forecast of [model] at the place, the key model of [keyModelFor] first, or null
- * where they are not known: Open-Meteo does not publish the members of best match, and HRRR brings GFS Seamless
- * a new run every hour. The ensembles (EPS, GEFS) give the rain probability only; ICON D2 RUC, with a new run
- * every hour, is a part of ICON D2 and ICON Seamless (https://open-meteo.com/en/docs/dwd-api).
+ * where they are not known: Open-Meteo does not publish the members of best match, and in North America
+ * regional models with hourly runs feed GFS Seamless. The ensembles (EPS, GEFS) give the rain probability
+ * only; ICON D2 RUC, with a new run every hour, is a part of ICON D2 and ICON Seamless
+ * (https://open-meteo.com/en/docs/dwd-api).
  */
 fun memberModelsFor(model: ForecastModel, latitude: Double, longitude: Double): List<KeyModel>? = when (model) {
     ForecastModel.BEST_MATCH -> null
@@ -107,7 +108,7 @@ fun memberModelsFor(model: ForecastModel, latitude: Double, longitude: Double): 
     ForecastModel.ECMWF_IFS -> listOf(KeyModel.ECMWF_IFS, KeyModel.ECMWF_IFS_ENSEMBLE)
     ForecastModel.GFS_SEAMLESS ->
         listOf(KeyModel.GFS, KeyModel.GFS_SURFACE, KeyModel.GEFS_025, KeyModel.GEFS_05)
-            .takeUnless { HRRR_BOX.contains(latitude, longitude) }
+            .takeUnless { NOAA_REGIONAL_BOX.contains(latitude, longitude) }
     ForecastModel.METEOFRANCE_AROME -> listOf(KeyModel.AROME_HD)
     ForecastModel.METEOFRANCE_ARPEGE -> listOf(KeyModel.ARPEGE_EUROPE)
     ForecastModel.ICON_D2 -> listOf(KeyModel.ICON_D2, KeyModel.ICON_D2_RUC, KeyModel.ICON_D2_EPS)
@@ -155,8 +156,11 @@ private val CENTRAL_EUROPE_BOXES = listOf(
 /** France and Corsica, roughly; best match takes AROME HD there outside [CENTRAL_EUROPE_BOXES]. */
 private val FRANCE_BOX = LatLonBox(south = 41.3, north = 51.1, west = -5.2, east = 9.6)
 
-/** HRRR and the NBM rain probability of GFS Seamless: the contiguous USA and around it, with room at the edges. */
-private val HRRR_BOX = LatLonBox(south = 19.0, north = 58.0, west = -140.0, east = -58.0)
+/**
+ * Where regional models of NOAA feed GFS Seamless or may soon: HRRR and NBM in the contiguous USA, and their
+ * announced successor RRFS in all of North America with Alaska, Hawaii and the Caribbean.
+ */
+private val NOAA_REGIONAL_BOX = LatLonBox(south = 5.0, north = 75.0, west = -180.0, east = -50.0)
 
 /**
  * All servers of Open-Meteo have a run only this long after its availability time
