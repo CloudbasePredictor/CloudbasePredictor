@@ -24,26 +24,12 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * The list of places, open while it is composed, and the dialogs of its places above it. A tap on a place or
- * one of its days closes it; renaming, deleting and sharing keep it open.
+ * one of its days closes it; renaming, deleting and sharing keep it open. The caller puts it in the sheet of
+ * the platform directly: on the web, a composable of its own around the sheet left the list out of the
+ * accessibility tree once a forecast of the list had loaded.
  */
 @Composable
-internal fun ForecastPlacesSheet(
-    uiState: ForecastUiState,
-    dayChips: List<ForecastDayChipUiModel>,
-    strings: ForecastScreenStrings,
-    actions: ForecastScreenActions,
-    platform: ForecastScreenPlatform,
-    placesOverview: ForecastPlacesOverview,
-    shareFavoritesDialog: (@Composable (onDismiss: () -> Unit) -> Unit)?,
-    onDismiss: () -> Unit,
-) {
-    platform.Sheet(onDismiss = onDismiss) {
-        ForecastPlaces(uiState, dayChips, strings, actions, platform, placesOverview, shareFavoritesDialog, onDismiss)
-    }
-}
-
-@Composable
-private fun ForecastPlaces(
+internal fun ForecastPlaces(
     uiState: ForecastUiState,
     dayChips: List<ForecastDayChipUiModel>,
     strings: ForecastScreenStrings,
@@ -159,12 +145,12 @@ private fun PlaceListDialogs(
 
 private enum class PlaceListDialogKind { ACTIONS, RENAME, DELETE, SHARE_ALL }
 
-@Preview(name = "Places sheet", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Places list", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
-private fun ForecastPlacesSheetPreview() {
+private fun ForecastPlacesPreview() {
     val data = PlacesOverviewPreviewData
     CloudbasePredictorTheme {
-        ForecastPlacesSheet(
+        ForecastPlaces(
             uiState = ForecastPreviewData.readyState.copy(
                 selectedPlace = data.brauneck,
                 favoritePlaces = data.favoritePlaces,

@@ -384,7 +384,9 @@ private fun ForecastDialogs(
             )
         }
         ForecastDialog.PLACES -> placesOverview?.let {
-            ForecastPlacesSheet(uiState, dayChips, strings, actions, platform, it, shareFavoritesDialog, onDismiss)
+            platform.Sheet(onDismiss = onDismiss) {
+                ForecastPlaces(uiState, dayChips, strings, actions, platform, it, shareFavoritesDialog, onDismiss)
+            }
         }
         ForecastDialog.MODEL -> platform.Sheet(onDismiss = onDismiss) {
             ForecastModelList(
