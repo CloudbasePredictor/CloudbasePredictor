@@ -70,6 +70,8 @@ data class WebMapRenderState(
     val nearMe: NearMeCard? = null,
     /** [com.cloudbasepredictor.ui.places.NearMeKind] of the status of Near me, for the checks of the page. */
     val nearMeStatus: String? = null,
+    /** A sheet of places is open over the map: Escape is its own then. */
+    val hasSheet: Boolean = false,
 )
 
 /** The map in a window where the forecast can stand beside it: a tap opens the forecast at once. */

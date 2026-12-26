@@ -2710,7 +2710,42 @@ async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) 
     JSON.stringify(found),
   );
 
-  // Escape, as Back, closes the card; the button keeps the focus after the tap.
+  // Escape closes the topmost layer only: what opens over the card goes first, the card stays.
+  const escapeKeepsTheCard = async (name, open, isOpen) => {
+    await open();
+    await waitForExpression(client, isOpen, timeout, `${name} open over the card`);
+    await pressKey(client, "Escape", 27);
+    await waitForExpression(client, `!(${isOpen})`, timeout, `${name} closed by Escape`).catch(() => {});
+    const state = await evaluate(client, `({ open: ${isOpen}, card: ${cardState} })`);
+    check(
+      `Escape with the ${name} over the My location card closes only the ${name}`,
+      !state.open && state.card.shown && state.card.status === "FOUND",
+      JSON.stringify(state),
+    );
+  };
+  await escapeKeepsTheCard(
+    "layer menu",
+    async () => clickPoint(client, await elementCenter(".cloudbase-map-layer-menu-button")),
+    `document.querySelector(".cloudbase-map-layer-menu").style.display === "flex"`,
+  );
+  await escapeKeepsTheCard(
+    "add form",
+    async () => clickPoint(client, await elementCenter(".cloudbase-map-add-point")),
+    `document.querySelector("[data-testid=manual-favorite-form]").style.display === "flex"`,
+  );
+  await escapeKeepsTheCard(
+    "Recent sheet",
+    async () => {
+      await clickAccessibleControl(client, "Recent", timeout);
+      // The keys go to the sheet once the page of Compose has the focus; the chip that opened it is a button of the map.
+      await delay(500);
+      await evaluate(client, `[...document.querySelectorAll("*")].map((element) => element.shadowRoot?.querySelector("canvas"))
+        .find(Boolean)?.focus()`);
+    },
+    `document.querySelector(".cloudbase-map-root").hasAttribute("inert")`,
+  );
+
+  // Escape, as Back, closes the card once nothing is over it; the button keeps the focus after the tap.
   await tapNearMe();
   await waitForStatus("FOUND", "Near me again");
   await pressKey(client, "Escape", 27);

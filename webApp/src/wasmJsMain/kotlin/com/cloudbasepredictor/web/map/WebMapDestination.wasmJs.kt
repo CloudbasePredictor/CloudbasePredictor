@@ -113,6 +113,7 @@ internal actual fun WebMapDestination(
         pane = pane,
         nearMe = nearMe.card(strings.nearMe),
         nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
+        hasSheet = sheets.openSheet != null,
     )
 
     WebMapSurface(
@@ -443,7 +444,6 @@ private class MapLibreBinding(
     private val status = WebMapStatus(strings, onRetry = ::retryMap)
     private var northResetButton: HTMLButtonElement? = null
     private var manualForm: HTMLDivElement? = null
-    private var manualFormKeydownListener: ((Event) -> Unit)? = null
     private var manualNameInput: HTMLInputElement? = null
     private var manualCoordinatesInput: HTMLInputElement? = null
     private var manualError: HTMLDivElement? = null
@@ -459,12 +459,23 @@ private class MapLibreBinding(
         onAccess = nearMeCallbacks.onAccess,
     )
     private var layerSwitcher: WebMapLayerSwitcher? = null
-    private val escapeListener: (Event) -> Unit = { event ->
+
+    /**
+     * The one way of Escape on the map: it closes the topmost layer only. Above all a sheet or another overlay of
+     * Compose, which closes itself (and marks the key as used); then the layer menu, the add form, and last the
+     * "My location" card. The page listens: the focus may be anywhere after a tap on the map.
+     */
+    private val escapeListener: (Event) -> Unit = escape@{ event ->
         // A wrapper of a released map may stay on the page; it does nothing then.
-        if (!disposed && isEscapeKey(event) && latestState?.nearMe != null) {
-            event.preventDefault()
-            nearMeCallbacks.onClosed()
+        if (disposed || !isEscapeKey(event)) return@escape
+        if (event.defaultPrevented || latestState?.hasSheet == true) return@escape
+        when {
+            layerSwitcher?.closeMenu() == true -> Unit
+            manualForm?.style?.display == "flex" -> hideManualForm()
+            latestState?.nearMe != null -> nearMeCallbacks.onClosed()
+            else -> return@escape
         }
+        event.preventDefault()
     }
 
     fun attach(host: HTMLDivElement, state: WebMapRenderState) {
@@ -522,10 +533,6 @@ private class MapLibreBinding(
         root = null
         mapContainer = null
         northResetButton = null
-        manualFormKeydownListener?.let { listener ->
-            manualForm?.removeEventListener("keydown", listener)
-        }
-        manualFormKeydownListener = null
         manualForm = null
         manualNameInput = null
         manualCoordinatesInput = null
@@ -566,8 +573,6 @@ private class MapLibreBinding(
 
         buildNavigation(host)
         buildManualAddForm(host)
-        // Escape is Back for the "My location" card, as for the other overlays of the page. The page listens: the
-        // focus may be anywhere after a tap on the map.
         document.addEventListener("keydown", escapeListener)
 
         host.appendChild(status.element)
@@ -726,17 +731,6 @@ private class MapLibreBinding(
             appendChild(requireNotNull(manualError))
             appendChild(actions)
         }.also(host::appendChild)
-
-        // Escape cancels the manual-add form to match the Compose overlays. The form is DOM (not
-        // Compose), so listen on the element directly; the listener is detached in [release].
-        val keydownListener: (Event) -> Unit = { event ->
-            if (isEscapeKey(event)) {
-                event.preventDefault()
-                hideManualForm()
-            }
-        }
-        manualForm?.addEventListener("keydown", keydownListener)
-        manualFormKeydownListener = keydownListener
     }
 
     private fun manualInput(placeholderText: String, label: String, testId: String): HTMLInputElement {
