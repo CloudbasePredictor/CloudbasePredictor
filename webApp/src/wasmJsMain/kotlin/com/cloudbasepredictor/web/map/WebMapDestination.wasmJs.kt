@@ -505,6 +505,8 @@ private class MapLibreBinding(
 
     fun update(host: HTMLDivElement, state: WebMapRenderState) {
         if (root !== host || disposed) return
+        // Near me closed, by any way: a late answer of the browser no longer opens it again.
+        if (latestState?.nearMe != null && state.nearMe == null) deviceLocation.isRequested = false
         latestState = state
         renderState(state)
         syncMap(state)

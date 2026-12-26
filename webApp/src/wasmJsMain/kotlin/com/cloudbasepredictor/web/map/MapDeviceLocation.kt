@@ -21,8 +21,11 @@ internal class MapDeviceLocation(
 ) {
     private var isStopped = false
 
-    /** Whether a [request] still waits for its first position or for a refusal. */
-    private var isRequested = false
+    /**
+     * Whether a [request] still waits for its first position or for a refusal. Near me sets it to false when it
+     * closes, so that a late answer of the browser no longer opens it again.
+     */
+    var isRequested = false
     private var watchId: Int? = null
     private var location: PlaceLocation? = null
     private var module: JsAny? = null
