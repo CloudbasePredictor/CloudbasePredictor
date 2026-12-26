@@ -28,22 +28,30 @@ class RecordedFoehnPressure @Inject constructor(
     private val context: Context,
     private val json: Json,
 ) : SimulatedFoehnPressure {
-    private val points by lazy {
+    private val recording by lazy {
         val text = context.assets.open(FOEHN_POINTS_ASSET_PATH).bufferedReader().use { it.readText() }
-        json.decodeFromString<RecordedFoehnPoints>(text).points
+        json.decodeFromString<RecordedFoehnPoints>(text)
     }
 
     override fun series(sector: FoehnSector, nowMillis: Long): FoehnPressureSeries =
-        recordedFoehnPressureSeries(points, sector, nowMillis)
+        recordedFoehnPressureSeries(recording.points, sector, nowMillis, recording.meta?.days.orEmpty())
 
     private companion object {
         const val FOEHN_POINTS_ASSET_PATH = "simulated/showcase_foehn_points.json"
     }
 }
 
-/** `simulated/showcase_foehn_points.json`; its `meta` names the source and the licence. */
+/** `simulated/showcase_foehn_points.json`; its `meta` names the source and the licence, and the recorded dates. */
 @Serializable
-internal class RecordedFoehnPoints(val points: List<RecordedFoehnPoint>)
+internal class RecordedFoehnPoints(val points: List<RecordedFoehnPoint>, val meta: RecordedFoehnMeta? = null)
+
+/** The part of the `meta` of `simulated/showcase_foehn_points.json` that the app reads: the days. */
+@Serializable
+internal class RecordedFoehnMeta(val days: List<RecordedFoehnDay> = emptyList())
+
+/** A showcase day: the date it stands at in the file and the date it was recorded on. */
+@Serializable
+internal class RecordedFoehnDay(val shown: String, val recorded: String)
 
 /** One point of `simulated/showcase_foehn_points.json`: where it was asked for and the answer of the API. */
 @Serializable
@@ -55,38 +63,54 @@ internal class RecordedFoehnPoint(
 )
 
 /**
- * The foehn of the showcase days: the recorded pressure at the two points of [sector] on the foehn day
+ * The foehn of the showcase days: the recorded pressure and humidity at the points of [sector] on the foehn day
  * ([SHOWCASE_FOEHN_DAY]), and no difference across the ridge on the other days, so that the engine shows foehn on
  * that day only. The other days are calm in the recording too, but for a short jump of the pressure in a
  * thunderstorm in the evening of the first day, which the rule would take for foehn. Dates move like those of the
- * forecast: the first recorded day is today in [FOEHN_TIME_ZONE].
+ * forecast: the first recorded day is today in [FOEHN_TIME_ZONE]. Each day keeps the month and clock of the day it
+ * was recorded on ([days]), so the foehn day of September shows its level and numbers of September in any month.
  */
 internal fun recordedFoehnPressureSeries(
     points: List<RecordedFoehnPoint>,
     sector: FoehnSector,
     nowMillis: Long,
+    days: List<RecordedFoehnDay> = emptyList(),
 ): FoehnPressureSeries {
-    val south = points.at(sector.south.coordinate).forecast.hourly
-    val north = points.at(sector.north.coordinate).forecast.hourly
-    require(south.time == north.time) { "The points of ${sector.key} have different hours" }
-    val firstRecordedDay = requireNotNull(epochDayOfIsoDate(south.time.first().substringBefore('T')))
+    val recorded = sector.points.map { points.at(it.coordinate).forecast.hourly }
+    val north = recorded[sector.points.indexOf(sector.north)]
+    require(recorded.all { it.time == north.time }) { "The points of ${sector.key} have different hours" }
+    val firstRecordedDay = requireNotNull(epochDayOfIsoDate(north.time.first().substringBefore('T')))
     val shift = foehnEpochDay(nowMillis) - firstRecordedDay
-    val hours = south.time.indices.map { index ->
-        val (date, clock) = south.time[index].split('T')
+    val recordedOn = days.associate { it.shown to it.recorded }
+    val ruleDates = mutableMapOf<String, String>()
+    val hours = north.time.indices.map { index ->
+        val (date, clock) = north.time[index].split('T')
         val recordedDay = requireNotNull(epochDayOfIsoDate(date))
-        val northHpa = north.pressureMsl[index]
+        val shownDate = isoDateOfEpochDay(recordedDay + shift)
+        recordedOn[date]?.let { ruleDates[shownDate] = it }
+        val foehnDay = recordedDay - firstRecordedDay == SHOWCASE_FOEHN_DAY.toLong()
         FoehnPressureHour(
-            date = isoDateOfEpochDay(recordedDay + shift),
+            date = shownDate,
             hour = clock.substringBefore(':').toInt(),
-            southHpa = if (recordedDay - firstRecordedDay == SHOWCASE_FOEHN_DAY.toLong()) {
-                south.pressureMsl[index]
-            } else {
-                northHpa
+            // Off the foehn day the south point takes the pressure of the north point: no difference.
+            pressureHpa = recorded.mapIndexed { point, hourly ->
+                val calmSouth = !foehnDay && sector.points[point] == sector.south
+                if (calmSouth) north.pressureMsl[index] else hourly.pressureMsl[index]
             },
-            northHpa = northHpa,
+            humidityPercent = if (sector.needsHumidity) {
+                recorded.map { it.relativeHumidity2m?.getOrNull(index) }
+            } else {
+                emptyList()
+            },
         )
     }
-    return FoehnPressureSeries(sector.key, hours)
+    return FoehnPressureSeries(
+        sectorKey = sector.key,
+        points = sector.points.map { it.name },
+        withHumidity = sector.needsHumidity,
+        hours = hours,
+        ruleDates = ruleDates,
+    )
 }
 
 /** The index of the foehn day among the showcase days, see `assets/simulated/README.md`. */

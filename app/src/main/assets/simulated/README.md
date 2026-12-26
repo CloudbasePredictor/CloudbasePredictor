@@ -67,6 +67,8 @@ point as asked for and the answer of the API as `forecast`. The simulated foehn 
 of the foehn day (2024-09-26) at these points; on the other days the south point takes the pressure of the north
 point, so that foehn shows on that day only (`app/.../data/datasource/SimulatedFoehnPressure.kt`). The other days
 are calm in the recording too, but for a short jump of the pressure in a thunderstorm in the evening of day 0.
+The humidity stays as recorded, for the dry-air step south of the ridge, and each day keeps the month and clock of
+the date it was recorded on (`meta.days`), so the September foehn day shows its level and numbers in any month.
 
 ## Usage
 

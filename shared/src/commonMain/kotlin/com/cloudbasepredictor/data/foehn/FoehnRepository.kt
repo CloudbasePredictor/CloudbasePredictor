@@ -63,6 +63,7 @@ sealed interface FoehnState {
                 dayIndex = day.dayIndex,
                 chart = levels.chart,
                 daySignal = levels.daySignal,
+                levelHours = dayInput.localDayHours,
                 probability = levels.probability,
                 hours = day.hours.map { hour ->
                     FoehnHour(
@@ -88,12 +89,20 @@ sealed interface FoehnState {
     data class Unavailable(override val place: FoehnPlace) : FoehnState
 }
 
-/** A local day of the answer: its date, month and index from today, and its hours. */
-data class FoehnDay(val date: String, val dayIndex: Int, val hours: List<FoehnPointHour>) {
-    val month: Int get() = date.substring(MONTH_START, MONTH_END).toInt()
+/**
+ * A local day of the answer: its date, index from today and hours. [ruleDate] is the date whose month and clock the
+ * rule takes: the day's own, but for a recorded day of the simulated data, which keeps the season it was recorded in.
+ */
+data class FoehnDay(
+    val date: String,
+    val dayIndex: Int,
+    val hours: List<FoehnPointHour>,
+    val ruleDate: String = date,
+) {
+    val month: Int get() = ruleDate.substring(MONTH_START, MONTH_END).toInt()
 
     /** What the rule needs to know about the day itself. */
-    val input: FoehnDayInput get() = FoehnDayInput(month, dayIndex, centralEuropeanUtcOffsetHours(date))
+    val input: FoehnDayInput get() = FoehnDayInput(month, dayIndex, centralEuropeanUtcOffsetHours(ruleDate))
 }
 
 /** The values at the fixed points in one local hour; an hour the answer does not have is missing from its day. */
@@ -101,7 +110,8 @@ data class FoehnPointHour(val hour: Int, val points: FoehnPointValues)
 
 /**
  * A day with levels at a place: the curve and limits of the sheet, the level of the day and its numbers (null where
- * none is shown), both from the hours between 06 and 18 UTC, and the hours with their signals.
+ * none is shown), both from the hours between 06 and 18 UTC ([levelHours], in local hours), and the hours with their
+ * signals.
  */
 data class FoehnLevelDay(
     val date: String,
@@ -110,6 +120,7 @@ data class FoehnLevelDay(
     val hours: List<FoehnHour>,
     val probability: FoehnProbability? = null,
     val daySignal: FoehnSignal = FoehnSignal.NO_DATA,
+    val levelHours: IntRange? = null,
 )
 
 /** One local hour: the difference of the sector's pair, south minus north, hPa, and the signal for the place. */
@@ -217,6 +228,7 @@ class FoehnRepository(
                 date = date,
                 dayIndex = dayIndex,
                 hours = hoursByDate[date].orEmpty().map { hour -> FoehnPointHour(hour.hour, series.valuesAt(hour)) },
+                ruleDate = series.ruleDates[date] ?: date,
             )
         }
         return FoehnState.Ready(this, days, saved.fetchedAtMillis, isStale)

@@ -152,7 +152,8 @@ fun buildForecastFoehn(
             selectedDayProbability = probabilities.getOrNull(selectedDayIndex)
                 ?.takeIf { selectedMark?.isLevel == true },
             hasNumber = place.zone.hasNumber,
-            selectedDayLevelHours = dayChips.getOrNull(selectedDayIndex)?.date.dayInput(selectedDayIndex).localDayHours,
+            selectedDayLevelHours = dayChips.getOrNull(selectedDayIndex)?.let { levelsByDate[it.date]?.levelHours }
+                ?: dayChips.getOrNull(selectedDayIndex)?.date.dayInput(selectedDayIndex).localDayHours,
             days = days,
             isStale = (state as? FoehnState.Ready)?.isStale == true,
             isUnavailable = state is FoehnState.Unavailable,

@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
  * @property points the names of the points, in the order of [FoehnSector.points]; an answer saved with other points
  *   is asked for again
  * @property withHumidity the answer has the humidity; one saved without it is asked for again while the rule needs it
+ * @property ruleDates for a date whose month and clock the rule takes from another date, that date: the recorded
+ *   days of the simulated data keep the season they were recorded in. Empty for a real answer.
  */
 @Serializable
 data class FoehnPressureSeries(
@@ -19,6 +21,7 @@ data class FoehnPressureSeries(
     val points: List<String> = emptyList(),
     val withHumidity: Boolean = false,
     val hours: List<FoehnPressureHour>,
+    val ruleDates: Map<String, String> = emptyMap(),
 ) {
     /** The values of [hour] by point name. */
     fun valuesAt(hour: FoehnPressureHour): FoehnPointValues {
