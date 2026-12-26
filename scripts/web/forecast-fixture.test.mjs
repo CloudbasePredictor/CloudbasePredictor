@@ -6,7 +6,9 @@ import {
   foehnGateClockOffsetMillis,
   foehnPressureBody,
   forecastFixtureForToday,
+  gateAnswerDate,
   isFoehnPressureRequest,
+  setGateMockClock,
 } from "./forecast-fixture.mjs";
 
 const request = new URL(
@@ -112,8 +114,12 @@ test("the hidden-tab clock sees the foehn renewal at any minute of the day, in w
 
 test("after 21 UTC the hidden-tab clock is the next day, and the answers dated by it start on that day", () => {
   const wallMillis = Date.parse("2026-12-26T21:30:00Z");
-  const page = new Date(wallMillis + foehnGateClockOffsetMillis(wallMillis));
+  // The mocks as the hidden-tab step sets them.
+  const mocks = { modelRunClockOffsetMillis: 0, pageClockOffsetMillis: 0 };
+  setGateMockClock(mocks, foehnGateClockOffsetMillis(wallMillis));
+  const page = gateAnswerDate(mocks, wallMillis);
   assert.equal(page.toISOString(), "2026-12-27T00:30:00.000Z");
+  assert.equal(new Date(wallMillis + mocks.modelRunClockOffsetMillis).toISOString(), page.toISOString());
   const forecastBody = forecastFixtureForToday(
     fileURLToPath(new URL("../../app/src/fixtures/simulated/brauneck_icon_seamless_20260418.json", import.meta.url)),
   );

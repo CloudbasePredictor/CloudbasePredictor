@@ -129,6 +129,20 @@ export function foehnGateClockOffsetMillis(wallMillis) {
   return nextRun + 30 * 60_000 - wallMillis;
 }
 
+/**
+ * Moves the clocks of the gate's API [mocks] [offsetMillis] ahead of the real clock, as for a page whose clock is set
+ * ahead: the model run they answer and the date of their forecast and foehn answers.
+ */
+export function setGateMockClock(mocks, offsetMillis) {
+  mocks.modelRunClockOffsetMillis = offsetMillis;
+  mocks.pageClockOffsetMillis = offsetMillis;
+}
+
+/** The time by which the gate's API [mocks] date their forecast and foehn answers at the real time [wallMillis]. */
+export function gateAnswerDate(mocks, wallMillis = Date.now()) {
+  return new Date(wallMillis + mocks.pageClockOffsetMillis);
+}
+
 /** Whether [url] is the foehn pressure request rather than a forecast. */
 export function isFoehnPressureRequest(url) {
   const hourly = url.searchParams.get("hourly");
