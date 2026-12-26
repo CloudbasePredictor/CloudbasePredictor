@@ -247,6 +247,7 @@ private fun rememberMapPlaces(
             recent = environment.recentPlaces,
             timeFormat = environment.localTimeFormat(languageTag),
             nowMillis = environment.nowMillis,
+            placeSearch = environment.placeSearch,
         )
     }
 }

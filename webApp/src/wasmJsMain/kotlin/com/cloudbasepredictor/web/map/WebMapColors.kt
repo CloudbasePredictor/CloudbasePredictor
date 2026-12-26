@@ -14,6 +14,8 @@ internal data class WebMapColors(
     val isDark: Boolean,
     /** Buttons, cards, menus and the attribution, nearly opaque so the map does not show through. */
     val surface: String,
+    /** The same, opaque, for the results of the search, which cover the map and its controls. */
+    val solidSurface: String,
     val onSurface: String,
     val onSurfaceVariant: String,
     val primary: String,
@@ -26,6 +28,7 @@ internal data class WebMapColors(
 internal fun ColorScheme.toWebMapColors() = WebMapColors(
     isDark = surface.luminance() < DARK_SURFACE_LUMINANCE,
     surface = surface.copy(alpha = SURFACE_ALPHA).toCssRgba(),
+    solidSurface = surface.copy(alpha = 1f).toCssRgba(),
     onSurface = onSurface.toCssRgba(),
     onSurfaceVariant = onSurfaceVariant.toCssRgba(),
     primary = primary.toCssRgba(),
@@ -37,6 +40,7 @@ internal fun ColorScheme.toWebMapColors() = WebMapColors(
 internal fun WebMapColors.applyTo(host: HTMLElement) {
     host.classList.toggle(DARK_CLASS, isDark)
     host.style.setProperty("--map-surface", surface)
+    host.style.setProperty("--map-surface-solid", solidSurface)
     host.style.setProperty("--map-on-surface", onSurface)
     host.style.setProperty("--map-on-surface-variant", onSurfaceVariant)
     host.style.setProperty("--map-primary", primary)

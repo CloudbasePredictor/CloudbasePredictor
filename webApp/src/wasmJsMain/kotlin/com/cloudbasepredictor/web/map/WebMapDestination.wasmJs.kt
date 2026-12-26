@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.ui.places.PlaceSheetRow
+import com.cloudbasepredictor.ui.places.MapSearchEffects
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,6 +98,8 @@ internal actual fun WebMapDestination(
     val sheets = rememberWebMapSheets(launchSiteRepository, favoritePlaces, preferences, places)
     val nearMe = rememberNearMeState()
     NearMeEffects(nearMe)
+    var mapCenter by remember { mutableStateOf(initialCamera.center()) }
+    places.placeSearch?.let { search -> MapSearchEffects(state = sheets, placeSearch = search, origin = { mapCenter }) }
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
@@ -125,7 +129,26 @@ internal actual fun WebMapDestination(
         nearMe = nearMe.card(strings.nearMe),
         nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
         hasSheet = sheets.openSheet != null,
+        search = places.placeSearch?.let { webMapSearchView(sheets, strings.placeSheets.sheet.search) },
     )
+    val searchScope = rememberCoroutineScope()
+    // A row of a sheet or of the search: the place with its card. A launch site of the search carries only its
+    // id and point, so its details load first.
+    val showPlace: (PlaceSheetRow) -> Unit = { row ->
+        val location = row.favorite?.toLocation() ?: row.location
+        val known = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
+        selectedLaunchSite = known
+        launchSiteLocation = location
+        selectedLocation = location
+        nearMe.dismiss()
+        searchScope.launch {
+            val site = row.launchSiteToLoad(known, launchSiteRepository)
+            // A newer selection while the site loaded keeps its own card and forecast.
+            if (selectedLocation != location) return@launch
+            if (site != null) selectedLaunchSite = site
+            if (pane != null) confirmLocation(location)
+        }
+    }
 
     WebMapSurface(
         state = renderState,
@@ -150,7 +173,10 @@ internal actual fun WebMapDestination(
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
         onMapMoved = onMapMoved,
-        onCameraChanged = onCameraChanged,
+        onCameraChanged = { camera ->
+            mapCenter = camera.center()
+            onCameraChanged(camera)
+        },
         onAddFavorite = onAddFavorite,
         onFavoritesClick = onFavoritesClick,
         onSettingsClick = onSettingsClick,
@@ -163,6 +189,7 @@ internal actual fun WebMapDestination(
                 places.onDeviceLocationChanged(location)
                 nearMe.locationChanged(location)
             },
+            search = webMapSearchCallbacks(sheets, onPicked = showPlace),
         ),
         nearMeCallbacks = nearMeCallbacks(
             nearMe = nearMe,
@@ -181,10 +208,7 @@ internal actual fun WebMapDestination(
 
     WebMapSheetHost(
         sheets = sheets,
-        onPlaceShown = { row ->
-            val site = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
-            select(row.favorite?.toLocation() ?: row.location, site)
-        },
+        onPlaceShown = showPlace,
         onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
         onClearRecent = places.recent::clear,
     )
@@ -372,6 +396,13 @@ private fun WebMapSurface(
                 onRecentClick = { currentSheetCallbacks.value.onRecentClick() },
                 onLaunchSitesClick = { center -> currentSheetCallbacks.value.onLaunchSitesClick(center) },
                 onDeviceLocationChanged = { currentSheetCallbacks.value.onDeviceLocationChanged(it) },
+                search = WebMapSearchCallbacks(
+                    onTextChanged = { currentSheetCallbacks.value.search.onTextChanged(it) },
+                    onOpen = { currentSheetCallbacks.value.search.onOpen() },
+                    onClose = { currentSheetCallbacks.value.search.onClose() },
+                    onClear = { currentSheetCallbacks.value.search.onClear() },
+                    onPick = { currentSheetCallbacks.value.search.onPick(it) },
+                ),
             ),
             nearMeCallbacks = WebNearMeCallbacks(
                 onAccess = { access, location -> currentNearMeCallbacks.value.onAccess(access, location) },
@@ -459,6 +490,7 @@ private class MapLibreBinding(
     private var hasTileSinceError = false
     private val follower = WebMapForecastFollower(strings, status, onMapMoved)
     private var chipRow: WebMapChipRow? = null
+    private val search = WebMapSearch(sheetCallbacks.search)
     private val deviceLocation = MapDeviceLocation(
         onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
         onAccess = nearMeCallbacks.onAccess,
@@ -598,10 +630,13 @@ private class MapLibreBinding(
     }
 
     /**
-     * The chips that lead to places at the top left, settings and the close button at the top right;
+     * The search at the top left, under it the chips that lead to places, settings and the close button at the
+     * top right;
      * what styles.css shows of those depends on the window and on the forecast beside the map.
      */
     private fun buildNavigation(host: HTMLDivElement) {
+        host.appendChild(search.bar)
+        host.appendChild(search.panel)
         (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-chips"
             appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
@@ -806,20 +841,11 @@ private class MapLibreBinding(
             }
             is ManualFavoriteInputResult.Invalid -> {
                 manualError?.apply {
-                    textContent = manualFavoriteErrorMessage(result.error)
+                    textContent = strings.manualFavoriteErrorMessage(result.error)
                     style.display = "block"
                 }
             }
         }
-    }
-
-    private fun manualFavoriteErrorMessage(error: ManualFavoriteInputError): String = when (error) {
-        ManualFavoriteInputError.BLANK_NAME -> strings.manualErrorBlankName
-        ManualFavoriteInputError.NAME_TOO_LONG -> strings.manualErrorNameTooLong
-        ManualFavoriteInputError.BLANK_COORDINATES -> strings.manualErrorBlankCoordinates
-        ManualFavoriteInputError.COORDINATES_FORMAT -> strings.manualErrorCoordinatesFormat
-        ManualFavoriteInputError.LATITUDE_OUT_OF_RANGE -> strings.manualErrorLatitudeRange
-        ManualFavoriteInputError.LONGITUDE_OUT_OF_RANGE -> strings.manualErrorLongitudeRange
     }
 
     private fun createMap(
@@ -986,6 +1012,9 @@ private class MapLibreBinding(
         attributionDetail?.textContent = state.layer.attributionFull
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
         chipRow?.showLaunchSites(state.showLaunchSites)
+        root?.classList?.toggle("cloudbase-map-with-search", state.search != null)
+        state.search?.let(search::render)
+        root?.let { host -> search.coverMap(host, state.search?.isOpen == true) }
     }
 
     private fun confirmSelection() {
