@@ -33,7 +33,7 @@ class DefaultPlaceSearchTest {
             towns = { listOf(town("Monte Grappa", 45.87, 11.80), town("Montebelluna", 45.78, 12.05)) },
         )
 
-        val state = search.results(flowOf(PlaceSearchQuery("monte", origin = BASSANO))).last()
+        val state = search.results(flowOf("monte")) { BASSANO }.last()
 
         assertEquals(
             listOf(
@@ -50,9 +50,7 @@ class DefaultPlaceSearchTest {
             state.results.map { "${it.kind} ${it.name}" },
         )
         assertEquals("Veneto, Italy", state.results[2].detail)
-        assertEquals(SearchSourceStatus.READY, state.favorites)
-        assertEquals(SearchSourceStatus.READY, state.launchSites)
-        assertEquals(SearchSourceStatus.READY, state.towns)
+        assertEquals(TownSearchStatus.READY, state.towns)
         assertFalse(state.isLoading)
     }
 
@@ -62,7 +60,7 @@ class DefaultPlaceSearchTest {
             favorites = listOf(SavedPlace("fav-1", "Monte Grappa", 45.8700, 11.8001, isFavorite = true)),
         )
 
-        val results = search.results(flowOf(PlaceSearchQuery("grappa"))).last().results
+        val results = search.results(flowOf("grappa")).last().results
 
         assertEquals(listOf(PlaceSearchResultKind.FAVORITE), results.map { it.kind })
     }
@@ -71,7 +69,7 @@ class DefaultPlaceSearchTest {
     fun searchIgnoresCaseAndAccents() = runTest {
         val search = placeSearch()
 
-        val results = search.results(flowOf(PlaceSearchQuery("SANTIS"))).last().results
+        val results = search.results(flowOf("SANTIS")).last().results
 
         assertEquals(listOf("Säntis"), results.map { it.name })
         assertEquals("ch", results.single().detail)
@@ -82,15 +80,11 @@ class DefaultPlaceSearchTest {
     fun localResultsArriveAtOnceAndTownsAfterThePauseInTyping() = runTest {
         val search = placeSearch(towns = { listOf(town("Bassano del Grappa", 45.77, 11.73)) })
 
-        val states = search.results(flowOf(PlaceSearchQuery("grappa"))).toList()
+        val states = search.results(flowOf("grappa")).toList()
 
+        assertEquals(listOf(true, false, false), states.map { it.loadingLaunchSites }, "the first search loads it")
         assertEquals(
-            listOf(SearchSourceStatus.LOADING, SearchSourceStatus.READY, SearchSourceStatus.READY),
-            states.map { it.launchSites },
-            "the first search loads the index",
-        )
-        assertEquals(
-            listOf(SearchSourceStatus.LOADING, SearchSourceStatus.LOADING, SearchSourceStatus.READY),
+            listOf(TownSearchStatus.LOADING, TownSearchStatus.LOADING, TownSearchStatus.READY),
             states.map { it.towns },
         )
         assertEquals(listOf("Monte Grappa Nord"), states[1].results.map { it.name })
@@ -104,7 +98,7 @@ class DefaultPlaceSearchTest {
         val search = placeSearch(towns = { emptyList() })
         val typing = flow {
             for (text in listOf("b", "br", "bra", "brau")) {
-                emit(PlaceSearchQuery(text))
+                emit(text)
                 delay(TYPING_INTERVAL_MILLIS)
             }
         }
@@ -112,8 +106,8 @@ class DefaultPlaceSearchTest {
         val last = search.results(typing).last()
 
         assertEquals(listOf("brau"), townRequests)
-        assertEquals("brau", last.query.text)
-        assertEquals(SearchSourceStatus.READY, last.towns)
+        assertEquals("brau", last.query)
+        assertEquals(TownSearchStatus.READY, last.towns)
     }
 
     @Test
@@ -132,17 +126,17 @@ class DefaultPlaceSearchTest {
             },
         )
         val typing = flow {
-            emit(PlaceSearchQuery("lenggries"))
+            emit("lenggries")
             delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + SLOW_REQUEST_MILLIS)
-            emit(PlaceSearchQuery("lenggries dorf"))
+            emit("lenggries dorf")
         }
 
         val states = search.results(typing).toList()
 
         assertEquals(listOf("lenggries", "lenggries dorf"), townRequests)
         assertEquals(1, cancelledRequests)
-        assertTrue(states.none { it.query.text == "lenggries" && it.towns == SearchSourceStatus.READY })
-        assertEquals("lenggries dorf", states.last().query.text)
+        assertTrue(states.none { it.query == "lenggries" && it.towns == TownSearchStatus.READY })
+        assertEquals("lenggries dorf", states.last().query)
     }
 
     @Test
@@ -158,10 +152,10 @@ class DefaultPlaceSearchTest {
             },
         )
         val typing = flow {
-            emit(PlaceSearchQuery("bern"))
+            emit("bern")
             // The first request has started and is still waiting for its answer.
             delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + REQUEST_IN_FLIGHT_MILLIS)
-            emit(PlaceSearchQuery("berne"))
+            emit("berne")
         }
 
         val states = search.results(typing).toList()
@@ -169,7 +163,7 @@ class DefaultPlaceSearchTest {
         assertEquals(listOf("bern", "berne"), townRequests)
         assertTrue(states.none { state -> state.results.any { it.name == "Bern" } }, "the slow answer is dropped")
         assertEquals(listOf("Berneck"), states.last().results.map { it.name })
-        assertEquals("berne", states.last().query.text)
+        assertEquals("berne", states.last().query)
     }
 
     @Test
@@ -184,7 +178,7 @@ class DefaultPlaceSearchTest {
         )
         val typing = flow {
             for (text in listOf("gr", "gra", "grap", "grappa")) {
-                emit(PlaceSearchQuery(text))
+                emit(text)
                 delay(TYPING_INTERVAL_MILLIS)
             }
         }
@@ -192,84 +186,41 @@ class DefaultPlaceSearchTest {
         val last = search.results(typing).last()
 
         assertEquals(1, loads)
-        assertEquals(SearchSourceStatus.READY, last.launchSites)
         assertEquals(listOf("Monte Grappa Nord"), last.results.map { it.name })
     }
 
     @Test
-    fun aNewOriginWithTheSameTextRanksTheTownsAgainWithoutAskingAgain() = runTest {
-        val search = placeSearch(towns = { listOf(town("Bern", 46.95, 7.45), town("Bern", 35.11, -77.04)) })
-        val moving = flow {
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
-            delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + TYPING_INTERVAL_MILLIS)
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(35.0, -77.0)))
-        }
-
-        val states = search.results(moving).toList()
-
-        assertEquals(listOf("bern"), townRequests)
-        assertEquals(46.95, states.first { it.towns == SearchSourceStatus.READY }.results.first().latitude)
-        assertEquals(35.11, states.last().results.first().latitude, "nearest first for the new origin")
-        assertEquals(SearchSourceStatus.READY, states.last().towns)
-    }
-
-    @Test
-    fun aNewOriginDuringThePauseKeepsTheRequestAndItsTiming() = runTest {
-        val search = placeSearch(towns = { listOf(town("Bern", 46.95, 7.45)) })
-        val moving = flow {
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
+    fun theOriginIsReadWhenTheResultsAreRanked() = runTest {
+        var origin = SearchOrigin(46.03, 11.83)
+        val search = placeSearch()
+        val typing = flow {
+            emit("mont")
             delay(TYPING_INTERVAL_MILLIS)
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(47.0, 7.5)))
+            origin = SearchOrigin(43.36, 12.75)
+            emit("monte")
         }
 
-        val last = search.results(moving).last()
+        val states = search.results(typing) { origin }.toList()
 
-        assertEquals(listOf("bern"), townRequests)
-        assertEquals(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS, currentTime, "400 ms after the typed text")
-        assertEquals(SearchSourceStatus.READY, last.towns)
+        assertEquals("Monte Avena", states.first { it.query == "mont" && !it.loadingLaunchSites }.results.first().name)
+        assertEquals("Monte Cucco", states.last().results.first().name, "nearest first from the new origin")
     }
 
     @Test
     fun withoutNetworkTownsAreOfflineAndTheOfflineSourcesStillAnswer() = runTest {
         val search = placeSearch(towns = { throw RemoteConnectionException(IllegalStateException("no route")) })
 
-        val state = search.results(flowOf(PlaceSearchQuery("grappa"))).last()
+        val state = search.results(flowOf("grappa")).last()
 
-        assertEquals(SearchSourceStatus.OFFLINE, state.towns)
-        assertEquals(SearchSourceStatus.READY, state.launchSites)
+        assertEquals(TownSearchStatus.OFFLINE, state.towns)
         assertEquals(listOf("Monte Grappa Nord"), state.results.map { it.name })
-    }
-
-    @Test
-    fun anOfflineAnswerIsNotKeptAndTheSameTextAsksAgain() = runTest {
-        var online = false
-        val search = placeSearch(
-            towns = {
-                if (!online) throw RemoteConnectionException(IllegalStateException("no route"))
-                listOf(town("Bern", 46.95, 7.45))
-            },
-        )
-        val moving = flow {
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
-            delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + TYPING_INTERVAL_MILLIS)
-            online = true
-            emit(PlaceSearchQuery("bern", origin = SearchOrigin(47.0, 7.5)))
-        }
-
-        val states = search.results(moving).toList()
-
-        assertEquals(listOf("bern", "bern"), townRequests)
-        assertTrue(states.any { it.towns == SearchSourceStatus.OFFLINE })
-        assertEquals(SearchSourceStatus.READY, states.last().towns)
-        val towns = states.last().results.filter { it.kind == PlaceSearchResultKind.TOWN }
-        assertEquals(listOf("Bern"), towns.map { it.name })
     }
 
     @Test
     fun aServerErrorIsAnErrorNotOffline() = runTest {
         val search = placeSearch(towns = { throw RemoteApiException(statusCode = 500, message = "down") })
 
-        assertEquals(SearchSourceStatus.ERROR, search.results(flowOf(PlaceSearchQuery("grappa"))).last().towns)
+        assertEquals(TownSearchStatus.ERROR, search.results(flowOf("grappa")).last().towns)
     }
 
     @Test
@@ -279,11 +230,10 @@ class DefaultPlaceSearchTest {
             towns = { error("must not be asked") },
         )
 
-        val state = search.results(flowOf(PlaceSearchQuery(" b "))).last()
+        val state = search.results(flowOf(" b ")).last()
 
         assertEquals(listOf("Brauneck"), state.results.map { it.name })
-        assertEquals(SearchSourceStatus.IDLE, state.launchSites)
-        assertEquals(SearchSourceStatus.IDLE, state.towns)
+        assertEquals(TownSearchStatus.OFF, state.towns)
         assertTrue(townRequests.isEmpty())
     }
 
@@ -291,24 +241,24 @@ class DefaultPlaceSearchTest {
     fun anEmptyQueryAsksNothing() = runTest {
         val search = placeSearch(towns = { error("must not be asked") })
 
-        val state = search.results(flowOf(PlaceSearchQuery("  ?! "))).last()
+        val state = search.results(flowOf("  ?! ")).last()
 
         assertTrue(state.results.isEmpty())
-        assertEquals(SearchSourceStatus.IDLE, state.favorites)
+        assertEquals(TownSearchStatus.OFF, state.towns)
     }
 
     @Test
     fun switchedOffTownsAreNeverAsked() = runTest {
         val search = placeSearch(towns = { error("must not be asked") }, townsEnabled = false)
 
-        val state = search.results(flowOf(PlaceSearchQuery("grappa"))).last()
+        val state = search.results(flowOf("grappa")).last()
 
-        assertEquals(SearchSourceStatus.DISABLED, state.towns)
+        assertEquals(TownSearchStatus.OFF, state.towns)
         assertEquals(listOf("Monte Grappa Nord"), state.results.map { it.name })
     }
 
     @Test
-    fun anUnreadableIndexIsAnErrorAndIsTriedAgainOnTheNextQuery() = runTest {
+    fun anUnreadableIndexGivesNoSitesAndIsTriedAgainOnTheNextQuery() = runTest {
         var available = false
         var loads = 0
         val search = placeSearch(
@@ -318,13 +268,12 @@ class DefaultPlaceSearchTest {
             },
         )
 
-        val first = search.results(flowOf(PlaceSearchQuery("grappa"))).last()
+        val first = search.results(flowOf("grappa")).last()
         available = true
-        val second = search.results(flowOf(PlaceSearchQuery("grappa"))).last()
-        search.results(flowOf(PlaceSearchQuery("santis"))).last()
+        val second = search.results(flowOf("grappa")).last()
+        search.results(flowOf("santis")).last()
 
-        assertEquals(SearchSourceStatus.ERROR, first.launchSites)
-        assertEquals(SearchSourceStatus.READY, second.launchSites)
+        assertTrue(first.results.isEmpty())
         assertEquals(listOf("Monte Grappa Nord"), second.results.map { it.name })
         assertEquals(2, loads, "a loaded index is kept")
     }
@@ -333,9 +282,8 @@ class DefaultPlaceSearchTest {
     fun failingFavoritesDoNotStopTheOtherSources() = runTest {
         val search = placeSearch(favoritesLoader = { throw IllegalStateException("database closed") })
 
-        val state = search.results(flowOf(PlaceSearchQuery("grappa"))).last()
+        val state = search.results(flowOf("grappa")).last()
 
-        assertEquals(SearchSourceStatus.ERROR, state.favorites)
         assertEquals(listOf("Monte Grappa Nord"), state.results.map { it.name })
     }
 
@@ -343,7 +291,7 @@ class DefaultPlaceSearchTest {
     fun theSameQueryTwiceInARowIsSearchedOnce() = runTest {
         val search = placeSearch(towns = { emptyList() })
 
-        search.results(flowOf(PlaceSearchQuery("grappa"), PlaceSearchQuery("grappa"))).toList()
+        search.results(flowOf("grappa", "grappa")).toList()
 
         assertEquals(listOf("grappa"), townRequests)
     }

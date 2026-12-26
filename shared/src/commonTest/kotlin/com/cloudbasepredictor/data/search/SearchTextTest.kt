@@ -35,7 +35,7 @@ class SearchTextTest {
 
     @Test
     fun matchTiersOrderTheWayAPilotExpects() {
-        fun tier(name: String, query: String) = SearchNameKey(name).match(SearchQueryKey(query))
+        fun tier(name: String, query: String) = SearchQueryKey(query).match(name)
 
         assertEquals(MatchTier.EXACT, tier("Fiesch", "fiesch"))
         assertEquals(MatchTier.PREFIX, tier("Fiesch Kühboden", "FIES"))
@@ -46,13 +46,5 @@ class SearchTextTest {
         assertEquals(MatchTier.PREFIX, tier("Säntis", "Sant"))
         assertNull(tier("Brauneck", "rauneck"), "the middle of a word is no match")
         assertNull(tier("Brauneck", ""))
-    }
-
-    @Test
-    fun distanceIsTheGreatCircleDistance() {
-        // Zurich to Geneva, about 224 km.
-        val meters = distanceMeters(47.3769, 8.5417, 46.2044, 6.1432)
-        assertEquals(224_000.0, meters, 2_000.0)
-        assertEquals(0.0, distanceMeters(10.0, 20.0, 10.0, 20.0))
     }
 }

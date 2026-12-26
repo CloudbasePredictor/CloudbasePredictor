@@ -58,17 +58,4 @@ class LaunchSiteNameIndexTest {
             LaunchSiteNameIndex.parse("#launch-site-names\t1\n#source\t\n#license\tCC BY-SA 3.0\n1\t1\t1\t\tA\n")
         }
     }
-
-    @Test
-    fun ofBuildsTheSameIndexAsTheParser() = runTest {
-        val sites = listOf(
-            LaunchSiteName("1", "Säntis", 47.25, 9.34, "ch"),
-            LaunchSiteName("2", "Brauneck", 47.66, 11.52, null),
-        )
-        val built = LaunchSiteNameIndex.of(sites, LaunchSiteSnapshotAttribution("ParaglidingEarth", "CC BY-SA 3.0"))
-
-        assertEquals(sites, built.entries)
-        assertEquals(2, built.size)
-        assertEquals(sites[1], built[1])
-    }
 }

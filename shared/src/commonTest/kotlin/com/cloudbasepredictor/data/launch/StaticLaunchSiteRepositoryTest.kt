@@ -221,20 +221,16 @@ class StaticLaunchSiteRepositoryTest {
     }
 
     @Test
-    fun readsTheNameIndexOnceOnFirstUse() = runTest {
+    fun readsTheNameIndexTheManifestNamesOnlyWhenAsked() = runTest {
         val source = FakeSnapshotSource()
         val repository = StaticLaunchSiteRepository(source)
 
         repository.getLaunchSites(alpsBounds)
         assertEquals(0, source.nameIndexLoads, "the map alone does not load the index")
 
-        val first = repository.getNameIndex()
-        val second = repository.getNameIndex()
-
-        assertEquals(listOf("Beatenberg"), first?.entries?.map { it.name })
-        assertSame(first, second)
-        assertEquals(1, source.nameIndexLoads)
-        assertEquals(1, source.manifestLoads)
+        assertEquals(listOf("Beatenberg"), repository.getNameIndex()?.entries?.map { it.name })
+        source.nameIndexText = { "not an index" }
+        assertNull(repository.getNameIndex(), "a file of another format is no index")
     }
 
     @Test
@@ -243,20 +239,6 @@ class StaticLaunchSiteRepositoryTest {
 
         assertNull(StaticLaunchSiteRepository(source).getNameIndex())
         assertEquals(1, source.nameIndexLoads, "the source decides, it may have a local copy")
-    }
-
-    @Test
-    fun aFailedNameIndexLoadIsTriedAgain() = runTest {
-        val source = FakeSnapshotSource(nameIndexText = { throw IllegalStateException("offline") })
-        val repository = StaticLaunchSiteRepository(source)
-
-        assertNull(repository.getNameIndex())
-        source.nameIndexText = { "not an index" }
-        assertNull(repository.getNameIndex(), "a file of another format is no index")
-        source.nameIndexText = { NAME_INDEX_TEXT }
-
-        assertEquals(1, repository.getNameIndex()?.entries?.size)
-        assertEquals(3, source.nameIndexLoads)
     }
 
     private companion object {

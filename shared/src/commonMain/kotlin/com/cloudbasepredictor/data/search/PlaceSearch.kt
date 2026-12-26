@@ -9,25 +9,17 @@ import kotlinx.coroutines.flow.Flow
  * latest [PlaceSearchState]:
  *
  * ```
- * placeSearch.results(queryFlow).collect { state -> show(state) }
+ * placeSearch.results(textFlow, origin = { userLocation ?: mapCentre }).collect { state -> show(state) }
  * ```
  *
- * A new query replaces the previous one at once: the favourites and launch sites answer without waiting, the
+ * A new text replaces the previous one at once: the favourites and launch sites answer without waiting, the
  * town request waits for a pause in typing and a request still running for an older text is cancelled. Only
- * the text of a query that reaches the geocoder leaves the device.
+ * the text that reaches the geocoder leaves the device. [origin], the point distances are measured from, is
+ * read whenever results are ranked; a change of it alone ranks again with the next text.
  */
 interface PlaceSearch {
-    fun results(queries: Flow<PlaceSearchQuery>): Flow<PlaceSearchState>
+    fun results(queries: Flow<String>, origin: () -> SearchOrigin? = { null }): Flow<PlaceSearchState>
 }
-
-/**
- * The typed [text] and the point distances are measured from: the user's location when it is known, the map
- * centre otherwise, or none.
- */
-data class PlaceSearchQuery(
-    val text: String,
-    val origin: SearchOrigin? = null,
-)
 
 data class SearchOrigin(
     val latitude: Double,
@@ -48,44 +40,39 @@ data class PlaceSearchResult(
     val detail: String?,
     val latitude: Double,
     val longitude: Double,
-    /** Distance from the query's origin, or null without one. */
+    /** Distance from the origin, or null without one. */
     val distanceMeters: Double?,
 ) {
     fun toPlaceLocation(): PlaceLocation = PlaceLocation(latitude = latitude, longitude = longitude, name = name)
 }
 
-/** What one source contributes to the current results. */
-enum class SearchSourceStatus {
-    /** Nothing asked: the text is empty or too short for this source. */
-    IDLE,
+/** Where the town search stands for the current text. */
+enum class TownSearchStatus {
+    /** Not asked: the text is too short, or towns are switched off, such as while the app runs on simulated data. */
+    OFF,
 
-    /** Waiting for the pause in typing, the request or the first load of the data. */
+    /** Waiting for the pause in typing or for the answer. */
     LOADING,
 
-    /** Its results, possibly none, are in the list. */
+    /** Its towns, possibly none, are in the list. */
     READY,
 
-    /** The source needs a network the device does not have now. */
+    /** The device has no network now. */
     OFFLINE,
 
-    /** The source failed for another reason, such as a server error or a damaged file. */
+    /** The geocoder failed for another reason, such as a server error. */
     ERROR,
-
-    /** The source is switched off, such as towns while the app runs on simulated data. */
-    DISABLED,
 }
 
 data class PlaceSearchState(
-    val query: PlaceSearchQuery,
+    val query: String,
     /** Favourites first, then launch sites and towns ranked together; see [DefaultPlaceSearch]. */
     val results: List<PlaceSearchResult>,
-    val favorites: SearchSourceStatus,
-    val launchSites: SearchSourceStatus,
-    val towns: SearchSourceStatus,
+    val towns: TownSearchStatus,
+    /** True while the first search waits for the launch-site index to load. */
+    val loadingLaunchSites: Boolean = false,
 ) {
-    /** True while a source may still add results to this query. */
+    /** True while more results may still arrive for this text. */
     val isLoading: Boolean
-        get() = favorites == SearchSourceStatus.LOADING ||
-            launchSites == SearchSourceStatus.LOADING ||
-            towns == SearchSourceStatus.LOADING
+        get() = loadingLaunchSites || towns == TownSearchStatus.LOADING
 }

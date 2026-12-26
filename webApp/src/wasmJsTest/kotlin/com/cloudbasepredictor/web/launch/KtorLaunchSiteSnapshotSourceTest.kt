@@ -39,12 +39,11 @@ class KtorLaunchSiteSnapshotSourceTest {
     )
 
     @Test
-    fun theNameIndexIsFetchedOnFirstSearchOnly() = runTest {
+    fun theNameIndexIsFetchedOnlyWhenAsked() = runTest {
         val repository = StaticLaunchSiteRepository(source)
         assertEquals(emptyList(), requests, "nothing is fetched before a search")
 
         val index = repository.getNameIndex()
-        repository.getNameIndex()
 
         assertEquals(listOf("Säntis"), index?.entries?.map { it.name }, "UTF-8 text")
         assertEquals(listOf("/app/data/launch-sites/manifest.json", "/app/data/launch-sites/names.tsv"), requests)

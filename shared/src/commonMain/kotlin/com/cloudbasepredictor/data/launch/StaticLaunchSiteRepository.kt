@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * All state is guarded so overlapping viewport requests do not fetch the same tile twice; a single
  * failing tile degrades to a partial result instead of failing the whole map.
  *
- * [getNameIndex] reads the snapshot's name index on first use only, for search by name.
+ * [getNameIndex] reads the snapshot's name index, for search by name.
  */
 class StaticLaunchSiteRepository(
     private val source: LaunchSiteSnapshotSource,
@@ -32,9 +32,6 @@ class StaticLaunchSiteRepository(
 ) : LaunchSiteRepository {
     private val manifestMutex = Mutex()
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
-
-    private val nameIndexMutex = Mutex()
-    private var cachedNameIndex: LaunchSiteNameIndex? = null
 
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<String, List<ParaglidingLaunchSite>>()
@@ -52,19 +49,12 @@ class StaticLaunchSiteRepository(
     }
 
     /**
-     * The name index of the snapshot, loaded and parsed once: a copy the source holds locally first, else the
-     * index the manifest names. Null while it cannot be read (no network on the web, no index anywhere, a damaged
-     * file); the next call tries again. Concurrent calls share one load.
+     * The name index of the snapshot: a copy the source holds locally first, else the index the manifest names.
+     * Null when it cannot be read (no network on the web, no index anywhere, a damaged file). Each call loads
+     * and parses it again; search keeps the one it loaded.
      */
-    suspend fun getNameIndex(): LaunchSiteNameIndex? {
-        cachedNameIndex?.let { return it }
-        return nameIndexMutex.withLock {
-            cachedNameIndex ?: loadNameIndex()?.also { cachedNameIndex = it }
-        }
-    }
-
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun loadNameIndex(): LaunchSiteNameIndex? {
+    suspend fun getNameIndex(): LaunchSiteNameIndex? {
         return try {
             source.loadLocalNameIndex() ?: source.loadNameIndex(loadManifestOnce()?.nameIndex)
         } catch (cancellation: CancellationException) {
