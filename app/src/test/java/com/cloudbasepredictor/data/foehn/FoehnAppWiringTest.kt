@@ -9,7 +9,6 @@ import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureHourly
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
@@ -114,9 +113,6 @@ class FoehnAppWiringTest {
             timezone: String,
             models: String?,
         ): OpenMeteoHourlyForecastResponse = throw IOException("Unused")
-
-        override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse =
-            throw IOException("Unused")
     }
 
     private companion object {

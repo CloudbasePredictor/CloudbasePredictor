@@ -147,14 +147,25 @@ Thermals are drawn only in hours in which the formula without terrain would draw
 The older formula applies as a whole: excess `min(3, 0.55 H)` °C and strength from the buoyancy in each layer. The new
 rules without terrain would be worse at valley floors.
 
-The heights come from the Open-Meteo elevation API, in one request per place. The service counts its 25 points as 25
-calls, more than a whole forecast, so the app saves the heights on their own (`TerrainHeightsRepository`): under the
-coordinates rounded to four decimals, apart from the forecasts and without an end date. All models and refreshes of the
-place use them. The newest 200 places are kept, favorites before others.
+The heights come from the project's [terrain grid](https://github.com/CloudbasePredictor/terrain-grid#readme), static
+files on GitHub Pages with a height about every 550 m, made from Copernicus DEM GLO-90. A file covers one degree and
+10 km around it, so a place needs only the file of its own cell (`TerrainGrid`). The heights of the 24 points around the
+place are interpolated between the four nearest ones; the height of the place itself is the one of its forecast.
 
-The forecast never waits for the heights. They are asked for when the forecast of a place has been shown for two
-seconds, so a map that is moved from place to place asks for none on the way. The chart of a new place therefore starts
-with the older formula and changes once when the heights come. After a failure the next refreshed forecast asks again.
+The index of the grid is part of both apps (`shared/terrain-grid/index.json`) and tells for every cell:
+
+- a file: the heights are read from it. When it cannot be loaded, the terrain is unknown;
+- flat land or sea: both weights are 0, without a request;
+- not covered (south of 60° S and north of 84° N): the terrain is unknown.
+
+The heights of the newest 200 places are saved on their own (`TerrainHeightsRepository`), favorites before others: under
+the coordinates rounded to four decimals, apart from the forecasts and without an end date. All models and refreshes of
+the place use them. The last 8 files stay in memory; Android also keeps up to 20 MB of files on the device
+(`CachingTerrainCellSource`).
+
+The file is asked for together with the forecast, which never waits for it. Places in one cell share one request. When
+the file comes after the forecast, the chart starts with the older formula and changes once. After a failure the next
+downloaded forecast asks again.
 
 ### Missing model values
 
@@ -223,7 +234,9 @@ Consulted on 2026-12-24.
   [doi:10.1175/1520-0469(1970)027<1211:CVATSF>2.0.CO;2](https://doi.org/10.1175/1520-0469%281970%29027%3C1211%3ACVATSF%3E2.0.CO%3B2).
 - Flights: Korner, J., 2026: Paraglider flight logs as hypsometers: derived data and code,
   [doi:10.5281/zenodo.23474337](https://doi.org/10.5281/zenodo.23474337), CC BY 4.0.
-- Terrain: [Open-Meteo elevation API](https://open-meteo.com/en/docs/elevation-api), Copernicus DEM GLO-90.
+- Terrain: [terrain grid](https://github.com/CloudbasePredictor/terrain-grid) made from Copernicus DEM GLO-90. The
+  formula was developed with the heights of the
+  [Open-Meteo elevation API](https://open-meteo.com/en/docs/elevation-api), from the same model at full resolution.
 
 `ThermalTerrainForecastTest` holds reference numbers from the implementation the formula was developed with.
 
@@ -401,10 +414,10 @@ one per browser page), whichever forecast screen shows the list, also after the 
 between. Each model keeps its own six, so a switch to another model and back within the update
 loads nothing again. A tap on "Load forecast" is not counted: it is one request the user asked for.
 With a run every three hours that is at most 48 forecasts a day for each model the list is shown
-with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from the list also asks once for its terrain heights, as its
-chart would; that request is not in the 739 and is made once per place, stored for later. Android
-keeps the 30 newest saved forecasts over all places and models, so with more favourites, or two
-models, the oldest fall back to "Load forecast".
+with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from
+the list also needs its terrain heights, as its chart does; they come from the project's own files,
+and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
+places and models, so with more favourites, or two models, the oldest fall back to "Load forecast".
 
 ## Moist adiabats of the Stüve grid
 

@@ -26,6 +26,9 @@ import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.data.search.DefaultPlaceSearch
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
+import com.cloudbasepredictor.data.terrain.CachingTerrainCellSource
+import com.cloudbasepredictor.data.terrain.KtorTerrainCellSource
+import com.cloudbasepredictor.data.terrain.TerrainGrid
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
 import dev.zacsweers.metro.AppScope
@@ -143,14 +146,20 @@ object NetworkModule {
     @SingleIn(AppScope::class)
     fun provideTerrainHeightsRepository(
         context: Context,
-        remoteDataSource: OpenMeteoRemoteDataSource,
+        httpClient: HttpClient,
         placeRepository: PlaceRepository,
         @ApplicationScope scope: CoroutineScope,
     ): TerrainHeightsRepository = TerrainHeightsRepository(
         storage = SharedPreferencesKeyValueStorage(
             context.getSharedPreferences("terrain_heights", Context.MODE_PRIVATE),
         ),
-        fetch = remoteDataSource::getTerrainHeights,
+        fetch = TerrainGrid(
+            source = CachingTerrainCellSource(
+                published = KtorTerrainCellSource(httpClient),
+                directory = File(context.cacheDir, CachingTerrainCellSource.DIRECTORY),
+            ),
+            scope = scope,
+        )::heightsAround,
         favoritePlaces = { placeRepository.observeFavoritePlaces().first() },
         scope = scope,
     )

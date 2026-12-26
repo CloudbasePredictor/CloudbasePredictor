@@ -2,6 +2,9 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.data.remote.RemoteApiException
+import com.cloudbasepredictor.data.storage.readOrNull
+import com.cloudbasepredictor.data.storage.rethrowError
+import com.cloudbasepredictor.data.storage.writeAtomically
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -218,27 +221,10 @@ internal fun ensureSuccess(response: HttpResponse) {
     }
 }
 
-internal fun readOrNull(file: File): ByteArray? =
-    runCatching { file.takeIf(File::isFile)?.readBytes() }.rethrowError().getOrNull()
-
-/** Only exceptions mean an unusable file; an [Error] such as [OutOfMemoryError] must not be hidden. */
 private fun <T : Any> Json.decodeOrNull(serializer: KSerializer<T>, bytes: ByteArray): T? =
     runCatching { decodeFromString(serializer, bytes.decodeToString()) }
         .rethrowError()
         .getOrNull()
-
-private fun <T> Result<T>.rethrowError(): Result<T> = onFailure { if (it is Error) throw it }
-
-/** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */
-internal fun writeAtomically(file: File, bytes: ByteArray): Boolean {
-    val stored = runCatching {
-        file.parentFile?.mkdirs()
-        val temporary = File(file.parentFile, "${file.name}.tmp")
-        temporary.writeBytes(bytes)
-        temporary.renameTo(file).also { renamed -> if (!renamed) temporary.delete() }
-    }.rethrowError().onFailure { error -> Timber.w(error, "Could not store a launch-site snapshot file") }
-    return stored.getOrDefault(false)
-}
 
 internal fun sha256(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

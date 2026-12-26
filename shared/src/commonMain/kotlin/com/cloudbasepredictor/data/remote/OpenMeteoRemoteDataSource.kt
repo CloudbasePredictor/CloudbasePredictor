@@ -8,7 +8,6 @@ import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.forecastDaysAsked
 import io.ktor.http.HttpStatusCode
-import kotlinx.io.IOException
 
 class OpenMeteoRemoteDataSource(
     private val openMeteoApi: OpenMeteoApi,
@@ -50,23 +49,6 @@ class OpenMeteoRemoteDataSource(
         } catch (exception: IllegalArgumentException) {
             throw InvalidRemoteDataException(exception)
         }
-    }
-
-    /** The heights at the [terrainSamplePoints], or null when the service does not give all of them. */
-    suspend fun getTerrainHeights(latitude: Double, longitude: Double): List<Double>? {
-        val points = terrainSamplePoints(latitude, longitude)
-        val answer = try {
-            openMeteoApi.getElevations(points).elevation
-        } catch (exception: RemoteApiException) {
-            // The wait that the service asks for is for every request of the app, not only this one.
-            if (exception.statusCode == HTTP_TOO_MANY_REQUESTS) throw exception
-            emptyList()
-        } catch (_: InvalidRemoteDataException) {
-            emptyList()
-        } catch (_: IOException) {
-            emptyList()
-        }
-        return answer.filterNotNull().filter(Double::isFinite).takeIf { it.size == points.size }
     }
 
     /**
@@ -147,5 +129,3 @@ private class ForecastVariables(
 }
 
 private val NOT_A_VARIABLE_NAME = Regex("[^A-Za-z0-9_]+")
-
-private const val HTTP_TOO_MANY_REQUESTS = 429

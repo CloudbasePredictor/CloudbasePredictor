@@ -41,6 +41,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
 import com.cloudbasepredictor.ui.components.readableContentWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -207,6 +211,18 @@ fun AboutScreen(
                             ),
                             detail = stringResource(R.string.about_open_meteo_detail),
                             relatedLinks = listOf(DataSourceLink(title = "CC BY 4.0", url = CC_BY_4_URL)),
+                            linkColor = linkColor,
+                            onOpenUrl = ::openUrl,
+                        )
+                    },
+                )
+
+                DataSourceGroup(
+                    label = stringResource(R.string.about_terrain_label),
+                    content = {
+                        ProviderBlock(
+                            primaryLink = DataSourceLink(title = TERRAIN_DATA_NAME, url = TERRAIN_DATA_URL),
+                            detail = "$TERRAIN_DATA_NOTICE\n\n$TERRAIN_DATA_LIABILITY",
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )

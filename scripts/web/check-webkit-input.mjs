@@ -6,7 +6,13 @@ import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url";
 import { devices, webkit } from "playwright";
 import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
-import { foehnPressureBody, forecastFixtureForToday, isFoehnPressureRequest } from "./forecast-fixture.mjs";
+import {
+  foehnPressureBody,
+  forecastFixtureForToday,
+  isFoehnPressureRequest,
+  TERRAIN_CELL_URL,
+  terrainCellBody,
+} from "./forecast-fixture.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
@@ -20,10 +26,6 @@ const reportPath = resolve(
 const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/fixtures/simulated/brauneck_icon_seamless_20260418.json",
-);
-const terrainHeightsBody = readFileSync(
-  resolve(repositoryRoot, "app/src/main/assets/simulated/brauneck_terrain_heights.json"),
-  "utf8",
 );
 const DEVICE_NAME = "iPhone 15";
 const POLL_INTERVAL_MILLIS = 100;
@@ -396,10 +398,6 @@ async function installDeterministicRoutes(browserContext) {
     if (method !== "GET" && method !== "OPTIONS") {
       apiState.failures.push(`Unexpected forecast method: ${method}`);
     }
-    if (url.pathname === "/v1/elevation") {
-      await fulfillJson(route, method === "OPTIONS" ? "{}" : terrainHeightsBody);
-      return;
-    }
     // The forecast near the Alps also asks for the foehn pressure; it is no forecast request.
     if (isFoehnPressureRequest(url)) {
       await fulfillJson(route, method === "OPTIONS" ? "{}" : foehnPressureBody(url));
@@ -421,6 +419,11 @@ async function installDeterministicRoutes(browserContext) {
       });
     }
     await fulfillJson(route, method === "OPTIONS" ? "{}" : forecastBody());
+  });
+
+  await browserContext.route(TERRAIN_CELL_URL, async (route) => {
+    const [, south, west] = route.request().url().match(TERRAIN_CELL_URL);
+    await fulfillJson(route, terrainCellBody(Number(south), Number(west)));
   });
 
   await browserContext.route("https://tiles.openfreemap.org/styles/liberty**", async (route) => {

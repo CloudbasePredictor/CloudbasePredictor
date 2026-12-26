@@ -4,7 +4,6 @@ import com.cloudbasepredictor.data.places.DayKind
 import com.cloudbasepredictor.data.places.NoFlyingReason
 import com.cloudbasepredictor.data.places.summarizeForecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.ui.screens.forecast.buildCloudChartFromData
@@ -81,10 +80,10 @@ class ShowcaseDataTest {
         val forecast = json.decodeFromString<OpenMeteoHourlyForecastResponse>(
             File(ASSETS, "brauneck_showcase.json").readText(),
         )
-        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(
+        val terrain = json.decodeFromString<List<Double>>(
             File(ASSETS, "brauneck_terrain_heights.json").readText(),
         )
-        return forecast.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull())
+        return forecast.toHourlyForecastData().copy(terrainHeightsM = terrain)
     }
 
     private companion object {

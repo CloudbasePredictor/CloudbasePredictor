@@ -42,7 +42,6 @@ import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
@@ -318,9 +317,6 @@ class ForecastRouteInstrumentedTest {
         InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(
                 object : OpenMeteoApi {
-                    override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse =
-                        throw IOException("Unused")
-
                     override suspend fun getSeaLevelPressure(
                         points: List<GeoPoint>,
                         model: String,

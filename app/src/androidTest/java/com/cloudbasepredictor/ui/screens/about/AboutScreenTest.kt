@@ -52,6 +52,18 @@ class AboutScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
 
+        // The licence of the terrain heights asks for these sentences word for word, in every language.
+        listOf(
+            "produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH " +
+                "2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+            "The organisations in charge of the Copernicus programme by law or by delegation do not incur any " +
+                "liability for any use of the Copernicus WorldDEM™-90",
+        ).forEach { sentence ->
+            composeRule.onNodeWithText(sentence, substring = true)
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
+
         composeRule.onAllNodesWithText("Map tiles", substring = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("Esri attribution", substring = true).assertCountEquals(0)
     }

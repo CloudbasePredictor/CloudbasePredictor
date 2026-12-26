@@ -81,8 +81,8 @@ class AppPlacesOverviewSource(
         val forecast = requireNotNull(forecastRepository.loadForecast(place, model = model).toLoadedForecast()) {
             "A loaded forecast has its hourly data."
         }
-        // The chart of the place asks for its terrain once; the summary waits for it to draw the same.
-        if (real) terrainHeightsRepository.awaitHeights(place.latitude, place.longitude, forecast.fetchedAtMillis)
+        // The summary waits a moment for the terrain, to say the same as the chart of the place.
+        if (real) terrainHeightsRepository.awaitHeights(place.latitude, place.longitude)
         return summaries.summarize(place, model, forecast, keep = real)
     }
 

@@ -97,8 +97,9 @@ The browser gate verifies:
 - the Favorites dialog clicked through the accessibility tree, as a screen reader
   does: the bin asks, and Cancel and Delete of the question answer it, while the
   list stays open; `Close` closes it;
-- the terrain heights: a request has 25 points, a place asks once and not again
-  after a reload, and a place left after 1.5 seconds does not ask;
+- the terrain heights: two places in one cell of the terrain grid share the request
+  for its file, a place does not ask again after a reload, and flat land takes no
+  request;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite

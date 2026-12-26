@@ -92,3 +92,22 @@ export function foehnPressureBody(url, now = new Date()) {
 export function isFoehnPressureRequest(url) {
   return url.pathname === "/v1/forecast" && url.searchParams.get("hourly") === "pressure_msl";
 }
+
+/** The files of the terrain grid; the groups are the south and the west edge of the cell. */
+export const TERRAIN_CELL_URL = /^https:\/\/cloudbasepredictor\.github\.io\/terrain-grid\/v1\/(-?\d+)\/(-?\d+)\.json$/u;
+
+/** A file of the terrain grid for a cell that lies at 440 m throughout, in coarse steps of 0.1 degrees. */
+export function terrainCellBody(south, west) {
+  const [rows, columns] = [15, 15];
+  return JSON.stringify({
+    south: south - 0.2,
+    west: west - 0.2,
+    rowsPerDegree: 10,
+    columnsPerDegree: 10,
+    rows,
+    columns,
+    stepM: 10,
+    // Each height is the change against its neighbour: 44 steps up, then none.
+    heights: "{".padEnd(rows * columns, "O"),
+  });
+}

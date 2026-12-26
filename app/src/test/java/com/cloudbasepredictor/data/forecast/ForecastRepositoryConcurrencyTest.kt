@@ -9,7 +9,6 @@ import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoDailyResponse
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
@@ -133,14 +132,17 @@ class ForecastRepositoryConcurrencyTest {
     fun terrainHeightsJoinTheShownForecastAndOutliveItsRecord() = runBlocking {
         val terrain = InMemoryKeyValueStorage()
         val fixture = Fixture(terrain = terrain)
+        // The forecast asks for the terrain and does not wait for it.
         fixture.load()
+        assertEquals(1, fixture.terrainRequests)
         assertNull(fixture.shownHeights())
 
+        fixture.terrainAnswer.complete(HEIGHTS)
         withTimeout(10_000) {
             val shown = requireNotNull(fixture.repository.peek(PLACE, MODEL))
             fixture.repository.withTerrain(PLACE, shown).first { it.hourlyData?.terrainHeightsM != null }
         }
-        assertEquals(1, fixture.api.elevationRequests)
+        assertEquals(1, fixture.terrainRequests)
 
         fixture.repository.clearAllCaches()
         fixture.load()
@@ -148,7 +150,7 @@ class ForecastRepositoryConcurrencyTest {
         val restarted = Fixture(terrain = terrain)
         restarted.load()
         assertEquals(HEIGHTS, restarted.shownHeights())
-        assertEquals(0, restarted.api.elevationRequests)
+        assertEquals(0, restarted.terrainRequests)
     }
 
     @Test
@@ -567,6 +569,8 @@ class ForecastRepositoryConcurrencyTest {
         val errors = DatabaseErrorManager(context, FakeSharedPreferences())
         val api = FakeApi(networkGate, model)
         var nowMillis = NOW
+        var terrainRequests = 0
+        val terrainAnswer = CompletableDeferred<List<Double>?>()
         val repository = InMemoryForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
             dataSourceRepository = sources,
@@ -574,7 +578,10 @@ class ForecastRepositoryConcurrencyTest {
             forecastCacheStore = store,
             terrainHeightsRepository = TerrainHeightsRepository(
                 storage = terrain,
-                fetch = OpenMeteoRemoteDataSource(api)::getTerrainHeights,
+                fetch = { _, _ ->
+                    terrainRequests += 1
+                    terrainAnswer.await()
+                },
                 favoritePlaces = { emptyList() },
                 scope = CoroutineScope(Dispatchers.Unconfined),
             ),
@@ -647,13 +654,7 @@ class ForecastRepositoryConcurrencyTest {
         var expectedForecastDays = 1
         var failure: Exception? = null
 
-        var elevationRequests = 0
         var forecastRequests = 0
-
-        override suspend fun getElevations(points: List<GeoPoint>): OpenMeteoElevationResponse {
-            elevationRequests += 1
-            return OpenMeteoElevationResponse(HEIGHTS)
-        }
 
         override suspend fun getSeaLevelPressure(
             points: List<GeoPoint>,

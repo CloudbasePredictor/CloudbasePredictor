@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.forecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
+import com.cloudbasepredictor.data.terrain.FLAT_TERRAIN_HEIGHTS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -28,6 +29,12 @@ class ThermicChartTerrainTest {
         assertTrue(chart.slotAt(13).dryTopExcessC > 1f)
         val strengths = chart.cells.filter { it.startMinuteOfDayLocal == 13 * 60 }.map { it.strengthMps }
         assertTrue(strengths.distinct().size > 1)
+    }
+
+    @Test
+    fun flatLandWithoutHeightsIsKnownTerrain() {
+        assertEquals(thermicChart(FLAT_HEIGHTS), thermicChart(FLAT_TERRAIN_HEIGHTS))
+        assertNotEquals(thermicChart(null), thermicChart(FLAT_TERRAIN_HEIGHTS))
     }
 
     @Test

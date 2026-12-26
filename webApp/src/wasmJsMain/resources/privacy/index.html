@@ -36,7 +36,7 @@ a{color:#7fcfe8}
 <main>
 <a class="home" href="../">Cloudbase Predictor</a>
 <h1>Privacy policy</h1>
-<p class="updated">Last updated: 24 December 2026</p>
+<p class="updated">Last updated: 26 December 2026</p>
 
 <p>Cloudbase Predictor is free, open-source software (GNU GPL v3.0 or later), published by CloudbasePredictor. Its complete source code is public at <a href="https://github.com/CloudbasePredictor/CloudbasePredictor">github.com/CloudbasePredictor/CloudbasePredictor</a>, so every statement in this policy can be checked in the code. This policy covers the Android app and the web app on this site.</p>
 
@@ -47,7 +47,7 @@ a{color:#7fcfe8}
 <li>Your favourite places, settings, the last map position, downloaded forecasts and the terrain heights around places you opened are stored in the app's private storage on your device.</li>
 <li>The app also keeps a copy of your favourite places (name and coordinates), together with your units, map layer, theme and "start with favourites" settings, in its private settings file. This settings file is what Android backup to your own Google account and device-to-device transfer carry, so your favourites and these settings return when you set up a new phone. On Android 12 and later, the app includes it in cloud backup only when Android encrypts that backup end-to-end.</li>
 <li>When you share your favourites, the link holds the names and coordinates of your favourite places after <code>#</code>, the part of a link that a browser does not send to the server, and it goes only to the people and apps you send it to.</li>
-<li>To load maps and launch sites faster, the app keeps a cache of map tiles and of launch-site data in its private storage.</li>
+<li>To load maps and launch sites faster, the app keeps a cache of map tiles, of launch-site data and of terrain heights in its private storage.</li>
 <li>You can remove favourites in the app at any time. Clearing the app's storage or uninstalling the app deletes all app data from your device. To remove the copy in your Google account, turn off backup in your phone's settings (for example Settings &gt; Google &gt; All services &gt; Backup); see Google's help on <a href="https://support.google.com/android/answer/2819582">backing up your Android device</a>.</li>
 </ul>
 
@@ -60,9 +60,9 @@ a{color:#7fcfe8}
 <h2>3. Connections the app makes</h2>
 <p>The app connects directly from your device, always over encrypted HTTPS, to these services:</p>
 <ul>
-<li><strong>Open-Meteo</strong> (api.open-meteo.com), for forecasts: the latitude and longitude of the place you selected and of 24 points up to 10 km around it, for the terrain heights, the forecast model, the number of forecast days and the list of weather values to return. When you select your own position on the map, these coordinates describe where you are.</li>
+<li><strong>Open-Meteo</strong> (api.open-meteo.com), for forecasts: the latitude and longitude of the place you selected, the forecast model, the number of forecast days and the list of weather values to return. When you select your own position on the map, these coordinates describe where you are.</li>
 <li><strong>Map tile servers</strong>, for the map area you view, from the map layer you choose: OpenFreeMap (default), OpenTopoMap, NASA GIBS or Esri World Imagery.</li>
-<li><strong>The project's website on GitHub Pages</strong> (cloudbasepredictor.github.io), for launch-site data of the area you view. You can turn launch sites off in Settings.</li>
+<li><strong>The project's website on GitHub Pages</strong> (cloudbasepredictor.github.io), for launch-site data of the area you view, which you can turn off in Settings, and for the terrain heights around the place of a forecast: the address of the requested file names the cell of one degree of latitude and longitude that the place lies in.</li>
 </ul>
 <p>Each service receives the request itself and your IP address. The Android app identifies itself in each request as <code>CloudbasePredictor/&lt;version&gt; (Android; +https://github.com/CloudbasePredictor/CloudbasePredictor)</code>. Each service handles this under its own terms and privacy policy:</p>
 <ul>
@@ -77,7 +77,7 @@ a{color:#7fcfe8}
 
 <h2>4. The web app</h2>
 <ul>
-<li>The web app at <a href="https://cloudbasepredictor.github.io/CloudbasePredictor/">cloudbasepredictor.github.io/CloudbasePredictor</a> is served by GitHub Pages and keeps your favourite places, settings and the last map position in your browser's local storage, and downloaded forecasts in your browser's IndexedDB, for this site only. Clearing this site's data in your browser deletes them.</li>
+<li>The web app at <a href="https://cloudbasepredictor.github.io/CloudbasePredictor/">cloudbasepredictor.github.io/CloudbasePredictor</a> is served by GitHub Pages and keeps your favourite places, settings, the last map position and the terrain heights around places you opened in your browser's local storage, and downloaded forecasts in your browser's IndexedDB, for this site only. Clearing this site's data in your browser deletes them.</li>
 <li>When you tap "Use my location", your browser asks for your permission. The web app then uses your position once to centre the map and select that place. As on Android, the map then loads map tiles and launch-site data for the area around you.</li>
 <li>The web app shows the coordinates of the selected place in the address bar after <code>#</code>, so they are kept in your browser history and included in any link you share.</li>
 <li>The web app connects to the same services as the Android app, from your browser, with the identifier your browser sends.</li>

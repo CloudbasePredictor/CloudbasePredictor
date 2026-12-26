@@ -3,7 +3,6 @@ package com.cloudbasepredictor.data.places
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
@@ -214,9 +213,8 @@ class ForecastSummaryFixtureTest {
     ).toHourlyForecastData()
 
     private fun readTerrain(): List<Double> = json.decodeFromString(
-        OpenMeteoElevationResponse.serializer(),
         File(SIMULATED_DIR, "brauneck_terrain_heights.json").readText(),
-    ).elevation.filterNotNull()
+    )
 
     private fun HourlyForecastData.withEveryHour(
         change: (com.cloudbasepredictor.data.remote.HourlyPoint) -> com.cloudbasepredictor.data.remote.HourlyPoint,

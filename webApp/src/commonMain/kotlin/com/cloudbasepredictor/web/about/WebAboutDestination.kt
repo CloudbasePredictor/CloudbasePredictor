@@ -37,6 +37,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.data.map.NASA_GIBS_SOURCE_NAME
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
+import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
 import com.cloudbasepredictor.ui.screens.about.ThirdPartyLicenses
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.web.WebBuildConfig
@@ -113,6 +117,16 @@ fun WebAboutDestination(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                }
+                AboutProvider(title = strings.aboutTerrain) {
+                    AboutLink(title = TERRAIN_DATA_NAME, url = TERRAIN_DATA_URL, onOpenUrl = openUrl)
+                    listOf(TERRAIN_DATA_NOTICE, TERRAIN_DATA_LIABILITY).forEach { sentence ->
+                        Text(
+                            text = sentence,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
                 AboutProvider(title = strings.launchSitesTitle) {
                     AboutLink(title = "ParaglidingEarth", url = PARAGLIDINGEARTH_URL, onOpenUrl = openUrl)

@@ -35,7 +35,7 @@ Source of each day:
 
 ## brauneck_terrain_heights.json
 
-The answer of the Open-Meteo elevation API for the same place: 25 terrain heights in metres, the place itself and
+25 terrain heights in metres around the same place, recorded from the Open-Meteo elevation API: the place itself and
 then 8 directions clockwise from north at 2, 5 and 10 km.
 
 ## showcase_places.json

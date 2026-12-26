@@ -5,7 +5,6 @@ import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.OpenMeteoElevationResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
 import com.cloudbasepredictor.model.SavedPlace
@@ -41,7 +40,7 @@ class SimulatedForecastDataSource @Inject constructor(
 
     private fun readShowcase(): Showcase {
         val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(readAsset(ASSET_PATH))
-        val terrain = json.decodeFromString<OpenMeteoElevationResponse>(readAsset(TERRAIN_ASSET_PATH))
+        val terrain = json.decodeFromString<List<Double>>(readAsset(TERRAIN_ASSET_PATH))
         val places = json.decodeFromString<RecordedPlaces>(readAsset(PLACES_ASSET_PATH)).places.map { recorded ->
             ShowcasePlace(
                 place = SavedPlace(recorded.name, recorded.name, recorded.latitude, recorded.longitude),
@@ -49,7 +48,7 @@ class SimulatedForecastDataSource @Inject constructor(
             )
         }
         return Showcase(
-            brauneck = response.toHourlyForecastData().copy(terrainHeightsM = terrain.elevation.filterNotNull()),
+            brauneck = response.toHourlyForecastData().copy(terrainHeightsM = terrain),
             places = places,
         )
     }

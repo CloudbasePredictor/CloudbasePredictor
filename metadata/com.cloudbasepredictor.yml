@@ -4,11 +4,11 @@ AntiFeatures:
       imagery service.
   TetheredNet:
     en-US: Forecasts use the fixed Open-Meteo API endpoint. Launch sites use the project's
-      weekly copy of ParaglidingEarth data at the fixed cloudbasepredictor.github.io
-      address. Bundled map layers use fixed hosted services
-      from OpenFreeMap, OpenTopoMap, NASA GIBS, and Esri World Imagery. Users can
-      choose between bundled map layers and can disable launch sites, but cannot configure
-      alternate service instances.
+      weekly copy of ParaglidingEarth data, and terrain heights the project's own files,
+      both at the fixed cloudbasepredictor.github.io address. Bundled map layers use
+      fixed hosted services from OpenFreeMap, OpenTopoMap, NASA GIBS, and Esri World
+      Imagery. Users can choose between bundled map layers and can disable launch sites,
+      but cannot configure alternate service instances.
 Categories:
   - Weather
 License: GPL-3.0-or-later
