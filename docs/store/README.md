@@ -61,9 +61,13 @@ How the script works:
 - The map camera is positioned with test location providers
   (`cmd location providers`) and the app's "Current location" button, then
   zoomed with mouse-wheel events.
-- Favourites are added through the app's "Add manually" dialog with the
-  bundled launch-site coordinates; Brauneck is saved with the forecast-screen
-  star.
+- Favourites are added through "Add manually" in the list of places: first
+  the showcase places of the Simulated data (Wallberg, Blomberg, Herzogstand,
+  Nebelhorn, Bassano), each with a week of its own; Brauneck is saved with the
+  forecast-screen star. The list of places (07) is taken on the simulated day
+  with the device location in Lenggries, below the Brauneck, after a tap on
+  "Load forecast" of each row that asks for it. The three Swiss summits of the
+  map overview (01) are saved only after that.
 - The dark views start from a second clean installation, so both themes show the
   same altitude range.
 - Raw captures go to `build/store/raw/`; the script converts them to opaque
@@ -71,7 +75,10 @@ How the script works:
   device to `build/store/fonts/` for the feature graphic.
 
 The screenshots were captured at commit `f1385d8`, the first with the showcase
-days of the Simulated data, on a 1080×1920 emulator at density 420.
+days of the Simulated data, on a 1080×1920 emulator at density 420; the map
+(01), the launch-site card (02) and the list of places (07) again with the map
+of search bar chips and sheets, from the release build of the branch that
+brought them.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
