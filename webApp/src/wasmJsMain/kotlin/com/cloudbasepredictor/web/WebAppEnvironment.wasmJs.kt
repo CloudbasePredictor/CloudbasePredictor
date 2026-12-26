@@ -121,7 +121,6 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             nowMillis = ::browserCurrentTimeMillis,
         ),
         localTimeFormat = ::BrowserLocalTimeFormat,
-        nowMillis = ::browserCurrentTimeMillis,
         launchSiteRepository = launchSiteRepository,
         placeSearch = DefaultPlaceSearch(
             favorites = favoritePlaceStore::readAll,

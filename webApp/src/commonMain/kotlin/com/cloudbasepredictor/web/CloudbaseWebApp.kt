@@ -268,15 +268,16 @@ private fun FavoritesList(
     onShareClick: () -> Unit,
     edits: WebFavoriteEdits,
 ) {
-    val repository = environment.forecastRepository
     val scope = rememberCoroutineScope()
-    val state = rememberFavoritesPlacesState(environment.placesOverviewSource, repository::now)
+    val state = rememberFavoritesPlacesState(environment.placesOverviewSource, environment.nowMillis)
     val isVisible by environment.isPageVisible.collectAsState()
     val deviceLocation by mapPlaces.deviceLocation.collectAsState()
     val model = preferences.forecastModel
     FavoritesPlacesEffects(state, favoritePlaces, model, isVisible)
     val forecastTexts = LocalWebStrings.current.forecast
-    val days = remember(forecastTexts, timeFormat) { placesSheetDays(repository.now(), timeFormat, forecastTexts) }
+    val days = remember(forecastTexts, timeFormat) {
+        placesSheetDays(environment.nowMillis(), timeFormat, forecastTexts)
+    }
     val openForecast: (SavedPlace, WebForecastDay?) -> Unit = { place, day ->
         environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
         onPlaceSelected(place, day)
@@ -287,7 +288,7 @@ private fun FavoritesList(
         model = model,
         days = days,
         units = preferences.unitPreset.resolveDisplayUnits(),
-        nowMillis = repository.now(),
+        nowMillis = environment.nowMillis(),
         onPlaceSelected = { place -> openForecast(place, null) },
         onDaySelected = { place, date ->
             val index = days.indexOfFirst { it.date == date }

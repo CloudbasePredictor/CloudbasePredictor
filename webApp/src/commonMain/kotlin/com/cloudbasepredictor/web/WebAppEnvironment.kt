@@ -39,7 +39,6 @@ class WebAppEnvironment(
     val recentPlaces: RecentPlacesStore,
     /** Local days and times for the Recent sheet, in the language of this BCP-47 tag. */
     val localTimeFormat: (languageTag: String) -> LocalTimeFormat,
-    val nowMillis: () -> Long,
     val systemLanguageTag: String? = null,
     /** The places of the link of shared favorites that opened the page, if one did. */
     val incomingFavorites: List<SharedFavorite>? = null,
