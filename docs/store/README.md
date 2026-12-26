@@ -48,8 +48,10 @@ How the script works:
   drives the app with uiautomator dumps and `adb shell input` events.
 - Forecast views use the app's **Simulated** data source (Settings > Data
   source): five recorded Open-Meteo ICON Seamless days for Brauneck
-  (`app/src/main/assets/simulated/`), whose dates the app moves to today. The
-  views show the first of them, a day of strong thermals. While those views are
+  (`app/src/main/assets/simulated/`), whose dates the app moves to today. Each
+  view is taken on the day that shows it best (`FORECAST_VIEWS`): thermic and
+  the sounding on the thermals day, wind with the foehn strip on the foehn day,
+  clouds on the thunderstorm day. While those views are
   captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin, which
   fixes the day chips and the status bar; the clock and time zone are restored
   afterwards.
