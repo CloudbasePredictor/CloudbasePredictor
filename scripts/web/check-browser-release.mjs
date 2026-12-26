@@ -2647,8 +2647,9 @@ async function exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecast
     return { before, after, isFromYou };
   };
 
-  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
-  await client.send("Emulation.setGeolocationOverride", { latitude: 47.37, longitude: 8.54, accuracy: 10 });
+  // The location is allowed only once the list has been seen without it: a map that may use it finds the
+  // device by itself, maybe before the list opens.
+  await client.send("Browser.resetPermissions");
   await openWithFavorites(client, mapUrl, { width: 390, height: 844 }, [MOCK_FAVORITE, zurich]);
   await waitForExpression(
     client,
@@ -2675,6 +2676,8 @@ async function exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecast
   const sheetTop = (await nodeBounds(client, unlocated.find(isPlacesHeading).backendDOMNodeId)).y;
   await clickPoint(client, { x: 195, y: Math.max(20, sheetTop / 2) });
   await waitForAccessibility(client, (nodes) => !isPlacesListOpen(nodes), timeout, "favorites closed");
+  await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+  await client.send("Emulation.setGeolocationOverride", { latitude: 47.37, longitude: 8.54, accuracy: 10 });
   await evaluate(client, `document.querySelector(".cloudbase-map-geolocate").click()`);
   await waitForExpression(client, `document.querySelector(".cloudbase-device-location") !== null`, timeout, "device");
   await clickAccessibleControl(client, "Favorites", timeout);
