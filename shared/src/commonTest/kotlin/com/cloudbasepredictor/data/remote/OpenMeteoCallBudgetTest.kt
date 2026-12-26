@@ -248,12 +248,12 @@ class OpenMeteoCallBudgetTest {
     }
 
     @Test
-    fun anAnswer429WithoutAWaitStopsFor15Minutes() = runTest {
+    fun anAnswer429WithoutAWaitStopsForAMinute() = runTest {
         val app = app()
         answer = { json(it, HttpStatusCode.TooManyRequests) }
         assertFailsWith<RemoteApiException> { app.search() }
 
-        assertEquals(15 * 60 * SECOND, assertFailsWith<RemoteApiException> { app.search() }.retryAfterMillis)
+        assertEquals(60 * SECOND, assertFailsWith<RemoteApiException> { app.search() }.retryAfterMillis)
     }
 
     @Test

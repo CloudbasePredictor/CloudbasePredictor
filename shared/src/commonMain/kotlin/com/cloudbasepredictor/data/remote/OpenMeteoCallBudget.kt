@@ -173,8 +173,8 @@ class OpenMeteoCallBudget(
         const val STOP_SHARE = 0.5
         const val UNASKED_SHARE = 0.5
 
-        /** For an answer 429 that names no wait. */
-        const val UNNAMED_WAIT_MILLIS = 15L * 60L * 1000L
+        /** For an answer 429 that names no wait: too many requests at once. A used up limit names one. */
+        const val UNNAMED_WAIT_MILLIS = 60_000L
     }
 }
 
