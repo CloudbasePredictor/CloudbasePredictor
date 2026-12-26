@@ -2,6 +2,8 @@ package com.cloudbasepredictor.di
 
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
+import com.cloudbasepredictor.data.datasource.RecordedFoehnPressure
+import com.cloudbasepredictor.data.datasource.SimulatedFoehnPressure
 import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
 import com.cloudbasepredictor.data.foehn.SharedPrefsFoehnDisplayRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
@@ -54,6 +56,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract val InMemoryDataSourceRepository.bindDataSourceRepository: DataSourceRepository
+
+    @Binds
+    abstract val RecordedFoehnPressure.bindSimulatedFoehnPressure: SimulatedFoehnPressure
 
     @Binds
     abstract val SharedPrefsThemeRepository.bindThemeRepository: ThemeRepository

@@ -47,10 +47,14 @@ How the script works:
 - It installs the APK on a clean state (uninstall, then `adb install -g`) and
   drives the app with uiautomator dumps and `adb shell input` events.
 - Forecast views use the app's **Simulated** data source (Settings > Data
-  source): a bundled Open-Meteo ICON Seamless snapshot for Brauneck from
-  18 April 2026 (`app/src/main/assets/simulated/`). While those views are
-  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin so the
-  day chips match the data; the clock and time zone are restored afterwards.
+  source): five recorded Open-Meteo ICON Seamless days for Brauneck
+  (`app/src/main/assets/simulated/`), whose dates the app moves to today. Each
+  view is taken on the day that shows it best (`FORECAST_VIEWS`): thermic and
+  the sounding on the thermals day, wind with the foehn strip on the foehn day,
+  clouds on the thunderstorm day. While those views are
+  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin, which
+  fixes the day chips and the status bar; the clock and time zone are restored
+  afterwards.
 - The map and launch-site views use live map tiles (OpenFreeMap), so the
   device needs network access. Launch sites come from the snapshot bundled in
   the APK.
@@ -66,7 +70,8 @@ How the script works:
   24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
   device to `build/store/fonts/` for the feature graphic.
 
-The screenshots were captured from master at commit `f21d2e6`.
+The screenshots were captured at commit `f1385d8`, the first with the showcase
+days of the Simulated data, on a 1080×1920 emulator at density 420.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,

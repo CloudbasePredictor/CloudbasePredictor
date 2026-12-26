@@ -222,7 +222,7 @@ The browser gate verifies:
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the
-repository's simulated Brauneck snapshot with its dates moved to today. This keeps the test focused on
+repository's recorded Brauneck test day (`app/src/fixtures/simulated/`) with its dates moved to today. This keeps the test focused on
 production Kotlin/Wasm networking, presentation, navigation, and persistence
 code while remaining deterministic. The production application does not contain
 or use these mocks.

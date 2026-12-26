@@ -236,7 +236,7 @@ class InMemoryForecastRepository @Inject constructor(
                 )
             }
             DataSourcePreference.SIMULATED -> {
-                val hourlyData = simulatedForecastDataSource.loadForecastData(clock.nowMillis())
+                val hourlyData = simulatedForecastDataSource.loadForecastData(place, clock.nowMillis())
                 val now = clock.nowMillis()
                 ForecastSnapshot(
                     updatedAtUtcMillis = now,
