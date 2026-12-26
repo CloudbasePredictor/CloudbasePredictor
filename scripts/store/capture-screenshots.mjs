@@ -434,14 +434,27 @@ function captureMapOverview() {
   capture("map-launch-sites");
 }
 
+// The favorites are the list of places: on the simulated day and near the places, each row shows the
+// days of its forecast and a short distance.
 function captureFavourites() {
+  setLocation(MAP_OVERVIEW_CENTER);
+  setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
   tapLabel("Favorites");
   findNode(BRAUNECK.name);
+  // A row that was never opened asks before it loads its forecast.
+  for (let attempt = 0; attempt < MANUAL_FAVOURITES.length + 1; attempt += 1) {
+    const load = readNodes().find((node) => node.text === "Load forecast");
+    if (!load) break;
+    tapPoint(load);
+    sleep(VIEW_SETTLE_MS);
+  }
   sleep(1500);
   capture("favourites");
   // The favorites are a sheet without a Cancel button; Back closes it.
   shell("input keyevent KEYCODE_BACK");
   sleep(700);
+  restoreDeviceTime();
+  setLocation(PARKED_LOCATION);
 }
 
 // Starts from a clean installation, so both themes show the same altitude range.
