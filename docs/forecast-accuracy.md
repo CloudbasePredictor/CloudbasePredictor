@@ -360,7 +360,7 @@ of one sector out of the scoring of both, so their ranges are wide.
   days (90 % range -4.5 to +14.8) at 0.2 points fewer false alarms.
 - **Numbers.** The Brier skill of the foehn number rises by 0.037 from March to October, 0.056 over the year and
   0.120 from November to February; that of the dangerous-foehn number by 0.018, 0.043 and 0.092. The ranges over the
-  year and in winter lie above zero.
+  year and in winter lie at or above zero.
 - **Days with cold air in the valley, March to October.** Without the step the app stated 36 % for these days, and
   19 % were measured; with the step it states 20 %. Dangerous foehn: 13 % stated without the step, 5 % with it,
   5 % measured.
