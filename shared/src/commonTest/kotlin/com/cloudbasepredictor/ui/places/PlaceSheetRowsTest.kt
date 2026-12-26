@@ -81,6 +81,29 @@ class PlaceSheetRowsTest {
     }
 
     @Test
+    fun recent_listsAFavoriteOnceWithItsNewestTime() {
+        val now = PlacesSheetPreviewData.NOW_MILLIS
+        val favorite = SavedPlace("fav", "Brauneck, Bavaria", 47.6631, 11.5217, isFavorite = true)
+        // About 100 m from the site, on its other side.
+        val neighbour = SavedPlace("next", "Brauneck east", 47.6637, 11.5245, isFavorite = true)
+        val recent = listOf(
+            RecentPlace("Brauneck, Bavaria", 47.6631, 11.5217, RecentPlaceKind.FAVORITE, now - HOUR * 2),
+            // The launch site 124 m from the favorite.
+            RecentPlace("Brauneck", 47.6634, 11.5233, RecentPlaceKind.FAVORITE, now - HOUR),
+        )
+        fun rows(favorites: List<SavedPlace>) =
+            recentSheetRows(recent, favorites, now, PlacesSheetPreviewData.timeFormat, texts)
+
+        val row = rows(listOf(favorite)).single()
+        assertEquals("Brauneck, Bavaria", row.title)
+        assertEquals("Favorite · today, 17:00", row.detail)
+        assertEquals(favorite, row.favorite)
+        // Without the favorite they are two places again, and so they are with a favorite of their own each.
+        assertEquals(listOf("Brauneck", "Brauneck, Bavaria"), rows(emptyList()).map { it.title })
+        assertEquals(listOf(neighbour, favorite), rows(listOf(favorite, neighbour)).map { it.favorite })
+    }
+
+    @Test
     fun openedAt_namesTheWeekdayWithinAWeekAndTheDateBefore() {
         val now = PlacesSheetPreviewData.NOW_MILLIS
         val format = PlacesSheetPreviewData.timeFormat
