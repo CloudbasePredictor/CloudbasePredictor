@@ -9,7 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.platform.ViewRootForTest
+import android.graphics.Rect
 import android.util.Log
+import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
@@ -146,34 +149,47 @@ class MapSearchTest {
         val rows = listOf("Brauneck", "Brauneck SW", "Brauneck Nord")
         rows.forEach { name -> composeRule.onNode(inSearch(name)).assertIsDisplayed() }
         val lowest = composeRule.onNode(inSearch(rows.last())).fetchSemanticsNode().boundsInWindow.bottom
-        if (keyboard == null) {
-            Log.w(TAG, "No soft keyboard showed: the rows above the keyboard were not checked")
-        } else {
-            Log.i(TAG, "The soft keyboard starts at $keyboard px; the last row ends at $lowest px")
-            assertTrue("a row ends under the keyboard", lowest <= keyboard + 1)
-        }
+        Log.i(TAG, "The soft keyboard starts at $keyboard px; the last row ends at $lowest px")
+        assertTrue("the last row ends at $lowest px, under the keyboard at $keyboard px", lowest <= keyboard + 1)
     }
 
     /**
-     * The top of the keyboard in the window of the search, in pixels of that window, once the keyboard shows; null
-     * where none comes, such as with a hardware keyboard.
+     * Asks for the soft keyboard and waits for it: the top of the keyboard in the window of the search, in pixels of
+     * that window. Fails when no keyboard comes, as the emulators of the checks have a soft keyboard.
      */
-    private fun showKeyboard(): Float? {
-        val view = (composeRule.onNodeWithTag(MapSearchTestTags.FIELD).fetchSemanticsNode().root as? ViewRootForTest)
-            ?.view ?: return null
+    private fun showKeyboard(): Float {
+        val view = requireNotNull(
+            (composeRule.onNodeWithTag(MapSearchTestTags.FIELD).fetchSemanticsNode().root as? ViewRootForTest)?.view,
+        )
         composeRule.runOnUiThread {
             ViewCompat.getWindowInsetsController(view)?.show(WindowInsetsCompat.Type.ime())
+            view.context.getSystemService(InputMethodManager::class.java).showSoftInput(view, 0)
         }
         var top: Float? = null
         runCatching {
             composeRule.waitUntil(KEYBOARD_TIMEOUT_MILLIS) {
-                val ime = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
-                if (ime > 0) top = (view.rootView.height - ime).toFloat()
-                ime > 0
+                top = keyboardTop(view)
+                top != null
             }
         }
         composeRule.waitForIdle()
-        return top
+        return checkNotNull(keyboardTop(view) ?: top) { "No soft keyboard showed in $KEYBOARD_TIMEOUT_MILLIS ms" }
+    }
+
+    /**
+     * The top of the keyboard in the window of [view], or null while none shows. From Android 11 the keyboard is an
+     * inset of the window; below, a window that resizes for it ends where it starts, which the visible frame tells.
+     */
+    private fun keyboardTop(view: View): Float? {
+        val root = view.rootView
+        val ime = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+        if (ime > 0) return (root.height - ime).toFloat()
+        val frame = Rect().also(view::getWindowVisibleDisplayFrame)
+        val screenHeight = view.resources.displayMetrics.heightPixels
+        val covered = screenHeight - frame.bottom
+        val origin = IntArray(2).also(root::getLocationOnScreen)
+        val minimum = KEYBOARD_MINIMUM_HEIGHT.value * view.resources.displayMetrics.density
+        return if (covered >= minimum) (frame.bottom - origin[1]).toFloat() else null
     }
 
     private fun openAndType(text: String) {
@@ -266,7 +282,10 @@ class MapSearchTest {
     private companion object {
         val BRAUNECK_CAMERA = MapCameraData(latitude = 47.665, longitude = 11.53, zoom = 12.0)
         const val TIMEOUT_MILLIS = 5_000L
-        const val KEYBOARD_TIMEOUT_MILLIS = 3_000L
+        const val KEYBOARD_TIMEOUT_MILLIS = 10_000L
+
+        /** Less than any soft keyboard, more than the navigation bar. */
+        val KEYBOARD_MINIMUM_HEIGHT = 120.dp
         val LOWEST_STACKED_PANE = 200.dp
         const val TAG = "MapSearchTest"
         const val OFFLINE = "brauneck"
