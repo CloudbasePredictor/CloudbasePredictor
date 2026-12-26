@@ -154,6 +154,7 @@ function readNodes() {
         return {
           text: attribute("text"),
           description: attribute("content-desc"),
+          focused: attribute("focused") === "true",
           x: Math.round((left + right) / 2),
           y: Math.round((top + bottom) / 2),
         };
@@ -204,6 +205,24 @@ function typeText(text) {
   sleep(400);
 }
 
+// A loaded emulator now and then doubles a typed letter: the field is cleared and filled again until it
+// holds exactly the text.
+function typeIntoField(label, text) {
+  tapLabel(label);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    typeText(text);
+    const field = readNodes().find((node) => node.focused);
+    if (field?.text === text) return;
+    // Without a focused node the field is tapped again; what it holds is cleared either way.
+    if (field === undefined) tapLabel(label);
+    shell("input keyevent KEYCODE_MOVE_END");
+    const length = field?.text.length ?? text.length * 2;
+    shell(`input keyevent ${Array(length + 2).fill("KEYCODE_DEL").join(" ")}`);
+    sleep(400);
+  }
+  throw new Error(`${label} does not take the text ${text}`);
+}
+
 function hideKeyboard() {
   const shown = shell("dumpsys input_method", { allowFailure: true }).match(/mInputShown=(true|false)/)?.[1];
   if (shown === "true") {
@@ -242,12 +261,13 @@ function tearDownMockLocation() {
   shell("appops set com.android.shell android:mock_location default", { allowFailure: true });
 }
 
-// Centres the map on a point via the app's "Current location" button.
+// Centres the map on a point via the app's "Near me" button, then closes the card of the location it shows.
 function centerMapOn(point) {
   setLocation(point);
-  tapLabel("Current location");
+  tapLabel("Near me");
   sleep(2500);
   setLocation(PARKED_LOCATION);
+  closeSelectionCard();
 }
 
 function demoMode(enabled) {
@@ -358,10 +378,8 @@ function addManualFavourites(favourites) {
   for (const favourite of favourites) {
     openFavouritesDialog();
     tapLabel("Add manually");
-    tapLabel("Name");
-    typeText(favourite.name);
-    tapLabel("Coordinates");
-    typeText(`${favourite.lat}, ${favourite.lon}`);
+    typeIntoField("Name", favourite.name);
+    typeIntoField("Coordinates", `${favourite.lat}, ${favourite.lon}`);
     hideKeyboard();
     tapLabel("Save");
     findNode(favourite.name);
