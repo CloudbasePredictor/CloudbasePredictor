@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbe
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbeApi
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
@@ -31,7 +32,7 @@ import org.junit.Test
 
 /**
  * The labels of the four charts on a 360 dp phone: each inside its canvas and none over another, at the
- * default font size and at 1.3 times it.
+ * default font size and at 1.3 times it. Thermic and Wind also with the foehn strip of a day with every level.
  */
 @OptIn(ChartTextProbeApi::class)
 class ChartLabelLayoutTest {
@@ -80,11 +81,43 @@ class ChartLabelLayoutTest {
     @Test
     fun cloudLabels_fitInGermanAtALargerFont() = assertLabelsFit(ForecastMode.CLOUD, LARGER_FONT, GERMAN)
 
-    private fun assertLabelsFit(mode: ForecastMode, fontScale: Float, language: String = "en") {
+    @Test
+    fun thermicFoehnLabels_fitAtTheDefaultFont() = assertLabelsFit(ForecastMode.THERMIC, 1f, withFoehn = true)
+
+    @Test
+    fun thermicFoehnLabels_fitAtALargerFont() = assertLabelsFit(ForecastMode.THERMIC, LARGER_FONT, withFoehn = true)
+
+    @Test
+    fun thermicFoehnLabels_fitInGermanAtALargerFont() =
+        assertLabelsFit(ForecastMode.THERMIC, LARGER_FONT, GERMAN, withFoehn = true)
+
+    @Test
+    fun windFoehnLabels_fitAtTheDefaultFont() = assertLabelsFit(ForecastMode.WIND, 1f, withFoehn = true)
+
+    @Test
+    fun windFoehnLabels_fitAtALargerFont() = assertLabelsFit(ForecastMode.WIND, LARGER_FONT, withFoehn = true)
+
+    @Test
+    fun windFoehnLabels_fitInGermanAtALargerFont() =
+        assertLabelsFit(ForecastMode.WIND, LARGER_FONT, GERMAN, withFoehn = true)
+
+    private fun assertLabelsFit(
+        mode: ForecastMode,
+        fontScale: Float,
+        language: String = "en",
+        withFoehn: Boolean = false,
+    ) {
         val recorder = Recorder()
         chartTextProbe = recorder
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val uiState = SimulatedTestData.forecastUiState(context, mode)
+        val simulated = SimulatedTestData.forecastUiState(context, mode)
+        // The first day of the preview foehn: none, possible, likely and strong, with the label of the day.
+        val uiState = if (withFoehn) {
+            val foehn = ForecastFoehnPreviewData.presentation(0)
+            simulated.copy(selectedDayIndex = 0, dayChips = foehn.dayChips, foehn = foehn.foehn)
+        } else {
+            simulated
+        }
         composeRule.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(CHART_SIZE) then
@@ -100,6 +133,7 @@ class ChartLabelLayoutTest {
 
         val problems = composeRule.runOnIdle { recorder.problems() }
         assertTrue("Charts should draw text", recorder.textCount() > 0)
+        if (withFoehn) assertTrue("The foehn strip should draw its words", recorder.chartCount() > 1)
         assertTrue("$mode at font scale $fontScale in $language:\n${problems.joinToString("\n")}", problems.isEmpty())
     }
 
@@ -142,6 +176,8 @@ class ChartLabelLayoutTest {
         }
 
         fun textCount() = frames.values.sumOf { it.texts.size }
+
+        fun chartCount() = frames.values.count { it.texts.isNotEmpty() }
 
         fun problems(): List<String> = frames.values.flatMap { frame ->
             val canvas = Rect(Offset.Zero, frame.size).inflate(TOLERANCE_PX)

@@ -2,7 +2,6 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
@@ -175,7 +173,7 @@ fun ForecastFoehnStrip(
 ) {
     val colors = foehnColors()
     val wordStyle = remember(colors) {
-        TextStyle(color = colors.onBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        TextStyle(color = colors.onBackground, fontSize = CHART_TEXT_MIN_SIZE, fontWeight = FontWeight.Bold)
     }
     // The name lists the hours as they are, without the columns of a narrow chart.
     val hourColumns = remember(signals) { signals.keys.sorted().map(::listOf) }
@@ -218,11 +216,12 @@ private fun FoehnStripCanvas(
     label: FoehnStripLabel,
     modifier: Modifier = Modifier,
 ) {
-    val textMeasurer = rememberTextMeasurer()
-    Canvas(modifier = modifier.fillMaxWidth().height(FOEHN_STRIP_HEIGHT)) {
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
+    // A chart canvas, so that the label test sees the words of the strip too.
+    ChartCanvas(modifier = modifier.fillMaxWidth().height(FOEHN_STRIP_HEIGHT)) {
         val plotLeft = plotStart.toPx()
         val plotWidth = size.width - plotLeft
-        if (plotWidth <= 0f) return@Canvas
+        if (plotWidth <= 0f) return@ChartCanvas
         val barTop = 1.dp.toPx()
         val barHeight = size.height - 2.dp.toPx()
         drawLine(
@@ -234,7 +233,7 @@ private fun FoehnStripCanvas(
         val columns = columnsForWidth(plotWidth)
         if (columns.isEmpty()) {
             drawStripStart(strings.title, null, plotLeft, textMeasurer, wordStyle, colors)
-            return@Canvas
+            return@ChartCanvas
         }
         val columnWidth = plotWidth / columns.size
         val runs = foehnStripRuns(columns, signals)
