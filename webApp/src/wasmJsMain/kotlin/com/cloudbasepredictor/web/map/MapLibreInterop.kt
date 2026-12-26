@@ -14,6 +14,7 @@ internal external interface MapLibreMap : JsAny {
     fun on(type: String, listener: (JsAny) -> Unit): MapLibreSubscription
     fun setStyle(style: JsAny): MapLibreMap
     fun flyTo(options: JsAny): MapLibreMap
+    fun easeTo(options: JsAny): MapLibreMap
     fun getCenter(): MapLibreLngLat
     fun getBounds(): MapLibreBounds
     fun getZoom(): Double
@@ -72,12 +73,16 @@ internal fun mapOptions(
     longitude: Double,
     latitude: Double,
     zoom: Double,
+    minZoom: Double,
+    maxZoom: Double,
 ): JsAny = js(
     """({
         container: container,
         style: style,
         center: [longitude, latitude],
         zoom: zoom,
+        minZoom: minZoom,
+        maxZoom: maxZoom,
         attributionControl: false
     })""",
 )
@@ -111,6 +116,10 @@ internal fun lngLat(longitude: Double, latitude: Double): JsAny =
 
 internal fun flyToOptions(longitude: Double, latitude: Double, zoom: Double): JsAny =
     js("({ center: [longitude, latitude], zoom: zoom })")
+
+/** A step of the zoom buttons: around the middle of the map, as the + and − keys of MapLibre. */
+internal fun zoomStepOptions(zoom: Double, durationMillis: Int): JsAny =
+    js("({ zoom: zoom, duration: durationMillis })")
 
 // Reads a DOM KeyboardEvent's `key` across the wasmJs interop boundary without an external cast.
 internal fun isEscapeKey(event: JsAny): Boolean = js("event.key === 'Escape'")

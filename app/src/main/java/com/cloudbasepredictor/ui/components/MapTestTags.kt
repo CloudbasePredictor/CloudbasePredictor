@@ -26,4 +26,6 @@ object MapTestTags {
     const val SELECTION_CARD_CLOSE_BUTTON = "map_selection_card_close_button"
     const val SELECTION_CARD_OPEN_BUTTON = "map_selection_card_open_button"
     const val SETTINGS_BUTTON = "map_settings_button"
+    const val ZOOM_IN_BUTTON = "map_zoom_in_button"
+    const val ZOOM_OUT_BUTTON = "map_zoom_out_button"
 }

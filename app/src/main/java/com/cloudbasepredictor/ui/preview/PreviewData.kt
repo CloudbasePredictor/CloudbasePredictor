@@ -24,6 +24,7 @@ import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderStuveChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderThermicForecastChart
 import com.cloudbasepredictor.ui.screens.forecast.buildPlaceholderWindForecastChart
 import com.cloudbasepredictor.ui.screens.map.MapUiState
+import com.cloudbasepredictor.ui.screens.map.MapZoomControls
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -197,6 +198,9 @@ object PreviewData {
 
     /** A bare point tapped on the map, named by its coordinates. */
     val tappedPoint = SavedPlace.fromCoordinates(latitude = 47.6598, longitude = 11.5761)
+
+    /** The map as close as it goes: + is off, − on. */
+    internal val mapZoomAtClosest = MapZoomControls(canZoomIn = false, canZoomOut = true, onZoomIn = {}, onZoomOut = {})
 
     const val mapAttributionText = "© OpenMapTiles · © OpenStreetMap · © ParaglidingEarth CC BY-SA"
     const val mapAttributionDetailText = "Map service: OpenFreeMap\nVector tiles: © OpenMapTiles"

@@ -21,6 +21,8 @@
     <string name="cd_map_layer">Capa del mapa</string>
     <string name="cd_near_me">Cerca de mí</string>
     <string name="cd_reset_north">Restablecer el norte</string>
+    <string name="cd_zoom_in">Acercar</string>
+    <string name="cd_zoom_out">Alejar</string>
     <string name="cd_open_map">Abrir el mapa</string>
     <string name="cd_close_forecast">Cerrar pronóstico</string>
     <string name="cd_close_map">Cerrar mapa</string>

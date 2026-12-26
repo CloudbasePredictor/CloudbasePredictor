@@ -21,6 +21,8 @@
     <string name="cd_map_layer">地图图层</string>
     <string name="cd_near_me">我附近</string>
     <string name="cd_reset_north">重置正北</string>
+    <string name="cd_zoom_in">放大</string>
+    <string name="cd_zoom_out">缩小</string>
     <string name="cd_open_map">打开地图</string>
     <string name="cd_close_forecast">关闭预报</string>
     <string name="cd_close_map">关闭地图</string>

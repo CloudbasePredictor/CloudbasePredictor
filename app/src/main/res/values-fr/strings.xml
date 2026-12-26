@@ -21,6 +21,8 @@
     <string name="cd_map_layer">Couche de la carte</string>
     <string name="cd_near_me">Près de moi</string>
     <string name="cd_reset_north">Réinitialiser le nord</string>
+    <string name="cd_zoom_in">Zoom avant</string>
+    <string name="cd_zoom_out">Zoom arrière</string>
     <string name="cd_open_map">Ouvrir la carte</string>
     <string name="cd_close_forecast">Fermer les prévisions</string>
     <string name="cd_close_map">Fermer la carte</string>

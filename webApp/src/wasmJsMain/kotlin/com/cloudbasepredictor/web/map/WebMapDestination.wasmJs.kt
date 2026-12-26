@@ -30,6 +30,8 @@ import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.MapZoom
+import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
@@ -442,6 +444,10 @@ private class MapLibreBinding(
     private var mapContainer: HTMLDivElement? = null
     private val status = WebMapStatus(strings, onRetry = ::retryMap)
     private var northResetButton: HTMLButtonElement? = null
+    private var zoomInButton: HTMLButtonElement? = null
+    private var zoomOutButton: HTMLButtonElement? = null
+    private val zoomSteps = MapZoomSteps()
+    private var isZoomStepRunning = false
     private var manualForm: HTMLDivElement? = null
     private var manualNameInput: HTMLInputElement? = null
     private var manualCoordinatesInput: HTMLInputElement? = null
@@ -532,6 +538,8 @@ private class MapLibreBinding(
         root = null
         mapContainer = null
         northResetButton = null
+        zoomInButton = null
+        zoomOutButton = null
         manualForm = null
         manualNameInput = null
         manualCoordinatesInput = null
@@ -619,14 +627,15 @@ private class MapLibreBinding(
         )
     }
 
-    /** From the top: add a place, north while the map is turned, the layers and, lowest, my location. */
+    /**
+     * From the top: add a place, north while the map is turned, the layers, + and − and, lowest, my location.
+     * styles.css moves + and − beside the others on a short map.
+     */
     private fun buildMapButtons(parent: HTMLDivElement, host: HTMLDivElement) {
         val group = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-buttons" }
-        val addPoint = domButton("＋", "cloudbase-map-add-point") {
+        // A pin with a plus, so that it does not look like the + of the zoom.
+        val addPoint = domMapButton(ADD_LOCATION_ICON_PATH, strings.addLocationManually, "cloudbase-map-add-point") {
             showManualForm()
-        }.apply {
-            title = strings.addLocationManually
-            setAttribute("aria-label", strings.addLocationManually)
         }
         group.appendChild(addPoint)
 
@@ -641,12 +650,41 @@ private class MapLibreBinding(
 
         layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(group, host) }
 
+        (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-zoom"
+            zoomInButton = domMapButton(ZOOM_IN_ICON_PATH, strings.zoomIn, "cloudbase-map-zoom-in") { zoomStep(true) }
+                .also(::appendChild)
+            zoomOutButton = domMapButton(ZOOM_OUT_ICON_PATH, strings.zoomOut, "cloudbase-map-zoom-out") {
+                zoomStep(false)
+            }.also(::appendChild)
+        }.also(group::appendChild)
+
         val geolocate = domButton("◎", "cloudbase-map-geolocate") { showNearMe() }.apply {
             title = strings.placeSheets.sheet.nearMe
             setAttribute("aria-label", strings.placeSheets.sheet.nearMe)
         }
         group.appendChild(geolocate)
         parent.appendChild(group)
+    }
+
+    /**
+     * A step of + or − to the next whole level, around the middle of the map. An off button keeps the focus,
+     * so it is only marked off and does nothing.
+     */
+    private fun zoomStep(zoomIn: Boolean) {
+        val currentMap = map ?: return
+        val zoom = currentMap.getZoom()
+        if (if (zoomIn) !MapZoom.canZoomIn(zoom) else !MapZoom.canZoomOut(zoom)) return
+        val target = zoomSteps.next(zoom, isAnimating = isZoomStepRunning, zoomIn = zoomIn)
+        currentMap.easeTo(zoomStepOptions(target, MapZoom.STEP_MILLIS))
+        // Set after easeTo, which ends the step before with a moveend.
+        isZoomStepRunning = true
+    }
+
+    private fun updateZoomButtons(currentMap: MapLibreMap) {
+        val zoom = currentMap.getZoom()
+        zoomInButton?.markOff(!MapZoom.canZoomIn(zoom))
+        zoomOutButton?.markOff(!MapZoom.canZoomOut(zoom))
     }
 
     /** The one entry point of Near me: today the location button, later maybe a chip. */
@@ -797,6 +835,8 @@ private class MapLibreBinding(
                 longitude = camera.longitude,
                 latitude = camera.latitude,
                 zoom = camera.zoom,
+                minZoom = MapZoom.MIN,
+                maxZoom = MapZoom.MAX,
             ),
         )
         map = createdMap
@@ -813,8 +853,12 @@ private class MapLibreBinding(
             saveCamera(createdMap)
             reportViewport(createdMap)
             updateNorthReset(createdMap)
+            updateZoomButtons(createdMap)
         }
+        // Also for a pinch, the wheel and the + and − keys of MapLibre while the map has the focus.
+        subscriptions += createdMap.on("zoom") { updateZoomButtons(createdMap) }
         subscriptions += createdMap.on("moveend") {
+            isZoomStepRunning = false
             saveCamera(createdMap)
             reportViewport(createdMap)
             follower.onMapIdle(createdMap)

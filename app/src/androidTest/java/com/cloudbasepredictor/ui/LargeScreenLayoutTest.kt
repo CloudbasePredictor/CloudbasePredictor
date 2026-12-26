@@ -196,7 +196,8 @@ class LargeScreenLayoutTest {
     }
 
     private fun LayoutCheck.checkMap(area: Rect) {
-        val controls = MAP_CONTROLS.flatMap { tagged(it) }
+        // Buttons that a short pane leaves out are not placed.
+        val controls = MAP_CONTROLS.flatMap { tagged(it) }.filter { it.layoutInfo.isPlaced }
         require(controls.any { it.config.contains(SemanticsActions.OnClick) }) {
             "no map controls"
         }
@@ -326,6 +327,8 @@ class LargeScreenLayoutTest {
             MapTestTags.CLOSE_BUTTON,
             MapTestTags.LAYER_BUTTON,
             MapTestTags.NEAR_ME_BUTTON,
+            MapTestTags.ZOOM_IN_BUTTON,
+            MapTestTags.ZOOM_OUT_BUTTON,
             MapTestTags.SETTINGS_BUTTON,
             MapTestTags.FAVORITES_CHIP,
         )

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -27,12 +29,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.MapZoom
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.ShellInput
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -85,6 +89,45 @@ class MapScreenTest {
         }
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).assertIsDisplayed()
+    }
+
+    /**
+     * + goes one whole level in around the middle of the map and turns off at the closest level; − goes back
+     * out and turns + on again.
+     */
+    @Test
+    fun zoomButtons_stepAroundTheMiddle_andTurnOffAtTheLimit() {
+        val start = MapCameraData(latitude = 47.6631, longitude = 11.5217, zoom = MapZoom.MAX - 1)
+        val view = AtomicReference<DoubleArray>()
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                MapScreen(
+                    uiState = MapUiState(initialCamera = start),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    onVisibleBoundsChanged = { north, south, west, east, zoom ->
+                        view.set(doubleArrayOf((north + south) / 2, (west + east) / 2, zoom))
+                    },
+                )
+            }
+        }
+        fun waitForZoom(zoom: Double) = composeRule.waitUntil(timeoutMillis = MAP_INTERACTION_TIMEOUT_MILLIS) {
+            view.get()?.let { abs(it[2] - zoom) < ZOOM_EPSILON } == true
+        }
+
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled().performClick()
+        waitForZoom(MapZoom.MAX)
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsNotEnabled()
+        val (latitude, longitude) = view.get().let { it[0] to it[1] }
+        assertEquals(start.latitude, latitude, CENTER_EPSILON_DEGREES)
+        assertEquals(start.longitude, longitude, CENTER_EPSILON_DEGREES)
+
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON).assertIsEnabled().performClick()
+        waitForZoom(MapZoom.MAX - 1)
+        composeRule.onNodeWithTag(MapTestTags.ZOOM_IN_BUTTON).assertIsEnabled()
     }
 
     @Test
@@ -516,6 +559,10 @@ class MapScreenTest {
     private companion object {
         private const val MAP_INTERACTION_TIMEOUT_MILLIS = 15_000L
         private const val CAMERA_MOVE_EPSILON_DEGREES = 0.00001
+        private const val ZOOM_EPSILON = 0.01
+
+        // The middle of the visible bounds, which the projection rounds a little.
+        private const val CENTER_EPSILON_DEGREES = 0.0005
 
         val favoritePlaces = listOf(
             SavedPlace(

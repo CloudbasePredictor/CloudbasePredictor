@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.BuildConfig
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.map.MapZoom
+import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -71,10 +74,12 @@ import com.cloudbasepredictor.ui.map.mapLayerAttributionRes
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraState
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.location.DesiredAccuracy
 import org.maplibre.compose.location.LocationPuck
@@ -82,6 +87,7 @@ import org.maplibre.compose.location.rememberDefaultLocationProvider
 import org.maplibre.compose.location.rememberNullLocationProvider
 import org.maplibre.compose.location.rememberUserLocationState
 import org.maplibre.spatialk.geojson.Position
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val USER_LOCATION_LAYER_ID_PREFIX = "user-location"
@@ -511,6 +517,7 @@ fun MapScreen(
                 }
             },
             onMapLayerSelected = onMapLayerSelected,
+            zoom = rememberMapZoomControls(cameraState),
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
             card = {
@@ -554,6 +561,33 @@ fun MapScreen(
 }
 
 private const val SHEET_PLACE_MIN_ZOOM = 12.0
+
+/**
+ * The + and − of the map: a step to the next whole level around the middle of the map, each button off at
+ * its limit. Reads the zoom only to turn the buttons on and off, so the screen does not recompose for each
+ * frame of a pinch.
+ */
+@Composable
+private fun rememberMapZoomControls(cameraState: CameraState): MapZoomControls {
+    val scope = rememberCoroutineScope()
+    val steps = remember { MapZoomSteps() }
+    var step by remember { mutableStateOf<Job?>(null) }
+    val canZoomIn by remember(cameraState) { derivedStateOf { MapZoom.canZoomIn(cameraState.position.zoom) } }
+    val canZoomOut by remember(cameraState) { derivedStateOf { MapZoom.canZoomOut(cameraState.position.zoom) } }
+    fun zoom(zoomIn: Boolean) {
+        val position = cameraState.position
+        val target = steps.next(position.zoom, isAnimating = step?.isActive == true, zoomIn = zoomIn)
+        step = scope.launch {
+            cameraState.animateTo(position.copy(zoom = target), duration = MapZoom.STEP_MILLIS.milliseconds)
+        }
+    }
+    return MapZoomControls(
+        canZoomIn = canZoomIn,
+        canZoomOut = canZoomOut,
+        onZoomIn = { zoom(zoomIn = true) },
+        onZoomOut = { zoom(zoomIn = false) },
+    )
+}
 
 private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
 

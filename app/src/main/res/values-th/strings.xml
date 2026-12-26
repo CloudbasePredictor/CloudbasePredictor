@@ -21,6 +21,8 @@
     <string name="cd_map_layer">ชั้นแผนที่</string>
     <string name="cd_near_me">ใกล้ฉัน</string>
     <string name="cd_reset_north">รีเซ็ตทิศเหนือ</string>
+    <string name="cd_zoom_in">ซูมเข้า</string>
+    <string name="cd_zoom_out">ซูมออก</string>
     <string name="cd_open_map">เปิดแผนที่</string>
     <string name="cd_close_forecast">ปิดการพยากรณ์</string>
     <string name="cd_close_map">ปิดแผนที่</string>
