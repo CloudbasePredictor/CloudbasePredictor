@@ -39,24 +39,37 @@ internal class MapDeviceLocation(
         }
     }
 
+    /** What the browser allows, once it said so: one question to the browser, kept up to date by its changes. */
+    private var permission: String? = null
+    private var isPermissionQueried = false
+    private val onPermission: (String) -> Unit = permission@{ state ->
+        permission = state
+        if (isStopped || !isRequested) return@permission
+        when (state) {
+            "denied" -> {
+                isRequested = false
+                onAccess(LocationAccess.DENIED, null)
+            }
+            "prompt" -> onAccess(LocationAccess.ASK, null)
+            // Allowed, or the browser cannot tell: then it asks once the watch starts.
+            else -> {
+                onAccess(LocationAccess.ALLOWED, location)
+                if (location != null) isRequested = false
+            }
+        }
+        if (isRequested && watchId == null) watch()
+    }
+
     /** Near me: tells what the browser allows and watches the position, which makes the browser ask if it must. */
     fun request() {
         isRequested = true
-        queryBrowserLocationPermission { state ->
-            if (isStopped || !isRequested) return@queryBrowserLocationPermission
-            when (state) {
-                "denied" -> {
-                    isRequested = false
-                    onAccess(LocationAccess.DENIED, null)
-                }
-                "prompt" -> onAccess(LocationAccess.ASK, null)
-                // Allowed, or the browser cannot tell: then it asks once the watch starts.
-                else -> {
-                    onAccess(LocationAccess.ALLOWED, location)
-                    if (location != null) isRequested = false
-                }
+        val known = permission
+        when {
+            known != null -> onPermission(known)
+            !isPermissionQueried -> {
+                isPermissionQueried = true
+                queryBrowserLocationPermission(onPermission)
             }
-            if (isRequested && watchId == null) watch()
         }
     }
 
