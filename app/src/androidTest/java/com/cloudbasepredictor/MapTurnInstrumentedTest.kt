@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isSelected
@@ -146,6 +147,12 @@ class MapTurnInstrumentedTest {
         composeRule.runOnUiThread {
             assertTrue("The tap did not reach the map", tapMap())
             graph.panePreferences.setMapOpen(landscapeLayout(), false)
+            // Keeps the main thread until the map is gone, so that the tap can only be handled after that.
+            repeat(REMOVAL_FRAMES) {
+                Snapshot.sendApplyNotifications()
+                if (findMap() != null) composeRule.mainClock.advanceTimeByFrame()
+            }
+            assertNull("The map is still there after $REMOVAL_FRAMES frames", findMap())
         }
         assertMapIsGone()
     }
@@ -265,6 +272,7 @@ class MapTurnInstrumentedTest {
         const val ANSWER_MILLIS = 20_000L
         const val PING_MILLIS = 500L
         const val REMOVALS = 3
+        const val REMOVAL_FRAMES = 10
         val TAPS_AFTER_TURN_MILLIS = listOf(0L, 100L, 200L, 300L, 400L, 500L)
     }
 }
