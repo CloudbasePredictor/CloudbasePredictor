@@ -10,8 +10,9 @@ Input:  engine/src/commonTest/resources/foehn_tables_2026-12-26.json, the public
         the pressure difference, the winter shares north of the ridge and the dry-air tables south of it.
 Output: engine/src/commonMain/kotlin/com/cloudbasepredictor/domain/foehn/FoehnTables.kt.
 
-A share becomes tenths rounded half up. The steps start at the zone's lowest limit ("possible"); a row that ends at
-or below it is left out, and a step with the same tenths as the one before is joined to it. FoehnTablesTest checks
+Each row is [from hPa, share of days]. A share becomes tenths rounded half up. The steps start at the zone's lowest
+limit ("possible"); a row that ends at or below it is left out, and a step with the same tenths as the one before is
+joined to it. FoehnTablesTest checks
 every zone, limit and tenth of the Kotlin tables against the same file, so a hand edit of either fails the tests.
 Python 3 standard library only.
 """
@@ -78,8 +79,8 @@ def zone_lines(zone):
             f"    dangerousFromThreeTenthsHpa = {num(dry['limits']['dangerousFrom3'])},",
             f"    foehn = {kt_steps(steps(dry['foehn'], dry_possible))},",
             f"    danger = {kt_steps(steps(dry['danger'], dry_possible))},",
-            f"    otherDaysFoehnTenths = {tenths(dry['otherDays']['foehn'][0])},",
-            f"    otherDaysDangerTenths = {tenths(dry['otherDays']['danger'][0])},",
+            f"    otherDaysFoehnTenths = {tenths(dry['otherDays']['foehn'])},",
+            f"    otherDaysDangerTenths = {tenths(dry['otherDays']['danger'])},",
             "),",
         ]
     return f"    FoehnZone.{zone['zone']} to FoehnZoneTable(\n" + "\n".join("        " + b for b in body) + "\n    ),"

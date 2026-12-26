@@ -53,8 +53,8 @@ class FoehnTablesTest {
                         dangerousFromThreeTenthsHpa = dryLimits.numberOrNull("dangerousFrom3"),
                         foehn = dry.steps("foehn", dryPossible),
                         danger = dry.steps("danger", dryPossible),
-                        otherDaysFoehnTenths = tenths(dry.obj("otherDays").firstNumber("foehn")),
-                        otherDaysDangerTenths = tenths(dry.obj("otherDays").firstNumber("danger")),
+                        otherDaysFoehnTenths = tenths(dry.obj("otherDays").number("foehn")),
+                        otherDaysDangerTenths = tenths(dry.obj("otherDays").number("danger")),
                     )
                 },
             )
@@ -97,9 +97,6 @@ class FoehnTablesTest {
     private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 
     private fun JsonObject.number(key: String): Double = getValue(key).jsonPrimitive.double
-
-    /** The share of a row such as `[share, station-days]`. */
-    private fun JsonObject.firstNumber(key: String): Double = getValue(key).jsonArray[0].jsonPrimitive.double
 
     private fun JsonObject.numberOrNull(key: String): Double? =
         get(key)?.takeUnless { it is JsonNull }?.jsonPrimitive?.double
