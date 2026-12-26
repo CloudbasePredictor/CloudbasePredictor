@@ -8,7 +8,7 @@ script; nothing is edited by hand.
 | `title.txt` | App name | 30 characters | written by hand |
 | `short_description.txt` | Short description | 80 characters | written by hand |
 | `full_description.txt` | Full description | 4000 characters | written by hand |
-| `images/icon.png` | App icon | 512×512, 32-bit PNG | `scripts/store/render-graphics.mjs` |
+| `images/icon.png` | App icon | 512×512, 32-bit PNG | `scripts/store/render-launcher-icon.mjs` |
 | `images/featureGraphic.png` | Feature graphic | 1024×500, PNG without alpha | `scripts/store/render-graphics.mjs` |
 | `images/phoneScreenshots/*.png` | Phone screenshots | 2–8, 9:16, 24-bit PNG | `scripts/store/render-graphics.mjs` |
 
@@ -75,20 +75,30 @@ on an emulator.
 
 ## Feature graphic and icon
 
-- `images/icon.png`: the adaptive launcher icon composed at 512×512: the
-  background colour from `app/src/main/res/drawable/ic_launcher_background.xml`
-  and the foreground bitmap
-  `app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp` scaled over the
-  full 108dp canvas. Saved as a 32-bit PNG (RGBA, fully opaque).
+- `images/icon.png`: the launcher icon source `scripts/store/launcher-icon.svg`
+  drawn at 512×512 over the background colour from
+  `app/src/main/res/drawable/ic_launcher_background.xml`; it shows the full
+  108dp canvas. Saved as a 32-bit PNG (RGBA, fully opaque), and the same file as
+  `fastlane/metadata/android/en-US/images/icon.png` for F-Droid.
 - `images/featureGraphic.png`: an HTML template rendered with Playwright
   Chromium: brand colours from `ui/theme/Color.kt`, the icon above, and the
   screenshots `03-thermic-forecast.png` and `01-map-launch-sites.png` in phone
   frames. Saved as a 24-bit PNG without an alpha channel.
 
 The web app's `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` and
-`icon-512.png` in `webApp/src/wasmJsMain/resources/` are composed the same way
-by `node scripts/web/render-icons.mjs` (ImageMagick 7 only). Rerun it after the
-launcher icon changes.
+`icon-512.png` in `webApp/src/wasmJsMain/resources/` are drawn the same way.
+
+After a change to `scripts/store/launcher-icon.svg`, render everything made from
+it (ImageMagick 7 only):
+
+```bash
+node scripts/store/render-launcher-icon.mjs
+node scripts/web/render-icons.mjs
+```
+
+The first script writes the adaptive icon layers (vector drawables, also the
+one-colour layer for themed icons and the green debug version), the launcher
+bitmaps for Android 7.1 and the store icon.
 
 ## Regenerate
 
@@ -139,13 +149,9 @@ connected, set `ANDROID_SERIAL`.
 
 ## Optional AI-generated assets
 
-The pipeline does not depend on generated art. Two images could gain from it,
+The pipeline does not depend on generated art. One image could gain from it,
 as an option:
 
-- **Icon:** the launcher foreground exists only as a 432×432 bitmap, so the
-  512×512 icon is scaled up by about 18%. A vector redraw of the logo
-  (by hand or AI-assisted, then committed as the source) would give a sharper
-  icon and launcher bitmaps.
 - **Feature graphic background:** a generated landscape (mountains, cumulus,
   a paraglider) could replace the gradient behind the phone frames. Commit the
   generated image and reference it from the template so the render stays

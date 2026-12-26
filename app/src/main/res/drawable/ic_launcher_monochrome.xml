@@ -1,0 +1,60 @@
+<!-- Generated from scripts/store/launcher-icon.svg by scripts/store/render-launcher-icon.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateX="50"
+        android:translateY="64">
+        <path
+            android:name="mono-cloud"
+            android:pathData="M181 257H124V281A59 58 0 0 1 59 223A59 58 0 0 1 85 174M142 121A100 100 0 0 1 281 121M346 167A80 80 0 0 1 384 224A17 17 0 0 1 385 257H251"
+            android:strokeColor="#000000"
+            android:strokeWidth="13.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:name="mono-canopy"
+            android:pathData="M105 174C114 159 132 149 154 142L138 170Q121 172 105 174ZM174 137C183 136 192 135 201 134L186 167Q172 168 158 169ZM221 134C231 134 241 135 250 136L234 167Q220 166 206 167ZM270 140C277 141 283 143 289 146L279 169Q266 168 254 167ZM309 156C317 161 323 167 327 174Q313 172 299 171Z"
+            android:fillColor="#000000"
+            android:strokeColor="#000000"
+            android:strokeWidth="10"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:name="mono-lines"
+            android:pathData="M154 170L205 240M216 166V240M278 170L227 240"
+            android:strokeColor="#000000"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:name="mono-head"
+            android:pathData="M204.5 264A11.5 11.5 0 0 0 227.5 264A11.5 11.5 0 0 0 204.5 264Z"
+            android:fillColor="#000000" />
+        <path
+            android:name="mono-helmet"
+            android:pathData="M199 257Q216 250 233 257"
+            android:strokeColor="#000000"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:name="mono-body"
+            android:pathData="M216 264V308"
+            android:strokeColor="#000000"
+            android:strokeWidth="9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:name="mono-limbs"
+            android:pathData="M198 301L216 287L234 301M203 331L216 308L233 329"
+            android:strokeColor="#000000"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
