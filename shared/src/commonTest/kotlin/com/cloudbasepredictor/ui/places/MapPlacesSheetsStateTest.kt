@@ -181,6 +181,46 @@ class MapPlacesSheetsStateTest {
     }
 
     @Test
+    fun nearMe_aCloseFix_keepsTheRowsAndTheirArea_withoutLoadingAgain() {
+        val state = nearMeLoaded()
+        val rows = state.launchSiteRows
+        val numbers = state.numbers
+
+        // About 110 m north: GPS jitter, or a walk across the take-off.
+        state.deviceLocation = PlaceLocation(latitude = device.latitude + 0.001, longitude = device.longitude)
+
+        assertEquals(device, state.reference)
+        assertFalse(state.isLoadingSites)
+        assertEquals(rows, state.launchSiteRows)
+        assertEquals(numbers, state.numbers)
+    }
+
+    @Test
+    fun nearMe_aFarFix_loadsAroundTheDevice_andKeepsTheEarlierRowsMeanwhile() {
+        val state = nearMeLoaded()
+        // About 5.5 km north.
+        val moved = PlaceLocation(latitude = device.latitude + 0.05, longitude = device.longitude)
+
+        state.deviceLocation = moved
+
+        assertEquals(moved, state.reference)
+        assertFalse(state.isLoadingSites)
+        assertTrue(state.launchSiteRows.isNotEmpty())
+        val reloaded = PlacesSheetPreviewData.launchSites.take(1)
+        state.sitesLoaded(moved, reloaded)
+        assertEquals(reloaded.map { it.name }, state.launchSiteRows.map { it.title })
+    }
+
+    /** The launch sites loaded around the device, with Near me chosen. */
+    private fun nearMeLoaded() = state().apply {
+        deviceLocation = device
+        openLoaded()
+        chooseNearMe(true)
+        sitesLoaded(device, PlacesSheetPreviewData.launchSites)
+        assertTrue(launchSiteRows.isNotEmpty())
+    }
+
+    @Test
     fun recreatedBehindACard_keepsTheAreaOfTheSheet() {
         val saved = state().apply {
             openLoaded()

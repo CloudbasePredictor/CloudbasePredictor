@@ -67,8 +67,23 @@ class MapPlacesSheetsState(
     var nearMe by mutableStateOf(nearMe)
         private set
 
-    /** The device location, once the map has found it; null while it is unknown or not allowed. */
-    var deviceLocation by mutableStateOf<PlaceLocation?>(null)
+    /**
+     * The device location, once the map has found it; null while it is unknown or not allowed. A new fix
+     * moves where the launch sites are looked for only once the device has gone [NEAR_ME_MOVE_METERS] from
+     * there: a fix comes every second in the browser, also while the device lies still.
+     */
+    var deviceLocation: PlaceLocation?
+        get() = device
+        set(value) {
+            device = value
+            val anchor = nearMeAnchor
+            if (value == null || anchor == null || value.metersTo(anchor) > NEAR_ME_MOVE_METERS) nearMeAnchor = value
+        }
+
+    private var device by mutableStateOf<PlaceLocation?>(null)
+
+    /** Where the device was when the launch sites near it were last looked for. */
+    private var nearMeAnchor by mutableStateOf<PlaceLocation?>(null)
 
     /** The middle of the map when the launch sites were last looked for. */
     private var mapCenter by mutableStateOf(mapCenter)
@@ -78,7 +93,7 @@ class MapPlacesSheetsState(
      * map center. A location found after the sheet opened, as after the activity was recreated, moves it.
      */
     val reference: PlaceLocation?
-        get() = deviceLocation?.takeIf { nearMe } ?: mapCenter
+        get() = nearMeAnchor?.takeIf { nearMe } ?: mapCenter
 
     /** Whether the sheet now measures from the device. */
     val isNearMe: Boolean
@@ -90,13 +105,16 @@ class MapPlacesSheetsState(
     var loadAttempt by mutableStateOf(0)
         private set
 
-    /** The launch sites around [reference]; none while they load, after a failure or for an earlier place. */
+    /**
+     * The launch sites around [reference]; none while they load, after a failure or for an earlier area.
+     * Those near the device stay while the sites around where it has moved to load.
+     */
     val sites: List<ParaglidingLaunchSite>
-        get() = loaded?.takeIf { it.reference == reference }?.sites.orEmpty()
+        get() = loaded?.takeIf { it.reference == reference || it.isNearMe && isNearMe }?.sites.orEmpty()
 
-    /** Whether the launch sites around [reference] are still loading. */
+    /** Whether the launch sites around [reference] are still loading and no earlier ones near the device stand in. */
     val isLoadingSites: Boolean
-        get() = reference != null && loaded?.reference != reference
+        get() = reference != null && loaded?.reference != reference && sites.isEmpty()
 
     /** Whether the launch sites around [reference] failed to load. */
     val hasSitesFailed: Boolean
@@ -110,7 +128,7 @@ class MapPlacesSheetsState(
 
     /** The launch sites around [at] have loaded; null when they failed. Ignored when the sheet looks elsewhere now. */
     fun sitesLoaded(at: PlaceLocation, sites: List<ParaglidingLaunchSite>?) {
-        if (at == reference) loaded = LaunchSitesLoad(at, sites)
+        if (at == reference) loaded = LaunchSitesLoad(at, sites, isNearMe)
     }
 
     /** Loads the launch sites again after a failure. */
@@ -248,7 +266,17 @@ class MapPlacesSheetsState(
 }
 
 /** The launch sites loaded around [reference]; null [sites] when they failed. */
-private class LaunchSitesLoad(val reference: PlaceLocation, val sites: List<ParaglidingLaunchSite>?)
+private class LaunchSitesLoad(
+    val reference: PlaceLocation,
+    val sites: List<ParaglidingLaunchSite>?,
+    val isNearMe: Boolean,
+)
+
+private fun PlaceLocation.metersTo(other: PlaceLocation): Double =
+    distanceMeters(latitude, longitude, other.latitude, other.longitude)
+
+/** How far the device moves before the launch sites near it are looked for again. */
+const val NEAR_ME_MOVE_METERS = 500.0
 
 /** Where the list of [sheet] stands. */
 fun MapPlacesSheetsState.listState(sheet: MapPlacesSheet): LazyListState = when (sheet) {
