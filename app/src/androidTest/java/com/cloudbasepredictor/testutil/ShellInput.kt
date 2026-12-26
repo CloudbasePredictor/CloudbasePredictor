@@ -1,7 +1,6 @@
 package com.cloudbasepredictor.testutil
 
 import android.app.Activity
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
@@ -90,10 +89,5 @@ object ShellInput {
         var focused = false
         InstrumentationRegistry.getInstrumentation().runOnMainSync { focused = activity.hasWindowFocus() }
         return focused
-    }
-
-    private fun shell(command: String): String {
-        val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-        return ParcelFileDescriptor.AutoCloseInputStream(output).bufferedReader().use { it.readText() }
     }
 }
