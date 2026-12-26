@@ -36,9 +36,28 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The images with the real map are shown but not compared, since its tiles arrive at different times. The report never fails the job |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact, with the same report as `design-screenshots-report` |
-| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. It covers what the bundled simulated forecast runs through, decoding included, not the network path of real data (Ktor, OkHttp). Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
+| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
+
+The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that an update keeps saved data:
+
+- `scripts/ci/earlier-releases.mjs` picks the newest release up to the candidate's version, the newest one
+  with an older database schema and one several releases back, downloads their published APKs and signs
+  them with the key of the run. It fails when the newest one has no usable APK; for the other two the next
+  older release takes the place of one without.
+- Each one is filled through its own screens: two favorites, theme, units, weather model and a downloaded
+  forecast. After the update the favorites and settings must be there, and the saved forecast must show
+  with the network off in every view. Releases before 1.10.0 had an encrypted database, which the app
+  deletes: from those the favorites and settings must survive, not the saved forecast.
+- Only real data is saved, so `scripts/ci/open-meteo-stand-in.mjs` answers for Open-Meteo with the bundled
+  recording, moved to today. It is the HTTP proxy of an emulator without network and refuses every other
+  host. A CA made for the run is added to the emulator's trust store and removed at the end; if the check
+  reports that something was not undone, reboot the emulator.
+- When a screen changes, add its new label to the table at the top of `update-check.sh` and keep the old one.
+
+When tests fail, the job summary lists them with the first line of their message
+(`scripts/ci/failed-tests.mjs`, from the result XML).
 
 Emulator checks do not run for pull requests. To check a change on a branch, start selected
 checks and, optionally, a test filter for the emulator checks (the runner's `class` argument:

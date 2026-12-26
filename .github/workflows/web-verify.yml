@@ -122,6 +122,13 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: ./gradlew :webApp:wasmJsBrowserTest
 
+      # Here, so that a later failure in this long job does not run it.
+      - name: List the failed tests
+        if: failure()
+        run: >
+          node scripts/ci/failed-tests.mjs shared/build/test-results webApp/build/test-results
+          >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run shared and web static analysis
         run: ./gradlew :shared:detekt :webApp:detekt
 
