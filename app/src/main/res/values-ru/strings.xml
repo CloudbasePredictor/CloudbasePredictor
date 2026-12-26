@@ -110,6 +110,12 @@
     <string name="about_forecast_data_label">Данные прогноза</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">Приложение рассчитывает графики на основе этих данных.</string>
+    <string name="about_open_meteo_requests">Запросы за последние 24 часа: %1$s из %2$s</string>
+    <string name="about_open_meteo_stopped_minute">Последний запрос, остановленный приложением: %1$s (лимит: %2$s в минуту)</string>
+    <string name="about_open_meteo_stopped_hour">Последний запрос, остановленный приложением: %1$s (лимит: %2$s в час)</string>
+    <string name="about_open_meteo_stopped_day">Последний запрос, остановленный приложением: %1$s (лимит: %2$s в сутки)</string>
+    <string name="about_open_meteo_stopped_busy">Последний запрос, остановленный приложением: %1$s (много запросов из вашей сети)</string>
+    <string name="about_open_meteo_refused">Последний запрос, отклонённый Open-Meteo: %1$s (слишком много запросов)</string>
     <string name="about_terrain_label">Высоты рельефа</string>
     <string name="about_launch_sites_label">Места старта</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>

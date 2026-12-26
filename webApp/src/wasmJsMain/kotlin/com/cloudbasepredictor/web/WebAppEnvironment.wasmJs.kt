@@ -55,13 +55,11 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
-    val httpClient = createCloudbaseHttpClient(
-        jsonConfiguration = json,
-        openMeteoBudget = OpenMeteoCallBudget(
-            storage = BrowserLocalStorageKeyValueStorage(OPEN_METEO_CALLS_STORAGE_KEY, legacySettingsKey = null),
-            nowMillis = ::browserCurrentTimeMillis,
-        ),
+    val openMeteoBudget = OpenMeteoCallBudget(
+        storage = BrowserLocalStorageKeyValueStorage(OPEN_METEO_CALLS_STORAGE_KEY, legacySettingsKey = null),
+        nowMillis = ::browserCurrentTimeMillis,
     )
+    val httpClient = createCloudbaseHttpClient(jsonConfiguration = json, openMeteoBudget = openMeteoBudget)
     val remoteDataSource = OpenMeteoRemoteDataSource(KtorOpenMeteoApi(httpClient))
     val cacheStore = BrowserIndexedDbForecastCacheStore()
     val keyValueStorage = BrowserLocalStorageKeyValueStorage()
@@ -98,6 +96,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         forecastRepository = forecastRepository,
         terrainHeightsRepository = terrainHeightsRepository,
         nowMillis = ::browserCurrentTimeMillis,
+        openMeteoUsage = openMeteoBudget::usage,
         placesOverviewSource = CachePlaceIdSource(
             AppPlacesOverviewSource(
                 forecastRepository = forecastRepository,

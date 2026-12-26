@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
+import com.cloudbasepredictor.data.remote.OpenMeteoUsage
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
@@ -24,6 +25,7 @@ class WebAppEnvironment(
     val forecastRepository: ForecastRepository,
     /** The clock of the browser. */
     val nowMillis: () -> Long,
+    val openMeteoUsage: suspend () -> OpenMeteoUsage,
     val terrainHeightsRepository: TerrainHeightsRepository,
     val foehnRepository: FoehnRepository,
     val preferences: UserPreferences,

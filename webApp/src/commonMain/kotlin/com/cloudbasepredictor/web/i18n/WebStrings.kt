@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
+import com.cloudbasepredictor.ui.screens.about.OpenMeteoUsageStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.englishForecastFoehnStrings
@@ -141,6 +142,7 @@ class WebStrings(
     val aboutDataSources: String,
     val aboutForecastData: String,
     val aboutForecastDataDetail: String,
+    val aboutOpenMeteoUsage: OpenMeteoUsageStrings,
     val aboutTerrain: String,
     val aboutLaunchSitesDetail: String,
     val aboutMapServices: String,
@@ -333,6 +335,7 @@ val englishWebStrings = WebStrings(
     aboutDataSources = "Data sources",
     aboutForecastData = "Forecast data",
     aboutForecastDataDetail = "The app calculates its charts from this data.",
+    aboutOpenMeteoUsage = englishOpenMeteoUsageStrings,
     aboutTerrain = "Terrain heights",
     aboutLaunchSitesDetail = "Community-maintained paragliding launch and landing database.",
     aboutMapServices = "Map services",
@@ -496,6 +499,7 @@ val germanWebStrings = WebStrings(
     aboutDataSources = "Datenquellen",
     aboutForecastData = "Vorhersagedaten",
     aboutForecastDataDetail = "Die App berechnet ihre Diagramme aus diesen Daten.",
+    aboutOpenMeteoUsage = germanOpenMeteoUsageStrings,
     aboutTerrain = "Geländehöhen",
     aboutLaunchSitesDetail = "Von der Community gepflegte Datenbank für Gleitschirm-Start- und Landeplätze.",
     aboutMapServices = "Kartendienste",
@@ -660,6 +664,7 @@ val spanishWebStrings = WebStrings(
     aboutDataSources = "Fuentes de datos",
     aboutForecastData = "Datos del pronóstico",
     aboutForecastDataDetail = "La app calcula sus gráficos a partir de estos datos.",
+    aboutOpenMeteoUsage = spanishOpenMeteoUsageStrings,
     aboutTerrain = "Alturas del terreno",
     aboutLaunchSitesDetail = "Base de datos de despegues y aterrizajes de parapente mantenida por la comunidad.",
     aboutMapServices = "Servicios de mapas",
@@ -826,6 +831,7 @@ val frenchWebStrings = WebStrings(
     aboutDataSources = "Sources des données",
     aboutForecastData = "Données de prévision",
     aboutForecastDataDetail = "L’application calcule ses graphiques à partir de ces données.",
+    aboutOpenMeteoUsage = frenchOpenMeteoUsageStrings,
     aboutTerrain = "Altitudes du terrain",
     aboutLaunchSitesDetail = "Base de données de décollages et d'atterrissages de parapente " +
         "maintenue par la communauté.",
@@ -990,6 +996,7 @@ val portugueseWebStrings = WebStrings(
     aboutDataSources = "Fontes de dados",
     aboutForecastData = "Dados de previsão",
     aboutForecastDataDetail = "O app calcula os gráficos a partir destes dados.",
+    aboutOpenMeteoUsage = portugueseOpenMeteoUsageStrings,
     aboutTerrain = "Altitudes do terreno",
     aboutLaunchSitesDetail = "Base de dados de descolagens e aterragens de parapente mantida pela comunidade.",
     aboutMapServices = "Serviços de mapas",
@@ -1153,6 +1160,7 @@ val russianWebStrings = WebStrings(
     aboutDataSources = "Источники данных",
     aboutForecastData = "Данные прогноза",
     aboutForecastDataDetail = "Приложение рассчитывает графики на основе этих данных.",
+    aboutOpenMeteoUsage = russianOpenMeteoUsageStrings,
     aboutTerrain = "Высоты рельефа",
     aboutLaunchSitesDetail = "Поддерживаемая сообществом база мест старта и посадки парапланов.",
     aboutMapServices = "Картографические сервисы",
@@ -1317,6 +1325,7 @@ val georgianWebStrings = WebStrings(
     aboutDataSources = "მონაცემთა წყაროები",
     aboutForecastData = "პროგნოზის მონაცემები",
     aboutForecastDataDetail = "აპი დიაგრამებს ამ მონაცემებით ითვლის.",
+    aboutOpenMeteoUsage = georgianOpenMeteoUsageStrings,
     aboutTerrain = "რელიეფის სიმაღლეები",
     aboutLaunchSitesDetail = "საზოგადოების მიერ შენახული პარაპლანის ასაფრენი და დასაშვები ადგილების ბაზა.",
     aboutMapServices = "რუკის სერვისები",
@@ -1480,6 +1489,7 @@ val thaiWebStrings = WebStrings(
     aboutDataSources = "แหล่งข้อมูล",
     aboutForecastData = "ข้อมูลพยากรณ์",
     aboutForecastDataDetail = "แอปคำนวณแผนภูมิจากข้อมูลนี้",
+    aboutOpenMeteoUsage = thaiOpenMeteoUsageStrings,
     aboutTerrain = "ความสูงของภูมิประเทศ",
     aboutLaunchSitesDetail = "ฐานข้อมูลจุดบินขึ้นและจุดลงจอดร่มร่อนที่ดูแลโดยชุมชน",
     aboutMapServices = "บริการแผนที่",
@@ -1643,6 +1653,7 @@ val chineseWebStrings = WebStrings(
     aboutDataSources = "数据来源",
     aboutForecastData = "预报数据",
     aboutForecastDataDetail = "应用根据这些数据计算图表。",
+    aboutOpenMeteoUsage = chineseOpenMeteoUsageStrings,
     aboutTerrain = "地形高度",
     aboutLaunchSitesDetail = "由社区维护的滑翔伞起飞与降落场数据库。",
     aboutMapServices = "地图服务",

@@ -49,6 +49,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
 
+@Suppress("TooManyFunctions")
 @BindingContainer
 object NetworkModule {
     @Provides
@@ -62,16 +63,20 @@ object NetworkModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHttpClient(json: Json, context: Context, clock: AppClock): HttpClient {
+    fun provideOpenMeteoCallBudget(context: Context, clock: AppClock): OpenMeteoCallBudget = OpenMeteoCallBudget(
+        storage = SharedPreferencesKeyValueStorage(
+            context.getSharedPreferences("open_meteo_calls", Context.MODE_PRIVATE),
+        ),
+        nowMillis = clock::nowMillis,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHttpClient(json: Json, openMeteoBudget: OpenMeteoCallBudget): HttpClient {
         return createCloudbaseHttpClient(
             jsonConfiguration = json,
             userAgent = cloudbasePredictorUserAgent(),
-            openMeteoBudget = OpenMeteoCallBudget(
-                storage = SharedPreferencesKeyValueStorage(
-                    context.getSharedPreferences("open_meteo_calls", Context.MODE_PRIVATE),
-                ),
-                nowMillis = clock::nowMillis,
-            ),
+            openMeteoBudget = openMeteoBudget,
         )
     }
 

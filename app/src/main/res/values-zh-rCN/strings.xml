@@ -110,6 +110,12 @@
     <string name="about_forecast_data_label">预报数据</string>
     <string name="about_open_meteo">Open-Meteo</string>
     <string name="about_open_meteo_detail">应用根据这些数据计算图表。</string>
+    <string name="about_open_meteo_requests">过去 24 小时的请求：%1$s / %2$s</string>
+    <string name="about_open_meteo_stopped_minute">应用上次停止的请求：%1$s（上限：每分钟 %2$s 次）</string>
+    <string name="about_open_meteo_stopped_hour">应用上次停止的请求：%1$s（上限：每小时 %2$s 次）</string>
+    <string name="about_open_meteo_stopped_day">应用上次停止的请求：%1$s（上限：每天 %2$s 次）</string>
+    <string name="about_open_meteo_stopped_busy">应用上次停止的请求：%1$s（你的网络请求较多）</string>
+    <string name="about_open_meteo_refused">Open-Meteo 上次拒绝的请求：%1$s（请求过多）</string>
     <string name="about_terrain_label">地形高度</string>
     <string name="about_launch_sites_label">起飞场</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>

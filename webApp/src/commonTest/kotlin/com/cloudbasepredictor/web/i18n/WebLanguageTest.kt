@@ -3,11 +3,15 @@ package com.cloudbasepredictor.web.i18n
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.remote.OpenMeteoStop
+import com.cloudbasepredictor.data.remote.OpenMeteoStopReason
+import com.cloudbasepredictor.data.remote.OpenMeteoUsage
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.WeatherCondition
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.about.openMeteoUsageTexts
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
 import com.cloudbasepredictor.ui.screens.forecast.forecastHelpSummary
 import com.cloudbasepredictor.ui.screens.forecast.thermicTypicalDeviation
@@ -193,6 +197,27 @@ class WebLanguageTest {
             .map { webStringsFor(it).favoritesStorage }
         assertEquals(notices.size, notices.map { it.browserMayClear }.distinct().size)
         assertTrue(notices.all { "Android" in it.androidAppKeeps && "Android" in it.getAndroidApp })
+    }
+
+    @Test
+    fun everyLanguageTellsTheStopsOfOpenMeteoRequestsApart() {
+        val usage = OpenMeteoUsage(dayCalls = 120, dayStop = 5_000, lastStop = null, refusedAtMillis = 2)
+        AppLanguage.entries.forEach { language ->
+            val texts = OpenMeteoStopReason.entries.map { reason ->
+                val limit = 300.takeUnless { reason == OpenMeteoStopReason.BUSY_ADDRESS }
+                val strings = webStringsFor(language).aboutOpenMeteoUsage
+                openMeteoUsageTexts(usage.copy(lastStop = OpenMeteoStop(1, reason, limit)), strings) { "at $it" }
+            }
+            texts.forEach { (calls, stopped, refused) ->
+                assertTrue("120" in calls && "5000" in calls, "$language: $calls")
+                assertTrue("at 1" in stopped, "$language: $stopped")
+                assertTrue("at 2" in refused, "$language: $refused")
+                assertTrue(listOf(calls, stopped, refused).none { "%" in it }, "$language: $stopped")
+            }
+            val stops = texts.map { it[1] }
+            assertEquals(stops.size, stops.distinct().size, language.name)
+            assertEquals(listOf(true, true, true, false), stops.map { "300" in it }, language.name)
+        }
     }
 
     @Test
