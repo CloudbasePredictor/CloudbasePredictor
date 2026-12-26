@@ -77,6 +77,14 @@ class ForecastMapTimerTest {
     }
 
     @Test
+    fun aLoadThatABusyDeviceReportsLateIsShown() {
+        update(0, wait(2_000, of = 2_000))
+        update(2_000, wait = null)
+        update(3_000, wait = null, isLoading = true)
+        assertEquals(ForecastMapTimerFace.Loading, timer.faceAt(3_000))
+    }
+
+    @Test
     fun aLoadAfterTheLoadOfTheWaitIsNotShown() {
         update(0, wait(2_000, of = 2_000))
         update(2_000, wait = null, isLoading = true)
