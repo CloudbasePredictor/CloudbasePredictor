@@ -60,6 +60,7 @@ import com.cloudbasepredictor.ui.components.MapAttributionStrip
 import com.cloudbasepredictor.ui.components.mapAttributionStripMinHeight
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
+import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.min
@@ -75,10 +76,10 @@ internal val EDGE_MARGIN = 12.dp
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 
 /**
- * The controls over the map: at the top the row of chips that lead to places, beside it settings,
- * where there is no navigation rail, and the close button of a map beside the forecast; the map's own
- * buttons at the bottom right, in thumb reach: north while the map is turned, the layers, + and − and
- * lowest Near me. Those stand above [card] where there is room and
+ * The controls over the map: at the top the search bar, beside it settings, where there is no navigation
+ * rail, and the close button of a map beside the forecast, and under them the row of chips that lead to
+ * places; the map's own buttons at the bottom right, in thumb reach: north while the map is turned, the
+ * layers, + and − and lowest Near me. Those stand above [card] where there is room and
  * beside it where the card leaves the edge free; the [attribution] spans the bottom edge.
  */
 @Composable
@@ -95,6 +96,8 @@ internal fun MapChrome(
     /** The + and − between the layers and Near me. */
     zoom: MapZoomControls = MapZoomControls.Inert,
     onRecentClick: () -> Unit = {},
+    /** The bar of the search at the start of the top row; null leaves it out and the chips take its place. */
+    searchBar: (@Composable (Modifier) -> Unit)? = null,
     /** Opens the launch sites around the map; null while the map shows none. */
     onLaunchSitesClick: (() -> Unit)? = null,
     /** Without the navigation rail the map itself leads to the settings. */
@@ -114,6 +117,7 @@ internal fun MapChrome(
 
     Box(modifier = modifier.fillMaxSize()) {
         MapTopBar(
+            searchBar = searchBar,
             onFavoritesClick = onFavoritesClick,
             onRecentClick = onRecentClick,
             onLaunchSitesClick = onLaunchSitesClick,
@@ -127,8 +131,8 @@ internal fun MapChrome(
         )
 
         MapBottomLayout(
-            // The map buttons stay below the top row, also when a tall card pushes them up.
-            groupTop = EDGE_MARGIN + BUTTON_SIZE + BUTTON_GAP,
+            // The map buttons stay below the rows at the top, also when a tall card pushes them up.
+            groupTop = EDGE_MARGIN + (BUTTON_SIZE + BUTTON_GAP) * (if (searchBar != null) 2 else 1),
             upperButtons = {
                 MapUpperButtons(
                     mapLayer = mapLayer,
@@ -160,11 +164,12 @@ internal fun MapChrome(
 }
 
 /**
- * The chips that lead to places, scrolling sideways where they do not fit, then settings and the
- * close button of a map pane at the right end.
+ * The search bar, then settings and the close button of a map pane at the right end; under them the chips
+ * that lead to places, scrolling sideways where they do not fit. Without the search the chips take its place.
  */
 @Composable
 private fun MapTopBar(
+    searchBar: (@Composable (Modifier) -> Unit)?,
     onFavoritesClick: () -> Unit,
     onRecentClick: () -> Unit,
     onLaunchSitesClick: (() -> Unit)?,
@@ -172,33 +177,42 @@ private fun MapTopBar(
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-    ) {
+    val chips = @Composable { chipsModifier: Modifier ->
         MapChipRow(
             onFavoritesClick = onFavoritesClick,
             onRecentClick = onRecentClick,
             onLaunchSitesClick = onLaunchSitesClick,
-            modifier = Modifier.weight(1f),
+            modifier = chipsModifier,
         )
-        if (onSettingsClick != null) {
-            MapChromeIconButton(
-                onClick = onSettingsClick,
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.cd_settings),
-                modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
-            )
+    }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+        ) {
+            if (searchBar != null) {
+                searchBar(Modifier.weight(1f))
+            } else {
+                chips(Modifier.weight(1f))
+            }
+            if (onSettingsClick != null) {
+                MapChromeIconButton(
+                    onClick = onSettingsClick,
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = stringResource(R.string.cd_settings),
+                    modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
+                )
+            }
+            if (onClose != null) {
+                MapChromeIconButton(
+                    onClick = onClose,
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.cd_close_map),
+                    modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
+                )
+            }
         }
-        if (onClose != null) {
-            MapChromeIconButton(
-                onClick = onClose,
-                imageVector = Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.cd_close_map),
-                modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
-            )
-        }
+        if (searchBar != null) chips(Modifier.fillMaxWidth())
     }
 }
 
@@ -374,6 +388,15 @@ private fun MapChromePreview() {
             onResetNorthClick = {},
             onMapLayerSelected = {},
             onLaunchSitesClick = {},
+            searchBar = { barModifier ->
+                MapSearchBar(
+                    text = "",
+                    strings = PlacesSheetPreviewData.strings.search,
+                    onClick = {},
+                    onClear = {},
+                    modifier = barModifier,
+                )
+            },
             card = {
                 MapSelectionCards(
                     selectedPlace = PreviewData.savedPlace,

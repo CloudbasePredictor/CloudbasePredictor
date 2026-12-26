@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -74,6 +75,7 @@ data class PlacesSheetStrings(
     /** `%s` is the name. */
     val isFavorite: String,
     val rows: PlaceRowTexts,
+    val search: MapSearchStrings,
 )
 
 /** One of the choices above the list, such as "Map area" and "Near me". */
@@ -124,9 +126,15 @@ fun PlacesSheetContent(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     /** Shown instead of [emptyText] while there are no rows. */
     wait: PlacesSheetWait? = null,
+    /** Drawn instead of the title, as the field of the search. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        PlacesSheetHeader(title = title, subtitle = subtitle, actions = headerActions)
+        if (header != null) {
+            header()
+        } else {
+            PlacesSheetHeader(title = title, subtitle = subtitle, actions = headerActions)
+        }
         PlacesSheetChoices(choices)
         if (rows.isEmpty()) {
             PlacesSheetNoRows(emptyText, wait)
@@ -306,7 +314,7 @@ private fun PlaceStarButton(
     }
 }
 
-/** The flag with the number that the map shows beside it, the history mark or the star. */
+/** The flag with the number that the map shows beside it, the history mark, the star or the town. */
 @Composable
 private fun PlaceRowLeading(row: PlaceSheetRow) {
     Box(modifier = Modifier.size(LeadingSize).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
@@ -328,6 +336,11 @@ private fun PlaceRowLeading(row: PlaceSheetRow) {
                 imageVector = Icons.Filled.Star,
                 contentDescription = null,
                 tint = FavoriteColor,
+            )
+            PlaceSheetRowKind.TOWN -> Icon(
+                imageVector = Icons.Outlined.LocationCity,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

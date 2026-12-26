@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">จุดบินขึ้น</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ข้อมูลจุดบินขึ้นจัดทำโดย ParaglidingEarth และอยู่ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 3.0 แอปอ่านสำเนารายสัปดาห์จากเว็บไซต์ Cloudbase Predictor</string>
+    <string name="about_town_search_label">ค้นหาเมือง</string>
+    <string name="about_town_search_detail">ชื่อเมืองในการค้นหาบนแผนที่มาจาก API ระบุพิกัดของ Open-Meteo ซึ่งใช้ข้อมูลจาก GeoNames</string>
     <string name="about_map_services_label">บริการแผนที่และภาพถ่าย</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -411,4 +413,13 @@
     <string name="places_today">วันนี้ %1$s</string>
     <string name="places_yesterday">เมื่อวาน %1$s</string>
     <string name="places_best_directions">ดีที่สุด %1$s</string>
+    <string name="map_search_placeholder">ค้นหาสถานที่</string>
+    <string name="map_search_hint">รายการโปรด จุดบินขึ้น และเมือง ชื่อเมืองค้นหาที่ Open-Meteo</string>
+    <string name="map_search_searching">กำลังค้นหา…</string>
+    <string name="map_search_nothing_found">ไม่พบ “%1$s”</string>
+    <string name="map_search_towns_offline">ไม่มีการเชื่อมต่อ: เฉพาะรายการโปรดและจุดบินขึ้น</string>
+    <string name="map_search_towns_failed">ค้นหาเมืองไม่ได้ในขณะนี้</string>
+    <string name="map_search_town">เมือง</string>
+    <string name="cd_map_search_close">ปิดการค้นหา</string>
+    <string name="cd_map_search_clear">ล้างการค้นหา</string>
 </resources>
