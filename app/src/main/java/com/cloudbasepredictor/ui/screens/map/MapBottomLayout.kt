@@ -125,10 +125,12 @@ internal fun MapBottomLayout(
 private const val BUTTON_SLOTS = 3
 
 /**
- * The least height of the card slot: the slot's top padding and message gap, the card's padding, its gap
- * and its row of buttons, plus [CARD_FLOOR_LINE] for the first line of the name, which grows with the font.
+ * The least height of the card slot with the buttons under the name: the slot's padding and message gap
+ * (24 dp), the card's padding (32 dp), its gap (8 dp) and its row of buttons (48 dp), plus [CARD_FLOOR_LINE]
+ * for the first line of the name, which grows with the font. With less, the card puts its buttons beside
+ * the name.
  */
-private val CARD_FLOOR = 108.dp
+private val CARD_FLOOR = 112.dp
 private val CARD_FLOOR_LINE = 24.sp
 
 private fun List<Placeable>.height() = sumOf { it.height }

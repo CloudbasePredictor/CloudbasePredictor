@@ -19,11 +19,32 @@ internal fun LayoutCheck.checkCardNameShows(name: String) {
         hasAnyAncestor(hasTestTag(MapTestTags.SELECTION_CARD)) and hasText(name),
         useUnmergedTree = true,
     )
-    val visible = text.boundsDp()
-    val firstLine = text.textLayout().getLineBottom(0) / text.layoutInfo.density.density
-    require(visible.height >= firstLine - 1) {
-        "only ${visible.height} dp of the name show, its first line takes $firstLine dp"
+    val density = text.layoutInfo.density.density
+    val shown = text.visibleHeightDp()
+    val firstLine = text.textLayout().getLineBottom(0) / density
+    require(shown >= firstLine - 1) { "only $shown dp of the name show, its first line takes $firstLine dp" }
+}
+
+/** The control behind [tag] shows whole: no scrolling parent or edge cuts it. */
+internal fun LayoutCheck.checkShowsWhole(tag: String) {
+    val control = node(hasTestTag(tag))
+    val shown = control.visibleHeightDp()
+    val height = control.size.height / control.layoutInfo.density.density
+    require(shown >= height - PIXEL_SLACK_DP) { "only $shown dp of $tag show, it is $height dp high" }
+}
+
+/**
+ * What shows of the node's height: its bounds cut by those of every node above it, such as the viewport of
+ * a scrolling column. [SemanticsNode.size] and the position in the root are those of the whole node.
+ */
+private fun SemanticsNode.visibleHeightDp(): Float {
+    var bounds = boundsInRoot
+    var parent = this.parent
+    while (parent != null) {
+        bounds = bounds.intersect(parent.boundsInRoot)
+        parent = parent.parent
     }
+    return bounds.height.coerceAtLeast(0f) / layoutInfo.density.density
 }
 
 /**
@@ -233,4 +254,4 @@ private const val MAP_ZOOM_BESIDE_DP = 112f
 internal const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
 
 /** The least room the map keeps for its card: its buttons and the first line of its name. */
-internal fun mapCardFloorDp(fontScale: Float): Float = 108f + 24f * fontScale
+internal fun mapCardFloorDp(fontScale: Float): Float = 112f + 24f * fontScale

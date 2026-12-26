@@ -105,6 +105,9 @@ internal data class SystemBars(
     /** What a layout that keeps clear of both the navigation bar and the cutout leaves free at the right. */
     val safeEnd: Float get() = maxOf(navigationEnd, cutoutEnd)
 
+    /** In the lower of two panes, whose top edge is not that of the window. */
+    fun belowOtherPane() = copy(name = "$name, status bar above the pane", status = 0f, cutoutTop = 0f)
+
     fun compat(density: Float): WindowInsetsCompat {
         fun px(dp: Float) = (dp * density).roundToInt()
         return WindowInsetsCompat.Builder()
