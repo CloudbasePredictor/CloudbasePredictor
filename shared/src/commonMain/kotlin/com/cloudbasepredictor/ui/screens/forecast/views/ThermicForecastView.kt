@@ -177,7 +177,7 @@ private fun ThermicForecastGrid(
     val foehnColors = foehnColors()
     val bottomAxisHeightPx = with(density) { THERMIC_BOTTOM_AXIS_HEIGHT.toPx() } + foehnStripHeightPx
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,

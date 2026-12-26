@@ -86,7 +86,7 @@ internal fun StuveDiagramCanvas(
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,

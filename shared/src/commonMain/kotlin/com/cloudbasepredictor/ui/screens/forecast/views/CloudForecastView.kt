@@ -286,7 +286,7 @@ private fun CloudSunshineCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -385,7 +385,7 @@ private fun CloudRadiationCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -475,7 +475,7 @@ private fun CloudLayersCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -605,7 +605,7 @@ private fun CloudRainCanvas(
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -709,7 +709,7 @@ private fun CloudTimeAxisCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val hourLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,

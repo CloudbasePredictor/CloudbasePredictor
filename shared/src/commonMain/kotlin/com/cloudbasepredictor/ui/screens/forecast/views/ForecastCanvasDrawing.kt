@@ -100,6 +100,12 @@ internal fun DrawScope.drawCanvasTextBelow(
 internal fun Density.centredBaseline(centerY: Float, style: TextStyle): Float =
     centerY + style.fontSize.toPx() * CAP_HEIGHT_FRACTION / 2f
 
+/**
+ * Text layouts a chart's measurer keeps. A chart draws some 50 to 150 labels a frame; with the default 8 it
+ * measured every label again in each frame of a cursor move.
+ */
+internal const val CHART_TEXT_CACHE_SIZE = 256
+
 /** The smallest text of the charts, at a font scale of 1. */
 internal val CHART_TEXT_MIN_SIZE = 11.sp
 

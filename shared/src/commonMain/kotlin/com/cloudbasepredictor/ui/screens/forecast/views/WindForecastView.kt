@@ -52,6 +52,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.altitudeAxisUnitLabel
 import com.cloudbasepredictor.data.units.formatAltitudeAxisValue
@@ -185,7 +186,7 @@ private fun WindChartCanvas(
     )
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
 
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
@@ -634,6 +635,22 @@ private fun WindChartCanvas(
             }
         }
 
+        // The CCL and 0 °C names first: an altitude label they would cover is left out.
+        val levelLabelBoxes = drawLevelMarkerLabels(
+            textMeasurer = textMeasurer,
+            cclY = chart.cclKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            freezingLevelY = chart.freezingLevelKm.firstOrNull()?.let { marker ->
+                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+            }?.takeIf { it in plotTop..plotBottom },
+            cclStyle = cclLabelStyle,
+            freezingStyle = freezingLabelStyle,
+            plotTop = plotTop,
+            plotBottom = plotBottom,
+            axisRight = plotLeft - 2.dp.toPx(),
+        )
+
         // Axis labels
         fun tickLabelBaseline(altKm: Float): Float = altitudeToY(
             altKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom,
@@ -671,13 +688,11 @@ private fun WindChartCanvas(
             )
         }.forEach { (altKm, baseline) ->
             if (baseline == null) return@forEach
-            drawCanvasText(
-                textMeasurer = textMeasurer,
-                text = formatAltitudeAxisValue(altKm, displayUnits),
-                x = 8.dp.toPx(),
-                baselineY = baseline,
-                style = axisLabelStyle,
-            )
+            val layout = textMeasurer.measureCanvasText(formatAltitudeAxisValue(altKm, displayUnits), axisLabelStyle)
+            val left = 8.dp.toPx()
+            val box = Rect(Offset(left, baseline - layout.firstBaseline), layout.size.toSize())
+            if (levelLabelBoxes.any { it.overlaps(box) }) return@forEach
+            drawCanvasLayout(layout, left, baseline)
         }
 
         // Wind speed color legend and time axis at bottom.
@@ -733,20 +748,6 @@ private fun WindChartCanvas(
                 anchor = CanvasTextAnchor.CENTER,
             )
         }
-
-        drawLevelMarkerLabels(
-            textMeasurer = textMeasurer,
-            cclY = chart.cclKm.firstOrNull()?.let { marker ->
-                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-            }?.takeIf { it in plotTop..plotBottom },
-            freezingLevelY = chart.freezingLevelKm.firstOrNull()?.let { marker ->
-                altitudeToY(marker.altitudeKm, minAltitudeKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-            }?.takeIf { it in plotTop..plotBottom },
-            cclStyle = cclLabelStyle,
-            freezingStyle = freezingLabelStyle,
-            plotTop = plotTop,
-            plotBottom = plotBottom,
-        )
 
         // Compact right-edge markers point to representative heights where the profile contains
         // direct model data. Every value between these markers uses interpolation. Above the 10 m row
@@ -927,10 +928,15 @@ private fun DrawScope.drawLevelMarkerLabels(
     freezingStyle: TextStyle,
     plotTop: Float,
     plotBottom: Float,
-) {
-    val left = 30.dp.toPx()
+    axisRight: Float,
+): List<Rect> {
     val cclLayout = textMeasurer.measureCanvasText("CCL", cclStyle)
     val freezingLayout = textMeasurer.measureCanvasText("0°C", freezingStyle)
+    val radius = SNOWFLAKE_RADIUS.toPx()
+    val freezingTextStart = radius * 2.5f
+    // 30 dp in, or further left where a larger font would reach past the axis column.
+    val widest = max(cclLayout.size.width.toFloat(), freezingTextStart + freezingLayout.size.width)
+    val left = min(30.dp.toPx(), axisRight - widest)
     // Both labels share one font size, so one height fits both.
     val labelHeight = max(cclLayout.size.height, freezingLayout.size.height).toFloat()
     val tops = levelLabelTops(
@@ -940,19 +946,22 @@ private fun DrawScope.drawLevelMarkerLabels(
         minTop = plotTop,
         maxBottom = plotBottom,
     )
+    val boxes = mutableListOf<Rect>()
     if (cclY != null) {
         drawCanvasLayout(cclLayout, left, tops.first() + cclLayout.firstBaseline)
+        boxes += Rect(Offset(left, tops.first()), cclLayout.size.toSize())
     }
     if (freezingLevelY != null) {
-        val radius = SNOWFLAKE_RADIUS.toPx()
         val top = tops.last()
         drawSnowflake(
             center = Offset(left + radius, top + labelHeight / 2f),
             radius = radius,
             color = freezingStyle.color,
         )
-        drawCanvasLayout(freezingLayout, left + radius * 2.5f, top + freezingLayout.firstBaseline)
+        drawCanvasLayout(freezingLayout, left + freezingTextStart, top + freezingLayout.firstBaseline)
+        boxes += Rect(left, top, left + freezingTextStart + freezingLayout.size.width, top + labelHeight)
     }
+    return boxes
 }
 
 /**
