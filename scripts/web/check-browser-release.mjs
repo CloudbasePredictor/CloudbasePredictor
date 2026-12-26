@@ -2966,7 +2966,63 @@ async function exerciseZoomButtons(client, mapUrl) {
     await waitForMap(client, `map at ${size.width}x${size.height}`);
     sizes.push(await checkLayout(client, `${size.width}x${size.height}`));
   }
-  return { start, afterClicks, atClosest, atFarthest, tallFarthest, sizes };
+  const withCard = [];
+  for (const size of [{ width: 375, height: 500 }, { width: 375, height: 548 }]) {
+    withCard.push(await checkCardOnTurnedMap(client, size));
+  }
+  return { start, afterClicks, atClosest, atFarthest, tallFarthest, sizes, withCard };
+}
+
+/**
+ * On a short upright phone with the map turned, so that north shows above the layers, + and − give way to the
+ * card of a tapped point: the card shows whole, with its "Show forecast" button inside it.
+ */
+async function checkCardOnTurnedMap(client, size) {
+  const label = `${size.width}x${size.height} turned map with a card`;
+  await resizeWindow(client, { ...size, mobile: true });
+  await waitForMap(client, `map at ${size.width}x${size.height}`);
+  await evaluate(client, `document.querySelector(".maplibregl-canvas").focus()`);
+  await pressKey(client, "ArrowLeft", 37, SHIFT_KEY);
+  await waitForExpression(
+    client,
+    `getComputedStyle(document.querySelector(".cloudbase-map-north-reset")).display !== "none"`,
+    config.browser.interactionTimeoutMillis,
+    `${label}: north`,
+  );
+  const point = { x: size.width / 2 - 40, y: size.height / 2 };
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await client.send("Input.dispatchMouseEvent", { type, ...point, button: "left", clickCount: 1 });
+  }
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
+    config.browser.interactionTimeoutMillis,
+    `${label}: card`,
+  );
+  const layout = await checkLayout(client, label);
+  const card = await evaluate(client, `(() => {
+    const card = document.querySelector(".cloudbase-map-selection-card");
+    const box = (element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return { left, top, right, bottom };
+    };
+    return {
+      card: box(card),
+      confirm: box(document.querySelector(".cloudbase-map-confirm")),
+      scrollHeight: card.scrollHeight,
+      clientHeight: card.clientHeight,
+    };
+  })()`);
+  check(
+    `${label}: the card shows whole, "Show forecast" inside it`,
+    card.scrollHeight <= card.clientHeight + 1 && card.confirm.top >= card.card.top - 0.5 &&
+      card.confirm.bottom <= card.card.bottom + 0.5 && card.confirm.bottom > card.confirm.top,
+    JSON.stringify(card),
+  );
+  // Back to north and no card for what comes next.
+  await evaluate(client, `document.querySelector(".cloudbase-map-north-reset").click()`);
+  await evaluate(client, `document.querySelector(".cloudbase-map-selection-close")?.click()`);
+  return { ...layout, card };
 }
 
 /**
