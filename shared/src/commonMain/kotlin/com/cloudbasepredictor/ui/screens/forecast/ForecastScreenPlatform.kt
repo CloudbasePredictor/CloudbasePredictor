@@ -57,4 +57,16 @@ class ForecastScreenActions(
     val onOpenMap: (() -> Unit)?,
     /** Closes the forecast beside the map; null where it is the only pane. */
     val onClose: (() -> Unit)? = null,
+    /** The list of places opened (true) or closed; while it is open it may load the near places. */
+    val onPlacesShown: (Boolean) -> Unit = {},
+    /** Another place on one of its days, the date as yyyy-MM-dd. */
+    val onPlaceDaySelected: (SavedPlace, String) -> Unit = { _, _ -> },
+    /** A tap on Load forecast in the list of places. */
+    val onLoadPlaceForecast: (SavedPlace) -> Unit = {},
+    /** Renames a favorite of the list of places other than the place on screen, which [onSaveFavorite] renames. */
+    val onRenameFavorite: (SavedPlace, String) -> Unit = { _, _ -> },
+    /** Deletes a favorite of the list of places other than the place on screen, which [onDeleteFavorite] deletes. */
+    val onDeleteFavoritePlace: (SavedPlace) -> Unit = {},
+    /** Shares the link of a place of the list other than the place on screen, which [onShareLink] shares. */
+    val onSharePlaceLink: (SavedPlace) -> Unit = {},
 )

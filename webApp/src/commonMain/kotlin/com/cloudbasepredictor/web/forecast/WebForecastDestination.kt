@@ -1,7 +1,9 @@
-@file:Suppress("FunctionNaming", "LongParameterList", "SwallowedException")
+@file:Suppress("FunctionNaming", "LongParameterList", "SwallowedException", "TooManyFunctions")
 
 package com.cloudbasepredictor.web.forecast
 
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -50,6 +52,7 @@ import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
+import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
@@ -73,7 +76,12 @@ import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.places.PlacesOverviewController
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import androidx.compose.ui.tooling.preview.Preview
 
 /**
@@ -101,8 +109,14 @@ fun WebForecastDestination(
     onClose: (() -> Unit)? = null,
     /** The map stands beside the forecast as a pane of its own. */
     isBesideMap: Boolean = onClose != null,
+    /** The forecasts of the list of places that the place name opens. */
+    placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     /** Foehn at the point; asks for nothing outside the region. */
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
+    /** True while the page is seen; the list of places loads only then. */
+    isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** What the list of places does to a favorite other than the place on screen. */
+    placeListActions: WebPlaceListActions = WebPlaceListActions(),
 ) {
     val location = routeState.location
     if (location == null) {
@@ -161,6 +175,23 @@ fun WebForecastDestination(
         favoritePlaces = favoritePlaces,
     )
     val dayRowScrollState = rememberScrollState()
+    val placesOverview = rememberPlacesOverview(
+        source = placesOverviewSource,
+        isPageVisible = isPageVisible,
+        current = location.resolveWebForecastPlace(favoritePlaces),
+        favoritePlaces = favoritePlaces,
+        model = routeState.model,
+        shownForecastAtMillis = loadState.value?.fetchedAtMillis,
+        nowMillis = repository::now,
+    )
+    val routeForDate: (PlaceLocation, String) -> WebRouteState? = { place, date ->
+        val index = lastDays.indexOfFirst { it.date == date }
+        if (index < 0) {
+            null
+        } else {
+            routeState.copy(location = place, dayIndex = index, selectedDate = date.takeIf { index > 0 })
+        }
+    }
 
     val screenStrings = remember(strings) { WebForecastScreenStrings(strings) }
     CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
@@ -168,12 +199,7 @@ fun WebForecastDestination(
             uiState = uiState,
             strings = screenStrings,
             actions = ForecastScreenActions(
-                onDateSelected = { date ->
-                    val index = lastDays.indexOfFirst { it.date == date }
-                    if (index >= 0) {
-                        onRouteChanged(routeState.copy(dayIndex = index, selectedDate = date.takeIf { index > 0 }))
-                    }
-                },
+                onDateSelected = { date -> routeForDate(location, date)?.let(onRouteChanged) },
                 onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
                 onVisibleTopAltitudeChanged = showTopAltitude,
                 onStuveHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
@@ -200,6 +226,15 @@ fun WebForecastDestination(
                 },
                 onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
                 onClose = onClose,
+                onPlacesShown = placesOverview.onShown,
+                onPlaceDaySelected = { place, date ->
+                    val other = PlaceLocation(place.latitude, place.longitude, place.name)
+                    onRouteChanged(routeForDate(other, date) ?: routeState.copy(location = other))
+                },
+                onLoadPlaceForecast = { place -> placesOverview.load(place, routeState.model) },
+                onRenameFavorite = placeListActions.onRename,
+                onDeleteFavoritePlace = placeListActions.onDelete,
+                onSharePlaceLink = placeListActions.onShareLink,
             ),
             platform = WebForecastScreenPlatform,
             mapPanel = if (layout.hasNavigationRail) {
@@ -224,9 +259,63 @@ fun WebForecastDestination(
             dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
             messages = { SnackbarHost(snackbarHostState) },
             modifier = modifier,
+            placesOverview = placesOverview.shown,
+            shareFavoritesDialog = { onDismiss ->
+                WebShareFavoritesDialog(favorites = favoritePlaces, onDismiss = onDismiss)
+            },
         )
     }
 }
+
+/** What the list of places does to a favorite that is not on screen: rename it, delete it, share its link. */
+class WebPlaceListActions(
+    val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
+    val onDelete: (SavedPlace) -> Unit = {},
+    val onShareLink: (SavedPlace) -> Unit = {},
+)
+
+/** The list of places of the forecast screen, and what opening it and a tap in it do. */
+private class WebPlacesOverview(
+    val shown: ForecastPlacesOverview,
+    val onShown: (Boolean) -> Unit,
+    val load: (SavedPlace, ForecastModel) -> Unit,
+)
+
+/**
+ * While the list of places is open it reads the saved forecasts again when the places, the model or the forecast
+ * on screen change, and every few minutes, so that the near places that got out of date load.
+ */
+@Composable
+private fun rememberPlacesOverview(
+    source: PlacesOverviewSource,
+    isPageVisible: StateFlow<Boolean>,
+    current: SavedPlace,
+    favoritePlaces: List<SavedPlace>,
+    model: ForecastModel,
+    shownForecastAtMillis: Long?,
+    nowMillis: () -> Long,
+): WebPlacesOverview {
+    val controller = remember(source) { PlacesOverviewController(source, nowMillis) }
+    var isShown by remember { mutableStateOf(false) }
+    val isVisible by isPageVisible.collectAsState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(controller, isShown, isVisible, current, favoritePlaces, model, shownForecastAtMillis) {
+        if (!isShown || !isVisible) return@LaunchedEffect
+        while (true) {
+            controller.show(current, favoritePlaces, model)
+            delay(PLACES_OVERVIEW_READ_MILLIS)
+        }
+    }
+    val state by controller.state.collectAsState()
+    return WebPlacesOverview(
+        shown = ForecastPlacesOverview(state, nowMillis()),
+        onShown = { isShown = it },
+        load = { place, placeModel -> scope.launch { controller.load(place, placeModel) } },
+    )
+}
+
+/** How often the open list of places reads the saved forecasts again; reading downloads nothing. */
+private const val PLACES_OVERVIEW_READ_MILLIS = 5 * 60_000L
 
 /** Loads the forecast of [point] with the model of [routeState], and again when it is due. */
 @Composable

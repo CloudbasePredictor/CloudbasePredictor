@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Map
@@ -89,6 +91,8 @@ fun ForecastTopBar(
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
     onHelpPlacementChanged: (isInHeader: Boolean) -> Unit = {},
+    /** Opens the list of places; the star keeps the place dialog. */
+    onPlaceNameClick: () -> Unit = onFavoriteClick,
 ) {
     val name = placeName ?: strings.title
     val rowNameStyle = MaterialTheme.typography.titleLarge
@@ -127,7 +131,7 @@ fun ForecastTopBar(
                     strings = strings,
                     name = name,
                     style = rowNameStyle,
-                    onClick = onFavoriteClick,
+                    onClick = onPlaceNameClick,
                     contentPadding = PaddingValues(start = NAME_START_PADDING, end = NAME_END_PADDING),
                     modifier = nameModifier.height(CONTROL_SIZE),
                 )
@@ -188,7 +192,7 @@ fun ForecastTopBar(
                             strings = strings,
                             name = name,
                             style = MaterialTheme.typography.titleMedium.copy(lineHeight = NAME_STRIP_LINE_HEIGHT),
-                            onClick = onFavoriteClick,
+                            onClick = onPlaceNameClick,
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -256,7 +260,8 @@ internal fun rememberForecastHeaderWidths(
                     softWrap = false,
                     maxLines = 1,
                 ).size.width
-                (text + NAME_START_PADDING.roundToPx() + NAME_END_PADDING.roundToPx()).toDp().value
+                val paddings = NAME_START_PADDING.roundToPx() + NAME_END_PADDING.roundToPx()
+                (text + paddings + LIST_HINT_WIDTH.roundToPx()).toDp().value
             },
             control = with(density) { CONTROL_SIZE.roundToPx().toDp().value },
             viewSegments = mapOf(
@@ -309,8 +314,9 @@ internal fun ForecastPlaceName(
     ) {
         Box(
             modifier = Modifier
+                .testTag(ForecastTestTags.PLACE_NAME_BUTTON)
                 .clickable(
-                    onClickLabel = strings.openPlaceDialog,
+                    onClickLabel = strings.places.openList,
                     role = Role.Button,
                     onClick = onClick,
                 )
@@ -325,14 +331,30 @@ internal fun ForecastPlaceName(
             // ellipsized, and on the web the line never says so, so a long name stayed at full size.
             BoxWithConstraints(contentAlignment = Alignment.CenterStart) {
                 val measurer = rememberTextMeasurer()
-                val room = constraints.maxWidth
+                val hintPx = with(LocalDensity.current) { LIST_HINT_WIDTH.roundToPx() }
+                val room = (constraints.maxWidth - hintPx).coerceAtLeast(0)
                 val fontSize = remember(measurer, name, style, room) { placeNameFontSize(measurer, name, style, room) }
-                Text(
-                    text = name,
-                    style = style.copy(fontSize = fontSize),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = name,
+                        style = style.copy(fontSize = fontSize),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // The name opens the list of places; the button says so to screen readers. The icon is
+                    // mostly empty around its ▾: it takes only the room of the ▾, so that the header keeps
+                    // its controls at the widths it had before.
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .width(LIST_HINT_WIDTH)
+                            .wrapContentWidth(unbounded = true)
+                            .size(LIST_HINT_SIZE)
+                            .testTag(ForecastTestTags.PLACE_NAME_LIST_HINT),
+                    )
+                }
             }
         }
     }
@@ -398,6 +420,10 @@ private val CONTROL_SIZE = HEADER_CONTROL_DP.dp
 private val HORIZONTAL_PADDING = 4.dp
 private val NAME_START_PADDING = 4.dp
 private val NAME_END_PADDING = 12.dp
+private val LIST_HINT_SIZE = 20.dp
+
+/** The ▾ of a [LIST_HINT_SIZE] icon is 10/24 of it wide. */
+private val LIST_HINT_WIDTH = 10.dp
 private val ONE_ROW_VERTICAL_PADDING = 4.dp
 private val VIEW_ROW_BOTTOM_PADDING = 4.dp
 // Text measured in whole pixels may need a little more to stay on one line.

@@ -342,4 +342,33 @@
     <string name="forecast_foehn_help_thermals">Con foehn probable y fuerte también se rayan las térmicas: el foehn puede destrozarlas.</string>
     <string name="forecast_foehn_help_days">Las barras de un día muestran su nivel más fuerte, de una a tres; un signo de interrogación indica que faltan valores.</string>
     <string name="forecast_foehn_help_rule">La app compara la presión a nivel del mar de {south} y {north} según ICON. Describe el flujo sobre los Alpes, no si el foehn llega a un valle concreto, y sin marca no significa que sea seguro.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">Lugares</string>
+    <string name="cd_open_places">Abrir la lista de lugares</string>
+    <string name="places_near">Cerca de %1$s</string>
+    <string name="places_farther">Más lejos</string>
+    <string name="places_shown_now">en pantalla</string>
+    <string name="places_distance_km">%1$s km</string>
+    <string name="places_distance_miles">%1$s mi</string>
+    <string name="places_load_forecast">Cargar pronóstico</string>
+    <string name="places_reason_rain">lluvia</string>
+    <string name="places_reason_wind">viento %1$s</string>
+    <string name="places_reason_low">bajo</string>
+    <string name="places_reason_weak">débil</string>
+    <string name="places_legend_thermals">térmicas aprovechables, 8–20 h</string>
+    <string name="places_legend_height">%1$s sobre el lugar</string>
+    <string name="places_legend_saved_earlier">guardado antes</string>
+    <string name="cd_places_full_day">3 o más horas seguidas de térmicas aprovechables</string>
+    <string name="cd_places_short_day">1 o 2 horas de térmicas aprovechables</string>
+    <string name="cd_places_no_forecast">sin pronóstico</string>
+    <string name="places_no_favorites">Guarda lugares con la estrella para verlos aquí uno junto a otro.</string>
+    <string name="places_error_offline">sin conexión</string>
+    <string name="places_error_rate_limited">servicio saturado, espera</string>
+    <string name="places_error_failed">no cargado</string>
+    <string name="cd_places_row_actions">Acciones para %1$s</string>
+    <string name="places_action_open">Abrir</string>
+    <string name="places_action_rename">Renombrar</string>
+    <string name="places_rename_title">Renombrar lugar</string>
+    <string name="places_share_all">Compartir todos</string>
 </resources>

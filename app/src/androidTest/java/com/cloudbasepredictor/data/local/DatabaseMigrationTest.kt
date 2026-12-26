@@ -9,7 +9,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
-/** Schema 1 shipped up to v1.3.0, then 2 (with the launch-site cache) and 3; each must reach the latest one intact. */
+/**
+ * Schema 1 shipped up to v1.3.0, then 2 (with the launch-site cache), 3 and 4 (with the model run); each must reach
+ * the latest one intact.
+ */
 @RunWith(Parameterized::class)
 class DatabaseMigrationTest(private val startVersion: Int) {
     @get:Rule
@@ -50,12 +53,14 @@ class DatabaseMigrationTest(private val startVersion: Int) {
                 assertEquals(0, cursor.count)
             }
             if (startVersion >= 3) {
-                // A forecast saved before the model run was known still opens, without a run.
-                db.query("SELECT fetchedAtMillis, modelRunModel FROM forecast_cache").use { cursor ->
+                // A forecast saved before the model run and the days of the list of places were kept still opens,
+                // without either; its days are calculated again.
+                db.query("SELECT fetchedAtMillis, modelRunModel, summaryJson FROM forecast_cache").use { cursor ->
                     assertEquals(1, cursor.count)
                     cursor.moveToFirst()
                     assertEquals(100L, cursor.getLong(0))
                     assertTrue(cursor.isNull(1))
+                    assertTrue(cursor.isNull(2))
                 }
             }
         }
@@ -63,10 +68,10 @@ class DatabaseMigrationTest(private val startVersion: Int) {
 
     companion object {
         private const val TEST_DB_NAME = "migration-test.db"
-        private const val LATEST_VERSION = 4
+        private const val LATEST_VERSION = 5
 
         @JvmStatic
         @Parameterized.Parameters(name = "from version {0}")
-        fun startVersions(): List<Int> = listOf(1, 2, 3)
+        fun startVersions(): List<Int> = listOf(1, 2, 3, 4)
     }
 }

@@ -340,4 +340,33 @@
     <string name="forecast_foehn_help_thermals">焚风较可能或强时，热气流也会画上斜线：焚风可能把热气流吹散。</string>
     <string name="forecast_foehn_help_days">日期上的竖条表示当天最强的等级，一到三条；问号表示缺少数值。</string>
     <string name="forecast_foehn_help_rule">应用比较 ICON 给出的 {south} 与 {north} 的海平面气压。它描述越过阿尔卑斯山的气流，而不是焚风是否到达某个山谷；没有标记并不意味着安全。</string>
+
+    <!-- The list of places -->
+    <string name="places_title">地点</string>
+    <string name="cd_open_places">打开地点列表</string>
+    <string name="places_near">%1$s 附近</string>
+    <string name="places_farther">更远</string>
+    <string name="places_shown_now">当前显示</string>
+    <string name="places_distance_km">%1$s 公里</string>
+    <string name="places_distance_miles">%1$s 英里</string>
+    <string name="places_load_forecast">加载预报</string>
+    <string name="places_reason_rain">雨</string>
+    <string name="places_reason_wind">风 %1$s</string>
+    <string name="places_reason_low">低</string>
+    <string name="places_reason_weak">弱</string>
+    <string name="places_legend_thermals">可用热气流，8–20 时</string>
+    <string name="places_legend_height">高出地点 %1$s</string>
+    <string name="places_legend_saved_earlier">之前保存</string>
+    <string name="cd_places_full_day">连续 3 小时或以上的可用热气流</string>
+    <string name="cd_places_short_day">1 或 2 小时的可用热气流</string>
+    <string name="cd_places_no_forecast">无预报</string>
+    <string name="places_no_favorites">用星标保存地点，即可在这里并排查看。</string>
+    <string name="places_error_offline">无网络连接</string>
+    <string name="places_error_rate_limited">服务繁忙，请稍候</string>
+    <string name="places_error_failed">未加载</string>
+    <string name="cd_places_row_actions">%1$s 的操作</string>
+    <string name="places_action_open">打开</string>
+    <string name="places_action_rename">重命名</string>
+    <string name="places_rename_title">重命名地点</string>
+    <string name="places_share_all">全部分享</string>
 </resources>

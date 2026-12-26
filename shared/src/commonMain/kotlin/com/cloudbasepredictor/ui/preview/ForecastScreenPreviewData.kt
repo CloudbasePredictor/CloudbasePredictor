@@ -8,6 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastHelpStrings
@@ -41,7 +42,7 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override val help: ForecastHelpStrings = ForecastPreviewData.helpStrings
     override val chart: ForecastChartStrings = ForecastPreviewData.chartStrings
     override val foehn: ForecastFoehnStrings = englishForecastFoehnStrings
-    override val openPlaceDialog = "Favorites"
+    override val places: PlacesOverviewStrings = PlacesOverviewPreviewData.strings
 
     override fun placeDialogTitle(isFavorite: Boolean) = if (isFavorite) "Edit Favorite" else "Save Favorite"
     override fun deleteFavoriteQuestion(placeName: String) = "Delete $placeName from favorites?"
@@ -55,7 +56,6 @@ internal object PreviewForecastScreenStrings : ForecastScreenStrings {
     override fun placeName(name: String): String? = null
     override fun modelButtonName(label: String): String? = null
     override fun modelOptionName(modelName: String, selected: Boolean): String? = null
-    override fun otherFavoriteName(name: String): String? = null
     override fun chartDescription(summary: String): String? = null
     override fun captionName(caption: String, isOutdated: Boolean): String? = null
 }

@@ -1,5 +1,9 @@
 package com.cloudbasepredictor.web
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
@@ -30,6 +34,10 @@ class WebAppEnvironment(
     /** On an Android phone a received link can go on to the app. */
     val offersAndroidAppForLinks: Boolean = false,
     private val closeAction: () -> Unit = {},
+    /** The forecasts of the list of places. */
+    val placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
+    /** True while the page is seen, not in a hidden tab: only then the list of places loads. */
+    val isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
 ) {
     fun close() = closeAction()
 }

@@ -47,7 +47,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.DAY_CHIP_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FORECAST_CHART_AREA
-import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MAP_PANEL_SURFACE
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_OPTION_PREFIX
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.MODEL_SELECTOR_BUTTON
@@ -192,45 +191,6 @@ class ForecastScreenTest {
 
         composeRule.runOnIdle {
             assertEquals(ForecastModel.ICON_D2, selectedModel)
-        }
-    }
-
-    @Test
-    fun forecastScreen_favoriteDialogSelectsFavoritePlace() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val favoritesContentDescription = context.getString(R.string.cd_favorites)
-        val zurichPlace = SavedPlace(
-            id = "favorite-zurich",
-            name = "Zurich",
-            latitude = 47.3769,
-            longitude = 8.5417,
-            isFavorite = true,
-        )
-        val favoritePlaces = listOf(SimulatedTestData.brauneckPlace, zurichPlace)
-        var selectedPlace: SavedPlace? = null
-
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                ForecastScreen(
-                    uiState = SimulatedTestData.forecastUiState(context).copy(
-                        favoritePlaces = favoritePlaces,
-                    ),
-                    onDateSelected = {},
-                    onFavoriteSelected = { selectedPlace = it },
-                    onOpenMap = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithContentDescription(favoritesContentDescription)
-            .assertIsDisplayed()
-            .performClick()
-        composeRule.onNodeWithText(zurichPlace.name)
-            .assertIsDisplayed()
-            .performClick()
-
-        composeRule.runOnIdle {
-            assertEquals(zurichPlace, selectedPlace)
         }
     }
 

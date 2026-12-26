@@ -411,6 +411,46 @@ Consulted on 2026-12-24.
   2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. At
   Swiss stations this finds 97 % of the measured foehn days, and 90 % of the days it finds are right.
 
+## List of places
+
+The list of places (`summarizeForecast` in `shared/.../data/places/ForecastDaySummary.kt`) sums each
+day up from the same thermic chart the forecast screen draws (`buildThermicChartFromData`, with the
+terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
+hold:
+
+- the thermal height above the place, the lower of the thermal top and the cloud base less its
+  clearance, is at least 600 m;
+- the strongest climb of the hour is at least 1.8 m/s;
+- the 10 m wind (`wind_speed_10m`, the wind row of the wind chart) is at most 20 km/h and the gusts
+  (`wind_gusts_10m`) at most 30 km/h;
+- the rain is at most 0.1 mm.
+
+A missing value does not count against an hour. Three usable hours in a row make a full day,
+one or two a short day. A day without one names the reason of most of its daylight hours, in the
+order rain, wind, low, weak; daylight hours are those the forecast marks as day (`is_day`, which the
+surface heating of the chart uses), so that a December evening does not make every day "low". The
+summary is saved with its forecast when the forecast is downloaded, with a calculation version
+(`PLACES_SUMMARY_VERSION`) and whether the terrain was known; either changing makes it calculated
+again, as for a forecast saved before the list of places. One recorded day takes about 10 ms on a
+desktop JVM (`ForecastSummaryFixtureTest`).
+
+### Requests of the list
+
+Opening the list only reads saved forecasts. While it is open and seen (not with the app in the
+background or in a hidden browser tab), the places load by themselves only in this bound
+(`PlacesOverviewController`): within one update of one model, a window of the model's update
+interval, at most six places, each once, and only of the six nearest near ones that have an outdated saved
+forecast; one after another, not on data saver and not after an answer 429 until its wait is over.
+The six and the wait count for the whole app (`PlacesLoadBudget`, one per process on Android and
+one per browser page), whichever forecast screen shows the list, also after the map was opened in
+between. Each model keeps its own six, so a switch to another model and back within the update
+loads nothing again. A tap on "Load forecast" is not counted: it is one request the user asked for.
+With a run every three hours that is at most 48 forecasts a day for each model the list is shown
+with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from the list also asks once for its terrain heights, as its
+chart would; that request is not in the 739 and is made once per place, stored for later. Android
+keeps the 30 newest saved forecasts over all places and models, so with more favourites, or two
+models, the oldest fall back to "Load forecast".
+
 ## Moist adiabats of the Stüve grid
 
 The grid lines are integrated with `moistAdiabatTempFromPointC`, the function of the parcel line, from

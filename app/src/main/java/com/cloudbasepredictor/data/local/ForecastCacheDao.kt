@@ -13,6 +13,25 @@ interface ForecastCacheDao {
     @Upsert
     suspend fun upsertForecast(entity: CachedForecastEntity)
 
+    /** The saved forecasts of [placeIds] without their hourly data. */
+    @Query(
+        """
+        SELECT placeId, modelApiName, resolvedModelApiName, fetchedAtMillis, nextExpectedUpdateMillis,
+            modelRunModel, modelRunInitialisedAtMillis, modelRunAvailableAtMillis, modelRunUpdateIntervalMillis,
+            summaryJson
+        FROM forecast_cache WHERE placeId IN (:placeIds) AND modelApiName = :modelApiName
+        """,
+    )
+    suspend fun getSummaries(placeIds: List<String>, modelApiName: String): List<CachedForecastSummary>
+
+    @Query(
+        """
+        UPDATE forecast_cache SET summaryJson = :summaryJson
+        WHERE placeId = :placeId AND modelApiName = :modelApiName AND fetchedAtMillis = :fetchedAtMillis
+        """,
+    )
+    suspend fun updateSummary(placeId: String, modelApiName: String, fetchedAtMillis: Long, summaryJson: String)
+
     @Query("DELETE FROM forecast_cache WHERE fetchedAtMillis < :cutoffMillis")
     suspend fun deleteOlderThan(cutoffMillis: Long): Int
 
@@ -55,3 +74,17 @@ interface ForecastCacheDao {
     @Query("DELETE FROM forecast_cache")
     suspend fun deleteAll()
 }
+
+/** A row of [CachedForecastEntity] without its hourly data. */
+data class CachedForecastSummary(
+    val placeId: String,
+    val modelApiName: String,
+    val resolvedModelApiName: String,
+    val fetchedAtMillis: Long,
+    val nextExpectedUpdateMillis: Long,
+    val modelRunModel: String?,
+    val modelRunInitialisedAtMillis: Long?,
+    val modelRunAvailableAtMillis: Long?,
+    val modelRunUpdateIntervalMillis: Long?,
+    val summaryJson: String?,
+)

@@ -37,6 +37,26 @@ class RoomForecastCacheStoreTest {
     }
 
     @Test
+    fun summaries_areReadForManyPlacesAndKeptOnlyWithTheirDownload() = runBlocking {
+        val dao = FakeForecastCacheDao().apply {
+            entities += entity("brauneck", "icon_seamless", fetchedAtMillis = 1_725_000_000_000)
+            entities += entity("wallberg", "icon_seamless", fetchedAtMillis = 1_725_000_100_000)
+        }
+        val store = RoomForecastCacheStore(dao)
+
+        store.writeSummary("brauneck", "icon_seamless", 1_725_000_000_000, summaryJson = "{\"days\":[]}")
+        // Written for an older download of Wallberg: not kept with the newer one.
+        store.writeSummary("wallberg", "icon_seamless", fetchedAtMillis = 1_724_000_000_000, summaryJson = "{}")
+
+        val summaries = store.readSummaries(listOf("brauneck", "wallberg", "missing"), "icon_seamless")
+            .associateBy { it.placeId }
+        assertEquals(setOf("brauneck", "wallberg"), summaries.keys)
+        assertEquals("{\"days\":[]}", summaries.getValue("brauneck").summaryJson)
+        assertEquals("icon_global", summaries.getValue("brauneck").resolvedModelApiName)
+        assertNull(summaries.getValue("wallberg").summaryJson)
+    }
+
+    @Test
     fun read_returnsNullWhenDaoHasNoMatchingRecord() = runBlocking {
         assertNull(RoomForecastCacheStore(FakeForecastCacheDao()).read("missing", "icon_d2"))
     }
@@ -164,6 +184,35 @@ private class FakeForecastCacheDao : ForecastCacheDao {
     override suspend fun deleteAll() {
         deleteAllCalls += 1
         entities.clear()
+    }
+
+    override suspend fun getSummaries(placeIds: List<String>, modelApiName: String): List<CachedForecastSummary> =
+        entities.filter { it.placeId in placeIds && it.modelApiName == modelApiName }.map { row ->
+            CachedForecastSummary(
+                placeId = row.placeId,
+                modelApiName = row.modelApiName,
+                resolvedModelApiName = row.resolvedModelApiName,
+                fetchedAtMillis = row.fetchedAtMillis,
+                nextExpectedUpdateMillis = row.nextExpectedUpdateMillis,
+                modelRunModel = row.modelRunModel,
+                modelRunInitialisedAtMillis = row.modelRunInitialisedAtMillis,
+                modelRunAvailableAtMillis = row.modelRunAvailableAtMillis,
+                modelRunUpdateIntervalMillis = row.modelRunUpdateIntervalMillis,
+                summaryJson = row.summaryJson,
+            )
+        }
+
+    override suspend fun updateSummary(
+        placeId: String,
+        modelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) {
+        entities.replaceAll { row ->
+            val matches = row.placeId == placeId && row.modelApiName == modelApiName &&
+                row.fetchedAtMillis == fetchedAtMillis
+            if (matches) row.copy(summaryJson = summaryJson) else row
+        }
     }
 }
 

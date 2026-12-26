@@ -1026,6 +1026,7 @@ try {
   await exerciseLicenseDialog(browser, baseUrl);
   if (cpuThrottleRate > 1) await browser.send("Emulation.setCPUThrottlingRate", { rate: cpuThrottleRate });
   const history = await exerciseHistory(browser, baseUrl, apiMocks);
+  const placeActions = await exercisePlaceActions(browser, baseUrl);
   const panes = await exercisePanes(browser, baseUrl, apiMocks);
   const landscape = await exercisePhoneLandscape(browser, baseUrl, apiMocks);
   const wideWindows = await exerciseWideWindows(browser, baseUrl);
@@ -1098,6 +1099,7 @@ try {
       terrainRequests,
       aboutLinks,
       history,
+      placeActions,
       panes,
       landscape,
       wideWindows,
@@ -2300,10 +2302,14 @@ async function exerciseNarrowScreen(client, appUrl, apiMocks) {
   await openWithFavorites(client, named, { width: 360, height: 740 });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "named place near a favorite");
   const isSeparate = findAccessibleControl(await accessibilitySnapshot(client), "Save favorite") !== undefined;
+  // The place name opens the list of places, which leads to the favorites.
+  await clickControlWithMouse(client, "Places: Garland launch", timeout);
+  const hasOthers = await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "list of the named place")
+    .then(() => true, () => false);
+  check("the list of places of an unsaved place leads to the favorites", isSeparate && hasOthers);
+  await pressKey(client, "Escape", 27);
   await clickControlWithMouse(client, isSeparate ? "Save favorite" : "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the named place");
-  const hasOthers = findAccessibleControl(await accessibilitySnapshot(client), `Jump to ${MOCK_LOCATION.name}`);
-  check("the editor of an unsaved place leads to the other favorites", isSeparate && hasOthers !== undefined);
   await clickControlWithMouse(client, "Save", timeout);
   await waitForExpression(
     client,
@@ -2828,12 +2834,21 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   check("favorites are in reach without a place", true);
 
   // A place that is not in the cache, first without an answer, then with a failed one.
+  // The place name opens the list of places: the favorite stands there beside the place on screen.
   const checkFavorites = async (label) => {
-    await clickControlWithMouse(client, "Save favorite", timeout);
-    const isInReach = await waitForAccessibleControl(client, `Jump to ${MOCK_LOCATION.name}`, timeout, label)
-      .then(() => true, () => false);
-    check(`favorites are in reach ${label}`, isInReach);
-    await clickControlWithMouse(client, "Cancel", timeout);
+    await clickControlWithMouse(client, "Places:", timeout);
+    // The row of the favorite in the list is a button: its name, or one of its days.
+    const isFavorite = (node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(MOCK_LOCATION.name);
+    const isInReach = await waitForAccessibility(
+      client,
+      (nodes) => nodes.some(isFavorite),
+      timeout,
+      label,
+    ).then(() => true, () => false);
+    const names = isInReach ? "" : (await accessibilitySnapshot(client)).map((node) => node.name.trim())
+      .filter((name) => name.length > 0).join(" | ").slice(0, 600);
+    check(`favorites are in reach ${label}`, isInReach, names);
+    await pressKey(client, "Escape", 27);
   };
   apiMocks.location = { ...MOCK_LOCATION, latitude: 46.1234 };
   let answer;
@@ -2851,7 +2866,8 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
 }
 
 // A name too long for its room shrinks before it is cut: on a phone and beside the map of a wide window
-// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis.
+// the whole name of the mock place is drawn, so it ends in the last letter, not in an ellipsis. After the
+// name stands the ▾ that tells that it opens the list of places.
 async function exercisePlaceName(client, appUrl) {
   const results = {};
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -2859,10 +2875,11 @@ async function exercisePlaceName(client, appUrl) {
     await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
     const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast`);
     await delay(500);
-    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Edit favorite: ${MOCK_LOCATION.name}`);
+    const button = nodes.find((node) => node.role === "button" && node.name.trim() === `Places: ${MOCK_LOCATION.name}`);
     const bounds = button && await requiredBounds(client, button.name.trim(), findAccessibleNode, "border");
-    const ending = bounds && await textEnding(client, bounds);
+    const ending = bounds && await textEnding(client, bounds, { endsInHint: true });
     check(`${label} shows the whole place name`, ending?.isWhole === true, JSON.stringify({ bounds, ending }));
+    check(`${label} shows the ▾ after the place name`, ending?.hasHint === true, JSON.stringify(ending));
     results[label] = ending;
   }
   return results;
@@ -2870,9 +2887,10 @@ async function exercisePlaceName(client, appUrl) {
 
 /**
  * How the dark text inside [clip] ends: an ellipsis ends in three dots on the baseline, far lower than
- * the text, while every letter of a name is at least as high as an "e".
+ * the text, while every letter of a name is at least as high as an "e". With [endsInHint] the last mark
+ * is the ▾ after the text, a point down, and the text ends before it.
  */
-async function textEnding(client, clip) {
+async function textEnding(client, clip, { endsInHint = false } = {}) {
   const { width, pixels } = await readPixels(client, clip);
   const inkRowsOfColumn = Array.from({ length: width }, () => []);
   pixels.forEach((pixel, index) => {
@@ -2886,14 +2904,20 @@ async function textEnding(client, clip) {
       last.end = column;
       last.rows.push(...rows);
     } else {
-      marks.push({ end: column, rows: [...rows] });
+      marks.push({ start: column, end: column, rows: [...rows] });
     }
   });
-  if (marks.length === 0) return { isWhole: false, marks: 0 };
   const span = (rows) => Math.max(...rows) - Math.min(...rows) + 1;
+  // A ▾ is widest at its top and comes to a point: its top row is far wider than its bottom row.
+  const rowWidth = ({ start, end }, row) => inkRowsOfColumn.slice(start, end + 1).filter((rows) => rows.includes(row)).length;
+  const hint = marks[marks.length - 1];
+  const hasHint = endsInHint && hint !== undefined && hint.end - hint.start + 1 >= span(hint.rows) &&
+    rowWidth(hint, Math.min(...hint.rows)) >= 2 * rowWidth(hint, Math.max(...hint.rows));
+  if (hasHint) marks.pop();
+  if (marks.length === 0) return { isWhole: false, marks: 0, hasHint };
   const textHeight = span(marks.flatMap(({ rows }) => rows));
   const lastHeight = span(marks[marks.length - 1].rows);
-  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight };
+  return { isWhole: lastHeight >= textHeight * 0.4, marks: marks.length, textHeight, lastHeight, hasHint };
 }
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
@@ -3515,6 +3539,122 @@ async function exerciseLicenseDialog(client, appUrl) {
 }
 
 // Back of the browser and the Back buttons of the pages must agree.
+// The list of places manages the favorites: the "⋮" of a row, by mouse and by keyboard, opens, renames,
+// copies the link of and deletes the place, and the header shares them all.
+async function exercisePlaceActions(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const size = { width: 360, height: 740 };
+  const second = { id: "place:47.8000:11.7000", name: "Second", latitude: 47.8, longitude: 11.7, isFavorite: true };
+  const renamed = "Second hill";
+  const storedNames = () => evaluate(
+    client,
+    `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name).sort()`,
+  );
+  const actionNames = (nodes) =>
+    // The web copies a link where Android shares it.
+    ["Open", "Rename", "Copy link", "Delete"].filter((name) => findAccessibleControl(nodes, name) !== undefined);
+
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "favorite with place actions");
+  await clickControlWithMouse(client, `Places: ${MOCK_LOCATION.name}`, timeout);
+  await waitForAccessibleControl(client, "Share all", timeout, "Share all of the list of places");
+
+  // The mouse on the "⋮" of the second place.
+  await clickControlWithMouse(client, `Actions for ${second.name}`, timeout);
+  const byMouse = actionNames(await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by mouse",
+  ));
+  check("the row button opens open, rename, copy link and delete", byMouse.length === 4, byMouse.join(", "));
+  await clickControlWithMouse(client, "Cancel", timeout);
+  await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed",
+  );
+
+  // A screen reader clicks the element of the button in the accessibility tree.
+  const named = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
+  await clickBackendNode(client, named.backendDOMNodeId);
+  const byScreenReader = await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by screen reader",
+  ).then(() => true, () => false);
+  check("an accessibility click on the row button opens its actions", byScreenReader);
+  await clickControlWithMouse(client, "Cancel", timeout);
+  await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") === undefined, timeout, "actions closed again",
+  );
+
+  // The keyboard: Tab walks the list until the button shows the focus, and Enter opens its actions. The
+  // canvas keeps the focus to itself, so the focus is told by the mark that the button draws.
+  await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+  const button = await waitForAccessibleControl(client, `Actions for ${second.name}`, timeout);
+  const buttonBounds = await nodeBounds(client, button.backendDOMNodeId, "border");
+  await waitForBrowserPaint(client);
+  const unfocused = (await readPixels(client, buttonBounds)).pixels;
+  const looksFocused = async () => {
+    const { pixels } = await readPixels(client, buttonBounds);
+    const changed = pixels.filter((pixel, index) => pixel.some((value, channel) =>
+      Math.abs(value - unfocused[index][channel]) > 8)).length;
+    return changed > pixels.length * 0.2;
+  };
+  let tabs = 0;
+  let isFocused = false;
+  for (; tabs < 12 && !isFocused; tabs++) {
+    await pressKey(client, "Tab", 9);
+    await delay(200);
+    await waitForBrowserPaint(client);
+    isFocused = await looksFocused();
+  }
+  if (isFocused) await pressKey(client, "Enter", 13);
+  const byKeyboard = isFocused && await waitForAccessibility(
+    client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by keyboard",
+  ).then(() => true, () => false);
+  check("Tab reaches the row button and Enter opens its actions", byKeyboard, `${tabs} tabs`);
+
+  // Rename keeps one favorite under the new name; the list stays open.
+  await clickControlWithMouse(client, "Rename", timeout);
+  const nodes = await waitForAccessibility(
+    client, (snapshot) => findAccessibleTextInput(snapshot, "Favorite name") !== undefined, timeout, "rename dialog",
+  );
+  const input = findAccessibleTextInput(nodes, "Favorite name");
+  const prefilled = input.value;
+  await exerciseTextInput(client, input.backendDOMNodeId, renamed);
+  await clickControlWithMouse(client, "Save", timeout);
+  await waitForAccessibleControl(client, `Actions for ${renamed}`, timeout, "renamed row");
+  // The first save of this browser tells where favorites are kept.
+  await delay(500);
+  if (hasStorageNotice(await accessibilitySnapshot(client))) {
+    await clickControlWithMouse(client, "OK", timeout);
+    await waitForAccessibility(client, (snapshot) => !hasStorageNotice(snapshot), timeout, "storage notice closes");
+  }
+  const afterRename = await storedNames();
+  check("rename is prefilled with the saved name", prefilled === second.name, prefilled);
+  check(
+    "rename from the list keeps one favorite under the new name",
+    afterRename.join("|") === [MOCK_LOCATION.name, renamed].sort().join("|"),
+    afterRename.join(", "),
+  );
+
+  // Delete asks first, then the row goes.
+  await clickControlWithMouse(client, `Actions for ${renamed}`, timeout);
+  await clickControlWithMouse(client, "Delete", timeout);
+  await answerDeletion(client, renamed, "Delete", timeout);
+  await waitForAccessibility(
+    client,
+    (snapshot) => findAccessibleControl(snapshot, `Actions for ${renamed}`) === undefined,
+    timeout,
+    "deleted row",
+  );
+  const afterDelete = await storedNames();
+  check("delete from the list removes only that favorite", afterDelete.join("|") === MOCK_LOCATION.name, afterDelete.join(", "));
+
+  // Share all is the dialog of the map.
+  await clickControlWithMouse(client, "Share all", timeout);
+  const sharesAll = await waitForAccessibility(
+    client, (snapshot) => findAccessibleNode(snapshot, "Share favorites") !== undefined, timeout, "share all dialog",
+  ).then(() => true, () => false);
+  check("Share all opens the dialog that shares the favorites", sharesAll);
+  return { byMouse, byScreenReader, byKeyboard, afterRename, afterDelete, sharesAll };
+}
+
 async function exerciseHistory(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const size = { width: 360, height: 740 };
@@ -3524,13 +3664,23 @@ async function exerciseHistory(client, appUrl, apiMocks) {
 
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size, [MOCK_FAVORITE, second]);
   const nodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "first favorite");
-  const name = `Edit favorite: ${MOCK_LOCATION.name}`;
+  const name = `Places: ${MOCK_LOCATION.name}`;
   const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
   check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
-  await clickControlWithMouse(client, "Edit favorite", timeout);
+  // The place name opens the list of places. The second favorite has no saved forecast: the list offers to
+  // load it, then a tap on one of its days opens that place on that day.
+  await clickControlWithMouse(client, name, timeout);
   apiMocks.location = second;
-  await clickControlWithMouse(client, "Jump to Second", timeout);
-  await waitForAccessibleControl(client, "Edit favorite: Second", timeout, "second favorite");
+  await clickControlWithMouse(client, "Load forecast", timeout);
+  const secondDay = await waitForAccessibility(
+    client,
+    (snapshot) => snapshot.some((node) => node.role === "button" && node.name.trim().startsWith("Second, ")),
+    timeout,
+    "days of the second favorite",
+  ).then(() => true, () => false);
+  check("a forecast loaded in the list of places shows its days", secondDay);
+  await clickControlWithMouse(client, "Second,", timeout);
+  await waitForAccessibleControl(client, "Places: Second", timeout, "second favorite");
   await clickControlWithMouse(client, "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");
   apiMocks.location = MOCK_LOCATION;

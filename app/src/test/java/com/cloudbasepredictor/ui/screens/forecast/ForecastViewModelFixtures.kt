@@ -9,6 +9,8 @@ import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
@@ -57,10 +59,12 @@ internal object ForecastViewModelFixtures {
         savedState: SavedStateHandle = SavedStateHandle(),
         models: ForecastModelRepository = SelectedModel(MODEL),
         favoriteWritesSucceed: Boolean = true,
+        favorites: List<SavedPlace> = emptyList(),
+        placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
-            override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
+            override fun observeFavoritePlaces() = flowOf(favorites)
             override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
             override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
         },
@@ -95,6 +99,7 @@ internal object ForecastViewModelFixtures {
         },
         clock = clock,
         savedState = savedState,
+        placesOverviewSource = placesOverviewSource,
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

@@ -341,4 +341,33 @@
     <string name="forecast_foehn_help_thermals">სავარაუდო და ძლიერი ფიონის დროს თერმიკებიც დაშტრიხულია: ფიონს შეუძლია მათი დაშლა.</string>
     <string name="forecast_foehn_help_days">დღის ზოლები აჩვენებს მის ყველაზე ძლიერ დონეს, ერთიდან სამამდე; კითხვის ნიშანი ნიშნავს, რომ მნიშვნელობები აკლია.</string>
     <string name="forecast_foehn_help_rule">აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით. ის აღწერს ნაკადს ალპებს ზემოთ და არა იმას, მიაღწევს თუ არა ფიონი კონკრეტულ ხეობას; ნიშნის არარსებობა არ ნიშნავს, რომ უსაფრთხოა.</string>
+
+    <!-- The list of places -->
+    <string name="places_title">ადგილები</string>
+    <string name="cd_open_places">ადგილების სიის გახსნა</string>
+    <string name="places_near">%1$s-ის ახლოს</string>
+    <string name="places_farther">უფრო შორს</string>
+    <string name="places_shown_now">ახლა ნაჩვენები</string>
+    <string name="places_distance_km">%1$s კმ</string>
+    <string name="places_distance_miles">%1$s მილი</string>
+    <string name="places_load_forecast">პროგნოზის ჩატვირთვა</string>
+    <string name="places_reason_rain">წვიმა</string>
+    <string name="places_reason_wind">ქარი %1$s</string>
+    <string name="places_reason_low">დაბალი</string>
+    <string name="places_reason_weak">სუსტი</string>
+    <string name="places_legend_thermals">გამოსადეგი თერმიკი, 8–20 სთ</string>
+    <string name="places_legend_height">%1$s ადგილის ზემოთ</string>
+    <string name="places_legend_saved_earlier">ადრე შენახული</string>
+    <string name="cd_places_full_day">გამოსადეგი თერმიკის 3 ან მეტი საათი ზედიზედ</string>
+    <string name="cd_places_short_day">გამოსადეგი თერმიკის 1 ან 2 საათი</string>
+    <string name="cd_places_no_forecast">პროგნოზი არ არის</string>
+    <string name="places_no_favorites">შეინახეთ ადგილები ვარსკვლავით, რომ აქ გვერდიგვერდ ნახოთ.</string>
+    <string name="places_error_offline">კავშირი არ არის</string>
+    <string name="places_error_rate_limited">სერვისი დაკავებულია, მოიცადეთ</string>
+    <string name="places_error_failed">არ ჩაიტვირთა</string>
+    <string name="cd_places_row_actions">მოქმედებები: %1$s</string>
+    <string name="places_action_open">გახსნა</string>
+    <string name="places_action_rename">გადარქმევა</string>
+    <string name="places_rename_title">ადგილის გადარქმევა</string>
+    <string name="places_share_all">ყველას გაზიარება</string>
 </resources>

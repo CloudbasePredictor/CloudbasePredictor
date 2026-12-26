@@ -260,6 +260,7 @@ internal fun ForecastDayList(
     dayChips: List<ForecastDayChipUiModel>,
     strings: ForecastScreenStrings,
     onOpenPlaceDialog: () -> Unit,
+    onOpenPlaces: () -> Unit,
     onDateSelected: (String) -> Unit,
 ) {
     Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
@@ -273,7 +274,7 @@ internal fun ForecastDayList(
                 strings = strings,
                 name = uiState.selectedPlace?.name ?: strings.title,
                 style = MaterialTheme.typography.titleMedium,
-                onClick = onOpenPlaceDialog,
+                onClick = onOpenPlaces,
                 contentPadding = PaddingValues(horizontal = 4.dp),
                 modifier = Modifier.weight(1f).heightIn(min = CONTROL_SIZE),
             )
@@ -339,6 +340,7 @@ private fun ForecastDayListPreview() {
             dayChips = ForecastPreviewData.dayChips,
             strings = PreviewForecastScreenStrings,
             onOpenPlaceDialog = {},
+            onOpenPlaces = {},
             onDateSelected = {},
         )
     }

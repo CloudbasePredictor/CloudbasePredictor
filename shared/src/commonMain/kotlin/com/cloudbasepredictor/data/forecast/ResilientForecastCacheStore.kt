@@ -37,6 +37,34 @@ class ResilientForecastCacheStore(
         }
     }
 
+    override suspend fun readSummaries(
+        placeIds: List<String>,
+        requestedModelApiName: String,
+    ): List<ForecastSummaryRecord> {
+        if (!durableAvailable) return session.readSummaries(placeIds, requestedModelApiName)
+        return try {
+            durable.readSummaries(placeIds, requestedModelApiName)
+        } catch (_: StorageUnavailableException) {
+            durableAvailable = false
+            session.readSummaries(placeIds, requestedModelApiName)
+        }
+    }
+
+    override suspend fun writeSummary(
+        placeId: String,
+        requestedModelApiName: String,
+        fetchedAtMillis: Long,
+        summaryJson: String,
+    ) {
+        session.writeSummary(placeId, requestedModelApiName, fetchedAtMillis, summaryJson)
+        if (!durableAvailable) return
+        try {
+            durable.writeSummary(placeId, requestedModelApiName, fetchedAtMillis, summaryJson)
+        } catch (_: StorageUnavailableException) {
+            durableAvailable = false
+        }
+    }
+
     override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
         val sessionDeleted = session.deleteOlderThan(cutoffMillis)
         if (!durableAvailable) return sessionDeleted

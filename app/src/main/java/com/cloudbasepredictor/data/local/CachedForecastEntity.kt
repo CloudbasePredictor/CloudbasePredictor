@@ -19,4 +19,6 @@ data class CachedForecastEntity(
     val modelRunInitialisedAtMillis: Long? = null,
     val modelRunAvailableAtMillis: Long? = null,
     val modelRunUpdateIntervalMillis: Long? = null,
+    /** The days for the list of places; null until they are calculated, and for rows saved before version 5. */
+    val summaryJson: String? = null,
 )

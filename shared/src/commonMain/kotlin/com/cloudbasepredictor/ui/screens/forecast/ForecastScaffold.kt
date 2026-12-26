@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
+import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
@@ -68,11 +69,20 @@ fun ForecastScaffold(
     altitudeChartModifier: Modifier = Modifier,
     dayRowScrollState: ScrollState = rememberScrollState(),
     dayRowModifier: Modifier = Modifier,
+    /** The list of places that the place name opens; without it the name opens the place dialog. */
+    placesOverview: ForecastPlacesOverview? = null,
     messages: @Composable () -> Unit = {},
+    /** The dialog that shares all favorites, opened from the list of places; without it the list has no button. */
+    shareFavoritesDialog: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     // A dialog belongs to the place it was opened for: going back in the browser changes the place below it.
     var openDialog by rememberSaveable(uiState.selectedPlace?.id) { mutableStateOf<ForecastDialog?>(null) }
     val openPlaceDialog = { openDialog = ForecastDialog.PLACE }
+    // Without the list of places the name opens the place dialog, as the star does.
+    val open: (ForecastDialog?) -> Unit = { dialog ->
+        openDialog = if (dialog == ForecastDialog.PLACES && placesOverview == null) ForecastDialog.PLACE else dialog
+    }
+    val openPlaces = { open(ForecastDialog.PLACES) }
     // The header, or the views beside the chart, say whether they had room for the help button; where they
     // had not, the model list has it.
     var isHelpInModelList by remember { mutableStateOf(false) }
@@ -103,6 +113,7 @@ fun ForecastScaffold(
                     strings = strings,
                     actions = actions,
                     onOpenPlaceDialog = openPlaceDialog,
+                    onOpenPlaces = openPlaces,
                     onOpenModels = { openDialog = ForecastDialog.MODEL },
                     onOpenHelp = { openDialog = ForecastDialog.HELP },
                 )
@@ -114,7 +125,7 @@ fun ForecastScaffold(
                     dayChips = lastDayChips,
                     strings = strings,
                     actions = actions,
-                    onOpenDialog = { openDialog = it },
+                    onOpenDialog = open,
                     onHelpPlacementChanged = { isInHeader -> isHelpInModelList = !isInHeader },
                 )
                 Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -166,7 +177,9 @@ fun ForecastScaffold(
             platform = platform,
             // The column beside the chart always has room for help.
             isHelpInModelList = isHelpInModelList && controls != ForecastControls.BESIDE_CHART,
-            onOpen = { openDialog = it },
+            placesOverview = placesOverview,
+            onOpen = open,
+            shareFavoritesDialog = shareFavoritesDialog,
         )
     }
 }
@@ -186,7 +199,7 @@ enum class ForecastControls {
     ONE_ROW,
 }
 
-internal enum class ForecastDialog { PLACE, MODEL, HELP, DAYS, FOEHN }
+internal enum class ForecastDialog { PLACE, PLACES, MODEL, HELP, DAYS, FOEHN }
 
 /** What stands above the chart. */
 @Composable
@@ -221,6 +234,7 @@ private fun ForecastHeader(
             onOpenMap = actions.onOpenMap,
             onClose = actions.onClose,
             onHelpPlacementChanged = onHelpPlacementChanged,
+            onPlaceNameClick = { onOpenDialog(ForecastDialog.PLACES) },
         )
         ForecastControls.ONE_ROW -> ForecastCompactBar(
             uiState = uiState,
@@ -346,7 +360,9 @@ private fun ForecastDialogs(
     actions: ForecastScreenActions,
     platform: ForecastScreenPlatform,
     isHelpInModelList: Boolean,
+    placesOverview: ForecastPlacesOverview?,
     onOpen: (ForecastDialog?) -> Unit,
+    shareFavoritesDialog: (@Composable (onDismiss: () -> Unit) -> Unit)?,
 ) {
     val onDismiss = { onOpen(null) }
     when (openDialog) {
@@ -358,13 +374,16 @@ private fun ForecastDialogs(
                 placeId = place?.id,
                 currentName = favoriteDialogInitialName(place),
                 isFavorite = place?.isFavorite == true,
-                otherFavorites = uiState.favoritePlaces.filterNot { it.id == place?.id },
                 onSave = actions.onSaveFavorite,
                 onDelete = actions.onDeleteFavorite,
                 onShareLink = actions.onShareLink,
-                onFavoriteSelected = actions.onFavoriteSelected,
                 onDismiss = onDismiss,
             )
+        }
+        ForecastDialog.PLACES -> placesOverview?.let {
+            platform.Sheet(onDismiss = onDismiss) {
+                ForecastPlaces(uiState, dayChips, strings, actions, platform, it, shareFavoritesDialog, onDismiss)
+            }
         }
         ForecastDialog.MODEL -> platform.Sheet(onDismiss = onDismiss) {
             ForecastModelList(
@@ -391,6 +410,7 @@ private fun ForecastDialogs(
                 dayChips = dayChips,
                 strings = strings,
                 onOpenPlaceDialog = { onOpen(ForecastDialog.PLACE) },
+                onOpenPlaces = { onOpen(ForecastDialog.PLACES) },
                 onDateSelected = { date ->
                     actions.onDateSelected(date)
                     onDismiss()
