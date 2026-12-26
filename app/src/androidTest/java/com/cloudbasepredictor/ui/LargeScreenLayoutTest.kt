@@ -275,20 +275,13 @@ class LargeScreenLayoutTest {
     }
 
     /**
-     * In every pane of a window that is no phone, however narrow, the rows of the cloud view grow and fill the
-     * chart without empty bands between them. A phone on its side keeps the rows at their size.
+     * In every pane of every window, a phone on its side included, the rows of the cloud view grow and fill
+     * the chart without empty bands between them.
      */
     private fun LayoutCheck.checkCloudRows(case: ShellCase, chart: Rect) {
         val rows = CLOUD_ROWS.mapNotNull { tagged(it).singleOrNull()?.boundsDp() }.sortedBy { it.top }
         require(rows.size == CLOUD_ROWS.size) { "${rows.size} cloud rows" }
         if (rows.size < CLOUD_ROWS.size) return
-        if (case.isShort) {
-            val layers = tagged(ForecastTestTags.CLOUD_LAYERS_ROW).single().boundsDp()
-            require(abs(layers.height - PHONE_CLOUD_LAYERS_DP) <= 1) {
-                "a phone on its side grows its cloud layers to ${layers.height} dp"
-            }
-            return
-        }
         val gaps = rows.zipWithNext { above, below -> below.top - above.bottom }
         require(gaps.all { it <= 2 }) { "empty bands of $gaps dp between the cloud rows" }
         require(abs(rows.last().bottom - chart.bottom) <= 1 && abs(rows.first().top - chart.top) <= 1) {
@@ -352,7 +345,6 @@ class LargeScreenLayoutTest {
             ForecastTestTags.CLOUD_TIME_AXIS_ROW,
         )
         // CLOUD_LAYERS_HEIGHT of the cloud view and SIDE_CONTROLS_WIDTH of the controls beside the chart.
-        const val PHONE_CLOUD_LAYERS_DP = 144f
         const val SIDE_COLUMN_DP = 216f
     }
 }

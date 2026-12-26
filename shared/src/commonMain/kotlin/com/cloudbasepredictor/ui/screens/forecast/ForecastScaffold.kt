@@ -65,8 +65,6 @@ fun ForecastScaffold(
     mapPanel: ForecastMapPanelSlot?,
     modifier: Modifier = Modifier,
     controls: ForecastControls = ForecastControls.AROUND_CHART,
-    /** The window is a phone ([com.cloudbasepredictor.ui.panes.isPhone]): the cloud rows keep the phone's look. */
-    isPhoneWindow: Boolean = true,
     altitudeChartModifier: Modifier = Modifier,
     dayRowScrollState: ScrollState = rememberScrollState(),
     dayRowModifier: Modifier = Modifier,
@@ -137,7 +135,6 @@ fun ForecastScaffold(
                         mapPanel = mapPanel,
                         messages = messages,
                         altitudeChartModifier = altitudeChartModifier,
-                        isPhoneWindow = isPhoneWindow,
                         onOpenFoehn = { openDialog = ForecastDialog.FOEHN },
                         // Beside the controls nothing above the chart keeps it from under the status bar.
                         topInsets = if (controls == ForecastControls.BESIDE_CHART) {
@@ -272,7 +269,6 @@ private fun ForecastChartArea(
     mapPanel: ForecastMapPanelSlot?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
-    isPhoneWindow: Boolean,
     onOpenFoehn: () -> Unit,
     /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
@@ -303,7 +299,6 @@ private fun ForecastChartArea(
                     overlayBackHandler = chartOverlayBackHandler,
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
-                    isPhoneWindow = isPhoneWindow,
                     onOpenFoehn = onOpenFoehn,
                 )
             }

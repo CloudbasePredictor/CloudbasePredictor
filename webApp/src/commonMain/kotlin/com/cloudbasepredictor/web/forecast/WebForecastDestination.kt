@@ -46,7 +46,6 @@ import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.panes.forecastControls
-import com.cloudbasepredictor.ui.panes.isPhone
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
@@ -220,7 +219,6 @@ fun WebForecastDestination(
                 }
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-            isPhoneWindow = layout.isPhone,
             altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
             dayRowScrollState = dayRowScrollState,
             dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),

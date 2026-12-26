@@ -41,7 +41,6 @@ internal fun ForecastChart(
     overlayBackHandler: ForecastOverlayBackHandler,
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
-    isPhoneWindow: Boolean = true,
     onOpenFoehn: () -> Unit = {},
 ) {
     AnimatedContent(
@@ -94,7 +93,6 @@ internal fun ForecastChart(
                 strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.CLOUD_RENDERER_DESCRIPTION,
                 onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
-                isPhoneWindow = isPhoneWindow,
                 modifier = Modifier.fillMaxSize(),
             )
         }

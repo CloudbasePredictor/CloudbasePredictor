@@ -22,7 +22,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.CLOUD_TIME_AX
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlin.math.abs
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,21 +65,22 @@ class CloudForecastViewTest {
         )
     }
 
-    /** A wide phone on its side with the map closed is as wide as a tablet pane; its rows stay as they are. */
+    /** A wide phone on its side with the map closed is as wide as a tablet pane: its rows fill the chart too. */
     @Test
-    fun cloudForecastView_keepsThePhoneRowsOnAWidePhoneOnItsSide() {
-        show(DpSize(664.dp, 380.dp), isPhoneWindow = true)
+    fun cloudForecastView_fillsTheChartOfAWidePhoneOnItsSide() {
+        show(DpSize(664.dp, 380.dp))
 
         val rows = rowBounds()
         rows.zipWithNext().forEach { (upper, lower) ->
-            assertTrue("A phone keeps its gaps: $upper, $lower", lower.top - upper.bottom > 1f)
+            assertTrue("Rows should touch, not leave gaps: $upper, $lower", abs(lower.top - upper.bottom) <= 1f)
         }
+        val axis = bounds(CLOUD_TIME_AXIS_ROW)
+        assertTrue("The rows should reach the time axis", abs(axis.top - rows.last().bottom) <= 1f)
         val layersHeight = with(nodeDensity(CLOUD_LAYERS_ROW)) { rows[2].height.toDp() }
-        assertEquals(PHONE_LAYERS_HEIGHT.value, layersHeight.value, 1f)
-        assertEquals(1f, nodeDensity(CLOUD_LAYERS_ROW).fontScale, 0.001f)
+        assertTrue("Cloud layers should grow, are $layersHeight", layersHeight > PHONE_LAYERS_HEIGHT)
     }
 
-    private fun show(size: DpSize, fontScale: Float = 1f, isPhoneWindow: Boolean = false) {
+    private fun show(size: DpSize, fontScale: Float = 1f) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
             // Larger than the phone that runs the test.
@@ -91,7 +91,6 @@ class CloudForecastViewTest {
                     CloudForecastView(
                         strings = ForecastPreviewData.chartStrings,
                         uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.CLOUD),
-                        isPhoneWindow = isPhoneWindow,
                     )
                 }
             }

@@ -22,7 +22,6 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.panes.forecastControls
-import com.cloudbasepredictor.ui.panes.isPhone
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -160,7 +159,6 @@ fun ForecastScreen(
                 }
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-            isPhoneWindow = layout.isPhone,
             modifier = modifier,
         )
     }
