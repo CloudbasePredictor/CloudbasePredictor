@@ -4,6 +4,7 @@ import androidx.compose.runtime.saveable.SaverScope
 import com.cloudbasepredictor.data.search.PlaceSearchResult
 import com.cloudbasepredictor.data.search.PlaceSearchResultKind
 import com.cloudbasepredictor.data.search.PlaceSearchState
+import com.cloudbasepredictor.data.search.SearchOrigin
 import com.cloudbasepredictor.data.search.TownSearchStatus
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -72,6 +73,29 @@ class MapSearchTest {
         assertEquals(strings.hint, search.emptyText(strings))
         assertFalse(search.isSearching)
         assertNull(search.townsNotice(strings))
+    }
+
+    @Test
+    fun openedAgainWhereItsAnswerWasMeasured_keepsThatAnswer() {
+        val search = open("br", answer("br", TownSearchStatus.READY)).search
+        search.resultsOrigin = SearchOrigin(47.6, 11.5)
+
+        assertEquals("br", search.keptAnswerText(SearchOrigin(47.6, 11.5)))
+    }
+
+    @Test
+    fun openedAgainAfterTheMapMoved_searchesAgain() {
+        val search = open("br", answer("br", TownSearchStatus.READY)).search
+        search.resultsOrigin = SearchOrigin(47.6, 11.5)
+
+        assertNull(search.keptAnswerText(SearchOrigin(48.27, 10.62)))
+    }
+
+    @Test
+    fun openedAgainWithoutTheTowns_searchesAgain() {
+        val search = open("br", answer("br", TownSearchStatus.OFFLINE)).search
+
+        assertNull(search.keptAnswerText(null))
     }
 
     @Test

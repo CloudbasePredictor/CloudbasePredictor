@@ -68,10 +68,21 @@ class MapSearchState(text: String = "", val list: LazyListState = LazyListState(
     /** The latest answer for [text]; null before the first. */
     var results by mutableStateOf<PlaceSearchState?>(null)
 
+    /** Where the distances of [results] are measured from. */
+    var resultsOrigin by mutableStateOf<SearchOrigin?>(null)
+
     /** The answer for the text now in the field; an answer for an earlier text is not shown. */
     val current: PlaceSearchState?
         get() = results?.takeIf { it.query == text }
 }
+
+/**
+ * The text whose answer a search opened again keeps, such as by Back from a card: a complete answer, measured
+ * from where the search measures now. Once the map has moved, such as to the place of the card, the distances
+ * and the order are new, so the text is searched again.
+ */
+internal fun MapSearchState.keptAnswerText(origin: SearchOrigin?): String? =
+    current?.takeIf { it.isComplete && resultsOrigin == origin }?.query
 
 /** Nothing more will come for this text, and the towns, where they were asked, answered. */
 internal val PlaceSearchState.isComplete: Boolean
@@ -143,12 +154,19 @@ fun MapSearchEffects(
     if (state.openSheet != MapPlacesSheet.SEARCH) return
     val currentOrigin by rememberUpdatedState(origin)
     LaunchedEffect(state, placeSearch) {
-        val origin = { (state.deviceLocation ?: currentOrigin())?.let { SearchOrigin(it.latitude, it.longitude) } }
-        // Opened again with the text of a complete answer, such as by Back from a card: that answer stays and the
-        // towns are not asked for again until the text changes.
-        val answered = state.search.current?.takeIf { it.isComplete }?.query
-        val texts = snapshotFlow { state.search.text }.dropWhile { it == answered }
-        placeSearch.results(texts, origin).collect { state.search.results = it }
+        var measuredFrom: SearchOrigin? = null
+        val origin = {
+            (state.deviceLocation ?: currentOrigin())?.let { SearchOrigin(it.latitude, it.longitude) }
+                .also { measuredFrom = it }
+        }
+        // Opened again where its complete answer was measured: that answer stays and the towns are not asked for
+        // again until the text changes.
+        val kept = state.search.keptAnswerText(origin())
+        val texts = snapshotFlow { state.search.text }.dropWhile { it == kept }
+        placeSearch.results(texts, origin).collect { answer ->
+            state.search.results = answer
+            state.search.resultsOrigin = measuredFrom
+        }
     }
 }
 
