@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
+import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.model.ForecastMode
@@ -62,6 +63,50 @@ object ForecastFoehnPreviewData {
         }
         return FoehnState.Ready(at, days, fetchedAtMillis = 0L, isStale = false)
     }
+
+    /**
+     * One day at [at] on [date] whose pressure difference south minus north is [difference] hPa in each local hour,
+     * with the dry air south of the ridge in every hour.
+     */
+    fun pressureDayState(at: FoehnPlace, date: String, difference: (hour: Int) -> Double): FoehnState.Ready {
+        val hours = (0 until 24).map { hour ->
+            FoehnPointHour(
+                hour,
+                FoehnPointValues(
+                    pressureHpa = mapOf(
+                        at.sector.south.name to 1010.0 + difference(hour),
+                        at.sector.north.name to 1010.0,
+                    ),
+                    humidityPercent = mapOf(at.sector.south.name to 35.0, at.sector.north.name to 70.0),
+                ),
+            )
+        }
+        return FoehnState.Ready(at, listOf(FoehnDay(date, 0, hours)), fetchedAtMillis = 0L, isStale = false)
+    }
+
+    /** Innsbruck, north of the ridge in Tyrol. */
+    val innsbruck: FoehnPlace = requireNotNull(FoehnRegion.locate(47.2692, 11.4041))
+
+    /**
+     * Innsbruck on a summer day of 3 hPa with foehn setting in at 21:00: possible by day, with its number, and
+     * dangerous in the evening hours of the strip, after 18 UTC.
+     */
+    val eveningFoehnState: FoehnState.Ready by lazy {
+        pressureDayState(innsbruck, dayChipsWithoutMarks.first().date) { hour -> if (hour >= 21) 9.0 else 3.0 }
+    }
+
+    /** The first day of [eveningFoehnState]. */
+    val eveningFoehnPresentation by lazy {
+        requireNotNull(buildForecastFoehn(eveningFoehnState, dayChipsWithoutMarks, 0))
+    }
+
+    /** The forecast of [eveningFoehnState] in [mode]. */
+    fun eveningFoehnReadyState(mode: ForecastMode): ForecastReadyUiState =
+        ForecastPreviewData.stateForMode(mode).copy(
+            selectedDayIndex = 0,
+            dayChips = eveningFoehnPresentation.dayChips,
+            foehn = eveningFoehnPresentation.foehn,
+        )
 
     fun presentation(selectedDayIndex: Int) =
         requireNotNull(buildForecastFoehn(state, dayChipsWithoutMarks, selectedDayIndex))

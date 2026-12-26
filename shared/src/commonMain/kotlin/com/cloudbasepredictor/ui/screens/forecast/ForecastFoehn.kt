@@ -26,6 +26,8 @@ val FOEHN_SHOWN_HOURS: IntRange = 6..22
  * @property selectedDayProbability the numbers of the selected day: on how many of 10 such days foehn came to the
  *   valley stations of the zone and dangerous foehn to the landing; null where no number is shown
  * @property hasNumber whether the zone has numbers at all; where its data are too thin only the word stands
+ * @property selectedDayLevelHours the local hours of the selected day that its mark and numbers come from, 06 to
+ *   18 UTC; the label of the strip stands only on a run of the day's level in these hours
  * @property days the pressure difference of the days with levels, for the curve of the sheet; after a failed
  *   download with nothing saved, the days of the levels without values
  */
@@ -40,6 +42,7 @@ data class ForecastFoehnUiModel(
     val selectedDayMark: FoehnSignal?,
     val selectedDayProbability: FoehnProbability? = null,
     val hasNumber: Boolean = true,
+    val selectedDayLevelHours: IntRange? = null,
     val days: List<ForecastFoehnDay>,
     /** A newer download failed; the values are the last saved ones. */
     val isStale: Boolean,
@@ -149,6 +152,7 @@ fun buildForecastFoehn(
             selectedDayProbability = probabilities.getOrNull(selectedDayIndex)
                 ?.takeIf { selectedMark?.isLevel == true },
             hasNumber = place.zone.hasNumber,
+            selectedDayLevelHours = dayChips.getOrNull(selectedDayIndex)?.date.dayInput(selectedDayIndex).localDayHours,
             days = days,
             isStale = (state as? FoehnState.Ready)?.isStale == true,
             isUnavailable = state is FoehnState.Unavailable,

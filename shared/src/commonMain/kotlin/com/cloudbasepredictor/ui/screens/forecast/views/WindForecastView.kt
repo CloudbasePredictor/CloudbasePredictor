@@ -144,6 +144,8 @@ fun WindForecastView(
                     // Half the extra touch height reaches over the speed legend, the other half over the time axis.
                     .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA / 2),
                 labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
+                labelLevel = uiState.foehn?.selectedDayMark,
+                labelHours = uiState.foehn?.selectedDayLevelHours,
             )
         }
         if (uiState.windChart.cells.isEmpty()) {

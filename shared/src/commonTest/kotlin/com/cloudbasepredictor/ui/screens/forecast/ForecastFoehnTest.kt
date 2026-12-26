@@ -14,6 +14,7 @@ import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.FoehnStripFill
 import com.cloudbasepredictor.ui.screens.forecast.views.FoehnStripRun
 import com.cloudbasepredictor.ui.screens.forecast.views.foehnRunsText
@@ -225,22 +226,10 @@ class ForecastFoehnTest {
     fun theWordOfTheDayAndItsNumbersComeFromTheSameHours() {
         // Innsbruck in summer: 3 hPa all day, 9 hPa at 21:00, after 18 UTC. The day is "possible" with its number;
         // only the strip shows the evening hour as dangerous.
-        val place = requireNotNull(FoehnRegion.locate(47.2692, 11.4041))
-        fun state(dayHpa: Double): FoehnState {
-            val hours = (0 until 24).map { hour ->
-                val difference = if (hour == 21) 9.0 else dayHpa
-                FoehnPointHour(
-                    hour,
-                    FoehnPointValues(
-                        pressureHpa = mapOf(
-                            place.sector.south.name to 1010.0 + difference,
-                            place.sector.north.name to 1010.0,
-                        ),
-                    ),
-                )
-            }
-            return FoehnState.Ready(place, listOf(FoehnDay(today, 0, hours)), fetchedAtMillis = 0, isStale = false)
-        }
+        fun state(dayHpa: Double): FoehnState = ForecastFoehnPreviewData.pressureDayState(
+            ForecastFoehnPreviewData.innsbruck,
+            today,
+        ) { hour -> if (hour == 21) 9.0 else dayHpa }
         val strings = englishForecastFoehnStrings
 
         val evening = assertNotNull(buildForecastFoehn(state(dayHpa = 3.0), week, selectedDayIndex = 0))
@@ -261,6 +250,52 @@ class ForecastFoehnTest {
         assertNull(quiet.foehn.selectedDayProbability)
         assertNull(quiet.foehn.stripLabel(strings))
         assertEquals(FoehnSignal.STRONG, quiet.foehn.selectedDayHours?.get(21))
+    }
+
+    @Test
+    fun theLabelOfTheStripStandsOnlyOnARunOfTheDaysLevel() {
+        // 3 hPa by day, 9 hPa at 21:00 and 22:00: the label of the possible day goes on the possible run, never on
+        // the dangerous evening.
+        val state = ForecastFoehnPreviewData.pressureDayState(ForecastFoehnPreviewData.innsbruck, today) { hour ->
+            if (hour >= 21) 9.0 else 3.0
+        }
+        val foehn = assertNotNull(buildForecastFoehn(state, week, selectedDayIndex = 0)).foehn
+        val hours = assertNotNull(foehn.selectedDayHours)
+        val columns = hours.keys.sorted().map(::listOf)
+        val runs = foehnStripRuns(columns, hours)
+        assertEquals(
+            listOf(FoehnStripRun(0, 15, FoehnSignal.POSSIBLE), FoehnStripRun(15, 2, FoehnSignal.STRONG)),
+            runs,
+        )
+        // In summer 06 to 18 UTC is 08 to 20 local.
+        assertEquals(8..20, foehn.selectedDayLevelHours)
+        val labelled = labelledRun(runs, columns, foehn.selectedDayMark, foehn.selectedDayLevelHours)
+        assertEquals(FoehnStripRun(0, 15, FoehnSignal.POSSIBLE), labelled)
+
+        // A run of the day's level outside its hours, or of another level, does not carry it.
+        val evening = listOf(FoehnStripRun(0, 2, FoehnSignal.POSSIBLE), FoehnStripRun(15, 2, FoehnSignal.STRONG))
+        assertNull(labelledRun(evening, columns, FoehnSignal.POSSIBLE, 8..20))
+        assertNull(labelledRun(evening, columns, FoehnSignal.LIKELY, 8..20))
+        assertNull(labelledRun(runs, columns, null, 8..20))
+    }
+
+    @Test
+    fun aDayOf0Of10ShowsTheWordAloneOnTheChipAndTheStrip() {
+        // Innsbruck in January at 3 hPa: possible, and foehn came on 0 of 10 such winter days.
+        val innsbruck = ForecastFoehnPreviewData.innsbruck
+        val state = ForecastFoehnPreviewData.pressureDayState(innsbruck, "2027-01-12") { 3.0 }
+        val chips = listOf(ForecastDayChipUiModel(title = "Tue", subtitle = "12 Jan", date = "2027-01-12"))
+
+        val presentation = assertNotNull(buildForecastFoehn(state, chips, selectedDayIndex = 0))
+
+        assertEquals(0, presentation.foehn.selectedDayProbability?.foehnTenths)
+        assertEquals(FoehnSignal.POSSIBLE, presentation.dayChips.single().foehnMark)
+        assertNull(presentation.dayChips.single().foehnTenths)
+        assertEquals("Foehn possible", presentation.foehn.stripLabel(englishForecastFoehnStrings))
+        assertEquals(
+            listOf("Foehn possible", "possible"),
+            presentation.foehn.stripLabels(englishForecastFoehnStrings),
+        )
     }
 
     @Test
@@ -394,9 +429,12 @@ class ForecastFoehnTest {
             ),
             foehnStripRuns(signals.keys.sorted().chunked(2), signals),
         )
-        // The label of the day stands on the run of the strongest level.
-        assertEquals(FoehnStripRun(3, 1, FoehnSignal.STRONG), labelledRun(runs))
-        assertNull(labelledRun(listOf(FoehnStripRun(0, 3, FoehnSignal.NO_DATA))))
+        // The label of the day stands on the longest run of the day's level.
+        fun labelled(level: FoehnSignal) = labelledRun(runs, hourColumns, level, hours = null)
+        assertEquals(FoehnStripRun(3, 1, FoehnSignal.STRONG), labelled(FoehnSignal.STRONG))
+        assertEquals(FoehnStripRun(1, 2, FoehnSignal.POSSIBLE), labelled(FoehnSignal.POSSIBLE))
+        val missing = listOf(FoehnStripRun(0, 3, FoehnSignal.NO_DATA))
+        assertNull(labelledRun(missing, hourColumns, FoehnSignal.NO_DATA, hours = null))
         // A label that fits no run can stand in the free part of the strip.
         assertEquals(listOf(0..0, 5..5), foehnStripGaps(runs, columnCount = 6))
         assertEquals(listOf(0..9), foehnStripGaps(emptyList(), columnCount = 10))

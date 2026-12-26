@@ -34,7 +34,9 @@ import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.testutil.copyAsShell
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastFoehnPresentation
 import com.cloudbasepredictor.ui.screens.about.AboutScreen
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
@@ -86,6 +88,21 @@ class DesignSystemScreenshotCaptureTest {
     @Test
     fun captureForecastThermicDay0Light() {
         captureForecastScreen("forecast_thermic_day0_light", ForecastMode.THERMIC, dayIndex = 0)
+    }
+
+    @Test
+    fun captureForecastFoehnEveningLight() {
+        captureFoehnDay("forecast_foehn_evening_light", ForecastFoehnPreviewData.eveningFoehnPresentation, false)
+    }
+
+    @Test
+    fun captureForecastFoehnEveningDark() {
+        captureFoehnDay("forecast_foehn_evening_dark", ForecastFoehnPreviewData.eveningFoehnPresentation, true)
+    }
+
+    @Test
+    fun captureForecastFoehnRisingLight() {
+        captureFoehnDay("forecast_foehn_rising_light", ForecastFoehnPreviewData.presentation(0), false)
     }
 
     @Test
@@ -935,6 +952,27 @@ class DesignSystemScreenshotCaptureTest {
                         model = model,
                         resolvedModel = resolvedModel,
                         unitPreset = unitPreset,
+                    ),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                )
+            }
+        }
+    }
+
+    /**
+     * The foehn strip and the day chips of [presentation] over the simulated Thermic forecast: the label of the day
+     * stands only on a run of the day's level.
+     */
+    private fun captureFoehnDay(name: String, presentation: ForecastFoehnPresentation, darkTheme: Boolean) {
+        val state = simulatedState(mode = ForecastMode.THERMIC)
+        captureScreen(name) {
+            CloudbasePredictorTheme(darkTheme = darkTheme) {
+                ForecastScreen(
+                    uiState = state.copy(
+                        selectedDayIndex = 0,
+                        dayChips = presentation.dayChips,
+                        foehn = presentation.foehn,
                     ),
                     onDateSelected = {},
                     onOpenMap = {},

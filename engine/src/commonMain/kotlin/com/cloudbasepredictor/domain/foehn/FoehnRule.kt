@@ -104,7 +104,11 @@ data class FoehnRuleHour(val hour: Int, val points: FoehnPointValues)
  * @property dayIndex 0 for today, 1 for tomorrow and so on
  * @property utcOffsetHours local time minus UTC on that day, see [centralEuropeanUtcOffsetHours]
  */
-data class FoehnDayInput(val month: Int, val dayIndex: Int, val utcOffsetHours: Int = 1)
+data class FoehnDayInput(val month: Int, val dayIndex: Int, val utcOffsetHours: Int = 1) {
+    /** [FOEHN_DAY_HOURS_UTC] in local hours of the day: the hours of the day's level and numbers. */
+    val localDayHours: IntRange
+        get() = (FOEHN_DAY_HOURS_UTC.first + utcOffsetHours)..(FOEHN_DAY_HOURS_UTC.last + utcOffsetHours)
+}
 
 /**
  * The pressure curve of the sheet for a place on a day: [south] minus [north], with the limits of the levels in hPa
@@ -160,7 +164,7 @@ object FoehnRule {
     fun day(place: FoehnPlace, day: FoehnDayInput, hours: List<FoehnRuleHour>): FoehnDayLevels {
         val table = place.zone.table
         val towards = hours.associate { it.hour to place.towardsPlace(it.points) }
-        val window = (FOEHN_DAY_HOURS_UTC.first + day.utcOffsetHours)..(FOEHN_DAY_HOURS_UTC.last + day.utcOffsetHours)
+        val window = day.localDayHours
         val dayHours = hours.filter { it.hour in window }
         val dry = place.dryDay(dayHours, table)
         val limits = place.limitsOf(day, dry)

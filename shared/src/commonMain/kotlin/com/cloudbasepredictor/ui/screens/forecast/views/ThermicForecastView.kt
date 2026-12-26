@@ -137,6 +137,8 @@ fun ThermicForecastView(
                         .padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA),
                     touchBelow = FOEHN_STRIP_TOUCH_EXTRA,
                     labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
+                    labelLevel = uiState.foehn?.selectedDayMark,
+                    labelHours = uiState.foehn?.selectedDayLevelHours,
                 )
             }
             if (uiState.thermicChart.cells.isEmpty()) {
