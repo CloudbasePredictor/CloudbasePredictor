@@ -209,6 +209,8 @@ internal val RANKING: Comparator<RankedResult> =
         .thenBy { it.result.kind.ordinal }
         .thenBy { it.result.name.length }
         .thenBy { it.result.name }
+        // Places of the same name and distance keep one order, and the top-20 cut-off drops the same ones.
+        .thenBy { it.result.id }
 
 private fun SavedPlace.toResult() = PlaceSearchResult(
     kind = PlaceSearchResultKind.FAVORITE,
