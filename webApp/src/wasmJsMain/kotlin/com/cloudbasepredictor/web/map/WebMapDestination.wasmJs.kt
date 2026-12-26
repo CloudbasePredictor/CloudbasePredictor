@@ -3,7 +3,6 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
-import com.cloudbasepredictor.ui.places.MapSearchEffects
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,7 +98,7 @@ internal actual fun WebMapDestination(
     val nearMe = rememberNearMeState()
     NearMeEffects(nearMe)
     var mapCenter by remember { mutableStateOf(initialCamera.center()) }
-    places.placeSearch?.let { search -> MapSearchEffects(state = sheets, placeSearch = search, origin = { mapCenter }) }
+    WebMapSearchEffects(places, sheets, origin = { mapCenter })
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
@@ -129,7 +128,7 @@ internal actual fun WebMapDestination(
         nearMe = nearMe.card(strings.nearMe),
         nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
         hasSheet = sheets.openSheet != null,
-        search = places.placeSearch?.let { webMapSearchView(sheets, strings.placeSheets.sheet.search) },
+        search = places.searchView(sheets, strings.placeSheets.sheet.search),
     )
     val searchScope = rememberCoroutineScope()
     // A row of a sheet or of the search: the place with its card. A launch site of the search carries only its

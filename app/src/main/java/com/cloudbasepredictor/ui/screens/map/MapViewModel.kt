@@ -298,9 +298,12 @@ class MapViewModel @Inject constructor(
     fun selectSheetPlace(row: PlaceSheetRow, openForecast: Boolean = false) {
         val selection = row.selection(sheetLaunchSitesCache + visibleLaunchSites.value)
         if (selection is SheetPlaceSelection.Point && row.searchedLaunchSiteId != null) {
+            // The point shows at once; its site takes its place once loaded, unless another selection came first.
+            selectFavoritePlace(selection.place)
             viewModelScope.launch {
                 val site = row.findSearchedLaunchSite(launchSiteRepository::getLaunchSitesOrFail)
-                if (site != null) selectLaunchSite(site) else selectFavoritePlace(selection.place)
+                if (selectedPlaceDraft.value != selection.place) return@launch
+                if (site != null) selectLaunchSite(site)
                 if (openForecast) openSelectedForecast()
             }
             return

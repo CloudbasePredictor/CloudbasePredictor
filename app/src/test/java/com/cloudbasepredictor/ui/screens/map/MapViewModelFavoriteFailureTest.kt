@@ -31,6 +31,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -280,6 +281,64 @@ class MapViewModelFavoriteFailureTest {
         assertEquals("Somewhere", viewModel.uiState.value.selectedPlace?.name)
     }
 
+    @Test
+    fun searchedLaunchSite_showsItsPointAtOnce_thenItsSiteAndForecast() = runTest {
+        val loaded = CompletableDeferred<Unit>()
+        val viewModel = createViewModel(saveSucceeds = true, loadLaunchSites = { loaded.await(); listOf(LAUNCH_SITE) })
+        val events = mutableListOf<MapEvent>()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        backgroundScope.launch { viewModel.events.collect { events += it } }
+
+        viewModel.selectSheetPlace(searchedSiteRow(), openForecast = true)
+        runCurrent()
+        assertEquals(LAUNCH_SITE.name, viewModel.uiState.value.selectedPlace?.name)
+        loaded.complete(Unit)
+        runCurrent()
+
+        assertEquals(LAUNCH_SITE, viewModel.uiState.value.selectedLaunchSite)
+        assertEquals(listOf(LAUNCH_SITE.toPlaceLocation()), events.filterIsInstance<MapEvent.OpenForecast>().map {
+            it.placeLocation
+        })
+    }
+
+    @Test
+    fun searchedLaunchSite_thatLoadsAfterANewerSelection_leavesThatSelection() = runTest {
+        val loaded = CompletableDeferred<Unit>()
+        val viewModel = createViewModel(saveSucceeds = true, loadLaunchSites = { loaded.await(); listOf(LAUNCH_SITE) })
+        val events = mutableListOf<MapEvent>()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        backgroundScope.launch { viewModel.events.collect { events += it } }
+
+        viewModel.selectSheetPlace(searchedSiteRow(), openForecast = true)
+        runCurrent()
+        viewModel.selectFavoritePlace(PLACE)
+        loaded.complete(Unit)
+        runCurrent()
+
+        assertEquals(PLACE, viewModel.uiState.value.selectedPlace)
+        assertEquals(null, viewModel.uiState.value.selectedLaunchSite)
+        assertEquals(emptyList<MapEvent>(), events.filterIsInstance<MapEvent.OpenForecast>())
+    }
+
+    @Test
+    fun searchedLaunchSite_thatFailsToLoad_staysItsPoint() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true, loadLaunchSites = { throw IOException("offline") })
+        backgroundScope.launch { viewModel.uiState.collect {} }
+
+        viewModel.selectSheetPlace(searchedSiteRow())
+        runCurrent()
+
+        assertEquals(LAUNCH_SITE.name, viewModel.uiState.value.selectedPlace?.name)
+        assertEquals(null, viewModel.uiState.value.selectedLaunchSite)
+    }
+
+    /** A launch site of the search, which carries only its id and point. */
+    private fun searchedSiteRow() = recentRow(LAUNCH_SITE.toPlaceLocation()).copy(
+        key = "search-launch-${LAUNCH_SITE.id}",
+        kind = PlaceSheetRowKind.LAUNCH_SITE,
+        searchedLaunchSiteId = LAUNCH_SITE.id,
+    )
+
     /** A row of the Recent sheet, which knows only the place. */
     private fun recentRow(location: PlaceLocation) = PlaceSheetRow(
         key = location.name.orEmpty(),
@@ -296,7 +355,7 @@ class MapViewModelFavoriteFailureTest {
     private fun createViewModel(
         saveSucceeds: Boolean,
         favorites: List<SavedPlace> = emptyList(),
-        loadLaunchSites: () -> List<ParaglidingLaunchSite> = { emptyList() },
+        loadLaunchSites: suspend () -> List<ParaglidingLaunchSite> = { emptyList() },
         savedPlaces: MutableList<SavedPlace> = mutableListOf(),
     ) = MapViewModel(
         placeRepository = object : PlaceRepository {
