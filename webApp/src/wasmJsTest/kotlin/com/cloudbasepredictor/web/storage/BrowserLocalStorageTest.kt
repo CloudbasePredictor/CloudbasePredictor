@@ -238,6 +238,23 @@ class BrowserLocalStorageTest {
         tab.upsert(second.copy(name = "Renamed"))
         assertEquals(listOf("Renamed"), tab.readAll().map(SavedPlace::name))
     }
+
+    @Test
+    fun placesOfALinkComeFirstInTheOrderOfTheLinkAndSavedOnesStay() = runTest {
+        val storage = fakeStorage(isFull = false)
+        val store = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage)
+        store.upsert(second)
+        val pilatus = SavedPlace.fromCoordinates(46.9792, 8.2555).copy(name = "Pilatus Kulm")
+        val rigi = SavedPlace.fromCoordinates(47.0549, 8.4862).copy(name = "Rigi Kulm")
+
+        store.addAll(listOf(pilatus, second.copy(name = "Not renamed"), rigi, pilatus))
+
+        val expected = listOf("Pilatus Kulm", "Rigi Kulm", "Second")
+        assertEquals(expected, store.readAll().map(SavedPlace::name))
+        val reloaded = BrowserLocalStorageFavoritePlaceStore("favorites", storage = storage)
+        assertEquals(expected, reloaded.readAll().map(SavedPlace::name))
+        assertTrue(reloaded.readAll().all(SavedPlace::isFavorite))
+    }
 }
 
 internal val second = SavedPlace.fromCoordinates(47.0, 11.0).copy(name = "Second")

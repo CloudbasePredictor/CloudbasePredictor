@@ -16,10 +16,14 @@ class FavoritesDialogsState internal constructor(
     isManualOpen: Boolean = false,
     isStartOver: Boolean = false,
     isShareOpen: Boolean = false,
+    isSharedPlaceOpen: Boolean = false,
 ) {
     internal var isListOpen by mutableStateOf(isListOpen)
     internal var isManualOpen by mutableStateOf(isManualOpen)
     internal var isShareOpen by mutableStateOf(isShareOpen)
+
+    /** A place of a received link shows its forecast once; its list waits until the map is back. */
+    internal var isSharedPlaceOpen by mutableStateOf(isSharedPlaceOpen)
 
     /** The list opens by itself only at the start of the app, never in the middle of the user's work. */
     internal var isStartOver by mutableStateOf(isStartOver)
@@ -37,10 +41,15 @@ class FavoritesDialogsState internal constructor(
 
     internal companion object {
         val Saver: Saver<FavoritesDialogsState, Any> = listSaver(
-            save = { listOf(it.isListOpen, it.isManualOpen, it.isStartOver, it.isShareOpen) },
+            save = { listOf(it.isListOpen, it.isManualOpen, it.isStartOver, it.isShareOpen, it.isSharedPlaceOpen) },
             restore = { saved ->
-                val (isListOpen, isManualOpen, isStartOver) = saved
-                FavoritesDialogsState(isListOpen, isManualOpen, isStartOver, isShareOpen = saved.last())
+                FavoritesDialogsState(
+                    isListOpen = saved[0],
+                    isManualOpen = saved[1],
+                    isStartOver = saved[2],
+                    isShareOpen = saved[3],
+                    isSharedPlaceOpen = saved[4],
+                )
             },
         )
     }

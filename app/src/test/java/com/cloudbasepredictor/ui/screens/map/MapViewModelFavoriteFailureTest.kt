@@ -140,12 +140,36 @@ class MapViewModelFavoriteFailureTest {
         runCurrent()
 
         val plan = requireNotNull(viewModel.sharedFavoritesImport.value)
-        assertEquals(listOf("Brauneck"), plan.alreadySavedNames)
+        assertEquals(listOf("Brauneck"), plan.alreadySaved.map(SavedPlace::name))
         viewModel.addSharedFavorites(plan.newPlaces)
         runCurrent()
 
         assertEquals(listOf(SharedFavorite("Pilatus", 46.9792, 8.2555).toSavedPlace()), saved)
         assertEquals(null, viewModel.sharedFavoritesImport.value)
+    }
+
+    @Test
+    fun sharedLinkAddsOnlyTheTickedPlaces_andANewLinkTicksAllAgain() = runTest {
+        val saved = mutableListOf<SavedPlace>()
+        val viewModel = createViewModel(saveSucceeds = true, savedPlaces = saved)
+        backgroundScope.launch { viewModel.sharedFavoritesImport.collect {} }
+        val link = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
+            "#1~46.9792,8.2555,Pilatus~47.0549,8.4862,Rigi~46.9313,8.3473,Stanserhorn~n3"
+        inbox.receive(link)
+        runCurrent()
+        val rigi = SharedFavorite("Rigi", 47.0549, 8.4862)
+
+        viewModel.selectSharedFavorites(viewModel.sharedFavoritesSelection.value.toggled(rigi))
+        val plan = requireNotNull(viewModel.sharedFavoritesImport.value)
+        val ticked = viewModel.sharedFavoritesSelection.value.tickedIn(plan)
+        assertEquals(listOf("Pilatus", "Stanserhorn"), ticked.map(SharedFavorite::name))
+
+        inbox.receive(link)
+        assertEquals(true, viewModel.sharedFavoritesSelection.value.isTicked(rigi))
+
+        viewModel.addSharedFavorites(ticked)
+        runCurrent()
+        assertEquals(listOf("Pilatus", "Stanserhorn"), saved.map(SavedPlace::name))
     }
 
     @Test

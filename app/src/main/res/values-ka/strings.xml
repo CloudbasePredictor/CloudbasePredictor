@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">ბმულის QR კოდი</string>
     <string name="dialog_title_add_shared_favorites">რჩეულების დამატება</string>
     <string name="favorites_from_link">ადგილები ბმულიდან</string>
-    <string name="action_add_shared_favorites" formatted="false">დამატება: %s</string>
-    <string name="favorites_already_saved" formatted="false">უკვე შენახულია: %s</string>
+    <string name="action_add_shared_favorites" formatted="false">არჩეულის დამატება (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">დამატება: %s</string>
+    <string name="favorites_already_saved">უკვე შენახულია</string>
     <string name="favorites_all_already_saved">ამ ბმულის ყველა ადგილი უკვე შენახულია.</string>
     <string name="favorites_link_incomplete">ეს ბმული არასრულია, ამიტომ არაფერი დაემატა. ბმული ხელახლა მოითხოვეთ.</string>
 

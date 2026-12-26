@@ -17,6 +17,7 @@ import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -29,17 +30,24 @@ internal fun FavoritesDialogsRoute(
     onOpenForecast: (PlaceLocation) -> Unit,
     /** Beside the rail a place that is added shows its forecast; the map alone only marks it. */
     opensAddedFavorite: Boolean,
+    /** Whether the map is the page on top, as when Back has left a forecast. */
+    isMapOnTop: Boolean,
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sharedFavoritesImport by viewModel.sharedFavoritesImport.collectAsStateWithLifecycle()
+    val sharedFavoritesSelection by viewModel.sharedFavoritesSelection.collectAsStateWithLifecycle()
     ReportFavoriteFailures(viewModel)
     FavoritesDialogs(
         state = state,
         favorites = uiState.favoritePlaces,
         opensAtStart = uiState.startWithFavorites,
         sharedFavoritesImport = sharedFavoritesImport,
+        sharedFavoritesSelection = sharedFavoritesSelection,
+        isMapOnTop = isMapOnTop,
+        onSharedFavoritesSelectionChange = viewModel::selectSharedFavorites,
         onAddSharedFavorites = viewModel::addSharedFavorites,
+        onOpenSharedPlace = onOpenForecast,
         onDismissSharedFavorites = viewModel::dismissSharedFavorites,
         onPlaceClick = { place -> onOpenForecast(PlaceLocation.fromSavedPlace(place)) },
         onManualFavoriteSave = { place ->
@@ -73,9 +81,17 @@ internal fun FavoritesDialogs(
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
     sharedFavoritesImport: FavoritesImportPlan? = null,
+    sharedFavoritesSelection: SharedFavoritesSelection = SharedFavoritesSelection(),
+    isMapOnTop: Boolean = true,
+    onSharedFavoritesSelectionChange: (SharedFavoritesSelection) -> Unit = {},
     onAddSharedFavorites: (List<SharedFavorite>) -> Unit = {},
+    onOpenSharedPlace: (PlaceLocation) -> Unit = {},
     onDismissSharedFavorites: () -> Unit = {},
 ) {
+    // Back from the forecast of a place of the link brings its list back, with the same ticks.
+    LaunchedEffect(isMapOnTop) {
+        if (isMapOnTop) state.isSharedPlaceOpen = false
+    }
     LaunchedEffect(opensAtStart, favorites.size, state.isStartOver, sharedFavoritesImport) {
         when {
             // A link opened the app for its places, not for the list; its question replaces the list.
@@ -109,10 +125,16 @@ internal fun FavoritesDialogs(
         AndroidShareFavoritesDialog(favorites = favorites, onDismiss = { state.isShareOpen = false })
     }
 
-    if (sharedFavoritesImport != null) {
+    if (sharedFavoritesImport != null && !state.isSharedPlaceOpen) {
         AndroidAddSharedFavoritesDialog(
             plan = sharedFavoritesImport,
+            selection = sharedFavoritesSelection,
+            onSelectionChange = onSharedFavoritesSelectionChange,
             onAdd = onAddSharedFavorites,
+            onOpenPlace = { place ->
+                state.isSharedPlaceOpen = true
+                onOpenSharedPlace(place)
+            },
             onDismiss = onDismissSharedFavorites,
         )
     }
@@ -153,6 +175,7 @@ private fun FavoritesDialogsSharedLinkPreview() {
             onPlaceClick = {},
             onManualFavoriteSave = {},
             sharedFavoritesImport = PreviewData.sharedFavoritesImport,
+            sharedFavoritesSelection = PreviewData.sharedFavoritesSelection,
         )
     }
 }

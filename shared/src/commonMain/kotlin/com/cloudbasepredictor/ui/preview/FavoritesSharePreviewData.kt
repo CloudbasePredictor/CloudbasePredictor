@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.model.FavoritesShareLink
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.ui.favorites.FavoritesShareStrings
 import com.cloudbasepredictor.ui.favorites.LinkCopyAction
@@ -26,8 +27,10 @@ object FavoritesSharePreviewData {
         qrCodeContentDescription = "QR code of the link",
         addFavorites = "Add favorites",
         fromLink = "Places from a link",
-        addCount = "Add %s",
-        alreadySaved = "Already saved: %s",
+        addSelected = "Add selected (%s)",
+        addPlace = "Add %s",
+        showForecast = "Show forecast",
+        alreadySaved = "Already saved",
         allAlreadySaved = "All places of this link are saved already.",
         incompleteLink = "This link is incomplete, so nothing was added. Ask for the link again.",
         close = "Close",
@@ -46,6 +49,15 @@ object FavoritesSharePreviewData {
     )
 
     val importPlan = planFavoritesImport(saved = ForecastPreviewData.favoritePlaces, incoming = linkedPlaces)
+
+    /** The same link on a device without favorites. */
+    val importPlanWithoutFavorites = planFavoritesImport(saved = emptyList(), incoming = linkedPlaces)
+
+    /** Every new place ticked, as the dialog opens. */
+    val allTicked = SharedFavoritesSelection()
+
+    /** Rigi Kulm taken off, the other new places still ticked. */
+    val selection = SharedFavoritesSelection().toggled(linkedPlaces[2])
 
     /** What a link that a messenger cut short gives. */
     val incompleteImportPlan = planFavoritesImport(saved = ForecastPreviewData.favoritePlaces, incoming = emptyList())

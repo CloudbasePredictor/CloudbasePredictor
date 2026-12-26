@@ -76,6 +76,8 @@ class FavoritesDialogsDestinationState internal constructor(
     val dialogs: FavoritesDialogsState,
     val onOpenForecast: (PlaceLocation) -> Unit,
     val opensAddedFavorite: Boolean,
+    /** Whether the map is the page on top: no forecast, settings or About over it. */
+    val isMapOnTop: Boolean,
 )
 
 @Composable
@@ -104,7 +106,7 @@ fun CloudbaseNavGraph(
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
-        FavoritesDialogsRoute(state.dialogs, state.onOpenForecast, state.opensAddedFavorite)
+        FavoritesDialogsRoute(state.dialogs, state.onOpenForecast, state.opensAddedFavorite, state.isMapOnTop)
     },
 ) {
     val navigator = rememberPaneNavigator(navController, panePreferences)
@@ -130,7 +132,9 @@ fun CloudbaseNavGraph(
     navigator.mapEntry?.let { entry ->
         CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
             favoritesDialogs(
-                FavoritesDialogsDestinationState(dialogs, navigator::openForecast, layout.hasNavigationRail),
+                FavoritesDialogsDestinationState(
+                    dialogs, navigator::openForecast, layout.hasNavigationRail, isMapOnTop = navigator.isAtStart,
+                ),
             )
         }
     }

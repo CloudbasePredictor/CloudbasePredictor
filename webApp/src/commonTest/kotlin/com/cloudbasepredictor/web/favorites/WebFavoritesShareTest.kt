@@ -1,9 +1,12 @@
 package com.cloudbasepredictor.web.favorites
 
 import com.cloudbasepredictor.model.FavoritesShareLink
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.web.SharedFavoritesRoute
 import com.cloudbasepredictor.web.WebDestination
+import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.WebRouteStateCodec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,5 +75,56 @@ class WebFavoritesShareTest {
 
     private companion object {
         const val HEX_RADIX = 16
+    }
+}
+
+class IncomingFavoritesStateTest {
+    private val pilatus = SharedFavorite("Pilatus Kulm", 46.9792, 8.2555)
+    private val rigi = SharedFavorite("Rigi Kulm", 47.0549, 8.4862)
+    private val map = WebRouteState(destination = WebDestination.Map)
+    private val pilatusForecast = map.copy(destination = WebDestination.Forecast, location = pilatus.toPlaceLocation())
+
+    @Test
+    fun theListWaitsWhileAPlaceShowsItsForecastAndComesBackWithItsTicks() {
+        val state = IncomingFavoritesState(listOf(pilatus, rigi))
+        state.selection = state.selection.toggled(rigi)
+
+        state.openPlace(map)
+        state.onRoute(pilatusForecast)
+        assertFalse(state.isAsking)
+        // Another day, and the forecast that follows the map beside it, are still that forecast.
+        state.onRoute(pilatusForecast.copy(dayIndex = 2))
+        state.onRoute(pilatusForecast.copy(location = PlaceLocation(46.99, 8.26)))
+        assertFalse(state.isAsking)
+
+        state.onRoute(map)
+        assertTrue(state.isAsking)
+        assertFalse(state.selection.isTicked(rigi))
+        assertTrue(state.selection.isTicked(pilatus))
+    }
+
+    @Test
+    fun theListComesBackOnThePageItWasOpenedFrom() {
+        val state = IncomingFavoritesState(listOf(pilatus))
+        val open = WebRouteState(destination = WebDestination.Forecast, location = PlaceLocation(47.0, 11.0, "Other"))
+
+        state.openPlace(open)
+        state.onRoute(pilatusForecast)
+        state.onRoute(WebRouteState(destination = WebDestination.Settings, location = pilatus.toPlaceLocation()))
+        assertFalse(state.isAsking)
+        state.onRoute(open.copy(model = ForecastModel.ICON_D2))
+        assertTrue(state.isAsking)
+    }
+
+    @Test
+    fun aClosedListStaysClosed() {
+        val state = IncomingFavoritesState(listOf(pilatus))
+
+        state.openPlace(map)
+        state.close()
+        state.onRoute(map)
+
+        assertFalse(state.isAsking)
+        assertNull(state.places)
     }
 }

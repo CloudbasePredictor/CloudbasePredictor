@@ -66,8 +66,9 @@
     <string name="cd_favorites_qr_code">QR-код ссылки</string>
     <string name="dialog_title_add_shared_favorites">Добавить в избранное</string>
     <string name="favorites_from_link">Места из ссылки</string>
-    <string name="action_add_shared_favorites" formatted="false">Добавить %s</string>
-    <string name="favorites_already_saved" formatted="false">Уже сохранены: %s</string>
+    <string name="action_add_shared_favorites" formatted="false">Добавить выбранные (%s)</string>
+    <string name="cd_add_shared_favorite" formatted="false">Добавить %s</string>
+    <string name="favorites_already_saved">Уже сохранены</string>
     <string name="favorites_all_already_saved">Все места из этой ссылки уже сохранены.</string>
     <string name="favorites_link_incomplete">Ссылка неполная, поэтому ничего не добавлено. Попросите прислать её ещё раз.</string>
 
