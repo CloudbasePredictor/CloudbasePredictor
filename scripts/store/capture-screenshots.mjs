@@ -212,9 +212,12 @@ function typeIntoField(label, text) {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     typeText(text);
     const field = readNodes().find((node) => node.focused);
-    if (field === undefined || field.text === text) return;
+    if (field?.text === text) return;
+    // Without a focused node the field is tapped again; what it holds is cleared either way.
+    if (field === undefined) tapLabel(label);
     shell("input keyevent KEYCODE_MOVE_END");
-    shell(`input keyevent ${Array(field.text.length + 2).fill("KEYCODE_DEL").join(" ")}`);
+    const length = field?.text.length ?? text.length * 2;
+    shell(`input keyevent ${Array(length + 2).fill("KEYCODE_DEL").join(" ")}`);
     sleep(400);
   }
   throw new Error(`${label} does not take the text ${text}`);
@@ -258,12 +261,13 @@ function tearDownMockLocation() {
   shell("appops set com.android.shell android:mock_location default", { allowFailure: true });
 }
 
-// Centres the map on a point via the app's "Current location" button.
+// Centres the map on a point via the app's "Near me" button, then closes the card of the location it shows.
 function centerMapOn(point) {
   setLocation(point);
-  tapLabel("Current location");
+  tapLabel("Near me");
   sleep(2500);
   setLocation(PARKED_LOCATION);
+  closeSelectionCard();
 }
 
 function demoMode(enabled) {

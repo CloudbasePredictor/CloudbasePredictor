@@ -59,7 +59,7 @@ How the script works:
   device needs network access. Launch sites come from the snapshot bundled in
   the APK.
 - The map camera is positioned with test location providers
-  (`cmd location providers`) and the app's "Current location" button, then
+  (`cmd location providers`) and the app's "Near me" button, then
   zoomed with mouse-wheel events.
 - Favourites are added through "Add manually" in the list of places: first
   the showcase places of the Simulated data (Wallberg, Blomberg, Herzogstand,

@@ -111,7 +111,7 @@ internal fun LaunchSiteCard(
         // The name and the details scroll on a short screen or at a large font scale; the buttons stay
         // visible.
         SelectionCardContent(
-            spacing = 8.dp,
+            spacing = LAUNCH_SITE_CARD_SPACING,
             onDismiss = onDismiss,
             onOpenForecast = onOpenForecast,
         ) {
@@ -260,7 +260,7 @@ internal fun SelectedPointCard(
     ) {
         // A long name scrolls on a short screen or at a large font scale; the buttons stay visible.
         SelectionCardContent(
-            spacing = 10.dp,
+            spacing = POINT_CARD_SPACING,
             onDismiss = onDismiss,
             onOpenForecast = onOpenForecast,
         ) {
@@ -345,6 +345,11 @@ private fun SelectionCardContent(
 }
 
 private val SELECTION_CARD_PADDING = 16.dp
+private val LAUNCH_SITE_CARD_SPACING = 8.dp
+private val POINT_CARD_SPACING = 10.dp
+
+/** The larger spacing of the two cards, so that a least height without [spacing] holds either card. */
+private val SELECTION_CARD_MAX_SPACING = maxOf(LAUNCH_SITE_CARD_SPACING, POINT_CARD_SPACING)
 
 /**
  * The least height of a card with its buttons under the first line of the name, [spacing] apart: its
@@ -352,7 +357,7 @@ private val SELECTION_CARD_PADDING = 16.dp
  * font scale tells), the gap and the row of buttons.
  */
 @Composable
-internal fun selectionCardStackedMinHeight(spacing: Dp = 8.dp): Dp {
+internal fun selectionCardStackedMinHeight(spacing: Dp = SELECTION_CARD_MAX_SPACING): Dp {
     val style = MaterialTheme.typography.titleMedium
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current

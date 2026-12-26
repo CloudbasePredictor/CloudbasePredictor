@@ -254,8 +254,9 @@ private const val MAP_ZOOM_BESIDE_DP = 112f
 internal const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
 
 /**
- * The least room the map keeps for its card: the slot's padding (24 dp), the card's (32 dp), its gap (8 dp),
- * its buttons (48 dp), 1 dp for rounding and the first line of its name, the first text of the card.
+ * The least room the map keeps for its card: the slot's padding (24 dp), the card's (32 dp), the larger gap of
+ * the two cards (10 dp), its buttons (48 dp), 1 dp for rounding and the first line of its name, the first text
+ * of the card.
  */
 internal fun LayoutCheck.mapCardFloorDp(): Float {
     val title = nodes(
@@ -263,5 +264,5 @@ internal fun LayoutCheck.mapCardFloorDp(): Float {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
         useUnmergedTree = true,
     ).first()
-    return 113f + title.textLayout().getLineBottom(0) / title.layoutInfo.density.density
+    return 115f + title.textLayout().getLineBottom(0) / title.layoutInfo.density.density
 }
