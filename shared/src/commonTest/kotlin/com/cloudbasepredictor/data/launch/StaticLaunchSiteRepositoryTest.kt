@@ -148,6 +148,8 @@ class StaticLaunchSiteRepositoryTest {
         private val tileGate: CompletableDeferred<Unit>? = null,
         private val nameIndexFile: LaunchSiteNameIndexFile? = LaunchSiteNameIndexFile(path = "names.tsv"),
         var nameIndexText: () -> String = { NAME_INDEX_TEXT },
+        private val localNameIndex: LaunchSiteNameIndex? = null,
+        private val manifestGate: CompletableDeferred<Unit>? = null,
     ) : LaunchSiteSnapshotSource {
         var manifestLoads = 0
             private set
@@ -159,6 +161,7 @@ class StaticLaunchSiteRepositoryTest {
 
         override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
             manifestLoads++
+            manifestGate?.await()
             return LaunchSiteSnapshotManifest(
                 schemaVersion = 1,
                 datasetId = "test",
@@ -203,6 +206,18 @@ class StaticLaunchSiteRepositoryTest {
             nameIndexLoads++
             return file?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
         }
+
+        override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = localNameIndex
+    }
+
+    @Test
+    fun aLocalNameIndexAnswersWithoutWaitingForAHangingManifest() = runTest {
+        val local = LaunchSiteNameIndex.parse(NAME_INDEX_TEXT)
+        val source = FakeSnapshotSource(localNameIndex = local, manifestGate = CompletableDeferred())
+
+        assertSame(local, StaticLaunchSiteRepository(source).getNameIndex())
+        assertEquals(0, source.manifestLoads, "the manifest is not awaited")
+        assertEquals(0, source.nameIndexLoads)
     }
 
     @Test

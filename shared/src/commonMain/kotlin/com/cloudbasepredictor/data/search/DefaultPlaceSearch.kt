@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.ProducerScope
@@ -33,7 +34,7 @@ import kotlinx.io.IOException
  * - [towns]: the Open-Meteo geocoder, asked [townDebounceMillis] after the last change of the text, from
  *   [MINIMUM_GEOCODING_QUERY_LENGTH] characters, only while [townsEnabled] says so. A new text cancels the
  *   request of the old one, so a stale answer never replaces a newer one; a new origin with the same text keeps
- *   the request, or its answer, and only ranks it again. A connection failure is [SearchSourceStatus.OFFLINE],
+ *   the request, or its READY answer, and only ranks it again; after an OFFLINE or ERROR answer it asks again. A connection failure is [SearchSourceStatus.OFFLINE],
  *   any other failure [SearchSourceStatus.ERROR]; the other sources keep their results either way.
  *
  * Favourites and launch sites are offline and answer at once, without the debounce.
@@ -169,8 +170,17 @@ class DefaultPlaceSearch(
         private var text: String? = null
         private var request: Deferred<TownAnswer>? = null
 
+        @OptIn(ExperimentalCoroutinesApi::class)
+        private fun Deferred<TownAnswer>.isReadyAnswer() =
+            !isCancelled && getCompleted().status == SearchSourceStatus.READY
+
+        /** The request for [newText]: the running one or its answer when that is READY, else a new one. */
         fun forText(newText: String): Deferred<TownAnswer> {
-            request?.takeIf { text == newText }?.let { return it }
+            request
+                ?.takeIf { text == newText }
+                // An OFFLINE or ERROR answer is not kept: the next query with this text asks again.
+                ?.takeIf { !it.isCompleted || it.isReadyAnswer() }
+                ?.let { return it }
             clear()
             text = newText
             return scope.async {

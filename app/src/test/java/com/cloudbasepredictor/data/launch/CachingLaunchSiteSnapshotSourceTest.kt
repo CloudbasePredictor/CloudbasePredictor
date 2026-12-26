@@ -10,8 +10,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -116,16 +119,15 @@ class CachingLaunchSiteSnapshotSourceTest {
         val online = source(bundled)
 
         // The download is held, yet the bundled index answers.
-        val first = online.loadNameIndex(online.loadManifest().nameIndex)
+        val first = online.loadLocalNameIndex()
         assertEquals(listOf("Old name"), first?.siteNames())
         checkNotNull(server.holdNames).complete(Unit)
         awaitRefresh()
 
         server.offline = true
-        val offline = source(bundled)
-        val next = offline.loadNameIndex(offline.loadManifest().nameIndex)
+        val next = source(bundled).loadLocalNameIndex()
 
-        assertEquals(listOf("Beatenberg"), next?.siteNames())
+        assertEquals("the stored copy is newer than the bundled one", listOf("Beatenberg"), next?.siteNames())
         assertEquals(1, server.tileRequests.count { it == NAMES })
     }
 
@@ -163,12 +165,40 @@ class CachingLaunchSiteSnapshotSourceTest {
         server.namesBody = "<!DOCTYPE html><title>Hut Wi-Fi login</title>"
 
         val withoutLocalCopy = runCatching { source().loadNameIndex(manifest.nameIndex) }
-        val withBundled = source(bundledSnapshot("v0", tiles, namesTsv("Old name"))).loadNameIndex(manifest.nameIndex)
+        val withBundled = source(bundledSnapshot("v0", tiles, namesTsv("Old name"))).loadLocalNameIndex()
         awaitRefresh()
 
         assertEquals(IllegalArgumentException::class, withoutLocalCopy.exceptionOrNull()?.let { it::class })
         assertEquals(listOf("Old name"), withBundled?.siteNames())
         assertFalse("the portal page is never stored", File(cacheFolder.root, NAMES).exists())
+    }
+
+    @Test
+    fun nameIndex_theFirstSearchDoesNotWaitForAHangingNetwork() = runBlocking {
+        server.hang = true
+        val source = source(bundledSnapshot("v1", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Beatenberg")))
+
+        val index = withTimeout(LOCAL_ANSWER_BUDGET_MILLIS) { source.loadLocalNameIndex() }
+
+        assertEquals(listOf("Beatenberg"), index?.siteNames())
+        // The manifest is asked for in the background and still hangs.
+        withTimeout(LOCAL_ANSWER_BUDGET_MILLIS) { while (server.manifestRequests == 0) delay(POLL_MILLIS) }
+        refreshJob.cancel()
+    }
+
+    @Test
+    fun nameIndex_aNewerBundledIndexWinsOverAnOlderStoredOne() = runBlocking {
+        server.offline = true
+        val bundled = bundledSnapshot("2026-12-01", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Bundled"))
+        File(cacheFolder.root, NAMES).writeText(namesTsv("Stored"))
+
+        File(cacheFolder.root, NAMES_DATE).writeText("2026-10-19")
+        val olderStored = source(bundled).loadLocalNameIndex()
+        File(cacheFolder.root, NAMES_DATE).writeText("2026-12-08")
+        val newerStored = source(bundled).loadLocalNameIndex()
+
+        assertEquals(listOf("Bundled"), olderStored?.siteNames())
+        assertEquals(listOf("Stored"), newerStored?.siteNames())
     }
 
     private fun bundledSnapshot(dataset: String, tiles: Map<String, String>, names: String): BundledLaunchSiteSnapshot {
@@ -200,6 +230,8 @@ class CachingLaunchSiteSnapshotSourceTest {
     private class FakeSnapshotServer {
         var offline = false
         var holdNames: CompletableDeferred<Unit>? = null
+        var hang = false
+        var manifestRequests = 0
         var namesBody: String? = null
         var lastIfNoneMatch: String? = null
         val tileRequests = mutableListOf<String>()
@@ -216,6 +248,8 @@ class CachingLaunchSiteSnapshotSourceTest {
         val engine = MockEngine { request ->
             if (offline) throw IOException("offline")
             val path = request.url.encodedPath.removePrefix(BASE_PATH)
+            if (path == "manifest.json") manifestRequests++
+            if (hang) awaitCancellation()
             if (path == "manifest.json") {
                 lastIfNoneMatch = request.headers[HttpHeaders.IfNoneMatch]
                 respond(manifest, HttpStatusCode.OK, headersOf(HttpHeaders.ETag, "\"$dataset\""))
@@ -235,6 +269,9 @@ class CachingLaunchSiteSnapshotSourceTest {
         const val ALPS = "tiles/68/93.json"
         const val BERLIN = "tiles/71/96.json"
         const val NAMES = "names.tsv"
+        const val NAMES_DATE = "names.generatedAt"
+        const val LOCAL_ANSWER_BUDGET_MILLIS = 2_000L
+        const val POLL_MILLIS = 10L
 
         fun namesTsv(name: String): String =
             "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n$name\t46.7\t7.8\tch\t$name\n"

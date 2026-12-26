@@ -18,4 +18,11 @@ interface LaunchSiteSnapshotSource {
      * version, where a source with a local copy still answers from it.
      */
     suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex?
+
+    /**
+     * A name index this device already holds, without any request, or null when it has none. A source that keeps
+     * copies answers from them at once and looks for a newer published index in the background; search then never
+     * waits for the network, not even for the manifest.
+     */
+    suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = null
 }

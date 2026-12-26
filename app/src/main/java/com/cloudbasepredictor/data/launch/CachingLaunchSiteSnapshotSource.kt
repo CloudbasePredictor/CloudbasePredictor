@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
@@ -35,7 +36,7 @@ fun interface BundledLaunchSiteSnapshot {
  *   dataset invalidates exactly the tiles that changed. The APK carries a compact copy of every tile;
  *   it is used while the bundled manifest lists the same hash, which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
- * - The name index (`names.tsv`) answers from a local copy at once; see [loadNameIndex].
+ * - The name index (`names.tsv`) answers from a local copy at once, before any request; see [loadLocalNameIndex].
  *
  * Callers run this on an IO dispatcher. [refreshScope] outlives a screen (the application scope).
  */
@@ -45,7 +46,7 @@ class CachingLaunchSiteSnapshotSource(
     baseUrl: String,
     private val cacheDir: File,
     private val bundled: BundledLaunchSiteSnapshot,
-    private val refreshScope: CoroutineScope,
+    refreshScope: CoroutineScope,
 ) : LaunchSiteSnapshotSource {
     private val normalizedBaseUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
     private val manifestFile = File(cacheDir, MANIFEST_PATH)
@@ -56,7 +57,8 @@ class CachingLaunchSiteSnapshotSource(
         baseUrl = normalizedBaseUrl,
         cacheDir = cacheDir,
         bundled = bundled,
-        bundledEntry = { loadBundledManifest()?.nameIndex },
+        bundledManifest = ::loadBundledManifest,
+        publishedManifest = ::loadManifest,
         refreshScope = refreshScope,
     )
     private val bundledManifestMutex = Mutex()
@@ -64,7 +66,7 @@ class CachingLaunchSiteSnapshotSource(
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
 
     override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
-        val stored = readOrNull(manifestFile)?.let(::parseManifestOrNull)
+        val stored = readOrNull(manifestFile)?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
         return try {
             fetchManifest(stored)
         } catch (cancellation: CancellationException) {
@@ -84,17 +86,16 @@ class CachingLaunchSiteSnapshotSource(
             path = tile.path,
             sha256 = tile.sha256,
             bundledSha256 = { loadBundledManifest()?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
-            parse = ::parseTileOrNull,
+            parse = { json.decodeOrNull(ParaglidingEarthFeatureCollection.serializer(), it) },
         )
     }
 
     /** See [LaunchSiteNameIndexCache.load]. */
     override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? = nameIndexCache.load(file)
 
-    /**
-     * One file of the snapshot: the stored copy when its hash is current, else the bundled one when the bundled
-     * manifest lists the same hash, else a download, which is stored when it matches [sha256].
-     */
+    /** See [LaunchSiteNameIndexCache.loadLocal]. */
+    override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = nameIndexCache.loadLocal()
+
     private suspend fun <T : Any> loadSnapshotFile(
         path: String,
         sha256: String,
@@ -180,21 +181,12 @@ class CachingLaunchSiteSnapshotSource(
 
     private suspend fun loadBundledManifest(): LaunchSiteSnapshotManifest? = bundledManifestMutex.withLock {
         if (!bundledManifestLoaded) {
-            bundledManifest = bundled.read(MANIFEST_PATH)?.let(::parseManifestOrNull)
+            bundledManifest = bundled.read(MANIFEST_PATH)
+                ?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
             bundledManifestLoaded = true
         }
         bundledManifest
     }
-
-    private fun parseManifestOrNull(bytes: ByteArray): LaunchSiteSnapshotManifest? =
-        runCatching { json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString()) }
-            .rethrowError()
-            .getOrNull()
-
-    private fun parseTileOrNull(bytes: ByteArray): ParaglidingEarthFeatureCollection? =
-        runCatching { json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), bytes.decodeToString()) }
-            .rethrowError()
-            .getOrNull()
 
     companion object {
         const val PUBLISHED_SNAPSHOT_URL =
@@ -222,6 +214,11 @@ internal fun readOrNull(file: File): ByteArray? =
     runCatching { file.takeIf(File::isFile)?.readBytes() }.rethrowError().getOrNull()
 
 /** Only exceptions mean an unusable file; an [Error] such as [OutOfMemoryError] must not be hidden. */
+private fun <T : Any> Json.decodeOrNull(serializer: KSerializer<T>, bytes: ByteArray): T? =
+    runCatching { decodeFromString(serializer, bytes.decodeToString()) }
+        .rethrowError()
+        .getOrNull()
+
 private fun <T> Result<T>.rethrowError(): Result<T> = onFailure { if (it is Error) throw it }
 
 /** Replaces [file] with [bytes]; returns false, leaving no partial file, when that fails. */

@@ -241,6 +241,31 @@ class DefaultPlaceSearchTest {
     }
 
     @Test
+    fun anOfflineAnswerIsNotKeptAndTheSameTextAsksAgain() = runTest {
+        var online = false
+        val search = placeSearch(
+            towns = {
+                if (!online) throw RemoteConnectionException(IllegalStateException("no route"))
+                listOf(town("Bern", 46.95, 7.45))
+            },
+        )
+        val moving = flow {
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(46.9, 7.4)))
+            delay(DefaultPlaceSearch.DEFAULT_TOWN_DEBOUNCE_MILLIS + TYPING_INTERVAL_MILLIS)
+            online = true
+            emit(PlaceSearchQuery("bern", origin = SearchOrigin(47.0, 7.5)))
+        }
+
+        val states = search.results(moving).toList()
+
+        assertEquals(listOf("bern", "bern"), townRequests)
+        assertTrue(states.any { it.towns == SearchSourceStatus.OFFLINE })
+        assertEquals(SearchSourceStatus.READY, states.last().towns)
+        val towns = states.last().results.filter { it.kind == PlaceSearchResultKind.TOWN }
+        assertEquals(listOf("Bern"), towns.map { it.name })
+    }
+
+    @Test
     fun aServerErrorIsAnErrorNotOffline() = runTest {
         val search = placeSearch(towns = { throw RemoteApiException(statusCode = 500, message = "down") })
 

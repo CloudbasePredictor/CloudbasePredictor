@@ -1,12 +1,11 @@
 package com.cloudbasepredictor.data.search
 
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
-import kotlinx.coroutines.yield
 
 /**
  * The best [limit] launch sites of the index for [key]. One pass over the folded names finds every name with
  * the first query word at a word start; only those are classified, so a query costs about one scan of the
- * folded text (about 170,000 characters). It yields every few hundred candidates for the browser.
+ * folded text (about 170,000 characters). It works in slices of a few milliseconds ([UiSlicer]) for the browser.
  */
 internal suspend fun LaunchSiteNameIndex.search(
     key: SearchQueryKey,
@@ -15,7 +14,7 @@ internal suspend fun LaunchSiteNameIndex.search(
 ): List<RankedResult> {
     val firstWord = key.words.firstOrNull() ?: return emptyList()
     val candidates = ArrayList<Candidate>()
-    var examined = 0
+    val slicer = UiSlicer()
     var position = foldedNames.indexOf(firstWord)
     while (position >= 0) {
         val entry = entryAt(position)
@@ -27,7 +26,7 @@ internal suspend fun LaunchSiteNameIndex.search(
                 val distance = origin?.distanceTo(latitudeAt(entry), longitudeAt(entry))
                 candidates += Candidate(entry, tier, distance, end - start)
             }
-            if (++examined % CANDIDATES_PER_SLICE == 0) yield()
+            slicer.check()
         }
         // A name is classified once; elsewhere a later word of the same name may still start with the word.
         position = foldedNames.indexOf(firstWord, if (atWordStart) end + 1 else position + 1)
@@ -75,5 +74,3 @@ private val CANDIDATE_RANKING: Comparator<Candidate> =
         .thenBy { it.distanceMeters ?: Double.MAX_VALUE }
         .thenBy { it.foldedLength }
         .thenBy { it.entry }
-
-private const val CANDIDATES_PER_SLICE = 256

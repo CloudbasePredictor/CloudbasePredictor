@@ -1,7 +1,7 @@
 package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.search.foldForSearch
-import kotlinx.coroutines.yield
+import com.cloudbasepredictor.data.search.UiSlicer
 
 /** One row of the launch-site name index: enough to find a site by name and move the map to it. */
 data class LaunchSiteName(
@@ -63,7 +63,7 @@ class LaunchSiteNameIndex private constructor(
         internal const val FOLDED_SEPARATOR = '\n'
 
         /**
-         * Parses the index, yielding every few hundred rows so a browser keeps drawing frames meanwhile.
+         * Parses the index in slices of a few milliseconds ([UiSlicer]), so a browser keeps drawing meanwhile.
          * A row that cannot be read is skipped, so one bad row does not cost the search. A text that is not an
          * index of this version, or that does not name its source and licence, throws [IllegalArgumentException]:
          * a captive-portal page or an error page answered with HTTP 200 is no index.
@@ -76,7 +76,7 @@ class LaunchSiteNameIndex private constructor(
             val builder = Builder()
             var source = ""
             var license = ""
-            var rows = 0
+            val slicer = UiSlicer()
             for (line in lines) {
                 when {
                     line.startsWith(SOURCE_PREFIX) -> source = line.removePrefix(SOURCE_PREFIX).trim()
@@ -84,7 +84,7 @@ class LaunchSiteNameIndex private constructor(
                     line.isEmpty() || line.startsWith('#') -> Unit
                     else -> builder.addRow(line)
                 }
-                if (++rows % ROWS_PER_SLICE == 0) yield()
+                slicer.check()
             }
             require(source.isNotEmpty() && license.isNotEmpty()) {
                 "The launch-site name index does not name its source and licence."
@@ -186,7 +186,6 @@ class LaunchSiteNameIndex private constructor(
         private const val COUNTRY_COLUMN = 3
         private const val NAME_COLUMN = 4
         private const val ESTIMATED_ENTRIES = 12_000
-        private const val ROWS_PER_SLICE = 500
         private const val MINIMUM_LATITUDE = -90.0
         private const val MAXIMUM_LATITUDE = 90.0
         private const val MINIMUM_LONGITUDE = -180.0
