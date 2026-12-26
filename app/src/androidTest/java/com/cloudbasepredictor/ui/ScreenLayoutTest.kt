@@ -32,13 +32,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.font.createFontFamilyResolver
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.forecast.ForecastAge
@@ -54,6 +49,15 @@ import com.cloudbasepredictor.testutil.SystemBars
 import com.cloudbasepredictor.testutil.TOUCH_TARGET
 import com.cloudbasepredictor.testutil.checkLayouts
 import com.cloudbasepredictor.testutil.layoutCases
+import com.cloudbasepredictor.testutil.MIN_NAME_FONT_SIZE
+import com.cloudbasepredictor.testutil.OWN_LINE_NAME_FONT_SIZE
+import com.cloudbasepredictor.testutil.PLACE_ROW_HEIGHT_DP
+import com.cloudbasepredictor.testutil.ROW_NAME_FONT_SIZE
+import com.cloudbasepredictor.testutil.checkCaption
+import com.cloudbasepredictor.testutil.checkName
+import com.cloudbasepredictor.testutil.checkNothingOnThePlot
+import com.cloudbasepredictor.testutil.headerMaxHeight
+import com.cloudbasepredictor.testutil.largeWindow
 import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -88,11 +92,6 @@ class ScreenLayoutTest {
     val composeRule = createComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val textMeasurer = TextMeasurer(
-        defaultFontFamilyResolver = createFontFamilyResolver(context),
-        defaultDensity = Density(context),
-        defaultLayoutDirection = LayoutDirection.Ltr,
-    )
 
     @Test
     fun forecastHeader_keepsNameReadableAndStaysLow() {
@@ -128,7 +127,7 @@ class ScreenLayoutTest {
             },
         ) { name ->
             val buttons = listOf(R.string.cd_favorites, R.string.action_refresh, R.string.cd_open_map)
-                .map { node(hasContentDescription(context.getString(it))) } +
+                .map { node(hasContentDescription(string(it))) } +
                 nodes(hasTestTag(ForecastTestTags.HELP_BUTTON)) +
                 node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON))
             val modeTabs = listOf(
@@ -146,65 +145,14 @@ class ScreenLayoutTest {
 
             val nameOnOwnLine = node(hasText(name), useUnmergedTree = true).boundsDp().bottom <=
                 modeTabs.first().boundsDp().top - PLACE_ROW_HEIGHT_DP + 1
-            checkName(name, isOnOwnLine = nameOnOwnLine)
+            val header = node(hasTestTag(HEADER_TAG)).boundsDp()
+            // In the place row the name is always whole: it stays there only where it fits.
+            val fullSize = if (nameOnOwnLine) OWN_LINE_NAME_FONT_SIZE else ROW_NAME_FONT_SIZE
+            checkName(name, container = header, fullSize = fullSize, mayBeCut = nameOnOwnLine)
             checkCaption()
 
-            val header = node(hasTestTag(HEADER_TAG)).boundsDp()
-            val textGrowth = (case.fontScale - 1f) * TEXT_GROWTH_PER_FONT_SCALE_DP
-            val maxHeight = (if (nameOnOwnLine) NAME_STRIP_HEIGHT_DP * case.fontScale else 0f) +
-                (if (isOneRow) ONE_ROW_HEIGHT_DP else PLACE_ROW_HEIGHT_DP + VIEW_ROW_HEIGHT_DP) + textGrowth
+            val maxHeight = headerMaxHeight(case.fontScale, isOneRow = isOneRow, isNameOnOwnLine = nameOnOwnLine)
             require(header.height <= maxHeight + 1) { "header is ${header.height} dp high, more than $maxHeight dp" }
-        }
-    }
-
-    /** The source line stands whole under the model button and is never wider than it. */
-    private fun LayoutCheck.checkCaption() {
-        val button = node(hasTestTag(ForecastTestTags.MODEL_SELECTOR_BUTTON)).boundsDp()
-        val caption = node(hasTestTag(ForecastTestTags.FORECAST_CAPTION), useUnmergedTree = true)
-        val bounds = caption.boundsDp()
-        require(bounds.left >= button.left - 1 && bounds.right <= button.right + 1) {
-            "caption $bounds is wider than the model button $button"
-        }
-        require(bounds.top >= button.top - 1 && bounds.bottom <= button.bottom + 1) { "caption leaves the button" }
-        val layout = caption.textLayout()
-        require((0 until layout.lineCount).none(layout::isLineEllipsized)) { "caption is cut" }
-        require(bounds.right <= case.size.width.value + 1) { "caption leaves the screen" }
-    }
-
-    /**
-     * The name is on one line, at its full size or at the largest size that fits. In the place row it is
-     * always whole: it stays there only where it fits. On its own line it is cut only where it does not
-     * fit even at the smallest size.
-     */
-    private fun LayoutCheck.checkName(name: String, isOnOwnLine: Boolean) {
-        val fullSize = if (isOnOwnLine) OWN_LINE_NAME_FONT_SIZE else ROW_NAME_FONT_SIZE
-        val nameNode = node(hasText(name), useUnmergedTree = true)
-        val layout = nameNode.textLayout()
-        require(layout.lineCount == 1) { "name takes ${layout.lineCount} lines" }
-        val room = layout.layoutInput.constraints.maxWidth
-        fun widthAt(size: Float) = textMeasurer.measure(
-            text = name,
-            style = layout.layoutInput.style.copy(fontSize = size.sp),
-            softWrap = false,
-            maxLines = 1,
-            density = layout.layoutInput.density,
-        ).size.width
-
-        val size = layout.layoutInput.style.fontSize
-        require(size.value in MIN_NAME_FONT_SIZE.value..fullSize.value) { "name is drawn at $size" }
-        if (size < fullSize) {
-            require(widthAt(size.value + NAME_FONT_SIZE_STEP) > room) { "name at $size would fit larger" }
-        }
-
-        val header = node(hasTestTag(HEADER_TAG)).boundsDp()
-        require(header.inflate(1f).contains(nameNode.boundsDp().topLeft)) { "name starts outside the header" }
-        require(header.inflate(1f).contains(nameNode.boundsDp().bottomRight)) { "name ends outside the header" }
-
-        // API 34 reports an ellipsized line wider than it is drawn, so its width is not compared.
-        val isWhole = layout.getLineRight(0) <= layout.size.width + 1 && !layout.isLineEllipsized(0)
-        val isTooLongEverywhere = size == MIN_NAME_FONT_SIZE && widthAt(MIN_NAME_FONT_SIZE.value) > room
-        require(isWhole || isOnOwnLine && isTooLongEverywhere) {
-            if (isOnOwnLine) "name is cut on its own line" else "name is cut in the place row"
         }
     }
 
@@ -383,16 +331,6 @@ class ScreenLayoutTest {
         composeRule.waitForIdle()
 
         check(lastDayBottom() <= 312f + 1) { "the chosen last day ends at ${lastDayBottom()} dp, below the column" }
-    }
-
-    private fun LayoutCheck.checkNothingOnThePlot() {
-        val chart = node(hasTestTag(ForecastTestTags.FORECAST_CHART_AREA)).boundsDp()
-        listOf(ForecastTestTags.HELP_BUTTON, ForecastTestTags.MODEL_SELECTOR_BUTTON, ForecastTestTags.FORECAST_CAPTION)
-            .flatMap { tag -> nodes(hasTestTag(tag), useUnmergedTree = true).map { tag to it.boundsDp() } }
-            .forEach { (tag, bounds) ->
-                val shared = bounds.intersect(chart)
-                require(shared.width <= 1 || shared.height <= 1) { "$tag lies on the chart: $bounds over $chart" }
-            }
     }
 
     @Test
@@ -747,16 +685,27 @@ class ScreenLayoutTest {
         )
         const val RAIL_TAG = "rail"
 
-        // Phones, a foldable pane, a tablet pane beside the map and a desktop window, at every font scale.
-        val HEADER_CASES = listOf(320, 360, 412, 442, 706, 1000).flatMap { width ->
+        // Phones at every font scale; the forecast panes of the large windows that have the header (the
+        // foldable beside the map, the lowest window that is not short, the foldable upright and the tablet
+        // on its side) and a desktop window, also with the long German and Russian texts.
+        val HEADER_CASES = listOf(320, 360, 412).flatMap { width ->
             listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(width.dp, 800.dp), it) }
+        } + (
+            listOf(largeWindow(841, 701), largeWindow(1001, 479), largeWindow(701, 841), largeWindow(1280, 800))
+                .map { it.forecastPane(besideMap = true).width.value } + 1000f
+            ).flatMap { width ->
+            (listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(width.dp, 800.dp), it) }) +
+                listOf("de", "ru").map { LayoutCase(DpSize(width.dp, 800.dp), 1.3f, it) }
         }
 
-        // A phone on its side, alone and beside the map (731 x 411 dp less the rail, the map pane of a
-        // 914 x 411 dp phone).
-        val LANDSCAPE_CASES = listOf(DpSize(651.dp, 411.dp), DpSize(412.dp, 411.dp)).flatMap { size ->
-            listOf(1f, 1.3f).map { LayoutCase(size, it) }
-        }
+        // A phone on its side, alone (731 x 411 dp less the rail) and beside the map (the forecast pane of a
+        // 914 x 411 dp phone), also with the long German and Russian texts.
+        val LANDSCAPE_CASES = listOf(largeWindow(731, 411).forecastPane(besideMap = false), DpSize(412.dp, 411.dp))
+            .flatMap { size ->
+                listOf(1f to "en", 1.3f to "en", 1.3f to "de", 1.3f to "ru").map { (font, language) ->
+                    LayoutCase(size, font, language)
+                }
+            }
 
         // The column beside the chart of a phone on its side, 360 and 412 dp high: the window less the
         // status and navigation bars (24 dp each), beside the rail.
@@ -801,20 +750,6 @@ class ScreenLayoutTest {
         // About as wide as the room beside star, help, refresh and map on 320 and 360 dp phones.
         const val MEDIUM_NAME = "Brauneck, Bavaria"
         const val MEDIUM_LONG_NAME = "Brauneck, Bavaria, Germany"
-
-        // The title styles of the place row and of the name on its own line, and the steps between.
-        val ROW_NAME_FONT_SIZE = 22.sp
-        val OWN_LINE_NAME_FONT_SIZE = 16.sp
-        val MIN_NAME_FONT_SIZE = 12.sp
-        const val NAME_FONT_SIZE_STEP = 0.5f
-
-        // The chart needs the height: the place row, the views with their names and the model with its
-        // caption; the name strip and the text grow only with the font.
-        const val NAME_STRIP_HEIGHT_DP = 22f
-        const val PLACE_ROW_HEIGHT_DP = 48f
-        const val VIEW_ROW_HEIGHT_DP = 60f
-        const val ONE_ROW_HEIGHT_DP = 64f
-        const val TEXT_GROWTH_PER_FONT_SCALE_DP = 24f
 
         // Back, four menus, three switches (launch sites, favorites, foehn), About.
         const val SETTINGS_CONTROL_COUNT = 9

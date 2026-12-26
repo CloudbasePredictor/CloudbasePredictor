@@ -44,6 +44,23 @@ class CloudSunshineRowLayoutTest {
         }
     }
 
+    /** Two full-sun hours side by side keep a gap between their dots, also where the rows fill a tall phone. */
+    @Test
+    fun neighbouringFullSunDotsNeverTouch() {
+        for (screenWidth in listOf(320, 360, 412, 720)) {
+            for (rowScale in listOf(1f, 1.6f, 2.5f, 4f)) {
+                val columnWidth = (screenWidth - AXIS_WIDTH).dp.value / HOURS
+                val layout = with(Density(density = 1f)) {
+                    cloudSunshineRowLayout(columnWidth = columnWidth, rowScale = rowScale)
+                }
+                // The dot of a whole hour of sun has the largest radius; its neighbour's centre is a column away.
+                val between = columnWidth - 2f * layout.maxDotRadius
+                assertTrue(between >= 2f - 0.001f, "$screenWidth dp, rows x$rowScale: only $between dp between dots")
+                assertTrue(layout.maxDotRadius > 0f, "$screenWidth dp, rows x$rowScale: no dot")
+            }
+        }
+    }
+
     @Test
     fun phoneRowKeepsItsHeight() {
         assertEquals(32f, rowLayout(screenWidth = 360, fontScale = 1f).height)

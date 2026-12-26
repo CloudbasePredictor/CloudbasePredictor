@@ -31,13 +31,12 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 
 | Check id | What it runs |
 |---|---|
-| `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator |
+| `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator. `LargeScreenLayoutTest` renders the real app shell in the windows of phones on their side, foldables, tablets and a split screen (`testutil/LargeWindow.kt`) with `DeviceConfigurationOverride.WindowSize`, the emulator turned to the window's orientation, and checks the layout the window asks for: the rail, the panes, the controls inside their pane, the chart height, the place name and the system bars |
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
-| `screenshots` | `:app:connectedScreenshotTest`; the images are uploaded as the `screenshots` artifact |
-| `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact |
+| `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The images with the real map are shown but not compared, since its tiles arrive at different times. The report never fails the job |
+| `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact, with the same report as `design-screenshots-report` |
 | `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. It covers what the bundled simulated forecast runs through, decoding included, not the network path of real data (Ktor, OkHttp). Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
-| `webkit` | the whole `web-verify.yml`, with the mobile WebKit input gate on macOS |
 | `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
@@ -71,6 +70,16 @@ The run is listed as `Periodic checks: <checks> (<tests>)`. Find and follow it w
 screenshots and test reports. The workflow must exist on the default
 branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
 runs every check except `live-backend` (`git push origin HEAD:ci-probe/<name>`).
+
+## WebKit on macOS (`.github/workflows/webkit-macos.yml`)
+
+Runs the whole `web-verify.yml` once a day on `master`, with the mobile WebKit input gate on macOS;
+everywhere else that gate runs on Linux. On a branch: `gh workflow run webkit-macos.yml --ref <branch>`.
+
+GitHub often has no free macOS runner. It then gives up after 15 minutes and ends the run as failed
+("The job was not acquired by Runner of type hosted"), which says nothing about the app; that is why
+this check has a workflow of its own. A failed check opens the issue `WebKit on macOS is failing` and
+the next passing run closes it; a missing runner does neither.
 
 ## Release (`.github/workflows/release.yml`)
 
@@ -186,5 +195,5 @@ when a job reads a secret without naming an environment.
 - Secret scanning with push protection, Dependabot alerts and security updates, and private
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
-  `web-deploy.yml` enables `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml` and
-  `codeql.yml` again on every push to the default branch.
+  `web-deploy.yml` enables `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml`,
+  `webkit-macos.yml` and `codeql.yml` again on every push to the default branch.

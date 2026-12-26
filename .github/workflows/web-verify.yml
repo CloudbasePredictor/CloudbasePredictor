@@ -1,6 +1,6 @@
 name: Verify web distribution
 
-# The single definition of "the web app is good". ci.yml, periodic.yml, web-deploy.yml, and
+# The single definition of "the web app is good". ci.yml, webkit-macos.yml, web-deploy.yml, and
 # release.yml all call this instead of keeping their own copy of the steps.
 #
 # They used to keep their own copies, and the copies drifted: release.yml never grew the
@@ -45,7 +45,7 @@ on:
       webkit-runner:
         description: >
           Runner for the mobile WebKit input gate. Linux by default, so pull requests, deploys and
-          releases never wait for the macOS pool; the scheduled run uses macOS, whose WebKit port is
+          releases never wait for the macOS pool; webkit-macos.yml uses macOS, whose WebKit port is
           closer to Safari.
         type: string
         default: ubuntu-latest

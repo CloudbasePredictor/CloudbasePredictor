@@ -28,7 +28,7 @@ on:
       checks:
         description: >-
           Space-separated check ids to run; empty runs all except live-backend:
-          instrumented instrumented-16kb screenshots design-screenshots release-smoke webkit fdroid
+          instrumented instrumented-16kb screenshots design-screenshots release-smoke fdroid
           codeql-kotlin, and live-backend (manual only)
         type: string
         default: ""
@@ -77,7 +77,7 @@ jobs:
           CHECKS: ${{ inputs.checks }}
         run: |
           # live-backend (real Open-Meteo API) is manual only: it runs only when named in CHECKS.
-          default="instrumented instrumented-16kb screenshots design-screenshots release-smoke webkit fdroid codeql-kotlin"
+          default="instrumented instrumented-16kb screenshots design-screenshots release-smoke fdroid codeql-kotlin"
           known="$default live-backend"
           selected="${CHECKS:-$default}"
           for id in $selected; do
@@ -126,6 +126,10 @@ jobs:
     if: needs.plan.outputs.emulator != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # actions: read finds the screenshots of the last master run to compare with.
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -173,6 +177,32 @@ jobs:
           path: app/screenshots/
           if-no-files-found: error
 
+      # A report for review, never a gate: the differences to the newest master run that has the
+      # same artifact, and a contact sheet grouped by window. The real map draws its tiles when they
+      # arrive, so the images with one are shown but not compared.
+      - name: Compare the screenshots with master
+        if: endsWith(matrix.id, 'screenshots') && !cancelled()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ matrix.id }}
+        run: |
+          bash scripts/ci/screenshot-baseline.sh "$NAME" "$RUNNER_TEMP/baseline" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/ci/compare-screenshots.mjs "$RUNNER_TEMP/baseline" app/screenshots \
+            "$RUNNER_TEMP/screenshot-report" \
+            --skip map_selected_point.png --skip forecast_thermic_map.png --skip forecast_wind_map.png \
+            --skip forecast_cloud_map.png --skip forecast_stuve_map.png >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the screenshot report
+        if: endsWith(matrix.id, 'screenshots') && !cancelled()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.id }}-report
+          path: ${{ runner.temp }}/screenshot-report/
+          if-no-files-found: ignore
+
       - name: Upload test reports
         if: ${{ !cancelled() && (failure() || startsWith(matrix.id, 'instrumented') || matrix.id == 'release-smoke') }}
         uses: actions/upload-artifact@v7
@@ -184,21 +214,6 @@ jobs:
             app/build/reports/release-smoke/
             app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: ignore
-
-  # The whole web verification, with the mobile WebKit input gate on macOS (Linux everywhere else).
-  webkit:
-    name: Periodic web
-    needs: plan
-    if: contains(needs.plan.outputs.checks, ' webkit ')
-    permissions:
-      contents: read
-    uses: ./.github/workflows/web-verify.yml
-    with:
-      snapshot: fixture
-      dist-artifact: periodic-web-production
-      dist-retention-days: 1
-      reports-artifact: periodic-web-gate-reports
-      webkit-runner: macos-latest
 
   fdroid:
     name: F-Droid scanner
@@ -285,7 +300,6 @@ jobs:
     needs:
       - plan
       - emulator
-      - webkit
       - fdroid
       - fdroid-build
       - codeql-kotlin

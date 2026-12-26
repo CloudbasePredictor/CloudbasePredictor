@@ -13,7 +13,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,9 +66,9 @@ import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * The rows from the top of the chart down to the time axis; they scroll where the height is too small.
- * Spare height goes between the rows; in a pane at least [CLOUD_ROWS_GROW_MIN_WIDTH] wide of a window that
- * is no phone on its side, such as a tablet, every row grows instead, in proportion, and its text with it up
- * to [CLOUD_MAX_TEXT_SCALE]; the time axis grows with its text.
+ * Spare height grows every row, in proportion, in every window; in a pane at least
+ * [CLOUD_ROWS_GROW_MIN_WIDTH] wide their text grows with them up to [CLOUD_MAX_TEXT_SCALE], and the time
+ * axis with its text.
  */
 @Composable
 fun CloudForecastView(
@@ -78,8 +77,6 @@ fun CloudForecastView(
     modifier: Modifier = Modifier,
     description: String = CLOUD_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
-    /** The window is a phone on its side ([com.cloudbasepredictor.ui.panes.WindowLayout.isShort]). */
-    isShortWindow: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -102,14 +99,9 @@ fun CloudForecastView(
             paneWidth = maxWidth,
             chartHeight = viewportHeight,
             minimumRowsHeight = minimumRowsHeight,
-            isShortWindow = isShortWindow,
         )
         val scrollViewportHeight = (viewportHeight - rows.timeAxisHeight).coerceAtLeast(0.dp)
-        val rowSpacing = rows.gap
-        val scrollContentHeight = maxOf(
-            scrollViewportHeight,
-            minimumRowsHeight * rows.rowScale + rowSpacing * CLOUD_ROW_GAP_COUNT,
-        )
+        val scrollContentHeight = maxOf(scrollViewportHeight, minimumRowsHeight * rows.rowScale)
         // The same dp, larger text: every row draws its text in sp.
         val chartDensity = remember(density, rows.textScale) {
             if (rows.textScale == 1f) density else GrownTextDensity(density, rows.textScale)
@@ -145,8 +137,6 @@ fun CloudForecastView(
                             .testTag(CLOUD_SUNSHINE_ROW),
                     )
 
-                    Spacer(modifier = Modifier.height(rowSpacing))
-
                     // Shortwave radiation row (bar chart like rain)
                     CloudRadiationCanvas(
                         chart = uiState.cloudChart,
@@ -155,8 +145,6 @@ fun CloudForecastView(
                             .height(RADIATION_ROW_HEIGHT * rows.rowScale)
                             .testTag(CLOUD_RADIATION_ROW),
                     )
-
-                    Spacer(modifier = Modifier.height(rowSpacing))
 
                     // Cloud layers (High / Mid / Low)
                     CloudLayersCanvas(
@@ -168,8 +156,6 @@ fun CloudForecastView(
                             .testTag(CLOUD_LAYERS_ROW),
                     )
 
-                    Spacer(modifier = Modifier.height(rowSpacing))
-
                     // Rain row (bar chart)
                     CloudRainCanvas(
                         chart = uiState.cloudChart,
@@ -179,8 +165,6 @@ fun CloudForecastView(
                             .height(RAIN_ROW_HEIGHT * rows.rowScale)
                             .testTag(CLOUD_RAIN_ROW),
                     )
-
-                    Spacer(modifier = Modifier.height(rowSpacing))
                 }
             }
 
@@ -197,39 +181,36 @@ fun CloudForecastView(
 }
 
 /**
- * How the rows of [CloudForecastView] share the height: [gap] between them, or grown by [rowScale], with
- * their text grown by [textScale]. The time axis under them is [timeAxisHeight] high.
+ * How the rows of [CloudForecastView] fill the height: grown by [rowScale], with their text grown by
+ * [textScale]. The time axis under them is [timeAxisHeight] high.
  */
 internal data class CloudRowsLayout(
-    val gap: Dp,
     val rowScale: Float,
     val textScale: Float,
     val timeAxisHeight: Dp = TIME_AXIS_HEIGHT,
 )
 
 /**
- * [chartHeight] holds the rows and the time axis. Only a pane at least [CLOUD_ROWS_GROW_MIN_WIDTH] wide in a
- * window that is not [isShortWindow], a phone on its side, grows its rows; the axis grows with its text, so
- * the rows and the axis fill the height together.
+ * [chartHeight] holds the rows and the time axis; the rows grow to fill it. Only in a pane at least
+ * [CLOUD_ROWS_GROW_MIN_WIDTH] wide does the text grow too, and the axis with it, so the rows and the axis
+ * fill the height together.
  */
 internal fun cloudRowsLayout(
     paneWidth: Dp,
     chartHeight: Dp,
     minimumRowsHeight: Dp,
-    isShortWindow: Boolean,
 ): CloudRowsLayout {
     val spare = chartHeight - TIME_AXIS_HEIGHT - minimumRowsHeight
     return when {
-        spare <= 0.dp || minimumRowsHeight <= 0.dp -> CloudRowsLayout(gap = 0.dp, rowScale = 1f, textScale = 1f)
-        isShortWindow || paneWidth < CLOUD_ROWS_GROW_MIN_WIDTH ->
-            CloudRowsLayout(gap = spare / CLOUD_ROW_GAP_COUNT.toFloat(), rowScale = 1f, textScale = 1f)
+        spare <= 0.dp || minimumRowsHeight <= 0.dp -> CloudRowsLayout(rowScale = 1f, textScale = 1f)
         else -> {
-            // Rows and axis grow alike until the text reaches its limit; after that only the rows do.
+            // Rows and axis grow alike until the text reaches its limit; after that only the rows do. A narrow
+            // pane keeps its text, which would no longer fit the columns.
             val together = chartHeight / (minimumRowsHeight + TIME_AXIS_HEIGHT)
-            val textScale = together.coerceAtMost(CLOUD_MAX_TEXT_SCALE)
+            val maxTextScale = if (paneWidth < CLOUD_ROWS_GROW_MIN_WIDTH) 1f else CLOUD_MAX_TEXT_SCALE
+            val textScale = together.coerceAtMost(maxTextScale)
             val timeAxisHeight = TIME_AXIS_HEIGHT * textScale
             CloudRowsLayout(
-                gap = 0.dp,
                 rowScale = (chartHeight - timeAxisHeight) / minimumRowsHeight,
                 textScale = textScale,
                 timeAxisHeight = timeAxisHeight,
@@ -263,8 +244,9 @@ internal data class CloudSunshineRowLayout(
 
 /**
  * The row is taller than [SUNSHINE_ROW_MIN_HEIGHT] only when a value and the largest dot need it. Grown by
- * [rowScale], the dots grow too, up to [SUNSHINE_MAX_DOT_SCALE]; [valueFontScale] is how much larger the
- * values are drawn than in this density.
+ * [rowScale], the dots grow too, up to [SUNSHINE_MAX_DOT_SCALE], but never wider than their hour's column
+ * less [SUNSHINE_DOT_GAP], so two sunny hours side by side never merge into one band; [valueFontScale] is how
+ * much larger the values are drawn than in this density.
  */
 internal fun Density.cloudSunshineRowLayout(
     columnWidth: Float,
@@ -278,11 +260,12 @@ internal fun Density.cloudSunshineRowLayout(
     val baseHeight = max(minHeight, baseValueBaselineY + gap + baseDotRadius * 2f + gap)
     val valueBaselineY = SUNSHINE_VALUE_FONT_SIZE.toPx() * valueFontScale + gap
     val height = baseHeight * rowScale
-    // Never larger than the room between the value and the bottom of the row.
+    // Never larger than the room between the value and the bottom of the row, nor than the column.
     val maxDotRadius = minOf(
         baseDotRadius * rowScale.coerceAtMost(SUNSHINE_MAX_DOT_SCALE),
         (height - valueBaselineY - gap * 2f) / 2f,
-    )
+        (columnWidth - SUNSHINE_DOT_GAP.toPx()) / 2f,
+    ).coerceAtLeast(0f)
     return CloudSunshineRowLayout(
         valueBaselineY = valueBaselineY,
         dotCenterY = (valueBaselineY + height) / 2f,
@@ -867,7 +850,6 @@ private fun radiationColor(wm2: Float): Color {
 private val CLOUD_COLOR = Color(0xFF78909C)
 
 private val LEFT_AXIS_WIDTH = 60.dp
-private const val CLOUD_ROW_GAP_COUNT = 4
 private val SUNSHINE_ROW_MIN_HEIGHT = 32.dp
 private val SUNSHINE_VALUE_FONT_SIZE = 9.sp
 private val SUN_SYMBOL_RADIUS = 5.sp
@@ -878,10 +860,13 @@ private val CLOUD_LAYERS_HEIGHT = 144.dp
 private val RAIN_ROW_HEIGHT = 48.dp
 internal val TIME_AXIS_HEIGHT = 28.dp
 
-/** Narrower panes, phones, keep the rows at their size and spread them apart. */
+/** Narrower panes grow their rows but keep the size of their text. */
 internal val CLOUD_ROWS_GROW_MIN_WIDTH = 600.dp
 internal const val CLOUD_MAX_TEXT_SCALE = 1.3f
 private const val SUNSHINE_MAX_DOT_SCALE = 1.6f
+
+/** The least room between the sun dots of two neighbouring hours. */
+private val SUNSHINE_DOT_GAP = 2.dp
 
 // ── Previews ──────────────────────────────────────────────────────
 
@@ -915,6 +900,18 @@ private fun CloudForecastViewDarkPreview() {
 @Preview(name = "Cloud tablet pane", showBackground = true, widthDp = 720, heightDp = 660)
 @Composable
 private fun CloudForecastViewTabletPreview() {
+    CloudbasePredictorTheme {
+        CloudForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
+        )
+    }
+}
+
+/** The forecast of a foldable beside the map: the rows fill the height with the text at its size. */
+@Preview(name = "Cloud foldable pane", showBackground = true, widthDp = 442, heightDp = 560)
+@Composable
+private fun CloudForecastViewFoldablePreview() {
     CloudbasePredictorTheme {
         CloudForecastView(
             strings = ForecastPreviewData.chartStrings,

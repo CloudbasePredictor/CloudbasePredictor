@@ -75,8 +75,10 @@ android {
                     "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest"
 
             requestedTasks.any { it.endsWith("connectedScreenshotTest") } ->
-                testInstrumentationRunnerArguments["class"] =
-                    "com.cloudbasepredictor.screenshot.ScreenshotCaptureTest"
+                testInstrumentationRunnerArguments["class"] = listOf(
+                    "com.cloudbasepredictor.screenshot.ScreenshotCaptureTest",
+                    "com.cloudbasepredictor.screenshot.LargeScreenScreenshotCaptureTest",
+                ).joinToString(",")
 
             requestedTasks.any { it.endsWith("connectedDesignSystemScreenshotTest") } ->
                 testInstrumentationRunnerArguments["class"] =
@@ -86,6 +88,7 @@ android {
                 testInstrumentationRunnerArguments["notClass"] = listOf(
                     "com.cloudbasepredictor.livebackend.ForecastModelLiveBackendTest",
                     "com.cloudbasepredictor.screenshot.ScreenshotCaptureTest",
+                    "com.cloudbasepredictor.screenshot.LargeScreenScreenshotCaptureTest",
                     "com.cloudbasepredictor.screenshot.DesignSystemScreenshotCaptureTest",
                 ).joinToString(",")
         }

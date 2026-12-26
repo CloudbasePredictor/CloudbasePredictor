@@ -1,7 +1,5 @@
 package com.cloudbasepredictor.screenshot
 
-import android.graphics.Bitmap
-import android.os.Environment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -34,6 +32,7 @@ import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.saveScreenshot
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
@@ -44,7 +43,6 @@ import com.cloudbasepredictor.ui.screens.map.MapScreen
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 
 /**
  * Screenshot capture tests — render screens with simulated Brauneck data and save PNG screenshots.
@@ -603,44 +601,6 @@ class ScreenshotCaptureTest {
     }
 
     private fun captureCurrentContent(name: String) {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
-        val bitmap = composeRule.onRoot().captureToImage()
-            .let { imageBitmap ->
-                val androidBitmap = Bitmap.createBitmap(
-                    imageBitmap.width,
-                    imageBitmap.height,
-                    Bitmap.Config.ARGB_8888,
-                )
-                val buffer = IntArray(imageBitmap.width * imageBitmap.height)
-                imageBitmap.readPixels(buffer)
-                androidBitmap.setPixels(
-                    buffer, 0, imageBitmap.width,
-                    0, 0, imageBitmap.width, imageBitmap.height,
-                )
-                androidBitmap
-            }
-
-        val dir = File(
-            requireNotNull(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)),
-            "CloudbaseScreenshots",
-        )
-        dir.mkdirs()
-        val file = File(dir, "$name.png")
-        file.outputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        }
-
-        val sharedDir = File(
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-            "CloudbaseScreenshots",
-        )
-        val sharedFile = File(sharedDir, "$name.png")
-        instrumentation.uiAutomation
-            .executeShellCommand("mkdir -p ${sharedDir.absolutePath}")
-            .close()
-        instrumentation.uiAutomation
-            .executeShellCommand("cp ${file.absolutePath} ${sharedFile.absolutePath}")
-            .close()
+        saveScreenshot(name, composeRule.onRoot().captureToImage())
     }
 }
