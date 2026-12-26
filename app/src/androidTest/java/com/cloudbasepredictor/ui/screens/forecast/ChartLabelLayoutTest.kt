@@ -6,15 +6,16 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
-import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbe
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.StuveForecastView
@@ -64,7 +65,20 @@ class ChartLabelLayoutTest {
     @Test
     fun cloudLabels_fitAtALargerFont() = assertLabelsFit(ForecastMode.CLOUD, fontScale = LARGER_FONT)
 
-    private fun assertLabelsFit(mode: ForecastMode, fontScale: Float) {
+    // German has the longest chart words.
+    @Test
+    fun stuveLabels_fitInGermanAtALargerFont() = assertLabelsFit(ForecastMode.STUVE, LARGER_FONT, GERMAN)
+
+    @Test
+    fun windLabels_fitInGermanAtALargerFont() = assertLabelsFit(ForecastMode.WIND, LARGER_FONT, GERMAN)
+
+    @Test
+    fun thermicLabels_fitInGermanAtALargerFont() = assertLabelsFit(ForecastMode.THERMIC, LARGER_FONT, GERMAN)
+
+    @Test
+    fun cloudLabels_fitInGermanAtALargerFont() = assertLabelsFit(ForecastMode.CLOUD, LARGER_FONT, GERMAN)
+
+    private fun assertLabelsFit(mode: ForecastMode, fontScale: Float, language: String = "en") {
         val recorder = Recorder()
         chartTextProbe = recorder
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -72,7 +86,8 @@ class ChartLabelLayoutTest {
         composeRule.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(CHART_SIZE) then
-                    DeviceConfigurationOverride.FontScale(fontScale),
+                    DeviceConfigurationOverride.FontScale(fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language)),
             ) {
                 CloudbasePredictorTheme {
                     Chart(mode, uiState)
@@ -83,16 +98,27 @@ class ChartLabelLayoutTest {
 
         val problems = composeRule.runOnIdle { recorder.problems() }
         assertTrue("Charts should draw text", recorder.textCount() > 0)
-        assertTrue("$mode at font scale $fontScale:\n${problems.joinToString("\n")}", problems.isEmpty())
+        assertTrue("$mode at font scale $fontScale in $language:\n${problems.joinToString("\n")}", problems.isEmpty())
     }
 
     @Composable
     private fun Chart(mode: ForecastMode, uiState: ForecastReadyUiState) {
-        val strings = ForecastPreviewData.chartStrings
+        // The app's texts in the language of the test.
+        val screenStrings = forecastScreenStrings()
+        val strings = screenStrings.chart
         when (mode) {
             ForecastMode.STUVE -> StuveForecastView(uiState = uiState, strings = strings)
-            ForecastMode.WIND -> WindForecastView(uiState = uiState, strings = strings)
-            ForecastMode.THERMIC -> ThermicForecastView(uiState = uiState, strings = strings, noThermalsMessage = "")
+            ForecastMode.WIND -> WindForecastView(
+                uiState = uiState,
+                strings = strings,
+                foehnStrings = screenStrings.foehn,
+            )
+            ForecastMode.THERMIC -> ThermicForecastView(
+                uiState = uiState,
+                strings = strings,
+                noThermalsMessage = screenStrings.noThermals,
+                foehnStrings = screenStrings.foehn,
+            )
             ForecastMode.CLOUD -> CloudForecastView(uiState = uiState, strings = strings)
         }
     }
@@ -135,6 +161,7 @@ class ChartLabelLayoutTest {
 
     private companion object {
         const val LARGER_FONT = 1.3f
+        const val GERMAN = "de"
 
         // The chart pane of a 360 x 740 dp phone, under the header and above the navigation bar.
         val CHART_SIZE = DpSize(360.dp, 560.dp)
