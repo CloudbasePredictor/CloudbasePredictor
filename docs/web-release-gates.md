@@ -89,14 +89,14 @@ The browser gate verifies:
 - the map panel under the chart: the chart shrinks and ends above the open map,
   the crosshair is visible in screenshot pixels, favorites are labeled, the
   attribution is shown, and an ignored short move is explained;
-- the Favorites dialog that opens by itself over the start map, at 390x844 and
-  1280x800: it changes the pixels above the map, `Close`, the bin and the row
-  take real mouse clicks, a click outside does not reach the map, the bin asks
-  before it removes only its own favorite, and Cancel, Escape and a click outside
-  the question keep the favorite and the list;
-- the Favorites dialog clicked through the accessibility tree, as a screen reader
-  does: the bin asks, and Cancel and Delete of the question answer it, while the
-  list stays open; `Close` closes it;
+- the Favorites sheet that opens by itself over the start map, at 390x844 and
+  1280x800: it is the list of places with every favorite by name, it changes the
+  pixels above the map, `Close` and the name of a favorite take real mouse
+  clicks, a click on the empty card keeps it, a click outside closes it without
+  reaching the map, Escape closes it, and the name opens the forecast;
+- the Favorites sheet clicked through the accessibility tree, as a screen reader
+  does: `Load forecast` loads the forecast of its favorite while the list stays
+  open; `Close` closes it;
 - the terrain heights: two places in one cell of the terrain grid share the request
   for its file, a place does not ask again after a reload, and flat land takes no
   request;

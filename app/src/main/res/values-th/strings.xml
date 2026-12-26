@@ -387,10 +387,6 @@
     <string name="places_launch_sites_empty">ไม่มีจุดบินขึ้นใกล้ที่นี่ เลื่อนแผนที่ไปยังพื้นที่อื่น</string>
     <string name="places_recent_empty">สถานที่ที่คุณเปิดดูพยากรณ์จะแสดงที่นี่</string>
     <string name="places_clear">ล้าง</string>
-    <string name="places_saved_order">ตามลำดับที่บันทึก</string>
-    <string name="places_nearest_first">ใกล้ที่สุดก่อน</string>
-    <string name="places_distances_from_you">ระยะทางจากตำแหน่งของคุณ</string>
-    <string name="places_distances_from_map_center">ระยะทางจากกลางแผนที่</string>
     <string name="places_add_favorite">เพิ่ม %1$s ในรายการโปรด</string>
     <string name="places_is_favorite">%1$s อยู่ในรายการโปรด</string>
     <string name="places_kind_launch_site">จุดบินขึ้น</string>

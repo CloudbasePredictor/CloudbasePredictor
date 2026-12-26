@@ -389,10 +389,6 @@
     <string name="places_launch_sites_empty">Não há locais de descolagem por perto. Mova o mapa para outra zona.</string>
     <string name="places_recent_empty">Aqui aparecem os lugares cuja previsão abre.</string>
     <string name="places_clear">Limpar</string>
-    <string name="places_saved_order">Ordem guardada</string>
-    <string name="places_nearest_first">Mais próximos primeiro</string>
-    <string name="places_distances_from_you">Distâncias a partir da sua localização</string>
-    <string name="places_distances_from_map_center">Distâncias a partir do centro do mapa</string>
     <string name="places_add_favorite">Adicionar %1$s aos favoritos</string>
     <string name="places_is_favorite">%1$s é um favorito</string>
     <string name="places_kind_launch_site">Local de descolagem</string>

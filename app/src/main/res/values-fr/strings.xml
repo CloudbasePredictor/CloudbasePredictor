@@ -389,10 +389,6 @@
     <string name="places_launch_sites_empty">Aucun site de décollage à proximité. Déplacez la carte vers une autre zone.</string>
     <string name="places_recent_empty">Les lieux dont vous ouvrez la prévision apparaissent ici.</string>
     <string name="places_clear">Effacer</string>
-    <string name="places_saved_order">Ordre enregistré</string>
-    <string name="places_nearest_first">Les plus proches d’abord</string>
-    <string name="places_distances_from_you">Distances depuis votre position</string>
-    <string name="places_distances_from_map_center">Distances depuis le centre de la carte</string>
     <string name="places_add_favorite">Ajouter %1$s aux favoris</string>
     <string name="places_is_favorite">%1$s est un favori</string>
     <string name="places_kind_launch_site">Site de décollage</string>

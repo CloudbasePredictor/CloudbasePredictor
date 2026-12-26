@@ -18,7 +18,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.cloudbasepredictor.ui.places.DistanceReference
+import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
+import com.cloudbasepredictor.ui.places.FavoritesPlacesState
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.placesSheetDays
+import com.cloudbasepredictor.ui.places.rememberFavoritesPlacesState
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.theme.ThemePreference
@@ -96,7 +104,6 @@ fun CloudbaseWebApp(
         ThemePreference.DARK -> true
     }
     val overlayState = remember { WebOverlayState() }
-    var deviceLocation by remember { mutableStateOf<PlaceLocation?>(null) }
     var showFavorites by remember { mutableStateOf(false) }
     var showShareFavorites by remember { mutableStateOf(false) }
     val incoming = remember { IncomingFavoritesState(environment.incomingFavorites) }
@@ -129,7 +136,7 @@ fun CloudbaseWebApp(
 
     val language = preferences.language.resolve(environment.systemLanguageTag)
     val strings = webStringsFor(language)
-    val mapPlaces = rememberMapPlaces(environment, language) { deviceLocation = it }
+    val mapPlaces = rememberMapPlaces(environment, language)
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
@@ -196,13 +203,12 @@ fun CloudbaseWebApp(
                         FavoritesList(
                             environment = environment,
                             favoritePlaces = favoritePlaces,
-                            deviceLocation = deviceLocation,
                             preferences = preferences,
+                            timeFormat = mapPlaces.timeFormat,
                             onPlaceSelected = { place ->
                                 showFavorites = false
                                 navigation.openForecast(place.toLocation())
                             },
-                            onPlaceDeleted = deleteFavorite,
                             onDismiss = { showFavorites = false },
                             onShareClick = {
                                 showFavorites = false
@@ -222,7 +228,6 @@ fun CloudbaseWebApp(
 private fun rememberMapPlaces(
     environment: WebAppEnvironment,
     language: AppLanguage,
-    onDeviceLocationChanged: (PlaceLocation?) -> Unit,
 ): WebMapPlaces {
     val languageTag = language.languageTag ?: AppLanguage.ENGLISH.languageTag.orEmpty()
     return remember(environment, languageTag) {
@@ -230,35 +235,47 @@ private fun rememberMapPlaces(
             recent = environment.recentPlaces,
             timeFormat = environment.localTimeFormat(languageTag),
             nowMillis = environment.nowMillis,
-            onDeviceLocationChanged = onDeviceLocationChanged,
         )
     }
 }
 
-/** The favorites with their distances from the device, else from where the map was when the list opened. */
+/**
+ * The favorites as the list of places of the forecast screen, the one list of favorites in the app. It reads
+ * the saved forecasts while it is open and the page is seen; a tap on a place or a day opens its forecast.
+ */
 @Composable
 private fun FavoritesList(
     environment: WebAppEnvironment,
     favoritePlaces: List<SavedPlace>,
-    deviceLocation: PlaceLocation?,
     preferences: WebPreferencesState,
+    timeFormat: LocalTimeFormat,
     onPlaceSelected: (SavedPlace) -> Unit,
-    onPlaceDeleted: (SavedPlace) -> Unit,
     onDismiss: () -> Unit,
     onShareClick: () -> Unit,
 ) {
-    val mapCenter = remember {
-        environment.mapCameraStore.read()?.let { PlaceLocation(latitude = it.latitude, longitude = it.longitude) }
+    val repository = environment.forecastRepository
+    val scope = rememberCoroutineScope()
+    val state = rememberFavoritesPlacesState(environment.placesOverviewSource, repository::now)
+    val isVisible by environment.isPageVisible.collectAsState()
+    val model = preferences.forecastModel
+    FavoritesPlacesEffects(state, favoritePlaces, model, isVisible)
+    val forecastTexts = LocalWebStrings.current.forecast
+    val days = remember(forecastTexts, timeFormat) { placesSheetDays(repository.now(), timeFormat, forecastTexts) }
+    val openForecast: (SavedPlace) -> Unit = { place ->
+        environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
+        onPlaceSelected(place)
     }
     WebFavoritesDialog(
+        state = state,
         savedPlaces = favoritePlaces,
-        distances = (deviceLocation ?: mapCenter)?.let { DistanceReference(it, isDevice = deviceLocation != null) },
-        altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
-        onPlaceSelected = { place ->
-            environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
-            onPlaceSelected(place)
-        },
-        onPlaceDeleted = onPlaceDeleted,
+        model = model,
+        days = days,
+        units = preferences.unitPreset.resolveDisplayUnits(),
+        nowMillis = repository.now(),
+        onPlaceSelected = openForecast,
+        // The forecast opens on its first day, as in the Android app.
+        onDaySelected = { place, _ -> openForecast(place) },
+        onLoad = { place -> state.load(scope, place, model) },
         onDismiss = onDismiss,
         onShareClick = onShareClick,
     )
@@ -447,9 +464,15 @@ private const val AUTO_OPEN_FAVORITE_THRESHOLD = 2
 private fun CloudbaseWebAppPreview() {
     CloudbasePredictorTheme {
         WebFavoritesDialog(
+            state = remember { FavoritesPlacesState(NoPlacesOverviewSource) { PlacesOverviewPreviewData.nowMillis } },
             savedPlaces = WebDestinationPreviewData.favoritePlaces,
+            model = ForecastModel.ICON_SEAMLESS,
+            days = PlacesOverviewPreviewData.dayChips,
+            units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+            nowMillis = PlacesOverviewPreviewData.nowMillis,
             onPlaceSelected = {},
-            onPlaceDeleted = {},
+            onDaySelected = { _, _ -> },
+            onLoad = {},
             onDismiss = {},
         )
     }

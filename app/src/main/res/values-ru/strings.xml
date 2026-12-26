@@ -390,10 +390,6 @@
     <string name="places_launch_sites_empty">Рядом нет мест старта. Сдвиньте карту в другой район.</string>
     <string name="places_recent_empty">Здесь появятся места, прогноз которых вы открывали.</string>
     <string name="places_clear">Очистить</string>
-    <string name="places_saved_order">Как сохранено</string>
-    <string name="places_nearest_first">Сначала ближайшие</string>
-    <string name="places_distances_from_you">Расстояния от вашего местоположения</string>
-    <string name="places_distances_from_map_center">Расстояния от центра карты</string>
     <string name="places_add_favorite">Добавить %1$s в избранное</string>
     <string name="places_is_favorite">%1$s в избранном</string>
     <string name="places_kind_launch_site">Место старта</string>

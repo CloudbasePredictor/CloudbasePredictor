@@ -193,8 +193,8 @@ type_into Name Smoke
 type_into Coordinates "45.0,-30.0"
 step tap text Save
 
-# Picking the favorite opens its forecast; visit every view. The Favorites sheet lists it by its
-# name; the coordinates follow the distance below it.
+# Picking the favorite opens its forecast; visit every view. The Favorites sheet is the list of
+# places, where the name of the favorite opens its forecast.
 step tap text Favorites
 step tap text Smoke
 step see content-desc Stuve 60

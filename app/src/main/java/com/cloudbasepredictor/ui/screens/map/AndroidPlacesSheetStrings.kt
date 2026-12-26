@@ -51,10 +51,6 @@ internal fun placesSheetStrings(context: Context): PlacesSheetStrings {
         launchSitesEmpty = context.getString(R.string.places_launch_sites_empty),
         recentEmpty = context.getString(R.string.places_recent_empty),
         clear = context.getString(R.string.places_clear),
-        savedOrder = context.getString(R.string.places_saved_order),
-        nearestFirst = context.getString(R.string.places_nearest_first),
-        distancesFromYou = context.getString(R.string.places_distances_from_you),
-        distancesFromMapCenter = context.getString(R.string.places_distances_from_map_center),
         addFavorite = named(R.string.places_add_favorite),
         isFavorite = named(R.string.places_is_favorite),
         rows = PlaceRowTexts(

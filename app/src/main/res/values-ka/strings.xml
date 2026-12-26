@@ -388,10 +388,6 @@
     <string name="places_launch_sites_empty">ახლოს ასაფრენი ადგილები არ არის. გადაიტანეთ რუკა სხვა არეში.</string>
     <string name="places_recent_empty">აქ გამოჩნდება ადგილები, რომელთა პროგნოზსაც გახსნით.</string>
     <string name="places_clear">გასუფთავება</string>
-    <string name="places_saved_order">შენახული რიგით</string>
-    <string name="places_nearest_first">ჯერ უახლოესი</string>
-    <string name="places_distances_from_you">მანძილი თქვენი მდებარეობიდან</string>
-    <string name="places_distances_from_map_center">მანძილი რუკის ცენტრიდან</string>
     <string name="places_add_favorite">%1$s-ის დამატება რჩეულებში</string>
     <string name="places_is_favorite">%1$s რჩეულებშია</string>
     <string name="places_kind_launch_site">ასაფრენი ადგილი</string>

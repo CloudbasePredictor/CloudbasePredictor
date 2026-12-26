@@ -389,10 +389,6 @@
     <string name="places_launch_sites_empty">No hay sitios de despegue cerca. Mueve el mapa a otra zona.</string>
     <string name="places_recent_empty">Aquí aparecen los lugares cuyo pronóstico abres.</string>
     <string name="places_clear">Borrar</string>
-    <string name="places_saved_order">Orden guardado</string>
-    <string name="places_nearest_first">Más cercanos primero</string>
-    <string name="places_distances_from_you">Distancias desde tu ubicación</string>
-    <string name="places_distances_from_map_center">Distancias desde el centro del mapa</string>
     <string name="places_add_favorite">Añadir %1$s a favoritos</string>
     <string name="places_is_favorite">%1$s es un favorito</string>
     <string name="places_kind_launch_site">Sitio de despegue</string>

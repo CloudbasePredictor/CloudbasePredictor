@@ -1,7 +1,6 @@
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -14,16 +13,14 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
-import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
-import com.cloudbasepredictor.ui.places.DistanceReference
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlacesSheetTestTags
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -116,29 +113,30 @@ class MapPlacesSheetsTest {
     }
 
     @Test
-    fun favorites_sortNearestFirst_onceTheDeviceLocationIsKnown() {
+    fun favorites_showTheListOfPlaces_andANameOpensItsForecast() {
         val far = SavedPlace("far", "Far hill", 48.5, 11.53, isFavorite = true)
         val near = SavedPlace("near", "Near hill", 47.67, 11.53, isFavorite = true)
+        var opened: SavedPlace? = null
         composeRule.setContent {
             CloudbasePredictorTheme {
-                Surface {
-                    FavoritesSheetContent(
-                        favorites = listOf(far, near),
-                        reference = DistanceReference(PlacesSheetPreviewData.mapCenter, isDevice = true),
-                        altitudeUnit = AltitudeUnit.METERS,
-                        onPlaceClick = {},
-                        onAddManualClick = {},
-                        onShareClick = {},
-                    )
-                }
+                FavoritesDialogs(
+                    state = FavoritesDialogsState(isListOpen = true),
+                    favorites = listOf(far, near),
+                    opensAtStart = false,
+                    onPlaceClick = { opened = it },
+                    onManualFavoriteSave = {},
+                )
             }
         }
-        val rows = { composeRule.onAllNodesWithTag(PlacesSheetTestTags.ROW).fetchSemanticsNodes() }
-        assertTrue(rows().first().config.toString().contains("Far hill"))
+        val inSheet = hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+        composeRule.onNodeWithTag(ForecastTestTags.PLACES_LIST).assertIsDisplayed()
+        // Without a place on screen the favorites stand by name.
+        composeRule.onNode(hasText("Far hill") and inSheet).assertIsDisplayed()
 
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.places_nearest_first)).performClick()
+        composeRule.onNode(hasText("Near hill") and inSheet).performClick()
 
-        composeRule.waitUntil(TIMEOUT_MILLIS) { rows().first().config.toString().contains("Near hill") }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { opened == near }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapTestTags.FAVORITES_DIALOG) }
     }
 
     private fun exists(tag: String) = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

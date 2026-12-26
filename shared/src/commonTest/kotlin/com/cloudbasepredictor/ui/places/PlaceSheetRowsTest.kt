@@ -61,28 +61,6 @@ class PlaceSheetRowsTest {
     }
 
     @Test
-    fun favorites_sortByDistanceOnlyWhenAsked() {
-        val far = SavedPlace("far", "Far", 48.0, 11.0, isFavorite = true)
-        val near = SavedPlace("near", "Near", 47.1, 11.0, isFavorite = true)
-
-        val saved = favoriteSheetRows(listOf(far, near), center, sortByDistance = false, AltitudeUnit.METERS)
-        val sorted = favoriteSheetRows(listOf(far, near), center, sortByDistance = true, AltitudeUnit.METERS)
-
-        assertEquals(listOf("Far", "Near"), saved.map { it.title })
-        assertEquals(listOf("Near", "Far"), sorted.map { it.title })
-        assertEquals("11 km · 47.1000, 11.0000", sorted.first().detail)
-    }
-
-    @Test
-    fun favorites_withoutReference_showCoordinatesOnly() {
-        val place = SavedPlace("a", "A", 47.1, 11.0, isFavorite = true)
-
-        val row = favoriteSheetRows(listOf(place), null, sortByDistance = true, AltitudeUnit.METERS).single()
-
-        assertEquals("47.1000, 11.0000", row.detail)
-    }
-
-    @Test
     fun recent_describesKindAndTime() {
         val now = PlacesSheetPreviewData.NOW_MILLIS
         val rows = recentSheetRows(

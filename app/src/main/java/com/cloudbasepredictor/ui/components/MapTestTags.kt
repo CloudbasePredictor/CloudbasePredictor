@@ -1,15 +1,16 @@
 package com.cloudbasepredictor.ui.components
 
+import com.cloudbasepredictor.ui.places.FavoritesPlacesTestTags
 import com.cloudbasepredictor.ui.places.PlacesSheetTestTags
 
 object MapTestTags {
     const val ATTRIBUTION_OVERLAY = "map_attribution_overlay"
-    const val ADD_MANUAL_FAVORITE_BUTTON = "favorites_add_manual_button"
+    const val ADD_MANUAL_FAVORITE_BUTTON = FavoritesPlacesTestTags.ADD_MANUALLY
     const val CLOSE_BUTTON = "map_close_button"
     const val CURRENT_LOCATION_BUTTON = "map_current_location_button"
     const val FAVORITES_CHIP = "map_favorites_chip"
-    const val FAVORITES_DIALOG = "map_favorites_dialog"
-    const val SHARE_FAVORITES_BUTTON = "favorites_share_button"
+    const val FAVORITES_DIALOG = FavoritesPlacesTestTags.SHEET
+    const val SHARE_FAVORITES_BUTTON = FavoritesPlacesTestTags.SHARE
     const val LAUNCH_SITES_CHIP = "map_launch_sites_chip"
     const val LAUNCH_SITES_SHEET = PlacesSheetTestTags.LAUNCH_SITES_SHEET
     const val LAYER_BUTTON = "map_layer_button"

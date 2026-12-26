@@ -1,7 +1,6 @@
 package com.cloudbasepredictor.ui.places
 
 import com.cloudbasepredictor.data.place.RecentPlaceKind
-import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
@@ -43,7 +42,15 @@ class SheetPlaceSelectionTest {
 
     @Test
     fun favoriteRow_selectsTheFavorite() {
-        val row = favoriteSheetRows(listOf(favorite), null, sortByDistance = false, AltitudeUnit.METERS).single()
+        val row = PlaceSheetRow(
+            key = "favorite-${favorite.id}",
+            title = favorite.name,
+            detail = "",
+            kind = PlaceSheetRowKind.FAVORITE,
+            location = PlaceLocation.fromSavedPlace(favorite),
+            isFavorite = true,
+            favorite = favorite,
+        )
         assertEquals(SheetPlaceSelection.Favorite(favorite), row.selection(listOf(site)))
     }
 

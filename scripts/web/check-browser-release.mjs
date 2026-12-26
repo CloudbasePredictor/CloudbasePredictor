@@ -640,8 +640,9 @@ try {
   const favoriteStorageBeforeReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 
-  // On a phone the list of favorites opens from the Favorites chip on the map, as in the Android app.
-  const favoriteOpenControlName = `Open forecast for ${MOCK_LOCATION.name}`;
+  // On a phone the list of favorites opens from the Favorites chip on the map, as in the Android app. It is
+  // the list of places: the name of a favorite is the button that opens its forecast.
+  const favoriteOpenControlName = MOCK_LOCATION.name;
   await clickAccessibleControl(browser, "Open map", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Favorites", config.browser.interactionTimeoutMillis);
   await waitForAccessibleControl(
@@ -1884,7 +1885,6 @@ async function openMapPanel(client, chart) {
 // Therefore compare pixels and send real mouse input.
 async function exerciseDialogsOverMap(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
-  // Each viewport removes the place right above the mock location.
   const places = [
     { id: "place:47.8000:11.7000", name: "Upper", latitude: 47.8, longitude: 11.7, isFavorite: true },
     { id: "place:47.9000:11.8000", name: "Middle", latitude: 47.9, longitude: 11.8, isFavorite: true },
@@ -1897,12 +1897,12 @@ async function exerciseDialogsOverMap(client, appUrl) {
       ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
     );
   })()`);
-  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
-  const isDialogOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
+  // The favorites are the list of places: a heading, and the name of each favorite as the button of its forecast.
+  const isDialogOpen = (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, MOCK_LOCATION.name) !== undefined;
   const results = [];
-  for (const { star, removed, ...size } of [
-    { star: "Favorites", removed: "Middle", width: 390, height: 844, mobile: true },
-    { star: "Favorites", removed: "Upper", width: 1280, height: 800, mobile: false },
+  for (const { star, ...size } of [
+    { star: "Favorites", width: 390, height: 844, mobile: true },
+    { star: "Favorites", width: 1280, height: 800, mobile: false },
   ]) {
     const label = `${size.width}x${size.height}`;
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
@@ -1916,12 +1916,14 @@ async function exerciseDialogsOverMap(client, appUrl) {
       `${label} start map`,
     );
     const nodes = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites at start`);
+    check(
+      `${label} the favorites are the list of places, by name`,
+      ["Middle", MOCK_LOCATION.name, "Upper"].every((name) => findAccessibleControl(nodes, name) !== undefined),
+    );
     await delay(500);
-    const close = await requiredBounds(client, "Close");
-    // Empty part of the card, left of its buttons: Share favorites stands before Close.
-    const hasShare = findAccessibleControl(nodes, "Share favorites") !== undefined;
-    const actions = hasShare ? await requiredBounds(client, "Share favorites") : close;
-    const cardArea = { x: actions.x - 60, y: close.y + 8, width: 24, height: 24 };
+    const close = await nodeBounds(client, findAccessibleControl(nodes, "Close").backendDOMNodeId);
+    // Empty part of the card, left of Close.
+    const cardArea = { x: close.x - 60, y: close.y + 8, width: 24, height: 24 };
     const withDialog = await capturePixels(client, cardArea);
     // A click on the card where it has no control is no click outside.
     await clickPoint(client, { x: cardArea.x + cardArea.width / 2, y: cardArea.y + cardArea.height / 2 });
@@ -1934,8 +1936,10 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} favorites dialog is drawn above the map`, withDialog !== withoutDialog);
 
     await clickControlWithMouse(client, star, timeout);
-    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites from the star`);
-    await clickPoint(client, { x: close.x + close.width / 2, y: size.height - 100 });
+    const reopened = await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites from the star`);
+    // Above the sheet, which stands at the bottom of the window.
+    const sheetTop = (await nodeBounds(client, reopened.find(isPlacesHeading).backendDOMNodeId)).y;
+    await clickPoint(client, { x: size.width / 2, y: Math.max(20, sheetTop / 2) });
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} click outside closes`);
     const selected = await evaluate(
       client,
@@ -1944,109 +1948,32 @@ async function exerciseDialogsOverMap(client, appUrl) {
     check(`${label} click outside the dialog does not reach the map`, !selected);
 
     await clickControlWithMouse(client, star, timeout);
-    const bin = `Delete ${removed} from favorites`;
-    const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
-    const asks = (snapshot) => asksToDelete(snapshot, removed);
-    const before = await storedFavorites();
-    const brightness = async () => (await readPixels(client, cardArea)).pixels.flat().reduce((a, b) => Math.max(a, b));
-    // Dialogs and scrims fade in: a reading counts once two in a row agree, for at most 3 seconds.
-    const settledBrightness = async () => {
-      const deadline = performance.now() + 3_000;
-      let previous = await brightness();
-      while (performance.now() < deadline) {
-        await delay(150);
-        const current = await brightness();
-        if (Math.abs(current - previous) <= 2) return current;
-        previous = current;
-      }
-      return previous;
-    };
-    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before the question`);
-    const listBrightness = await settledBrightness();
-    // Cancel, Escape and a click outside each close only the question.
-    for (const [way, dismiss] of [
-      ["Cancel", () => clickControlWithMouse(client, "Cancel", timeout)],
-      ["Escape", () => pressKey(client, "Escape", 27)],
-      ["a click outside", () => clickPoint(client, { x: size.width / 2, y: size.height - 20 })],
-    ]) {
-      await clickControlWithMouse(client, bin, timeout);
-      await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
-      if (way === "Cancel") {
-        // A click on the text of the question is no answer.
-        await delay(300);
-        const text = await requiredBounds(client, `Delete ${removed} from favorites?`, findAccessibleNode);
-        await clickPoint(client, { x: text.x + text.width / 2, y: text.y + text.height / 2 });
-        await delay(500);
-        const after = await accessibilitySnapshot(client);
-        check(`${label} a click on the text of the question keeps the question and the list`, asks(after) && isDialogOpen(after));
-      }
-      // Behind one scrim; the map in its place would be behind two.
-      const dimmed = await settledBrightness();
-      check(
-        `${label} the list stays in sight below the question before ${way}`,
-        Math.abs(dimmed - listBrightness / 2) < 12,
-        `${listBrightness} to ${dimmed}`,
-      );
-      await dismiss();
-      const kept = await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} ${way} answers`);
-      check(
-        `${label} ${way} keeps the favorite and the list`,
-        findAccessibleControl(kept, bin) !== undefined && isDialogOpen(kept) && await storedFavorites() === before,
-      );
-    }
-    // The second tap of a double tap must not confirm.
-    await waitForAccessibleControl(client, bin, timeout);
-    const binBounds = await requiredBounds(client, bin);
-    const binCenter = { x: binBounds.x + binBounds.width / 2, y: binBounds.y + binBounds.height / 2 };
-    await clickPoint(client, binCenter);
-    await clickPoint(client, binCenter);
-    await delay(1_000);
-    check(`${label} a double tap on the bin removes nothing`, await storedFavorites() === before);
-    if (asks(await accessibilitySnapshot(client))) await pressKey(client, "Escape", 27);
-    await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} question after a double tap`);
-    await clickControlWithMouse(client, bin, timeout);
-    await waitForAccessibility(client, asks, timeout, `${label} question before removal`);
-    await delay(300);
-    const confirm = await requiredBounds(client, "Delete", questionButton);
-    check(
-      `${label} Delete stands clear of the bins`,
-      confirm.x > binBounds.x + binBounds.width,
-      JSON.stringify({ bin: binBounds, confirm }),
-    );
-    await clickControlWithMouse(client, "Cancel", timeout);
-    await waitForAccessibility(client, (snapshot) => !asks(snapshot), timeout, `${label} question cancelled`);
-
-    // The list has the focus again: Escape closes it.
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before Escape`);
     await pressKey(client, "Escape", 27);
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Escape closes the list`);
 
+    // All of the name opens the forecast, its right end as well as its middle.
     await clickControlWithMouse(client, star, timeout);
-    await clickControlWithMouse(client, bin, timeout);
-    await answerDeletion(client, removed, "Delete", timeout);
-    const withoutRemoved = await waitForAccessibility(
-      client,
-      (snapshot) => !asks(snapshot) && findAccessibleControl(snapshot, `Open forecast for ${removed}`) === undefined,
-      timeout,
-      `${label} favorite removed`,
-    );
-    const stored = await storedFavorites();
-    check(
-      `${label} a confirmed removal takes only its favorite and leaves the list open`,
-      isDialogOpen(withoutRemoved) && !stored.includes(removed) && stored.includes(MOCK_LOCATION.name),
-      stored,
-    );
-
-    // The next row has moved up. All of it opens the forecast: its label at the right end as well as its middle.
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before a forecast`);
     await delay(500);
-    const next = findAccessibleControl(await accessibilitySnapshot(client), openForecast);
+    const next = findAccessibleControl(await accessibilitySnapshot(client), MOCK_LOCATION.name);
     const row = await nodeBounds(client, next.backendDOMNodeId);
-    await clickPoint(client, { x: row.x + (size.mobile ? row.width - 30 : row.width / 2), y: row.y + row.height / 2 });
+    await clickPoint(client, { x: row.x + (size.mobile ? row.width - 10 : row.width / 2), y: row.y + row.height / 2 });
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label} forecast from favorites`);
     const hash = await evaluate(client, "location.hash");
     check(`${label} favorite opens its forecast`, isCompleteForecastHash(hash, MOCK_LOCATION), hash);
     results.push({ viewport: label, visible: withDialog !== withoutDialog, hash });
   }
   return results;
+}
+
+/** The heading of the list of places, on the forecast screen and as the favorites over the map. */
+function isPlacesHeading(node) {
+  return node.role === "heading" && node.name.trim() === "Places";
+}
+
+function isPlacesListOpen(nodes) {
+  return nodes.some(isPlacesHeading);
 }
 
 // A screen reader or voice access clicks the element of a control in the accessibility tree, and
@@ -2069,15 +1996,8 @@ async function exerciseDialogsThroughAccessibility(client, appUrl) {
   await client.send("Page.navigate", { url: "about:blank" });
   await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
   await client.send("Page.navigate", { url: appUrl });
-  const openForecast = `Open forecast for ${MOCK_LOCATION.name}`;
-  const isListOpen = (nodes) => findAccessibleControl(nodes, openForecast) !== undefined;
-  const bin = "Delete Upper from favorites";
-  const asks = (snapshot) => asksToDelete(snapshot, "Upper");
-  const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+  const isListOpen = (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, MOCK_LOCATION.name) !== undefined;
   await waitForAccessibility(client, isListOpen, config.browser.forecastReadyTimeoutMillis, "favorites at start");
-  const before = await storedFavorites();
-  const clickQuestionButton = async (name) =>
-    clickBackendNode(client, questionButton(await accessibilitySnapshot(client), name).backendDOMNodeId);
   // Polls until the click has had its effect on the list, then reports whether the list is still open.
   const listAfter = async (done, label) => {
     const nodes = await waitForAccessibility(client, (snapshot) => done(snapshot) || !isListOpen(snapshot), timeout, label);
@@ -2086,33 +2006,14 @@ async function exerciseDialogsThroughAccessibility(client, appUrl) {
   };
 
   const result = {};
-  await clickAccessibleControl(client, bin, timeout);
-  result.binKeepsList = await listAfter(asks, "the question from the bin");
-  check("an accessibility click on the bin asks and keeps the favorites list", result.binKeepsList);
-
-  if (result.binKeepsList) {
-    await clickQuestionButton("Cancel");
-    result.cancelKeepsList = await listAfter((snapshot) => !asks(snapshot), "Cancel of the question");
-    result.cancelKeepsFavorite = await storedFavorites() === before;
-    check(
-      "an accessibility click on Cancel keeps the favorite and the list",
-      result.cancelKeepsList && result.cancelKeepsFavorite,
-    );
-
-    await clickAccessibleControl(client, bin, timeout);
-    await waitForAccessibility(client, asks, timeout, "the question from the bin again");
-    await clickQuestionButton("Delete");
-    result.deleteKeepsList = await listAfter(
-      (snapshot) => !asks(snapshot) && findAccessibleControl(snapshot, bin) === undefined,
-      "Delete of the question",
-    );
-    const stored = await storedFavorites();
-    check(
-      "an accessibility click on Delete removes only its favorite and keeps the list",
-      result.deleteKeepsList && !stored.includes("Upper") && stored.includes(MOCK_LOCATION.name),
-      stored,
-    );
-  }
+  // No forecast is saved yet: each favorite offers to load one. The mock answers for one of them only.
+  await waitForAccessibleControl(client, "Load forecast", timeout, "Load forecast in the favorites");
+  await clickAccessibleControl(client, "Load forecast", timeout);
+  result.loadKeepsList = await listAfter(
+    (snapshot) => snapshot.filter((node) => node.role === "button" && node.name.trim() === "Load forecast").length < 2,
+    "the first forecast of the list",
+  );
+  check("an accessibility click on Load forecast loads it and keeps the favorites list", result.loadKeepsList);
 
   if (isListOpen(await accessibilitySnapshot(client))) {
     await clickAccessibleControl(client, "Close", timeout);
@@ -2189,17 +2090,18 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
     await waitForAccessibility(client, (snapshot) => !isOpen(snapshot), timeout, `${label} ${dialog} closes`);
   }
 
-  // The first favorite must show at once, and the last must scroll into reach.
+  // The first favorite must show at once, and the last must scroll into reach. Without a place on screen the
+  // list of places stands by name.
   await clickControlWithMouse(client, "Favorites", timeout);
-  const openFavorite = (name) => `Open forecast for ${name}`;
-  await waitForAccessibleControl(client, openFavorite(MOCK_LOCATION.name), timeout, `${label} favorites`);
+  const byName = places.map(({ name }) => name).sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1));
+  const first = await waitForAccessibleControl(client, byName[0], timeout, `${label} favorites`);
   await delay(500);
-  const firstBounds = await requiredBounds(client, openFavorite(MOCK_LOCATION.name));
+  const firstBounds = await nodeBounds(client, first.backendDOMNodeId);
   const isReachable = ({ y, height }) => height >= 36 && y >= 0 && y + height <= size.height;
   check(`${label} favorites list shows the first favorite`, isReachable(firstBounds), JSON.stringify(firstBounds));
   await client.send("Input.dispatchMouseEvent", {
     type: "mouseWheel",
-    x: firstBounds.x - 40,
+    x: firstBounds.x + firstBounds.width / 2,
     y: firstBounds.y,
     deltaX: 0,
     deltaY: 5_000,
@@ -2210,7 +2112,7 @@ async function exerciseDialogsOnShortScreen(client, appUrl) {
     `${label} favorites list scrolls its rows into reach`,
     async () => (lastBounds = await findBounds(
       client,
-      (snapshot) => findAccessibleControl(snapshot, openFavorite(places.at(-1).name)),
+      (snapshot) => findAccessibleControl(snapshot, byName.at(-1)),
       { absentMillis: 0 },
     )),
     (bounds) => bounds !== null && isReachable(bounds),
@@ -2512,7 +2414,7 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   await waitForExpression(client, `${statusExpression}.includes("Added while broken")`, timeout, "added notice");
   await clickControlWithMouse(client, "OK", timeout);
   // The second favorite opens the list of favorites, as at a start on the map, after the storage notice.
-  await waitForAccessibleControl(client, "Open forecast for Added while broken", timeout, "favorites after adding");
+  await waitForAccessibleControl(client, "Added while broken", timeout, "favorites after adding");
   await clickPoint(client, { x: 8, y: 330 });
   await delay(500);
   const messageWithNotice = await evaluate(client, statusExpression);
@@ -2916,7 +2818,7 @@ async function exercisePhonePortrait(client, appUrl, apiMocks) {
   await openWithFavorites(client, `${appUrl}#/forecast`, size);
   await waitForAccessibleControl(client, "Open map", timeout, "forecast without a place");
   await clickControlWithMouse(client, "Favorite locations", timeout);
-  await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorites without a place");
+  await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "favorites without a place");
   check("favorites are in reach without a place", true);
 
   // A place that is not in the cache, first without an answer, then with a failed one.
@@ -4088,7 +3990,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await delay(1_000);
     check("a favorite that cannot be read is told once", !hasText(await accessibilitySnapshot(client), "Favorites missing"));
     await clickControlWithMouse(client, "Favorite locations", timeout);
-    await waitForAccessibleControl(client, "Open forecast for Good hill", timeout, "good favorite beside a bad one");
+    await waitForAccessibleControl(client, "Good hill", timeout, "good favorite beside a bad one");
     check("a favorite that cannot be read does not hide the others", true);
     await clickControlWithMouse(client, "Close", timeout);
 
@@ -4099,7 +4001,7 @@ async function exerciseUnusualStates(debuggerUrl, appUrl) {
     await saveShownPlace(otherTab, timeout);
     await client.send("Page.bringToFront");
     // The list opens by itself here, as at every start with two favorites. The button lies behind it.
-    await waitForAccessibleControl(client, `Open forecast for ${MOCK_LOCATION.name}`, timeout, "favorite of the other tab");
+    await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "favorite of the other tab");
     const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
     check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
 

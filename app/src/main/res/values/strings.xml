@@ -388,10 +388,6 @@
     <string name="places_launch_sites_empty">No launch sites near here. Move the map to another area.</string>
     <string name="places_recent_empty">The places whose forecast you open appear here.</string>
     <string name="places_clear">Clear</string>
-    <string name="places_saved_order">Saved order</string>
-    <string name="places_nearest_first">Nearest first</string>
-    <string name="places_distances_from_you">Distances from your location</string>
-    <string name="places_distances_from_map_center">Distances from the map center</string>
     <string name="places_add_favorite">Add %1$s to favorites</string>
     <string name="places_is_favorite">%1$s is a favorite</string>
     <string name="places_kind_launch_site">Launch site</string>

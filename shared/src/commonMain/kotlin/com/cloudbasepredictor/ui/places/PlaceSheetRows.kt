@@ -30,7 +30,7 @@ data class PlaceSheetRow(
     val favorite: SavedPlace? = null,
 )
 
-/** The texts of the rows. [today], [yesterday], [bestDirections] and [nearestFirst] hold a `%s`. */
+/** The texts of the rows. [today], [yesterday] and [bestDirections] hold a `%s`. */
 data class PlaceRowTexts(
     val launchSite: String,
     val point: String,
@@ -116,40 +116,6 @@ fun recentSheetRows(
             location = place.toLocation(),
             isFavorite = favorite != null,
             favorite = favorite,
-        )
-    }
-}
-
-/**
- * The favorites with their distance from [reference] where it is known, nearest first when
- * [sortByDistance]; otherwise in the order they are saved.
- */
-fun favoriteSheetRows(
-    favorites: List<SavedPlace>,
-    reference: PlaceLocation?,
-    sortByDistance: Boolean,
-    altitudeUnit: AltitudeUnit,
-): List<PlaceSheetRow> {
-    val withDistance = favorites.map { place ->
-        place to reference?.let { distanceMeters(it.latitude, it.longitude, place.latitude, place.longitude) }
-    }
-    val ordered = if (sortByDistance && reference != null) {
-        withDistance.sortedBy { it.second }
-    } else {
-        withDistance
-    }
-    return ordered.map { (place, distance) ->
-        PlaceSheetRow(
-            key = "favorite-${place.id}",
-            title = place.name,
-            detail = listOfNotNull(
-                distance?.let { formatDistance(it, altitudeUnit) },
-                coordinatesLabel(place.latitude, place.longitude),
-            ).joinToString(DETAIL_SEPARATOR),
-            kind = PlaceSheetRowKind.FAVORITE,
-            location = PlaceLocation.fromSavedPlace(place),
-            isFavorite = true,
-            favorite = place,
         )
     }
 }

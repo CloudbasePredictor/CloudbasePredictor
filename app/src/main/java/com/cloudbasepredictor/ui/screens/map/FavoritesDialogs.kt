@@ -14,14 +14,24 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
-import com.cloudbasepredictor.data.units.AltitudeUnit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.units.DisplayUnits
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
+import com.cloudbasepredictor.ui.places.FavoritesPlacesState
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.ui.components.MapTestTags
-import com.cloudbasepredictor.ui.places.DistanceReference
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -35,20 +45,31 @@ internal fun FavoritesDialogsRoute(
     opensAddedFavorite: Boolean,
     navigation: SharedPlaceNavigation,
     viewModel: MapViewModel = metroViewModel(),
+    placesViewModel: FavoritesPlacesViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sharedFavoritesImport by viewModel.sharedFavoritesImport.collectAsStateWithLifecycle()
     val sharedFavoritesSelection by viewModel.sharedFavoritesSelection.collectAsStateWithLifecycle()
     val receivedSharedLinks by viewModel.receivedSharedFavoritesLinks.collectAsStateWithLifecycle()
-    val deviceLocation by viewModel.deviceLocation.collectAsStateWithLifecycle()
     val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
+    val model by placesViewModel.model.collectAsStateWithLifecycle()
+    val timeFormat = rememberLocalTimeFormat()
+    val isStarted = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
     ReportFavoriteFailures(viewModel)
+    if (state.isListOpen) {
+        FavoritesPlacesEffects(placesViewModel.places, uiState.favoritePlaces, model, isVisible = isStarted)
+    }
     FavoritesDialogs(
         state = state,
         favorites = uiState.favoritePlaces,
-        reference = deviceLocation?.let { DistanceReference(it, isDevice = true) }
-            ?: remember(state.isListOpen) { viewModel.mapCenter() }?.let { DistanceReference(it, isDevice = false) },
-        altitudeUnit = displayUnits.altitude,
+        places = FavoritesPlacesContent(
+            state = placesViewModel.places,
+            model = model,
+            days = remember(state.isListOpen, timeFormat) { placesViewModel.days(timeFormat) },
+            units = displayUnits,
+            nowMillis = placesViewModel.nowMillis(),
+            onLoad = placesViewModel::load,
+        ),
         opensAtStart = uiState.startWithFavorites,
         sharedFavoritesImport = sharedFavoritesImport,
         sharedFavoritesSelection = sharedFavoritesSelection,
@@ -91,8 +112,7 @@ internal fun FavoritesDialogs(
     opensAtStart: Boolean,
     onPlaceClick: (SavedPlace) -> Unit,
     onManualFavoriteSave: (SavedPlace) -> Unit,
-    reference: DistanceReference? = null,
-    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
+    places: FavoritesPlacesContent = previewFavoritesPlacesContent(),
     sharedFavoritesImport: FavoritesImportPlan? = null,
     sharedFavoritesSelection: SharedFavoritesSelection = SharedFavoritesSelection(),
     receivedSharedLinks: Int = 0,
@@ -116,16 +136,19 @@ internal fun FavoritesDialogs(
 
     if (state.isListOpen) {
         FavoritesSheet(
+            state = places.state,
             favorites = favorites,
-            reference = reference,
-            altitudeUnit = altitudeUnit,
+            model = places.model,
+            days = places.days,
+            units = places.units,
+            nowMillis = places.nowMillis,
             onPlaceClick = onPlaceClick,
+            onLoad = places.onLoad,
             onAddManualClick = {
                 state.isListOpen = false
                 state.isManualOpen = true
             },
             onDismiss = { state.isListOpen = false },
-            modifier = Modifier.testTag(MapTestTags.FAVORITES_DIALOG),
             onShareClick = {
                 state.isListOpen = false
                 state.isShareOpen = true
@@ -194,6 +217,30 @@ private fun ReturnToSharedFavorites(
 private const val NO_ENTRY = ""
 private const val MIN_FAVORITES_FOR_STARTUP_DIALOG = 2
 
+/** What the Favorites sheet shows besides the favorites: the shared list of places and its forecasts. */
+internal class FavoritesPlacesContent(
+    val state: FavoritesPlacesState,
+    val model: ForecastModel,
+    val days: List<ForecastDayChipUiModel>,
+    val units: DisplayUnits,
+    val nowMillis: Long,
+    val onLoad: (SavedPlace) -> Unit,
+)
+
+/** The list of places without saved forecasts, for previews and tests of the dialogs. */
+@Composable
+internal fun previewFavoritesPlacesContent(): FavoritesPlacesContent {
+    val state = remember { FavoritesPlacesState(NoPlacesOverviewSource) { PlacesOverviewPreviewData.nowMillis } }
+    return FavoritesPlacesContent(
+        state = state,
+        model = ForecastModel.BEST_MATCH,
+        days = PlacesOverviewPreviewData.dayChips,
+        units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+        nowMillis = PlacesOverviewPreviewData.nowMillis,
+        onLoad = {},
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun FavoritesDialogsPreview() {
@@ -201,7 +248,6 @@ private fun FavoritesDialogsPreview() {
         FavoritesDialogs(
             state = FavoritesDialogsState(isListOpen = true),
             favorites = PreviewData.favoritePlaces,
-            reference = DistanceReference(PreviewData.mapCenter, isDevice = false),
             opensAtStart = false,
             onPlaceClick = {},
             onManualFavoriteSave = {},

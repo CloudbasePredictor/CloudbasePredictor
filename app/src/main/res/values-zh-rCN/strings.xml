@@ -387,10 +387,6 @@
     <string name="places_launch_sites_empty">附近没有起飞场。请把地图移到其他区域。</string>
     <string name="places_recent_empty">你打开过预报的地点会显示在这里。</string>
     <string name="places_clear">清除</string>
-    <string name="places_saved_order">保存顺序</string>
-    <string name="places_nearest_first">最近的在前</string>
-    <string name="places_distances_from_you">与你所在位置的距离</string>
-    <string name="places_distances_from_map_center">与地图中心的距离</string>
     <string name="places_add_favorite">将 %1$s 加入收藏</string>
     <string name="places_is_favorite">%1$s 已在收藏中</string>
     <string name="places_kind_launch_site">起飞场</string>

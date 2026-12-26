@@ -533,9 +533,8 @@ private class MapLibreBinding(
         (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-chips"
             appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
-            appendChild(
-                domChip(HISTORY_ICON_PATH, strings.placeSheets.recent, "cloudbase-map-recent", sheetCallbacks.onRecentClick),
-            )
+            val recent = strings.placeSheets.recent
+            appendChild(domChip(HISTORY_ICON_PATH, recent, "cloudbase-map-recent", sheetCallbacks.onRecentClick))
             launchSitesChip = domChip(FLAG_ICON_PATH, strings.placeSheets.launchSites, "cloudbase-map-launch-sites") {
                 sheetCallbacks.onLaunchSitesClick(map?.cameraPosition()?.center())
             }.also(::appendChild)

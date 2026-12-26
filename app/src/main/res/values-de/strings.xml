@@ -388,10 +388,6 @@
     <string name="places_launch_sites_empty">Keine Startplätze in der Nähe. Verschiebe die Karte in ein anderes Gebiet.</string>
     <string name="places_recent_empty">Hier erscheinen die Orte, deren Vorhersage du öffnest.</string>
     <string name="places_clear">Leeren</string>
-    <string name="places_saved_order">Gespeicherte Reihenfolge</string>
-    <string name="places_nearest_first">Nächste zuerst</string>
-    <string name="places_distances_from_you">Entfernungen von deinem Standort</string>
-    <string name="places_distances_from_map_center">Entfernungen von der Kartenmitte</string>
     <string name="places_add_favorite">%1$s zu den Favoriten hinzufügen</string>
     <string name="places_is_favorite">%1$s ist ein Favorit</string>
     <string name="places_kind_launch_site">Startplatz</string>

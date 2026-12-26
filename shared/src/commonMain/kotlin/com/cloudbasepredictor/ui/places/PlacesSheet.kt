@@ -64,10 +64,6 @@ data class PlacesSheetStrings(
     val launchSitesEmpty: String,
     val recentEmpty: String,
     val clear: String,
-    val savedOrder: String,
-    val nearestFirst: String,
-    val distancesFromYou: String,
-    val distancesFromMapCenter: String,
     /** `%s` is the name. */
     val addFavorite: String,
     /** `%s` is the name. */

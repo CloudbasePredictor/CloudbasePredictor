@@ -15,7 +15,6 @@ import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.MapPlacesInputs
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
-import com.cloudbasepredictor.ui.places.favoriteSheetRows
 import com.cloudbasepredictor.ui.places.launchSiteSheetRows
 import com.cloudbasepredictor.ui.places.recentSheetRows
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -42,10 +41,6 @@ object PlacesSheetPreviewData {
         launchSitesEmpty = "No launch sites near here. Move the map to another area.",
         recentEmpty = "The places whose forecast you open appear here.",
         clear = "Clear",
-        savedOrder = "Saved order",
-        nearestFirst = "Nearest first",
-        distancesFromYou = "Distances from your location",
-        distancesFromMapCenter = "Distances from the map center",
         addFavorite = "Add %s to favorites",
         isFavorite = "%s is a favorite",
         rows = rowTexts,
@@ -107,13 +102,6 @@ object PlacesSheetPreviewData {
         texts = rowTexts,
         timeFormat = timeFormat,
         nowMillis = { NOW_MILLIS },
-    )
-
-    val favoriteRows = favoriteSheetRows(
-        favorites = ForecastPreviewData.favoritePlaces,
-        reference = mapCenter,
-        sortByDistance = true,
-        altitudeUnit = AltitudeUnit.METERS,
     )
 
     private fun site(
