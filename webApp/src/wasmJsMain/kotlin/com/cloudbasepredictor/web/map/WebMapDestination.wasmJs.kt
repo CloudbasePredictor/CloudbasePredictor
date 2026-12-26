@@ -459,6 +459,13 @@ private class MapLibreBinding(
         onAccess = nearMeCallbacks.onAccess,
     )
     private var layerSwitcher: WebMapLayerSwitcher? = null
+    private val escapeListener: (Event) -> Unit = { event ->
+        // A wrapper of a released map may stay on the page; it does nothing then.
+        if (!disposed && isEscapeKey(event) && latestState?.nearMe != null) {
+            event.preventDefault()
+            nearMeCallbacks.onClosed()
+        }
+    }
 
     fun attach(host: HTMLDivElement, state: WebMapRenderState) {
         releaseCurrentMap()
@@ -527,6 +534,7 @@ private class MapLibreBinding(
         layerSwitcher = null
         chipRow?.release()
         selectionCard.release()
+        document.removeEventListener("keydown", escapeListener)
     }
 
     /** Shows a place of a sheet like a tapped favorite: in the middle, close enough to see the ground. */
@@ -556,13 +564,9 @@ private class MapLibreBinding(
 
         buildNavigation(host)
         buildManualAddForm(host)
-        // Escape is Back for the "My location" card, as for the other overlays of the page.
-        host.addEventListener("keydown", { event ->
-            if (isEscapeKey(event) && latestState?.nearMe != null) {
-                event.preventDefault()
-                nearMeCallbacks.onClosed()
-            }
-        })
+        // Escape is Back for the "My location" card, as for the other overlays of the page. The page listens: the
+        // focus may be anywhere after a tap on the map.
+        document.addEventListener("keydown", escapeListener)
 
         host.appendChild(status.element)
 
