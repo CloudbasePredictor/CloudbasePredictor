@@ -61,7 +61,8 @@ internal fun ForecastFoehnMarkedChip(
         ForecastFoehnDayMark(
             mark = mark,
             name = name,
-            tenths = tenths.takeIf { mark.isLevel },
+            // With large text the day's name grows towards the badge: then only the dot stays.
+            tenths = tenths.takeIf { mark.isLevel && LocalDensity.current.fontScale <= MAX_FONT_SCALE_WITH_NUMBER },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = 4.dp, y = -(if (compact) FOEHN_DAY_MARK_OVERHANG else FILTER_CHIP_MARK_OVERHANG))
@@ -156,6 +157,9 @@ private val MARK_DOT = 7.dp
 private val MARK_GAP = 2.dp
 private val MARK_END = 4.dp
 private val MARK_TEXT_SIZE = 10.dp
+
+/** Above this font scale the badge shows the dot without the number; its name still says it. */
+private const val MAX_FONT_SCALE_WITH_NUMBER = 1.15f
 
 @Preview(name = "Foehn day marks", showBackground = true)
 @Composable

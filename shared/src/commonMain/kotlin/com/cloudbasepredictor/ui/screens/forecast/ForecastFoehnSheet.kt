@@ -351,11 +351,13 @@ private fun ForecastFoehnPressureChart(
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(190.dp)
+            .height(214.dp)
             .semantics { contentDescription = description },
     ) {
+        // A row above and below the plot holds the names of the halves, clear of the curve and the hatch.
+        val nameRow = textMeasurer.measureCanvasText(strings.southFoehn, style.word).size.height + 4.dp.toPx()
         val plot = PressurePlot(
-            area = Rect(32.dp.toPx(), 4.dp.toPx(), size.width, size.height - 20.dp.toPx()),
+            area = Rect(32.dp.toPx(), nameRow, size.width, size.height - 20.dp.toPx() - nameRow),
             range = range,
             slots = max(1, foehn.days.size * HOURS_PER_DAY),
         )
@@ -364,7 +366,6 @@ private fun ForecastFoehnPressureChart(
         drawDayLabels(foehn, plot, textMeasurer, style)
         drawMissingHours(foehn, plot, strings, textMeasurer, style)
         drawPressureCurve(foehn, plot, style)
-        // Last, on a plate: neither the hatch of missing hours nor the curve covers them.
         drawHalfNames(plot, strings, textMeasurer, style)
     }
 }
@@ -457,8 +458,8 @@ private fun DrawScope.drawPressureGrid(plot: PressurePlot, textMeasurer: TextMea
 }
 
 /**
- * The names of the halves at the right end, as on the public foehn charts: south foehn with an arrow up above zero,
- * north foehn with an arrow down below it.
+ * The names of the halves at the right end, as on the public foehn charts: south foehn with an arrow up over the
+ * plot, north foehn with an arrow down under it, each in its own row outside the plot.
  */
 private fun DrawScope.drawHalfNames(
     plot: PressurePlot,
@@ -466,27 +467,15 @@ private fun DrawScope.drawHalfNames(
     textMeasurer: TextMeasurer,
     style: PressureChartStyle,
 ) {
-    val zero = plot.y(0.0)
     val gap = 4.dp.toPx()
     listOf(true to strings.southFoehn, false to strings.northFoehn).forEach { (up, name) ->
         val layout = textMeasurer.measureCanvasText(name, style.word)
         val arrow = layout.size.height * 0.7f
-        val width = layout.size.width + gap + arrow + 2 * gap
-        val height = layout.size.height + gap
-        val room = if (up) zero - plot.area.top else plot.area.bottom - zero
-        if (room < height + gap || width > plot.area.width / 2f) return@forEach
-        val top = if (up) plot.area.top + gap else plot.area.bottom - gap - height
-        val left = plot.area.right - gap - width
-        drawRoundRect(
-            color = style.colors.background.copy(alpha = 0.92f),
-            topLeft = Offset(left, top),
-            size = Size(width, height),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
-        )
-        val baseline = top + gap / 2f + layout.firstBaseline
-        drawCanvasText(textMeasurer, name, left + gap, baseline, style.word, CanvasTextAnchor.START)
-        val center = Offset(left + gap + layout.size.width + gap + arrow / 2f, top + height / 2f)
-        drawHalfArrow(center, arrow, up = up, color = style.line)
+        // Above the plot for the upper half, below it for the lower half, at the right end.
+        val top = if (up) plot.area.top - layout.size.height - gap / 2f else plot.area.bottom + gap / 2f
+        val textRight = plot.area.right - arrow - gap
+        drawCanvasText(textMeasurer, name, textRight, top + layout.firstBaseline, style.word, CanvasTextAnchor.END)
+        drawHalfArrow(Offset(plot.area.right - arrow / 2f, top + layout.size.height / 2f), arrow, up, style.line)
     }
 }
 
