@@ -6,12 +6,6 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-enum class DataSourcePreference {
-    REAL,
-    SIMULATED,
-    FAKE,
-}
-
 interface DataSourceRepository {
     val preference: StateFlow<DataSourcePreference>
     fun setPreference(preference: DataSourcePreference)
