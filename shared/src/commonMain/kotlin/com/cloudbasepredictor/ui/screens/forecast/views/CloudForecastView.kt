@@ -157,13 +157,14 @@ fun CloudForecastView(
                             .testTag(CLOUD_LAYERS_ROW),
                     )
 
-                    // Rain row (bar chart)
+                    // Rain row (bar chart). It takes the rest of the column, RAIN_ROW_HEIGHT grown by the row scale,
+                    // so that the rows end on the time axis whatever the rounding of the rows above to pixels.
                     CloudRainCanvas(
                         chart = uiState.cloudChart,
                         label = strings.rain,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(RAIN_ROW_HEIGHT * rows.rowScale)
+                            .weight(1f)
                             .testTag(CLOUD_RAIN_ROW),
                     )
                 }
