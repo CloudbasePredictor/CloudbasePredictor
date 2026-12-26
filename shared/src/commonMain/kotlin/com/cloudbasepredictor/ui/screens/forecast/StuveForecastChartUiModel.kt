@@ -55,7 +55,11 @@ data class StuveForecastChartUiModel(
     val selectedHour: Int,
     /** Station surface pressure, hPa. Used to set chart bottom. */
     val surfacePressureHpa: Float = 1050f,
-)
+) {
+    /** True when a curve has no value above the ground or the hour no wind there: a bare diagram says nothing. */
+    val isDataMissing: Boolean
+        get() = temperatureProfile.size < 2 || dewpointProfile.size < 2 || windBarbs.isEmpty()
+}
 
 data class StuveProfilePoint(
     /** Pressure level, hPa. */

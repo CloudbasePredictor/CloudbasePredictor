@@ -140,7 +140,9 @@ fun ThermicForecastView(
                     labelHours = uiState.foehn?.selectedDayLevelHours,
                 )
             }
-            if (uiState.thermicChart.cells.isEmpty()) {
+            if (uiState.thermicChart.isDataMissing) {
+                ForecastInformationView(message = strings.dataMissing, isOnHatching = true)
+            } else if (uiState.thermicChart.cells.isEmpty()) {
                 ForecastInformationView(
                     message = noThermalsMessage,
                 )
@@ -171,6 +173,7 @@ private fun ThermicForecastGrid(
     )
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
     val cloudColors = thermicCloudColors(halo = gridBackgroundColor)
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
     val axisWidthPx = with(density) { THERMIC_AXIS_WIDTH.toPx() }
     // The foehn strip lies between the plot and the time axis, only on a day that has one.
     val foehnStripHeightPx = if (foehnHours == null) 0f else with(density) { FOEHN_STRIP_HEIGHT.toPx() }
@@ -338,6 +341,12 @@ private fun ThermicForecastGrid(
                 minAltitudeKm = elevationKm,
                 maxAltitudeKm = effectiveTopAltitudeKm,
             )
+            thermicFoehnColumns(chart, plotWidth).forEachIndexed { index, columnHours ->
+                if (columnHours.all { it * MINUTES_PER_HOUR in chart.missingTimeSlots }) {
+                    val left = plotLeft + index * columnWidth
+                    drawMissingData(Rect(left, plotTop, left + columnWidth, plotBottom), plotLeft, missingDataColors)
+                }
+            }
             val timeIndexLookup = displayChart.timeSlots.withIndex().associate { (index, minute) ->
                 minute to index
             }
@@ -808,6 +817,7 @@ private fun buildThermicCursorInfo(
     if (cell != null) {
         lines += "${strings.airLift} ${formatVerticalSpeedRange(cell.updraftLowMps, cell.updraftHighMps, displayUnits)}"
     }
+    if (diag == null && timeSlot in chart.missingTimeSlots) lines += strings.limitMissingData
     if (diag != null) {
         lines += "${strings.top} ${formatAltitudeKm(diag.topNominalKm, displayUnits)}  " +
             "${strings.rawRange} ${formatAltitudeKm(diag.topLowKm, displayUnits)}-" +
@@ -1177,6 +1187,18 @@ private fun ThermicForecastViewFoehnDarkPreview() {
             strings = ForecastPreviewData.chartStrings,
             noThermalsMessage = ForecastPreviewData.noThermalsMessage,
             uiState = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC),
+        )
+    }
+}
+
+@Preview(name = "Thermic missing data", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun ThermicForecastViewMissingDataPreview() {
+    CloudbasePredictorTheme {
+        ThermicForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            noThermalsMessage = ForecastPreviewData.noThermalsMessage,
+            uiState = ForecastPreviewData.missingDataState,
         )
     }
 }

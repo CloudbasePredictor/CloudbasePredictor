@@ -9,6 +9,8 @@ class ForecastChartStrings(
     val cloudLow: String,
     val rain: String,
     val windNoData: String,
+    // Over a thermic chart or a Stüve diagram that lacks the values to draw.
+    val dataMissing: String,
     // In the 10 m row of the wind chart for calm air: a short word; "0" where it does not fit.
     val windCalm: String,
     // Names the gust strip under the 10 m row (in the narrow axis column) and its value at the tapped hour.
@@ -33,6 +35,7 @@ class ForecastChartStrings(
     val limitRain: String,
     val limitWeakSun: String,
     val limitWindShear: String,
+    // Also stands in a row of the cloud chart that the model has no values for.
     val limitMissingData: String,
     val heatTrigger: String,
     val heatDry: String,

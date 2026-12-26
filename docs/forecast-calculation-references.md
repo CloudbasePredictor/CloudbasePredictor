@@ -201,8 +201,9 @@ hours, with and without terrain heights). GFS did not change in a single hour. I
 
 ### Missing pressure levels
 
-The app works with 19 pressure levels from 1000 to 250 hPa. ICON Seamless delivers 13 of them (not 875, 750, 650, 550,
-450 and 350 hPa) and ECMWF IFS 9 (1000, 925, 850, 700, 600, 500, 400, 300 and 250 hPa). `HourlyForecastConversion.kt`
+The app works with 19 pressure levels from 1000 to 250 hPa. The ICON models deliver 13 of them (not 875, 750, 650, 550,
+450 and 350 hPa), AROME and ARPEGE 17 (not 975 and 875 hPa) and ECMWF IFS 9 (1000, 925, 850, 700, 600, 500, 400, 300 and
+250 hPa). `HourlyForecastConversion.kt`
 fills the others and marks them as synthetic:
 
 - between two delivered levels, temperature, dew point, wind speed, wind direction (the short way round) and height are
@@ -215,6 +216,10 @@ fills the others and marks them as synthetic:
   has it.
 
 The wind chart does not draw filled levels.
+
+An hour without any level cannot be calculated. The charts hatch it in grey, and when no thermal is drawn on a day with
+such hours, the thermic chart says that data is missing, not that no thermals are expected. The same holds for a value
+that the wind chart, the Stüve diagram or a row of the cloud chart lacks.
 
 Checked by leaving those levels out of 497 stored forecasts that have all 19. The mean error of the nominal top at the
 airports (2,296 hours) is 321 m with all levels, 320 m with the levels of ICON Seamless and 332 m with those of ECMWF

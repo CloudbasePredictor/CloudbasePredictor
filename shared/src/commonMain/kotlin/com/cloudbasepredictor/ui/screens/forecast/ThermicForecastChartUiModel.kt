@@ -34,7 +34,12 @@ data class ThermicForecastChartUiModel(
     val slotDiagnostics: List<ThermicSlotDiagnostics> = emptyList(),
     /** Real pressure-level altitudes available for the selected day, km ASL. */
     val pressureLevelAltitudesKm: List<Float> = emptyList(),
-)
+    /** The slots of [timeSlots] without the data for the calculation: whether they have thermals is not known. */
+    val missingTimeSlots: List<Int> = emptyList(),
+) {
+    /** True when no thermal is drawn and that may be for want of data: it must not read as "no thermals". */
+    val isDataMissing: Boolean get() = cells.isEmpty() && missingTimeSlots.isNotEmpty()
+}
 
 /**
  * Per-time-slot diagnostic data from the soaring thermal forecast.

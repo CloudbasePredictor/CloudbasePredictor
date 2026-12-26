@@ -234,6 +234,7 @@
     <string name="chart_cloud_low">Нижн.</string>
     <string name="chart_rain">Дождь</string>
     <string name="chart_wind_no_data">Нет данных о ветре на этих высотах.</string>
+    <string name="chart_data_missing">Для этого графика не хватает данных.</string>
     <string name="chart_wind_calm">штиль</string>
     <string name="chart_wind_gusts">порывы</string>
     <string name="chart_parcel">Частица</string>

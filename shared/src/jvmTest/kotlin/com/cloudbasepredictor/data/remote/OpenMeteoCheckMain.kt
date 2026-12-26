@@ -55,6 +55,5 @@ private fun issueText(request: OpenMeteoCheckRequest, verdict: OpenMeteoVerdict.
     |- names, models and format of the service: https://open-meteo.com/en/docs and its model pages;
     |- in `shared/src/commonMain/kotlin/com/cloudbasepredictor/`: `data/remote/ForecastVariables.kt` (names),
     |  `model/ForecastModel.kt` (models), `data/remote/OpenMeteoApi.kt` and `OpenMeteoHourlyForecastResponse.kt` (format);
-    |- values a model stopped delivering: `NEVER_DELIVERED` in `OpenMeteoCheck.kt` of the shared JVM tests, if the app
-    |  can do without them.
+    |- values a model stopped delivering: `MISSING_VALUES` in `ForecastVariables.kt`, if the app can do without them.
 """.trimMargin()

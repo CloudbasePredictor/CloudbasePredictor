@@ -231,6 +231,7 @@
     <string name="chart_cloud_low">低</string>
     <string name="chart_rain">雨</string>
     <string name="chart_wind_no_data">这些高度没有风的数据。</string>
+    <string name="chart_data_missing">此图表缺少数据。</string>
     <string name="chart_wind_calm">无风</string>
     <string name="chart_wind_gusts">阵风</string>
     <string name="chart_parcel">气块</string>

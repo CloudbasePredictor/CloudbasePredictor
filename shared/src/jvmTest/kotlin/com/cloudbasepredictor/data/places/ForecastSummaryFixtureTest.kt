@@ -111,6 +111,18 @@ class ForecastSummaryFixtureTest {
         assertEquals(expected, withoutGusts.goodHours.map(GoodHour::hour))
     }
 
+    /** Without levels the thermals are unknown: the day is not "low". Rain and wind still name themselves. */
+    @Test
+    fun aDayWithoutTheDataForThermalsIsLeftOut() {
+        val withoutLevels = forecast.withEveryHour {
+            it.copy(pressureLevels = emptyList(), windSpeed10mKmh = 5.0, windGusts10mKmh = 8.0, precipitationMm = 0.0)
+        }
+        assertEquals(emptyList(), summarizeForecast(withoutLevels).days)
+
+        val rainy = withoutLevels.withEveryHour { it.copy(precipitationMm = 0.4) }
+        assertEquals(NoFlyingReason.RAIN, summarizeForecast(rainy).days.single().reason)
+    }
+
     @Test
     fun theStoredSummaryEqualsAFreshCalculation() = runTest {
         val store = InMemoryForecastCacheStore()

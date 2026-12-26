@@ -3,7 +3,9 @@ package com.cloudbasepredictor.model
 /**
  * Weather model available through the Open-Meteo API.
  *
- * @property apiName Value passed to the `models` query parameter.
+ * @property apiName Value passed to the `models` query parameter; saved settings, forecasts and links name the model
+ *                   by it.
+ * @property formerApiName The [apiName] of earlier versions, which still names the model where it was saved.
  * @property displayName Human-readable label shown in the UI.
  * @property shortName Code that stands for [displayName] where the header has little room.
  * @property description Short description of resolution and coverage.
@@ -20,13 +22,14 @@ enum class ForecastModel(
     val fallback: ForecastModel?,
     /** Typical update interval for this model, in milliseconds. */
     val updateIntervalMillis: Long,
+    val formerApiName: String? = null,
 ) {
     /** Open-Meteo best-match: automatic model selection for the location. */
     BEST_MATCH(
         apiName = "best_match",
         displayName = "Best Effort",
         shortName = "Auto",
-        description = "Auto-selected (default)",
+        description = "Auto-selected",
         availableForecastDays = 7,
         fallback = null,
         updateIntervalMillis = 3 * 3_600_000L, // 3 hours
@@ -43,12 +46,12 @@ enum class ForecastModel(
         updateIntervalMillis = 3 * 3_600_000L, // 3 hours
     ),
 
-    /** ECMWF IFS: 9 km, global, ~10 days. */
+    /** ECMWF IFS on its 0.25° grid: 25 km, global, ~10 days. */
     ECMWF_IFS(
         apiName = "ecmwf_ifs025",
         displayName = "ECMWF IFS",
         shortName = "ECMWF",
-        description = "9 km, Global, 10 days",
+        description = "25 km, Global, 10 days",
         availableForecastDays = 10,
         fallback = null,
         updateIntervalMillis = 6 * 3_600_000L, // 6 hours
@@ -65,15 +68,19 @@ enum class ForecastModel(
         updateIntervalMillis = 6 * 3_600_000L, // 6 hours
     ),
 
-    /** Météo-France AROME: 1.3 km, France + neighbours, ~2 days. */
+    /**
+     * Météo-France AROME: France + neighbours, ~2 days. Blends AROME HD (1.3 km), which has only values near the ground
+     * and the clouds, with AROME (2.5 km), which has the pressure levels, the radiation and the surface pressure.
+     */
     METEOFRANCE_AROME(
-        apiName = "meteofrance_arome_france_hd",
-        displayName = "AROME HD",
+        apiName = "meteofrance_arome_seamless",
+        displayName = "AROME Seamless",
         shortName = "AROME",
-        description = "1.3 km, France, 2 days",
+        description = "AROME blend (1.3 › 2.5 km), France, 2 days",
         availableForecastDays = 2,
         fallback = null,
         updateIntervalMillis = 3 * 3_600_000L, // 3 hours
+        formerApiName = "meteofrance_arome_france_hd",
     ),
 
     /** Météo-France ARPEGE: 11 km Europe / 25 km global, ~4 days. */
@@ -141,7 +148,7 @@ enum class ForecastModel(
         }
 
         fun fromApiName(apiName: String): ForecastModel? {
-            return entries.firstOrNull { it.apiName == apiName }
+            return entries.firstOrNull { it.apiName == apiName || it.formerApiName == apiName }
         }
     }
 }

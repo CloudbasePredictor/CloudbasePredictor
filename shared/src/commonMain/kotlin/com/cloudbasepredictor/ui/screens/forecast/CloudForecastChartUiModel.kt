@@ -23,17 +23,27 @@ data class CloudForecastChartUiModel(
     val radiation: List<CloudRadiationUiModel> = emptyList(),
     /** Sunshine duration per hour, seconds (0–3600). */
     val sunshine: List<CloudSunshineUiModel> = emptyList(),
-)
+) {
+    // True when the model gives none of the values of a row: the row says so, as an empty one reads as zero.
+    val isSunshineMissing: Boolean get() = sunshine.isNotEmpty() && sunshine.all { it.durationS == null }
+    val isRadiationMissing: Boolean get() = radiation.isNotEmpty() && radiation.all { it.radiationWm2 == null }
+    val areLayersMissing: Boolean
+        get() = layers.isNotEmpty() &&
+            layers.all { it.lowCloudPercent == null && it.midCloudPercent == null && it.highCloudPercent == null }
+    val isRainMissing: Boolean
+        get() = precipitation.isNotEmpty() && precipitation.all { it.amountMm == null && it.probabilityPercent == null }
+}
 
+/** A null percentage is a value the model does not give. */
 data class CloudLayerUiModel(
     /** Local hour of day (0–23). */
     val hour: Int,
     /** Low cloud coverage (0–3 km AGL), percent (0–100). */
-    val lowCloudPercent: Float,
+    val lowCloudPercent: Float?,
     /** Mid cloud coverage (3–8 km AGL), percent (0–100). */
-    val midCloudPercent: Float,
+    val midCloudPercent: Float?,
     /** High cloud coverage (above 8 km AGL), percent (0–100). */
-    val highCloudPercent: Float,
+    val highCloudPercent: Float?,
 )
 
 data class CloudPrecipitationUiModel(
@@ -41,22 +51,22 @@ data class CloudPrecipitationUiModel(
     val hour: Int,
     /** Probability of precipitation (>0.1 mm) in preceding hour, percent (0–100). Null when the model has none. */
     val probabilityPercent: Float?,
-    /** Precipitation amount in preceding hour, mm (millimetres). */
-    val amountMm: Float,
+    /** Precipitation amount in preceding hour, mm (millimetres). Null when the model has none. */
+    val amountMm: Float?,
 )
 
 data class CloudRadiationUiModel(
     /** Local hour of day (0–23). */
     val hour: Int,
-    /** Shortwave solar radiation (preceding hour mean), W/m². */
-    val radiationWm2: Float,
+    /** Shortwave solar radiation (preceding hour mean), W/m². Null when the model has none. */
+    val radiationWm2: Float?,
 )
 
 data class CloudSunshineUiModel(
     /** Local hour of day (0–23). */
     val hour: Int,
-    /** Sunshine duration in the preceding hour, seconds (0–3600). */
-    val durationS: Float,
+    /** Sunshine duration in the preceding hour, seconds (0–3600). Null when the model has none. */
+    val durationS: Float?,
 )
 
 fun buildPlaceholderCloudForecastChart(

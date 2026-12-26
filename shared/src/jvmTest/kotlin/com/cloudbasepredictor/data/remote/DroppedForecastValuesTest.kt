@@ -41,7 +41,7 @@ class DroppedForecastValuesTest {
 
     @Test
     fun theChartsOfTheShorterAnswerAreTheSame() {
-        for (model in listOf(ForecastModel.BEST_MATCH, ForecastModel.ICON_SEAMLESS, ForecastModel.ECMWF_IFS)) {
+        for (model in ForecastModel.entries) {
             val asked = forecastVariables(model).hourly.toSet()
             val everMissing = forecastVariables(ForecastModel.BEST_MATCH).hourly - asked
             // The answer to the longer request: with humidity and cloud cover on the levels, and nulls for the rest.

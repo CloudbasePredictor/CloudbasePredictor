@@ -232,6 +232,7 @@
     <string name="chart_cloud_low">Low</string>
     <string name="chart_rain">Rain</string>
     <string name="chart_wind_no_data">No wind data at these heights.</string>
+    <string name="chart_data_missing">Data for this chart is missing.</string>
     <string name="chart_wind_calm">calm</string>
     <string name="chart_wind_gusts">gusts</string>
     <string name="chart_parcel">Parcel</string>

@@ -233,6 +233,7 @@
     <string name="chart_cloud_low">Bas</string>
     <string name="chart_rain">Pluie</string>
     <string name="chart_wind_no_data">Pas de données de vent à ces altitudes.</string>
+    <string name="chart_data_missing">Il manque des données pour ce graphique.</string>
     <string name="chart_wind_calm">calme</string>
     <string name="chart_wind_gusts">rafales</string>
     <string name="chart_parcel">Parcelle</string>

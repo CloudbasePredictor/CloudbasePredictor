@@ -39,7 +39,7 @@ class ShowcaseDataTest {
         assertTrue(thermals.slotDiagnostics.any { it.cloudBaseKm != null })
 
         val thunder = buildCloudChartFromData(brauneck, THUNDER)
-        assertTrue(thunder.precipitation.sumOf { it.amountMm.toDouble() } > THUNDER_RAIN_MM)
+        assertTrue(thunder.precipitation.sumOf { it.amountMm?.toDouble() ?: 0.0 } > THUNDER_RAIN_MM)
         assertTrue(brauneck.pointsOn(THUNDER).maxOf { it.capeJKg ?: 0.0 } > THUNDER_CAPE_J_KG)
 
         val foehn = brauneck.pointsOn(FOEHN)

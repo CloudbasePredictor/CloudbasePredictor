@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * The version of [summarizeForecast]. A stored summary of another version is calculated again, so raise it
  * with every change to the rule below or to the thermal calculation behind the thermic chart.
  */
-const val PLACES_SUMMARY_VERSION = 2
+const val PLACES_SUMMARY_VERSION = 3
 
 /** The first and the last hour, local time, that count for a day. */
 const val SUMMARY_FIRST_HOUR = 8
@@ -97,7 +97,8 @@ enum class NoFlyingReason { RAIN, WIND, LOW, WEAK }
  * [SUMMARY_LAST_HOUR] is good when the thermals reach [GOOD_HOUR_MIN_HEIGHT_M] above the place, climb at least
  * [GOOD_HOUR_MIN_CLIMB_MPS], the wind is at most [GOOD_HOUR_MAX_WIND_KMH], the gusts at most
  * [GOOD_HOUR_MAX_GUST_KMH] and the rain at most [GOOD_HOUR_MAX_RAIN_MM]. A value the forecast does not have
- * does not count against an hour. A day without the data of the chart is left out.
+ * does not count against an hour. A day without the data of the chart is left out, and so is a day without a good hour
+ * when the thermals of most daylight hours are unknown for want of data.
  *
  * A day without a good hour names the reason of most of its daylight hours: those the forecast marks as day, as the
  * surface heating of the chart does, so that the dark hours of a winter evening do not make every day "low". Hours
@@ -128,14 +129,20 @@ private fun summarizeDay(
     chart: ThermicForecastChartUiModel,
     points: List<HourlyPoint>,
     elevationKm: Float,
-): DaySummary {
+): DaySummary? {
     val pointsByHour = points.associateBy(HourlyPoint::hour)
     val scores = (SUMMARY_FIRST_HOUR..SUMMARY_LAST_HOUR).mapNotNull { hour ->
         pointsByHour[hour]?.let { scoreHour(hour, it, chart, elevationKm) }
     }
     val good = scores.filter { it.reason == null }
     val daylight = scores.filter { pointsByHour[it.hour]?.isDay?.let { isDay -> isDay > HALF } != false }
-    val reason = if (good.isEmpty()) dayReason(daylight.ifEmpty { scores }) else null
+        .ifEmpty { scores }
+    // Rain and wind rule an hour out also without the data for the thermals.
+    val (unknown, known) = daylight.partition {
+        it.reason == NoFlyingReason.LOW && it.hour * MINUTES_PER_HOUR in chart.missingTimeSlots
+    }
+    if (good.isEmpty() && unknown.size > known.size) return null
+    val reason = if (good.isEmpty()) dayReason(known) else null
     return DaySummary(
         date = date,
         goodHours = good.map { GoodHour(it.hour, (it.climbMps * TENTHS).roundToInt() / TENTHS) },
