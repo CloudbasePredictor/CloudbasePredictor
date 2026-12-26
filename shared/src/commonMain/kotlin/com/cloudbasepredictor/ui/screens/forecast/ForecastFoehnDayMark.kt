@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -136,18 +138,7 @@ internal fun ForecastFoehnDayMark(
         if (withSign) drawFoehnIcon(Offset(4.dp.toPx(), 2.5.dp.toPx()), 11.dp.toPx(), colors.onBackground)
         var x = start.toPx()
         if (dotted) {
-            val center = Offset(x + MARK_DOT.toPx() / 2f, size.height / 2f)
-            val ring = Stroke(width = 1.4.dp.toPx())
-            val ringRadius = MARK_DOT.toPx() / 2f - 0.7.dp.toPx()
-            // The shape carries the level, not only the colour: hollow, filled, a dot in a ring.
-            when (mark) {
-                FoehnSignal.POSSIBLE -> drawCircle(color = frame, radius = ringRadius, center = center, style = ring)
-                FoehnSignal.STRONG -> {
-                    drawCircle(color = frame, radius = ringRadius, center = center, style = ring)
-                    drawCircle(color = frame, radius = MARK_INNER_DOT.toPx() / 2f, center = center)
-                }
-                else -> drawCircle(color = frame, radius = MARK_DOT.toPx() / 2f, center = center)
-            }
+            drawLevelDot(mark, frame, Offset(x + MARK_DOT.toPx() / 2f, size.height / 2f))
             x += (MARK_DOT + MARK_GAP).toPx()
         }
         if (text != null) {
@@ -160,6 +151,20 @@ internal fun ForecastFoehnDayMark(
                 anchor = CanvasTextAnchor.START,
             )
         }
+    }
+}
+
+/** The dot of a level: its shape carries the level, not only the colour: hollow, filled, a dot in a ring. */
+private fun DrawScope.drawLevelDot(mark: FoehnSignal, color: Color, center: Offset) {
+    val ring = Stroke(width = 1.4.dp.toPx())
+    val ringRadius = MARK_DOT.toPx() / 2f - 0.7.dp.toPx()
+    when (mark) {
+        FoehnSignal.POSSIBLE -> drawCircle(color = color, radius = ringRadius, center = center, style = ring)
+        FoehnSignal.STRONG -> {
+            drawCircle(color = color, radius = ringRadius, center = center, style = ring)
+            drawCircle(color = color, radius = MARK_INNER_DOT.toPx() / 2f, center = center)
+        }
+        else -> drawCircle(color = color, radius = MARK_DOT.toPx() / 2f, center = center)
     }
 }
 

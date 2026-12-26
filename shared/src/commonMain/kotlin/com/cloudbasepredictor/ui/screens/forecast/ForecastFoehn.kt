@@ -142,7 +142,9 @@ fun buildForecastFoehn(
             oftenMissesValley = place.zone == FoehnZone.NORTH_FAR || place.zone == FoehnZone.NORTH_WEST,
             southPointName = chart.south.name,
             northPointName = chart.north.name,
-            selectedDayHours = selectedHours?.takeIf { selectedMark != null || foehnStrongestSignal(it.values) != null },
+            selectedDayHours = selectedHours?.takeIf { hours ->
+                selectedMark != null || foehnStrongestSignal(hours.values) != null
+            },
             selectedDayMark = selectedMark,
             selectedDayProbability = probabilities.getOrNull(selectedDayIndex)
                 ?.takeIf { selectedMark?.isLevel == true },
