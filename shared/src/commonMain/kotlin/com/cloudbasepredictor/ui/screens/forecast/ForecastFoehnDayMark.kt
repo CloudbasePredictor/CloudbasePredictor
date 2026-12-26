@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
@@ -56,16 +57,18 @@ internal fun ForecastFoehnMarkedChip(
         Box(modifier = modifier) { chip() }
         return
     }
+    val largeText = LocalDensity.current.fontScale > MAX_FONT_SCALE_WITH_NUMBER
     // Large text reaches nearer the corner: the badge moves a little further right, not up, where the row would
     // cut it.
-    val shift = if (LocalDensity.current.fontScale > MAX_FONT_SCALE_WITH_NUMBER) LARGE_TEXT_MARK_SHIFT else 0.dp
+    val shift = if (largeText) LARGE_TEXT_MARK_SHIFT else 0.dp
     Box(modifier = modifier) {
         chip()
         ForecastFoehnDayMark(
             mark = mark,
             name = name,
-            // With large text the day's name grows towards the badge: then only the dot stays.
-            tenths = tenths.takeIf { mark.isLevel && LocalDensity.current.fontScale <= MAX_FONT_SCALE_WITH_NUMBER },
+            tenths = tenths.takeIf { mark.isLevel && !largeText },
+            // With large text the day's name grows towards the badge: then only the dot stays, without the sign.
+            dotOnly = largeText && mark.isLevel,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(
@@ -98,6 +101,7 @@ internal fun ForecastFoehnDayMark(
     name: String,
     modifier: Modifier = Modifier,
     tenths: Int? = null,
+    dotOnly: Boolean = false,
 ) {
     val colors = foehnColors()
     val textMeasurer = rememberTextMeasurer()
@@ -116,10 +120,9 @@ internal fun ForecastFoehnDayMark(
     }
     val dotted = mark != FoehnSignal.NO_DATA
     // The sign gives way to the number: the coloured frame and dot already say foehn.
-    val withSign = text == null || !dotted
+    val withSign = (text == null || !dotted) && !dotOnly
     val start = if (withSign) MARK_START else MARK_END
-    val width = start + (if (dotted) MARK_DOT + MARK_GAP else 0.dp) +
-        (if (text != null) textWidth + MARK_GAP else 0.dp) + MARK_END
+    val width = markWidth(start, dotted, textWidth.takeIf { text != null })
     Canvas(
         modifier = modifier
             .size(width = width, height = 16.dp)
@@ -157,6 +160,10 @@ internal fun ForecastFoehnDayMark(
         }
     }
 }
+
+/** The width of a badge whose content starts at [start], with a dot when [dotted] and a text of [textWidth]. */
+private fun markWidth(start: Dp, dotted: Boolean, textWidth: Dp?): Dp =
+    start + (if (dotted) MARK_DOT + MARK_GAP else 0.dp) + (textWidth?.let { it + MARK_GAP } ?: 0.dp) + MARK_END
 
 private val MARK_START = 17.dp
 private val MARK_DOT = 7.dp
