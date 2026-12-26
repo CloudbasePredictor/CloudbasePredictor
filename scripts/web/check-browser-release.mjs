@@ -2916,11 +2916,11 @@ async function exerciseZoomButtons(client, mapUrl) {
     }
     return (await camera()).zoom;
   };
-  // MapLibre's own limits: 22 at the closest, and at the farthest 0 or, on a map taller than the 512 px world,
-  // where the world is as high as the map.
+  // MapLibre's own limits: 22 at the closest; at the farthest, where the 512 px world is as high as the map,
+  // below 0 on a map lower than that, but never below MapLibre's least zoom of -2.
   const farthest = () => evaluate(
     client,
-    `Math.max(0, Math.log2(document.querySelector(".cloudbase-map-canvas").clientHeight / 512))`,
+    `Math.max(-2, Math.log2(document.querySelector(".cloudbase-map-canvas").clientHeight / 512))`,
   );
   const closestReached = await pressUntilStopped("=", 187);
   check("the keys stop at MapLibre's closest level, 22", Math.abs(closestReached - 22) < 0.01, String(closestReached));

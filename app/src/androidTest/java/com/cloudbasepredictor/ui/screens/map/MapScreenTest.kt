@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.test.assertCountEquals
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
@@ -124,6 +126,9 @@ class MapScreenTest {
         val (latitude, longitude) = view.get().let { it[0] to it[1] }
         assertEquals(start.latitude, latitude, CENTER_EPSILON_DEGREES)
         assertEquals(start.longitude, longitude, CENTER_EPSILON_DEGREES)
+        // The map itself goes no closer either: + did not turn off before its limit.
+        pinchMap(PINCH_IN_RATIO)
+        assertEquals(MAP_ZOOM_LIMITS.max, view.get()[2], ZOOM_EPSILON)
 
         composeRule.onNodeWithTag(MapTestTags.ZOOM_OUT_BUTTON).assertIsEnabled().performClick()
         waitForZoom(MAP_ZOOM_LIMITS.max - 1)
@@ -167,6 +172,26 @@ class MapScreenTest {
         composeRule.waitForIdle()
         Thread.sleep(MAP_SETTLE_MILLIS)
         assertEquals(floor, view.get(), ZOOM_EPSILON)
+        // Nor does a pinch: − did not turn off before the map stops.
+        pinchMap(PINCH_OUT_RATIO)
+        assertEquals(floor, view.get(), ZOOM_EPSILON)
+    }
+
+    /** Pinches the middle of the map, the fingers ending [ratio] times as far apart, and lets it settle. */
+    private fun pinchMap(ratio: Float) {
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).performTouchInput {
+            val startHalfSpan = width / PINCH_START_SPAN_DIVISOR
+            val endHalfSpan = startHalfSpan * ratio
+            pinch(
+                start0 = Offset(centerX - startHalfSpan, centerY),
+                end0 = Offset(centerX - endHalfSpan, centerY),
+                start1 = Offset(centerX + startHalfSpan, centerY),
+                end1 = Offset(centerX + endHalfSpan, centerY),
+                durationMillis = PINCH_MILLIS,
+            )
+        }
+        composeRule.waitForIdle()
+        Thread.sleep(MAP_SETTLE_MILLIS)
     }
 
     @Test
@@ -603,6 +628,10 @@ class MapScreenTest {
         // From zoom 3 to the least zoom of any phone or tablet, below 2.
         private const val MAX_ZOOM_OUT_STEPS = 8
         private const val MAP_SETTLE_MILLIS = 1_000L
+        private const val PINCH_IN_RATIO = 2.5f
+        private const val PINCH_OUT_RATIO = 0.3f
+        private const val PINCH_START_SPAN_DIVISOR = 6f
+        private const val PINCH_MILLIS = 400L
 
         // The middle of the visible bounds, which the projection rounds a little.
         private const val CENTER_EPSILON_DEGREES = 0.0005

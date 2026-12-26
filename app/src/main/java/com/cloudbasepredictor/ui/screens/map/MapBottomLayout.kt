@@ -38,14 +38,6 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * the ones at the top and the card has no room left. Only where not even its least height is left do
  * the buttons other than zoom climb over the top ones.
  */
-/**
- * The card scrolls in the room [belowTop] the buttons at the top rather than draw over them, as in the short
- * pane beside the forecast. Where even its [floor], its buttons and the first line of its name, does not fit
- * there, as in the short pane under the forecast, it keeps that much of the [whole] and draws over the buttons.
- */
-private fun mapCardRoom(belowTop: Int, whole: Int, floor: Int): Int =
-    if (belowTop >= floor) belowTop else minOf(floor, whole)
-
 @Composable
 internal fun MapBottomLayout(
     groupTop: Dp,
@@ -142,6 +134,14 @@ private val CARD_FLOOR_LINE = 24.sp
 private fun List<Placeable>.height() = sumOf { it.height }
 
 private fun List<Placeable>.width() = maxOfOrNull { it.width } ?: 0
+
+/**
+ * The card scrolls in the room [belowTop] the buttons at the top rather than draw over them, as in the short
+ * pane beside the forecast. Where even its [floor], its buttons and the first line of its name, does not fit
+ * there, as in the short pane under the forecast, it keeps that much of the [whole] and draws over the buttons.
+ */
+private fun mapCardRoom(belowTop: Int, whole: Int, floor: Int): Int =
+    if (belowTop >= floor) belowTop else minOf(floor, whole)
 
 /** The heights of the map buttons in px; each group keeps [gap] below it, the lowest that to the attribution. */
 internal class MapButtonColumn(upper: Int, val zoom: Int, lower: Int, val gap: Int) {

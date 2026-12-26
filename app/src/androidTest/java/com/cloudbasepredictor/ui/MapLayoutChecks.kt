@@ -226,8 +226,8 @@ internal const val MAP_BUTTON_GROUP_DP = 112f
 // The column with + and −: the layers, +, − and the location, each with the gap below it, without north.
 private const val MAP_BUTTON_COLUMN_WITH_ZOOM_DP = 224f
 private const val MAP_BUTTON_SIZE_DP = 48f
-// + and − beside the layers and the location reach 8 dp higher than the layers.
-private const val MAP_ZOOM_BESIDE_DP = 120f
+// + and − beside the layers and the location: + level with the layers, − with the location.
+private const val MAP_ZOOM_BESIDE_DP = 112f
 // The card slot's top padding and the gap below its message line, which is there also while
 // it shows no message: the card starts 16 dp below the top of the slot.
 internal const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
