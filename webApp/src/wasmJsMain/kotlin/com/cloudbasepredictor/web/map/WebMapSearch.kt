@@ -14,7 +14,10 @@ import org.w3c.dom.events.Event
  * The search of the map as HTML, like the chips: the field at the top of the map and, while it is open, the
  * results under it down to the bottom edge. The field is a combobox whose list the arrow keys walk; Enter takes
  * the row, the first one when none is chosen. Escape closes the results, then empties the field, as Back does
- * in the Android app. What it shows comes from [render]; what the user does goes to [callbacks].
+ * in the Android app. The results open on a click in the field, on typing or on ArrowDown, not on the focus alone,
+ * and close with the back arrow, a press outside them or the focus leaving for another control. Keys that an
+ * input method uses while it composes are its own. What it shows comes from [render]; what the user does goes
+ * to [callbacks].
  */
 internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
     private val input = (document.createElement("input") as HTMLInputElement).apply {
@@ -29,7 +32,6 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         setAttribute("enterkeyhint", "search")
         setAttribute("data-testid", MapSearchTestTags.FIELD)
         addEventListener("input", { callbacks.onTextChanged(value) })
-        addEventListener("focus", { callbacks.onOpen() })
         addEventListener("click", { callbacks.onOpen() })
         addEventListener("keydown", ::onKeyDown)
     }
@@ -40,14 +42,18 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
     }
     private val back = domButton("", "cloudbase-map-search-back") {
         callbacks.onClose()
-        input.focus()
-    }.apply { innerHTML = svg(BACK_ICON_PATH) }
+        input.blur()
+    }.apply {
+        innerHTML = svg(BACK_ICON_PATH)
+        keepsFocusInField()
+    }
     private val clear = domButton("", "cloudbase-map-search-clear") {
         callbacks.onClear()
         input.focus()
     }.apply {
         innerHTML = svg(CLOSE_ICON_PATH)
         setAttribute("data-testid", MapSearchTestTags.BAR_CLEAR)
+        keepsFocusInField()
     }
     private val notice = (document.createElement("div") as HTMLDivElement).apply {
         className = "cloudbase-map-search-notice"
@@ -73,6 +79,9 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         appendChild(back)
         appendChild(input)
         appendChild(clear)
+        // The focus moving to a control outside the search, such as by Tab, closes the results. A window that
+        // loses the focus has no next control and keeps them.
+        addEventListener("focusout", { event -> if (leavesSearch(event)) closeIfOpen() })
     }
 
     /** The results, which cover the map under the bar while the search is open. */
@@ -88,6 +97,7 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
     private var view: WebMapSearchView? = null
     private var shownRows: List<PlaceSheetRow> = emptyList()
     private var active = NONE
+    private var coveredHost: HTMLElement? = null
 
     fun render(next: WebMapSearchView) {
         val previous = view
@@ -102,11 +112,19 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         notice.style.display = if (next.notice == null) "none" else ""
         message.textContent = next.message.orEmpty()
         message.style.display = if (next.message == null) "none" else ""
-        if (next.rows.map { it.key to it.detail } != shownRows.map { it.key to it.detail }) showRows(next.rows)
+        if (next.rows != shownRows) showRows(next.rows)
     }
 
     /** While the results are open, what they cover on [host] takes no focus and no clicks. */
     fun coverMap(host: HTMLElement, isOpen: Boolean) {
+        if (coveredHost !== host) {
+            coveredHost = host
+            // A press on the map beside the results, which takes no clicks while they are open, closes them.
+            host.addEventListener("pointerdown", { event ->
+                val target = eventTarget(event)
+                if (target != null && !bar.contains(target) && !panel.contains(target)) closeIfOpen()
+            })
+        }
         val covered = host.querySelectorAll(COVERED_BY_RESULTS)
         for (index in 0 until covered.length) {
             val element = covered.item(index) as? HTMLElement ?: continue
@@ -124,8 +142,30 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         clear.title = view.strings.clear
     }
 
+    private fun closeIfOpen() {
+        if (view?.isOpen == true) callbacks.onClose()
+    }
+
+    private fun leavesSearch(event: Event): Boolean {
+        val next = relatedTarget(event) ?: return false
+        return !bar.contains(next) && !panel.contains(next)
+    }
+
     private fun showRows(rows: List<PlaceSheetRow>) {
+        val isSamePlaces = rows.map { it.key } == shownRows.map { it.key }
+        // The row the arrows chose stays chosen when more results arrive, such as the towns.
+        val activeKey = shownRows.getOrNull(active)?.key
         shownRows = rows
+        if (isSamePlaces) {
+            // New texts of the same places, such as the distances while the map moves: the rows stay, so that a
+            // click that has begun on one still ends on it.
+            rows.forEachIndexed { index, row ->
+                val element = document.getElementById(optionId(index))
+                element?.querySelector(".cloudbase-map-search-row-title")?.textContent = row.title
+                element?.querySelector(".cloudbase-map-search-row-detail")?.textContent = row.detail
+            }
+            return
+        }
         list.innerHTML = ""
         rows.forEachIndexed { index, row ->
             (document.createElement("div") as HTMLDivElement).apply {
@@ -143,23 +183,25 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
                 })
                 // Keeps the focus in the field, which a press would take before the click.
                 addEventListener("mousedown", { event -> event.preventDefault() })
-                addEventListener("click", { callbacks.onPick(row) })
+                addEventListener("click", { shownRows.getOrNull(index)?.let(callbacks.onPick) })
             }.also(list::appendChild)
         }
-        setActive(NONE)
+        setActive(rows.indexOfFirst { it.key == activeKey })
     }
 
     private fun onKeyDown(event: Event) {
         val current = view ?: return
+        // Enter, the arrows and Escape belong to an input method while it composes, such as for Chinese.
+        if (isComposing(event)) return
         when (eventKey(event)) {
             "ArrowDown" -> {
                 event.preventDefault()
                 if (!current.isOpen) callbacks.onOpen()
-                if (shownRows.isNotEmpty()) setActive(if (active >= shownRows.lastIndex) 0 else active + 1)
+                walk(forward = true)
             }
             "ArrowUp" -> {
                 event.preventDefault()
-                if (shownRows.isNotEmpty()) setActive(if (active <= 0) shownRows.lastIndex else active - 1)
+                walk(forward = false)
             }
             "Enter" -> {
                 event.preventDefault()
@@ -168,12 +210,27 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
             "Escape" -> {
                 // Marked as handled, so that nothing else on the page answers the same key.
                 event.preventDefault()
-                when {
-                    current.isOpen -> callbacks.onClose()
-                    current.text.isNotEmpty() -> callbacks.onClear()
-                    else -> input.blur()
-                }
+                escape(current)
             }
+        }
+    }
+
+    /** The next or the previous row, round from the last to the first. */
+    private fun walk(forward: Boolean) {
+        if (shownRows.isEmpty()) return
+        setActive(
+            when {
+                forward -> if (active >= shownRows.lastIndex) 0 else active + 1
+                else -> if (active <= 0) shownRows.lastIndex else active - 1
+            },
+        )
+    }
+
+    private fun escape(current: WebMapSearchView) {
+        when {
+            current.isOpen -> callbacks.onClose()
+            current.text.isNotEmpty() -> callbacks.onClear()
+            else -> input.blur()
         }
     }
 
@@ -193,10 +250,22 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
     private fun optionId(index: Int) = "$LIST_ID-$index"
 }
 
+/** A press on a button of the bar leaves the focus in the field, so the field does not lose and regain it. */
+private fun HTMLElement.keepsFocusInField() {
+    addEventListener("mousedown", { event -> event.preventDefault() })
+}
+
 private fun svg(path: String) =
     """<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="$path"/></svg>"""
 
 private fun eventKey(event: JsAny): String = js("event.key")
+
+private fun isComposing(event: JsAny): Boolean = js("event.isComposing === true || event.keyCode === 229")
+
+private fun eventTarget(event: JsAny): org.w3c.dom.Node? = js("event.target instanceof Node ? event.target : null")
+
+private fun relatedTarget(event: JsAny): org.w3c.dom.Node? =
+    js("event.relatedTarget instanceof Node ? event.relatedTarget : null")
 
 private fun scrollIntoViewNearest(element: HTMLElement): Unit = js("element.scrollIntoView({ block: 'nearest' })")
 

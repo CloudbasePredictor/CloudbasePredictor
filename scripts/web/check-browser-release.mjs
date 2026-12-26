@@ -2923,6 +2923,20 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
       text: ${field}.value,
     });
   })()`, timeout, label);
+  const center = (selector) => evaluate(client, `(() => {
+    const bounds = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  })()`);
+  const tap = async (point) => {
+    await sendTouch(client, "touchStart", [point]);
+    await sendTouch(client, "touchEnd", []);
+  };
+  // The search is closed, and the chips take clicks again.
+  const isClosed = `(() => {
+    const chips = document.querySelector(".cloudbase-map-chips");
+    return ${panel}.style.display === "none" && ${field}.getAttribute("aria-expanded") === "false" &&
+      !chips.hasAttribute("inert") && getComputedStyle(chips).display !== "none";
+  })()`;
   const type = async (text) => {
     await evaluate(client, `${field}.select()`);
     if (text === "") {
@@ -2951,7 +2965,13 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
       field_?.role === "combobox" && field_.label === "Search places" && field_.controls !== null,
       JSON.stringify(field_),
     );
+    // The focus alone, such as by Tab, does not open the results; a click does.
     await evaluate(client, `${field}.focus()`);
+    await delay(300);
+    const focusedOnly = await searchState();
+    check(`${width} px: the focus alone does not open the search`, focusedOnly.focused && !focusedOnly.open,
+      JSON.stringify(focusedOnly));
+    await clickPoint(client, await center(".cloudbase-map-search-input"));
     await waitSearch(`({ open, message }) => open && message.startsWith("Favorites, launch sites and towns")`, "hint");
     check(`${width} px: an empty field says what the search looks through`, true);
 
@@ -2966,6 +2986,53 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
     );
     check(`${width} px: the geocoder is asked with the typed text`, apiMocks.geocodingQueries.includes("Br"),
       apiMocks.geocodingQueries.join(","));
+
+    // An Enter that confirms the text of an input method, such as for Chinese, is that method's: it picks nothing.
+    await pressKey(client, "ArrowDown", 40);
+    const beforeComposing = await searchState();
+    await client.send("Input.dispatchKeyEvent", {
+      type: "rawKeyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229,
+    });
+    await client.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 229 });
+    const composing = await searchState();
+    check(
+      `${width} px: an Enter while an input method composes picks no row`,
+      composing.open && composing.expanded === "true" && composing.label === beforeComposing.label,
+      JSON.stringify({ beforeComposing, composing }),
+    );
+    await pressKey(client, "ArrowUp", 38);
+
+    // The back arrow closes the search, with the mouse and with a finger, and the chips are back.
+    await clickPoint(client, await center(".cloudbase-map-search-back"));
+    await waitForExpression(client, isClosed, timeout, "search closed by the back arrow").catch(() => {});
+    check(`${width} px: a click on the back arrow closes the search and gives the chips back`,
+      await evaluate(client, isClosed), JSON.stringify(await searchState()));
+    await clickPoint(client, await center(".cloudbase-map-search-input"));
+    await waitSearch(`({ open }) => open`, "search opened by a click");
+    await tap(await center(".cloudbase-map-search-back"));
+    await waitForExpression(client, isClosed, timeout, "search closed by a tap on the back arrow").catch(() => {});
+    check(`${width} px: a tap on the back arrow closes the search and gives the chips back`,
+      await evaluate(client, isClosed), JSON.stringify(await searchState()));
+    const refocused = await searchState();
+    check(`${width} px: the search stays closed after its back arrow, with its text`,
+      !refocused.open && refocused.text === "Br", JSON.stringify(refocused));
+
+    // The mouse empties the field with its clear button and opens a row.
+    await clickPoint(client, await center(".cloudbase-map-search-input"));
+    await waitSearch(`({ open }) => open`, "search opened again");
+    await clickPoint(client, await center(".cloudbase-map-search-clear"));
+    await waitSearch(`({ text, open }) => text === "" && open`, "field emptied by its clear button");
+    check(`${width} px: the clear button empties the field and keeps the search open`, true);
+    // The arrow chooses the favorite before the towns answer; when they come, the favorite stays chosen.
+    await type("Br");
+    await waitSearch(`({ rows }) => rows.length > 0`, "favorite before the towns");
+    await pressKey(client, "ArrowDown", 40);
+    const early = (await searchState()).rows.find(({ selected }) => selected === "true")?.title ?? null;
+    await waitSearch(`({ rows }) => rows.some((row) => row.startsWith("Braunsried"))`, "town after the clear button");
+    const late = (await searchState()).rows.find(({ selected }) => selected === "true")?.title ?? null;
+    check(`${width} px: the row the arrow chose stays chosen when the towns arrive`, early !== null && late === early,
+      JSON.stringify({ early, late }));
+    await pressKey(client, "ArrowUp", 38);
 
     await pressKey(client, "ArrowDown", 40);
     await pressKey(client, "ArrowDown", 40);
@@ -3008,6 +3075,26 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
     await pressKey(client, "Escape", 27);
     await waitSearch(`({ text }) => text === ""`, "field emptied");
     check(`${width} px: a second Escape empties the field`, true);
+
+    await type("Br");
+    // The map still flies to the town of Enter, so the distances of the rows change under the mouse.
+    await waitSearch(`({ rows }) => rows.some((row) => row.startsWith("Braunsried"))`, "town for the mouse");
+    const favoriteRow = `[...${panel}.querySelectorAll("[role=option]")]
+      .find((row) => row.textContent.startsWith("Brauneck"))`;
+    await evaluate(client, `${favoriteRow}.scrollIntoView({ block: "nearest" })`);
+    await clickPoint(client, await evaluate(client, `(() => {
+      const bounds = ${favoriteRow}.getBoundingClientRect();
+      return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    })()`));
+    await waitForExpression(client, isClosed, timeout, "search closed by a click on a row").catch(() => {});
+    const clicked = await searchState();
+    check(
+      `${width} px: a click on a row shows the place and closes the search`,
+      !clicked.open && clicked.label.startsWith("Brauneck"),
+      JSON.stringify(clicked),
+    );
+    await evaluate(client, `${field}.click()`);
+    await waitSearch(`({ open }) => open`, "search again after the mouse");
 
     await type("xq");
     await waitSearch(`({ message }) => message.startsWith("Nothing found")`, "nothing found");

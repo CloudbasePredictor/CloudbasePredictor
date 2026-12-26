@@ -86,11 +86,15 @@ The browser gate verifies:
   button, and under it Favorites, Recent and Launch sites fit whole, without a
   scrolling row;
 - the search of the map at 390 and 1440 px, with a mock geocoder: the field is a
-  labelled combobox, its empty state says what it looks through, two letters find
-  the favorite and a town, the arrow keys walk the results and Enter shows the
-  place with its card; Escape closes the results, then empties the field; a text
-  that matches nothing says so, and without a network or with a failing geocoder
-  the favorites stay with a note about the towns;
+  labelled combobox that the focus alone does not open but a click does, its empty
+  state says what it looks through, two letters find the favorite and a town, an
+  Enter while an input method composes picks nothing, the back arrow closes the
+  search by mouse and by touch and gives the chips back, the clear button empties
+  the field, the row the arrow chose stays chosen when the towns arrive, the arrow
+  keys walk the results and Enter or a click on a row shows the place with its
+  card; Escape closes the results, then empties the field; a text that matches
+  nothing says so, and without a network or with a failing geocoder the favorites
+  stay with a note about the towns;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and
