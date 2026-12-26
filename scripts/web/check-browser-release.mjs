@@ -651,7 +651,7 @@ try {
     config.browser.interactionTimeoutMillis,
     "Favorites dialog",
   );
-  const favoriteBeforeReload = await accessibilityContainsName(browser, MOCK_LOCATION.name);
+  const favoriteBeforeReload = findAccessibleControl(await accessibilitySnapshot(browser), MOCK_LOCATION.name) !== undefined;
   check("Favorites dialog displays the saved location", favoriteBeforeReload, MOCK_LOCATION.name);
   await clickAccessibleControl(browser, "Close", config.browser.interactionTimeoutMillis);
 
@@ -663,7 +663,7 @@ try {
     config.browser.interactionTimeoutMillis,
     "Favorites dialog after reload",
   );
-  const favoriteAfterReload = await accessibilityContainsName(browser, MOCK_LOCATION.name);
+  const favoriteAfterReload = findAccessibleControl(await accessibilitySnapshot(browser), MOCK_LOCATION.name) !== undefined;
   const favoriteStorageAfterReload = await localStorageHas(browser, FAVORITES_STORAGE_KEY);
   check("favorite remains visible after reload", favoriteAfterReload, MOCK_LOCATION.name);
   check("favorite storage remains present after reload", favoriteStorageAfterReload);
@@ -1949,6 +1949,9 @@ async function exerciseDialogsOverMap(client, appUrl) {
 
     await clickControlWithMouse(client, star, timeout);
     await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before Escape`);
+    // The keys go to the page once it has the focus; the chip that opened the list is a button of the map.
+    await delay(500);
+    await clickPoint(client, { x: cardArea.x + cardArea.width / 2, y: cardArea.y + cardArea.height / 2 });
     await pressKey(client, "Escape", 27);
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Escape closes the list`);
 
@@ -5098,7 +5101,7 @@ function describeAccessibleState(node) {
 /** The title of the first row of the Launch sites sheet: the nearest site, whose star tells it apart. */
 function numbersFirst(nodes) {
   const star = nodes.find((node) => / is a favorite$|^Add .+ to favorites$/u.test(node.name.trim()));
-  return star.name.trim().replace(/ is a favorite$/u, "").replace(/^Add /u, "").replace(/ to favorites$/u, "");
+  return star?.name.trim().replace(/ is a favorite$/u, "").replace(/^Add /u, "").replace(/ to favorites$/u, "");
 }
 
 async function exercisePlacesSheets(client) {
@@ -5115,12 +5118,15 @@ async function exercisePlacesSheets(client) {
     label,
   );
   await clickAccessibleControl(client, "Launch sites", timeout);
-  const sitesNodes = await waitForAccessibility(
+  await waitForAccessibility(
     client,
     (nodes) => sheetOpen("Launch sites")(nodes) && nodes.some((node) => /^Add .+ to favorites$/u.test(node.name.trim())),
     timeout,
     "Launch sites sheet with rows",
   );
+  // The sheet lays out its rows again as it comes in: a node read before that is no longer the row.
+  await delay(500);
+  const sitesNodes = await accessibilitySnapshot(client);
   const firstStar = sitesNodes.find((node) => /^Add .+ to favorites$/u.test(node.name.trim()));
   const firstSite = firstStar.name.trim().replace(/^Add /u, "").replace(/ to favorites$/u, "");
   const numbers = await evaluate(
@@ -5143,18 +5149,20 @@ async function exercisePlacesSheets(client) {
   await waitSheetClosed("a row closes the sheet");
   check("a row of the sheet closes it", true);
   await evaluate(client, `document.querySelector(".cloudbase-map-selection-close").click()`);
-  const reopenedNodes = await waitForAccessibility(
-    client,
-    sheetOpen("Launch sites"),
-    timeout,
-    "Launch sites sheet back after the card",
-  );
+  await waitForAccessibility(client, sheetOpen("Launch sites"), timeout, "Launch sites sheet back after the card");
   check("closing the card of a row opens the sheet again", true);
+  await delay(500);
 
   // The forecast of the favorite on the nearest site, opened from the card of its row, makes it the
   // newest recent place. The API mock serves the forecast of that place only.
-  const favoriteRow = reopenedNodes.find((node) => INTERACTIVE_ROLES.has(node.role) &&
-    node.name.trim().startsWith(numbersFirst(reopenedNodes)) && !node.name.includes("favorite"));
+  const favoriteRowOf = (nodes) => {
+    const nearest = numbersFirst(nodes);
+    return nearest === undefined ? undefined : nodes.find((node) => INTERACTIVE_ROLES.has(node.role) &&
+      node.name.trim().startsWith(nearest) && !node.name.includes("favorite"));
+  };
+  const favoriteRow = favoriteRowOf(
+    await waitForAccessibility(client, (nodes) => favoriteRowOf(nodes) !== undefined, timeout, "row of the nearest site"),
+  );
   await clickBackendNode(client, favoriteRow.backendDOMNodeId);
   await waitSheetClosed("a row closes the sheet again");
   await waitForExpression(

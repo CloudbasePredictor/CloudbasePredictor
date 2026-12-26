@@ -104,8 +104,8 @@ fun FavoritesPlacesEffects(
 }
 
 /**
- * The content of the Favorites sheet: the list of places of the favorites, with sharing all of them and
- * adding one by its coordinates above it. The platform draws the container around it.
+ * The content of the Favorites sheet: the list of places of the favorites, with sharing all of them above
+ * it and adding one by its coordinates below it. The platform draws the container around it.
  */
 @Composable
 fun FavoritesPlacesSheetBody(
