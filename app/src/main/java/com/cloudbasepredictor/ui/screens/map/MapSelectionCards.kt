@@ -21,11 +21,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -297,8 +299,9 @@ private fun SelectionCardTitle(
 
 /**
  * The [details] of a card, first the name, above its buttons. Where the card is too short for the buttons
- * under the first line of the name, as in the lowest map under the forecast, the buttons stand beside the
- * details, so the name keeps that line.
+ * under the first line of the name, as in the lowest map under the forecast, a lone Close button stands
+ * beside the details, so the name keeps that line. Two buttons beside the name would leave it too little
+ * width.
  */
 @Composable
 private fun SelectionCardContent(
@@ -307,10 +310,9 @@ private fun SelectionCardContent(
     onOpenForecast: (() -> Unit)?,
     details: @Composable ColumnScope.() -> Unit,
 ) {
+    val stackedHeight = selectionCardStackedMinHeight(spacing)
     BoxWithConstraints {
-        val titleLine = with(LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() }
-        val stackedHeight = SELECTION_CARD_PADDING * 2 + titleLine + spacing + SELECTION_CARD_BUTTON_ROW
-        if (constraints.hasBoundedHeight && maxHeight < stackedHeight) {
+        if (onOpenForecast == null && constraints.hasBoundedHeight && maxHeight < stackedHeight) {
             Row(
                 modifier = Modifier.padding(SELECTION_CARD_PADDING),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -343,6 +345,20 @@ private fun SelectionCardContent(
 }
 
 private val SELECTION_CARD_PADDING = 16.dp
+
+/**
+ * The least height of a card with its buttons under the first line of the name, [spacing] apart: its
+ * padding, that line as the title style really sets it (at a large font scale it grows by more than the
+ * font scale tells), the gap and the row of buttons.
+ */
+@Composable
+internal fun selectionCardStackedMinHeight(spacing: Dp = 8.dp): Dp {
+    val style = MaterialTheme.typography.titleMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val line = remember(style, density, measurer) { measurer.measure("Ag", style, maxLines = 1).size.height }
+    return SELECTION_CARD_PADDING * 2 + with(density) { line.toDp() } + spacing + SELECTION_CARD_BUTTON_ROW
+}
 
 /** The height of a row of buttons with their touch targets. */
 private val SELECTION_CARD_BUTTON_ROW = 48.dp

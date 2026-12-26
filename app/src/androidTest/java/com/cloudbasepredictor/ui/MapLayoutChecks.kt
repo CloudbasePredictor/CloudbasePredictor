@@ -65,7 +65,7 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
         val rowBottom = top.maxOf { it.boundsDp().bottom }
         val strip = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
         val roomBelowRow = strip.top - rowBottom - MAP_BUTTON_GAP_DP
-        require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp(case.fontScale)) {
+        require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp()) {
             "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
         }
     }
@@ -253,5 +253,15 @@ private const val MAP_ZOOM_BESIDE_DP = 112f
 // it shows no message: the card starts 16 dp below the top of the slot.
 internal const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
 
-/** The least room the map keeps for its card: its buttons and the first line of its name. */
-internal fun mapCardFloorDp(fontScale: Float): Float = 112f + 24f * fontScale
+/**
+ * The least room the map keeps for its card: the slot's padding (24 dp), the card's (32 dp), its gap (8 dp),
+ * its buttons (48 dp), 1 dp for rounding and the first line of its name, the first text of the card.
+ */
+internal fun LayoutCheck.mapCardFloorDp(): Float {
+    val title = nodes(
+        hasAnyAncestor(hasTestTag(MapTestTags.SELECTION_CARD)) and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
+        useUnmergedTree = true,
+    ).first()
+    return 113f + title.textLayout().getLineBottom(0) / title.layoutInfo.density.density
+}
