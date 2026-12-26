@@ -9,6 +9,8 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -22,6 +24,7 @@ import kotlin.test.assertNull
 @OptIn(ExperimentalCoroutinesApi::class)
 class TerrainGridTest {
     private val requests = mutableListOf<String>()
+    private val requestsLock = Mutex()
     private var answer: MockRequestHandler = { respond(cellFile(46, 7)) }
 
     @Test
@@ -180,7 +183,8 @@ class TerrainGridTest {
 
     private fun TestScope.grid(): TerrainGrid {
         val engine = MockEngine { request ->
-            requests += request.url.encodedPath
+            // The engine answers on several threads at once.
+            requestsLock.withLock { requests += request.url.encodedPath }
             answer(request)
         }
         val client = createCloudbaseHttpClient(engine, Json { ignoreUnknownKeys = true })
