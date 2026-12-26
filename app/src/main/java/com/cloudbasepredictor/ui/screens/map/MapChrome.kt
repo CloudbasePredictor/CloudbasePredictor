@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
@@ -64,6 +65,13 @@ import kotlin.math.min
 
 private const val NORTH_BUTTON_VISIBILITY_THRESHOLD_DEGREES = 1.0
 private val BUTTON_SIZE = 48.dp
+
+/**
+ * The least height of the card slot: the slot's top padding and message gap, the card's padding, its gap
+ * and its row of buttons, plus [CARD_FLOOR_LINE] for the first line of the name, which grows with the font.
+ */
+private val CARD_FLOOR = 108.dp
+private val CARD_FLOOR_LINE = 24.sp
 
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
 private val BUTTON_GAP = 8.dp
@@ -289,10 +297,12 @@ private fun MapBottomLayout(
         val buttonsHeight = buttonPlaceables.sumOf { it.height }
         val minAttribution = attributionMinHeight.roundToPx()
         // The card scrolls below the buttons at the top rather than draw over them, as in the short pane
-        // beside the forecast.
-        val cardPlaceables = cardMeasurables.map {
-            it.measure(loose.copy(maxHeight = (height - groupTop.roundToPx() - minAttribution).coerceAtLeast(0)))
-        }
+        // beside the forecast. Where even its buttons and the first line of its name do not fit there, as in
+        // the short pane under the forecast, it keeps that much and draws over the buttons at the top.
+        val belowTopRoom = height - groupTop.roundToPx() - minAttribution
+        val cardFloor = CARD_FLOOR.roundToPx() + CARD_FLOOR_LINE.roundToPx()
+        val cardRoom = if (belowTopRoom >= cardFloor) belowTopRoom else minOf(cardFloor, height - minAttribution)
+        val cardPlaceables = cardMeasurables.map { it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0))) }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
         // The card and the buttons come first; the attribution scrolls in what they leave.
         val belowTop = height - groupTop.roundToPx()

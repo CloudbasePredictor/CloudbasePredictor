@@ -515,7 +515,68 @@ class ScreenLayoutTest {
         ) { uiState ->
             val hasCard = uiState.selectedLaunchSite != null
             checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard)
-            if (hasCard) checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
+            if (hasCard) {
+                checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
+                checkCardNameShows(site.name)
+            }
+        }
+    }
+
+    /**
+     * The map under the forecast of a tablet or foldable held upright, dragged to its least height of
+     * 200 dp: the card of a launch site keeps its Close button whole and the first line of its name, also
+     * where that means drawing over the row at the top.
+     */
+    @Test
+    fun mapPaneBelowForecast_keepsTheCardUsable() {
+        val site = PreviewData.paraglidingLaunchSite
+        composeRule.checkLayouts(
+            cases = LANGUAGES.flatMap { language ->
+                listOf(1f, 1.3f).flatMap { font ->
+                    listOf(
+                        LayoutCase(LOWEST_MAP_PANE_BELOW_FORECAST, font, language, SystemBars.GESTURE),
+                        LayoutCase(LOWEST_MAP_PANE_BELOW_FORECAST, font, language, SystemBars.THREE_BUTTON),
+                    )
+                }
+            },
+            variants = listOf(MapUiState(selectedLaunchSite = site)),
+            content = { uiState ->
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    MapScreen(
+                        uiState = uiState,
+                        onMapTapped = { _, _ -> },
+                        onFavoriteTapped = {},
+                        onLaunchSiteTapped = {},
+                        onOpenForecast = {},
+                        onSaveCameraPosition = { _, _, _ -> },
+                        hasNavigationRail = true,
+                        pane = MapPane(
+                            place = PlaceLocation(site.latitude, site.longitude, site.name),
+                            isForecastOpen = true,
+                            isBelowForecast = true,
+                            onClose = {},
+                            onPlaceMoved = {},
+                        ),
+                    )
+                }
+            },
+        ) { uiState ->
+            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard = true)
+            checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
+            checkCardNameShows(uiState.selectedLaunchSite!!.name)
+        }
+    }
+
+    /** The first line of the [name] in the card shows whole, also where the rest of the card scrolls. */
+    private fun LayoutCheck.checkCardNameShows(name: String) {
+        val text = node(
+            hasAnyAncestor(hasTestTag(MapTestTags.SELECTION_CARD)) and hasText(name),
+            useUnmergedTree = true,
+        )
+        val visible = text.boundsDp()
+        val firstLine = text.textLayout().getLineBottom(0) / text.layoutInfo.density.density
+        require(visible.height >= firstLine - 1) {
+            "only ${visible.height} dp of the name show, its first line takes $firstLine dp"
         }
     }
 
@@ -530,10 +591,13 @@ class ScreenLayoutTest {
         val top = topTags.map { node(hasTestTag(it)) }
         if (hasCard) {
             // The card stays below the row at the top, also in the short pane beside the forecast, where it
-            // would otherwise draw over the close button of the map.
+            // would otherwise draw over the close button of the map. Only where less than its buttons and
+            // the first line of its name is left below the row may it draw over the row.
             val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
             val rowBottom = top.maxOf { it.boundsDp().bottom }
-            require(card.top >= rowBottom - PIXEL_SLACK_DP) {
+            val strip = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
+            val roomBelowRow = strip.top - rowBottom - MAP_BUTTON_GAP_DP
+            require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp(case.fontScale)) {
                 "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
             }
         }
@@ -827,6 +891,12 @@ class ScreenLayoutTest {
 
         /** The map beside the forecast of a 640 x 360 dp phone on its side: the room less the forecast's 60 %. */
         val NARROWEST_MAP_PANE = DpSize(214.dp, 360.dp)
+
+        /** The map under the forecast of a tablet held upright, with the border dragged to the map's least height. */
+        val LOWEST_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 200.dp)
+
+        /** The least room the map keeps for its card: its buttons and the first line of its name. */
+        fun mapCardFloorDp(fontScale: Float): Float = 108f + 24f * fontScale
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"
