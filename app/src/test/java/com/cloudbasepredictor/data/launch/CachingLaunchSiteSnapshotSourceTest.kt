@@ -187,6 +187,21 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     @Test
+    fun theSearchCheckAndTheRepositoryShareOneManifestRequest() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        val source = source(bundledSnapshot("v0", tiles, namesTsv("Old name")))
+
+        // The background check of the index and the repository ask at the same time.
+        source.loadLocalNameIndex()
+        val manifest = source.loadManifest()
+        awaitRefresh()
+
+        assertEquals("v1", manifest.datasetId)
+        assertEquals(1, server.manifestRequests)
+    }
+
+    @Test
     fun nameIndex_aNewerBundledIndexWinsOverAnOlderStoredOne() = runBlocking {
         server.offline = true
         val bundled = bundledSnapshot("2026-12-01", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Bundled"))

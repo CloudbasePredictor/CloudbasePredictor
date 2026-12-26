@@ -61,14 +61,22 @@ class CachingLaunchSiteSnapshotSource(
         publishedManifest = ::loadManifest,
         refreshScope = refreshScope,
     )
+    private val manifestMutex = Mutex()
+    private var fetchedManifest: LaunchSiteSnapshotManifest? = null
     private val bundledManifestMutex = Mutex()
     private var bundledManifestLoaded = false
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
 
-    override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
+    /**
+     * The published manifest, fetched at most once per process: callers (the repository and the background check
+     * of the name index) share one load under [manifestMutex], so the manifest and its validators files are
+     * written by one request only. A local fallback is not kept, so the next call asks the network again.
+     */
+    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = manifestMutex.withLock {
+        fetchedManifest?.let { return@withLock it }
         val stored = readOrNull(manifestFile)?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
-        return try {
-            fetchManifest(stored)
+        try {
+            fetchManifest(stored).also { fetchedManifest = it }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: IOException) {

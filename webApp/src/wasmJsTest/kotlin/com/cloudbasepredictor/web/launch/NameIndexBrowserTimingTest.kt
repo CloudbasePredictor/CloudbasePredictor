@@ -30,13 +30,22 @@ class NameIndexBrowserTimingTest {
 
         println(
             "Name index in the browser: ${text.length} chars, $SITE_COUNT names; parse and fold " +
-                "${timings.parseMillis} ms, first query ${timings.firstQueryMillis} ms, next query " +
+                "${timings.parseMillis} ms (${timings.parseTicks} timer turns), first query " +
+                "${timings.firstQueryMillis} ms, next query " +
                 "${timings.nextQueryMillis} ms, longest setTimeout gap ${timings.longestBlockMillis} ms, " +
                 "longest long task ${timings.longestLongTaskMillis} ms " +
                 "(${timings.longTasks} long tasks, observer ${if (timings.observerSupported) "on" else "unsupported"})",
         )
         assertEquals(DefaultPlaceSearch.MAX_LAUNCH_SITE_RESULTS, timings.firstResults)
         assertTrue(timings.timerTicks > MINIMUM_TICKS, "the probe ran ${timings.timerTicks} times")
+        // Relative to the work, so a fast machine cannot hide one long task: with a timer every 8 ms slice the
+        // probe gets a turn about every 12 ms of parse; a coroutine yield gives it one per 16 slices at best.
+        val expectedParseTicks = timings.parseMillis / MILLIS_PER_EXPECTED_TICK
+        assertTrue(
+            timings.parseTicks >= expectedParseTicks,
+            "${timings.parseTicks} timer turns during a parse of ${timings.parseMillis} ms, " +
+                "expected $expectedParseTicks",
+        )
         // The browser's own long-task entries measure single tasks; the timer gap can also span several short
         // tasks in a row, or a busy test machine, so it only has to show that the page is not starved.
         assertTrue(timings.observerSupported, "the test browser (Chrome) reports long tasks")
@@ -49,9 +58,11 @@ class NameIndexBrowserTimingTest {
         delay(PROBE_START_MILLIS)
         startBrowserProbe()
         delay(PROBE_START_MILLIS)
+        val ticksBeforeParse = probeTicks()
         val parseStart = now()
         val index = LaunchSiteNameIndex.parse(text)
         val parseMillis = now() - parseStart
+        val parseTicks = probeTicks() - ticksBeforeParse
         val search = DefaultPlaceSearch(
             favorites = { emptyList() },
             launchSiteNames = { index },
@@ -74,6 +85,7 @@ class NameIndexBrowserTimingTest {
             nextQueryMillis = nextQueryMillis.toInt(),
             longestBlockMillis = probeLongestGap().toInt(),
             timerTicks = probeTicks(),
+            parseTicks = parseTicks,
             longestLongTaskMillis = probeLongestLongTask().toInt(),
             longTasks = probeLongTasks(),
             observerSupported = probeObserverSupported(),
@@ -87,6 +99,7 @@ class NameIndexBrowserTimingTest {
         val nextQueryMillis: Int,
         val longestBlockMillis: Int,
         val timerTicks: Int,
+        val parseTicks: Int,
         val longestLongTaskMillis: Int,
         val longTasks: Int,
         val observerSupported: Boolean,
@@ -101,6 +114,7 @@ class NameIndexBrowserTimingTest {
         const val BLOCK_BUDGET_MILLIS = 100
         const val GAP_BUDGET_MILLIS = 300
         const val MINIMUM_TICKS = 10
+        const val MILLIS_PER_EXPECTED_TICK = 25
         const val PROBE_START_MILLIS = 50L
         val TEST_TIMEOUT = 60.seconds
         val ORIGIN = SearchOrigin(latitude = 46.0, longitude = 8.0)
