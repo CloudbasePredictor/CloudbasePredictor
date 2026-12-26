@@ -1,10 +1,15 @@
 package com.cloudbasepredictor.data.places
 
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import java.io.File
@@ -16,6 +21,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.measureTime
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 
@@ -168,16 +176,34 @@ class ForecastSummaryFixtureTest {
         assertNull(store.read(place.id, ForecastModel.ICON_SEAMLESS.apiName)?.summaryJson)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aPlaceLoadedFromTheListKeepsTheSummaryOfItsDownload() = runTest {
         val store = InMemoryForecastCacheStore()
-        val summaries = ForecastSummaryStore(store, json) { _, _ -> terrain }
-        val source = SavedPlacesOverviewSource(
-            summaries = summaries,
-            download = { _, _ ->
-                store.upsert(record(fetchedAtMillis = FETCHED_AT))
-                LoadedForecast(forecast, ForecastModel.ICON_SEAMLESS, FETCHED_AT, modelRun = null)
-            },
+        val terrainHeights = TerrainHeightsRepository(
+            storage = InMemoryKeyValueStorage(),
+            fetch = { _, _ -> terrain },
+            favoritePlaces = { emptyList() },
+            scope = backgroundScope,
+        )
+        val repository = DefaultForecastRepository(
+            source = MutableStateFlow(DataSourcePreference.REAL),
+            fetch = { _, _, model, _ -> model to forecast },
+            madeUp = { _, _, _, _ -> error("Unused") },
+            store = store,
+            modelRuns = ModelRunLookup.NONE,
+            terrain = terrainHeights,
+            json = json,
+            nowMillis = { FETCHED_AT },
+            dispatcher = UnconfinedTestDispatcher(testScheduler),
+        )
+        val source = AppPlacesOverviewSource(
+            forecastRepository = repository,
+            isReal = { true },
+            cacheStore = store,
+            terrainHeightsRepository = terrainHeights,
+            json = json,
+            allowsBackgroundData = { true },
         )
 
         val loaded = source.load(place, ForecastModel.ICON_SEAMLESS)

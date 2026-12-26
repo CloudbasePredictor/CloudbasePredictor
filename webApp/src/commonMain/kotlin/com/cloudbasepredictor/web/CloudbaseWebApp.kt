@@ -317,6 +317,7 @@ private fun WebPanes(content: WebAppContent) {
             WebForecastDestination(
                 routeState = route,
                 repository = environment.forecastRepository,
+                nowMillis = environment.nowMillis,
                 terrainHeightsRepository = environment.terrainHeightsRepository,
                 placesOverviewSource = environment.placesOverviewSource,
                 isPageVisible = environment.isPageVisible,

@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
+import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -15,11 +16,12 @@ import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
-import com.cloudbasepredictor.web.forecast.WebForecastRepository
 
 @Suppress("LongParameterList")
 class WebAppEnvironment(
-    val forecastRepository: WebForecastRepository,
+    val forecastRepository: ForecastRepository,
+    /** The clock of the browser. */
+    val nowMillis: () -> Long,
     val terrainHeightsRepository: TerrainHeightsRepository,
     val foehnRepository: FoehnRepository,
     val preferences: UserPreferences,

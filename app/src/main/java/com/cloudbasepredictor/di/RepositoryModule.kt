@@ -6,11 +6,9 @@ import com.cloudbasepredictor.data.datasource.RecordedFoehnPressure
 import com.cloudbasepredictor.data.datasource.SimulatedFoehnPressure
 import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
 import com.cloudbasepredictor.data.foehn.SharedPrefsFoehnDisplayRepository
-import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
-import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModelRepository
 import com.cloudbasepredictor.data.forecast.SharedPrefsForecastViewportRepository
@@ -41,9 +39,6 @@ import dev.zacsweers.metro.BindingContainer
 abstract class RepositoryModule {
     @Binds
     abstract val DefaultPlaceRepository.bindPlaceRepository: PlaceRepository
-
-    @Binds
-    abstract val InMemoryForecastRepository.bindForecastRepository: ForecastRepository
 
     @Binds
     abstract val InMemoryForecastModeRepository.bindForecastModeRepository: ForecastModeRepository

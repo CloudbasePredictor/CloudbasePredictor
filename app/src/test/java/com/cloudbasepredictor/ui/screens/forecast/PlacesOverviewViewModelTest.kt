@@ -2,10 +2,10 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import android.content.ContextWrapper
 import androidx.lifecycle.ViewModelStore
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
-import com.cloudbasepredictor.data.forecast.InMemoryForecastRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
@@ -20,6 +20,7 @@ import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
+import com.cloudbasepredictor.di.ForecastModule
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -138,7 +139,7 @@ class PlacesOverviewViewModelTest {
             favoritePlaces = { listOf(CURRENT, NEAR, FAR) },
             scope = CoroutineScope(Dispatchers.Unconfined),
         )
-        val repository = InMemoryForecastRepository(
+        val repository = ForecastModule.provideForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),
             dataSourceRepository = sources,
             simulatedForecastDataSource = SimulatedForecastDataSource(context, Json),
@@ -163,7 +164,7 @@ class PlacesOverviewViewModelTest {
                 favorites = listOf(CURRENT, NEAR, FAR),
                 placesOverviewSource = AppPlacesOverviewSource(
                     forecastRepository = repository,
-                    dataSourceRepository = sources,
+                    isReal = { sources.preference.value == DataSourcePreference.REAL },
                     cacheStore = store,
                     terrainHeightsRepository = terrain,
                     json = json,

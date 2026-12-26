@@ -164,8 +164,6 @@ class SettingsViewModelTest {
             forecastDays: Int,
         ): ForecastSnapshot = throw UnsupportedOperationException()
 
-        override suspend fun cleanupOldForecasts(cutoffMillis: Long) {}
-
         override val cacheGeneration: Flow<ForecastCacheGeneration> =
             flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
 

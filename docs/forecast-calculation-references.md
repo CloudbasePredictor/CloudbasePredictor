@@ -165,7 +165,7 @@ the place use them. The last 8 files stay in memory; Android also keeps up to 20
 
 The file is asked for together with the forecast, which never waits for it. Places in one cell share one request. When
 the file comes after the forecast, the chart starts with the older formula and changes once. After a failure the next
-downloaded forecast asks again.
+download or refresh of the forecast asks again.
 
 ### Missing model values
 

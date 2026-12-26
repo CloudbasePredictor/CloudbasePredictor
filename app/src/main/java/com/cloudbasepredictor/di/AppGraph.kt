@@ -3,7 +3,6 @@ package com.cloudbasepredictor.di
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
-import com.cloudbasepredictor.data.forecast.ForecastCacheMaintenance
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
@@ -32,6 +31,7 @@ import kotlin.reflect.KClass
     bindingContainers = [
         DatabaseModule::class,
         DispatcherModule::class,
+        ForecastModule::class,
         NetworkModule::class,
         RepositoryModule::class,
     ],
@@ -39,7 +39,6 @@ import kotlin.reflect.KClass
 interface AppGraph : ViewModelGraph {
     val dataSourceRepository: DataSourceRepository
     val databaseErrorManager: DatabaseErrorManager
-    val forecastCacheMaintenance: ForecastCacheMaintenance
     val forecastModelRepository: ForecastModelRepository
     val legacyDatabaseCleanup: LegacyDatabaseCleanup
     val mapStartupRepository: MapStartupRepository

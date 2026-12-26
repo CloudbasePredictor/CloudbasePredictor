@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -13,6 +14,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun interface ModelRunLookup {
     /** The latest run of the key model of [model] at the place, or null when it cannot be read. */
     suspend fun latestRun(model: ForecastModel, latitude: Double, longitude: Double): ModelRun?
+
+    /**
+     * The runs of all models that feed [model] at the place, see [memberModelsFor], as the service names them now
+     * and not as kept until the next one is due. Null when one of them is not known or cannot be read.
+     */
+    suspend fun freshRuns(model: ForecastModel, latitude: Double, longitude: Double): List<ModelRun>? = null
 
     companion object {
         /** Knows no run; forecasts then age by their download time. */
@@ -54,9 +61,9 @@ suspend fun fetchWithModelRun(
 }
 
 /**
- * Asks for one metadata file per key model and keeps its run for every place, until a newer run is
- * due. A failed or slow request gives null, so the forecast falls back to its download time. Lookups
- * of different key models do not wait for each other.
+ * Asks for one metadata file per model and keeps its run for every place: [latestRun] until a newer run is
+ * due, [freshRuns] for [FRESH_RUN_MILLIS]. A failed or slow request gives null, so the forecast falls back to its
+ * download time. Lookups of different models do not wait for each other.
  */
 class ModelRunRepository(
     private val fetch: suspend (KeyModel) -> ModelRun,
@@ -66,17 +73,30 @@ class ModelRunRepository(
     private val locks = mutableMapOf<KeyModel, Mutex>()
     private val runs = mutableMapOf<KeyModel, CachedRun>()
 
+    override suspend fun latestRun(model: ForecastModel, latitude: Double, longitude: Double): ModelRun? =
+        runOf(keyModelFor(model, latitude, longitude)) { it.run.nextRunExpectedAtMillis(it.fetchedAtMillis) }
+
+    override suspend fun freshRuns(model: ForecastModel, latitude: Double, longitude: Double): List<ModelRun>? {
+        val members = memberModelsFor(model, latitude, longitude) ?: return null
+        val runs = coroutineScope {
+            members.map { member -> async { runOf(member) { it.fetchedAtMillis + FRESH_RUN_MILLIS } } }.awaitAll()
+        }
+        return runs.filterNotNull().takeIf { it.size == members.size }
+    }
+
+    /** The kept run of [keyModel] before the time [keptUntilMillis] gives for it, else the one read now. */
     @Suppress("TooGenericExceptionCaught")
-    override suspend fun latestRun(model: ForecastModel, latitude: Double, longitude: Double): ModelRun? {
-        val keyModel = keyModelFor(model, latitude, longitude)
+    private suspend fun runOf(keyModel: KeyModel, keptUntilMillis: (CachedRun) -> Long): ModelRun? {
         val lock = mapMutex.withLock { locks.getOrPut(keyModel) { Mutex() } }
         return try {
             withTimeoutOrNull(MODEL_RUN_TIMEOUT_MILLIS) {
                 lock.withLock {
                     val now = nowMillis()
-                    cachedRun(keyModel, now) ?: fetch(keyModel).also { run ->
-                        mapMutex.withLock { runs[keyModel] = CachedRun(run, now) }
-                    }
+                    val kept = mapMutex.withLock { runs[keyModel] }
+                    kept?.takeIf { now in it.fetchedAtMillis..<keptUntilMillis(it) }?.run
+                        ?: fetch(keyModel).also { run ->
+                            mapMutex.withLock { runs[keyModel] = CachedRun(run, now) }
+                        }
                 }
             }
         } catch (exception: CancellationException) {
@@ -87,12 +107,11 @@ class ModelRunRepository(
         }
     }
 
-    private suspend fun cachedRun(keyModel: KeyModel, now: Long): ModelRun? = mapMutex.withLock {
-        runs[keyModel]?.takeIf { now in it.fetchedAtMillis..<it.run.nextRunExpectedAtMillis(it.fetchedAtMillis) }?.run
-    }
-
     private class CachedRun(val run: ModelRun, val fetchedAtMillis: Long)
 }
+
+/** So many places loaded in a row read the runs once. */
+private const val FRESH_RUN_MILLIS = 60_000L
 
 /** A lookup, waiting for another one of the same model included, takes no longer than this. */
 private const val MODEL_RUN_TIMEOUT_MILLIS = 5_000L

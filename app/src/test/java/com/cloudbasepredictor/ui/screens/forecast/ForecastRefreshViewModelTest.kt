@@ -493,8 +493,6 @@ class ForecastRefreshViewModelTest {
             return requireNotNull(snapshots.value)
         }
 
-        override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
-
         override val cacheGeneration: Flow<ForecastCacheGeneration> =
             flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
 
@@ -524,8 +522,6 @@ class ForecastRefreshViewModelTest {
             snapshots.value = snapshot(LocalDate.of(2026, 7, 10), clock.nowMillis())
             return requireNotNull(snapshots.value)
         }
-
-        override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
 
         override val cacheGeneration: Flow<ForecastCacheGeneration> =
             flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
@@ -559,8 +555,6 @@ class ForecastRefreshViewModelTest {
             onLoad()
             return requireNotNull(snapshots.value)
         }
-
-        override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
 
         override val cacheGeneration: Flow<ForecastCacheGeneration> =
             flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))

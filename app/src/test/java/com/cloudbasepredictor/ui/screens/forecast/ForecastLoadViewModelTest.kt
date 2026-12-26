@@ -454,8 +454,6 @@ class ForecastLoadViewModelTest {
         override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot> =
             flowOf(snapshot)
 
-        override suspend fun cleanupOldForecasts(cutoffMillis: Long) = Unit
-
         override suspend fun clearAllCaches() {
             memory.clear()
             generation.update { it.copy(clears = it.clears + 1) }
