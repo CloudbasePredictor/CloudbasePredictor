@@ -311,7 +311,8 @@ A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" 
   "possible" at most: foehn reaches the valley floor there about a third as often as from March to October. In Tyrol
   the winter numbers are split by cold air the same way.
 - A missing value of either point gives "no data" for that hour, never an empty hour.
-- Levels exist for today and the next 4 days, all computed alike; the last day is the least certain (see Checks).
+- Levels exist for today and the next 4 days, all computed alike; the last day is the least certain
+  ([lead time](forecast-accuracy.md#lead-time)).
 - The tables (`FoehnTables.kt`) are generated from the frozen tables of the study and are not edited by hand. A
   public copy of those is `engine/src/commonTest/resources/foehn_tables_2026-12-26.json`;
   `python3 scripts/foehn/generate_foehn_tables.py` rebuilds `FoehnTables.kt` from it, and `FoehnTablesTest` checks
@@ -425,38 +426,9 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
 
 ### Checks
 
-Tables and limits tuned on 2024-01-01 to 2026-11-30 at 91 valley stations, frozen, then scored once on the unseen
-period 2022-11-13 to 2023-12-31. Found / false alarms, then the share of right warnings:
-
-| Zone | Any level, against foehn days, March to October | "likely" or more | "dangerous", against dangerous-foehn days |
-|---|---|---|---|
-| North 0 to 15 km | 81/20, 45 % | 47/6, 59 % | 35/3, 41 % |
-| North 15 to 65 km | 83/18, 27 % | 32/3, 45 % | 24/1, 46 % |
-| North over 65 km | 85/11, 14 % | 20/2, 19 % | 40/2, 19 % |
-| Swiss south 0 to 15 km | 71/17, 54 % | 48/4, 77 % | 32/2, 66 % |
-| Swiss south 15 to 50 km | 89/13, 50 % | 39/1, 88 % | 19/1, 54 % |
-| Swiss south over 50 km | 92/11, 48 % | 31/1, 83 % | 35/2, 50 % |
-| Tyrol south 0 to 15 km | 67/29, 44 % | none | none |
-| Tyrol south 15 to 40 km | 77/21, 50 % | 47/8, 62 % | none |
-| Tyrol south over 40 km | 79/18, 40 % | 6/0, 93 % | none |
-
-- These are the pressure-only levels. With the dry-air step "likely" or more finds 62 % of the foehn days on the
-  south side instead of 26 %, at 10 % false alarms, right on 59 % of its days, and holds 87 % of the dangerous-foehn
-  days instead of 49 % (March to October).
-- Almost every dangerous-foehn day (93 to 97 %) had a level, but only about one in five had the top level: the
-  danger number on every level matters more than the top level.
-- Stated against measured numbers, March to October, days with a level: south side 45 % against 46 % (dangerous
-  12 % against 15 %); north side 36 % against 27 % (dangerous 18 % against 12 %). 2023 was the weakest of the four
-  years north of the ridge; the upper north-side numbers are known to about 2 tenths. With the dry-air step the
-  south-side foehn number held within one tenth from 0 to 8 of 10, in the season and in winter.
-- Winter, north side: the March to October table would state 43 % where 12 % was measured; the winter table states
-  15 %. South of the ridge one table serves the year (49 % stated, 41 % measured).
-- Lead time, 2024 to 2026 with the forecasts of 1 to 5 days earlier: up to four days ahead the levels find 3 to 5
-  points fewer foehn days at the same false alarms and the numbers stay within one tenth; five days ahead 6 to 10
-  points fewer and the upper north-side numbers 1 to 2 tenths high.
-- The number is a zone average; single stations differ widely (north 15 to 65 km at 4 to 6 hPa: foehn on 0 to 82 %
-  of such days depending on the station).
-- Not checked: night hours, places between the stations, launch heights, other models.
+The measured scores of the foehn levels and numbers per zone and season, of the dry-air and the cold-air step, the
+truth they were scored against and what was not checked are in
+[How accurate the forecasts are](forecast-accuracy.md#foehn).
 
 ### Sources
 

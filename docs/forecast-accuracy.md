@@ -189,125 +189,237 @@ flight sites:
 
 ## Foehn
 
-The app estimates foehn from the difference in sea-level pressure across the main ridge of the Alps (rule in
-[Foehn in the Alps](forecast-calculation-references.md#foehn-in-the-alps)). It describes the flow over the Alps, not
-whether foehn reaches a given valley. No signal does not mean that a place is safe.
+The app estimates foehn from the forecast sea-level pressure on both sides of the main ridge (rule in
+[Foehn in the Alps](forecast-calculation-references.md#foehn-in-the-alps)). No open foehn forecast for the Alps was
+found to take it from. The levels and the numbers speak about the valley stations of a zone, not about one launch or
+one landing field. No mark does not mean that it is safe to fly. The app warns of the danger of foehn; it never says
+that foehn will blow.
 
 ### Where the app shows foehn
 
 | Sector | Pressure pair, south - north | North of the ridge | South of the ridge |
 |---|---|---|---|
 | Swiss, 6.8 to 9.8 E | Lugano - Zurich-Kloten | up to 85 km | up to 85 km |
-| Tyrol, 9.8 to 12.8 E | Bolzano - Innsbruck | up to 85 km | not shown |
+| Tyrol, 9.8 to 12.8 E | Bolzano - Innsbruck, and Brenner for the cold-air step | up to 85 km | up to 85 km |
 
-Each side is split into zones by the distance from the main ridge: north 0 to 65 km and over 65 km; south 0 to 15 km,
-15 to 50 km and over 50 km. Not shown: west of 6.8 E, around Chamonix and Mont Blanc, east of 12.8 E, and South Tyrol.
+The zone of a place comes from its distance from the main ridge and its side:
 
-Levels are shown for today and the next 4 days. At 5 to 6 days most zones found only 58 to 79 % of the foehn days
-(scored for Lugano - Zurich only).
+- north of the ridge: 0 to 15 km, 15 to 65 km, and beyond 65 km up to 85 km;
+- two boxes in the west of Switzerland, where foehn rarely reaches the valley floor: the Lower Valais with the
+  Chablais, and the lowland valleys of the Bernese Oberland;
+- the Swiss south side: 0 to 15 km, 15 to 50 km, and beyond 50 km;
+- South Tyrol: 0 to 15 km, 15 to 40 km with the Italian Puster valley, and beyond 40 km.
+
+Not shown: west of 6.8 E, around Chamonix and Mont Blanc, and east of 12.8 E
+([Where the app shows no foehn](#where-the-app-shows-no-foehn)). Levels are shown for today and the next 4 days; the
+last days are the least certain ([Lead time](#lead-time)).
+
+### What the app computes
+
+- **Pressure difference.** `D` is the sea-level pressure at the south point minus the north point of a sector, hour
+  by hour, from the ICON model of DWD (`icon_seamless` on Open-Meteo). North of the main ridge a positive `D` means
+  south foehn; south of it a negative `D` means north foehn.
+- **One rule.** The same rule holds for the whole year and for all five days. It uses nothing at the place: no
+  wind, no gust and no height.
+- **Levels.** Each zone has three limits on `D`, measured towards the place:
+  - "possible" is the lowest limit;
+  - "likely" starts where foehn reached the zone's valley stations on at least half of such days;
+  - "dangerous foehn likely" starts where dangerous foehn did, and never below "likely".
+- **Two numbers per day.** From the day's largest `D` between 06 and 18 UTC the app states two numbers:
+  - on how many of 10 such days foehn came to the valley stations of the zone;
+  - on how many of 10 dangerous foehn did.
+
+  The numbers are always shown as "x of 10", never as a percent.
+
+### What "dangerous" means
+
+The guides for paraglider and hang glider pilots give no wind limit for the landing in numbers. That holds for the
+German, Swiss and Austrian federations (DHV, SHV and ÖAeC). Their texts agree on three steps:
+
+- strong wind from 20 to 25 km/h;
+- "avoid" at 30 km/h of mean wind;
+- no forward speed against the wind from about 40 km/h.
+
+A **dangerous-foehn day** at a valley station has at least 2 hours between 06 and 18 UTC with measured foehn and a
+gust of 40 km/h or more. Three things set the 40 km/h:
+
+- It is about the trim speed of a common paraglider, so in such a gust the glider no longer moves forward.
+- It is where the red gust class of the DHV wind colours starts.
+- It is the gust that the valley station showed before the Vercorin accident of 2023, which the SHV analysed.
+
+A hang glider trims slower than that, so the same definition serves both. It only builds the tables: the app
+measures no gust. A **foehn day** has at least 2 foehn hours in the same window.
 
 ### What the foehn levels were compared with
 
-- **Foehn index of MeteoSwiss**, measured at 39 automatic stations (table below).
-- **Innsbruck foehn diagnosis** of the University of Innsbruck (ACINN), for the station at the university.
-- **Derived foehn days** at stations without a foehn index, worked out from wind, gust, humidity and temperature
-  (after Dürr 2008). At ten Swiss stations in 2023 this finds 97 % of the measured foehn days, and 90 % of the days it
-  finds are right; at Innsbruck in 2024 and 2026 both are 96 %.
+- **Stations.** The tables come from 91 valley stations: MeteoSwiss, GeoSphere Austria, the weather service of South
+  Tyrol and DWD.
+- **Measured foehn.**
+  - At the Swiss stations it is the foehn index of MeteoSwiss.
+  - At stations without such an index, foehn hours are derived from wind, gust, humidity and temperature after Dürr
+    (2008). At the Swiss stations this method finds 97 % of the measured foehn days, and 90 % of the days it finds
+    are right.
+  - The Innsbruck foehn diagnosis of the University of Innsbruck served as a check.
+- **Periods.** The tables were fitted on 2024-01-01 to 2026-11-30. They were frozen and then scored once on an
+  unseen period, 2022-11-13 to 2023-12-31. No table and no limit was changed after the scoring.
+- **Model.** `icon_seamless`, the same as in the app. Only daytime was scored, 06 to 18 UTC.
 
-| Zone | Stations with the foehn index |
-|---|---|
-| North, 0 to 40 km | Altdorf, Andeer, Davos, Engelberg, Evionnaz, Meiringen, Montana, Sion, Visp |
-| North, 40 to 65 km | Adelboden, Aigle, Bad Ragaz, Chur, Einsiedeln, Elm, Giswil, Glarus, Interlaken, Luzern |
-| North, over 65 km | Altenrhein, Ebnat-Kappel, Güttingen, Hörnli, Oberriet, St. Gallen, Vaduz, Wädenswil, Zurich |
-| South, 0 to 15 km | Comprovasco, Piotta, Robbia, San Bernardino, Vicosoprano |
-| South, 15 to 50 km | Cevio, Grono, Locarno-Monti, Magadino |
-| South, over 50 km | Lugano, Stabio |
+### The tables
 
-The model is `icon_seamless`, the same as in the app. Only daytime was scored, 06 to 18 UTC.
+- **Fit.** The tables were fitted per zone on March to October, with the following rules:
+  - all station-days of the zone are pooled;
+  - `D` is taken in steps of 0.5 hPa;
+  - the share of days with foehn never falls as `D` grows;
+  - a step rests on at least 60 station-days from 15 different days;
+  - each share is rounded to tenths.
+- **Caps.** The shown numbers are capped:
+  - foehn is shown at most as 7 of 10, and below "likely" at most as 4;
+  - dangerous foehn is shown at most as 4 of 10 below the top level;
+  - at the top level the danger line reads "about half".
 
-What counts as a **foehn day**:
+  Above these caps the unseen period could not tell the steps apart. The caps were themselves read off the unseen
+  period.
+- **Dry air south of the ridge.** A day counts as dry when the relative humidity at 2 m at Lugano or Bolzano is 50 %
+  or less in an hour when `D` reaches "possible". Only a dry day reaches "likely" or higher, using its own limits
+  and tables. On other days the level stays "possible", with one small number per zone. The humidity comes in the
+  same request as the pressure.
+- **Winter north of the ridge.** From November to February the north side uses a winter table and shows "possible"
+  at most. There, at the same `D`, foehn reached the valley floor about a third as often as from March to October.
+- **Cold air north of the ridge in Tyrol.** Up to 65 km north of the ridge in the Tyrol sector, a day counts as
+  without cold air in the valley when, in an hour when `D` reaches "possible", the potential temperature at 2 m at
+  the Brenner pass point (47.00 N, 11.51 E, 1,598 m) is at most 2 K above that at Innsbruck (584 m). Then the foehn
+  has mixed the valley air through to the pass. Such a day uses its own limits and tables: "likely" from 2 hPa and
+  "dangerous foehn likely" from 7 hPa within 15 km, from 5 and 7.5 hPa at 15 to 65 km. On a day with cold air the
+  level stays "possible", with the small numbers of such days. In winter both kinds of day stay at "possible" and
+  take their own winter numbers. The 2 m temperature comes in the same request as the pressure. The step was fitted
+  for both north sectors together and frozen with the other tables; it is used in the Tyrol sector only
+  ([Cold air north of the ridge in Tyrol](#cold-air-north-of-the-ridge-in-tyrol)).
+- **No number in two places.** Beyond 65 km north of the ridge and in the two western boxes, only the word is shown:
+  - each has 4 stations;
+  - the tables had no skill on the unseen period;
+  - one station carried most of the foehn.
 
-- Foehn index: at least 120 minutes of foehn between 06 and 18 UTC. A zone has a foehn day when at least one of its
-  stations has one.
-- Innsbruck: the same 120 minutes; a 10-minute value counts as foehn from a foehn probability of 50 % on.
-- Derived foehn days: at least two derived foehn hours between 06 and 18 UTC.
+  There the app also says that foehn often blows over the mountains without reaching the valley.
 
-"Found" is the share of foehn days on which "likely" or "strong" is shown; "false alarms" is the share of the days
-without a foehn day on which one of them is shown. "Possible" alone does not count. Winter is November to February,
-spring March to May, summer June to August, autumn September and October.
+### Reliability on the unseen period
 
-### Swiss sector, Lugano - Zurich
+Station-days with a level shown, March to October 2023, stated against measured:
 
-Limits tuned on 2024 and 2026, scored once on 2025 (351 days) against the foehn index of MeteoSwiss:
-
-| Zone | Foehn days found | False alarms, days without foehn | False alarms, winter |
-|---|---|---|---|
-| North, 0 to 40 km | 81 % (99 % with gusts of 50 km/h or more) | 14 % | 27 % |
-| North, 40 to 65 km | 90 % | 15 % | 27 % |
-| North, over 65 km | 87 % | 12 % | 20 % |
-| South, 0 to 15 km (scored on 2023) | 90 % | 24 % | 22 % |
-| South, 15 to 50 km | 96 % | 22 % | 9 % |
-| South, over 50 km | 94 % | 18 % | 15 % |
-
-Per season, foehn days found and false alarms on days without foehn:
-
-| Zone | Winter | Spring | Summer | Autumn |
-|---|---|---|---|---|
-| North, 0 to 40 km | 35 of 39, 27 % | 23 of 36, 2 % | 8 of 9, 12 % | 11 of 11, 10 % |
-| North, 40 to 65 km | 35 of 38, 27 % | 19 of 23, 8 % | 9 of 9, 11 % | 10 of 11, 12 % |
-| North, over 65 km | 11 of 14, 20 % | 11 of 12, 8 % | 2 of 2, 5 % | 3 of 3, 12 % |
-| South, 0 to 15 km (2023) | 53 of 60, 22 % | 41 of 41, 25 % | 24 of 30, 23 % | 8 of 9, 25 % |
-| South, 15 to 50 km | 12 of 13, 9 % | 17 of 18, 19 % | 11 of 11, 35 % | 6 of 6, 34 % |
-| South, over 50 km | 7 of 7, 15 % | 10 of 10, 18 % | 10 of 11, 23 % | 4 of 5, 19 % |
-
-- South within 15 km "likely" or "strong" is shown on 49 % of all days, because north foehn is measured there on 39 %
-  of the days; 70 % of the shown days are foehn days. "Strong" is shown on 24 % of the days, 81 of 88 of them foehn
-  days.
-- Far from the ridge only 35 to 42 % of the "likely" days are foehn days at the stations.
-- Western Switzerland, 2023: Lugano - Zurich works there too, no other pair is clearly better. Visp, Crans-Montana and
-  Adelboden: 87 to 93 % found, 27 to 28 % false alarms.
-- Sion, Evionnaz, Aigle and Interlaken use the stricter limits of the far zone because foehn is rare there; this choice
-  has no unseen test. The two tables above count these stations with the limits of the near zones.
-
-### Tyrol sector, Bolzano - Innsbruck
-
-North, 0 to 65 km, scored on 2025 against the Innsbruck foehn diagnosis (325 days with enough values, 43 foehn days),
-from 2 hPa:
-
-| Season | Foehn days found | False alarms, days without foehn |
+| | Stated | Measured |
 |---|---|---|
-| Whole year | 43 of 43 | 20 % |
-| Winter | 11 of 11 | 40 % |
-| Spring | 22 of 22 | 9 % |
-| Summer | 4 of 4 | 9 % |
-| Autumn | 6 of 6 | 25 % |
+| Foehn, south side | 45 % | 46 % |
+| Dangerous foehn, south side | 12 % | 15 % |
+| Foehn, north side | 36 % | 27 % |
+| Dangerous foehn, north side | 18 % | 12 % |
 
-A level is shown on 31 % of the days.
+- **South side.** The foehn number held within one tenth from 1 to 7 of 10. With the dry-air step it held within one
+  tenth from 0 to 8 of 10, in the season and in winter.
+- **North side.** The numbers were right up to 3 of 10. From 4 of 10 upward the measured share was 1 to 3 tenths
+  lower than stated.
+  - 2023 was the weakest of the four years for foehn north of the ridge, and 2024 the strongest.
+  - The upper steps rest on 6 to 25 days a year.
+  - So the upper north-side numbers are known only to about 2 tenths.
+- **Dangerous foehn.** The numbers were right up to 3 of 10. Above that, the measured share was about half on the
+  south side and a third to a half on the north side, whatever was stated. This is why the top level reads "about
+  half".
+- **Single stations.** The number is an average over the zone, and single stations differ widely. At 4 to 6 hPa,
+  15 to 65 km north of the ridge, foehn came on 0 to 82 % of such days, depending on the station.
 
-Ten more Tyrolean stations in the same zone, those with at least 15 derived foehn days in 2025, also from 2 hPa:
+Levels against measured days, unseen period, March to October. "81/20, 45 %" means: 81 % of the foehn days were
+found, a level was shown on 20 % of the days without foehn, and 45 % of the days with a level were foehn days.
 
-| Station | Distance from the ridge | Derived foehn days | Found | False alarms |
-|---|---|---|---|---|
-| Steinach, Wipp valley | 11 km | 95 | 87 % | 12 % |
-| Mayrhofen, Zillertal | 13 km | 31 | 100 % | 25 % |
-| Umhausen, Ötztal | 28 km | 22 | 95 % | 28 % |
-| Innsbruck airport | 31 km | 54 | 83 % | 23 % |
-| Landeck | 33 km | 31 | 97 % | 25 % |
-| Jenbach | 39 km | 29 | 100 % | 26 % |
-| Imst | 41 km | 16 | 88 % | 29 % |
-| Seefeld | 42 km | 50 | 94 % | 22 % |
-| Achenkirch | 52 km | 32 | 88 % | 26 % |
-| Ehrwald | 57 km | 58 | 97 % | 19 % |
+| Zone | Any level, against foehn days | "likely" or more, against foehn days | "dangerous", against dangerous-foehn days |
+|---|---|---|---|
+| North 0 to 15 km | 81/20, 45 % | 47/6, 59 % | 35/3, 41 % |
+| North 15 to 65 km | 83/18, 27 % | 32/3, 45 % | 24/1, 46 % |
+| North beyond 65 km | 85/11, 14 % | 20/2, 19 % | 40/2, 19 % |
+| Swiss south 0 to 15 km | 71/17, 54 % | 48/4, 77 % | 32/2, 66 % |
+| Swiss south 15 to 50 km | 89/13, 50 % | 39/1, 88 % | 19/1, 54 % |
+| Swiss south beyond 50 km | 92/11, 48 % | 31/1, 83 % | 35/2, 50 % |
+| South Tyrol 0 to 15 km | 67/29, 44 % | none | none |
+| South Tyrol 15 to 40 km | 77/21, 50 % | 47/8, 62 % | none |
+| South Tyrol beyond 40 km | 79/18, 40 % | 6/0, 93 % | none |
 
-- Bavarian edge (north, over 65 km), from 4 hPa, checked from Reutte and Tannheim only: 16 of 18 derived days found, a
-  level on 21 % of the days, about one in ten of them with foehn in the valley. Launch heights and stations in Bavaria
-  are not checked.
+- **Pressure only.** These are the levels without the dry-air and the cold-air steps. With the dry-air step, on the
+  south side:
+  - "likely" or more finds 62 % of the foehn days instead of 26 %, at 10 % false alarms, and is right on 59 % of its
+    days;
+  - it holds 87 % of the dangerous-foehn days instead of 49 %;
+  - South Tyrol within 15 km gets a "likely" level that is right on about half of its days.
+- **Where the danger shows.** Almost every dangerous-foehn day, 93 to 97 %, had some level. Only about one in five
+  had the top level. So the danger number is shown on every level, and "possible" is not a level that says harmless.
+- **Over the year.** Any level found 80 % of the foehn days with 22 % false alarms. In winter it found 88 % with 27 %.
 
-### Not checked
+### Cold air north of the ridge in Tyrol
 
-- Night hours, places between the stations, other models.
-- **East of 12.8 E:** the pair Klagenfurt - Salzburg has no measured check and would show south foehn on 64 % of the
-  winter days. The app shows nothing there.
+Scored on the same unseen period, north of the ridge up to 65 km in the Tyrol sector (17 valley stations), the
+rule without the step → with it. The tables of the step were frozen before this scoring. These figures are a reading
+of one sector out of the scoring of both, so their ranges are wide.
+
+- **Levels, March to October.** "likely" or more: 27/3.3, 42 % → 32/3.0, 49 %. It finds 5.6 points more of the foehn
+  days (90 % range -4.5 to +14.8) at 0.2 points fewer false alarms.
+- **Numbers.** The Brier skill of the foehn number rises by 0.037 from March to October, 0.056 over the year and
+  0.120 from November to February; that of the dangerous-foehn number by 0.018, 0.043 and 0.092. The ranges over the
+  year and in winter lie above zero.
+- **Days with cold air in the valley, March to October.** Without the step the app stated 36 % for these days, and
+  19 % were measured; with the step it states 20 %. Dangerous foehn: 13 % stated without the step, 5 % with it,
+  5 % measured.
+- **Winter.** On a winter day without cold air the step states about 4 of 10, and 43 % were measured; the winter
+  table without the step said 2 to 3 of 10. On the other winter days it states 1 of 10 or less, and 4 % were
+  measured. Winter stays at "possible": with the step a winter "likely" would have been right on only 28 % of its
+  days.
+- **Tenth by tenth** the numbers are not more reliable than before; the gain is in telling the days apart.
+- **Second check.** Fitted again on 2025 and 2026 and scored on 2023-09-01 to 2024-12-31, which overlaps the tuning
+  years: the skill of the foehn number rises by 0.035, 0.060 and 0.192 (season, year, winter), all ranges above
+  zero.
+- **Lead time.** Checked with earlier runs on 2024 to 2026. Today and tomorrow the step keeps its gain: the
+  difference between pass and valley hardly moves (0.0 K on average, spread 1.5 K). From the third day the hours come
+  from coarser models that do not hold the cold air in the valley; the difference is 0.8 to 1.7 K smaller, with a
+  spread of 3 K around the limit of 2 K. Up to four days ahead a small gain stays from March to October. In winter
+  the gain is gone from the third day, and on the days it calls "no cold air" the step states 36 to 37 % where 12 to
+  22 % were measured. At five days ahead its "likely" is right less often (60 → 48 %). The app uses the step on all
+  five days.
+- **Swiss sector.** Not used: it needs two more points, and its numbers did not improve beyond their ranges on the
+  unseen period.
+
+### Winter
+
+- **North of the ridge.** The March to October table would have stated 43 % for the unseen winter months, where 12 %
+  was measured. The winter table states 15 %, and its numbers held from 0 to 5 of 10. Winter therefore shows
+  "possible" at most there: foehn stayed below half of the days at every `D`.
+- **South of the ridge.** One table serves the whole year: 49 % stated, 41 % measured. The dangerous-foehn number was
+  about right.
+
+### Lead time
+
+- **Data.** Earlier runs of the same model were checked for 2024 to 2026, with forecasts made 1 to 5 days ahead.
+  They exist from January 2024 only, so this check covers the fitting years, not the unseen period.
+- **How far `D` moves.** Against the latest run, the day's largest `D` moves by:
+  - 0.8 to 1.0 hPa one day earlier;
+  - 1.6 to 1.9 hPa four days earlier;
+  - 2.1 to 2.6 hPa five days earlier.
+- **Up to four days ahead.** The levels find 3 to 5 points fewer foehn days at the same false alarms, and the numbers
+  stay within one tenth.
+- **Five days ahead.** The levels find 6 to 10 points fewer foehn days, and the upper north-side numbers are 1 to 2
+  tenths too high.
+- **In the app.** The fifth day is read 4 to 5 days ahead, so the app says that the last day is less certain. The
+  dry-air step keeps its gain at every lead; the cold-air step does not
+  ([Cold air north of the ridge in Tyrol](#cold-air-north-of-the-ridge-in-tyrol)).
+
+### Limits
+
+- **Valley floor only.** The numbers count measured foehn at valley stations. Aloft the foehn wind is stronger and
+  starts earlier. North of the ridge the guides advise against flying from about 4 hPa, where the app may still show
+  "possible".
+- **Not checked:**
+  - night hours;
+  - places between the stations;
+  - launch heights;
+  - models other than ICON.
+- **South Tyrol.** Pressure alone never reaches the "dangerous" level there. Within 15 km of the ridge more pressure
+  does not make foehn at the valley stations more likely.
+- **Outside the region.** East of 12.8 E and at the French and Slovenian edges of the Alps no pair was good enough,
+  so nothing is shown there (below).
 
 ### Where the app shows no foehn
 
@@ -315,7 +427,6 @@ At four stations at the French edge of the Alps the Swiss rule is on for 65 to 8
 2026) and for 30 % of the other days. Other pressure pairs were tried there and at the Slovenian edge, scored on 2023
 against derived foehn days, the bora against the measured wind; none reaches 80 %, so nothing is shown. Abroad, 9 of 13
 valley stations were judged not trustworthy for derived foehn days over the whole year.
-Crest wind and cold-air measures improved the rule too little and are not used.
 
 | Region | Stations | Best pair and limit | Days found | False alarms |
 |---|---|---|---|---|
@@ -338,6 +449,12 @@ Crest wind and cold-air measures improved the rule too little and are not used.
 - Ground temperature in the USA: [U.S. Climate Reference Network](https://www.ncei.noaa.gov/pub/data/uscrn/), NOAA.
 - Lidars and the forecasts used with them: ACTRIS [Cloudnet](https://cloudnet.fmi.fi/), CC BY 4.0.
 - Foehn index of the Swiss automatic stations: [MeteoSwiss open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
+- Hourly station data of Austria: [GeoSphere Austria Data Hub](https://data.hub.geosphere.at/), dataset
+  `klima-v2-1h`.
+- Station data of South Tyrol:
+  [open data of the Autonomous Province of Bolzano](https://geoservices.buergernetz.bz.it/services/meteo/v1/).
+- Hourly observations of Germany:
+  [DWD open data](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/).
 - Innsbruck foehn diagnosis: [ACINN, University of Innsbruck](https://acinn-data.uibk.ac.at/station/1/FOEHN/),
   CC BY 4.0.
 - Derived foehn days: Dürr, B., 2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern.
@@ -346,4 +463,9 @@ Crest wind and cold-air measures improved the rule too little and are not used.
   [doi:10.60669/9bdm-yq93](https://doi.org/10.60669/9bdm-yq93), CC BY 4.0; Météo-France, "Données climatologiques de
   base - horaires", on [data.gouv.fr](https://www.data.gouv.fr/), Licence Ouverte 2.0; for Slovenia the NOAA Integrated
   Surface Database, open to the public.
-- Forecasts and archived forecasts: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0.
+- Forecasts, archived forecasts and earlier runs: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0; for foehn
+  the model `icon_seamless` of DWD.
+- Landing in strong wind:
+  - [DHV-info 170, "Starkwindlanden"](https://fluso.ch/wp-content/uploads/2018/02/6-landeeinteilung-bei-starkwind.pdf);
+  - [DHV-magazin 239, "Windfarben für die Sicherheit"](https://www.dhv.de/media/jahre/2024/07_wetter/Wetterwissen/DHVmagazin_Artikel/Wind/2_2023_239_Windfarben_fuer_die_Sicherheit.pdf);
+  - [SHV, Swiss Glider 09/10 2023, the Vercorin accident](https://www.shv-fsvl.ch/fileadmin/files/redakteure/Allgemein/Sicherheit/Sicherheit/Unfall_Vercorin.pdf).
