@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.domain.foehn
 
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * What the app shows for one hour. [STRONG] is the top level, "dangerous foehn likely": dangerous foehn at the
@@ -16,6 +17,18 @@ const val FOEHN_DRY_AIR_STEP = true
 
 /** The relative humidity at the southern fixed point at or below which an hour counts as dry, percent. */
 const val FOEHN_DRY_MAX_HUMIDITY_PERCENT = 50.0
+
+/**
+ * The cold-air step north of the ridge in the Tyrol sector, up to 65 km (owner, question 131): "likely" and the top
+ * level only on a day without cold air in the Inn valley, and the numbers of such days. Off, the decided tables hold.
+ */
+const val FOEHN_COLD_AIR_STEP = true
+
+/**
+ * An hour has no cold air in the valley when the potential temperature at 2 m at the pass point is at most this much
+ * above that at the north point, K.
+ */
+const val FOEHN_COLD_AIR_MAX_KELVIN = 2.0
 
 /**
  * The top level starts where dangerous foehn comes on this many of 10 such days (owner, question 127: 5). The study
@@ -55,10 +68,31 @@ data class FoehnDryTable(
     val otherDaysDangerTenths: Int,
 )
 
+/** Limits and steps of one kind of day; a null limit is a level that such a day does not reach. */
+data class FoehnSplitTable(
+    val likelyHpa: Double?,
+    val dangerousHpa: Double?,
+    val foehn: List<FoehnStep>,
+    val danger: List<FoehnStep>,
+)
+
+/**
+ * The cold-air tables of a zone north of the ridge: for days without cold air in the valley and for days with it,
+ * from March to October and from November to February. In winter the level stays at "possible" all the same; only
+ * the numbers follow these tables.
+ */
+data class FoehnColdAirTables(
+    val withoutColdAir: FoehnSplitTable,
+    val withColdAir: FoehnSplitTable,
+    val winterWithoutColdAir: FoehnSplitTable,
+    val winterWithColdAir: FoehnSplitTable,
+)
+
 /**
  * The limits and the probability steps of a zone, hPa towards the place. "foehn" counts foehn days at the valley
  * stations of the zone, "danger" dangerous-foehn days: at least 2 hours between 06 and 18 UTC with measured foehn and
- * gusts of 40 km/h or more. The winter steps are for the north side from November to February, [dry] for the south.
+ * gusts of 40 km/h or more. The winter steps are for the north side from November to February, [dry] for the south,
+ * [coldAir] for the north side where the sector has a pass point.
  */
 data class FoehnZoneTable(
     val possibleHpa: Double,
@@ -70,6 +104,7 @@ data class FoehnZoneTable(
     val winterFoehn: List<FoehnStep> = emptyList(),
     val winterDanger: List<FoehnStep> = emptyList(),
     val dry: FoehnDryTable? = null,
+    val coldAir: FoehnColdAirTables? = null,
 )
 
 /** The limits from which the levels hold on a day, hPa towards the place; null for a level the day cannot reach. */
@@ -81,10 +116,12 @@ data class FoehnLimits(val possibleHpa: Double, val likelyHpa: Double?, val stro
  *
  * @property pressureHpa sea-level pressure, hPa
  * @property humidityPercent relative humidity at 2 m, percent
+ * @property temperatureC temperature at 2 m, degrees Celsius
  */
 data class FoehnPointValues(
     val pressureHpa: Map<String, Double> = emptyMap(),
     val humidityPercent: Map<String, Double> = emptyMap(),
+    val temperatureC: Map<String, Double> = emptyMap(),
 ) {
     /** Pressure at [first] minus pressure at [second], or null when one is missing. */
     fun pressureDifferenceHpa(first: FoehnPressurePoint, second: FoehnPressurePoint): Double? {
@@ -142,6 +179,8 @@ data class FoehnProbability(val foehnTenths: Int, val dangerTenths: Int, val dan
  *   18 UTC, or in a zone whose data are too thin for a number
  * @property dry whether the air at the southern point was dry on the day, south of the ridge; null when it does not
  *   count or is not known
+ * @property coldAir whether cold air lay in the valley on the day, north of the ridge where the sector has a pass
+ *   point; null when it does not count or is not known
  */
 data class FoehnDayLevels(
     val signals: Map<Int, FoehnSignal>,
@@ -149,12 +188,14 @@ data class FoehnDayLevels(
     val probability: FoehnProbability?,
     val chart: FoehnChart,
     val dry: Boolean?,
+    val coldAir: Boolean? = null,
 )
 
 /**
  * The rule of the whole region, the same for every month and all five days: the pressure difference across the
  * ridge from `icon_seamless`, against the limits of the zone of the place. North of the ridge winter takes its own
- * table and "possible" at most; south of it the dry-air step decides "likely" and the top level.
+ * table and "possible" at most, and in the Tyrol sector the cold-air step decides "likely" and the top level; south
+ * of it the dry-air step does.
  */
 object FoehnRule {
     /** False for a day the rule gives no level for: that day has no strip and no mark. */
@@ -162,26 +203,30 @@ object FoehnRule {
 
     /** The levels and the numbers of [day] at [place] from its [hours]. */
     fun day(place: FoehnPlace, day: FoehnDayInput, hours: List<FoehnRuleHour>): FoehnDayLevels {
-        val table = place.zone.table
         val towards = hours.associate { it.hour to place.towardsPlace(it.points) }
         val window = day.localDayHours
         val dayHours = hours.filter { it.hour in window }
-        val dry = place.dryDay(dayHours, table)
-        val limits = place.limitsOf(day, dry)
+        val dry = place.dryDay(dayHours)
+        val coldAir = place.coldAirDay(dayHours)
+        val branch = place.branchOf(day, dry, coldAir)
+        val limits = place.limitsOf(branch)
         val signals = towards.mapValues { (_, d) -> d?.let { limits.levelOf(it) } ?: FoehnSignal.NO_DATA }
         val largest = dayHours.mapNotNull { towards[it.hour] }.maxOrNull()
         val missing = window.any { towards[it] == null }
         val level = largest?.let { limits.levelOf(it) } ?: FoehnSignal.NONE
         val daySignal = if (level == FoehnSignal.NONE && missing) FoehnSignal.NO_DATA else level
-        val probability = largest?.let { place.probability(it, day, dry, limits) }
-        val chart = place.chartOf(limits)
-        return FoehnDayLevels(signals, daySignal, probability, chart, dry)
+        val probability = largest?.let { place.probability(it, branch, limits) }
+        return FoehnDayLevels(signals, daySignal, probability, place.chartOf(limits), dry, coldAir)
     }
 
-    /** The limits the sheet draws on a day without values, as on a day whose air is dry. */
+    /** The limits the sheet draws on a day without values: as on a day with dry air and no cold air in the valley. */
     fun chart(place: FoehnPlace, day: FoehnDayInput): FoehnChart {
-        val limits = place.limitsOf(day, dry = true.takeIf { place.usesDryAir })
-        return place.chartOf(limits)
+        val branch = place.branchOf(
+            day,
+            dry = true.takeIf { place.usesDryAir },
+            coldAir = false.takeIf { place.usesColdAir },
+        )
+        return place.chartOf(place.limitsOf(branch))
     }
 
     private fun FoehnPlace.chartOf(limits: FoehnLimits) = FoehnChart(
@@ -192,48 +237,43 @@ object FoehnRule {
         strongHpa = limits.strongHpa,
     )
 
-    private val FoehnPlace.usesDryAir: Boolean get() = FOEHN_DRY_AIR_STEP && zone.table.dry != null
-
-    private fun FoehnPlace.towardsPlace(points: FoehnPointValues): Double? {
-        val difference = points.pressureDifferenceHpa(sector.south, sector.north)?.takeIf(Double::isFinite)
-        return difference?.let { if (zone.side == RidgeSide.NORTH) it else -it }
-    }
-
-    /**
-     * True when some hour of the day has the pressure for a level and dry air at the southern point, false when the
-     * hours with that pressure all have moist air or there are none, null when it does not count or a humidity is
-     * missing.
-     */
-    private fun FoehnPlace.dryDay(dayHours: List<FoehnRuleHour>, table: FoehnZoneTable): Boolean? {
-        if (!usesDryAir) return null
-        val candidates = dayHours.filter { hour -> towardsPlace(hour.points)?.let { it >= table.possibleHpa } == true }
-        val humidities = candidates.map { it.points.humidityPercent[sector.south.name] }
-        return when {
-            humidities.any { it != null && it <= FOEHN_DRY_MAX_HUMIDITY_PERCENT } -> true
-            humidities.any { it == null } -> null
-            else -> false
-        }
-    }
-
-    private fun FoehnPlace.limitsOf(day: FoehnDayInput, dry: Boolean?): FoehnLimits {
+    /** The limits and numbers that hold on [day] at the place, by its season, dry air and cold air. */
+    private fun FoehnPlace.branchOf(day: FoehnDayInput, dry: Boolean?, coldAir: Boolean?): Branch {
         val table = zone.table
         val dryTable = table.dry.takeIf { usesDryAir }
+        val coldTables = table.coldAir.takeIf { usesColdAir && coldAir != null }
+        val winter = zone.side == RidgeSide.NORTH && day.month in FOEHN_WINTER_MONTHS
         return when {
-            zone.side == RidgeSide.NORTH && day.month in FOEHN_WINTER_MONTHS ->
-                FoehnLimits(table.possibleHpa, likelyHpa = null, strongHpa = null)
-            dryTable != null && dry == true -> FoehnLimits(
-                table.possibleHpa,
+            winter && coldTables != null ->
+                Branch.of(if (coldAir == true) coldTables.winterWithColdAir else coldTables.winterWithoutColdAir)
+                    .copy(likelyHpa = null, dangerousHpa = null)
+            winter -> Branch(null, null, null, table.winterFoehn::at, table.winterDanger::at)
+            coldTables != null ->
+                Branch.of(if (coldAir == true) coldTables.withColdAir else coldTables.withoutColdAir)
+            dryTable != null && dry == true -> Branch(
                 dryTable.likelyHpa,
-                dangerousLimit(dryTable.dangerousHpa, dryTable.dangerousFromThreeTenthsHpa, dryTable.likelyHpa),
+                dryTable.dangerousHpa,
+                dryTable.dangerousFromThreeTenthsHpa,
+                dryTable.foehn::at,
+                dryTable.danger::at,
             )
-            dryTable != null && dry == false -> FoehnLimits(table.possibleHpa, null, null)
-            else -> FoehnLimits(
-                table.possibleHpa,
+            dryTable != null && dry == false ->
+                Branch(null, null, null, { dryTable.otherDaysFoehnTenths }, { dryTable.otherDaysDangerTenths })
+            else -> Branch(
                 table.likelyHpa,
-                dangerousLimit(table.dangerousHpa, table.dangerousFromThreeTenthsHpa, table.likelyHpa),
+                table.dangerousHpa,
+                table.dangerousFromThreeTenthsHpa,
+                table.foehn::at,
+                table.danger::at,
             )
         }
     }
+
+    private fun FoehnPlace.limitsOf(branch: Branch): FoehnLimits = FoehnLimits(
+        zone.table.possibleHpa,
+        branch.likelyHpa,
+        dangerousLimit(branch.dangerousHpa, branch.dangerousFromThreeTenthsHpa, branch.likelyHpa),
+    )
 
     /** The top level never starts below "likely", and not without it. */
     private fun dangerousLimit(fromFiveTenths: Double?, fromThreeTenths: Double?, likely: Double?): Double? {
@@ -248,23 +288,11 @@ object FoehnRule {
         else -> FoehnSignal.NONE
     }
 
-    private fun FoehnPlace.probability(
-        largest: Double,
-        day: FoehnDayInput,
-        dry: Boolean?,
-        limits: FoehnLimits,
-    ): FoehnProbability? {
-        val table = zone.table
+    private fun FoehnPlace.probability(largest: Double, branch: Branch, limits: FoehnLimits): FoehnProbability? {
         val level = limits.levelOf(largest)
         if (!zone.hasNumber || level == FoehnSignal.NONE) return null
-        val dryTable = table.dry.takeIf { usesDryAir }
-        val (foehn, danger) = when {
-            zone.side == RidgeSide.NORTH && day.month in FOEHN_WINTER_MONTHS ->
-                table.winterFoehn.at(largest) to table.winterDanger.at(largest)
-            dryTable != null && dry == true -> dryTable.foehn.at(largest) to dryTable.danger.at(largest)
-            dryTable != null && dry == false -> dryTable.otherDaysFoehnTenths to dryTable.otherDaysDangerTenths
-            else -> table.foehn.at(largest) to table.danger.at(largest)
-        }
+        val foehn = branch.foehn(largest)
+        val danger = branch.danger(largest)
         val foehnCap = if (level < FoehnSignal.LIKELY) FOEHN_MAX_TENTHS_BELOW_LEVEL else FOEHN_MAX_SHOWN_TENTHS
         val dangerCap = if (level < FoehnSignal.STRONG) FOEHN_MAX_TENTHS_BELOW_LEVEL else danger
         return FoehnProbability(
@@ -274,10 +302,100 @@ object FoehnRule {
         )
     }
 
-    private fun List<FoehnStep>.at(towardsPlace: Double): Int = lastOrNull { towardsPlace >= it.fromHpa }?.tenths ?: 0
+    /** The limits and the numbers of one kind of day; a null limit is a level it does not reach. */
+    private data class Branch(
+        val likelyHpa: Double?,
+        val dangerousHpa: Double?,
+        val dangerousFromThreeTenthsHpa: Double?,
+        val foehn: (Double) -> Int,
+        val danger: (Double) -> Int,
+    ) {
+        companion object {
+            fun of(table: FoehnSplitTable) =
+                Branch(table.likelyHpa, table.dangerousHpa, null, table.foehn::at, table.danger::at)
+        }
+    }
 
     private const val DANGEROUS_FROM_THREE = 3
 }
+
+private val FoehnPlace.usesDryAir: Boolean get() = FOEHN_DRY_AIR_STEP && zone.table.dry != null
+
+private val FoehnPlace.usesColdAir: Boolean
+    get() = sector.needsTemperature && zone.side == RidgeSide.NORTH && zone.table.coldAir != null
+
+private fun FoehnPlace.towardsPlace(points: FoehnPointValues): Double? {
+    val difference = points.pressureDifferenceHpa(sector.south, sector.north)?.takeIf(Double::isFinite)
+    return difference?.let { if (zone.side == RidgeSide.NORTH) it else -it }
+}
+
+/** The hours whose pressure reaches the lowest limit: the hours the dry-air and cold-air steps look at. */
+private fun FoehnPlace.candidateHours(dayHours: List<FoehnRuleHour>): List<FoehnRuleHour> =
+    dayHours.filter { hour -> towardsPlace(hour.points)?.let { it >= zone.table.possibleHpa } == true }
+
+/**
+ * True when some hour of the day has the pressure for a level and dry air at the southern point, false when the
+ * hours with that pressure all have moist air or there are none, null when it does not count or a humidity is
+ * missing.
+ */
+private fun FoehnPlace.dryDay(dayHours: List<FoehnRuleHour>): Boolean? {
+    if (!usesDryAir) return null
+    val humidities = candidateHours(dayHours).map { it.points.humidityPercent[sector.south.name] }
+    return when {
+        humidities.any { it != null && it <= FOEHN_DRY_MAX_HUMIDITY_PERCENT } -> true
+        humidities.any { it == null } -> null
+        else -> false
+    }
+}
+
+/**
+ * False when some hour of the day has the pressure for a level and no cold air in the valley: the potential
+ * temperature at the pass point at most [FOEHN_COLD_AIR_MAX_KELVIN] above that at the north point. True when the
+ * hours with that pressure all have cold air, null when it does not count or a temperature is missing. A day
+ * without the pressure for a level has no level either way; it counts as without cold air when it has the
+ * temperatures, so that its sheet draws the limits of the season.
+ */
+private fun FoehnPlace.coldAirDay(dayHours: List<FoehnRuleHour>): Boolean? {
+    val pass = sector.pass
+    if (!usesColdAir || pass == null) return null
+    val candidates = candidateHours(dayHours)
+    val excess = candidates.map { it.points.potentialTemperatureExcessK(pass, sector.north) }
+    return when {
+        candidates.isEmpty() ->
+            false.takeIf { dayHours.any { it.points.potentialTemperatureExcessK(pass, sector.north) != null } }
+        excess.any { it != null && it <= FOEHN_COLD_AIR_MAX_KELVIN } -> false
+        excess.any { it == null } -> null
+        else -> true
+    }
+}
+
+/** The tenths of the step that [towardsPlace] hPa reaches, 0 below the first. */
+internal fun List<FoehnStep>.at(towardsPlace: Double): Int = lastOrNull { towardsPlace >= it.fromHpa }?.tenths ?: 0
+
+/**
+ * The potential temperature at 2 m at [upper] minus that at [lower], K, from their temperatures and heights with the
+ * pressure of the standard atmosphere, as the study took it; null when a value or a height is missing.
+ */
+fun FoehnPointValues.potentialTemperatureExcessK(upper: FoehnPressurePoint, lower: FoehnPressurePoint): Double? {
+    val upperTheta = potentialTemperatureAt(upper)
+    val lowerTheta = potentialTemperatureAt(lower)
+    return if (upperTheta != null && lowerTheta != null) upperTheta - lowerTheta else null
+}
+
+private fun FoehnPointValues.potentialTemperatureAt(point: FoehnPressurePoint): Double? {
+    val celsius = temperatureC[point.name]?.takeIf(Double::isFinite)
+    val elevation = point.elevationM
+    if (celsius == null || elevation == null) return null
+    val pressure = STANDARD_SEA_LEVEL_HPA * (1.0 - STANDARD_LAPSE_PER_M * elevation).pow(STANDARD_EXPONENT)
+    return (celsius + KELVIN_OFFSET) * (REFERENCE_HPA / pressure).pow(POISSON_EXPONENT)
+}
+
+private const val STANDARD_SEA_LEVEL_HPA = 1013.25
+private const val STANDARD_LAPSE_PER_M = 2.25577e-5
+private const val STANDARD_EXPONENT = 5.25588
+private const val KELVIN_OFFSET = 273.15
+private const val REFERENCE_HPA = 1000.0
+private const val POISSON_EXPONENT = 0.2857
 
 /** The limits and steps of the zone. */
 val FoehnZone.table: FoehnZoneTable get() = requireNotNull(FOEHN_ZONE_TABLES[this]) { "$name has no table" }

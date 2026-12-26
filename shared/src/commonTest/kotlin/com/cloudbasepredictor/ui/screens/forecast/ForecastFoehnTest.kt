@@ -207,12 +207,13 @@ class ForecastFoehnTest {
             listOf("Foehn likely · 6 of 10", "likely · 6/10", "6/10"),
             innsbruck.foehn.stripLabels(englishForecastFoehnStrings),
         )
-        assertEquals(listOf(2.5, 6.0, 8.5), innsbruck.foehn.days.first().limits)
+        // The simulated air is mixed through to Brenner: the limits of a day without cold air in the valley.
+        assertEquals(listOf(2.5, 5.0, 7.5), innsbruck.foehn.days.first().limits)
         assertEquals(
             listOf(
-                Triple(2.5, 6.0, FoehnSignal.POSSIBLE),
-                Triple(6.0, 8.5, FoehnSignal.LIKELY),
-                Triple(8.5, Double.MAX_VALUE, FoehnSignal.STRONG),
+                Triple(2.5, 5.0, FoehnSignal.POSSIBLE),
+                Triple(5.0, 7.5, FoehnSignal.LIKELY),
+                Triple(7.5, Double.MAX_VALUE, FoehnSignal.STRONG),
             ),
             levelBands(innsbruck.foehn.days.first()),
         )
@@ -281,9 +282,10 @@ class ForecastFoehnTest {
 
     @Test
     fun aDayOf0Of10ShowsTheWordAloneOnTheChipAndTheStrip() {
-        // Innsbruck in January at 3 hPa: possible, and foehn came on 0 of 10 such winter days.
+        // Innsbruck in January at 2.5 hPa without cold air in the valley: possible, and foehn came on 0 of 10 such
+        // winter days.
         val innsbruck = ForecastFoehnPreviewData.innsbruck
-        val state = ForecastFoehnPreviewData.pressureDayState(innsbruck, "2027-01-12") { 3.0 }
+        val state = ForecastFoehnPreviewData.pressureDayState(innsbruck, "2027-01-12") { 2.5 }
         val chips = listOf(ForecastDayChipUiModel(title = "Tue", subtitle = "12 Jan", date = "2027-01-12"))
 
         val presentation = assertNotNull(buildForecastFoehn(state, chips, selectedDayIndex = 0))

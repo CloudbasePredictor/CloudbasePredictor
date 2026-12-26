@@ -41,24 +41,39 @@ class FoehnPressureRequestTest {
     }
 
     @Test
-    fun tyrolAsksForItsTwoPointsWithTheirHumidity() = runTest {
+    fun tyrolAsksForItsPairAndThePassWithHumidityAndTemperatureInTheSameRequest() = runTest {
         val series = source { json(TYROL_ANSWER) }.getFoehnPressure(FoehnSector.TYROL)
 
         val url = requests.single().url
-        assertEquals("46.50000,47.26000", url.parameters["latitude"], "Bolzano, then Innsbruck")
-        assertEquals("11.35000,11.39000", url.parameters["longitude"])
-        assertEquals("pressure_msl,relative_humidity_2m", url.parameters["hourly"])
+        assertEquals("46.50000,47.26000,47.00000", url.parameters["latitude"], "Bolzano, Innsbruck, then Brenner")
+        assertEquals("11.35000,11.39000,11.51000", url.parameters["longitude"])
+        assertEquals("pressure_msl,relative_humidity_2m,temperature_2m", url.parameters["hourly"])
         assertEquals(
             setOf("latitude", "longitude", "hourly", "models", "forecast_days", "timezone"),
             url.parameters.names(),
         )
-        assertEquals(listOf("Bolzano", "Innsbruck"), series.points)
+        assertEquals(listOf("Bolzano", "Innsbruck", "Brenner"), series.points)
+        assertEquals(true, series.withTemperature)
         val hour = series.hours.single()
-        assertEquals(listOf(1010.0, 1014.5), hour.pressureHpa)
-        assertEquals(listOf(35.0, null), hour.humidityPercent)
+        assertEquals(listOf(1010.0, 1014.5, 1012.0), hour.pressureHpa)
+        assertEquals(listOf(35.0, null, 80.0), hour.humidityPercent)
+        assertEquals(listOf(21.0, 12.0, null), hour.temperatureC)
         val values = series.valuesAt(hour)
         assertEquals(-4.5, values.sectorDifferenceHpa(FoehnSector.TYROL)!!, 1e-9)
-        assertEquals(mapOf("Bolzano" to 35.0), values.humidityPercent, "Innsbruck has no humidity in this answer")
+        assertEquals(mapOf("Bolzano" to 35.0, "Brenner" to 80.0), values.humidityPercent, "none at Innsbruck")
+        assertEquals(mapOf("Bolzano" to 21.0, "Innsbruck" to 12.0), values.temperatureC, "none at Brenner")
+    }
+
+    @Test
+    fun aTyrolAnswerWithoutTemperatureIsInvalidButTheSwissOneNeedsNone() = runTest {
+        val withoutTemperature = listOf(tyrolPoint(1010.0, 35.0), tyrolPoint(1014.5, 60.0), tyrolPoint(1012.0, 80.0))
+            .joinToString(",", prefix = "[", postfix = "]")
+        assertFailsWith<InvalidRemoteDataException> {
+            source { json(withoutTemperature) }.getFoehnPressure(FoehnSector.TYROL)
+        }
+
+        source { json(ANSWER) }.getFoehnPressure(FoehnSector.SWISS)
+        assertEquals("pressure_msl,relative_humidity_2m", requests.single().url.parameters["hourly"])
     }
 
     @Test
@@ -135,12 +150,21 @@ class FoehnPressureRequestTest {
             """[{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1026.3]}},""" +
                 """{"hourly":{"time":["2026-12-24T00:00"],"pressure_msl":[1029.5]}}]"""
 
-        fun tyrolPoint(pressure: Double, humidity: Double?) =
+        fun tyrolPoint(
+            pressure: Double,
+            humidity: Double?,
+            temperature: Double? = null,
+            withTemperature: Boolean = false,
+        ) =
             """{"hourly":{"time":["2026-12-24T12:00"],"pressure_msl":[$pressure],""" +
-                """"relative_humidity_2m":[$humidity]}}"""
+                """"relative_humidity_2m":[$humidity]""" +
+                (if (withTemperature) ""","temperature_2m":[$temperature]""" else "") + "}}"
 
-        val TYROL_ANSWER = listOf(tyrolPoint(1010.0, 35.0), tyrolPoint(1014.5, null))
-            .joinToString(",", prefix = "[", postfix = "]")
+        val TYROL_ANSWER = listOf(
+            tyrolPoint(1010.0, 35.0, 21.0, withTemperature = true),
+            tyrolPoint(1014.5, null, 12.0, withTemperature = true),
+            tyrolPoint(1012.0, 80.0, null, withTemperature = true),
+        ).joinToString(",", prefix = "[", postfix = "]")
     }
 }
 

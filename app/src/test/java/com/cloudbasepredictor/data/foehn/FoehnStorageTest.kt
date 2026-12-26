@@ -75,6 +75,7 @@ class FoehnStorageTest {
         sectorKey = sector.key,
         points = sector.points.map { it.name },
         withHumidity = sector.needsHumidity,
+        withTemperature = sector.needsTemperature,
         hours = (24..28).flatMap { day ->
             (0..23).map { hour ->
                 FoehnPressureHour(

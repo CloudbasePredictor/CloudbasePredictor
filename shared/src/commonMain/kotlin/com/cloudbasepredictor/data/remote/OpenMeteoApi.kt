@@ -26,8 +26,9 @@ interface OpenMeteoApi {
     ): OpenMeteoHourlyForecastResponse
 
     /**
-     * Hourly sea-level pressure, and with [withHumidity] the 2 m relative humidity, at a few fixed points, one answer
-     * per point in the order of [points]. The service counts each point as a call, the second variable is free.
+     * Hourly sea-level pressure, with [withHumidity] the 2 m relative humidity and with [withTemperature] the 2 m
+     * temperature, at a few fixed points, one answer per point in the order of [points]. The service counts each point
+     * as a call; a few more variables are free.
      */
     suspend fun getSeaLevelPressure(
         points: List<GeoPoint>,
@@ -35,6 +36,7 @@ interface OpenMeteoApi {
         forecastDays: Int,
         timezone: String,
         withHumidity: Boolean = false,
+        withTemperature: Boolean = false,
     ): List<OpenMeteoPressureResponse>
 }
 
@@ -74,12 +76,18 @@ class KtorOpenMeteoApi(
         forecastDays: Int,
         timezone: String,
         withHumidity: Boolean,
+        withTemperature: Boolean,
     ): List<OpenMeteoPressureResponse> {
+        val variables = listOfNotNull(
+            PRESSURE_MSL,
+            RELATIVE_HUMIDITY_2M.takeIf { withHumidity },
+            TEMPERATURE_2M.takeIf { withTemperature },
+        )
         return executeJsonRequest(maxRetries = FORECAST_MAX_RETRIES) {
             httpClient.get(forecastEndpoint) {
                 parameter("latitude", points.joinToString(",") { it.latitude.toCoordinateText() })
                 parameter("longitude", points.joinToString(",") { it.longitude.toCoordinateText() })
-                parameter("hourly", if (withHumidity) "$PRESSURE_MSL,$RELATIVE_HUMIDITY_2M" else PRESSURE_MSL)
+                parameter("hourly", variables.joinToString(","))
                 parameter("models", model)
                 parameter("forecast_days", forecastDays)
                 parameter("timezone", timezone)
@@ -92,7 +100,10 @@ class KtorOpenMeteoApi(
 @Serializable
 data class OpenMeteoPressureResponse(val hourly: OpenMeteoPressureHourly)
 
-/** Local times as yyyy-MM-ddTHH:mm, the sea-level pressure at them, hPa, and when asked for the humidity, percent. */
+/**
+ * Local times as yyyy-MM-ddTHH:mm, the sea-level pressure at them, hPa, and when asked for the humidity, percent, and
+ * the temperature, degrees Celsius.
+ */
 @Serializable
 data class OpenMeteoPressureHourly(
     val time: List<String>,
@@ -100,10 +111,13 @@ data class OpenMeteoPressureHourly(
     val pressureMsl: List<Double?>,
     @SerialName(RELATIVE_HUMIDITY_2M)
     val relativeHumidity2m: List<Double?>? = null,
+    @SerialName(TEMPERATURE_2M)
+    val temperature2m: List<Double?>? = null,
 )
 
 internal const val PRESSURE_MSL = "pressure_msl"
 internal const val RELATIVE_HUMIDITY_2M = "relative_humidity_2m"
+internal const val TEMPERATURE_2M = "temperature_2m"
 
 data class GeoPoint(val latitude: Double, val longitude: Double)
 

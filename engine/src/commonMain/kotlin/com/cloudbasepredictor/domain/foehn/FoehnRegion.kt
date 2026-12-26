@@ -1,7 +1,12 @@
 package com.cloudbasepredictor.domain.foehn
 
-/** A fixed point whose sea-level pressure, and humidity, enter the foehn rule. */
-data class FoehnPressurePoint(val name: String, val coordinate: GeoCoordinate)
+/**
+ * A fixed point whose sea-level pressure, humidity or temperature enter the foehn rule.
+ *
+ * @property elevationM the height of the point as the study took it from the model's answer, for the potential
+ *   temperature; null where the rule needs no temperature there
+ */
+data class FoehnPressurePoint(val name: String, val coordinate: GeoCoordinate, val elevationM: Double? = null)
 
 /**
  * A stretch of the Alps between two longitudes with its own pair of pressure points. The pressure difference is
@@ -9,6 +14,8 @@ data class FoehnPressurePoint(val name: String, val coordinate: GeoCoordinate)
  * `icon_seamless`.
  *
  * @property key stable name, used to save the answer
+ * @property pass a point on the main ridge whose 2 m temperature against that of [north] tells whether cold air lies
+ *   in the valley, for the cold-air step; null in a sector without it
  */
 enum class FoehnSector(
     val key: String,
@@ -16,6 +23,7 @@ enum class FoehnSector(
     val eastLongitude: Double,
     val south: FoehnPressurePoint,
     val north: FoehnPressurePoint,
+    val pass: FoehnPressurePoint? = null,
 ) {
     /** Valais to the Grisons, Lugano - Zurich-Kloten. */
     SWISS(
@@ -32,15 +40,19 @@ enum class FoehnSector(
         westLongitude = 9.8,
         eastLongitude = 12.8,
         south = FoehnPressurePoint("Bolzano", GeoCoordinate(latitude = 46.50, longitude = 11.35)),
-        north = FoehnPressurePoint("Innsbruck", GeoCoordinate(latitude = 47.26, longitude = 11.39)),
+        north = FoehnPressurePoint("Innsbruck", GeoCoordinate(latitude = 47.26, longitude = 11.39), elevationM = 584.0),
+        pass = FoehnPressurePoint("Brenner", GeoCoordinate(latitude = 47.00, longitude = 11.51), elevationM = 1598.0),
     ),
     ;
 
     /** The fixed points of the request, in its order. */
-    val points: List<FoehnPressurePoint> get() = listOf(south, north)
+    val points: List<FoehnPressurePoint> get() = listOfNotNull(south, north, pass?.takeIf { needsTemperature })
 
     /** The request asks for the relative humidity at the points too, for the dry-air step. */
     val needsHumidity: Boolean get() = FOEHN_DRY_AIR_STEP
+
+    /** The request asks for the 2 m temperature at the points too, for the cold-air step. */
+    val needsTemperature: Boolean get() = FOEHN_COLD_AIR_STEP && pass != null
 }
 
 /**

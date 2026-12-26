@@ -66,7 +66,8 @@ object ForecastFoehnPreviewData {
 
     /**
      * One day at [at] on [date] whose pressure difference south minus north is [difference] hPa in each local hour,
-     * with the dry air south of the ridge in every hour.
+     * with the dry air south of the ridge in every hour and, where the rule takes the 2 m temperature, the air north of
+     * the ridge mixed through to the pass: no cold air in the valley.
      */
     fun pressureDayState(at: FoehnPlace, date: String, difference: (hour: Int) -> Double): FoehnState.Ready {
         val hours = (0 until 24).map { hour ->
@@ -78,6 +79,11 @@ object ForecastFoehnPreviewData {
                         at.sector.north.name to 1010.0,
                     ),
                     humidityPercent = mapOf(at.sector.south.name to 35.0, at.sector.north.name to 70.0),
+                    temperatureC = buildMap {
+                        put(at.sector.south.name, 20.0)
+                        put(at.sector.north.name, 15.0)
+                        at.sector.pass?.let { put(it.name, 5.0) }
+                    },
                 ),
             )
         }

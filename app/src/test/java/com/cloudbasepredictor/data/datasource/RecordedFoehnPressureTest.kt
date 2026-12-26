@@ -58,7 +58,7 @@ class RecordedFoehnPressureTest {
     }
 
     @Test
-    fun bothSectorsKeepTheirRecordedHoursHumidityAndSeason() {
+    fun bothSectorsKeepTheirRecordedHoursHumidityAndSeasonButNoTemperature() {
         FoehnSector.entries.forEach { sector ->
             val series = recordedFoehnPressureSeries(recording.points, sector, DECEMBER_26, recording.meta!!.days)
 
@@ -66,8 +66,14 @@ class RecordedFoehnPressureTest {
             assertEquals(sector.points.map { it.name }, series.points)
             assertEquals(DAYS * HOURS_PER_DAY, series.hours.size)
             assertEquals("2026-12-26", series.hours.first().date)
-            assertTrue(series.hours.all { hour -> hour.pressureHpa.all { it != null } })
-            assertTrue(series.hours.all { it.humidityPercent.size == 2 && it.humidityPercent.all { h -> h != null } })
+            // The recording has the south and the north point; the pass of the cold-air step stays missing.
+            val recorded = listOf(sector.south, sector.north).map { sector.points.indexOf(it) }
+            assertTrue(series.hours.all { hour -> recorded.all { hour.pressureHpa[it] != null } })
+            assertTrue(series.hours.all { hour -> recorded.all { hour.humidityPercent[it] != null } })
+            assertEquals(sector.needsTemperature, series.withTemperature)
+            val pass = sector.pass?.let { sector.points.indexOf(it) }?.takeIf { it >= 0 }
+            assertTrue(series.hours.all { hour -> pass == null || hour.pressureHpa[pass] == null })
+            assertTrue(series.hours.all { hour -> hour.temperatureC.all { it == null } })
             assertEquals("2024-09-26", series.ruleDates["2026-12-28"])
         }
     }

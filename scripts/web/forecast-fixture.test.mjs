@@ -44,3 +44,20 @@ test("the south point has dry air on the day of north foehn", () => {
   assert.equal(south.hourly.relative_humidity_2m[12], 70); // Moist on a day of south foehn.
   assert.equal(south.hourly.relative_humidity_2m[4 * 24 + 13], null);
 });
+
+test("tyrol also asks for the 2 m temperature at Brenner, and the answer has no cold air in the valley", () => {
+  const tyrol = new URL(request);
+  tyrol.searchParams.set("latitude", "46.5,47.26,47.0");
+  tyrol.searchParams.set("longitude", "11.35,11.39,11.51");
+  tyrol.searchParams.set("hourly", "pressure_msl,relative_humidity_2m,temperature_2m");
+  assert.equal(isFoehnPressureRequest(tyrol), true);
+
+  const now = new Date("2026-07-10T23:30:00Z");
+  const points = JSON.parse(foehnPressureBody(tyrol, now));
+  assert.equal(points.length, 3);
+  const [south, north, pass] = points.map((point) => point.hourly.temperature_2m);
+  assert.deepEqual([south[12], north[12], pass[12]], [20, 15, 5]);
+  assert.equal(pass[4 * 24 + 13], null);
+  // Without the temperature in the request, the answer has none.
+  assert.equal(JSON.parse(foehnPressureBody(request, now))[0].hourly.temperature_2m, undefined);
+});

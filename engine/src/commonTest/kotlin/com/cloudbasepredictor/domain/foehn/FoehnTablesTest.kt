@@ -57,6 +57,22 @@ class FoehnTablesTest {
                         otherDaysDangerTenths = tenths(dry.obj("otherDays").number("danger")),
                     )
                 },
+                coldAir = zone.objOrNull("coldAir")?.let { cold ->
+                    fun split(kind: String) = cold.obj(kind).let { side ->
+                        FoehnSplitTable(
+                            likelyHpa = side.obj("limits").numberOrNull("likely"),
+                            dangerousHpa = side.obj("limits").numberOrNull("dangerousFrom5"),
+                            foehn = side.steps("foehn", possible),
+                            danger = side.steps("danger", possible),
+                        )
+                    }
+                    FoehnColdAirTables(
+                        withoutColdAir = split("withoutColdAir"),
+                        withColdAir = split("withColdAir"),
+                        winterWithoutColdAir = split("winterWithoutColdAir"),
+                        winterWithColdAir = split("winterWithColdAir"),
+                    )
+                },
             )
             assertEquals(expected, table, name)
         }
@@ -70,6 +86,9 @@ class FoehnTablesTest {
             // North of the ridge winter has its own table, south of it the dry-air step.
             assertEquals(side == RidgeSide.NORTH, zone.objOrNull("winter") != null)
             assertEquals(side == RidgeSide.SOUTH, zone.objOrNull("dry") != null)
+            // The cold-air step was asked for north of the ridge up to 65 km.
+            val coldAirZones = setOf(FoehnZone.NORTH_RIDGE.name, FoehnZone.NORTH_VALLEY.name)
+            assertEquals(zone.text("zone") in coldAirZones, zone.objOrNull("coldAir") != null)
         }
     }
 

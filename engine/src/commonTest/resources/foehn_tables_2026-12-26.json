@@ -14,7 +14,9 @@
   "minDays": 15,
   "dryMaxHumidityPercent": 50.0,
   "rows": "[from hPa towards the place, share of days], from the row that holds the lowest limit up; the first row may start below the limit, its step starts at the limit. otherDays: the share of the other days",
-  "seasons": "season: March to October; winter: November to February, north of the ridge"
+  "seasons": "season: March to October; winter: November to February, north of the ridge",
+  "coldAirMade": "2026-12-26T04:44:56Z",
+  "coldAir": "north of the ridge, Tyrol sector, up to 65 km: a day has no cold air in the valley when in some hour between 06 and 18 UTC D reaches the lowest limit and the potential temperature at 2 m at the Brenner pass point (47.00 N, 11.51 E, 1,598 m) is at most 2 K above that at Innsbruck (584 m); withoutColdAir holds on such days, withColdAir on the other days with a level; fitted on both north sectors together, March to October and November to February"
  },
  "zones": [
   {
@@ -65,6 +67,79 @@
      [6.0, 0.2642],
      [8.0, 0.3095]
     ]
+   },
+   "coldAir": {
+    "withoutColdAir": {
+     "limits": {
+      "likely": 2.0,
+      "dangerousFrom5": 7.0
+     },
+     "foehn": [
+      [1.5, 0.23076923076923078],
+      [2.0, 0.5],
+      [3.0, 0.616822429906542],
+      [4.0, 0.7068965517241379],
+      [5.0, 0.7314814814814815],
+      [6.0, 0.8296296296296296]
+     ],
+     "danger": [
+      [1.5, 0.038461538461538464],
+      [2.0, 0.044444444444444446],
+      [3.0, 0.205607476635514],
+      [4.0, 0.2459016393442623],
+      [4.5, 0.26851851851851855],
+      [5.5, 0.4205607476635514],
+      [7.0, 0.6626506024096386]
+     ]
+    },
+    "withColdAir": {
+     "limits": {
+      "likely": null,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [1.5, 0.29464285714285715],
+      [2.0, 0.36486486486486486],
+      [2.5, 0.4339622641509434]
+     ],
+     "danger": [
+      [1.5, 0.026785714285714284],
+      [2.0, 0.0945945945945946],
+      [2.5, 0.1761006289308176]
+     ]
+    },
+    "winterWithoutColdAir": {
+     "limits": {
+      "likely": 6.5,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [2.0, 0.45901639344262296],
+      [6.5, 0.6666666666666666]
+     ],
+     "danger": [
+      [2.0, 0.16981132075471697],
+      [6.0, 0.42696629213483145]
+     ]
+    },
+    "winterWithColdAir": {
+     "limits": {
+      "likely": null,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [1.5, 0.06862745098039216],
+      [2.5, 0.09782608695652174],
+      [3.5, 0.1592920353982301],
+      [5.0, 0.22784810126582278]
+     ],
+     "danger": [
+      [1.5, 0.010309278350515464],
+      [3.5, 0.02702702702702703],
+      [4.5, 0.10416666666666667],
+      [6.0, 0.15841584158415842]
+     ]
+    }
    }
   },
   {
@@ -120,6 +195,88 @@
      [7.0, 0.1538],
      [9.0, 0.3122]
     ]
+   },
+   "coldAir": {
+    "withoutColdAir": {
+     "limits": {
+      "likely": 5.0,
+      "dangerousFrom5": 7.5
+     },
+     "foehn": [
+      [2.5, 0.20089285714285715],
+      [3.0, 0.27089337175792505],
+      [3.5, 0.35738831615120276],
+      [4.0, 0.42039800995024873],
+      [4.5, 0.4222222222222222],
+      [5.0, 0.5],
+      [6.0, 0.6265060240963856],
+      [7.5, 0.6794258373205742],
+      [8.5, 0.8104956268221575]
+     ],
+     "danger": [
+      [2.5, 0.044642857142857144],
+      [3.0, 0.07780979827089338],
+      [3.5, 0.08247422680412371],
+      [4.0, 0.15760111576011157],
+      [5.0, 0.22816901408450704],
+      [5.5, 0.2556390977443609],
+      [6.0, 0.3393574297188755],
+      [7.5, 0.5167464114832536],
+      [8.5, 0.7201166180758017]
+     ]
+    },
+    "withColdAir": {
+     "limits": {
+      "likely": null,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [2.5, 0.07936507936507936],
+      [4.0, 0.16442048517520216]
+     ],
+     "danger": [
+      [2.5, 0.007518796992481203],
+      [3.0, 0.009852216748768473],
+      [4.0, 0.03773584905660377]
+     ]
+    },
+    "winterWithoutColdAir": {
+     "limits": {
+      "likely": 9.0,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [3.0, 0.11904761904761904],
+      [3.5, 0.3086816720257235],
+      [6.5, 0.4281150159744409],
+      [9.0, 0.5172413793103449]
+     ],
+     "danger": [
+      [3.0, 0.07352941176470588],
+      [4.0, 0.18596491228070175],
+      [6.5, 0.24920127795527156],
+      [9.0, 0.4200626959247649]
+     ]
+    },
+    "winterWithColdAir": {
+     "limits": {
+      "likely": null,
+      "dangerousFrom5": null
+     },
+     "foehn": [
+      [2.5, 0.00819672131147541],
+      [3.0, 0.03007518796992481],
+      [3.5, 0.05167173252279635],
+      [4.0, 0.06711409395973154],
+      [6.0, 0.08206686930091185]
+     ],
+     "danger": [
+      [2.5, 0.004098360655737705],
+      [3.0, 0.012531328320802004],
+      [3.5, 0.019553072625698324],
+      [6.0, 0.037993920972644375]
+     ]
+    }
    }
   },
   {

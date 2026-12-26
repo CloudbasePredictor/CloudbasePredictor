@@ -69,6 +69,8 @@ internal class RecordedFoehnPoint(
  * thunderstorm in the evening of the first day, which the rule would take for foehn. Dates move like those of the
  * forecast: the first recorded day is today in [FOEHN_TIME_ZONE]. Each day keeps the month and clock of the day it
  * was recorded on ([days]), so the foehn day of September shows its level and numbers of September in any month.
+ * The recording has no 2 m temperature and no pass point: their values stay missing, so the cold-air step does not
+ * apply and the rule takes its tables without it.
  */
 internal fun recordedFoehnPressureSeries(
     points: List<RecordedFoehnPoint>,
@@ -76,9 +78,11 @@ internal fun recordedFoehnPressureSeries(
     nowMillis: Long,
     days: List<RecordedFoehnDay> = emptyList(),
 ): FoehnPressureSeries {
-    val recorded = sector.points.map { points.at(it.coordinate).forecast.hourly }
-    val north = recorded[sector.points.indexOf(sector.north)]
-    require(recorded.all { it.time == north.time }) { "The points of ${sector.key} have different hours" }
+    val recorded = sector.points.map { point ->
+        if (point == sector.pass) null else points.at(point.coordinate).forecast.hourly
+    }
+    val north = requireNotNull(recorded[sector.points.indexOf(sector.north)])
+    require(recorded.all { it == null || it.time == north.time }) { "The points of ${sector.key} have different hours" }
     val firstRecordedDay = requireNotNull(epochDayOfIsoDate(north.time.first().substringBefore('T')))
     val shift = foehnEpochDay(nowMillis) - firstRecordedDay
     val recordedOn = days.associate { it.shown to it.recorded }
@@ -95,19 +99,21 @@ internal fun recordedFoehnPressureSeries(
             // Off the foehn day the south point takes the pressure of the north point: no difference.
             pressureHpa = recorded.mapIndexed { point, hourly ->
                 val calmSouth = !foehnDay && sector.points[point] == sector.south
-                if (calmSouth) north.pressureMsl[index] else hourly.pressureMsl[index]
+                if (calmSouth) north.pressureMsl[index] else hourly?.pressureMsl?.get(index)
             },
             humidityPercent = if (sector.needsHumidity) {
-                recorded.map { it.relativeHumidity2m?.getOrNull(index) }
+                recorded.map { it?.relativeHumidity2m?.getOrNull(index) }
             } else {
                 emptyList()
             },
+            temperatureC = if (sector.needsTemperature) sector.points.map { null } else emptyList(),
         )
     }
     return FoehnPressureSeries(
         sectorKey = sector.key,
         points = sector.points.map { it.name },
         withHumidity = sector.needsHumidity,
+        withTemperature = sector.needsTemperature,
         hours = hours,
         ruleDates = ruleDates,
     )

@@ -277,8 +277,8 @@ A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" 
 
 | Zone | Distance from the main ridge | possible | likely | dangerous foehn likely | Number |
 |---|---|---|---|---|---|
-| North | 0 to 15 km | 1.5 | 3.5 | 6.5 | yes |
-| North | 15 to 65 km | 2.5 | 6 | 8.5 | yes |
+| North | 0 to 15 km | 1.5 | 3.5 (Tyrol 2) | 6.5 (Tyrol 7) | yes |
+| North | 15 to 65 km | 2.5 | 6 (Tyrol 5) | 8.5 (Tyrol 7.5) | yes |
 | North | over 65 km | 4 | 8.5 | 8.5 | no |
 | North, western boxes | any | 4 | 9.5 | 9.5 | no |
 | Swiss south | 0 to 15 km | 4.5 | 7 (dry 4.5) | 9 (dry 9) | yes |
@@ -298,8 +298,18 @@ A place exactly at a distance limit belongs to the zone beyond it ("0 to 15 km" 
   reaches "possible" and the relative humidity at 2 m at the south point (Lugano, Bolzano) is 50 % or less. Only dry
   days reach "likely" and higher, with the dry limits and the dry tables; on other days the level stays "possible"
   with one constant number per zone. Without the humidity the pressure-only limits and tables apply.
+- **Cold air, north of the ridge in Tyrol** (`FOEHN_COLD_AIR_STEP`): the 0 to 15 and 15 to 65 km zones of the Tyrol
+  sector compare the potential temperature at 2 m at Brenner with that at Innsbruck, each from its 2 m temperature
+  and the standard pressure at its height (1598 and 584 m). A day has no cold air in the valley when in some hour
+  between 06 and 18 UTC `D` reaches "possible" and Brenner is at most 2 K (`FOEHN_COLD_AIR_MAX_KELVIN`) potentially
+  warmer than Innsbruck: the foehn has mixed the valley air through to the pass. Such days take the Tyrol limits of
+  the table and their own numbers; on days with cold air the level stays "possible" with the numbers of cold-air
+  days, because the valley air holds the foehn off the valley floor. Without a temperature the pressure-only limits
+  and tables apply. The step warns of danger; it never says that foehn will blow. Not used in the Swiss sector and
+  beyond 65 km, where it was not fitted.
 - **Winter, north of the ridge:** from November to February the north side takes its winter table and shows
-  "possible" at most: foehn reaches the valley floor there about a third as often as from March to October.
+  "possible" at most: foehn reaches the valley floor there about a third as often as from March to October. In Tyrol
+  the winter numbers are split by cold air the same way.
 - A missing value of either point gives "no data" for that hour, never an empty hour.
 - Levels exist for today and the next 4 days, all computed alike; the last day is the least certain (see Checks).
 - The tables (`FoehnTables.kt`) are generated from the frozen tables of the study and are not edited by hand. A
@@ -327,6 +337,8 @@ did. They are fitted per zone on March to October of 2024 to 2026 (shares made n
 |---|---|---|---|
 | 6.8 to 9.8 E | up to 85 km | up to 85 km | Lugano 46.00 N 8.96 E - Zurich-Kloten 47.48 N 8.54 E |
 | 9.8 to 12.8 E | up to 85 km | up to 85 km | Bolzano 46.50 N 11.35 E - Innsbruck 47.26 N 11.39 E |
+
+- The Tyrol sector asks for a third point for the cold-air step, Brenner 47.00 N 11.51 E, on the main ridge.
 
 - 85 km holds the Bavarian mountains (Brauneck 72, Tegelberg 76, Kampenwand 75, Hochfelln 76 km) and the Saentis
   (82 km), and leaves out Munich (123), Kempten (101) and Zurich (91 km).
@@ -369,8 +381,9 @@ Grindelwald, Lauterbrunnen and Meiringen, valleys with frequent foehn, stay outs
 ### Request and storage
 
 One request per sector asks Open-Meteo for `pressure_msl,relative_humidity_2m` of `icon_seamless` at its two fixed
-points, 5 days in the time of Central Europe (`timezone=Europe/Zurich`, which all places of the region keep): 2
-weighted calls per sector. An answer saved without the humidity or with other points is asked for again. It holds no
+points, in Tyrol `pressure_msl,relative_humidity_2m,temperature_2m` at its three, 5 days in the time of Central
+Europe (`timezone=Europe/Zurich`, which all places of the region keep): one weighted call per point. An answer saved
+without the humidity or the temperature or with other points is asked for again. It holds no
 coordinate of the user and is not sent with the setting off, outside the region or with simulated data. All places of
 a sector share the answer. It is saved with the forecasts (Room on Android, IndexedDB in the browser), one small row
 per sector that does not count against the limit of saved forecasts. While a place is shown it is asked for again at
@@ -406,9 +419,9 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
   the source.
 - While the pressure loads nothing is shown; after a failed download without a saved answer the 5 days show "no data"
   and the sheet says "No foehn data" with the reason.
-- Simulated and fake data use an invented pressure and humidity series (`SimulatedFoehnPressure.kt`) with every
-  level, a day without foehn, a day of dry north foehn and missing hours, and send no request; the browser gates
-  answer with the same series.
+- Simulated and fake data use an invented pressure, humidity and temperature series (`SimulatedFoehnPressure.kt`)
+  with every level, a day without foehn, a day of dry north foehn, no cold air in the valley and missing hours, and
+  send no request; the browser gates answer with the same series.
 
 ### Checks
 

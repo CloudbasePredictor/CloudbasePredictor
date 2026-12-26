@@ -323,6 +323,7 @@ class ForecastRouteInstrumentedTest {
                         forecastDays: Int,
                         timezone: String,
                         withHumidity: Boolean,
+                        withTemperature: Boolean,
                     ): List<OpenMeteoPressureResponse> = throw IOException("Unused")
 
                     override suspend fun getHourlyForecast(

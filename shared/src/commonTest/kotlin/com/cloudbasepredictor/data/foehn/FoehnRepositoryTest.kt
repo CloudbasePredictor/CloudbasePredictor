@@ -408,7 +408,13 @@ class FoehnRepositoryTest {
                 )
             }
         }
-        return FoehnPressureSeries(sector.key, points.map { it.name }, sector.needsHumidity, hours)
+        return FoehnPressureSeries(
+            sectorKey = sector.key,
+            points = points.map { it.name },
+            withHumidity = sector.needsHumidity,
+            withTemperature = sector.needsTemperature,
+            hours = hours,
+        )
     }
 
     private companion object {

@@ -69,6 +69,8 @@ point, so that foehn shows on that day only (`app/.../data/datasource/SimulatedF
 are calm in the recording too, but for a short jump of the pressure in a thunderstorm in the evening of day 0.
 The humidity stays as recorded, for the dry-air step south of the ridge, and each day keeps the month and clock of
 the date it was recorded on (`meta.days`), so the September foehn day shows its level and numbers in any month.
+The recording has no 2 m temperature and no Brenner point, so the cold-air step north of the ridge in Tyrol does
+not apply to it and those places take the pressure-only limits and numbers.
 
 ## Usage
 
