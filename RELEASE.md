@@ -207,7 +207,9 @@ and loads every forecast view with the bundled simulated forecast. It does not
 reach the network path of real data (Ktor, OkHttp), so a release that changes
 it still needs a look at a real forecast.
 
-In the same run, the `fdroid` check must pass too: it runs F-Droid's scanner
+In the same run, the `instrumented` check must pass too: it holds the layout
+tests of large screens (tablets, foldables, phones on their side), which no
+pull request check runs. And the `fdroid` check must pass: it runs F-Droid's scanner
 and F-Droid's own `fdroid build` of the head commit with the newest recipe
 entry (`scripts/ci/fdroid-build.sh`), so a release that F-Droid cannot build
 is caught before the tag. F-Droid builds from the tag, so a failure found
@@ -217,7 +219,7 @@ The run must be on the head commit you merge: a push after it, even a
 changelog fix, needs a new run. Link the run in the pull request:
 
 ```bash
-gh workflow run periodic.yml --ref release-v<newVersion> -f checks="release-smoke fdroid"
+gh workflow run periodic.yml --ref release-v<newVersion> -f checks="release-smoke instrumented fdroid"
 # headSha must be the head of the pull request, and conclusion success:
 gh run list --workflow periodic.yml --branch release-v<newVersion> \
   --json headSha,conclusion,displayTitle,url
@@ -278,7 +280,7 @@ git add -A
 git commit -m "Release v<newVersion>"
 git push -u origin release-v<newVersion>
 gh pr create --fill
-# after `Required checks` and the `release-smoke fdroid` run on this head (step 4) are green:
+# after `Required checks` and the `release-smoke instrumented fdroid` run on this head (step 4) are green:
 gh pr merge --squash --delete-branch
 git switch master
 git pull --ff-only

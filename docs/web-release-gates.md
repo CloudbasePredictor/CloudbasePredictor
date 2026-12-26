@@ -117,6 +117,13 @@ The browser gate verifies:
   from a map that was moved several times to the place before, and a map beside the
   forecast from 480 to 598 px wide, in English and Russian, offers every layer whole: as
   a row of buttons where they fit and in a menu behind one button where they do not;
+- desktop and cramped windows, 1920x1080, 841x701 (the narrowest with the panes side
+  by side) and 1001x479 (the lowest that is not short): the four rail items within
+  80 px, the chart and then a map of at least 280 px apart, the forecast's controls
+  whole inside its pane, a chart that gets the height and draws in every view, the
+  rail highlighting the forecast alone with both panes closable, and at 1920x1080 the
+  settings in two columns and About, each in a band of at most 1080 px in the middle,
+  nothing cut; one picture of each window goes to `wide/` in the reports;
 - the place name at 390x844 and beside the map at 1440x900: a name too long for its
   room shrinks and is drawn whole, it does not end in an ellipsis;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
