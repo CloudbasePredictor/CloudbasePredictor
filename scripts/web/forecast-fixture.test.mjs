@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   GATE_CUT_WAIT_MILLIS,
   foehnGateClockOffsetMillis,
   foehnPressureBody,
+  forecastFixtureForToday,
   isFoehnPressureRequest,
 } from "./forecast-fixture.mjs";
 
@@ -106,4 +108,18 @@ test("the hidden-tab clock sees the foehn renewal at any minute of the day, in w
       assert.equal(isFoehnRenewalSeen(pageMillis), true, new Date(wallMillis).toISOString());
     }
   }
+});
+
+test("after 21 UTC the hidden-tab clock is the next day, and the answers dated by it start on that day", () => {
+  const wallMillis = Date.parse("2026-12-26T21:30:00Z");
+  const page = new Date(wallMillis + foehnGateClockOffsetMillis(wallMillis));
+  assert.equal(page.toISOString(), "2026-12-27T00:30:00.000Z");
+  const forecastBody = forecastFixtureForToday(
+    fileURLToPath(new URL("../../app/src/fixtures/simulated/brauneck_icon_seamless_20260418.json", import.meta.url)),
+  );
+  // By the wall clock the answers would still start on the 26th, a day that is over at the page.
+  assert.equal(JSON.parse(forecastBody(new Date(wallMillis))).daily.time[0], "2026-12-26");
+  assert.equal(JSON.parse(forecastBody(page)).daily.time[0], "2026-12-27");
+  const [south] = JSON.parse(foehnPressureBody(request, page));
+  assert.equal(south.hourly.time[0], "2026-12-27T00:00");
 });

@@ -1246,6 +1246,9 @@ function installDeterministicApiMocks(client) {
     lastModelRunAtMillis: 0,
     // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
     modelRunClockOffsetMillis: 0,
+    // The forecast and the foehn answers are dated this much later than the real clock, for a page whose clock is set
+    // ahead.
+    pageClockOffsetMillis: 0,
     // The cell of each requested file of the terrain grid, such as "47/11".
     terrainRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
@@ -1265,7 +1268,7 @@ function installDeterministicApiMocks(client) {
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
     // Today at the forecast location. The gate may run over midnight, so never keep this value.
-    get today() { return JSON.parse(forecastBody()).daily.time[0]; },
+    get today() { return JSON.parse(forecastBody(new Date(Date.now() + this.pageClockOffsetMillis))).daily.time[0]; },
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -1355,7 +1358,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : foehnPressureBody(url);
+    body = isPreflight ? "{}" : foehnPressureBody(url, new Date(Date.now() + state.pageClockOffsetMillis));
   } else if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
     if (!isPreflight) await state.forecastGate;
@@ -1364,7 +1367,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody();
+    body = isPreflight ? "{}" : forecastBody(new Date(Date.now() + state.pageClockOffsetMillis));
     if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
       body = repeatForecastDay(body, state.forecastDays, state.warmDay);
     }
@@ -3827,11 +3830,14 @@ async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
     await delay(1_000);
     return apiMocks.foehnRequests.length - before;
   };
+  // The answers are dated by the page clock: started after 21 UTC, it is already the next day in the Alps.
   const moveClock = (hours) => {
     apiMocks.modelRunClockOffsetMillis = startOffsetMillis + hours * 3_600_000;
+    apiMocks.pageClockOffsetMillis = apiMocks.modelRunClockOffsetMillis;
     return `void (window.gateClockOffsetMillis = ${apiMocks.modelRunClockOffsetMillis})`;
   };
   apiMocks.modelRunClockOffsetMillis = startOffsetMillis;
+  apiMocks.pageClockOffsetMillis = startOffsetMillis;
   await open();
   const requests = {
     notDue: await requestsAfter("void 0", false),
@@ -3841,6 +3847,7 @@ async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
   };
   await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: page.identifier });
   apiMocks.modelRunClockOffsetMillis = 0;
+  apiMocks.pageClockOffsetMillis = 0;
   check(
     "the foehn is asked for when the next model run is due, but not in a hidden tab",
     JSON.stringify(requests) === JSON.stringify({ notDue: 0, shown: 1, hidden: 0, shownAgain: 1 }),

@@ -299,6 +299,34 @@ class FoehnRepositoryTest {
     @Test
     fun afterASleepFiveMinutesAfterARunTheNextRunIsAskedFor() = sleepAcrossTheRunOf18Utc(minutesFrom18 = 5)
 
+    @Test
+    fun afterASleepAWaitTheServiceNamedIsOverAndIsTriedAgainWithinAMinute() = runTest {
+        failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
+        var sleptMillis = 0L
+        val repository = FoehnRepository(
+            store = store,
+            fetch = { sector ->
+                requests += sector
+                failure?.let { throw it }
+                series(sector, difference)
+            },
+            enabled = enabled,
+            nowMillis = { DECEMBER_24_10_H + sleptMillis + testScheduler.currentTime },
+            timeSource = testTimeSource,
+        )
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        runCurrent()
+        assertIs<FoehnState.Unavailable>(states.last())
+
+        failure = null
+        sleptMillis = 2 * HOUR_MILLIS
+        advanceTimeBy(60_001)
+        runCurrent()
+        assertEquals(2, requests.size, "the wait ended during the sleep")
+        assertIs<FoehnState.Ready>(states.last())
+    }
+
     private fun sleepAcrossTheRunOf18Utc(minutesFrom18: Int) = runTest {
         val startMillis = DECEMBER_24_10_H + 9 * HOUR_MILLIS + minutesFrom18 * 60_000L
         var sleptMillis = 0L

@@ -167,7 +167,9 @@ class FoehnRepository(
         while (true) {
             emit(result.state)
             failures = if (result.error != null) failures + 1 else 0
-            // One long delay stands still while the device or the tab sleeps, so the wait follows the wall clock.
+            // One long delay stands still while the device or the tab sleeps, so the wait follows the wall clock. A
+            // retry also ends by the time waited; the check of an answer does not, so a clock set back by an hour
+            // waits an hour longer, until the strip is shown again.
             if (result.error != null) {
                 val retryMillis = ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
                 val wait = RetryWait(retryMillis, nowMillis, timeSource)
