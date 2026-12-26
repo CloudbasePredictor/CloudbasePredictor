@@ -5,6 +5,7 @@ package com.cloudbasepredictor.web.map
 import com.cloudbasepredictor.ui.places.MapSearchTestTags
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import kotlinx.browser.document
+import kotlinx.browser.window
 import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLInputElement
@@ -81,7 +82,19 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         appendChild(clear)
         // The focus moving to a control outside the search, such as by Tab, closes the results. A window that
         // loses the focus has no next control and keeps them.
-        addEventListener("focusout", { event -> if (leavesSearch(event)) closeIfOpen() })
+        addEventListener("focusout", { event ->
+            if (relatedTarget(event) != null) {
+                if (leavesSearch(event)) closeIfOpen()
+            } else {
+                // The focus went to no element, such as by Tab past the last one: closed once it has settled, while
+                // the page still has the focus; a switch to another window leaves the search as it was.
+                window.setTimeout({
+                    val isInSearch = document.activeElement?.let { bar.contains(it) || panel.contains(it) } == true
+                    if (document.hasFocus() && !isInSearch) closeIfOpen()
+                    null
+                }, 0)
+            }
+        })
     }
 
     /** The results, which cover the map under the bar while the search is open. */
