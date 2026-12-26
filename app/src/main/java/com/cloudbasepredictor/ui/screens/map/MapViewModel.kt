@@ -294,6 +294,22 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    /** Gives a favorite of the list of places another name. */
+    fun renameFavorite(place: SavedPlace, name: String) {
+        viewModelScope.launch {
+            if (!placeRepository.saveFavoritePlace(place.copy(name = name, isFavorite = true))) {
+                mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
+            }
+        }
+    }
+
+    /** Deletes a favorite of the list of places, after its question. */
+    fun deleteFavorite(place: SavedPlace) {
+        viewModelScope.launch {
+            if (!placeRepository.deleteFavorite(place.id)) mutableEvents.emit(MapEvent.FavoriteUpdateFailed)
+        }
+    }
+
     fun addManualFavorite(place: SavedPlace) {
         val favoritePlace = place.copy(isFavorite = true)
         val previousPlace = selectedPlaceDraft.value

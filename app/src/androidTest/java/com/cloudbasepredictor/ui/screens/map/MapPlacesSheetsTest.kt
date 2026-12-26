@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -137,6 +139,37 @@ class MapPlacesSheetsTest {
 
         composeRule.waitUntil(TIMEOUT_MILLIS) { opened == near }
         composeRule.waitUntil(TIMEOUT_MILLIS) { !exists(MapTestTags.FAVORITES_DIALOG) }
+    }
+
+    @Test
+    fun favorites_deleteFromTheRowActions_afterTheQuestion() {
+        val hill = SavedPlace("hill", "Far hill", 48.5, 11.53, isFavorite = true)
+        var deleted: SavedPlace? = null
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                FavoritesDialogs(
+                    state = FavoritesDialogsState(isListOpen = true),
+                    favorites = listOf(hill),
+                    opensAtStart = false,
+                    onPlaceClick = {},
+                    onManualFavoriteSave = {},
+                    places = previewFavoritesPlacesContent().copyWithEdits(FavoriteEdits(onDelete = { deleted = it })),
+                )
+            }
+        }
+        val activity = composeRule.activity
+        composeRule.onNode(hasContentDescription(activity.getString(R.string.cd_places_row_actions, hill.name)))
+            .performClick()
+        composeRule.onNodeWithTag(ForecastTestTags.PLACE_ACTIONS_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithText(activity.getString(R.string.action_delete)).performClick()
+        composeRule.onNodeWithText(activity.getString(R.string.dialog_delete_favorite_question, hill.name))
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithText(activity.getString(R.string.action_delete)).performClick()
+
+        composeRule.waitUntil(TIMEOUT_MILLIS) { deleted == hill }
+        // The list stays open after a removal.
+        assertTrue(exists(MapTestTags.FAVORITES_DIALOG))
     }
 
     private fun exists(tag: String) = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

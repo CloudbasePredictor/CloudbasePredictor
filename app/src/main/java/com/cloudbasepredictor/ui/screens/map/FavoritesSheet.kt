@@ -21,7 +21,13 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.FavoritesPlacesSheetBody
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
-import com.cloudbasepredictor.ui.places.FavoritesPlacesTexts
+import com.cloudbasepredictor.ui.places.AddManually
+import com.cloudbasepredictor.ui.screens.forecast.AndroidForecastScreenPlatform
+import com.cloudbasepredictor.ui.screens.forecast.PlaceListCallbacks
+import com.cloudbasepredictor.ui.screens.forecast.toShareIntent
+import com.cloudbasepredictor.model.ForecastLink
+import com.cloudbasepredictor.model.PlaceLocation
+import androidx.compose.ui.platform.LocalContext
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
@@ -46,6 +52,7 @@ internal fun FavoritesSheet(
     onAddManualClick: () -> Unit,
     onShareClick: () -> Unit,
     onDismiss: () -> Unit,
+    edits: FavoriteEdits = FavoriteEdits(),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,10 +72,17 @@ internal fun FavoritesSheet(
             onLoad = onLoad,
             onAddManualClick = onAddManualClick,
             onShareClick = onShareClick,
+            edits = edits,
             modifier = Modifier.navigationBarsPadding(),
         )
     }
 }
+
+/** Renaming and deleting a favorite of the sheet; its link is shared by the system. */
+internal class FavoriteEdits(
+    val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
+    val onDelete: (SavedPlace) -> Unit = {},
+)
 
 @Composable
 private fun FavoritesSheetContent(
@@ -83,8 +97,9 @@ private fun FavoritesSheetContent(
     onAddManualClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
+    edits: FavoriteEdits = FavoriteEdits(),
 ) {
-    val strings = forecastScreenStrings()
+    val context = LocalContext.current
     FavoritesPlacesSheetBody(
         state = state,
         favorites = favorites,
@@ -92,19 +107,22 @@ private fun FavoritesSheetContent(
         days = days,
         units = units,
         nowMillis = nowMillis,
-        texts = FavoritesPlacesTexts(
-            places = strings.places,
-            formatAge = strings::age,
-            errorText = strings::loadError,
-            shareAll = stringResource(R.string.favorites_share_title),
-            addManually = stringResource(R.string.action_add_manually),
+        strings = forecastScreenStrings(),
+        platform = AndroidForecastScreenPlatform,
+        callbacks = PlaceListCallbacks(
+            onOpen = onPlaceClick,
+            onRename = edits.onRename,
+            onShareLink = { place ->
+                val link = ForecastLink(location = PlaceLocation.fromSavedPlace(place), model = model)
+                context.startActivity(link.toShareIntent())
+            },
+            onDelete = edits.onDelete,
         ),
-        onPlaceSelected = onPlaceClick,
         // The forecast opens on its first day: the map does not choose the day of the forecast screen.
         onDaySelected = { place, _ -> onPlaceClick(place) },
         onLoad = onLoad,
-        onShareClick = onShareClick,
-        onAddManualClick = onAddManualClick,
+        onShareAll = onShareClick,
+        addManually = AddManually(stringResource(R.string.action_add_manually), onAddManualClick),
         modifier = modifier,
     )
 }

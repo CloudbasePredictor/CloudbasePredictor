@@ -26,7 +26,8 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.places.FavoritesPlacesSheetBody
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
-import com.cloudbasepredictor.ui.places.FavoritesPlacesTexts
+import com.cloudbasepredictor.ui.screens.forecast.PlaceListCallbacks
+import com.cloudbasepredictor.web.forecast.WebForecastScreenPlatform
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.web.LocalWebOverlayState
@@ -55,7 +56,8 @@ fun WebFavoritesDialog(
     onLoad: (SavedPlace) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    onShareClick: (() -> Unit)? = null,
+    onShareClick: () -> Unit = {},
+    edits: WebFavoriteEdits = WebFavoriteEdits(),
 ) {
     val strings = LocalWebStrings.current
     val forecastStrings = remember(strings) { WebForecastScreenStrings(strings) }
@@ -73,17 +75,18 @@ fun WebFavoritesDialog(
                 days = days,
                 units = units,
                 nowMillis = nowMillis,
-                texts = FavoritesPlacesTexts(
-                    places = forecastStrings.places,
-                    formatAge = forecastStrings::age,
-                    errorText = forecastStrings::loadError,
-                    shareAll = strings.favoritesShare.share.shareFavorites,
+                strings = forecastStrings,
+                platform = WebForecastScreenPlatform,
+                callbacks = PlaceListCallbacks(
+                    onOpen = { place -> later { onPlaceSelected(place) } },
+                    onRename = edits.onRename,
+                    onShareLink = edits.onShareLink,
+                    onDelete = edits.onDelete,
                 ),
-                onPlaceSelected = { place -> later { onPlaceSelected(place) } },
                 onDaySelected = { place, date -> later { onDaySelected(place, date) } },
                 onLoad = onLoad,
-                onShareClick = { later { onShareClick?.invoke() } },
-                onAddManualClick = null,
+                onShareAll = { later(onShareClick) },
+                addManually = null,
                 modifier = Modifier.heightIn(max = maxListHeight),
                 footer = {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -94,6 +97,13 @@ fun WebFavoritesDialog(
         }
     }
 }
+
+/** Renaming, deleting and sharing the link of a favorite of the sheet. */
+class WebFavoriteEdits(
+    val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
+    val onDelete: (SavedPlace) -> Unit = {},
+    val onShareLink: (SavedPlace) -> Unit = {},
+)
 
 private val SheetStyle = WebOverlayStyle(
     alignment = Alignment.BottomCenter,

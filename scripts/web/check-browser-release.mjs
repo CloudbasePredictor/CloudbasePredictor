@@ -1900,9 +1900,11 @@ async function exerciseDialogsOverMap(client, appUrl) {
   // The favorites are the list of places: a heading, and the name of each favorite as the button of its forecast.
   const isDialogOpen = (nodes) => isPlacesListOpen(nodes) && findAccessibleControl(nodes, MOCK_LOCATION.name) !== undefined;
   const results = [];
-  for (const { star, ...size } of [
-    { star: "Favorites", width: 390, height: 844, mobile: true },
-    { star: "Favorites", width: 1280, height: 800, mobile: false },
+  const storedFavorites = () => evaluate(client, `localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})`);
+  // Each viewport removes the place right above the mock location.
+  for (const { star, removed, ...size } of [
+    { star: "Favorites", removed: "Middle", width: 390, height: 844, mobile: true },
+    { star: "Favorites", removed: "Upper", width: 1280, height: 800, mobile: false },
   ]) {
     const label = `${size.width}x${size.height}`;
     await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1 });
@@ -1955,9 +1957,26 @@ async function exerciseDialogsOverMap(client, appUrl) {
     await pressKey(client, "Escape", 27);
     await waitForAccessibility(client, (snapshot) => !isDialogOpen(snapshot), timeout, `${label} Escape closes the list`);
 
-    // All of the name opens the forecast, its right end as well as its middle.
+    // The "⋮" of a row deletes its favorite after the question; the list stays open.
     await clickControlWithMouse(client, star, timeout);
-    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before a forecast`);
+    await waitForAccessibility(client, isDialogOpen, timeout, `${label} favorites before a removal`);
+    await clickControlWithMouse(client, `Actions for ${removed}`, timeout);
+    await clickControlWithMouse(client, "Delete", timeout);
+    await answerDeletion(client, removed, "Delete", timeout);
+    const withoutRemoved = await waitForAccessibility(
+      client,
+      (snapshot) => findAccessibleControl(snapshot, `Actions for ${removed}`) === undefined,
+      timeout,
+      `${label} favorite removed`,
+    );
+    const stored = await storedFavorites();
+    check(
+      `${label} a confirmed removal takes only its favorite and leaves the list open`,
+      isDialogOpen(withoutRemoved) && !stored.includes(removed) && stored.includes(MOCK_LOCATION.name),
+      stored,
+    );
+
+    // All of the name opens the forecast, its right end as well as its middle.
     await delay(500);
     const next = findAccessibleControl(await accessibilitySnapshot(client), MOCK_LOCATION.name);
     const row = await nodeBounds(client, next.backendDOMNodeId);
@@ -2630,13 +2649,13 @@ async function exerciseSoftwareCompositing(appUrl) {
 
 // A phone in portrait has no navigation bars: the forecast leads to the map, and the map to the
 // favorites and the settings. The other favorites are in reach from the star on every forecast.
-// "Share favorites" copies a link with the places after #, and the page of such a link asks before it adds them.
+// "Share all" in the favorites copies a link with the places after #, and the page of such a link asks before it adds them.
 async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const size = { width: 390, height: 844 };
   await openWithFavorites(client, `${appUrl}#/map`, size);
   await clickAccessibleControl(client, "Favorites", timeout);
-  await clickAccessibleControl(client, "Share favorites", timeout);
+  await clickAccessibleControl(client, "Share all", timeout);
   // Through the accessibility tree, as a screen reader clicks: the dialog must stay open.
   await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
   await clickAccessibleControl(client, "Copy link", timeout);

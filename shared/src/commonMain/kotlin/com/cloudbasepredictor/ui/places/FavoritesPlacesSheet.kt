@@ -2,10 +2,8 @@
 
 package com.cloudbasepredictor.ui.places
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,9 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cloudbasepredictor.data.forecast.ForecastAge
-import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewController
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
@@ -43,25 +37,22 @@ import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.preview.PreviewForecastScreenPlatform
+import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenPlatform
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenStrings
+import com.cloudbasepredictor.ui.screens.forecast.PlaceListCallbacks
+import com.cloudbasepredictor.ui.screens.forecast.PlaceListDialogsHost
+import com.cloudbasepredictor.ui.screens.forecast.rememberPlaceListDialogs
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** What the Favorites sheet says besides the words of the list of places. */
-data class FavoritesPlacesTexts(
-    val places: PlacesOverviewStrings,
-    val formatAge: (ForecastAge) -> String,
-    val errorText: (ForecastLoadError) -> String,
-    val shareAll: String,
-    val addManually: String = "",
-)
-
 /** Test tags of the Favorites sheet. */
 object FavoritesPlacesTestTags {
     const val SHEET = "map_favorites_dialog"
-    const val SHARE = "favorites_share_button"
     const val ADD_MANUALLY = "favorites_add_manual_button"
 }
 
@@ -104,8 +95,9 @@ fun FavoritesPlacesEffects(
 }
 
 /**
- * The content of the Favorites sheet: the list of places of the favorites, with sharing all of them above
- * it and adding one by its coordinates below it. The platform draws the container around it.
+ * The content of the Favorites sheet: the list of places of the favorites with the actions of each, sharing
+ * all of them in its header, and adding one by its coordinates below it. The platform draws the container
+ * around it; [strings] and [platform] are those of the forecast screen, whose dialogs the actions open.
  */
 @Composable
 fun FavoritesPlacesSheetBody(
@@ -115,33 +107,25 @@ fun FavoritesPlacesSheetBody(
     days: List<ForecastDayChipUiModel>,
     units: DisplayUnits,
     nowMillis: Long,
-    texts: FavoritesPlacesTexts,
-    onPlaceSelected: (SavedPlace) -> Unit,
+    strings: ForecastScreenStrings,
+    platform: ForecastScreenPlatform,
+    callbacks: PlaceListCallbacks,
     onDaySelected: (SavedPlace, String) -> Unit,
     onLoad: (SavedPlace) -> Unit,
-    onShareClick: () -> Unit,
+    onShareAll: () -> Unit,
     /** Null where places are not added by their coordinates. */
-    onAddManualClick: (() -> Unit)?,
+    addManually: AddManually?,
     modifier: Modifier = Modifier,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val overview by state.controller.state.collectAsState()
+    val dialogs = rememberPlaceListDialogs()
     Column(modifier = modifier.fillMaxWidth().testTag(FavoritesPlacesTestTags.SHEET)) {
-        if (favorites.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                IconButton(onClick = onShareClick, modifier = Modifier.testTag(FavoritesPlacesTestTags.SHARE)) {
-                    Icon(Icons.Outlined.Share, contentDescription = texts.shareAll)
-                }
-            }
-        }
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             PlacesOverviewList(
-                strings = texts.places,
-                formatAge = texts.formatAge,
-                errorText = texts.errorText,
+                strings = strings.places,
+                formatAge = strings::age,
+                errorText = strings::loadError,
                 rows = buildPlacesOverviewRows(current = null, favorites = favorites, state = overview),
                 days = days,
                 selectedDate = null,
@@ -149,13 +133,15 @@ fun FavoritesPlacesSheetBody(
                 units = units,
                 nowMillis = nowMillis,
                 onDaySelected = onDaySelected,
-                onPlaceSelected = onPlaceSelected,
+                onPlaceSelected = callbacks.onOpen,
                 onLoad = onLoad,
+                onPlaceActions = dialogs::showActions,
+                onShareAll = onShareAll.takeIf { favorites.isNotEmpty() },
             )
         }
-        if (onAddManualClick != null) {
+        if (addManually != null) {
             OutlinedButton(
-                onClick = onAddManualClick,
+                onClick = addManually.onClick,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(vertical = 8.dp)
@@ -163,12 +149,23 @@ fun FavoritesPlacesSheetBody(
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(texts.addManually)
+                Text(addManually.label)
             }
         }
         footer?.invoke(this)
     }
+    PlaceListDialogsHost(
+        dialogs = dialogs,
+        places = favorites,
+        strings = strings,
+        platform = platform,
+        callbacks = callbacks,
+        shareFavoritesDialog = null,
+    )
 }
+
+/** The button that adds a favorite by its coordinates. */
+class AddManually(val label: String, val onClick: () -> Unit)
 
 /** How often the open sheet reads the saved forecasts again; reading downloads nothing. */
 private const val FAVORITES_READ_MILLIS = 5 * 60_000L
@@ -185,18 +182,13 @@ private fun FavoritesPlacesSheetBodyPreview() {
                 days = PlacesOverviewPreviewData.dayChips,
                 units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
                 nowMillis = PlacesOverviewPreviewData.nowMillis,
-                texts = FavoritesPlacesTexts(
-                    places = PlacesOverviewPreviewData.strings,
-                    formatAge = { "${it.value} h" },
-                    errorText = { "No connection" },
-                    shareAll = "Share favorites",
-                    addManually = "Add manually",
-                ),
-                onPlaceSelected = {},
+                strings = PreviewForecastScreenStrings,
+                platform = PreviewForecastScreenPlatform,
+                callbacks = PlaceListCallbacks(onOpen = {}, onRename = { _, _ -> }, onShareLink = {}, onDelete = {}),
                 onDaySelected = { _, _ -> },
                 onLoad = {},
-                onShareClick = {},
-                onAddManualClick = {},
+                onShareAll = {},
+                addManually = AddManually("Add manually") {},
             )
         }
     }

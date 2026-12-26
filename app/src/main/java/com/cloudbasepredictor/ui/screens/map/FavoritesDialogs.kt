@@ -69,6 +69,7 @@ internal fun FavoritesDialogsRoute(
             units = displayUnits,
             nowMillis = placesViewModel.nowMillis(),
             onLoad = placesViewModel::load,
+            edits = FavoriteEdits(onRename = viewModel::renameFavorite, onDelete = viewModel::deleteFavorite),
         ),
         opensAtStart = uiState.startWithFavorites,
         sharedFavoritesImport = sharedFavoritesImport,
@@ -144,6 +145,7 @@ internal fun FavoritesDialogs(
             nowMillis = places.nowMillis,
             onPlaceClick = onPlaceClick,
             onLoad = places.onLoad,
+            edits = places.edits,
             onAddManualClick = {
                 state.isListOpen = false
                 state.isManualOpen = true
@@ -225,7 +227,11 @@ internal class FavoritesPlacesContent(
     val units: DisplayUnits,
     val nowMillis: Long,
     val onLoad: (SavedPlace) -> Unit,
-)
+    val edits: FavoriteEdits = FavoriteEdits(),
+) {
+    fun copyWithEdits(edits: FavoriteEdits) =
+        FavoritesPlacesContent(state, model, days, units, nowMillis, onLoad, edits)
+}
 
 /** The list of places without saved forecasts, for previews and tests of the dialogs. */
 @Composable

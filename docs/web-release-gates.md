@@ -49,7 +49,7 @@ The browser gate verifies:
 - the initial raw and compressed transfer before opening the map;
 - a complete shareable forecast route and an accessible `Copy link` control
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
-- `Share favorites` in the list of favorites: `Copy link` writes the link of the
+- `Share all` in the list of favorites: `Copy link` writes the link of the
   favorites (`FavoritesShareLink`) to the clipboard and `Show QR code` shows its QR
   code in the same window; the page of such a link asks before it adds the places:
   it lists the new ones, all ticked, under the ones saved already, and takes the places
@@ -93,7 +93,8 @@ The browser gate verifies:
   1280x800: it is the list of places with every favorite by name, it changes the
   pixels above the map, `Close` and the name of a favorite take real mouse
   clicks, a click on the empty card keeps it, a click outside closes it without
-  reaching the map, Escape closes it, and the name opens the forecast;
+  reaching the map, Escape closes it, the "⋮" of a row deletes only its favorite
+  after the question and keeps the list open, and the name opens the forecast;
 - the Favorites sheet clicked through the accessibility tree, as a screen reader
   does: `Load forecast` loads the forecast of its favorite while the list stays
   open; `Close` closes it;

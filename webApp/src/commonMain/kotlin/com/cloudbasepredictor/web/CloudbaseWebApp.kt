@@ -45,6 +45,7 @@ import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesState
 import com.cloudbasepredictor.web.favorites.addShared
+import com.cloudbasepredictor.web.favorites.WebFavoriteEdits
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
@@ -214,6 +215,16 @@ fun CloudbaseWebApp(
                                 showFavorites = false
                                 showShareFavorites = true
                             },
+                            edits = WebFavoriteEdits(
+                                onRename = { place, name -> saveFavorite(place.copy(name = name, isFavorite = true)) },
+                                onDelete = deleteFavorite,
+                                onShareLink = { place ->
+                                    val location = PlaceLocation(place.latitude, place.longitude, place.name)
+                                    copyWebShareUrl(
+                                        routeState.copy(location = location, dayIndex = 0, selectedDate = null),
+                                    )
+                                },
+                            ),
                         )
                     }
                     WebOverlayHost(overlayState)
@@ -252,6 +263,7 @@ private fun FavoritesList(
     onPlaceSelected: (SavedPlace) -> Unit,
     onDismiss: () -> Unit,
     onShareClick: () -> Unit,
+    edits: WebFavoriteEdits,
 ) {
     val repository = environment.forecastRepository
     val scope = rememberCoroutineScope()
@@ -278,6 +290,7 @@ private fun FavoritesList(
         onLoad = { place -> state.load(scope, place, model) },
         onDismiss = onDismiss,
         onShareClick = onShareClick,
+        edits = edits,
     )
 }
 
