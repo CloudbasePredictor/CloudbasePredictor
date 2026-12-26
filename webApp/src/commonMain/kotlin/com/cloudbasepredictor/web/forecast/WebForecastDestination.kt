@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
@@ -148,8 +149,9 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
+    // Like the refresh of the forecast, it stops in a hidden tab.
     val foehn by remember(point, foehnStates) { foehnStates.observe(point.latitude, point.longitude) }
-        .collectAsState(null)
+        .collectAsStateWithLifecycle(null)
     val shown = remember(loadState.value, routeState.model) { loadState.value?.toWebForecastResult(routeState.model) }
     val readyState = shown?.let { loaded ->
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)

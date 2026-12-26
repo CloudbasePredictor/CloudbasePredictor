@@ -157,7 +157,8 @@ The browser gate verifies:
   strip above the time axis of Thermic and Wind on a day with strong foehn, the marks of the
   days, the sheet with the pressure curve opened by a click on the strip and closed by Escape,
   no strip on a day without foehn, one request with the fixed points of the sector and no
-  strip, mark or request at a place outside the region;
+  strip, mark or request at a place outside the region; the next request when a model run is due,
+  not while the tab is hidden but once it is shown again;
 - choosing another model on the forecast: one request for that model, its forecast in the
   chart, and its name on the button and in the address, also after a reload;
 - the hour of Stüve: the arrow keys on the slider change the hour in the address, in the text
