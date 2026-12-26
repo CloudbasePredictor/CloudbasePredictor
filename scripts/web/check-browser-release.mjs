@@ -1817,11 +1817,17 @@ async function exerciseForecastMapPanel(client) {
     `chart ${open.height} -> ${dragged.height} px after 80 px`,
   );
   await sendTouch(client, "touchCancel", []);
-  await delay(500);
-  const rested = await chartBounds();
+  const isOpenAgain = ({ height }) => Math.abs(height - open.height) <= 1;
+  const cancelledAt = performance.now();
+  let rested = await chartBounds();
+  // A busy machine starts the way back late.
+  while (!isOpenAgain(rested) && performance.now() - cancelledAt < timeout) {
+    await delay(250);
+    rested = await chartBounds();
+  }
   check(
     "map panel opens again after an interrupted drag",
-    Math.abs(rested.height - open.height) <= 1,
+    isOpenAgain(rested),
     `chart ${dragged.height} -> ${rested.height} px`,
   );
 
@@ -3772,7 +3778,7 @@ async function exercisePlaceActions(client, appUrl) {
   await waitForAccessibleControl(client, "Share all", timeout, "Share all of the list of places");
 
   // The mouse on the "⋮" of the second place.
-  await clickControlWithMouse(client, `Actions for ${second.name}`, timeout);
+  await clickRestingControlWithMouse(client, `Actions for ${second.name}`, timeout);
   const byMouse = actionNames(await waitForAccessibility(
     client, (snapshot) => findAccessibleControl(snapshot, "Rename") !== undefined, timeout, "actions by mouse",
   ));
@@ -3883,7 +3889,7 @@ async function exerciseHistory(client, appUrl, apiMocks) {
   // load it, then a tap on one of its days opens that place on that day.
   await clickControlWithMouse(client, name, timeout);
   apiMocks.location = second;
-  await clickControlWithMouse(client, "Load forecast", timeout);
+  await clickRestingControlWithMouse(client, "Load forecast", timeout);
   const secondDay = await waitForAccessibility(
     client,
     (snapshot) => snapshot.some((node) => node.role === "button" && node.name.trim().startsWith("Second, ")),
@@ -5266,6 +5272,13 @@ async function clickControlWithMouse(client, name, timeoutMillis) {
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
 }
 
+/** The same in a list that has just opened: a click while it still moves in can miss it and close it. */
+async function clickRestingControlWithMouse(client, name, timeoutMillis) {
+  await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
+  const bounds = await settledReading(client, () => requiredBounds(client, name));
+  await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
+}
+
 async function clickPoint(client, { x, y }) {
   await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
   for (const type of ["mousePressed", "mouseReleased"]) {
@@ -5452,12 +5465,6 @@ function describeAccessibleState(node) {
 // nearest around the map center, numbered like their flags; a row shows the site with its card, and
 // closing that card goes back to the sheet. Recent lists the site whose forecast was then opened from
 // its card, and Clear empties it.
-/** The title of the first row of the Launch sites sheet: the nearest site, whose star tells it apart. */
-function numbersFirst(nodes) {
-  const star = nodes.find((node) => / is a favorite$|^Add .+ to favorites$/u.test(node.name.trim()));
-  return star?.name.trim().replace(/ is a favorite$/u, "").replace(/^Add /u, "").replace(/ to favorites$/u, "");
-}
-
 async function exercisePlacesSheets(client, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // The chips carry the same names as the sheets: the subtitle and the empty text tell the sheets apart.
@@ -5507,32 +5514,35 @@ async function exercisePlacesSheets(client, apiMocks) {
   check("closing the card of a row opens the sheet again", true);
   await delay(500);
 
-  // The forecast of the favorite on the nearest site, opened from the card of its row, makes it the
-  // newest recent place. The API mock serves the forecast of that place only.
-  const favoriteRowOf = (nodes) => {
-    const nearest = numbersFirst(nodes);
-    return nearest === undefined ? undefined : nodes.find((node) => INTERACTIVE_ROLES.has(node.role) &&
-      node.name.trim().startsWith(nearest) && !node.name.includes("favorite"));
+  // The forecast of a site, opened from the card of its row, makes it the newest recent place. The sites are the
+  // small fixture or the live ones: a site beside the favorite would go by the name of the favorite.
+  const siteRowOf = (nodes) => {
+    const site = nodes.map((node) => /^Add (.+) to favorites$/u.exec(node.name.trim())?.[1])
+      .find((name) => name !== undefined && !name.startsWith(MOCK_LOCATION.name.split(",")[0]));
+    return site === undefined ? undefined : nodes.find((node) => INTERACTIVE_ROLES.has(node.role) &&
+      node.name.trim().startsWith(site) && !node.name.includes("favorite"));
   };
-  const favoriteRow = favoriteRowOf(
-    await waitForAccessibility(client, (nodes) => favoriteRowOf(nodes) !== undefined, timeout, "row of the nearest site"),
+  const siteRow = siteRowOf(
+    await waitForAccessibility(client, (nodes) => siteRowOf(nodes) !== undefined, timeout, "row of a site"),
   );
-  await clickBackendNode(client, favoriteRow.backendDOMNodeId);
+  await clickBackendNode(client, siteRow.backendDOMNodeId);
   await waitSheetClosed("a row closes the sheet again");
   await waitForExpression(
     client,
     `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`,
     timeout,
-    "card of the favorite of the sheet",
+    "card of the site of the sheet",
   );
   const recentName = await evaluate(client, `document.querySelector(".cloudbase-map-selection-label")?.textContent ?? ""`);
   // The settings above chose Best Effort, which the request names by leaving the model out.
-  const { model } = apiMocks;
+  const { model, location } = apiMocks;
   apiMocks.model = null;
+  apiMocks.location = null;
   await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of the launch site");
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the launch site");
   apiMocks.model = model;
+  apiMocks.location = location;
   await clickAccessibleControl(client, "Open map", timeout);
   await waitForExpression(client, `location.hash.startsWith("#/map")`, timeout, "map again");
 
@@ -5543,10 +5553,11 @@ async function exercisePlacesSheets(client, apiMocks) {
     timeout,
     "Recent sheet with places",
   );
+  const newestName = recentNodes.find((node) => INTERACTIVE_ROLES.has(node.role) && node.name.includes(" · "))?.name.trim();
   check(
-    "Recent lists the place whose forecast was opened",
-    recentNodes.some((node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith(`${recentName} `)),
-    recentName,
+    "Recent lists the place whose forecast was opened first",
+    newestName?.startsWith(`${recentName} `) === true,
+    `${recentName}: ${newestName}`,
   );
   await clickAccessibleControl(client, "Clear", timeout);
   await waitForAccessibility(
