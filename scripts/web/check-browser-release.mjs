@@ -11,10 +11,14 @@ import { gzipSync } from "node:zlib";
 import { fingerprintDifferenceRatio, isChartDrawn, measureChartPixels } from "./chart-pixels.mjs";
 import {
   FOEHN_SECTOR_POINTS,
+  GATE_CUT_WAIT_MILLIS,
+  foehnGateClockOffsetMillis,
+  gateAnswerDate,
   foehnPressureBody,
   forecastFixtureForToday,
   isFoehnPressureRequest,
   repeatForecastDay,
+  setGateMockClock,
   TERRAIN_CELL_URL,
   terrainCellBody,
   withDailyHigh,
@@ -1244,6 +1248,9 @@ function installDeterministicApiMocks(client) {
     lastModelRunAtMillis: 0,
     // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
     modelRunClockOffsetMillis: 0,
+    // The forecast and the foehn answers are dated this much later than the real clock, for a page whose clock is set
+    // ahead.
+    pageClockOffsetMillis: 0,
     // The cell of each requested file of the terrain grid, such as "47/11".
     terrainRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
@@ -1263,7 +1270,7 @@ function installDeterministicApiMocks(client) {
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
     // Today at the forecast location. The gate may run over midnight, so never keep this value.
-    get today() { return JSON.parse(forecastBody()).daily.time[0]; },
+    get today() { return JSON.parse(forecastBody(gateAnswerDate(this))).daily.time[0]; },
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -1353,7 +1360,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : foehnPressureBody(url);
+    body = isPreflight ? "{}" : foehnPressureBody(url, gateAnswerDate(state));
   } else if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
     if (!isPreflight) await state.forecastGate;
@@ -1362,7 +1369,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody();
+    body = isPreflight ? "{}" : forecastBody(gateAnswerDate(state));
     if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
       body = repeatForecastDay(body, state.forecastDays, state.warmDay);
     }
@@ -3796,15 +3803,18 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
 
 // The foehn is asked for again when the next model run is due, three hours later, but not in a hidden tab, which
 // catches up when it is shown. The page runs with a clock that the check moves and with hours of waiting cut to a
-// second; an answer that is not due yet is not asked for again, however often the page looks.
+// second, the step in which the app waits for a wall-clock time; an answer that is not due yet is not asked for again,
+// however often the page looks. The clock starts half an hour after a model run: from the wall clock, a run due within
+// the last step would be waited for in real time.
 async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
+  const startOffsetMillis = foehnGateClockOffsetMillis(Date.now());
   const page = await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{
       const now = Date.now.bind(Date);
       const wait = window.setTimeout.bind(window);
-      window.gateClockOffsetMillis = 0;
+      window.gateClockOffsetMillis = ${startOffsetMillis};
       Date.now = () => now() + window.gateClockOffsetMillis;
-      window.setTimeout = (task, millis, ...rest) => wait(task, millis > 600_000 ? 1_000 : millis, ...rest);
+      window.setTimeout = (task, millis, ...rest) => wait(task, millis >= ${GATE_CUT_WAIT_MILLIS} ? 1_000 : millis, ...rest);
       let visibility = "visible";
       Object.defineProperty(document, "visibilityState", { get: () => visibility });
       window.gateSetVisibility = (value) => {
@@ -3822,10 +3832,13 @@ async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
     await delay(1_000);
     return apiMocks.foehnRequests.length - before;
   };
+  // The answers are dated by the page clock: started after 21 UTC, it is already the next day in the Alps.
   const moveClock = (hours) => {
-    apiMocks.modelRunClockOffsetMillis = hours * 3_600_000;
-    return `void (window.gateClockOffsetMillis = ${hours * 3_600_000})`;
+    const offsetMillis = startOffsetMillis + hours * 3_600_000;
+    setGateMockClock(apiMocks, offsetMillis);
+    return `void (window.gateClockOffsetMillis = ${offsetMillis})`;
   };
+  setGateMockClock(apiMocks, startOffsetMillis);
   await open();
   const requests = {
     notDue: await requestsAfter("void 0", false),
@@ -3834,7 +3847,7 @@ async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
     shownAgain: await requestsAfter(`window.gateSetVisibility("visible")`, true),
   };
   await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: page.identifier });
-  apiMocks.modelRunClockOffsetMillis = 0;
+  setGateMockClock(apiMocks, 0);
   check(
     "the foehn is asked for when the next model run is due, but not in a hidden tab",
     JSON.stringify(requests) === JSON.stringify({ notDue: 0, shown: 1, hidden: 0, shownAgain: 1 }),
