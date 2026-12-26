@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
@@ -104,6 +105,7 @@ class ForecastRepositoryTest {
         val fixture = fixture(terrain = terrain)
         // The forecast asks for the terrain and does not wait for it.
         fixture.load()
+        runCurrent()
         assertEquals(1, fixture.terrainRequests)
         assertNull(fixture.shownHeights())
 
@@ -117,6 +119,7 @@ class ForecastRepositoryTest {
         assertEquals(HEIGHTS, fixture.shownHeights())
         val restarted = fixture(terrain = terrain)
         restarted.load()
+        runCurrent()
         assertEquals(HEIGHTS, restarted.shownHeights())
         assertEquals(0, restarted.terrainRequests)
     }
@@ -462,6 +465,7 @@ class ForecastRepositoryTest {
         val restarted = fixture(store = fixture.store)
 
         restarted.load(forceRefresh = false)
+        runCurrent()
 
         assertEquals(downloaded, restarted.repository.peek(PLACE, MODEL))
         assertEquals(0, restarted.api.forecastRequests)
