@@ -154,6 +154,7 @@ function readNodes() {
         return {
           text: attribute("text"),
           description: attribute("content-desc"),
+          focused: attribute("focused") === "true",
           x: Math.round((left + right) / 2),
           y: Math.round((top + bottom) / 2),
         };
@@ -202,6 +203,21 @@ function typeText(text) {
   // `input text` takes %s for spaces.
   shell(`input text '${text.replaceAll(" ", "%s")}'`);
   sleep(400);
+}
+
+// A loaded emulator now and then doubles a typed letter: the field is cleared and filled again until it
+// holds exactly the text.
+function typeIntoField(label, text) {
+  tapLabel(label);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    typeText(text);
+    const field = readNodes().find((node) => node.focused);
+    if (field === undefined || field.text === text) return;
+    shell("input keyevent KEYCODE_MOVE_END");
+    shell(`input keyevent ${Array(field.text.length + 2).fill("KEYCODE_DEL").join(" ")}`);
+    sleep(400);
+  }
+  throw new Error(`${label} does not take the text ${text}`);
 }
 
 function hideKeyboard() {
@@ -358,10 +374,8 @@ function addManualFavourites(favourites) {
   for (const favourite of favourites) {
     openFavouritesDialog();
     tapLabel("Add manually");
-    tapLabel("Name");
-    typeText(favourite.name);
-    tapLabel("Coordinates");
-    typeText(`${favourite.lat}, ${favourite.lon}`);
+    typeIntoField("Name", favourite.name);
+    typeIntoField("Coordinates", `${favourite.lat}, ${favourite.lon}`);
     hideKeyboard();
     tapLabel("Save");
     findNode(favourite.name);
