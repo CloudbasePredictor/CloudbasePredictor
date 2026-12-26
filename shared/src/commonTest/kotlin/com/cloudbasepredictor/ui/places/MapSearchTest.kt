@@ -75,6 +75,13 @@ class MapSearchTest {
     }
 
     @Test
+    fun oneCharacterWithoutAFavorite_tellsWhatTheSearchLooksThrough() {
+        val search = open("b", answer("b", TownSearchStatus.OFF)).search
+
+        assertEquals(strings.hint, search.emptyText(strings))
+    }
+
+    @Test
     fun twoCharacters_searchUntilTheTownsHaveAnswered() {
         val state = open("br", answer("br", TownSearchStatus.LOADING))
 

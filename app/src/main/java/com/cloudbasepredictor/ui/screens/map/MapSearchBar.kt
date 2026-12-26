@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -69,7 +70,11 @@ internal fun MapSearchBar(
         onClick = onClick,
         modifier = modifier
             .height(SEARCH_BAR_HEIGHT)
-            .semantics { role = Role.Button }
+            .semantics {
+                role = Role.Button
+                // With text, the bar would read only that text: the name says that it is the search.
+                if (text.isNotEmpty()) contentDescription = strings.placeholder
+            }
             .testTag(MapSearchTestTags.BAR),
         shape = RoundedCornerShape(SEARCH_BAR_HEIGHT / 2),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
