@@ -19,10 +19,13 @@ import kotlin.time.Duration
 fun rememberNearMeState(timeout: Duration = NEAR_ME_TIMEOUT): NearMeState =
     rememberSaveable(saver = NearMeState.Saver) { NearMeState(timeout = timeout) }
 
-/** Ends the question and the wait for a fix after [NearMeState.timeout] each. */
+/**
+ * Ends the wait for a fix after [NearMeState.timeout], and the question too where [timesQuestion]: a browser may
+ * keep its question open without an answer, while the system of Android always answers its own.
+ */
 @Composable
-fun NearMeEffects(state: NearMeState) {
-    val isTimed = state.status.isTimed
+fun NearMeEffects(state: NearMeState, timesQuestion: Boolean = true) {
+    val isTimed = state.status == NearMeStatus.Waiting || (timesQuestion && state.status == NearMeStatus.Asking)
     val attempt = state.attempt
     LaunchedEffect(isTimed, attempt) {
         if (!isTimed) return@LaunchedEffect

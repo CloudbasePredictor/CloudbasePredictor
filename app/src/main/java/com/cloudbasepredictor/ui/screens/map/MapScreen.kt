@@ -244,7 +244,8 @@ fun MapScreen(
         places.onDeviceLocationChanged(deviceLocation)
         nearMe.locationChanged(deviceLocation)
     }
-    NearMeEffects(nearMe)
+    // The system always answers its question, however long the user reads it; the card waits for that answer.
+    NearMeEffects(nearMe, timesQuestion = false)
 
     // The permission may have changed in the settings, however the user went there, or the system may have taken
     // it while the app was away: the card says so. A preview shows the status that it was given.
