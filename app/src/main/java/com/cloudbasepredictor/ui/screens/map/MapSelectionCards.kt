@@ -105,14 +105,15 @@ internal fun LaunchSiteCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SelectionCardTitle(title = cardDisplay.title)
-            // The details scroll on a short screen or at a large font scale; the buttons stay visible.
+            // The name and the details scroll on a short screen or at a large font scale; the buttons stay
+            // visible.
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                SelectionCardTitle(title = cardDisplay.title)
                 cardDisplay.originalName?.let { originalName ->
                     Text(
                         text = stringResource(R.string.map_launch_site_original_name_format, originalName),

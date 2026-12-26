@@ -288,13 +288,15 @@ private fun MapBottomLayout(
         val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
         val buttonsHeight = buttonPlaceables.sumOf { it.height }
         val minAttribution = attributionMinHeight.roundToPx()
+        // The card scrolls below the buttons at the top rather than draw over them, as in the short pane
+        // beside the forecast.
         val cardPlaceables = cardMeasurables.map {
-            it.measure(loose.copy(maxHeight = (height - minAttribution).coerceAtLeast(0)))
+            it.measure(loose.copy(maxHeight = (height - groupTop.roundToPx() - minAttribution).coerceAtLeast(0)))
         }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
         // The card and the buttons come first; the attribution scrolls in what they leave.
-        val attributionRoom = minOf(height - groupTop.roundToPx() - buttonsHeight, height - cardHeight)
-            .coerceAtLeast(minAttribution)
+        val belowTop = height - groupTop.roundToPx()
+        val attributionRoom = minOf(belowTop - buttonsHeight, belowTop - cardHeight).coerceAtLeast(minAttribution)
         val attributionPlaceables = attributionMeasurables.map {
             it.measure(loose.copy(maxHeight = minOf(loose.maxHeight, attributionRoom)))
         }

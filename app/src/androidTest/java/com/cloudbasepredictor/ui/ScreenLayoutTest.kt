@@ -528,6 +528,15 @@ class ScreenLayoutTest {
     private fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean) {
         checkCreditsLine()
         val top = topTags.map { node(hasTestTag(it)) }
+        if (hasCard) {
+            // The card stays below the row at the top, also in the short pane beside the forecast, where it
+            // would otherwise draw over the close button of the map.
+            val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
+            val rowBottom = top.maxOf { it.boundsDp().bottom }
+            require(card.top >= rowBottom - PIXEL_SLACK_DP) {
+                "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
+            }
+        }
         val bottom = listOf(MapTestTags.LAYER_BUTTON, MapTestTags.CURRENT_LOCATION_BUTTON)
             .map { tag -> nodes(hasTestTag(tag)).filter { it.layoutInfo.isPlaced } }
         require(bottom.all { it.isEmpty() } || bottom.all { it.size == 1 }) {
