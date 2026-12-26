@@ -45,6 +45,9 @@ fun ForecastRoute(
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
     isBesideMap: Boolean = onClose != null,
+    /** The day (yyyy-MM-dd) to show; [onRequestedDateShown] says that it is selected. */
+    requestedDate: String? = null,
+    onRequestedDateShown: () -> Unit = {},
     viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -54,6 +57,13 @@ fun ForecastRoute(
 
     LaunchedEffect(viewModel, placeLocation) {
         viewModel.setPlaceLocation(placeLocation)
+    }
+
+    LaunchedEffect(viewModel, requestedDate) {
+        if (requestedDate != null) {
+            viewModel.selectDay(requestedDate)
+            onRequestedDateShown()
+        }
     }
 
     // The list of places loads only while it is seen: not with the app in the background.

@@ -57,7 +57,7 @@ class AppRestartInstrumentedTest {
 
     private fun assertFavoriteIsListed() {
         val favorite = hasText(PLACE.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             composeRule.onAllNodes(favorite).fetchSemanticsNodes().isNotEmpty()
         }

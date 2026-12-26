@@ -32,6 +32,9 @@ internal val englishPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Rename",
     renameTitle = "Rename place",
     shareAll = "Share all",
+    distanceFromYou = "%s from you",
+    sortByDistanceFromYou = "Nearest to me",
+    byDistanceFromYouSection = "By distance from you",
 )
 
 internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
@@ -62,6 +65,9 @@ internal val germanPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Umbenennen",
     renameTitle = "Ort umbenennen",
     shareAll = "Alle teilen",
+    distanceFromYou = "%s von dir",
+    sortByDistanceFromYou = "Mir am nächsten",
+    byDistanceFromYouSection = "Nach Entfernung von dir",
 )
 
 internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
@@ -92,6 +98,9 @@ internal val spanishPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Renombrar",
     renameTitle = "Renombrar lugar",
     shareAll = "Compartir todos",
+    distanceFromYou = "a %s de ti",
+    sortByDistanceFromYou = "Más cerca de mí",
+    byDistanceFromYouSection = "Por distancia a ti",
 )
 
 internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
@@ -122,6 +131,9 @@ internal val frenchPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Renommer",
     renameTitle = "Renommer le lieu",
     shareAll = "Tout partager",
+    distanceFromYou = "à %s de vous",
+    sortByDistanceFromYou = "Les plus proches",
+    byDistanceFromYouSection = "Par distance de vous",
 )
 
 internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -152,6 +164,9 @@ internal val georgianPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "გადარქმევა",
     renameTitle = "ადგილის გადარქმევა",
     shareAll = "ყველას გაზიარება",
+    distanceFromYou = "თქვენგან %s",
+    sortByDistanceFromYou = "ჩემთან ახლოს",
+    byDistanceFromYouSection = "თქვენგან მანძილით",
 )
 
 internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -182,6 +197,9 @@ internal val portuguesePlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Renomear",
     renameTitle = "Renomear local",
     shareAll = "Partilhar todos",
+    distanceFromYou = "a %s de si",
+    sortByDistanceFromYou = "Mais perto de mim",
+    byDistanceFromYouSection = "Por distância de si",
 )
 
 internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
@@ -212,6 +230,9 @@ internal val russianPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "Переименовать",
     renameTitle = "Переименовать место",
     shareAll = "Поделиться всеми",
+    distanceFromYou = "%s от вас",
+    sortByDistanceFromYou = "Ближе ко мне",
+    byDistanceFromYouSection = "По расстоянию от вас",
 )
 
 internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
@@ -242,6 +263,9 @@ internal val thaiPlacesOverviewStrings = PlacesOverviewStrings(
     rename = "เปลี่ยนชื่อ",
     renameTitle = "เปลี่ยนชื่อสถานที่",
     shareAll = "แชร์ทั้งหมด",
+    distanceFromYou = "ห่างจากคุณ %s",
+    sortByDistanceFromYou = "ใกล้ฉันที่สุด",
+    byDistanceFromYouSection = "ตามระยะทางจากคุณ",
 )
 
 internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
@@ -272,4 +296,7 @@ internal val chinesePlacesOverviewStrings = PlacesOverviewStrings(
     rename = "重命名",
     renameTitle = "重命名地点",
     shareAll = "全部分享",
+    distanceFromYou = "距你 %s",
+    sortByDistanceFromYou = "离我最近",
+    byDistanceFromYouSection = "按与你的距离",
 )

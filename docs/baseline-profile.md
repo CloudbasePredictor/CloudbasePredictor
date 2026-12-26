@@ -14,7 +14,8 @@ background after the first starts.
   app's, and the filter holds the committed file under the repository's 1 MiB file limit.
 - `baselineprofile/` is the generator: a `com.android.test` module with the
   `androidx.baselineprofile` plugin and one journey, `BaselineProfileGenerator`, that starts the
-  app, switches to the bundled simulated forecast and opens a forecast from the map. It never
+  app, switches to the bundled simulated forecast, opens the Launch sites and Recent sheets from
+  the chips of the map and then a forecast from the map. It never
   calls Open-Meteo.
 
 ## Regenerate

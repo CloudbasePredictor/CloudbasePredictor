@@ -18,7 +18,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
+import com.cloudbasepredictor.ui.places.FavoritesPlacesState
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.placesSheetDays
+import com.cloudbasepredictor.ui.places.rememberFavoritesPlacesState
+import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.theme.ThemePreference
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
@@ -33,6 +45,7 @@ import com.cloudbasepredictor.web.favorites.FavoritesStorageNoticeDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesDialog
 import com.cloudbasepredictor.web.favorites.IncomingFavoritesState
 import com.cloudbasepredictor.web.favorites.addShared
+import com.cloudbasepredictor.web.favorites.WebFavoriteEdits
 import com.cloudbasepredictor.web.favorites.WebFavoritesDialog
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
@@ -43,6 +56,7 @@ import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
 import com.cloudbasepredictor.web.map.WebMapDestination
 import com.cloudbasepredictor.web.map.WebMapPane
+import com.cloudbasepredictor.web.map.WebMapPlaces
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preferences.collectAsWebState
@@ -121,7 +135,9 @@ fun CloudbaseWebApp(
         }
     }
 
-    val strings = webStringsFor(preferences.language.resolve(environment.systemLanguageTag))
+    val language = preferences.language.resolve(environment.systemLanguageTag)
+    val strings = webStringsFor(language)
+    val mapPlaces = rememberMapPlaces(environment, language)
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
@@ -155,6 +171,7 @@ fun CloudbaseWebApp(
                         },
                         onAddFavorite = saveFavorite,
                         onDeleteFavoritePlace = deleteFavorite,
+                        mapPlaces = mapPlaces,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
@@ -184,18 +201,31 @@ fun CloudbaseWebApp(
                             onDismiss = { showShareFavorites = false },
                         )
                     } else if (showFavorites) {
-                        WebFavoritesDialog(
-                            savedPlaces = favoritePlaces,
-                            onPlaceSelected = { place ->
+                        FavoritesList(
+                            environment = environment,
+                            mapPlaces = mapPlaces,
+                            favoritePlaces = favoritePlaces,
+                            preferences = preferences,
+                            timeFormat = mapPlaces.timeFormat,
+                            onPlaceSelected = { place, day ->
                                 showFavorites = false
-                                navigation.openForecast(place.toLocation())
+                                navigation.openForecast(place.toLocation(), day)
                             },
-                            onPlaceDeleted = deleteFavorite,
                             onDismiss = { showFavorites = false },
                             onShareClick = {
                                 showFavorites = false
                                 showShareFavorites = true
                             },
+                            edits = WebFavoriteEdits(
+                                onRename = { place, name -> saveFavorite(place.copy(name = name, isFavorite = true)) },
+                                onDelete = deleteFavorite,
+                                onShareLink = { place ->
+                                    val location = PlaceLocation(place.latitude, place.longitude, place.name)
+                                    copyWebShareUrl(
+                                        routeState.copy(location = location, dayIndex = 0, selectedDate = null),
+                                    )
+                                },
+                            ),
                         )
                     }
                     WebOverlayHost(overlayState)
@@ -204,6 +234,72 @@ fun CloudbaseWebApp(
         }
         }
     }
+}
+
+@Composable
+private fun rememberMapPlaces(
+    environment: WebAppEnvironment,
+    language: AppLanguage,
+): WebMapPlaces {
+    val languageTag = language.languageTag ?: AppLanguage.ENGLISH.languageTag.orEmpty()
+    return remember(environment, languageTag) {
+        WebMapPlaces(
+            recent = environment.recentPlaces,
+            timeFormat = environment.localTimeFormat(languageTag),
+            nowMillis = environment.nowMillis,
+        )
+    }
+}
+
+/**
+ * The favorites as the list of places of the forecast screen, the one list of favorites in the app. It reads
+ * the saved forecasts while it is open and the page is seen; a tap on a place or a day opens its forecast.
+ */
+@Composable
+private fun FavoritesList(
+    environment: WebAppEnvironment,
+    mapPlaces: WebMapPlaces,
+    favoritePlaces: List<SavedPlace>,
+    preferences: WebPreferencesState,
+    timeFormat: LocalTimeFormat,
+    /** Opens the forecast of a place, on a day of the list when there is one. */
+    onPlaceSelected: (SavedPlace, WebForecastDay?) -> Unit,
+    onDismiss: () -> Unit,
+    onShareClick: () -> Unit,
+    edits: WebFavoriteEdits,
+) {
+    val scope = rememberCoroutineScope()
+    val state = rememberFavoritesPlacesState(environment.placesOverviewSource, environment.nowMillis)
+    val isVisible by environment.isPageVisible.collectAsState()
+    val deviceLocation by mapPlaces.deviceLocation.collectAsState()
+    val model = preferences.forecastModel
+    FavoritesPlacesEffects(state, favoritePlaces, model, isVisible)
+    val forecastTexts = LocalWebStrings.current.forecast
+    val days = remember(forecastTexts, timeFormat) {
+        placesSheetDays(environment.nowMillis(), timeFormat, forecastTexts)
+    }
+    val openForecast: (SavedPlace, WebForecastDay?) -> Unit = { place, day ->
+        environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
+        onPlaceSelected(place, day)
+    }
+    WebFavoritesDialog(
+        state = state,
+        savedPlaces = favoritePlaces,
+        model = model,
+        days = days,
+        units = preferences.unitPreset.resolveDisplayUnits(),
+        nowMillis = environment.nowMillis(),
+        onPlaceSelected = { place -> openForecast(place, null) },
+        onDaySelected = { place, date ->
+            val index = days.indexOfFirst { it.date == date }
+            openForecast(place, WebForecastDay(index, date).takeIf { index >= 0 })
+        },
+        onLoad = { place -> state.load(scope, place, model) },
+        onDismiss = onDismiss,
+        onShareClick = onShareClick,
+        edits = edits,
+        deviceLocation = deviceLocation,
+    )
 }
 
 /** What the screens show and what they can do. */
@@ -220,6 +316,7 @@ private class WebAppContent(
     val onDeleteFavorite: (PlaceLocation) -> Unit,
     val onAddFavorite: (SavedPlace) -> Unit,
     val onDeleteFavoritePlace: (SavedPlace) -> Unit,
+    val mapPlaces: WebMapPlaces,
 )
 
 /** What a link or the browser's Back opened counts like what the user opened here. */
@@ -320,6 +417,7 @@ private fun WebPanes(content: WebAppContent) {
                 nowMillis = environment.nowMillis,
                 terrainHeightsRepository = environment.terrainHeightsRepository,
                 placesOverviewSource = environment.placesOverviewSource,
+                deviceLocation = content.mapPlaces.deviceLocation,
                 isPageVisible = environment.isPageVisible,
                 preferences = content.preferences,
                 favoritePlaces = content.favoritePlaces,
@@ -362,6 +460,7 @@ private fun WebPanes(content: WebAppContent) {
                 onMapMoved = navigation::followMap,
                 onFavoritesClick = content.onFavoritesClick,
                 onSettingsClick = { navigation.open(WebDestination.Settings) },
+                places = content.mapPlaces,
                 modifier = Modifier.fillMaxSize(),
                 pane = arrangement?.let {
                     WebMapPane(
@@ -387,9 +486,15 @@ private const val AUTO_OPEN_FAVORITE_THRESHOLD = 2
 private fun CloudbaseWebAppPreview() {
     CloudbasePredictorTheme {
         WebFavoritesDialog(
+            state = remember { FavoritesPlacesState(NoPlacesOverviewSource) { PlacesOverviewPreviewData.nowMillis } },
             savedPlaces = WebDestinationPreviewData.favoritePlaces,
+            model = ForecastModel.ICON_SEAMLESS,
+            days = PlacesOverviewPreviewData.dayChips,
+            units = UnitPreset.METRIC_KMH.resolveDisplayUnits(),
+            nowMillis = PlacesOverviewPreviewData.nowMillis,
             onPlaceSelected = {},
-            onPlaceDeleted = {},
+            onDaySelected = { _, _ -> },
+            onLoad = {},
             onDismiss = {},
         )
     }

@@ -1,9 +1,5 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import com.cloudbasepredictor.data.foehn.FoehnStateSource
-import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
-import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
-import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsMatcher
@@ -25,8 +21,11 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
@@ -38,7 +37,9 @@ import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
@@ -58,13 +59,8 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.RecordedDayFixture
 import com.cloudbasepredictor.testutil.SimulatedTestData
-import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.text.AppStringResources
-import java.io.IOException
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -83,6 +79,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class ForecastViewModelTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -190,6 +191,7 @@ class ForecastViewModelTest {
                     clock = System::currentTimeMillis,
                     savedState = SavedStateHandle(),
                     placesOverviewSource = NoPlacesOverviewSource,
+                    deviceLocationState = DeviceLocationState(),
                 ) as T
             }
         }
@@ -310,6 +312,7 @@ class ForecastRouteInstrumentedTest {
         clock = { nowMillis },
         savedState = SavedStateHandle(),
         placesOverviewSource = NoPlacesOverviewSource,
+        deviceLocationState = DeviceLocationState(),
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */

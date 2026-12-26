@@ -8,10 +8,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Layers
@@ -44,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
@@ -65,14 +66,22 @@ import kotlin.math.min
 private const val NORTH_BUTTON_VISIBILITY_THRESHOLD_DEGREES = 1.0
 private val BUTTON_SIZE = 48.dp
 
+/**
+ * The least height of the card slot: the slot's top padding and message gap, the card's padding, its gap
+ * and its row of buttons, plus [CARD_FLOOR_LINE] for the first line of the name, which grows with the font.
+ */
+private val CARD_FLOOR = 108.dp
+private val CARD_FLOOR_LINE = 24.sp
+
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
 private val BUTTON_GAP = 8.dp
 private val EDGE_MARGIN = 12.dp
 
 /**
- * The buttons over the map: favorites and settings at the top, where there is no navigation rail, and
- * the map's own buttons at the bottom right, in thumb reach. Those stand above [card] where there is
- * room and beside it where the card leaves the edge free; the [attribution] spans the bottom edge.
+ * The controls over the map: at the top the row of chips that lead to places, beside it settings,
+ * where there is no navigation rail, and the close button of a map beside the forecast; the map's own
+ * buttons at the bottom right, in thumb reach. Those stand above [card] where there is room and
+ * beside it where the card leaves the edge free; the [attribution] spans the bottom edge.
  */
 @Composable
 internal fun MapChrome(
@@ -84,7 +93,10 @@ internal fun MapChrome(
     onResetNorthClick: () -> Unit,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     modifier: Modifier = Modifier,
-    /** Without the navigation rail the map itself leads to the favorites and the settings. */
+    onRecentClick: () -> Unit = {},
+    /** Opens the launch sites around the map; null while the map shows none. */
+    onLaunchSitesClick: (() -> Unit)? = null,
+    /** Without the navigation rail the map itself leads to the settings. */
     showsNavigation: Boolean = true,
     /** Closes the map beside the forecast; null where it is the only pane. */
     onClose: (() -> Unit)? = null,
@@ -94,57 +106,28 @@ internal fun MapChrome(
     /** The height the [attribution] keeps whatever else needs room: one line of its text above the bar. */
     attributionMinHeight: Dp = mapAttributionStripMinHeight(),
 ) {
-    val top = if (showsNavigation) 42.dp else EDGE_MARGIN
-    val topEndButtons = (if (showsNavigation) 1 else 0) + (if (onClose != null) 1 else 0)
-    // The map buttons stay below the top ones, also when a tall card pushes them up.
-    val bottomGroupTop = if (topEndButtons > 0) {
-        top + (BUTTON_SIZE + BUTTON_GAP) * topEndButtons
-    } else {
-        EDGE_MARGIN
-    }
+    // The status bar at the top, side bars and cutouts at the sides keep the controls clear.
+    val safeArea = WindowInsets.statusBars.union(
+        WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
+    )
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (showsNavigation) {
-            MapChromeIconButton(
-                onClick = onFavoritesClick,
-                imageVector = Icons.Filled.Star,
-                contentDescription = stringResource(R.string.cd_favorites),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = EDGE_MARGIN, top = top)
-                    .testTag(MapTestTags.FAVORITES_BUTTON),
-                contentColor = FavoriteStarColor,
-            )
-        }
-
-        Column(
+        MapTopBar(
+            onFavoritesClick = onFavoritesClick,
+            onRecentClick = onRecentClick,
+            onLaunchSitesClick = onLaunchSitesClick,
+            onSettingsClick = onSettingsClick.takeIf { showsNavigation },
+            onClose = onClose,
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(end = EDGE_MARGIN, top = top),
-            verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-        ) {
-            if (showsNavigation) {
-                MapChromeIconButton(
-                    onClick = onSettingsClick,
-                    imageVector = Icons.Outlined.Settings,
-                    contentDescription = stringResource(R.string.cd_settings),
-                    modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
-                )
-            }
-            if (onClose != null) {
-                MapChromeIconButton(
-                    onClick = onClose,
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.cd_close_map),
-                    modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
-                )
-            }
-        }
+                .align(Alignment.TopStart)
+                .fillMaxWidth()
+                .windowInsetsPadding(safeArea)
+                .padding(start = EDGE_MARGIN, top = EDGE_MARGIN, end = EDGE_MARGIN),
+        )
 
         MapBottomLayout(
-            groupTop = bottomGroupTop,
+            // The map buttons stay below the top row, also when a tall card pushes them up.
+            groupTop = EDGE_MARGIN + BUTTON_SIZE + BUTTON_GAP,
             buttons = {
                 MapButtonGroup(
                     mapLayer = mapLayer,
@@ -159,16 +142,54 @@ internal fun MapChrome(
             attribution = attribution,
             attributionMinHeight = attributionMinHeight,
             // The attribution reaches the bottom edge and keeps its text clear of the navigation bar
-            // itself; at the sides the bars and cutouts keep everything clear.
+            // itself.
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(
-                    WindowInsets.statusBars.union(
-                        WindowInsets.navigationBars.union(WindowInsets.displayCutout)
-                            .only(WindowInsetsSides.Horizontal),
-                    ),
-                ),
+                .windowInsetsPadding(safeArea),
         )
+    }
+}
+
+/**
+ * The chips that lead to places, scrolling sideways where they do not fit, then settings and the
+ * close button of a map pane at the right end.
+ */
+@Composable
+private fun MapTopBar(
+    onFavoritesClick: () -> Unit,
+    onRecentClick: () -> Unit,
+    onLaunchSitesClick: (() -> Unit)?,
+    onSettingsClick: (() -> Unit)?,
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+    ) {
+        MapChipRow(
+            onFavoritesClick = onFavoritesClick,
+            onRecentClick = onRecentClick,
+            onLaunchSitesClick = onLaunchSitesClick,
+            modifier = Modifier.weight(1f),
+        )
+        if (onSettingsClick != null) {
+            MapChromeIconButton(
+                onClick = onSettingsClick,
+                imageVector = Icons.Outlined.Settings,
+                contentDescription = stringResource(R.string.cd_settings),
+                modifier = Modifier.testTag(MapTestTags.SETTINGS_BUTTON),
+            )
+        }
+        if (onClose != null) {
+            MapChromeIconButton(
+                onClick = onClose,
+                imageVector = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.cd_close_map),
+                modifier = Modifier.testTag(MapTestTags.CLOSE_BUTTON),
+            )
+        }
     }
 }
 
@@ -275,13 +296,17 @@ private fun MapBottomLayout(
         val buttonsWidth = buttonPlaceables.maxOfOrNull { it.width } ?: 0
         val buttonsHeight = buttonPlaceables.sumOf { it.height }
         val minAttribution = attributionMinHeight.roundToPx()
-        val cardPlaceables = cardMeasurables.map {
-            it.measure(loose.copy(maxHeight = (height - minAttribution).coerceAtLeast(0)))
-        }
+        // The card scrolls below the buttons at the top rather than draw over them, as in the short pane
+        // beside the forecast. Where even its buttons and the first line of its name do not fit there, as in
+        // the short pane under the forecast, it keeps that much and draws over the buttons at the top.
+        val belowTopRoom = height - groupTop.roundToPx() - minAttribution
+        val cardFloor = CARD_FLOOR.roundToPx() + CARD_FLOOR_LINE.roundToPx()
+        val cardRoom = if (belowTopRoom >= cardFloor) belowTopRoom else minOf(cardFloor, height - minAttribution)
+        val cardPlaceables = cardMeasurables.map { it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0))) }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
         // The card and the buttons come first; the attribution scrolls in what they leave.
-        val attributionRoom = minOf(height - groupTop.roundToPx() - buttonsHeight, height - cardHeight)
-            .coerceAtLeast(minAttribution)
+        val belowTop = height - groupTop.roundToPx()
+        val attributionRoom = minOf(belowTop - buttonsHeight, belowTop - cardHeight).coerceAtLeast(minAttribution)
         val attributionPlaceables = attributionMeasurables.map {
             it.measure(loose.copy(maxHeight = minOf(loose.maxHeight, attributionRoom)))
         }
@@ -315,14 +340,6 @@ private fun MapBottomLayout(
     }
 }
 
-/** The star of the favorites, gold on a dark surface and darker on a light one to keep 3:1 against it. */
-private val FavoriteStarColor: Color
-    @Composable get() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
-        Color(0xFFFFD700)
-    } else {
-        Color(0xFFA87400)
-    }
-
 /** A round 48 dp button that takes touches on all of itself. */
 @Composable
 private fun MapChromeIconButton(
@@ -355,6 +372,11 @@ private fun MapChromeIconButton(
     }
 }
 
+/**
+ * A labelled pill that leads to a list of places: 40 dp high and 48 dp of touch, which the line of
+ * its text fills up to font scale 2, so the top row stays 48 dp high. Its text names it, so the icon
+ * has no description of its own.
+ */
 private fun MapLayerPreference.labelRes(): Int {
     return when (this) {
         MapLayerPreference.OPENFREEMAP -> R.string.map_layer_openfreemap
@@ -390,6 +412,7 @@ private fun MapChromePreview() {
             onCurrentLocationClick = {},
             onResetNorthClick = {},
             onMapLayerSelected = {},
+            onLaunchSitesClick = {},
             card = {
                 MapSelectionCards(
                     selectedPlace = PreviewData.savedPlace,
@@ -399,6 +422,26 @@ private fun MapChromePreview() {
                     onDismissSelection = {},
                 )
             },
+            attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
+        )
+    }
+}
+
+/** The map beside the forecast of a phone on its side: the rail holds settings, the map has its close button. */
+@Preview(showBackground = true, widthDp = 264, heightDp = 320)
+@Composable
+private fun MapChromeBesideForecastPreview() {
+    CloudbasePredictorTheme {
+        MapChrome(
+            mapLayer = MapLayerPreference.OPENFREEMAP,
+            bearing = 0.0,
+            onFavoritesClick = {},
+            onSettingsClick = {},
+            onCurrentLocationClick = {},
+            onResetNorthClick = {},
+            onMapLayerSelected = {},
+            showsNavigation = false,
+            onClose = {},
             attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
         )
     }

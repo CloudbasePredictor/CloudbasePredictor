@@ -77,7 +77,7 @@ class AppLaunchInstrumentedTest {
     }
 
     private fun assertMapChromeVisible() {
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).assertIsDisplayed()
         composeRule.onNodeWithTag(MapTestTags.SETTINGS_BUTTON).assertIsDisplayed()
         composeRule.onNodeWithTag(MapTestTags.ATTRIBUTION_OVERLAY).assertIsDisplayed()
     }

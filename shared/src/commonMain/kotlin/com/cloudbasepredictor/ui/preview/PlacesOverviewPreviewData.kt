@@ -31,6 +31,9 @@ object PlacesOverviewPreviewData {
     /** Saturday, 11 July 2026, 10:30 in Bavaria. */
     const val nowMillis = 1_783_758_600_000L
 
+    /** The button below the favorites of the map. */
+    const val addManually = "Add manually"
+
     val strings = PlacesOverviewStrings(
         title = "Places",
         openList = "Open the list of places",
@@ -59,6 +62,9 @@ object PlacesOverviewPreviewData {
         rename = "Rename",
         renameTitle = "Rename place",
         shareAll = "Share all",
+        distanceFromYou = "%s from you",
+        sortByDistanceFromYou = "Nearest to me",
+        byDistanceFromYouSection = "By distance from you",
     )
 
     val dayChips = listOf(

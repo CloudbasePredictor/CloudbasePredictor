@@ -57,6 +57,7 @@ object ForecastTestTags {
     const val PLACES_LOAD_PREFIX = "forecast_places_load_"
     const val PLACES_ACTIONS_PREFIX = "forecast_places_actions_"
     const val PLACES_SHARE_ALL = "forecast_places_share_all"
+    const val PLACES_SORT_BY_DISTANCE = "forecast_places_sort_by_distance"
     const val PLACE_NAME_LIST_HINT = "forecast_place_name_list_hint"
     const val PLACE_ACTIONS_DIALOG = "forecast_place_actions_dialog"
     const val CLOUD_SCROLL = "forecast_cloud_scroll"

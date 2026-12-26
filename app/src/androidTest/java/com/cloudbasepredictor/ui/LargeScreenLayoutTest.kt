@@ -327,7 +327,7 @@ class LargeScreenLayoutTest {
             MapTestTags.LAYER_BUTTON,
             MapTestTags.CURRENT_LOCATION_BUTTON,
             MapTestTags.SETTINGS_BUTTON,
-            MapTestTags.FAVORITES_BUTTON,
+            MapTestTags.FAVORITES_CHIP,
         )
 
         // What the controls may take of the height, a little more than measured on the emulator: below the

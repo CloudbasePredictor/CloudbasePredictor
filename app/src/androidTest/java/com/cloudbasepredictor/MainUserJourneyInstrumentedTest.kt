@@ -53,7 +53,7 @@ class MainUserJourneyInstrumentedTest {
     fun addFavoriteByCoordinates_opensItsForecast_andRemovesIt() {
         selectDataSource(SIMULATED)
 
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.onNodeWithTag(MapTestTags.ADD_MANUAL_FAVORITE_BUTTON).performClick()
         composeRule.onNodeWithTag(MapTestTags.MANUAL_FAVORITE_DIALOG).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.label_name)).performTextInput(PLACE_NAME)
@@ -64,7 +64,7 @@ class MainUserJourneyInstrumentedTest {
         composeRule.onNodeWithText(PLACE_NAME).assertIsDisplayed()
 
         // The saved place is listed in Favorites; picking it there opens its forecast.
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitUntil(INTERACTION_TIMEOUT_MILLIS) { favoriteListed() }
         composeRule.onNode(favoriteInDialog).performClick()
 
@@ -88,8 +88,8 @@ class MainUserJourneyInstrumentedTest {
         composeRule.onAllNodesWithText(string(R.string.action_delete)).onLast().performClick()
 
         composeRule.onNodeWithContentDescription(string(R.string.cd_open_map)).performClick()
-        waitForTag(MapTestTags.FAVORITES_BUTTON)
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+        waitForTag(MapTestTags.FAVORITES_CHIP)
+        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertIsDisplayed()
         composeRule.waitUntil(INTERACTION_TIMEOUT_MILLIS) { !favoriteListed() }
     }
@@ -106,7 +106,7 @@ class MainUserJourneyInstrumentedTest {
             composeRule.onAllNodes(hasText(target)).fetchSemanticsNodes().size == 1
         }
         composeRule.onNodeWithContentDescription(string(R.string.cd_back)).performClick()
-        waitForTag(MapTestTags.FAVORITES_BUTTON)
+        waitForTag(MapTestTags.FAVORITES_CHIP)
     }
 
     private fun waitForTag(tag: String, timeoutMillis: Long = INTERACTION_TIMEOUT_MILLIS) {

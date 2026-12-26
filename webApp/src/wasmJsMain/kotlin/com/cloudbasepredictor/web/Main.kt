@@ -100,6 +100,21 @@ private fun keepTouchesFromBrowser() {
     }
 }
 
+/**
+ * Gives the keyboard to the canvas of the app, as after a click on a chip of the map that opens a sheet: the
+ * chip is an element of the page and would keep the focus, so Escape would never reach the sheet.
+ */
+internal fun focusAppCanvas() {
+    val elements = findWebAppRoot().querySelectorAll("*")
+    for (index in 0 until elements.length) {
+        val canvas = (elements.item(index) as? Element)?.shadowRoot?.querySelector("canvas") as? HTMLCanvasElement
+        if (canvas != null) {
+            canvas.focus()
+            return
+        }
+    }
+}
+
 private suspend fun finishStartup() {
     keepTouchesFromBrowser()
     // The first frame composes the app; the second one follows once that one is on the screen.

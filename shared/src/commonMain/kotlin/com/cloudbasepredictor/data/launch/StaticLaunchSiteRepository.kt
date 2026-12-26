@@ -35,17 +35,24 @@ class StaticLaunchSiteRepository(
 
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<String, List<ParaglidingLaunchSite>>()
-    private val pendingTiles = HashMap<String, CompletableDeferred<List<ParaglidingLaunchSite>?>>()
+    private val pendingTiles = HashMap<String, CompletableDeferred<TileSites?>>()
 
-    override suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
-        val manifest = loadManifestOnce()
-        val tiles = manifest?.tiles.orEmpty().filter { bounds.intersects(it.bounds()) }
-        if (tiles.isEmpty()) return emptyList()
+    override suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> =
+        loadSites(bounds)?.let { selectVisibleSites(bounds, it.flatMap(TileSites::sites)) }.orEmpty()
 
-        val loaded = coroutineScope {
+    override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
+        val tiles = loadSites(bounds) ?: throw LaunchSitesUnavailableException()
+        if (tiles.isNotEmpty() && tiles.all(TileSites::failed)) throw LaunchSitesUnavailableException()
+        return selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
+    }
+
+    /** The tiles of [bounds]; null when the manifest did not load. */
+    private suspend fun loadSites(bounds: LaunchSiteBounds): List<TileSites>? {
+        val manifest = loadManifestOnce() ?: return null
+        val tiles = manifest.tiles.filter { bounds.intersects(it.bounds()) }
+        return coroutineScope {
             tiles.map { tile -> async { loadTileSites(tile) } }.awaitAll()
-        }.flatten()
-        return selectVisibleSites(bounds, loaded)
+        }
     }
 
     /**
@@ -72,7 +79,7 @@ class StaticLaunchSiteRepository(
         return sites
             .distinctBy(ParaglidingLaunchSite::id)
             .filter { bounds.contains(it.latitude, it.longitude) }
-            .sortedBy { squaredDistanceToCenter(bounds, it) }
+            .sortedBy { bounds.squaredDistanceToCenter(it) }
             .take(maxResults)
             .sortedBy(ParaglidingLaunchSite::name)
     }
@@ -91,12 +98,12 @@ class StaticLaunchSiteRepository(
     // fatal error; waiters then retry, so one cancelled viewport never leaves another viewport
     // without that tile. The exits are the cache hit, a waiter's shared result and the owner's own load.
     @Suppress("ReturnCount")
-    private suspend fun loadTileSites(tile: LaunchSiteSnapshotTile): List<ParaglidingLaunchSite> {
+    private suspend fun loadTileSites(tile: LaunchSiteSnapshotTile): TileSites {
         while (true) {
             val (deferred, owned) = tileMutex.withLock {
-                cachedTiles[tile.path]?.let { cached -> return touchCache(tile.path, cached) }
+                cachedTiles[tile.path]?.let { cached -> return TileSites(touchCache(tile.path, cached)) }
                 pendingTiles[tile.path]?.let { existing -> existing to false }
-                    ?: CompletableDeferred<List<ParaglidingLaunchSite>?>()
+                    ?: CompletableDeferred<TileSites?>()
                         .also { fresh -> pendingTiles[tile.path] = fresh }
                         .let { fresh -> fresh to true }
             }
@@ -110,8 +117,8 @@ class StaticLaunchSiteRepository(
 
     private suspend fun ownTileLoad(
         tile: LaunchSiteSnapshotTile,
-        deferred: CompletableDeferred<List<ParaglidingLaunchSite>?>,
-    ): List<ParaglidingLaunchSite> {
+        deferred: CompletableDeferred<TileSites?>,
+    ): TileSites {
         val result = runCatching { fetchTileSites(tile) }
         val failure = result.exceptionOrNull()
         if (failure is CancellationException || failure?.isFatalRuntimeError() == true) {
@@ -120,11 +127,11 @@ class StaticLaunchSiteRepository(
             throw failure
         }
         // A single failing tile degrades to a partial result instead of failing the whole map.
-        val sites = result.getOrDefault(emptyList())
+        val sites = TileSites(result.getOrDefault(emptyList()), failed = result.isFailure)
         withContext(NonCancellable) {
             tileMutex.withLock {
                 pendingTiles.remove(tile.path)
-                if (sites.isNotEmpty()) storeInCache(tile.path, sites)
+                if (sites.sites.isNotEmpty()) storeInCache(tile.path, sites.sites)
             }
         }
         deferred.complete(sites)
@@ -152,21 +159,19 @@ class StaticLaunchSiteRepository(
         }
     }
 
-    private fun squaredDistanceToCenter(
-        bounds: LaunchSiteBounds,
-        site: ParaglidingLaunchSite,
-    ): Double {
-        val centerLatitude = (bounds.north + bounds.south) / 2.0
-        val centerLongitude = (bounds.west + bounds.east) / 2.0
-        val deltaLatitude = site.latitude - centerLatitude
-        val deltaLongitude = site.longitude - centerLongitude
-        return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
-    }
-
     private companion object {
         // The nearest 150 sites to the viewport centre: the same cap the Android app used with the
         // live API, which keeps dense regions at low zoom readable without marker clustering.
         const val MAX_RESULTS = 150
         const val MAX_CACHED_TILES = 128
     }
+}
+
+/** The sites of one tile; [failed] when it did not load and stands for none. */
+private class TileSites(val sites: List<ParaglidingLaunchSite>, val failed: Boolean = false)
+
+private fun LaunchSiteBounds.squaredDistanceToCenter(site: ParaglidingLaunchSite): Double {
+    val deltaLatitude = site.latitude - (north + south) / 2.0
+    val deltaLongitude = site.longitude - (west + east) / 2.0
+    return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
 }

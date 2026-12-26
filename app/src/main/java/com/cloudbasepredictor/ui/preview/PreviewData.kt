@@ -186,6 +186,15 @@ object PreviewData {
         launchSites = listOf(paraglidingLaunchSite),
     )
 
+    /** The center of the map of the previews, between the Brauneck and the Blomberg. */
+    val mapCenter = PlacesSheetPreviewData.mapCenter
+
+    /** The launch sites of the Launch sites sheet, numbered nearest first. */
+    val launchSiteRows = PlacesSheetPreviewData.launchSiteRows
+
+    /** The rows of the Recent sheet. */
+    val recentRows = PlacesSheetPreviewData.recentRows
+
     /** A bare point tapped on the map, named by its coordinates. */
     val tappedPoint = SavedPlace.fromCoordinates(latitude = 47.6598, longitude = 11.5761)
 

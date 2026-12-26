@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.SupersededForecastException
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
+import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.model.ForecastModel
@@ -349,6 +350,22 @@ class ForecastLoadViewModelTest {
 
         assertEquals(ForecastLoadError.Offline, (screen.viewModel.uiState.value as ForecastErrorUiState).error)
         assertEquals(1, repository.requests.size)
+    }
+
+    @Test
+    fun theListOfPlacesMeasuresFromTheDevice_onceTheMapHasFoundIt() = runTest {
+        val device = DeviceLocationState()
+        val viewModel = forecastViewModel(LoadRepository(clock()), MovedClock(this), deviceLocationState = device)
+            .also { viewModelStore.put("forecast-device", it) }
+        backgroundScope.launch { viewModel.placesOverview.collect {} }
+        runCurrent()
+        assertNull(viewModel.placesOverview.value.deviceLocation)
+
+        val found = PlaceLocation(latitude = 47.70, longitude = 11.56)
+        device.update(found)
+        runCurrent()
+
+        assertEquals(found, viewModel.placesOverview.value.deviceLocation)
     }
 
     private fun TestScope.clock(): AppClock = MovedClock(this)

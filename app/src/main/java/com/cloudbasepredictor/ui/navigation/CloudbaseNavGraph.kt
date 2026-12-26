@@ -73,12 +73,16 @@ class ForecastDestinationState internal constructor(
     /** Closes the forecast; null where it is the page or the only pane. */
     val onClose: (() -> Unit)?,
     val isBesideMap: Boolean = false,
+    /** The day (yyyy-MM-dd) that the forecast is asked to show, until [onRequestedDateShown]. */
+    val requestedDate: String? = null,
+    val onRequestedDateShown: () -> Unit = {},
 )
 
 /** The favorites over the pages. */
 class FavoritesDialogsDestinationState internal constructor(
     val dialogs: FavoritesDialogsState,
-    val onOpenForecast: (PlaceLocation) -> Unit,
+    /** Opens the forecast of a place, on a day (yyyy-MM-dd) when there is one. */
+    val onOpenForecast: (PlaceLocation, String?) -> Unit,
     val opensAddedFavorite: Boolean,
     /** Whether the map is the page on top: no forecast, settings or About over it. */
     val isMapOnTop: Boolean,
@@ -111,6 +115,8 @@ fun CloudbaseNavGraph(
             layout = state.layout,
             onClose = state.onClose,
             isBesideMap = state.isBesideMap,
+            requestedDate = state.requestedDate,
+            onRequestedDateShown = state.onRequestedDateShown,
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
@@ -202,6 +208,11 @@ private fun PageNavHost(
                     nullable = true
                     defaultValue = null
                 },
+                navArgument(TopLevelDestination.FORECAST_DATE_ARGUMENT) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
             enterTransition = {
                 if (initialState.destination.route == TopLevelDestination.Forecast.route) {
@@ -236,6 +247,8 @@ private fun PageNavHost(
                         onMapLocationChanged = backStackEntry::moveForecastTo,
                         layout = navigator.layout,
                         onClose = null,
+                        requestedDate = backStackEntry.requestedForecastDate(),
+                        onRequestedDateShown = backStackEntry::forecastDateShown,
                     ),
                 )
             }

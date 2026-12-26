@@ -10,6 +10,8 @@ import kotlin.js.JsAny
  * user calls for the location with [request]; [start] shows the dot if it was allowed before.
  */
 internal class MapDeviceLocation(
+    /** The position as it changes; null once the browser refuses it. */
+    private val onLocationChanged: (PlaceLocation?) -> Unit,
     private val onRequestStarted: () -> Unit,
     private val onLocationFound: () -> Unit,
     private val onRequestedLocation: (PlaceLocation) -> Unit,
@@ -75,6 +77,7 @@ internal class MapDeviceLocation(
         if (isStopped) return
         val current = PlaceLocation(latitude = positionLatitude(position), longitude = positionLongitude(position))
         location = current
+        onLocationChanged(current)
         render()
         // Also after a failed request: the watch goes on and may succeed later.
         onLocationFound()
@@ -89,6 +92,7 @@ internal class MapDeviceLocation(
         if (denied) {
             clearWatch()
             location = null
+            onLocationChanged(null)
             dot?.remove()
             dot = null
         }

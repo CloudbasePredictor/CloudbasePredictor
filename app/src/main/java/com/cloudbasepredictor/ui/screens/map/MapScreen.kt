@@ -9,6 +9,15 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Stable
+import com.cloudbasepredictor.data.place.RecentPlace
+import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.ui.places.PlaceSheetRow
+import com.cloudbasepredictor.ui.places.MapPlacesInputs
+import com.cloudbasepredictor.ui.places.MapPlacesSheetsEffects
+import com.cloudbasepredictor.ui.places.rememberMapPlacesSheetsState
+import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -93,6 +102,8 @@ fun MapRoute(
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentPlaces by viewModel.recentPlaces.collectAsStateWithLifecycle()
+    val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
 
     // The panes beside the map change what opening a forecast means, while this keeps collecting.
     val openForecast by rememberUpdatedState(onOpenForecast)
@@ -127,8 +138,32 @@ fun MapRoute(
         hasNavigationRail = hasNavigationRail,
         pane = pane,
         lastCamera = viewModel.lastCamera,
+        places = MapPlacesState(
+            recentPlaces = recentPlaces,
+            altitudeUnit = displayUnits.altitude,
+            loadLaunchSites = viewModel::sheetLaunchSites,
+            onPlaceSelected = { row ->
+                viewModel.selectSheetPlace(row)
+                if (pane != null) viewModel.openSelectedForecast()
+            },
+            onAddFavorite = viewModel::addFavorite,
+            onClearRecent = viewModel::clearRecentPlaces,
+            onDeviceLocationChanged = viewModel::updateDeviceLocation,
+        ),
     )
 }
+
+/** What the Recent and Launch sites sheets show and do. */
+class MapPlacesState(
+    val recentPlaces: List<RecentPlace> = emptyList(),
+    val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
+    /** The launch sites of the sheet within these bounds. */
+    val loadLaunchSites: suspend (LaunchSiteBounds) -> List<ParaglidingLaunchSite> = { emptyList() },
+    val onPlaceSelected: (PlaceSheetRow) -> Unit = {},
+    val onAddFavorite: (PlaceLocation) -> Unit = {},
+    val onClearRecent: () -> Unit = {},
+    val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
+)
 
 @SuppressLint("MissingPermission")
 @Composable
@@ -148,6 +183,7 @@ fun MapScreen(
     pane: MapPane? = null,
     /** Where a map that comes back to the screen was. */
     lastCamera: MapCameraData? = null,
+    places: MapPlacesState = MapPlacesState(),
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -205,6 +241,10 @@ fun MapScreen(
         rememberNullLocationProvider()
     }
     val userLocationState = rememberUserLocationState(locationProvider)
+    val deviceLocation = userLocationState.location?.position
+        ?.takeIf { hasLocationPermission }
+        ?.let { PlaceLocation(latitude = it.latitude, longitude = it.longitude) }
+    LaunchedEffect(deviceLocation) { places.onDeviceLocationChanged(deviceLocation) }
 
     /** Now, or as soon as the location is known. */
     fun centerMapOnDeviceLocation() {
@@ -343,6 +383,52 @@ fun MapScreen(
         mapLoadError = null
     }
 
+    val sheets = rememberMapPlacesSheetsState()
+    val sheetStrings = rememberPlacesSheetStrings()
+    val timeFormat = rememberLocalTimeFormat()
+    sheets.deviceLocation = deviceLocation
+    val favorites = uiState.favoritePlaces
+    sheets.inputs = remember(favorites, places.recentPlaces, places.altitudeUnit, sheetStrings, timeFormat) {
+        MapPlacesInputs(
+            favorites = favorites,
+            recent = places.recentPlaces,
+            altitudeUnit = places.altitudeUnit,
+            texts = sheetStrings.rows,
+            timeFormat = timeFormat,
+            nowMillis = System::currentTimeMillis,
+        )
+    }
+    val cameraTarget = {
+        cameraState.position.target.let { PlaceLocation(latitude = it.latitude, longitude = it.longitude) }
+    }
+    MapPlacesSheetsEffects(
+        state = sheets,
+        showLaunchSites = uiState.showLaunchSites,
+        mapCenter = cameraTarget,
+        loadLaunchSites = places.loadLaunchSites,
+    )
+    // A row closed its sheet; the map flies to the place.
+    LaunchedEffect(sheets.flyTarget) {
+        val target = sheets.flyTarget ?: return@LaunchedEffect
+        cameraState.animateTo(
+            cameraState.position.copy(
+                target = Position(longitude = target.location.longitude, latitude = target.location.latitude),
+                zoom = cameraState.position.zoom.coerceAtLeast(SHEET_PLACE_MIN_ZOOM),
+            ),
+        )
+    }
+
+    val hasSelection = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
+    LaunchedEffect(hasSelection) { if (!hasSelection) sheets.forgetBehindCard() }
+    // Back from the card of a place of a sheet goes back to the sheet, at the same row.
+    BackHandler(enabled = sheets.reopensOnBack && hasSelection) {
+        onDismissSelection()
+        sheets.reopenBehindCard()
+    }
+    val numberedLaunchSites = sheets.numbers.let { numbers ->
+        uiState.launchSites.mapNotNull { site -> numbers[site.id]?.let { NumberedLaunchSite(site, it) } }
+    }
+
     Box(
         modifier = modifier.fillMaxSize(),
     ) {
@@ -360,9 +446,20 @@ fun MapScreen(
                         mapLoadError = null
                         requestLaunchSitesForVisibleBounds()
                     },
-                    onMapTapped = onMapTapped,
-                    onFavoriteTapped = onFavoriteTapped,
-                    onLaunchSiteTapped = onLaunchSiteTapped,
+                    // Another place on the map: Back no longer reopens the sheet, as in the browser.
+                    onMapTapped = { latitude, longitude ->
+                        sheets.forgetBehindCard()
+                        onMapTapped(latitude, longitude)
+                    },
+                    onFavoriteTapped = { place ->
+                        sheets.forgetBehindCard()
+                        onFavoriteTapped(place)
+                    },
+                    onLaunchSiteTapped = { site ->
+                        sheets.forgetBehindCard()
+                        onLaunchSiteTapped(site)
+                    },
+                    launchSiteNumbers = numberedLaunchSites,
                     locationLayer = {
                         if (hasLocationPermission && userLocationState.location != null) {
                             LocationPuck(
@@ -406,6 +503,8 @@ fun MapScreen(
             mapLayer = uiState.mapLayer,
             bearing = cameraState.position.bearing,
             onFavoritesClick = onFavoritesClick,
+            onRecentClick = sheets::openRecent,
+            onLaunchSitesClick = { sheets.openLaunchSites(cameraTarget()) }.takeIf { uiState.showLaunchSites },
             onSettingsClick = onOpenSettings,
             onCurrentLocationClick = {
                 val permissionGranted = context.hasAnyLocationPermission()
@@ -450,7 +549,21 @@ fun MapScreen(
             },
         )
     }
+
+    val openSheet = sheets.openSheet
+    if (openSheet != null) {
+        MapPlacesSheet(
+            state = sheets,
+            sheet = openSheet,
+            strings = sheetStrings,
+            onRowClick = places.onPlaceSelected,
+            onStarClick = { row -> places.onAddFavorite(row.location) },
+            onClearRecent = places.onClearRecent,
+        )
+    }
 }
+
+private const val SHEET_PLACE_MIN_ZOOM = 12.0
 
 private const val SYSTEM_BAR_SCRIM_ALPHA = 0.7f
 

@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">Удалить %1$s из избранного?</string>
     <string name="label_name">Название</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Избранное</string>
     <string name="favorites_empty_message">Пока нет избранного. Нажмите на звёздочку на экране прогноза, чтобы сохранить место.</string>
     <string name="dialog_title_add_manual_favorite">Добавить избранное вручную</string>
@@ -380,4 +380,27 @@
     <string name="places_action_rename">Переименовать</string>
     <string name="places_rename_title">Переименовать место</string>
     <string name="places_share_all">Поделиться всеми</string>
+    <string name="places_distance_from_you">%1$s от вас</string>
+    <string name="places_sort_by_distance_from_you">Ближе ко мне</string>
+    <string name="places_by_distance_from_you_section">По расстоянию от вас</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">Недавние</string>
+    <string name="map_chip_launch_sites">Места старта</string>
+    <string name="places_near_map_center">У центра карты</string>
+    <string name="places_near_you">Рядом с вами</string>
+    <string name="places_map_area">Область карты</string>
+    <string name="places_near_me">Рядом со мной</string>
+    <string name="places_launch_sites_empty">Рядом нет мест старта. Сдвиньте карту в другой район.</string>
+    <string name="places_launch_sites_loading">Загрузка мест старта…</string>
+    <string name="places_launch_sites_failed">Не удалось загрузить места старта.</string>
+    <string name="places_recent_empty">Здесь появятся места, прогноз которых вы открывали.</string>
+    <string name="places_clear">Очистить</string>
+    <string name="places_add_favorite">Добавить %1$s в избранное</string>
+    <string name="places_is_favorite">%1$s в избранном</string>
+    <string name="places_kind_launch_site">Место старта</string>
+    <string name="places_kind_point">Точка</string>
+    <string name="places_kind_favorite">Избранное</string>
+    <string name="places_today">сегодня, %1$s</string>
+    <string name="places_yesterday">вчера, %1$s</string>
+    <string name="places_best_directions">лучше всего %1$s</string>
 </resources>

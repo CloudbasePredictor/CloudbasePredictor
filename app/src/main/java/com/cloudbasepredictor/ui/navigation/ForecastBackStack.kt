@@ -21,9 +21,29 @@ internal fun NavBackStackEntry.forecastLocation(): PlaceLocation? {
     }
 }
 
-/** Survives the restart of the app with the back stack. */
-internal fun NavBackStackEntry.moveForecastTo(location: PlaceLocation) {
+/** Survives the restart of the app with the back stack; [date] (yyyy-MM-dd) also selects that day. */
+internal fun NavBackStackEntry.moveForecastTo(location: PlaceLocation, date: String? = null) {
     savedStateHandle[MOVED_LOCATION_KEY] = arrayListOf(location.toRouteValue(), location.name)
+    if (date != null) savedStateHandle[REQUESTED_DATE_KEY] = date
+}
+
+/**
+ * The day (yyyy-MM-dd) that this forecast was asked to show, by its route or by [moveForecastTo], until
+ * [forecastDateShown] says that it shows it. The day the user picks after that stays, also after a restart.
+ */
+@Composable
+internal fun NavBackStackEntry.requestedForecastDate(): String? {
+    val requested by remember(this) {
+        if (!savedStateHandle.contains(REQUESTED_DATE_KEY)) {
+            savedStateHandle[REQUESTED_DATE_KEY] = arguments?.getString(TopLevelDestination.FORECAST_DATE_ARGUMENT)
+        }
+        savedStateHandle.getStateFlow<String?>(REQUESTED_DATE_KEY, null)
+    }.collectAsState()
+    return requested
+}
+
+internal fun NavBackStackEntry.forecastDateShown() {
+    savedStateHandle[REQUESTED_DATE_KEY] = null
 }
 
 private fun NavBackStackEntry.placeLocationArgument(): PlaceLocation? {
@@ -82,3 +102,4 @@ internal fun NavBackStackEntry.markOpenedOnce(once: Boolean) {
 
 private const val MOVED_LOCATION_KEY = "moved_location"
 private const val OPENED_ONCE_KEY = "opened_once"
+private const val REQUESTED_DATE_KEY = "requested_date"

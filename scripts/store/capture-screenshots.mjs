@@ -48,14 +48,25 @@ const CENTER = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 // Launch sites from the bundled ParaglidingEarth snapshot (exact coordinates,
 // so favourites merge with the launch-site markers).
 const BRAUNECK = { name: "Brauneck", lat: 47.6634, lon: 11.5233 };
-const MANUAL_FAVOURITES = [
+// The showcase places of the simulated data (app/src/main/assets/simulated/README.md): each has a week of
+// its own for the list of places; every other place gets the Brauneck days.
+const SHOWCASE_FAVOURITES = [
   { name: "Wallberg", lat: 47.6611, lon: 11.7907 },
+  { name: "Blomberg", lat: 47.74, lon: 11.505 },
+  { name: "Herzogstand", lat: 47.608, lon: 11.329 },
+  { name: "Nebelhorn", lat: 47.421, lon: 10.342 },
+  { name: "Bassano", lat: 45.804, lon: 11.766 },
+];
+// Saved after the list of places is captured, for the stars of the map overview.
+const OVERVIEW_FAVOURITES = [
   { name: "Pilatus Kulm", lat: 46.9792, lon: 8.25549 },
   { name: "Rigi Kulm", lat: 47.0549, lon: 8.4862 },
   { name: "Stanserhorn", lat: 46.9313, lon: 8.34734 },
 ];
 // Map overview: Lake Lucerne, one of the densest launch-site areas in the data.
 const MAP_OVERVIEW_CENTER = { lat: 46.935, lon: 8.43 };
+// Where the pilot is for the list of places: Lenggries, in the valley below the Brauneck.
+const FAVOURITES_LOCATION = { lat: 47.6803, lon: 11.5741 };
 // Somewhere off screen, so the location dot does not cover the markers.
 const PARKED_LOCATION = { lat: 0.5, lon: 0.5 };
 // The fixed local time of the forecast captures (Europe/Berlin, CEST).
@@ -424,22 +435,40 @@ function captureLightForecasts() {
   restoreDeviceTime();
 }
 
-function captureMapOverview() {
+function openMapFromForecast() {
   tapLabel("Open map");
   sleep(1500);
   closeSelectionCard();
+}
+
+function captureMapOverview() {
   centerMapOn(MAP_OVERVIEW_CENTER);
   zoomMap(-2);
   sleep(MAP_SETTLE_MS);
   capture("map-launch-sites");
 }
 
+// The favorites are the list of places: on the simulated day, each showcase place shows a week of its own,
+// measured from the valley below the Brauneck.
 function captureFavourites() {
+  setLocation(FAVOURITES_LOCATION);
+  setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
   tapLabel("Favorites");
   findNode(BRAUNECK.name);
+  // A row that was never opened asks before it loads its forecast.
+  for (let attempt = 0; attempt < SHOWCASE_FAVOURITES.length + 1; attempt += 1) {
+    const load = readNodes().find((node) => node.text === "Load forecast");
+    if (!load) break;
+    tapPoint(load);
+    sleep(VIEW_SETTLE_MS);
+  }
   sleep(1500);
   capture("favourites");
-  tapLabel("Cancel");
+  // The favorites are a sheet without a Cancel button; Back closes it.
+  shell("input keyevent KEYCODE_BACK");
+  sleep(700);
+  restoreDeviceTime();
+  setLocation(PARKED_LOCATION);
 }
 
 // Starts from a clean installation, so both themes show the same altitude range.
@@ -477,11 +506,13 @@ function main() {
   try {
     launchApp();
     useSimulatedForecasts();
-    addManualFavourites(MANUAL_FAVOURITES);
+    addManualFavourites(SHOWCASE_FAVOURITES);
     captureLaunchSiteCard();
     captureLightForecasts();
-    captureMapOverview();
+    openMapFromForecast();
     captureFavourites();
+    addManualFavourites(OVERVIEW_FAVOURITES);
+    captureMapOverview();
     captureDarkForecasts(options.apk);
   } finally {
     restoreDeviceTime();

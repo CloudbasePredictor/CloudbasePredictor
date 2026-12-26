@@ -44,7 +44,7 @@
     <string name="dialog_delete_favorite_question">Eliminar %1$s dos favoritos?</string>
     <string name="label_name">Nome</string>
 
-    <!-- FavoritesListDialog -->
+    <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favoritos</string>
     <string name="favorites_empty_message">Ainda não há favoritos. Toque na estrela no ecrã de previsão para guardar um local.</string>
     <string name="dialog_title_add_manual_favorite">Adicionar favorito manualmente</string>
@@ -379,4 +379,27 @@
     <string name="places_action_rename">Renomear</string>
     <string name="places_rename_title">Renomear local</string>
     <string name="places_share_all">Partilhar todos</string>
+    <string name="places_distance_from_you">a %1$s de si</string>
+    <string name="places_sort_by_distance_from_you">Mais perto de mim</string>
+    <string name="places_by_distance_from_you_section">Por distância de si</string>
+    <!-- Map chips and the places sheets -->
+    <string name="map_chip_recent">Recentes</string>
+    <string name="map_chip_launch_sites">Descolagens</string>
+    <string name="places_near_map_center">Perto do centro do mapa</string>
+    <string name="places_near_you">Perto de si</string>
+    <string name="places_map_area">Área do mapa</string>
+    <string name="places_near_me">Perto de mim</string>
+    <string name="places_launch_sites_empty">Não há locais de descolagem por perto. Mova o mapa para outra zona.</string>
+    <string name="places_launch_sites_loading">A carregar locais de descolagem…</string>
+    <string name="places_launch_sites_failed">Não foi possível carregar os locais de descolagem.</string>
+    <string name="places_recent_empty">Aqui aparecem os lugares cuja previsão abre.</string>
+    <string name="places_clear">Limpar</string>
+    <string name="places_add_favorite">Adicionar %1$s aos favoritos</string>
+    <string name="places_is_favorite">%1$s é um favorito</string>
+    <string name="places_kind_launch_site">Local de descolagem</string>
+    <string name="places_kind_point">Ponto</string>
+    <string name="places_kind_favorite">Favorito</string>
+    <string name="places_today">hoje, %1$s</string>
+    <string name="places_yesterday">ontem, %1$s</string>
+    <string name="places_best_directions">melhor %1$s</string>
 </resources>

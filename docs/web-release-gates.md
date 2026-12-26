@@ -49,7 +49,7 @@ The browser gate verifies:
 - the initial raw and compressed transfer before opening the map;
 - a complete shareable forecast route and an accessible `Copy link` control
   in the dialog of the place that writes the exact current forecast URL to an instrumented clipboard;
-- `Share favorites` in the list of favorites: `Copy link` writes the link of the
+- `Share all` in the list of favorites: `Copy link` writes the link of the
   favorites (`FavoritesShareLink`) to the clipboard and `Show QR code` shows its QR
   code in the same window; the page of such a link asks before it adds the places:
   it lists the new ones, all ticked, under the ones saved already, and takes the places
@@ -77,6 +77,13 @@ The browser gate verifies:
 - the list of places that the place name opens: it leads to the favorites from a
   place that is not saved, while a forecast loads and after a failed one, and a click
   on another place there opens its forecast, which Back of the browser leaves again;
+- the distance from the device: once the map has found it, the Favorites sheet of
+  the map says how far each favorite is "from you" and offers "Nearest to me",
+  which it does not before; the choice sorts the favorites by that distance under
+  "By distance from you", and so does the list of places of the forecast that
+  opens next on the same page;
+- the chips of the map on a 390 px phone: Favorites, Recent and Launch sites fit
+  whole before the settings button, without a scrolling row;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and
@@ -89,14 +96,16 @@ The browser gate verifies:
 - the map panel under the chart: the chart shrinks and ends above the open map,
   the crosshair is visible in screenshot pixels, favorites are labeled, the
   attribution is shown, and an ignored short move is explained;
-- the Favorites dialog that opens by itself over the start map, at 390x844 and
-  1280x800: it changes the pixels above the map, `Close`, the bin and the row
-  take real mouse clicks, a click outside does not reach the map, the bin asks
-  before it removes only its own favorite, and Cancel, Escape and a click outside
-  the question keep the favorite and the list;
-- the Favorites dialog clicked through the accessibility tree, as a screen reader
-  does: the bin asks, and Cancel and Delete of the question answer it, while the
-  list stays open; `Close` closes it;
+- the Favorites sheet that opens by itself over the start map, at 390x844 and
+  1280x800: it is the list of places with every favorite by name, it changes the
+  pixels above the map, `Close` and the name of a favorite take real mouse
+  clicks, a click on the empty card keeps it, a click outside closes it without
+  reaching the map, Escape closes it, the "⋮" of a row deletes only its favorite
+  after the question and keeps the list open (a double tap on Delete and a click
+  on the text of the question remove nothing), and the name opens the forecast;
+- the Favorites sheet clicked through the accessibility tree, as a screen reader
+  does: `Load forecast` loads the forecast of its favorite while the list stays
+  open; `Close` closes it;
 - the terrain heights: two places in one cell of the terrain grid share the request
   for its file, a place does not ask again after a reload, and flat land takes no
   request;
@@ -126,8 +135,9 @@ The browser gate verifies:
   border that goes away during its drag leaves the map and its place as they were, and
   a map opened by its address is still alone after the settings, one step back leads
   from a map that was moved several times to the place before, and a map beside the
-  forecast from 480 to 598 px wide, in English and Russian, offers every layer whole: as
-  a row of buttons where they fit and in a menu behind one button where they do not;
+  forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
+  controls apart and offer every layer in the menu of the layer button among the map
+  buttons at the bottom right, which stays on the map;
 - desktop and cramped windows, 1920x1080, 841x701 (the narrowest with the panes side
   by side) and 1001x479 (the lowest that is not short): the four rail items within
   80 px, the chart and then a map of at least 280 px apart, the forecast's controls
@@ -140,7 +150,8 @@ The browser gate verifies:
   tells that it opens the list of places;
 - the forecast of a phone in portrait, 360x740 and 320x568: one star, a chart that
   gets the height, every control whole and on screen, help in the place row, the
-  way to the map, the settings, About and back with real mouse clicks, and the favorites in reach
+  way to the map, whose Favorites chip, layer, location and add buttons, settings and
+  card are whole on screen at 320x568, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
   request for exactly the coordinates that the card names;
@@ -200,6 +211,12 @@ The browser gate verifies:
 - launch sites shown by default: no launch-site requests on the map once they
   are turned off, and same-origin snapshot tiles and markers once they are
   turned on again;
+- the Launch sites and Recent chips of the map: the Launch sites sheet lists the
+  nearest sites with an add star, their flags on the map carry the numbers of the
+  rows, a row closes the sheet and shows the site with its card, and closing that
+  card opens the sheet again; the forecast opened from that card makes the site
+  the newest row of Recent, and Clear empties it; Escape closes the Recent
+  sheet right after a mouse click on its chip;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;

@@ -57,9 +57,11 @@ internal class WebPaneNavigation(
         open(if (staysOpen) WebDestination.Forecast else WebDestination.Map)
     }
 
-    fun openForecast(location: PlaceLocation? = route.location) {
+    /** Opens the forecast of [location], on [day] when there is one; otherwise on the day it shows. */
+    fun openForecast(location: PlaceLocation? = route.location, day: WebForecastDay? = null) {
         panes.showForecast(layout, isMapShown = isPanePage && visiblePanes.map)
-        val next = route.copy(destination = WebDestination.Forecast, location = location)
+        val shown = route.copy(destination = WebDestination.Forecast, location = location)
+        val next = if (day == null) shown else shown.copy(dayIndex = day.index, selectedDate = day.selectedDate)
         if (next != route) onNavigate(next)
     }
 
@@ -96,4 +98,10 @@ internal fun startRoute(
     } else {
         route
     }
+}
+
+/** The [index]th day of the forecast from today, on the calendar date [date] (yyyy-MM-dd). */
+internal class WebForecastDay(val index: Int, date: String) {
+    /** As [WebRouteState.selectedDate]: none for the first day. */
+    val selectedDate: String? = date.takeIf { index > 0 }
 }

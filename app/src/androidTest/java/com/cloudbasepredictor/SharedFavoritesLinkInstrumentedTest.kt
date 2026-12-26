@@ -105,7 +105,7 @@ class SharedFavoritesLinkInstrumentedTest {
     fun aLinkOverAForecast_opensAPlaceOverIt_andBackAndCancelReturnToThatForecast() {
         runBlocking { check(graph.placeRepository.saveFavoritePlace(OWN)) }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            composeRule.onNodeWithTag(MapTestTags.FAVORITES_BUTTON).performClick()
+            composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
             val own = hasText(OWN.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
             composeRule.waitUntil(TIMEOUT_MILLIS) { own.isShown() }
             composeRule.onNode(own).performClick()

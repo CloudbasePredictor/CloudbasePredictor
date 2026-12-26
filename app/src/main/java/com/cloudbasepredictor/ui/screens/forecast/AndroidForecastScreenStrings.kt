@@ -254,4 +254,7 @@ internal fun Resources.placesOverviewStrings() = PlacesOverviewStrings(
     rename = getString(R.string.places_action_rename),
     renameTitle = getString(R.string.places_rename_title),
     shareAll = getString(R.string.places_share_all),
+    distanceFromYou = getString(R.string.places_distance_from_you, "%s"),
+    sortByDistanceFromYou = getString(R.string.places_sort_by_distance_from_you),
+    byDistanceFromYouSection = getString(R.string.places_by_distance_from_you_section),
 )

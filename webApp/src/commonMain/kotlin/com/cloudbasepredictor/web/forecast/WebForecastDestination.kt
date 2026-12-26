@@ -115,6 +115,8 @@ fun WebForecastDestination(
     isBesideMap: Boolean = onClose != null,
     /** The forecasts of the list of places that the place name opens. */
     placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
+    /** Where the map last saw the device, for the distances of the list of places. */
+    deviceLocation: StateFlow<PlaceLocation?> = MutableStateFlow(null),
     /** Foehn at the point; asks for nothing outside the region. */
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     /** True while the page is seen; the list of places loads only then. */
@@ -189,6 +191,7 @@ fun WebForecastDestination(
         model = routeState.model,
         shownForecastAtMillis = loadState.value?.updatedAtUtcMillis,
         nowMillis = nowMillis,
+        deviceLocation = deviceLocation,
     )
     val routeForDate: (PlaceLocation, String) -> WebRouteState? = { place, date ->
         val index = lastDays.indexOfFirst { it.date == date }
@@ -300,6 +303,7 @@ private fun rememberPlacesOverview(
     model: ForecastModel,
     shownForecastAtMillis: Long?,
     nowMillis: () -> Long,
+    deviceLocation: StateFlow<PlaceLocation?>,
 ): WebPlacesOverview {
     val controller = remember(source) { PlacesOverviewController(source, nowMillis) }
     var isShown by remember { mutableStateOf(false) }
@@ -313,8 +317,9 @@ private fun rememberPlacesOverview(
         }
     }
     val state by controller.state.collectAsState()
+    val device by deviceLocation.collectAsState()
     return WebPlacesOverview(
-        shown = ForecastPlacesOverview(state, nowMillis()),
+        shown = ForecastPlacesOverview(state, nowMillis(), device),
         onShown = { isShown = it },
         load = { place, placeModel -> scope.launch { controller.load(place, placeModel) } },
     )

@@ -14,10 +14,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.cloudbasepredictor.ui.places.SheetPlaceSelection
+import com.cloudbasepredictor.ui.places.recentPlaceKind
+import com.cloudbasepredictor.ui.places.selection
+import com.cloudbasepredictor.ui.places.toNewFavorite
+import com.cloudbasepredictor.ui.places.FlyTarget
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.model.LaunchSiteDisplay
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
@@ -47,6 +53,7 @@ import org.w3c.dom.events.Event
 import kotlin.math.abs
 
 @Composable
+@Suppress("LongMethod", "FunctionNaming")
 internal actual fun WebMapDestination(
     routeState: WebRouteState,
     preferences: WebPreferencesState,
@@ -60,6 +67,7 @@ internal actual fun WebMapDestination(
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    places: WebMapPlaces,
     modifier: Modifier,
     pane: WebMapPane?,
     onClose: () -> Unit,
@@ -77,10 +85,18 @@ internal actual fun WebMapDestination(
         showLaunchSites && (pane == null || launchSiteLocation?.isSamePoint(routeState.location) == true)
     }
 
+    val sheets = rememberWebMapSheets(launchSiteRepository, favoritePlaces, preferences, places)
+    // A forecast that opens counts as recent, with what was selected.
+    val confirmLocation: (PlaceLocation) -> Unit = { location ->
+        val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
+        places.recent.record(location, recentPlaceKind(location, launchSiteKnown, favoritePlaces))
+        onLocationConfirmed(location)
+    }
+
     val renderState = WebMapRenderState(
         initialCamera = initialCamera,
         layer = preferences.mapLayer,
-        markers = buildMarkers(favoritePlaces, launchSites, selectedLocation),
+        markers = buildMarkers(favoritePlaces, launchSites, selectedLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
         showLaunchSites = showLaunchSites,
         showsNavigation = !LocalWindowLayout.current.hasNavigationRail,
@@ -96,28 +112,54 @@ internal actual fun WebMapDestination(
             val location = nearbyFavorite?.toLocation() ?: tapped
             selectedLaunchSite = null
             selectedLocation = location
-            if (pane != null) onLocationConfirmed(location)
+            sheets.forgetBehindCard()
+            if (pane != null) confirmLocation(location)
         },
         onLaunchSiteTap = { site, location ->
             selectedLaunchSite = site
             launchSiteLocation = location
             selectedLocation = location
-            if (pane != null) onLocationConfirmed(location)
+            sheets.forgetBehindCard()
+            if (pane != null) confirmLocation(location)
         },
         onSelectionClosed = {
             selectedLaunchSite = null
             if (pane == null) selectedLocation = null
+            // The card of a place of a sheet goes back to the sheet.
+            sheets.reopenBehindCard()
         },
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
-        onLocationConfirmed = onLocationConfirmed,
+        onLocationConfirmed = confirmLocation,
         onMapMoved = onMapMoved,
         onCameraChanged = onCameraChanged,
         onAddFavorite = onAddFavorite,
         onFavoritesClick = onFavoritesClick,
         onSettingsClick = onSettingsClick,
         onClose = onClose,
+        sheetCallbacks = WebMapSheetCallbacks(
+            onRecentClick = sheets::openRecent,
+            onLaunchSitesClick = sheets::openLaunchSites,
+            onDeviceLocationChanged = { location ->
+                sheets.deviceLocation = location
+                places.onDeviceLocationChanged(location)
+            },
+        ),
+        flyTarget = sheets.flyTarget,
         modifier = modifier,
+    )
+
+    WebMapSheetHost(
+        sheets = sheets,
+        onPlaceShown = { row ->
+            val location = row.favorite?.toLocation() ?: row.location
+            selectedLaunchSite = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
+            launchSiteLocation = location
+            selectedLocation = location
+            if (pane != null) confirmLocation(location)
+        },
+        onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
+        onClearRecent = places.recent::clear,
     )
 }
 
@@ -144,6 +186,7 @@ private fun buildMarkers(
     favoritePlaces: List<SavedPlace>,
     launchSites: List<ParaglidingLaunchSite>,
     selectedLocation: PlaceLocation?,
+    numbers: Map<String, Int>,
 ): List<WebMapMarker> {
     // A favorite saved on a launch site is drawn once (as a favorite-colored flag) instead of two
     // overlapping markers — matching the Android map. Merge first, then suppress the merged inputs.
@@ -160,6 +203,7 @@ private fun buildMarkers(
                 title = site.name,
                 kind = WebMapMarkerKind.LAUNCH_SITE,
                 launchSite = site,
+                number = numbers[site.id],
             )
         }
     val favoriteLaunchMarkers = colocated.map { pair ->
@@ -169,6 +213,7 @@ private fun buildMarkers(
             title = pair.favorite.name,
             kind = WebMapMarkerKind.FAVORITE_LAUNCH_SITE,
             launchSite = pair.launchSite,
+            number = numbers[pair.launchSite.id],
         )
     }
     val favoriteMarkers = favoritePlaces
@@ -218,6 +263,7 @@ private fun resolveInitialCamera(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
+@Suppress("LongMethod", "FunctionNaming")
 private fun WebMapSurface(
     state: WebMapRenderState,
     strings: WebStrings,
@@ -233,6 +279,8 @@ private fun WebMapSurface(
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onClose: () -> Unit,
+    sheetCallbacks: WebMapSheetCallbacks,
+    flyTarget: FlyTarget?,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -248,6 +296,7 @@ private fun WebMapSurface(
     val currentFavoritesClick = rememberUpdatedState(onFavoritesClick)
     val currentSettingsClick = rememberUpdatedState(onSettingsClick)
     val currentClose = rememberUpdatedState(onClose)
+    val currentSheetCallbacks = rememberUpdatedState(sheetCallbacks)
     val binding = remember {
         MapLibreBinding(
             scope = scope,
@@ -264,8 +313,15 @@ private fun WebMapSurface(
             onFavoritesClick = { currentFavoritesClick.value() },
             onSettingsClick = { currentSettingsClick.value() },
             onClose = { currentClose.value() },
+            sheetCallbacks = WebMapSheetCallbacks(
+                onRecentClick = { currentSheetCallbacks.value.onRecentClick() },
+                onLaunchSitesClick = { center -> currentSheetCallbacks.value.onLaunchSitesClick(center) },
+                onDeviceLocationChanged = { currentSheetCallbacks.value.onDeviceLocationChanged(it) },
+            ),
         )
     }
+    // A place of a sheet: the map flies there once for each tap.
+    LaunchedEffect(flyTarget) { flyTarget?.let { binding.flyTo(it.location) } }
 
     val overlay = rememberWebMapOverlay()
     val colors = MaterialTheme.colorScheme.toWebMapColors()
@@ -307,6 +363,7 @@ private class MapLibreBinding(
     private val onFavoritesClick: () -> Unit,
     private val onSettingsClick: () -> Unit,
     private val onClose: () -> Unit,
+    private val sheetCallbacks: WebMapSheetCallbacks,
 ) {
     private var disposed = false
     private var latestState: WebMapRenderState? = null
@@ -339,7 +396,9 @@ private class MapLibreBinding(
     private var launchAttribution: HTMLDivElement? = null
     private var hasTileSinceError = false
     private val follower = WebMapForecastFollower(strings, status, onMapMoved)
+    private var chipRow: WebMapChipRow? = null
     private val deviceLocation = MapDeviceLocation(
+        onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
         onRequestStarted = { status.showNotice(strings.findingLocation) },
         onLocationFound = {
             status.clearNotice(strings.findingLocation)
@@ -419,8 +478,15 @@ private class MapLibreBinding(
         attributionButton = null
         attributionDetail = null
         launchAttribution = null
-        layerSwitcher?.release()
         layerSwitcher = null
+        chipRow?.release()
+    }
+
+    /** Shows a place of a sheet like a tapped favorite: in the middle, close enough to see the ground. */
+    fun flyTo(location: PlaceLocation) {
+        val currentMap = map ?: return
+        follower.expectFlightTo(location)
+        flyToMarker(currentMap, location)
     }
 
     private fun buildDom(host: HTMLDivElement) {
@@ -441,25 +507,39 @@ private class MapLibreBinding(
         mapContainer = canvasHost
         host.appendChild(canvasHost)
 
-        layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(host) }
         buildNavigation(host)
-        buildMapButtons(host)
         buildManualAddForm(host)
 
         host.appendChild(status.element)
 
-        // The card stands on the credits, however many lines they take.
+        // The card stands on the credits, however many lines they take, and the map buttons on the
+        // card, or beside it on a short map.
         val bottom = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-bottom" }
-        buildSelectionCard(bottom)
+        val aboveCredits = (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-above-credits"
+        }
+        buildMapButtons(aboveCredits, host)
+        buildSelectionCard(aboveCredits)
+        bottom.appendChild(aboveCredits)
         buildAttribution(bottom)
         host.appendChild(bottom)
     }
 
-    /** What styles.css shows depends on the window and on the forecast beside the map. */
+    /**
+     * The chips that lead to places at the top left, settings and the close button at the top right;
+     * what styles.css shows of those depends on the window and on the forecast beside the map.
+     */
     private fun buildNavigation(host: HTMLDivElement) {
-        host.appendChild(
-            domIconButton(STAR_ICON_PATH, strings.favoriteLocations, "cloudbase-map-favorites", onFavoritesClick),
-        )
+        (document.createElement("div") as HTMLDivElement).apply {
+            className = "cloudbase-map-chips"
+            appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
+            val recent = strings.placeSheets.recent
+            appendChild(domChip(HISTORY_ICON_PATH, recent, "cloudbase-map-recent", sheetCallbacks.onRecentClick))
+            val launchSites = domChip(FLAG_ICON_PATH, strings.placeSheets.launchSites, "cloudbase-map-launch-sites") {
+                sheetCallbacks.onLaunchSitesClick(map?.cameraPosition()?.center())
+            }.also(::appendChild)
+            chipRow = WebMapChipRow(this, launchSites)
+        }.also(host::appendChild)
         host.appendChild(
             domIconButton(SETTINGS_ICON_PATH, strings.navSettings, "cloudbase-map-settings", onSettingsClick),
         )
@@ -475,14 +555,16 @@ private class MapLibreBinding(
         )
     }
 
-    private fun buildMapButtons(host: HTMLDivElement) {
-        val geolocate = domButton("◎", "cloudbase-map-geolocate") {
-            deviceLocation.request()
+    /** From the top: add a place, north while the map is turned, the layers and, lowest, my location. */
+    private fun buildMapButtons(parent: HTMLDivElement, host: HTMLDivElement) {
+        val group = (document.createElement("div") as HTMLDivElement).apply { className = "cloudbase-map-buttons" }
+        val addPoint = domButton("＋", "cloudbase-map-add-point") {
+            showManualForm()
         }.apply {
-            title = strings.useMyLocation
-            setAttribute("aria-label", strings.useMyLocation)
+            title = strings.addLocationManually
+            setAttribute("aria-label", strings.addLocationManually)
         }
-        host.appendChild(geolocate)
+        group.appendChild(addPoint)
 
         northResetButton = domButton("N", "cloudbase-map-north-reset") {
             map?.resetNorth()
@@ -491,15 +573,18 @@ private class MapLibreBinding(
             setAttribute("aria-label", strings.resetNorthContentDescription)
             style.display = "none"
         }
-        host.appendChild(requireNotNull(northResetButton))
+        group.appendChild(requireNotNull(northResetButton))
 
-        val addPoint = domButton("＋", "cloudbase-map-add-point") {
-            showManualForm()
+        layerSwitcher = WebMapLayerSwitcher(strings, onLayerSelected).also { it.addTo(group, host) }
+
+        val geolocate = domButton("◎", "cloudbase-map-geolocate") {
+            deviceLocation.request()
         }.apply {
-            title = strings.addLocationManually
-            setAttribute("aria-label", strings.addLocationManually)
+            title = strings.useMyLocation
+            setAttribute("aria-label", strings.useMyLocation)
         }
-        host.appendChild(addPoint)
+        group.appendChild(geolocate)
+        parent.appendChild(group)
     }
 
     private fun buildSelectionCard(parent: HTMLDivElement) {
@@ -791,6 +876,7 @@ private class MapLibreBinding(
                 element.className =
                     if (existingClass.isBlank()) LAUNCH_MARKER_CLASS else "$existingClass $LAUNCH_MARKER_CLASS"
                 element.setAttribute("data-launch-site-id", markerModel.launchSite?.id.orEmpty())
+                markerModel.number?.let { element.appendChild(flagNumberBadge(it)) }
                 element.style.cursor = "pointer"
                 element.addEventListener("click", { event ->
                     event.stopPropagation()
@@ -831,6 +917,7 @@ private class MapLibreBinding(
         attributionButton?.textContent = state.layer.attributionCompact
         attributionDetail?.textContent = state.layer.attributionFull
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
+        chipRow?.showLaunchSites(state.showLaunchSites)
     }
 
     private fun renderLaunchDetail(site: ParaglidingLaunchSite?) {
@@ -1000,5 +1087,6 @@ private fun WebMapDestinationPreview() {
         onAddFavorite = {},
         onFavoritesClick = {},
         onSettingsClick = {},
+        places = WebPreviewData.mapPlaces,
     )
 }

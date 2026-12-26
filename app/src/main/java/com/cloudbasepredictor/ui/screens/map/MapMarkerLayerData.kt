@@ -19,6 +19,12 @@ internal data class MapMarkerLayerData(
     val launchSitesForInteraction: List<ParaglidingLaunchSite>,
 )
 
+/** A launch site of the Launch sites sheet and the number of its row, drawn on its flag. */
+internal data class NumberedLaunchSite(
+    val site: ParaglidingLaunchSite,
+    val number: Int,
+)
+
 internal data class FavoriteLaunchSiteMarker(
     val favoritePlace: SavedPlace,
     val launchSite: ParaglidingLaunchSite,

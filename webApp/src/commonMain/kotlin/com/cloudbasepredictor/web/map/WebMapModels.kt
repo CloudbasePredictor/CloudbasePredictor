@@ -5,13 +5,18 @@ import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 data class WebMapMarker(
     val id: String,
@@ -19,7 +24,25 @@ data class WebMapMarker(
     val title: String,
     val kind: WebMapMarkerKind,
     val launchSite: ParaglidingLaunchSite? = null,
+    /** The number of the row of the open Launch sites sheet, shown on the flag. */
+    val number: Int? = null,
 )
+
+/** What the Recent and Launch sites sheets of the map need from the app. */
+class WebMapPlaces(
+    val recent: RecentPlacesStore,
+    val timeFormat: LocalTimeFormat,
+    val nowMillis: () -> Long,
+) {
+    private val device = MutableStateFlow<PlaceLocation?>(null)
+
+    /** The device location as the map learns it, for the distances of the lists; null while it is unknown. */
+    val deviceLocation: StateFlow<PlaceLocation?> = device.asStateFlow()
+
+    fun onDeviceLocationChanged(location: PlaceLocation?) {
+        device.value = location
+    }
+}
 
 enum class WebMapMarkerKind {
     FAVORITE,
@@ -65,9 +88,18 @@ internal expect fun WebMapDestination(
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    places: WebMapPlaces,
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
+)
+
+/** What the DOM controls of the map tell about the sheets. */
+class WebMapSheetCallbacks(
+    val onRecentClick: () -> Unit,
+    /** [center] is the middle of the map, null before it has loaded. */
+    val onLaunchSitesClick: (center: PlaceLocation?) -> Unit,
+    val onDeviceLocationChanged: (PlaceLocation?) -> Unit,
 )
 
 @Preview
@@ -86,5 +118,6 @@ private fun WebMapModelsPreview() {
         onAddFavorite = {},
         onFavoritesClick = {},
         onSettingsClick = {},
+        places = WebPreviewData.mapPlaces,
     )
 }
