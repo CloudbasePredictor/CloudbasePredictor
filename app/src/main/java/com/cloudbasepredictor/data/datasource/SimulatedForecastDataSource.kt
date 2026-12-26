@@ -42,7 +42,7 @@ class SimulatedForecastDataSource @Inject constructor(
     private fun readShowcase(): Showcase {
         val response = json.decodeFromString<OpenMeteoHourlyForecastResponse>(readAsset(ASSET_PATH))
         val terrain = json.decodeFromString<OpenMeteoElevationResponse>(readAsset(TERRAIN_ASSET_PATH))
-        val places = json.decodeFromString<List<RecordedPlace>>(readAsset(PLACES_ASSET_PATH)).map { recorded ->
+        val places = json.decodeFromString<RecordedPlaces>(readAsset(PLACES_ASSET_PATH)).places.map { recorded ->
             ShowcasePlace(
                 place = SavedPlace(recorded.name, recorded.name, recorded.latitude, recorded.longitude),
                 forecast = recorded.toHourlyForecastData(),
@@ -76,6 +76,10 @@ class SimulatedForecastDataSource @Inject constructor(
         const val PLACE_REACH_M = 2_000.0
     }
 }
+
+/** [SimulatedForecastDataSource.PLACES_ASSET_PATH]; its `meta` names the source and the licence. */
+@Serializable
+internal class RecordedPlaces(val places: List<RecordedPlace>)
 
 /**
  * One place of [SimulatedForecastDataSource.PLACES_ASSET_PATH]: where it was asked for, the answer of the API and the

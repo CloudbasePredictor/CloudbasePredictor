@@ -266,6 +266,20 @@ export function shownWindow(answer, fromDate) {
   return window;
 }
 
+const TERRAIN_SOURCE = "Open-Meteo elevation API, https://api.open-meteo.com/v1/elevation (Copernicus DEM GLO-90)";
+
+/** Where the data of a written file come from and under which licence; the app does not read it. */
+export function meta(days, extra = {}) {
+  return {
+    source: `Open-Meteo historical forecast API, ${ENDPOINT}, model ${MODEL} (DWD ICON)`,
+    ...extra,
+    license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+    attribution: "Weather data by Open-Meteo.com",
+    recordedBy: "scripts/simulated/record-showcase.mjs",
+    days,
+  };
+}
+
 function parseArguments(argv) {
   const options = { dryRun: false, cache: null, out: path.join(repositoryRoot, "app/src/main/assets/simulated") };
   for (let index = 0; index < argv.length; index += 1) {
@@ -313,11 +327,16 @@ async function main() {
     forecast: stitchDays(foehnDays.map((day, index) => withOffsetOfDay(day[pointIndex], SHOWCASE_DAYS[index].date))),
   }));
 
+  const days = SHOWCASE_DAYS.map((day, index) => ({ shown: addDays(SHOWN_FIRST_DATE, index), recorded: day.date }));
+  const placeDays = Array.from({ length: SHOWN_DAYS }, (_, index) => ({
+    shown: addDays(SHOWN_FIRST_DATE, index), recorded: addDays(OVERVIEW_SHOWN_FROM, index),
+  }));
+
   await mkdir(options.out, { recursive: true });
   const write = (name, value) => writeFile(path.join(options.out, name), `${JSON.stringify(value)}\n`);
-  await write("brauneck_showcase.json", brauneck);
-  await write("showcase_places.json", places);
-  await write("showcase_foehn_points.json", foehn);
+  await write("brauneck_showcase.json", { meta: meta(days), ...brauneck });
+  await write("showcase_places.json", { meta: meta(placeDays, { terrain: TERRAIN_SOURCE }), places });
+  await write("showcase_foehn_points.json", { meta: meta(days), points: foehn });
   console.log(`wrote brauneck_showcase.json, showcase_places.json and showcase_foehn_points.json to ${options.out}`);
 }
 

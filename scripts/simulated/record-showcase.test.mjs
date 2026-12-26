@@ -85,6 +85,15 @@ test("the terrain of a place is asked for at the place and three rings of eight 
   assert.deepEqual(points[0], { latitude: 47.74, longitude: 11.505 });
   assert.equal(points[1].longitude, 11.505);
   assert.ok(Math.abs(points[1].latitude - (47.74 + 2 / 111.195)) < 1e-9);
-  const places = JSON.parse(readFileSync(path.join(assets, "showcase_places.json"), "utf8"));
+  const { places } = JSON.parse(readFileSync(path.join(assets, "showcase_places.json"), "utf8"));
   assert.ok(places.every((place) => place.terrainHeightsM.length === points.length));
+});
+
+test("every committed file names its source and licence", () => {
+  for (const name of ["brauneck_showcase.json", "showcase_places.json", "showcase_foehn_points.json"]) {
+    const { meta } = JSON.parse(readFileSync(path.join(assets, name), "utf8"));
+    assert.match(meta.source, /Open-Meteo/, name);
+    assert.match(meta.license, /CC BY 4\.0/, name);
+    assert.equal(meta.days.length, SHOWCASE_DAYS.length, name);
+  }
 });

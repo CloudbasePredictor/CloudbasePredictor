@@ -18,9 +18,9 @@ import org.junit.Test
 /** The simulated foehn follows the showcase days: foehn on the recorded foehn day only. */
 class RecordedFoehnPressureTest {
     private val json = Json { ignoreUnknownKeys = true }
-    private val points = json.decodeFromString<List<RecordedFoehnPoint>>(
+    private val points = json.decodeFromString<RecordedFoehnPoints>(
         File("src/main/assets/simulated/showcase_foehn_points.json").readText(),
-    )
+    ).points
     private val nowMillis = 1_783_764_000_000L // 2026-07-11 10:00 UTC
 
     @Test

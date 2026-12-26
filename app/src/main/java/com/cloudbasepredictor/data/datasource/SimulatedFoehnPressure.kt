@@ -30,7 +30,7 @@ class RecordedFoehnPressure @Inject constructor(
 ) : SimulatedFoehnPressure {
     private val points by lazy {
         val text = context.assets.open(FOEHN_POINTS_ASSET_PATH).bufferedReader().use { it.readText() }
-        json.decodeFromString<List<RecordedFoehnPoint>>(text)
+        json.decodeFromString<RecordedFoehnPoints>(text).points
     }
 
     override fun series(sector: FoehnSector, nowMillis: Long): FoehnPressureSeries =
@@ -40,6 +40,10 @@ class RecordedFoehnPressure @Inject constructor(
         const val FOEHN_POINTS_ASSET_PATH = "simulated/showcase_foehn_points.json"
     }
 }
+
+/** `simulated/showcase_foehn_points.json`; its `meta` names the source and the licence. */
+@Serializable
+internal class RecordedFoehnPoints(val points: List<RecordedFoehnPoint>)
 
 /** One point of `simulated/showcase_foehn_points.json`: where it was asked for and the answer of the API. */
 @Serializable

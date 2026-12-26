@@ -8,7 +8,10 @@ screenshots, store images and instrumentation tests. All come from the
 
 The answers keep the shape of the API, so the app reads them with its own decoder. Only `generationtime_ms` is
 dropped, the UTC offset is that of the recorded days (the archive gives the offset of the moment it is asked), and
-the dates are moved to 2026-07-01 and the days after it. The app moves them to today again.
+the dates are moved to 2026-07-01 and the days after it. The app moves them to today again. Each file also has a
+top-level `meta` field with the source, the licence and the recorded date of each shown day, so a copied file keeps
+its attribution; the app ignores it. `showcase_places.json` holds `meta` and `places`, `showcase_foehn_points.json`
+holds `meta` and `points`.
 
 ## brauneck_showcase.json
 
@@ -39,11 +42,11 @@ then 8 directions clockwise from north at 2, 5 and 10 km.
 
 A varied week for the list of places at more favourites, recorded from 2025-07-14 to 2025-07-27 (two weeks weigh as
 much as one day) and shown from 2025-07-19 to 2025-07-23: full and short days, rain, wind, low and weak thermals
-(Blomberg on the last day). Each entry holds the place as asked for, the answer of the API as `forecast` and, as `terrainHeightsM`, the
-heights around the place from the Open-Meteo elevation API at the points the app asks for with real data (as in
-`brauneck_terrain_heights.json`). To keep the request small it has only the variables of the summary of the list:
-the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m gusts and `is_day`; the charts of these places
-therefore miss the extra levels, the rain probability, sunshine, CAPE and the freezing level.
+(Blomberg on the last day). Each entry holds the place as asked for, the answer of the API as `forecast` and, as
+`terrainHeightsM`, the heights around the place from the Open-Meteo elevation API at the points the app asks for
+with real data (as in `brauneck_terrain_heights.json`). To keep the request small it has only the variables of the
+summary of the list: the core variables of the charts (`CORE_HOURLY_VARIABLES`), the 10 m gusts and `is_day`; the
+charts of these places therefore miss the extra levels, the rain probability, sunshine, CAPE and the freezing level.
 
 | Place       | Asked for         |
 |-------------|-------------------|
