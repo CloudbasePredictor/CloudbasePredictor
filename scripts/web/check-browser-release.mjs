@@ -4680,10 +4680,13 @@ async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
   const before = apiMocks.forecastRequests;
   await pressKey(client, "Enter", 13);
   await checkEventually("Enter on Refresh starts a refresh", () => apiMocks.forecastRequests, (count) => count > before);
-  const isRunning = (nodes) => findAccessibleControl(nodes, "Refresh")?.name.toLowerCase().includes("loading forecast") === true;
+  // A running Refresh is named "Refresh, loading forecast…".
+  const refreshButton = (nodes) => findAccessibleControl(nodes, "Refresh") ??
+    nodes.find((node) => INTERACTIVE_ROLES.has(node.role) && node.name.trim().startsWith("Refresh,"));
+  const isRunning = (nodes) => refreshButton(nodes)?.name.toLowerCase().includes("loading forecast") === true;
   const running = await waitForAccessibility(client, isRunning, timeout, "Refresh while it runs")
     .catch(() => accessibilitySnapshot(client));
-  const runningButton = findAccessibleControl(running, "Refresh");
+  const runningButton = refreshButton(running);
   results.runningRefresh = { name: runningButton?.name, description: runningButton?.description, properties: runningButton?.properties };
   check(
     "a running Refresh stays enabled and says that it loads",
@@ -4699,7 +4702,7 @@ async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
   apiMocks.forecastGate = undefined;
   await waitForAccessibility(
     client,
-    (nodes) => findAccessibleControl(nodes, "Refresh") !== undefined && !isRunning(nodes),
+    (nodes) => refreshButton(nodes) !== undefined && !isRunning(nodes),
     config.browser.forecastReadyTimeoutMillis,
     "refresh done",
   );
