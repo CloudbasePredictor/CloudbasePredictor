@@ -535,16 +535,13 @@ class ScreenLayoutTest {
         val site = PreviewData.paraglidingLaunchSite
         composeRule.checkLayouts(
             cases = LANGUAGES.flatMap { language ->
-                listOf(1f, 1.3f).flatMap { font ->
-                    listOf(
-                        LayoutCase(LOWEST_MAP_PANE_BELOW_FORECAST, font, language, SystemBars.GESTURE.belowOtherPane()),
-                        LayoutCase(
-                            LOWEST_MAP_PANE_BELOW_FORECAST,
-                            font,
-                            language,
-                            SystemBars.THREE_BUTTON.belowOtherPane(),
-                        ),
-                    )
+                // At its least height, and a little higher, where the card keeps its buttons under the name.
+                listOf(LOWEST_MAP_PANE_BELOW_FORECAST, LOW_MAP_PANE_BELOW_FORECAST).flatMap { size ->
+                    listOf(1f, 1.3f).flatMap { font ->
+                        listOf(SystemBars.GESTURE, SystemBars.THREE_BUTTON).map { bars ->
+                            LayoutCase(size, font, language, bars.belowOtherPane())
+                        }
+                    }
                 }
             },
             variants = listOf(MapUiState(selectedLaunchSite = site)),
@@ -758,6 +755,9 @@ class ScreenLayoutTest {
 
         /** The map under the forecast of a tablet held upright, with the border dragged to the map's least height. */
         val LOWEST_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 200.dp)
+
+        /** A little higher, where the card keeps its least room and its buttons stay under the name. */
+        val LOW_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 240.dp)
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"
