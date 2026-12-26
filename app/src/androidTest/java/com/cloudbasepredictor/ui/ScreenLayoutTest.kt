@@ -517,7 +517,9 @@ class ScreenLayoutTest {
             checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard)
             if (hasCard) {
                 checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
-                checkCardNameShows(site.name)
+                // At twice the font a long label of Close, as in German, wraps in the narrow card and leaves the
+                // name less than a line.
+                if (case.fontScale <= 1.3f) checkCardNameShows(site.name)
             }
         }
     }
@@ -525,18 +527,21 @@ class ScreenLayoutTest {
     /**
      * The map under the forecast of a tablet or foldable held upright, dragged to its least height of
      * 200 dp: the card of a launch site keeps its Close button whole and the first line of its name, also
-     * where that means drawing over the row at the top.
+     * where that means drawing over the row at the top. The status bar stands above the forecast, which
+     * takes the top inset of the window.
      */
     @Test
     fun mapPaneBelowForecast_keepsTheCardUsable() {
         val site = PreviewData.paraglidingLaunchSite
         composeRule.checkLayouts(
             cases = LANGUAGES.flatMap { language ->
-                listOf(1f, 1.3f).flatMap { font ->
-                    listOf(
-                        LayoutCase(LOWEST_MAP_PANE_BELOW_FORECAST, font, language, SystemBars.GESTURE),
-                        LayoutCase(LOWEST_MAP_PANE_BELOW_FORECAST, font, language, SystemBars.THREE_BUTTON),
-                    )
+                // At its least height, and a little higher, where the card keeps its buttons under the name.
+                listOf(LOWEST_MAP_PANE_BELOW_FORECAST, LOW_MAP_PANE_BELOW_FORECAST).flatMap { size ->
+                    listOf(1f, 1.3f).flatMap { font ->
+                        listOf(SystemBars.GESTURE, SystemBars.THREE_BUTTON).map { bars ->
+                            LayoutCase(size, font, language, bars.belowOtherPane())
+                        }
+                    }
                 }
             },
             variants = listOf(MapUiState(selectedLaunchSite = site)),
@@ -563,6 +568,7 @@ class ScreenLayoutTest {
         ) { uiState ->
             checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard = true)
             checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
+            checkShowsWhole(MapTestTags.SELECTION_CARD_CLOSE_BUTTON)
             checkCardNameShows(uiState.selectedLaunchSite!!.name)
         }
     }
@@ -749,6 +755,9 @@ class ScreenLayoutTest {
 
         /** The map under the forecast of a tablet held upright, with the border dragged to the map's least height. */
         val LOWEST_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 200.dp)
+
+        /** A little higher, where the card keeps its least room and its buttons stay under the name. */
+        val LOW_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 240.dp)
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

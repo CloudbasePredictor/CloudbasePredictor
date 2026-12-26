@@ -19,11 +19,32 @@ internal fun LayoutCheck.checkCardNameShows(name: String) {
         hasAnyAncestor(hasTestTag(MapTestTags.SELECTION_CARD)) and hasText(name),
         useUnmergedTree = true,
     )
-    val visible = text.boundsDp()
-    val firstLine = text.textLayout().getLineBottom(0) / text.layoutInfo.density.density
-    require(visible.height >= firstLine - 1) {
-        "only ${visible.height} dp of the name show, its first line takes $firstLine dp"
+    val density = text.layoutInfo.density.density
+    val shown = text.visibleHeightDp()
+    val firstLine = text.textLayout().getLineBottom(0) / density
+    require(shown >= firstLine - 1) { "only $shown dp of the name show, its first line takes $firstLine dp" }
+}
+
+/** The control behind [tag] shows whole: no scrolling parent or edge cuts it. */
+internal fun LayoutCheck.checkShowsWhole(tag: String) {
+    val control = node(hasTestTag(tag))
+    val shown = control.visibleHeightDp()
+    val height = control.size.height / control.layoutInfo.density.density
+    require(shown >= height - PIXEL_SLACK_DP) { "only $shown dp of $tag show, it is $height dp high" }
+}
+
+/**
+ * What shows of the node's height: its bounds cut by those of every node above it, such as the viewport of
+ * a scrolling column. [SemanticsNode.size] and the position in the root are those of the whole node.
+ */
+private fun SemanticsNode.visibleHeightDp(): Float {
+    var bounds = boundsInRoot
+    var parent = this.parent
+    while (parent != null) {
+        bounds = bounds.intersect(parent.boundsInRoot)
+        parent = parent.parent
     }
+    return bounds.height.coerceAtLeast(0f) / layoutInfo.density.density
 }
 
 /**
@@ -44,7 +65,7 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
         val rowBottom = top.maxOf { it.boundsDp().bottom }
         val strip = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
         val roomBelowRow = strip.top - rowBottom - MAP_BUTTON_GAP_DP
-        require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp(case.fontScale)) {
+        require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp()) {
             "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
         }
     }
@@ -232,5 +253,15 @@ private const val MAP_ZOOM_BESIDE_DP = 112f
 // it shows no message: the card starts 16 dp below the top of the slot.
 internal const val MAP_CARD_SLOT_TOP_PADDING_DP = 16f
 
-/** The least room the map keeps for its card: its buttons and the first line of its name. */
-internal fun mapCardFloorDp(fontScale: Float): Float = 108f + 24f * fontScale
+/**
+ * The least room the map keeps for its card: the slot's padding (24 dp), the card's (32 dp), its gap (8 dp),
+ * its buttons (48 dp), 1 dp for rounding and the first line of its name, the first text of the card.
+ */
+internal fun LayoutCheck.mapCardFloorDp(): Float {
+    val title = nodes(
+        hasAnyAncestor(hasTestTag(MapTestTags.SELECTION_CARD)) and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
+        useUnmergedTree = true,
+    ).first()
+    return 113f + title.textLayout().getLineBottom(0) / title.layoutInfo.density.density
+}

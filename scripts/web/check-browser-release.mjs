@@ -5932,6 +5932,21 @@ async function exercisePlacesSheets(client, apiMocks) {
     timeout,
     label,
   );
+  // The map turns inert and the nodes of a sheet come and go at different times: a sheet counts as shown
+  // only with both, and as gone only without either, so the nodes of a sheet just closed do not count.
+  const waitSheetShown = async (title, label) => {
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-map-root")?.hasAttribute("inert") === true`,
+      timeout,
+      label,
+    );
+    await waitForAccessibility(client, sheetOpen(title), timeout, label);
+  };
+  const waitSheetGone = async (title, label) => {
+    await waitSheetClosed(label);
+    await waitForAccessibility(client, (nodes) => !sheetOpen(title)(nodes), timeout, label);
+  };
   await clickAccessibleControl(client, "Launch sites", timeout);
   await waitForAccessibility(
     client,
@@ -6022,18 +6037,20 @@ async function exercisePlacesSheets(client, apiMocks) {
   );
   check("Clear empties the recent places", true);
   await clickAccessibleControl(client, "Close", timeout);
-  await waitSheetClosed("Recent sheet closes");
+  await waitSheetGone("Recent", "Recent sheet closes");
 
   // Escape right after a click on a chip, while the page has not been clicked anywhere else: the chip is an
   // element of the page, so it would keep the keys from the sheet.
-  // Every chip hands the keys on the same way; the Recent chip stands for them.
-  for (const chip of ["Recent"]) {
+  for (const chip of ["Recent", "Launch sites"]) {
     await clickControlWithMouse(client, chip, timeout);
-    await waitForAccessibility(client, sheetOpen(chip), timeout, `${chip} sheet opened by a mouse click on its chip`);
+    await waitSheetShown(chip, `${chip} sheet opened by a mouse click on its chip`);
     await pressKey(client, "Escape", 27);
-    const closed = await waitSheetClosed(`${chip} sheet after Escape`).then(() => true, () => false);
+    const closed = await waitSheetGone(chip, `${chip} sheet after Escape`).then(() => true, () => false);
     check(`Escape closes the ${chip} sheet right after a click on its chip`, closed);
-    if (!closed) await clickAccessibleControl(client, "Close", timeout);
+    if (!closed) {
+      await clickAccessibleControl(client, "Close", timeout);
+      await waitSheetGone(chip, `${chip} sheet after Close`);
+    }
   }
 }
 

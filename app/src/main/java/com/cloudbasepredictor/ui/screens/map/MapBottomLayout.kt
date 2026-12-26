@@ -18,7 +18,6 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -48,6 +47,8 @@ internal fun MapBottomLayout(
     attribution: @Composable () -> Unit,
     attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
+    /** The least height of the card slot that keeps the card's buttons under the first line of its name. */
+    cardFloor: Dp = CARD_SLOT_PADDING + selectionCardStackedMinHeight() + 1.dp,
 ) {
     Layout(
         contents = listOf(upperButtons, zoomButtons, lowerButtons, card, attribution),
@@ -66,7 +67,7 @@ internal fun MapBottomLayout(
         val cardRoom = mapCardRoom(
             belowTop = height - top - minAttribution,
             whole = height - minAttribution,
-            floor = CARD_FLOOR.roundToPx() + CARD_FLOOR_LINE.roundToPx(),
+            floor = cardFloor.roundToPx(),
         )
         val cardPlaceables = measurables[BUTTON_SLOTS].map {
             it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0)))
@@ -124,12 +125,8 @@ internal fun MapBottomLayout(
 
 private const val BUTTON_SLOTS = 3
 
-/**
- * The least height of the card slot: the slot's top padding and message gap, the card's padding, its gap
- * and its row of buttons, plus [CARD_FLOOR_LINE] for the first line of the name, which grows with the font.
- */
-private val CARD_FLOOR = 108.dp
-private val CARD_FLOOR_LINE = 24.sp
+/** The card slot's padding and message gap, above and below the card. */
+private val CARD_SLOT_PADDING = 24.dp
 
 private fun List<Placeable>.height() = sumOf { it.height }
 
