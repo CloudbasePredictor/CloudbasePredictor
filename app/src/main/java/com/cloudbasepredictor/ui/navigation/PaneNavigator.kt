@@ -45,6 +45,9 @@ internal class PaneNavigator(
     private val context: Context,
 ) {
     private val topRoute = navController.currentBackStackEntry?.destination?.route
+
+    /** The id of the entry on top of the back stack. */
+    val topEntryId: String? = navController.currentBackStackEntry?.id
     val mapEntry: NavBackStackEntry? = navController.entryOf(TopLevelDestination.Map)
     val forecastEntry: NavBackStackEntry? = navController.entryOf(TopLevelDestination.Forecast)
 
@@ -96,8 +99,26 @@ internal class PaneNavigator(
                 navController.navigate(TopLevelDestination.forecastRoute(location)) { launchSingleTop = true }
             // The open screen stays as it is and only loads the other place: the day, the hour and the map
             // panel stay, and Back leaves the forecast as before.
-            else -> entry.moveForecastTo(location)
+            else -> {
+                entry.moveForecastTo(location)
+                entry.markOpenedOnce(false)
+            }
         }
+    }
+
+    /**
+     * A forecast of its own over the page on top, which stays as it is for Back, and which the forecast of
+     * the rail does not return to later. Gives the id of the entry under it.
+     */
+    fun openForecastOnce(location: PlaceLocation): String? {
+        val isMapShown = isPanePageOnTop && visiblePanes.map
+        leaveSettings()
+        panes.isForecastOpen = true
+        panes.showForecast(layout, isMapShown)
+        val under = navController.currentBackStackEntry?.id
+        navController.navigate(TopLevelDestination.forecastRoute(location))
+        navController.currentBackStackEntry?.markOpenedOnce(true)
+        return under
     }
 
     /** The forecast of the rail: the open one, or the last one. */
@@ -139,10 +160,12 @@ internal fun rememberPaneNavigator(navController: NavHostController, panes: Pane
     val layout = currentWindowLayout()
     // Read, so that a change of the back stack gives a new navigator.
     val top by navController.currentBackStackEntryAsState()
-    val place = remember(top) { navController.entryOf(TopLevelDestination.Forecast) }?.forecastLocation()
+    val forecastEntry = remember(top) { navController.entryOf(TopLevelDestination.Forecast) }
+    val place = forecastEntry?.forecastLocation()
+    val isOpenedOnce = forecastEntry?.isOpenedOnce() == true
     var lastRoute by rememberSaveable { mutableStateOf<ArrayList<String?>?>(null) }
-    LaunchedEffect(place) {
-        if (place != null) lastRoute = arrayListOf(place.toRouteValue(), place.name)
+    LaunchedEffect(place, isOpenedOnce) {
+        if (place != null && !isOpenedOnce) lastRoute = arrayListOf(place.toRouteValue(), place.name)
     }
     val context = LocalContext.current
     val navigator = remember(layout, panes, place, lastRoute, top, navController, context) {

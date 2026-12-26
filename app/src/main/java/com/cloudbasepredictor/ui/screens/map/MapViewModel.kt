@@ -158,6 +158,9 @@ class MapViewModel @Inject constructor(
 
     fun selectSharedFavorites(selection: SharedFavoritesSelection) = sharedFavoritesInbox.select(selection)
 
+    /** Counts the received links; a new one is asked at once, also over a forecast opened from the last one. */
+    val receivedSharedFavoritesLinks: StateFlow<Int> = sharedFavoritesInbox.received
+
     init {
         viewModelScope.launch {
             launchSiteDisplayRepository.showLaunchSites.collect { showLaunchSites ->

@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import com.cloudbasepredictor.data.place.SavedSharedLink
+import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.ui.CloudbasePredictorApp
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 
@@ -18,6 +20,8 @@ class MainActivity : AppCompatActivity() {
         // and a task reopened from the recent apps brings back the intent of a link that was answered.
         val fromRecents = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
         if (savedInstanceState == null && !fromRecents) receiveFavoritesLink(intent)
+        // After the process was ended, the places of a link that was not answered yet, with their ticks.
+        savedInstanceState?.restoreSharedFavorites(appGraph.sharedFavoritesInbox)
 
         setContent {
             CompositionLocalProvider(
@@ -32,6 +36,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        (application as CloudbasePredictorApplication).appGraph.sharedFavoritesInbox.toSaved()?.let { saved ->
+            outState.putString(SHARED_FAVORITES_KEY, saved.payload)
+            outState.putIntArray(SHARED_FAVORITES_UNTICKED_KEY, saved.unticked)
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         receiveFavoritesLink(intent)
@@ -43,3 +55,11 @@ class MainActivity : AppCompatActivity() {
         (application as CloudbasePredictorApplication).appGraph.sharedFavoritesInbox.receive(intent.dataString)
     }
 }
+
+private fun Bundle.restoreSharedFavorites(inbox: SharedFavoritesInbox) {
+    val payload = getString(SHARED_FAVORITES_KEY) ?: return
+    inbox.restore(SavedSharedLink(payload, getIntArray(SHARED_FAVORITES_UNTICKED_KEY) ?: IntArray(0)))
+}
+
+private const val SHARED_FAVORITES_KEY = "sharedFavorites"
+private const val SHARED_FAVORITES_UNTICKED_KEY = "sharedFavoritesUnticked"
