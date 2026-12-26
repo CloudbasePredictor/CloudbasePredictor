@@ -215,8 +215,8 @@ The browser gate verifies:
   nearest sites with an add star, their flags on the map carry the numbers of the
   rows, a row closes the sheet and shows the site with its card, and closing that
   card opens the sheet again; the forecast opened from that card makes the site
-  the newest row of Recent, and Clear empties it; Escape closes either sheet
-  right after a mouse click on its chip;
+  the newest row of Recent, and Clear empties it; Escape closes the Recent
+  sheet right after a mouse click on its chip;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
   network is back;
