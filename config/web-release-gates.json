@@ -113,7 +113,6 @@
     ],
     "foehn": {
       "stripNamePrefix": "Foehn: ",
-      "sheetTitle": "Dangerous south foehn likely",
       "sheetChartNamePrefix": "Pressure south − north, hPa: ",
       "dayMarkNames": [
         "Foehn possible",
@@ -121,11 +120,24 @@
         "Dangerous foehn likely",
         "No foehn data"
       ],
-      "expectedDayMarks": [
-        "Dangerous foehn likely",
-        "Foehn possible",
-        "No foehn data"
-      ],
+      "summer": {
+        "sheetTitle": "Dangerous south foehn likely",
+        "topLevelWord": "dangerous",
+        "expectedDayMarks": [
+          "Dangerous foehn likely",
+          "Foehn possible",
+          "No foehn data"
+        ]
+      },
+      "winter": {
+        "sheetTitle": "Possible south foehn",
+        "topLevelWord": "possible",
+        "expectedDayMarks": [
+          "Foehn possible",
+          "Foehn possible",
+          "No foehn data"
+        ]
+      },
       "outsideLocation": {
         "name": "Munich",
         "latitude": 48.137,

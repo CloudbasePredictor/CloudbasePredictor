@@ -3157,8 +3157,11 @@ async function exerciseDayRow(client, appUrl, apiMocks) {
 // region, which asks for no pressure either. The answer is the invented series of forecast-fixture.mjs.
 async function exerciseFoehn(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
-  const { stripNamePrefix, sheetTitle, sheetChartNamePrefix, dayMarkNames, expectedDayMarks, outsideLocation } =
-    config.browser.foehn;
+  const { stripNamePrefix, sheetChartNamePrefix, dayMarkNames, outsideLocation } = config.browser.foehn;
+  // North of the ridge winter (November to February in Central Europe) shows "possible" at most.
+  const zurichMonth = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Zurich", month: "numeric" }).format(new Date()));
+  const season = [11, 12, 1, 2].includes(zurichMonth) ? config.browser.foehn.winter : config.browser.foehn.summer;
+  const { sheetTitle, expectedDayMarks, topLevelWord } = season;
   const size = { width: 390, height: 844 };
   const stripOf = (nodes) =>
     nodes.find(({ role, name }) => INTERACTIVE_ROLES.has(role) && name.trim().startsWith(stripNamePrefix));
@@ -3184,9 +3187,9 @@ async function exerciseFoehn(client, appUrl, apiMocks) {
   for (const view of ["thermic", "wind"]) {
     await open(MOCK_LOCATION, view, 0);
     await checkEventually(
-      `${view}: a day with dangerous foehn has the strip above the time axis`,
+      `${view}: the day of the strongest foehn has the strip above the time axis`,
       async () => stripOf(await accessibilitySnapshot(client))?.name,
-      (name) => name?.includes("dangerous") === true,
+      (name) => name?.includes(topLevelWord) === true,
     );
   }
   await checkEventually(
