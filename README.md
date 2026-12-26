@@ -22,6 +22,8 @@ Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepre
 
 Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
 
+How accurate the thermal and foehn forecasts are, and what was not checked: [Forecast accuracy](docs/forecast-accuracy.md)
+
 Feedback and discussion on Telegram: [English](https://t.me/cloudbasepredictor_en) · [Русский](https://t.me/cloudbasepredictor_ru)
 
 ## Google Play testing

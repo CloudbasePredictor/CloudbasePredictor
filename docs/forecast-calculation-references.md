@@ -6,6 +6,9 @@ Wasm without files, network access, Python, or another scientific library at tes
 They complement `GoldenFixtureTest`: no expected value here was obtained by running the
 Kotlin engine or copying its forecast output.
 
+This page holds the method. How far the forecasts were off against measurements is in
+[How accurate the forecasts are](forecast-accuracy.md).
+
 ## Sources and conventions
 
 Sources were consulted on 2026-09-04. Versioned MetPy 1.6 documentation keeps the reference
@@ -208,32 +211,8 @@ IFS.
 
 ### Measured accuracy
 
-Mean absolute errors against measurements that were not used for fitting: 377 soundings at airports and 595 cases at
-flight sites, from spring and summer of 2024 to 2026. The formula was fixed before they were looked at.
-The nominal top and the strength with terrain heights do not use lifted index, inhibition or boundary-layer height, so
-the rule for missing model values above leaves the numbers of this formula as they are, apart from the few hours in
-which those values decide whether thermals are drawn at all. The older formula uses the three values: for a model
-without them its strength is now higher than when its numbers below were measured, 0.16 m/s on average in the recount
-above.
-
-| | Older formula | This formula |
-|---|---|---|
-| Top, airports | 492 m | 308 m |
-| Top, flight sites | 768 m | 374 m |
-| Top, valley floors among them | 728 m | 405 m |
-| Top, crests among them | 928 m | 318 m |
-| Strength, flight sites | 0.95 m/s | 0.51 m/s |
-| Strength, crests among them | 1.20 m/s | 0.77 m/s |
-
-On crests the top is mostly 200 to 300 m too high; at valley floors it can be off either way. The hours with thermals
-are practically the same and the cloud bases at the airports identical. On crests fewer cloud bases are drawn, and more
-of them are right: 19 of 28 instead of 17 of 63 are within 300 m of the flight ceiling.
-
-The largest known miss at valley floors is in October, on the earlier data: 79 cases at 5 places, on average about
-1,290 m too low. The older formula was about 1,360 m too low there.
-
-Limits: there are no unused winter data. On the earlier data the December top over European lowland got slightly worse,
-from 199 m to 232 m, mostly too low. Few stations are in the eastern USA, and no soundings come from Alpine airports.
+The errors of the top, the strength, the hours and the cloud base against soundings, flight sites and lidars, the
+known misses and what was not checked are in [How accurate the forecasts are](forecast-accuracy.md#thermals).
 
 ### Sources
 
@@ -290,7 +269,8 @@ foehn. A level holds from the limit on, on the size of `D` towards the place:
 | South, over 50 km | 4 | 5 | 6 | 12 |
 
 - A missing value of either point gives "no data" for that hour, never an empty hour.
-- Levels exist for today and the next 4 days. At 5 to 6 days most zones found only 58 to 79 % of the foehn days.
+- Levels exist for today and the next 4 days; the scores at longer lead times are in
+  [How accurate the forecasts are](forecast-accuracy.md#where-the-app-shows-foehn).
 - The month is that of the local hour.
 
 ### Region
@@ -370,33 +350,8 @@ The forecast screen shows the levels on Thermic and Wind, Android and the web al
 
 ### Checks
 
-Limits tuned on 2024 and 2026, scored once on 2025 (351 days) against the foehn index of MeteoSwiss:
-
-| Zone | Foehn days found | False alarms, days without foehn | False alarms, winter |
-|---|---|---|---|
-| North, 0 to 40 km | 81 % (99 % with gusts of 50 km/h or more) | 14 % | 27 % |
-| North, 40 to 65 km | 90 % | 15 % | 27 % |
-| North, over 65 km | 87 % | 12 % | 20 % |
-| South, 0 to 15 km (scored on 2023) | 90 % | 24 % | 22 % |
-| South, 15 to 50 km | 96 % | 22 % | 9 % |
-| South, over 50 km | 94 % | 18 % | 15 % |
-
-- South within 15 km a level is shown on 49 % of all days, because north foehn is measured there on 39 % of the days;
-  70 % of the shown days are foehn days. "Strong" is shown on 24 % of the days, 81 of 88 of them foehn days.
-- Far from the ridge only 35 to 42 % of the "likely" days are foehn days at the stations.
-- Western Switzerland, 2023: Lugano - Zurich works there too, no other pair is clearly better. Visp, Crans-Montana and
-  Adelboden: 87 to 93 % found, 27 to 34 % false alarms.
-- Bolzano - Innsbruck on 2025 against the Innsbruck foehn diagnosis (325 days, 43 foehn days): from 2 hPa all 43 found,
-  false alarms on 20 % of the other days (winter 40 %, spring and summer 9 %, autumn 25 %). Ten Tyrolean stations with
-  derived foehn days: 83 to 100 % found, 12 to 29 % false alarms.
-- Bavarian edge from 4 hPa, from Reutte and Tannheim only: 16 of 18 derived days found, a level on 21 % of the days,
-  about one in ten of them with foehn in the valley. Launch heights and stations in Bavaria are not checked.
-- Not checked: night hours, places between the stations, other models.
-
-East of 12.8 E the pair Klagenfurt - Salzburg has no measured check and would show south foehn on 64 % of the winter
-days. At the French and Slovenian edges of the Alps the Swiss rule is on for 65 to 89 % of the foehn days and for 30 %
-of the others; no pair found there reaches 80 %. Crest wind and cold-air measures improved the rule too little and are
-not used.
+The measured scores of the foehn levels per zone and season, the truth they were scored against and the zones
+without a measured check are in [How accurate the forecasts are](forecast-accuracy.md#foehn).
 
 ### Sources
 
@@ -408,8 +363,8 @@ Consulted on 2026-12-24.
 - Innsbruck foehn diagnosis: [ACINN, University of Innsbruck](https://acinn-data.uibk.ac.at/station/1/FOEHN/),
   CC BY 4.0.
 - Foehn days at stations without a foehn index are derived from wind, gust, humidity and temperature after Dürr, B.,
-  2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. At
-  Swiss stations this finds 97 % of the measured foehn days, and 90 % of the days it finds are right.
+  2008: Automatisiertes Verfahren zur Bestimmung von Föhn in Alpentälern. Arbeitsberichte der MeteoSchweiz, 223. Its
+  score at Swiss stations is in [How accurate the forecasts are](forecast-accuracy.md#what-the-foehn-levels-were-compared-with).
 
 ## List of places
 
