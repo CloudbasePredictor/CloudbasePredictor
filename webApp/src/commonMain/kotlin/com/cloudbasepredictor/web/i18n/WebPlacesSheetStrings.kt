@@ -72,7 +72,7 @@ internal fun germanPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
 
 internal fun spanishPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings(
     recent = "Recientes",
-    launchSites = "Sitios de despegue",
+    launchSites = "Despegues",
     sheet = PlacesSheetStrings(
         launchSites = "Sitios de despegue",
         recent = "Recientes",
@@ -132,7 +132,7 @@ internal fun frenchPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
 
 internal fun portuguesePlacesSheetStrings(favorites: String) = WebPlacesSheetStrings(
     recent = "Recentes",
-    launchSites = "Locais de descolagem",
+    launchSites = "Descolagens",
     sheet = PlacesSheetStrings(
         launchSites = "Locais de descolagem",
         recent = "Recentes",
@@ -191,8 +191,8 @@ internal fun russianPlacesSheetStrings(favorites: String) = WebPlacesSheetString
 )
 
 internal fun georgianPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings(
-    recent = "ბოლოს ნანახი",
-    launchSites = "ასაფრენი ადგილები",
+    recent = "ისტორია",
+    launchSites = "ასაფრენები",
     sheet = PlacesSheetStrings(
         launchSites = "ასაფრენი ადგილები",
         recent = "ბოლოს ნანახი",

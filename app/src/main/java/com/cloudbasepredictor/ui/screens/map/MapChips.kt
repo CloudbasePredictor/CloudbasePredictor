@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,44 +34,74 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
-/** The chips at the top of the map: Favorites, Recent and Launch sites. */
+/** The chips that lead to places, as many of them whole as [maxWidth] allows; see [MapChipFit]. */
 @Composable
-internal fun MapChips(
-    isCompact: Boolean,
+internal fun MapChipRow(
     onFavoritesClick: () -> Unit,
     onRecentClick: () -> Unit,
     onLaunchSitesClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
-    MapChip(
-        label = stringResource(R.string.cd_favorites),
-        imageVector = Icons.Filled.Star,
-        onClick = onFavoritesClick,
-        isIconOnly = isCompact,
-        modifier = Modifier.testTag(MapTestTags.FAVORITES_CHIP),
-    )
-    MapChip(
-        label = stringResource(R.string.map_chip_recent),
-        imageVector = Icons.Outlined.History,
-        onClick = onRecentClick,
-        modifier = Modifier.testTag(MapTestTags.RECENT_CHIP),
-    )
-    if (onLaunchSitesClick != null) {
-        MapChip(
-            label = stringResource(R.string.map_chip_launch_sites),
-            imageVector = Icons.Filled.Flag,
-            onClick = onLaunchSitesClick,
-            modifier = Modifier.testTag(MapTestTags.LAUNCH_SITES_CHIP),
-        )
+    val favorites = stringResource(R.string.cd_favorites)
+    val recent = stringResource(R.string.map_chip_recent)
+    val launchSites = stringResource(R.string.map_chip_launch_sites).takeIf { onLaunchSitesClick != null }
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = modifier) {
+        val widths = remember(favorites, recent, launchSites, style, density, measurer) {
+            listOfNotNull(favorites, recent, launchSites).map { label ->
+                with(density) { measurer.measure(label, style, maxLines = 1).size.width.toDp() }
+            }
+        }
+        val fit = mapChipFit(maxWidth, widths)
+        val scrollState = rememberScrollState()
+        Row(
+            modifier = Modifier
+                .fadingEnd(fit == MapChipFit.SCROLL && scrollState.canScrollForward)
+                .horizontalScroll(scrollState),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
+        ) {
+            MapChip(
+                label = favorites,
+                imageVector = Icons.Filled.Star,
+                onClick = onFavoritesClick,
+                content = if (fit == MapChipFit.FULL) ChipContent.FULL else ChipContent.ICON,
+                modifier = Modifier.testTag(MapTestTags.FAVORITES_CHIP),
+            )
+            val others = if (fit == MapChipFit.FULL || fit == MapChipFit.STAR) ChipContent.FULL else ChipContent.TEXT
+            MapChip(
+                label = recent,
+                imageVector = Icons.Outlined.History,
+                onClick = onRecentClick,
+                content = others,
+                modifier = Modifier.testTag(MapTestTags.RECENT_CHIP),
+            )
+            if (onLaunchSitesClick != null && launchSites != null) {
+                MapChip(
+                    label = launchSites,
+                    imageVector = Icons.Filled.Flag,
+                    onClick = onLaunchSitesClick,
+                    content = others,
+                    modifier = Modifier.testTag(MapTestTags.LAUNCH_SITES_CHIP),
+                )
+            }
+        }
     }
 }
+
+private enum class ChipContent { FULL, ICON, TEXT }
 
 /** Fades the end of a row that scrolls on. */
 internal fun Modifier.fadingEnd(isFading: Boolean): Modifier = if (!isFading) {
@@ -96,9 +127,8 @@ private fun MapChip(
     label: String,
     imageVector: ImageVector,
     onClick: () -> Unit,
+    content: ChipContent,
     modifier: Modifier = Modifier,
-    /** Only the icon, which then carries [label] for screen readers. */
-    isIconOnly: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -113,22 +143,25 @@ private fun MapChip(
         interactionSource = interactionSource,
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = if (isIconOnly) 12.dp else 16.dp),
+            modifier = when (content) {
+                ChipContent.FULL -> Modifier.padding(start = CHIP_START, end = CHIP_END)
+                ChipContent.ICON -> Modifier.padding(horizontal = (STAR_CHIP_WIDTH - ICON_SIZE) / 2)
+                ChipContent.TEXT -> Modifier.padding(horizontal = TEXT_CHIP_PADDING)
+            },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(ICON_GAP),
         ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = label.takeIf { isIconOnly },
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            if (!isIconOnly) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
+            if (content != ChipContent.TEXT) {
+                Icon(
+                    imageVector = imageVector,
+                    // Only the icon: it carries the name for screen readers.
+                    contentDescription = label.takeIf { content == ChipContent.ICON },
+                    modifier = Modifier.size(ICON_SIZE),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
+            }
+            if (content != ChipContent.ICON) {
+                Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
     }
@@ -137,18 +170,16 @@ private fun MapChip(
 private val CHIP_HEIGHT = 40.dp
 private val CHIP_CORNER = 8.dp
 private val CHIP_FADE = 24.dp
-private val CHIP_GAP = 8.dp
 
-@Preview(name = "Map chips on a phone", widthDp = 300)
+@Preview(name = "Map chips on a phone", widthDp = 280)
 @Composable
-private fun MapChipsCompactPreview() {
+private fun MapChipRowPreview() {
     CloudbasePredictorTheme {
-        val scrollState = rememberScrollState()
-        Row(
-            modifier = Modifier.fadingEnd(scrollState.canScrollForward).horizontalScroll(scrollState).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
-        ) {
-            MapChips(isCompact = true, onFavoritesClick = {}, onRecentClick = {}, onLaunchSitesClick = {})
-        }
+        MapChipRow(
+            onFavoritesClick = {},
+            onRecentClick = {},
+            onLaunchSitesClick = {},
+            modifier = Modifier.padding(8.dp),
+        )
     }
 }

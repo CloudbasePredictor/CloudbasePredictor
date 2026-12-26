@@ -382,8 +382,8 @@
     <string name="places_sort_by_distance_from_you">ჩემთან ახლოს</string>
     <string name="places_by_distance_from_you_section">თქვენგან მანძილით</string>
     <!-- Map chips and the places sheets -->
-    <string name="map_chip_recent">ბოლოს ნანახი</string>
-    <string name="map_chip_launch_sites">ასაფრენი ადგილები</string>
+    <string name="map_chip_recent">ისტორია</string>
+    <string name="map_chip_launch_sites">ასაფრენები</string>
     <string name="places_near_map_center">რუკის ცენტრთან</string>
     <string name="places_near_you">თქვენთან ახლოს</string>
     <string name="places_map_area">რუკის არე</string>

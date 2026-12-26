@@ -396,7 +396,7 @@ private class MapLibreBinding(
     private var launchAttribution: HTMLDivElement? = null
     private var hasTileSinceError = false
     private val follower = WebMapForecastFollower(strings, status, onMapMoved)
-    private var launchSitesChip: HTMLButtonElement? = null
+    private var chipRow: WebMapChipRow? = null
     private val deviceLocation = MapDeviceLocation(
         onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
         onRequestStarted = { status.showNotice(strings.findingLocation) },
@@ -479,7 +479,7 @@ private class MapLibreBinding(
         attributionDetail = null
         launchAttribution = null
         layerSwitcher = null
-        launchSitesChip = null
+        chipRow?.release()
     }
 
     /** Shows a place of a sheet like a tapped favorite: in the middle, close enough to see the ground. */
@@ -535,9 +535,10 @@ private class MapLibreBinding(
             appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
             val recent = strings.placeSheets.recent
             appendChild(domChip(HISTORY_ICON_PATH, recent, "cloudbase-map-recent", sheetCallbacks.onRecentClick))
-            launchSitesChip = domChip(FLAG_ICON_PATH, strings.placeSheets.launchSites, "cloudbase-map-launch-sites") {
+            val launchSites = domChip(FLAG_ICON_PATH, strings.placeSheets.launchSites, "cloudbase-map-launch-sites") {
                 sheetCallbacks.onLaunchSitesClick(map?.cameraPosition()?.center())
             }.also(::appendChild)
+            chipRow = WebMapChipRow(this, launchSites)
         }.also(host::appendChild)
         host.appendChild(
             domIconButton(SETTINGS_ICON_PATH, strings.navSettings, "cloudbase-map-settings", onSettingsClick),
@@ -916,7 +917,7 @@ private class MapLibreBinding(
         attributionButton?.textContent = state.layer.attributionCompact
         attributionDetail?.textContent = state.layer.attributionFull
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
-        launchSitesChip?.style?.display = if (state.showLaunchSites) "" else "none"
+        chipRow?.showLaunchSites(state.showLaunchSites)
     }
 
     private fun renderLaunchDetail(site: ParaglidingLaunchSite?) {

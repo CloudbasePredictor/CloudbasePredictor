@@ -439,6 +439,41 @@ class ScreenLayoutTest {
     }
 
     /**
+     * On a 360 dp phone at the normal font size every chip shows whole, in every language, and ends before
+     * the gap to the settings button; a row that ran on would hide its last chip under that button's fade.
+     */
+    @Test
+    fun mapChips_fitBeforeSettingsOnAPhone() {
+        composeRule.checkLayouts(
+            cases = RAIL_LANGUAGES.map { LayoutCase(DpSize(360.dp, 800.dp), 1f, it) },
+            variants = listOf(MapUiState()),
+            content = { uiState ->
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    MapScreen(
+                        uiState = uiState,
+                        onMapTapped = { _, _ -> },
+                        onFavoriteTapped = {},
+                        onLaunchSiteTapped = {},
+                        onOpenForecast = {},
+                        onSaveCameraPosition = { _, _, _ -> },
+                    )
+                }
+            },
+        ) {
+            val settings = node(hasTestTag(MapTestTags.SETTINGS_BUTTON)).boundsDp()
+            val chips = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.RECENT_CHIP, MapTestTags.LAUNCH_SITES_CHIP)
+                .map { tag -> tag to node(hasTestTag(tag)).boundsDp() }
+            val (lastTag, last) = chips.last()
+            require(last.right <= settings.left - MAP_BUTTON_GAP_DP + PIXEL_SLACK_DP) {
+                "$lastTag ends at ${last.right} dp, under the settings button at ${settings.left} dp"
+            }
+            chips.zipWithNext().forEach { (left, right) ->
+                require(left.second.right <= right.second.left) { "${left.first} overlaps ${right.first}" }
+            }
+        }
+    }
+
+    /**
      * A phone on its side with the forecast beside the map leaves the map a short, narrow pane; the
      * narrowest is that of a 640 x 360 dp phone, with gesture or three-button navigation at the bottom.
      * With the tall card of a launch site at font scale 2, the credits still keep one whole line.
@@ -767,6 +802,9 @@ class ScreenLayoutTest {
         // Above the first line of the credits, inside their scroll.
         const val MAP_CREDITS_PADDING_DP = 3f
         const val MAP_BUTTON_GAP_DP = 8f
+
+        // Rounding to whole pixels.
+        const val PIXEL_SLACK_DP = 0.5f
         const val MAP_BUTTONS_ABOVE_ATTRIBUTION_DP = 32f
 
         // The layer and location buttons with the gaps below each: 48 + 8 + 48 + 8 dp.

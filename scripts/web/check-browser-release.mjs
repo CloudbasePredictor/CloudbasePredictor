@@ -2583,7 +2583,37 @@ async function exerciseFullMap(client, origin, appUrl, apiMocks) {
 
   const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
   await exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecastUrl(appUrl, MOCK_LOCATION, "thermic"));
+  await exerciseMapChipsFit(client, mapUrl);
   return { tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, messageAfterFix, isSameRetry };
+}
+
+// On a phone the chips of the map fit whole before the settings button: Favorites shows its star alone, the
+// row does not scroll, and each chip ends inside the row, which ends before that button.
+async function exerciseMapChipsFit(client, mapUrl) {
+  await openWithFavorites(client, mapUrl, { width: 390, height: 844 });
+  await waitForMap(client, "map for its chips");
+  await settleLayout(client);
+  const state = await evaluate(client, `(() => {
+    const row = document.querySelector(".cloudbase-map-chips");
+    const box = row.getBoundingClientRect();
+    const settings = document.querySelector(".cloudbase-map-settings").getBoundingClientRect();
+    const chips = [...row.querySelectorAll(".cloudbase-map-chip")]
+      .filter((chip) => getComputedStyle(chip).display !== "none")
+      .map((chip) => {
+        const bounds = chip.getBoundingClientRect();
+        return { name: chip.getAttribute("aria-label"), left: bounds.left, right: bounds.right };
+      });
+    return {
+      fit: row.dataset.fit, rowRight: box.right, settingsLeft: settings.left, chips,
+      scrolls: row.scrollWidth > row.clientWidth,
+    };
+  })()`);
+  check(
+    "390 px: the map chips fit whole before the settings button",
+    state.fit !== "scroll" && !state.scrolls && state.chips.length === 3 &&
+      state.chips.every(({ right }) => right <= state.rowRight) && state.rowRight <= state.settingsLeft,
+    JSON.stringify(state),
+  );
 }
 
 // Once the map has found the device, the favorites on the map and the list of places of the forecast say how far

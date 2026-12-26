@@ -82,6 +82,8 @@ The browser gate verifies:
   which it does not before; the choice sorts the favorites by that distance under
   "By distance from you", and so does the list of places of the forecast that
   opens next on the same page;
+- the chips of the map on a 390 px phone: Favorites, Recent and Launch sites fit
+  whole before the settings button, without a scrolling row;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and

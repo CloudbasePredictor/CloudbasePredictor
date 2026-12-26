@@ -3,12 +3,10 @@
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -71,9 +68,6 @@ private val BUTTON_SIZE = 48.dp
 /** Between two buttons, so a gloved finger does not hit the neighbour. */
 private val BUTTON_GAP = 8.dp
 private val EDGE_MARGIN = 12.dp
-
-/** Below this width of the row of chips the Favorites chip shows only its star. */
-private val COMPACT_CHIPS_BELOW = 380.dp
 
 /**
  * The controls over the map: at the top the row of chips that lead to places, beside it settings,
@@ -166,21 +160,12 @@ private fun MapTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
     ) {
-        BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            // A phone keeps all chips in sight: the star alone says Favorites. A row that still runs out of
-            // room, as in long languages, fades at its end to show that it scrolls.
-            val isCompact = maxWidth < COMPACT_CHIPS_BELOW
-            val scrollState = rememberScrollState()
-            Row(
-                modifier = Modifier
-                    .fadingEnd(scrollState.canScrollForward)
-                    .horizontalScroll(scrollState),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-            ) {
-                MapChips(isCompact, onFavoritesClick, onRecentClick, onLaunchSitesClick)
-            }
-        }
+        MapChipRow(
+            onFavoritesClick = onFavoritesClick,
+            onRecentClick = onRecentClick,
+            onLaunchSitesClick = onLaunchSitesClick,
+            modifier = Modifier.weight(1f),
+        )
         if (onSettingsClick != null) {
             MapChromeIconButton(
                 onClick = onSettingsClick,
