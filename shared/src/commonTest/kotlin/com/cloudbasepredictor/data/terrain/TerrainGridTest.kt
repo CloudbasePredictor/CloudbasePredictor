@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -142,10 +143,7 @@ class TerrainGridTest {
 
     @Test
     fun theCellUsedLongestAgoLeavesTheMemory() = runTest {
-        answer = { request ->
-            val (south, west) = request.url.encodedPath.removeSuffix(".json").split("/").takeLast(2).map(String::toInt)
-            respond(cellFile(south, west))
-        }
+        answer = { request -> respond(cellFileFor(request)) }
         val grid = grid()
         val wests = (5..5 + TerrainGrid.MAX_CELLS).toList()
 
@@ -160,6 +158,26 @@ class TerrainGridTest {
         assertEquals(1, requests.size)
     }
 
+    @Test
+    fun afterManyRequestsAtOnceOnlyTheLastCellsStayInMemory() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        answer = { request ->
+            gate.await()
+            respond(cellFileFor(request))
+        }
+        val grid = grid()
+        // Twelve cells in a row with a file.
+        val wests = (5..16).toList()
+
+        val asked = wests.map { async { grid.heightsAround(46.5, it + 0.5) } }
+        runCurrent()
+        gate.complete(Unit)
+        asked.forEach { assertNotNull(it.await()) }
+
+        assertEquals(wests.size, requests.size)
+        assertEquals(TerrainGrid.MAX_CELLS, grid.cellsInMemory)
+    }
+
     private fun TestScope.grid(): TerrainGrid {
         val engine = MockEngine { request ->
             requests += request.url.encodedPath
@@ -167,6 +185,11 @@ class TerrainGridTest {
         }
         val client = createCloudbaseHttpClient(engine, Json { ignoreUnknownKeys = true })
         return TerrainGrid(KtorTerrainCellSource(client), backgroundScope)
+    }
+
+    private fun cellFileFor(request: HttpRequestData): String {
+        val (south, west) = request.url.encodedPath.removeSuffix(".json").split("/").takeLast(2).map(String::toInt)
+        return cellFile(south, west)
     }
 
     /** A cell at 100 m with its margin, on a coarse grid. */

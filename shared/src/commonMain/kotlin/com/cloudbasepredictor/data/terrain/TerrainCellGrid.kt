@@ -8,27 +8,36 @@ import kotlinx.serialization.json.Json
  * https://github.com/CloudbasePredictor/terrain-grid#readme.
  */
 class TerrainCellGrid private constructor(
-    private val file: TerrainCellFile,
+    file: TerrainCellFile,
     /** Rows go north, columns go east. */
     private val steps: ShortArray,
 ) {
+    // The text of the file is not kept beside the decoded heights.
+    private val south = file.south
+    private val west = file.west
+    private val rowsPerDegree = file.rowsPerDegree
+    private val columnsPerDegree = file.columnsPerDegree
+    private val rows = file.rows
+    private val columns = file.columns
+    private val stepM = file.stepM
+
     /**
      * The height between the four nearest heights, metres; null outside the file. A longitude beyond the date line
      * goes on counting: 180.04 for a place at 179.95.
      */
     fun heightM(latitude: Double, longitude: Double): Double? {
-        val y = (latitude - file.south) * file.rowsPerDegree
-        val x = (longitude - file.west) * file.columnsPerDegree
-        val isInside = y >= 0 && y <= file.rows - 1 && x >= 0 && x <= file.columns - 1
+        val y = (latitude - south) * rowsPerDegree
+        val x = (longitude - west) * columnsPerDegree
+        val isInside = y >= 0 && y <= rows - 1 && x >= 0 && x <= columns - 1
         if (!isInside) return null
-        val row = y.toInt().coerceAtMost(file.rows - 2)
-        val column = x.toInt().coerceAtMost(file.columns - 2)
+        val row = y.toInt().coerceAtMost(rows - 2)
+        val column = x.toInt().coerceAtMost(columns - 2)
         val north = y - row
         val east = x - column
-        val at = row * file.columns + column
+        val at = row * columns + column
         val southern = steps[at] * (1 - east) + steps[at + 1] * east
-        val northern = steps[at + file.columns] * (1 - east) + steps[at + file.columns + 1] * east
-        return (southern * (1 - north) + northern * north) * file.stepM
+        val northern = steps[at + columns] * (1 - east) + steps[at + columns + 1] * east
+        return (southern * (1 - north) + northern * north) * stepM
     }
 
     companion object {

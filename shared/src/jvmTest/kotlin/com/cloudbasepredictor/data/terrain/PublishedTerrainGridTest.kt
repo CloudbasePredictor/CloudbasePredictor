@@ -7,7 +7,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.security.MessageDigest
-import java.util.zip.GZIPInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -41,7 +40,7 @@ class PublishedTerrainGridTest {
                 source = { cell ->
                     asked += cell
                     val name = cell.path.replace('/', '_')
-                    TerrainCellGrid.parse(GZIPInputStream(resource("$name.gz")).readBytes().decodeToString())
+                    TerrainCellGrid.parse(resource(name).readBytes().decodeToString())
                 },
                 scope = backgroundScope,
             )

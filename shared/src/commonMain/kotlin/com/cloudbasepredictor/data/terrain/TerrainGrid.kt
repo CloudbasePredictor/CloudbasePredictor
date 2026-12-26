@@ -46,6 +46,8 @@ class TerrainGrid(
     private val cells = LinkedHashMap<TerrainCell, Deferred<TerrainCellGrid?>>()
     private val mutex = Mutex()
 
+    internal val cellsInMemory: Int get() = cells.size
+
     /** The heights at the [terrainSamplePoints] of a place, metres; null when its cell has no file or it failed. */
     suspend fun heightsAround(latitude: Double, longitude: Double): List<Double>? {
         val cell = TerrainCell.at(latitude, longitude)?.takeIf { it.coverage == TerrainCoverage.FILE }
@@ -60,11 +62,14 @@ class TerrainGrid(
     private suspend fun cellGrid(cell: TerrainCell): Deferred<TerrainCellGrid?> = mutex.withLock {
         val grid = cells.remove(cell) ?: scope.async { load(cell) }
         cells[cell] = grid
-        if (cells.size > MAX_CELLS) {
-            // One on its way stays, or a place asking for it now would ask again.
-            cells.entries.firstOrNull { it.value.isCompleted }?.let { cells.remove(it.key) }
-        }
+        forgetExcessCells()
         grid
+    }
+
+    /** Cells on their way stay, or a place asking for one now would ask again. */
+    private fun forgetExcessCells() {
+        val excess = (cells.size - MAX_CELLS).coerceAtLeast(0)
+        cells.filterValues { it.isCompleted }.keys.take(excess).forEach { cells.remove(it) }
     }
 
     /** Null after any failure: the forecast does without the terrain then, and the next one asks again. */
@@ -78,15 +83,22 @@ class TerrainGrid(
             null
         } catch (failure: Throwable) {
             // Browsers report a lost connection as a plain error.
-            if (failure.isFatalRuntimeError()) throw failure
+            if (failure.isFatalRuntimeError()) {
+                mutex.withLock { cells.remove(cell) }
+                throw failure
+            }
             null
         }
-        if (grid == null) mutex.withLock { cells.remove(cell) }
+        mutex.withLock {
+            if (grid == null) cells.remove(cell)
+            // After many requests at once, cells that finished meanwhile are still there.
+            forgetExcessCells()
+        }
         return grid
     }
 
     companion object {
-        /** About 90 kB each. */
+        /** Up to 91 kB each. */
         const val MAX_CELLS = 8
         private const val TENTHS = 10.0
     }

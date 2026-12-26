@@ -461,8 +461,8 @@ loads nothing again. A tap on "Load forecast" is not counted: it is one request 
 With a run every three hours that is at most 48 forecasts a day for each model the list is shown
 with, about 739 weighted Open-Meteo calls at 15.4 calls a forecast. A place loaded from
 the list also needs its terrain heights, as its chart does; they come from the project's own files,
-and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all places and models, so with more favourites, or two
-models, the oldest fall back to "Load forecast".
+and the list waits at most 5 seconds for them. Android keeps the 30 newest saved forecasts over all
+places and models, so with more favourites, or two models, the oldest fall back to "Load forecast".
 
 ## Moist adiabats of the Stüve grid
 
