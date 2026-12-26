@@ -107,7 +107,10 @@ class NearMeState(
     fun start(access: LocationAccess, location: PlaceLocation?) {
         when (access) {
             LocationAccess.ALLOWED -> allowed(location)
-            LocationAccess.ASK -> status = NearMeStatus.Asking
+            LocationAccess.ASK -> {
+                attempt++
+                status = NearMeStatus.Asking
+            }
             LocationAccess.DENIED -> denied()
         }
     }
@@ -135,9 +138,12 @@ class NearMeState(
         }
     }
 
-    /** The wait of [attempt] is over; ignored when a later tap started a new one. */
+    /**
+     * The wait of [attempt] is over; ignored when a later tap or answer started a new one. The question counts as
+     * waiting too: a browser may keep saying that it asks after the user allowed, and then no fix may come.
+     */
     fun timedOut(attempt: Int) {
-        if (status == NearMeStatus.Waiting && attempt == this.attempt) status = NearMeStatus.TimedOut
+        if (status.isTimed && attempt == this.attempt) status = NearMeStatus.TimedOut
     }
 
     fun dismiss() {
@@ -222,3 +228,7 @@ fun NearMeStatus.card(texts: NearMeTexts): NearMeCard? {
 
 /** How long Near me waits for a fix before it says that none came. */
 val NEAR_ME_TIMEOUT: Duration = 15.seconds
+
+/** Whether [NearMeEffects] times this status: the question and the wait for a fix. */
+val NearMeStatus.isTimed: Boolean
+    get() = this == NearMeStatus.Asking || this == NearMeStatus.Waiting

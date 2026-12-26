@@ -19,13 +19,13 @@ import kotlin.time.Duration
 fun rememberNearMeState(timeout: Duration = NEAR_ME_TIMEOUT): NearMeState =
     rememberSaveable(saver = NearMeState.Saver) { NearMeState(timeout = timeout) }
 
-/** Ends the wait for a fix after [NearMeState.timeout]. */
+/** Ends the question and the wait for a fix after [NearMeState.timeout] each. */
 @Composable
 fun NearMeEffects(state: NearMeState) {
-    val isWaiting = state.status == NearMeStatus.Waiting
+    val isTimed = state.status.isTimed
     val attempt = state.attempt
-    LaunchedEffect(isWaiting, attempt) {
-        if (!isWaiting) return@LaunchedEffect
+    LaunchedEffect(isTimed, attempt) {
+        if (!isTimed) return@LaunchedEffect
         delay(state.timeout)
         state.timedOut(attempt)
     }

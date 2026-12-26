@@ -2658,7 +2658,15 @@ async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) 
       asking.action === null,
     JSON.stringify(asking),
   );
-  // The answer of the user: no.
+  // The browser keeps saying that it asks, and no fix comes: the question too ends with a way to try again.
+  await waitForStatus("TIMED_OUT", "Near me gives up on a question without an answer", nearMeTimeoutMillis + timeout);
+  const unanswered = await evaluate(client, cardState);
+  check(
+    "a question of the browser that never ends times out and offers to try again",
+    unanswered.history.join() === "ASKING,TIMED_OUT" && unanswered.action === "Try again",
+    JSON.stringify(unanswered),
+  );
+  // The answer of the user, at last: no.
   await evaluate(client, `(() => {
     globalThis.__cloudbasePermission.state = "denied";
     globalThis.__cloudbasePermission.dispatchEvent(new Event("change"));
@@ -2775,7 +2783,7 @@ async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) 
   );
   await client.send("Emulation.clearGeolocationOverride");
   await client.send("Browser.resetPermissions");
-  return { denied, asking, waiting, timedOut, found, closed, hash };
+  return { denied, asking, unanswered, waiting, timedOut, found, closed, hash };
 }
 
 // On a phone the chips of the map fit whole before the settings button: Favorites shows its star alone, the

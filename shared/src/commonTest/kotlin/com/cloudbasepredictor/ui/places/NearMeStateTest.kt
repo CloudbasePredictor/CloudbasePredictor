@@ -81,6 +81,30 @@ class NearMeStateTest {
     }
 
     @Test
+    fun aQuestionThatNeverEnds_timesOutAndOffersToTryAgain() {
+        val state = NearMeState()
+        state.start(LocationAccess.ASK, null)
+        val asking = state.attempt
+
+        state.timedOut(asking)
+        assertEquals(NearMeStatus.TimedOut, state.status)
+        assertEquals(NearMeAction.RETRY, state.card(texts)?.action)
+    }
+
+    @Test
+    fun anAnswerToTheQuestion_startsAFreshWait() {
+        val state = NearMeState()
+        state.start(LocationAccess.ASK, null)
+        val asking = state.attempt
+        state.allowed(null)
+
+        state.timedOut(asking)
+        assertEquals(NearMeStatus.Waiting, state.status)
+        state.timedOut(state.attempt)
+        assertEquals(NearMeStatus.TimedOut, state.status)
+    }
+
+    @Test
     fun theTimeoutOfAnEarlierTap_doesNotEndANewWait() {
         val state = NearMeState()
         state.start(LocationAccess.ALLOWED, null)
