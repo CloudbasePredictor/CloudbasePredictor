@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
+import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.places.AppPlacesOverviewSource
 import com.cloudbasepredictor.data.places.ForecastSummary
+import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.summarizeForecast
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
@@ -27,15 +29,17 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import java.io.File
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
@@ -52,17 +56,24 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlacesOverviewViewModelTest {
     private val viewModelStore = ViewModelStore()
+    private val mainDispatcher = StandardTestDispatcher()
+    private val offThreadWork = OffThreadWork(mainDispatcher.scheduler)
     private val json = Json { ignoreUnknownKeys = true }
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(StandardTestDispatcher())
+        Dispatchers.setMain(mainDispatcher)
     }
 
     @After
     fun tearDown() {
         viewModelStore.clear()
-        Dispatchers.resetMain()
+        // A download outlives the view model and returns to the main dispatcher: later it would fail another test.
+        try {
+            offThreadWork.settle()
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     @Test
@@ -76,14 +87,12 @@ class PlacesOverviewViewModelTest {
         val viewModel = app.viewModel()
         val overview = backgroundScope.launch { viewModel.placesOverview.collect {} }
         viewModel.setPlaceLocation(PlaceLocation.fromSavedPlace(CURRENT))
-        app.settle()
+        offThreadWork.settle()
         app.api.requests.clear()
 
         viewModel.setScreenStarted(true)
         viewModel.setPlacesListShown(true)
-        app.settle(
-            describe = { "${viewModel.placesOverview.value.state} ${app.api.requests} ${viewModel.uiState.value}" },
-        ) { (viewModel.placesOverview.value.state.entries[NEAR.id]?.forecast?.fetchedAtMillis ?: 0L) >= NOW }
+        offThreadWork.settle()
 
         // The near place loaded by itself, the farther one did not; the screen may load its own place.
         assertEquals(listOf(NEAR.latitude), app.api.requests.filter { it != CURRENT.latitude })
@@ -109,14 +118,14 @@ class PlacesOverviewViewModelTest {
         app.clock.wallMillis = NOW
         val viewModel = app.viewModel()
         viewModel.setPlaceLocation(PlaceLocation.fromSavedPlace(CURRENT))
-        app.settle()
+        offThreadWork.settle()
         app.api.requests.clear()
 
         // The list stays open, the app goes to the background.
         viewModel.setPlacesListShown(true)
         viewModel.setScreenStarted(false)
         advanceTimeBy(MODEL.updateIntervalMillis * 2)
-        app.settle()
+        offThreadWork.settle()
 
         assertEquals(emptyList<Double>(), app.api.requests.filter { it == NEAR.latitude })
     }
@@ -150,7 +159,7 @@ class PlacesOverviewViewModelTest {
             json = Json,
             clock = clock,
             ioDispatcher = Dispatchers.Unconfined,
-        )
+        ).let { offThreadWork.track(it) }
 
         fun terrainHeights(place: SavedPlace) = terrain.saved(place.latitude, place.longitude)
 
@@ -169,22 +178,53 @@ class PlacesOverviewViewModelTest {
                     terrainHeightsRepository = terrain,
                     json = json,
                     allowsBackgroundData = { true },
-                ),
+                ).let { offThreadWork.track(it) },
             ).also { viewModelStore.put("forecast-${System.identityHashCode(it)}", it) }
         }
+    }
 
-        /** Runs the test until [done]; the summaries are calculated on threads of their own. */
-        fun settle(describe: () -> String = { "" }, done: () -> Boolean = { true }) {
-            repeat(SETTLE_ROUNDS) {
-                scope.runCurrent()
-                if (done()) {
-                    Thread.sleep(SETTLE_PAUSE_MILLIS)
-                    scope.runCurrent()
-                    return
-                }
-                Thread.sleep(SETTLE_PAUSE_MILLIS)
+    /**
+     * The calls that calculate summaries on threads of their own, which the virtual time does not know. They start
+     * and end on the main dispatcher of the test, so only the thread of the test counts them.
+     */
+    private class OffThreadWork(private val scheduler: TestCoroutineScheduler) {
+        private var running = 0
+
+        fun track(repository: ForecastRepository) = object : ForecastRepository by repository {
+            override suspend fun loadForecast(
+                place: SavedPlace,
+                forceRefresh: Boolean,
+                model: ForecastModel,
+                forecastDays: Int,
+            ) = counted { repository.loadForecast(place, forceRefresh, model, forecastDays) }
+        }
+
+        fun track(source: PlacesOverviewSource) = object : PlacesOverviewSource by source {
+            override suspend fun saved(places: List<SavedPlace>, model: ForecastModel) =
+                counted { source.saved(places, model) }
+
+            override suspend fun load(place: SavedPlace, model: ForecastModel) =
+                counted { source.load(place, model) }
+        }
+
+        /** Runs what is due now until every call has ended, also one that outlived its caller. */
+        fun settle() {
+            val started = TimeSource.Monotonic.markNow()
+            scheduler.runCurrent()
+            while (running > 0) {
+                check(started.elapsedNow() < SETTLE_LIMIT) { "$running calls did not end." }
+                Thread.sleep(1)
+                scheduler.runCurrent()
             }
-            error("Not settled: ${describe()}")
+        }
+
+        private suspend fun <T> counted(call: suspend () -> T): T {
+            running++
+            return try {
+                call()
+            } finally {
+                running--
+            }
         }
     }
 
@@ -225,8 +265,7 @@ class PlacesOverviewViewModelTest {
         /** 2026-04-18 07:00 UTC, the morning of the recorded day. */
         const val NOW = 1_776_495_600_000L
         const val DAY = 24 * 3_600_000L
-        const val SETTLE_ROUNDS = 400
-        const val SETTLE_PAUSE_MILLIS = 10L
+        val SETTLE_LIMIT = 30.seconds
         val HEIGHTS = List(25) { 1_400.0 + it * 10 }
         val CURRENT = SavedPlace("current", "Brauneck", 47.6635, 11.5237, isFavorite = true)
         val NEAR = SavedPlace("near", "Blomberg", 47.7400, 11.5050, isFavorite = true)
