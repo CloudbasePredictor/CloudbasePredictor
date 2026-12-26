@@ -1,5 +1,12 @@
 package com.cloudbasepredictor.ui
 
+import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.data.search.PlaceSearchState
+import com.cloudbasepredictor.data.search.SearchOrigin
+import com.cloudbasepredictor.ui.places.MapSearchTestTags
+import com.cloudbasepredictor.ui.screens.map.MapPlacesState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.util.Log
@@ -420,12 +427,13 @@ class ScreenLayoutTest {
                         onLaunchSiteTapped = {},
                         onOpenForecast = {},
                         onSaveCameraPosition = { _, _, _ -> },
+                        places = MAP_WITH_SEARCH,
                     )
                 }
             },
         ) { uiState ->
             val hasCard = uiState.selectedPlace != null || uiState.selectedLaunchSite != null
-            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.SETTINGS_BUTTON), hasCard)
+            checkMapChrome(topTags = MAP_TOP_WITH_SETTINGS, hasCard)
             if (!hasCard) return@checkLayouts
 
             val cardControls = listOf(
@@ -439,11 +447,12 @@ class ScreenLayoutTest {
     }
 
     /**
-     * On a 360 dp phone at the normal font size every chip shows whole, in every language, and ends before
-     * the gap to the settings button; a row that ran on would hide its last chip under that button's fade.
+     * On a 360 dp phone at the normal font size the search bar ends before the gap to the settings button, and
+     * under them every chip shows whole, in every language, and ends before the edge; a row that ran on would
+     * hide its last chip under its fade.
      */
     @Test
-    fun mapChips_fitBeforeSettingsOnAPhone() {
+    fun mapChips_fitUnderTheSearchOnAPhone() {
         composeRule.checkLayouts(
             cases = RAIL_LANGUAGES.map { LayoutCase(DpSize(360.dp, 800.dp), 1f, it) },
             variants = listOf(MapUiState()),
@@ -456,16 +465,24 @@ class ScreenLayoutTest {
                         onLaunchSiteTapped = {},
                         onOpenForecast = {},
                         onSaveCameraPosition = { _, _, _ -> },
+                        places = MAP_WITH_SEARCH,
                     )
                 }
             },
         ) {
             val settings = node(hasTestTag(MapTestTags.SETTINGS_BUTTON)).boundsDp()
+            val bar = node(hasTestTag(MapSearchTestTags.BAR)).boundsDp()
+            require(bar.right <= settings.left - MAP_BUTTON_GAP_DP + PIXEL_SLACK_DP) {
+                "the search bar ends at ${bar.right} dp, under the settings button at ${settings.left} dp"
+            }
             val chips = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.RECENT_CHIP, MapTestTags.LAUNCH_SITES_CHIP)
                 .map { tag -> tag to node(hasTestTag(tag)).boundsDp() }
             val (lastTag, last) = chips.last()
-            require(last.right <= settings.left - MAP_BUTTON_GAP_DP + PIXEL_SLACK_DP) {
-                "$lastTag ends at ${last.right} dp, under the settings button at ${settings.left} dp"
+            require(chips.all { (_, chip) -> chip.top >= bar.bottom + MAP_BUTTON_GAP_DP - PIXEL_SLACK_DP }) {
+                "a chip climbs over the search bar, which ends at ${bar.bottom} dp"
+            }
+            require(last.right <= settings.right + PIXEL_SLACK_DP) {
+                "$lastTag ends at ${last.right} dp, past the edge of the buttons at ${settings.right} dp"
             }
             chips.zipWithNext().forEach { (left, right) ->
                 require(left.second.right <= right.second.left) { "${left.first} overlaps ${right.first}" }
@@ -501,6 +518,7 @@ class ScreenLayoutTest {
                         onLaunchSiteTapped = {},
                         onOpenForecast = {},
                         onSaveCameraPosition = { _, _, _ -> },
+                        places = MAP_WITH_SEARCH,
                         hasNavigationRail = true,
                         pane = MapPane(
                             place = PlaceLocation(site.latitude, site.longitude, site.name),
@@ -514,7 +532,7 @@ class ScreenLayoutTest {
             },
         ) { uiState ->
             val hasCard = uiState.selectedLaunchSite != null
-            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard)
+            checkMapChrome(topTags = MAP_TOP_WITH_CLOSE, hasCard)
             if (hasCard) {
                 checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
                 checkCardNameShows(site.name)
@@ -549,6 +567,7 @@ class ScreenLayoutTest {
                         onLaunchSiteTapped = {},
                         onOpenForecast = {},
                         onSaveCameraPosition = { _, _, _ -> },
+                        places = MAP_WITH_SEARCH,
                         hasNavigationRail = true,
                         pane = MapPane(
                             place = PlaceLocation(site.latitude, site.longitude, site.name),
@@ -561,7 +580,7 @@ class ScreenLayoutTest {
                 }
             },
         ) { uiState ->
-            checkMapChrome(topTags = listOf(MapTestTags.FAVORITES_CHIP, MapTestTags.CLOSE_BUTTON), hasCard = true)
+            checkMapChrome(topTags = MAP_TOP_WITH_CLOSE, hasCard = true)
             checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
             checkCardNameShows(uiState.selectedLaunchSite!!.name)
         }
@@ -687,6 +706,17 @@ class ScreenLayoutTest {
     }
 
     private companion object {
+        /** The map as the app shows it: with the bar of the search, which answers nothing here. */
+        val MAP_WITH_SEARCH = MapPlacesState(
+            placeSearch = object : PlaceSearch {
+                override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
+            },
+        )
+
+        /** The search bar, under it the first chip, and the button at the right end of the bar. */
+        val MAP_TOP_WITH_SETTINGS = MapTestTags.run { listOf(MapSearchTestTags.BAR, FAVORITES_CHIP, SETTINGS_BUTTON) }
+        val MAP_TOP_WITH_CLOSE = MapTestTags.run { listOf(MapSearchTestTags.BAR, FAVORITES_CHIP, CLOSE_BUTTON) }
+
         val LANGUAGES = arrayOf("en", "de", "ru")
 
         // Every language of the app; German and Georgian have the longest names.

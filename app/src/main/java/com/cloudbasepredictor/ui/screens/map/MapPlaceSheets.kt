@@ -2,8 +2,16 @@
 
 package com.cloudbasepredictor.ui.screens.map
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -12,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.places.MapPlacesSheet
 import com.cloudbasepredictor.ui.places.MapPlacesSheetBody
 import com.cloudbasepredictor.ui.places.MapPlacesSheetsState
+import com.cloudbasepredictor.ui.places.MapSearchBody
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
@@ -61,8 +71,51 @@ internal fun MapPlacesSheet(
     }
 }
 
+/**
+ * The open search over the whole map: its field where the bar was, the results under it down to the bottom
+ * edge. A tap on a row closes it and shows the place with its card.
+ */
+@Composable
+internal fun MapSearchPanel(
+    state: MapPlacesSheetsState,
+    strings: PlacesSheetStrings,
+    onRowClick: (PlaceSheetRow) -> Unit,
+    onStarClick: (PlaceSheetRow) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier.fillMaxSize()) {
+        MapSearchBody(
+            state = state,
+            strings = strings,
+            field = { MapSearchField(search = state.search, strings = strings.search, onClose = state::dismiss) },
+            onRowClick = onRowClick,
+            onStarClick = onStarClick,
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(SEARCH_INSETS))
+                .padding(top = 4.dp)
+                .imePadding()
+                .navigationBarsPadding(),
+        )
+    }
+}
+
+private val SEARCH_INSETS = WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+
 /** The part of the window that the launch sites take; the numbered flags stay visible above. */
 private const val LAUNCH_SITES_HEIGHT = 0.6f
+
+@Preview(name = "Search", showBackground = true, heightDp = 640)
+@Composable
+private fun MapSearchPanelPreview() {
+    CloudbasePredictorTheme {
+        MapSearchPanel(
+            state = remember { PlacesSheetPreviewData.searchState() },
+            strings = rememberPlacesSheetStrings(),
+            onRowClick = {},
+            onStarClick = {},
+        )
+    }
+}
 
 @Preview(showBackground = true, heightDp = 480)
 @Composable

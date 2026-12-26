@@ -27,7 +27,7 @@ internal fun LayoutCheck.checkCardNameShows(name: String) {
 }
 
 /**
- * The row at the top, named by [topTags] from the left with the one at the right edge last, and
+ * The rows at the top, named by [topTags] from the left with the one at the right edge last, and
  * the layer and location buttons below them. Those two are either whole on screen,
  * or both left out while a card needs their room: a button the card covers in part would
  * keep a sliver that still takes taps. The + and − between them stand in their column, or beside
@@ -58,7 +58,8 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
         // They give way only to a card that leaves them no room between the top buttons and the
         // card slot, which starts its top padding above the card.
         val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
-        val room = card.top - MAP_CARD_SLOT_TOP_PADDING_DP - (top.last().boundsDp().bottom + MAP_BUTTON_GAP_DP)
+        val rowsBottom = top.maxOf { it.boundsDp().bottom }
+        val room = card.top - MAP_CARD_SLOT_TOP_PADDING_DP - (rowsBottom + MAP_BUTTON_GAP_DP)
         require(room < MAP_BUTTON_GROUP_DP - 1) {
             "the layer and location buttons are missing although $room dp above the card would hold them"
         }

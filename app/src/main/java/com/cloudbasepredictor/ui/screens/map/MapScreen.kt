@@ -1,5 +1,9 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.cloudbasepredictor.ui.places.MapPlacesSheet
+import com.cloudbasepredictor.ui.places.MapSearchEffects
+import com.cloudbasepredictor.data.search.PlaceSearch
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -152,13 +156,11 @@ fun MapRoute(
             recentPlaces = recentPlaces,
             altitudeUnit = displayUnits.altitude,
             loadLaunchSites = viewModel::sheetLaunchSites,
-            onPlaceSelected = { row ->
-                viewModel.selectSheetPlace(row)
-                if (pane != null) viewModel.openSelectedForecast()
-            },
+            onPlaceSelected = { row -> viewModel.selectSheetPlace(row, openForecast = pane != null) },
             onAddFavorite = viewModel::addFavorite,
             onClearRecent = viewModel::clearRecentPlaces,
             onDeviceLocationChanged = viewModel::updateDeviceLocation,
+            placeSearch = viewModel.placeSearch,
         ),
     )
 }
@@ -173,6 +175,8 @@ class MapPlacesState(
     val onAddFavorite: (PlaceLocation) -> Unit = {},
     val onClearRecent: () -> Unit = {},
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
+    /** The search by name; null leaves the bar of the search out. */
+    val placeSearch: PlaceSearch? = null,
 )
 
 @SuppressLint("MissingPermission")
@@ -384,6 +388,7 @@ fun MapScreen(
         mapCenter = cameraTarget,
         loadLaunchSites = places.loadLaunchSites,
     )
+    places.placeSearch?.let { search -> MapSearchEffects(state = sheets, placeSearch = search, origin = cameraTarget) }
     // A row closed its sheet; the map flies to the place.
     LaunchedEffect(sheets.flyTarget) {
         val target = sheets.flyTarget ?: return@LaunchedEffect
@@ -426,6 +431,11 @@ fun MapScreen(
     // A new selection, from any source, takes the place of the "My location" card. Near me clears the selection
     // when it starts, so any selection after that is a new one.
     LaunchedEffect(uiState.selectedPlace, uiState.selectedLaunchSite) { if (hasSelection) nearMe.dismiss() }
+    // Back closes the results of the search, then empties its field.
+    BackHandler(enabled = sheets.openSheet == MapPlacesSheet.SEARCH, onBack = sheets::dismiss)
+    BackHandler(enabled = sheets.openSheet == null && !hasSelection && sheets.search.text.isNotEmpty()) {
+        sheets.search.text = ""
+    }
     // Back from the card of a place of a sheet goes back to the sheet, at the same row.
     BackHandler(enabled = sheets.reopensOnBack && hasSelection) {
         onDismissSelection()
@@ -440,10 +450,12 @@ fun MapScreen(
     // The height of the map sets its least zoom.
     var mapHeight by remember { mutableIntStateOf(0) }
     val zoomLimits = mapZoomLimits(with(LocalDensity.current) { mapHeight.toDp() })
+    // The open search covers the map: what is behind it leaves the tree of screen readers.
+    val behindSearch = if (sheets.openSheet == MapPlacesSheet.SEARCH) Modifier.clearAndSetSemantics {} else Modifier
     Box(
         modifier = modifier.fillMaxSize(),
     ) {
-        Box(modifier = Modifier.fillMaxSize().onSizeChanged { mapHeight = it.height }) {
+        Box(modifier = Modifier.fillMaxSize().onSizeChanged { mapHeight = it.height }.then(behindSearch)) {
             key(mapRetryKey, uiState.mapLayer) {
                 MapContent(
                     mapLayer = uiState.mapLayer,
@@ -511,6 +523,7 @@ fun MapScreen(
         // At the bottom the attribution strip stands behind the navigation bar instead of a scrim.
 
         MapChrome(
+            modifier = behindSearch,
             mapLayer = uiState.mapLayer,
             bearing = cameraState.position.bearing,
             onFavoritesClick = onFavoritesClick,
@@ -518,6 +531,17 @@ fun MapScreen(
             onLaunchSitesClick = { sheets.openLaunchSites(cameraTarget()) }.takeIf { uiState.showLaunchSites },
             onSettingsClick = onOpenSettings,
             onNearMeClick = ::showNearMe,
+            searchBar = places.placeSearch?.let {
+                { barModifier ->
+                    MapSearchBar(
+                        text = sheets.search.text,
+                        strings = sheetStrings.search,
+                        onClick = sheets::openSearch,
+                        onClear = { sheets.search.text = "" },
+                        modifier = barModifier,
+                    )
+                }
+            },
             onResetNorthClick = {
                 scope.launch {
                     cameraState.animateTo(cameraState.position.copy(bearing = 0.0))
@@ -552,9 +576,17 @@ fun MapScreen(
                 )
             },
         )
+        if (sheets.openSheet == MapPlacesSheet.SEARCH) {
+            MapSearchPanel(
+                state = sheets,
+                strings = sheetStrings,
+                onRowClick = places.onPlaceSelected,
+                onStarClick = { row -> places.onAddFavorite(row.location) },
+            )
+        }
     }
 
-    val openSheet = sheets.openSheet
+    val openSheet = sheets.openSheet?.takeIf { it != MapPlacesSheet.SEARCH }
     if (openSheet != null) {
         MapPlacesSheet(
             state = sheets,
