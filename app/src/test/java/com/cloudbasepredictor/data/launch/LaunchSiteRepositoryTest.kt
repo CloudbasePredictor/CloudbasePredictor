@@ -1,10 +1,9 @@
 package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -17,7 +16,7 @@ class LaunchSiteRepositoryTest {
         val source = CountingSnapshotSource()
         val repository = DefaultLaunchSiteRepository(
             snapshotRepository = StaticLaunchSiteRepository(source),
-            launchSiteDisplayRepository = FakeLaunchSiteDisplayRepository(showLaunchSites = false),
+            userPreferences = userPreferences(FakeSharedPreferences()).apply { setShowLaunchSites(false) },
             ioDispatcher = Dispatchers.Unconfined,
         )
 
@@ -63,18 +62,6 @@ class LaunchSiteRepositoryTest {
 
         override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? =
             error("Not used by this test")
-    }
-
-    private class FakeLaunchSiteDisplayRepository(
-        showLaunchSites: Boolean,
-    ) : LaunchSiteDisplayRepository {
-        private val mutableShowLaunchSites = MutableStateFlow(showLaunchSites)
-
-        override val showLaunchSites: StateFlow<Boolean> = mutableShowLaunchSites.asStateFlow()
-
-        override fun setShowLaunchSites(showLaunchSites: Boolean) {
-            mutableShowLaunchSites.value = showLaunchSites
-        }
     }
 
     private class CountingSnapshotSource : LaunchSiteSnapshotSource {

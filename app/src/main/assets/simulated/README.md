@@ -6,12 +6,13 @@ screenshots, store images and instrumentation tests. All come from the
 `icon_seamless` (DWD ICON), recorded once by `scripts/simulated/record-showcase.mjs`. Weather data by
 [Open-Meteo.com](https://open-meteo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The answers keep the shape of the API, so the app reads them with its own decoder. Only `generationtime_ms` is
-dropped, the UTC offset is that of the recorded days (the archive gives the offset of the moment it is asked), and
-the dates are moved to 2026-07-01 and the days after it. The app moves them to today again. Each file also has a
-top-level `meta` field with the source, the licence and the recorded date of each shown day, so a copied file keeps
-its attribution; the app ignores it. `showcase_places.json` holds `meta` and `places`, `showcase_foehn_points.json`
-holds `meta` and `points`.
+The answers keep the shape of the API, so the app reads them with its own decoder. Only `generationtime_ms` and the
+relative humidity and cloud cover of the pressure levels (`relative_humidity_<level>hPa`, `cloud_cover_<level>hPa`),
+which the recording asked for and the app does not read, are dropped, the UTC offset is that of the recorded days
+(the archive gives the offset of the moment it is asked), and the dates are moved to 2026-07-01 and the days after
+it. The app moves them to today again. Each file also has a top-level `meta` field with the source, the licence and
+the recorded date of each shown day, so a copied file keeps its attribution; the app ignores it.
+`showcase_places.json` holds `meta` and `places`, `showcase_foehn_points.json` holds `meta` and `points`.
 
 ## brauneck_showcase.json
 

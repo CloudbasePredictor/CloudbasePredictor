@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ThemeRepositoryTest {
+class ThemeSettingTest {
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -19,9 +19,9 @@ class ThemeRepositoryTest {
 
     @Test
     fun defaultIsAuto() {
-        val repo = SharedPrefsThemeRepository(userPreferences(FakeSharedPreferences(), backupStore()))
+        val preferences = userPreferences(FakeSharedPreferences(), backupStore())
 
-        assertEquals(ThemePreference.AUTO, repo.preference.value)
+        assertEquals(ThemePreference.AUTO, preferences.themePreference.value)
     }
 
     @Test
@@ -31,9 +31,9 @@ class ThemeRepositoryTest {
         }
         val backupStore = backupStore().apply { saveThemePreference(ThemePreference.DARK) }
 
-        val repo = SharedPrefsThemeRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(ThemePreference.LIGHT, repo.preference.value)
+        assertEquals(ThemePreference.LIGHT, preferences.themePreference.value)
     }
 
     @Test
@@ -41,9 +41,9 @@ class ThemeRepositoryTest {
         val prefs = FakeSharedPreferences()
         val backupStore = backupStore().apply { saveThemePreference(ThemePreference.DARK) }
 
-        val repo = SharedPrefsThemeRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(ThemePreference.DARK, repo.preference.value)
+        assertEquals(ThemePreference.DARK, preferences.themePreference.value)
         assertEquals("DARK", prefs.getString("theme_preference", null))
     }
 
@@ -51,11 +51,11 @@ class ThemeRepositoryTest {
     fun setPreference_persistsToLocalPrefsAndBackup() {
         val prefs = FakeSharedPreferences()
         val backupStore = backupStore()
-        val repo = SharedPrefsThemeRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        repo.setPreference(ThemePreference.DARK)
+        preferences.selectTheme(ThemePreference.DARK)
 
-        assertEquals(ThemePreference.DARK, repo.preference.value)
+        assertEquals(ThemePreference.DARK, preferences.themePreference.value)
         assertEquals("DARK", prefs.getString("theme_preference", null))
         assertEquals(ThemePreference.DARK, backupStore.readThemePreference())
     }
@@ -64,9 +64,9 @@ class ThemeRepositoryTest {
     fun setPreference_auto_persistsLocallyButIsNotBackedUp() {
         val prefs = FakeSharedPreferences()
         val backupStore = backupStore().apply { saveThemePreference(ThemePreference.DARK) }
-        val repo = SharedPrefsThemeRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        repo.setPreference(ThemePreference.AUTO)
+        preferences.selectTheme(ThemePreference.AUTO)
 
         assertEquals("AUTO", prefs.getString("theme_preference", null))
         assertEquals(null, backupStore.readThemePreference())

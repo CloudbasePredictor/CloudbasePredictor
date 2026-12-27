@@ -16,7 +16,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** The values a forecast is no longer asked for change no chart, over the five recorded days of the showcase. */
 class DroppedForecastValuesTest {
@@ -44,14 +43,13 @@ class DroppedForecastValuesTest {
         for (model in ForecastModel.entries) {
             val asked = forecastVariables(model).hourly.toSet()
             val everMissing = forecastVariables(ForecastModel.BEST_MATCH).hourly - asked
-            // The answer to the longer request: with humidity and cloud cover on the levels, and nulls for the rest.
+            // The answer to the longer request: nulls for what the model never delivers.
             val longer = answer { name, values ->
                 val level = name.substringAfterLast('_')
                 val isMissing = name in everMissing || "temperature_$level" in everMissing
                 if (isMissing) JsonArray(values.map { JsonNull }) else values
             }
             val shorter = answer { name, values -> values.takeIf { name == "time" || name in asked } }
-            assertTrue(longer.hasLevelHumidity() && !shorter.hasLevelHumidity())
 
             for (day in shorter.dailyForecasts.indices) {
                 for (hour in HOURS) {
@@ -90,10 +88,6 @@ class DroppedForecastValuesTest {
             OpenMeteoHourlyForecastResponse.serializer(),
             JsonObject(recorded + ("hourly" to JsonObject(hourly))),
         ).toHourlyForecastData()
-    }
-
-    private fun HourlyForecastData.hasLevelHumidity() = hourlyPoints.any { point ->
-        point.pressureLevels.any { it.relativeHumidityPercent != null || it.cloudCoverPercent != null }
     }
 
     private companion object {

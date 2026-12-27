@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
             ) {
                 CloudbasePredictorApp(
                     databaseErrorManager = appGraph.databaseErrorManager,
-                    themeRepository = appGraph.themeRepository,
+                    themePreference = appGraph.userPreferences.themePreference,
                     panePreferences = appGraph.panePreferences,
                     forecastMapLoads = appGraph.forecastMapLoads,
                 )

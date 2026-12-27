@@ -664,18 +664,6 @@ object ThermalForecastEngine {
                     ((input.heatingInput.cloudCoverHighPercent ?: 0f) / 100f) * 0.10f
                 ).coerceIn(0f, 0.55f)
         }
-        val profileCloudPenalty = if (radiation == null) {
-            profile
-                .filter { it.heightKm <= topKm + 0.2f }
-                .mapNotNull(ProfileLevel::cloudCoverPercent)
-                .takeIf { it.isNotEmpty() }
-                ?.average()
-                ?.toFloat()
-                ?.let { (it / 100f * 0.25f).coerceIn(0f, 0.35f) }
-                ?: 0f
-        } else {
-            0f
-        }
         val precipFactor = if ((input.heatingInput.precipitationMm ?: 0f) > 0.1f) 0.55f else 1f
         val shearKmh = lowLevelWindShearKmh(profile, topKm)
         val shearFactor = when {
@@ -692,7 +680,6 @@ object ThermalForecastEngine {
 
         val factor = radiationFactor *
             (1f - cloudPenalty) *
-            (1f - profileCloudPenalty) *
             precipFactor *
             shearFactor *
             capeFactor *
@@ -841,7 +828,7 @@ object ThermalForecastEngine {
         // Counted in half points: every finding costs a whole point, missing model values half a point.
         var halfPoints = CONFIDENCE_START_HALF_POINTS
         val bracketDepthKm = nominalTop.bracketDepthKm
-        val hasTopMoistureContext = hasHumidityOrCloudNearTop(profile, nominalTop.topKm)
+        val hasTopMoistureContext = hasDewPointNearTop(profile, nominalTop.topKm)
         val findings = listOf(
             bracketDepthKm > 0.5f,
             bracketDepthKm > 1.0f,
@@ -874,10 +861,10 @@ object ThermalForecastEngine {
         return confidence
     }
 
-    private fun hasHumidityOrCloudNearTop(profile: List<ProfileLevel>, topKm: Float): Boolean {
+    private fun hasDewPointNearTop(profile: List<ProfileLevel>, topKm: Float): Boolean {
         return profile
             .filter { abs(it.heightKm - topKm) <= TOP_MOISTURE_CONTEXT_KM }
-            .any { it.dewPointC != null || it.relativeHumidityPercent != null || it.cloudCoverPercent != null }
+            .any { it.dewPointC != null }
     }
 
     private fun resolveLimitingReason(
