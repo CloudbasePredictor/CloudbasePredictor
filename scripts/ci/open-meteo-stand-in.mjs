@@ -26,7 +26,7 @@ import { gunzipSync } from 'node:zlib';
 
 export const OPEN_METEO_HOST = 'api.open-meteo.com';
 const TERRAIN_HOST = 'cloudbasepredictor.github.io';
-const TERRAIN_PATH = '/terrain-grid/';
+const TERRAIN_CELL = /^\/terrain-grid\/([\w-]+(?:[/.][\w-]+)*)$/;
 // Half a cell of the coarsest ICON grid and some: an answer names its grid cell, not the asked place.
 const SAME_PLACE_DEGREES = 0.05;
 const DEVICE_DIR = '/data/local/tmp/open-meteo-stand-in';
@@ -96,8 +96,9 @@ export function createStandIn({ cert, key, answerTo, log, terrain = false }) {
   const secureContext = tls.createSecureContext({ cert, key });
   const site = http.createServer(async (request, response) => {
     const url = new URL(request.url, `https://${request.headers.host}`);
-    if (terrain && request.method === 'GET' && url.hostname === TERRAIN_HOST && url.pathname.startsWith(TERRAIN_PATH)) {
-      const heights = await fetch(url).catch(() => null);
+    const cell = url.hostname === TERRAIN_HOST ? TERRAIN_CELL.exec(url.pathname)?.[1] : undefined;
+    if (terrain && request.method === 'GET' && cell) {
+      const heights = await fetch(`https://cloudbasepredictor.github.io/terrain-grid/${cell}`).catch(() => null);
       log(`terrain ${heights?.status ?? 'failed'} ${url.pathname}`);
       response.writeHead(heights?.status ?? 502, { connection: 'close' });
       response.end(heights ? Buffer.from(await heights.arrayBuffer()) : '');
