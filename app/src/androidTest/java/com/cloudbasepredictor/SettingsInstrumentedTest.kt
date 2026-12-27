@@ -47,9 +47,9 @@ class SettingsInstrumentedTest {
     @Before
     fun setUp() {
         composeRule.runOnUiThread {
-            previousUnits = graph.unitSettingsRepository.unitPreset.value
+            previousUnits = graph.userPreferences.unitPreset.value
             previousLanguage = AppLanguage.current()
-            graph.unitSettingsRepository.setUnitPreset(UnitPreset.METRIC_KMH)
+            graph.userPreferences.selectUnitPreset(UnitPreset.METRIC_KMH)
             graph.dataSourceRepository.setPreference(DataSourcePreference.SIMULATED)
         }
         runBlocking { check(graph.placeRepository.saveFavoritePlace(PLACE)) }
@@ -59,7 +59,7 @@ class SettingsInstrumentedTest {
     fun tearDown() {
         runBlocking { graph.placeRepository.deleteFavorite(PLACE.id) }
         composeRule.runOnUiThread {
-            graph.unitSettingsRepository.setUnitPreset(previousUnits)
+            graph.userPreferences.selectUnitPreset(previousUnits)
             graph.dataSourceRepository.setPreference(DataSourcePreference.REAL)
         }
         if (AppLanguage.current() != previousLanguage) {

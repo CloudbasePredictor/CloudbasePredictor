@@ -2,8 +2,8 @@ package com.cloudbasepredictor.ui.screens.map
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
@@ -25,11 +25,11 @@ import kotlinx.coroutines.flow.StateFlow
 class FavoritesPlacesViewModel @Inject constructor(
     placesOverviewSource: PlacesOverviewSource,
     private val clock: AppClock,
-    forecastModelRepository: ForecastModelRepository,
+    userPreferences: UserPreferences,
     stringResources: AppStringResources,
 ) : ViewModel() {
     val places = FavoritesPlacesState(placesOverviewSource, clock::nowMillis)
-    val model: StateFlow<ForecastModel> = forecastModelRepository.selectedModel
+    val model: StateFlow<ForecastModel> = userPreferences.forecastModel
     private val forecastTexts = AndroidForecastTexts(stringResources)
 
     fun nowMillis(): Long = clock.nowMillis()

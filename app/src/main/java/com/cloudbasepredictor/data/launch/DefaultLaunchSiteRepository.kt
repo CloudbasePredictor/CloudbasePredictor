@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.launch
 
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.di.IoDispatcher
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import dev.zacsweers.metro.AppScope
@@ -15,18 +16,18 @@ import kotlinx.coroutines.withContext
 @SingleIn(AppScope::class)
 class DefaultLaunchSiteRepository @Inject constructor(
     private val snapshotRepository: StaticLaunchSiteRepository,
-    private val launchSiteDisplayRepository: LaunchSiteDisplayRepository,
+    private val userPreferences: UserPreferences,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : LaunchSiteRepository {
     override suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
-        if (!launchSiteDisplayRepository.showLaunchSites.value) return emptyList()
+        if (!userPreferences.showLaunchSites.value) return emptyList()
         val sites = withContext(ioDispatcher) { snapshotRepository.getLaunchSites(bounds) }
-        return sites.takeIf { launchSiteDisplayRepository.showLaunchSites.value }.orEmpty()
+        return sites.takeIf { userPreferences.showLaunchSites.value }.orEmpty()
     }
 
     override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
-        if (!launchSiteDisplayRepository.showLaunchSites.value) return emptyList()
+        if (!userPreferences.showLaunchSites.value) return emptyList()
         val sites = withContext(ioDispatcher) { snapshotRepository.getLaunchSitesOrFail(bounds) }
-        return sites.takeIf { launchSiteDisplayRepository.showLaunchSites.value }.orEmpty()
+        return sites.takeIf { userPreferences.showLaunchSites.value }.orEmpty()
     }
 }

@@ -60,8 +60,8 @@ class RealPanesInstrumentedTest {
     fun setUp() {
         deleteFavorites()
         composeRule.runOnUiThread {
-            startsWithFavorites = graph.mapStartupRepository.startWithFavorites.value
-            graph.mapStartupRepository.setStartWithFavorites(true)
+            startsWithFavorites = graph.userPreferences.startWithFavorites.value
+            graph.userPreferences.setStartWithFavorites(true)
             graph.dataSourceRepository.setPreference(DataSourcePreference.SIMULATED)
         }
         turn(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -77,7 +77,7 @@ class RealPanesInstrumentedTest {
         composeRule.runOnUiThread {
             graph.panePreferences.isForecastOpen = true
             graph.panePreferences.setMapOpen(currentLayout(), !currentLayout().isShort)
-            graph.mapStartupRepository.setStartWithFavorites(startsWithFavorites)
+            graph.userPreferences.setStartWithFavorites(startsWithFavorites)
             graph.dataSourceRepository.setPreference(DataSourcePreference.REAL)
         }
     }
@@ -204,9 +204,9 @@ class RealPanesInstrumentedTest {
         clickRail(MainNavigationItem.SETTINGS)
         val switch = composeRule.onNodeWithTag(SettingsTestTags.START_WITH_FAVORITES_SWITCH)
         switch.performScrollTo().performClick()
-        composeRule.waitUntil(TIMEOUT_MILLIS) { !graph.mapStartupRepository.startWithFavorites.value }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { !graph.userPreferences.startWithFavorites.value }
         switch.performClick()
-        composeRule.waitUntil(TIMEOUT_MILLIS) { graph.mapStartupRepository.startWithFavorites.value }
+        composeRule.waitUntil(TIMEOUT_MILLIS) { graph.userPreferences.startWithFavorites.value }
         assertFavoritesStayClosed()
         clickRail(MainNavigationItem.MAP)
         assertFavoritesStayClosed()

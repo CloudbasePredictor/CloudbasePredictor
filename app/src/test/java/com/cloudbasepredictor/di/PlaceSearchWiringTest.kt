@@ -4,7 +4,6 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.launch.DefaultLaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
-import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteName
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndexFile
@@ -19,12 +18,13 @@ import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.data.search.TownSearchStatus
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
@@ -62,7 +62,7 @@ class PlaceSearchWiringTest {
 
     @Test
     fun searchFindsLaunchSitesTheMapHides() = runBlocking {
-        val map = DefaultLaunchSiteRepository(snapshot, HiddenLaunchSites, Dispatchers.Unconfined)
+        val map = DefaultLaunchSiteRepository(snapshot, hiddenLaunchSites(), Dispatchers.Unconfined)
 
         assertEquals(emptyList<Any>(), map.getLaunchSites(LaunchSiteBounds(48.0, 47.0, 11.0, 12.0)))
         assertEquals(listOf("Brauneck"), search("brauneck").results.map { it.name })
@@ -93,11 +93,7 @@ class PlaceSearchWiringTest {
         )
     }
 
-    private object HiddenLaunchSites : LaunchSiteDisplayRepository {
-        override val showLaunchSites = MutableStateFlow(false)
-
-        override fun setShowLaunchSites(showLaunchSites: Boolean) = Unit
-    }
+    private fun hiddenLaunchSites() = userPreferences(FakeSharedPreferences()).apply { setShowLaunchSites(false) }
 
     private object NoFavorites : PlaceRepository {
         override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
