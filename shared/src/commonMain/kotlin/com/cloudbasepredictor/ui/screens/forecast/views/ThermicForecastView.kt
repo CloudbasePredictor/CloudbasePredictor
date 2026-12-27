@@ -80,7 +80,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSO
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ThermicForecastChartUiModel
-import com.cloudbasepredictor.ui.screens.forecast.ThermicSlotDiagnostics
 import com.cloudbasepredictor.ui.screens.forecast.aggregatedForDisplay
 import com.cloudbasepredictor.ui.screens.forecast.thermicStrengthColor
 import com.cloudbasepredictor.ui.screens.forecast.visibleSegment
@@ -341,8 +340,9 @@ private fun ThermicForecastGrid(
                 minAltitudeKm = elevationKm,
                 maxAltitudeKm = effectiveTopAltitudeKm,
             )
-            thermicFoehnColumns(chart, plotWidth).forEachIndexed { index, columnHours ->
-                if (columnHours.any { it * MINUTES_PER_HOUR in chart.missingTimeSlots }) {
+            val missingSlots = thermicMissingSlots(chart, plotWidth)
+            missingSlots.forEachIndexed { index, columnSlots ->
+                if (columnSlots.isNotEmpty()) {
                     val left = plotLeft + index * columnWidth
                     drawMissingData(Rect(left, plotTop, left + columnWidth, plotBottom), plotLeft, missingDataColors)
                 }
@@ -556,42 +556,24 @@ private fun ThermicForecastGrid(
                 )
             }
 
-            // ── Diagnostic line: nominal top ──────
-            val diagLineWidth = 2.dp.toPx()
+            // ── Nominal dry thermal top line ──────
+            val topLineWidth = 2.4f.dp.toPx()
 
-            fun drawDiagnosticLine(
-                color: Color,
-                pathEffect: PathEffect?,
-                strokeWidth: Float = diagLineWidth,
-                valueSelector: (ThermicSlotDiagnostics) -> Float?,
-            ) {
-                var prevX: Float? = null
-                var prevY: Float? = null
-                displayChart.timeSlots.forEachIndexed { index, minute ->
-                    val diag = diagnosticsBySlot[minute] ?: return@forEachIndexed
-                    val altKm = valueSelector(diag) ?: run {
-                        prevX = null; prevY = null; return@forEachIndexed
-                    }
-                    if (altKm < elevationKm || altKm > effectiveTopAltitudeKm) {
-                        prevX = null; prevY = null; return@forEachIndexed
-                    }
-                    val x = plotLeft + (index * columnWidth) + (columnWidth / 2f)
-                    val y = altitudeToY(altKm, elevationKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-                    if (prevX != null && prevY != null) {
-                        drawLine(
-                            color = color,
-                            start = Offset(prevX!!, prevY!!),
-                            end = Offset(x, y),
-                            strokeWidth = strokeWidth,
-                            pathEffect = pathEffect,
-                        )
-                    }
-                    prevX = x; prevY = y
+            val topsKm = displayChart.timeSlots.map { minute ->
+                diagnosticsBySlot[minute]?.topNominalKm?.takeIf { it in elevationKm..effectiveTopAltitudeKm }
+            }
+            thermalTopRuns(topsKm, missingSlots).forEach { run ->
+                val points = run.map { index ->
+                    val y = altitudeToY(topsKm[index]!!, elevationKm, effectiveTopAltitudeKm, plotTop, plotBottom)
+                    Offset(plotLeft + (index + 0.5f) * columnWidth, y)
+                }
+                // A single column has a short mark.
+                val halfMark = Offset(columnWidth / 4f, 0f)
+                val line = points.singleOrNull()?.let { listOf(it - halfMark, it + halfMark) } ?: points
+                line.zipWithNext { start, end ->
+                    drawLine(color = thermalTopColor, start = start, end = end, strokeWidth = topLineWidth)
                 }
             }
-
-            // Nominal dry thermal top line
-            drawDiagnosticLine(thermalTopColor, pathEffect = null, strokeWidth = diagLineWidth * 1.2f) { it.topNominalKm }
 
             // Above the foehn strip, the lowest label stays inside the plot.
             val lowestTickBaseline = if (foehnHours == null) Float.MAX_VALUE else plotBottom - 3.dp.toPx()
@@ -723,7 +705,7 @@ private fun ThermicForecastGrid(
     }
 }
 
-private data class ThermicCursorInfo(
+internal data class ThermicCursorInfo(
     val header: String,
     val details: List<String>,
     val position: Offset,
@@ -734,7 +716,7 @@ private data class ThermicCursorPanelCandidate(
     val y: Float,
 )
 
-private fun buildThermicCursorInfo(
+internal fun buildThermicCursorInfo(
     position: Offset?,
     chartSize: IntSize,
     chart: ThermicForecastChartUiModel,
@@ -817,7 +799,8 @@ private fun buildThermicCursorInfo(
     if (cell != null) {
         lines += "${strings.airLift} ${formatVerticalSpeedRange(cell.updraftLowMps, cell.updraftHighMps, displayUnits)}"
     }
-    if (diag == null && timeSlot in chart.missingTimeSlots) lines += strings.limitMissingData
+    val missingSlots = thermicMissingSlots(chart, plotWidth)[timeIdx]
+    if (diag == null && missingSlots.isNotEmpty()) lines += strings.limitMissingData
     if (diag != null) {
         lines += "${strings.top} ${formatAltitudeKm(diag.topNominalKm, displayUnits)}  " +
             "${strings.rawRange} ${formatAltitudeKm(diag.topLowKm, displayUnits)}-" +
@@ -854,6 +837,8 @@ private fun buildThermicCursorInfo(
         diag.boundaryLayerHeightM?.let {
             lines += "PBL ${formatAltitudeMeters(it, displayUnits)}"
         }
+        // The values are those of the other hours of the column.
+        missingSlots.forEach { lines += "${formatTimeLabel(it)}  ${strings.limitMissingData}" }
     }
 
     return ThermicCursorInfo(
@@ -989,8 +974,29 @@ private fun resolveAltitudeBucketStepKm(
 
 /** The local hours of each column of the plot, as wide as [plotWidth]: several where the columns are narrow. */
 internal fun thermicFoehnColumns(chart: ThermicForecastChartUiModel, plotWidth: Float): List<List<Int>> =
-    chart.timeSlots.map { it / MINUTES_PER_HOUR }
-        .chunked(resolveTimeBucketSlotCount(plotWidth = plotWidth, rawTimeSlotCount = chart.timeSlots.size))
+    columnSlots(chart, plotWidth).map { slots -> slots.map { it / MINUTES_PER_HOUR } }
+
+/** The slots without data of each column of the plot, as wide as [plotWidth]. */
+internal fun thermicMissingSlots(chart: ThermicForecastChartUiModel, plotWidth: Float): List<List<Int>> =
+    columnSlots(chart, plotWidth).map { slots -> slots.filter { it in chart.missingTimeSlots } }
+
+private fun columnSlots(chart: ThermicForecastChartUiModel, plotWidth: Float): List<List<Int>> =
+    chart.timeSlots.chunked(resolveTimeBucketSlotCount(plotWidth, rawTimeSlotCount = chart.timeSlots.size))
+
+/**
+ * The columns that the line of the thermal top joins, run by run. [topsKm] has null where no top is drawn. A column
+ * of [missingSlots] with an hour without data is joined to none: the line would show a top for that hour.
+ */
+internal fun thermalTopRuns(topsKm: List<Float?>, missingSlots: List<List<Int>>): List<List<Int>> {
+    val runs = mutableListOf<MutableList<Int>>()
+    var isRunOpen = false
+    topsKm.forEachIndexed { index, topKm ->
+        val isWhole = topKm != null && missingSlots[index].isEmpty()
+        if (isRunOpen && isWhole) runs.last() += index else if (topKm != null) runs += mutableListOf(index)
+        isRunOpen = isWhole
+    }
+    return runs
+}
 
 private const val MINUTES_PER_HOUR = 60
 

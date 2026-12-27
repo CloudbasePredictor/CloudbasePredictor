@@ -2,6 +2,8 @@ package com.cloudbasepredictor.domain.forecast
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SolarTimeHeatingTest {
@@ -43,7 +45,7 @@ class SolarTimeHeatingTest {
         val earlyNoon = Place("noon at 10:00", 30.0, offsetHours = 0.0, solarNoonClock = 10.0)
 
         listOf(lateNoon, earlyNoon).forEach { place ->
-            val byHour = (0..23).associateWith { estimateSurfaceHeating(sunny(place.solarHour(it))) }
+            val byHour = (0..23).associateWith { heating(sunny(place.solarHour(it))) }
             val noon = place.solarNoonClock.toInt()
 
             assertEquals(noon, byHour.maxBy { it.value }.key, place.name)
@@ -58,10 +60,10 @@ class SolarTimeHeatingTest {
     fun heating_stopsSevenHoursFromSolarNoonWhateverTheClockSays() {
         val lateNoon = Place("noon at 15:00", 75.0, offsetHours = 8.0, solarNoonClock = 15.0)
 
-        assertEquals(0f, estimateSurfaceHeating(sunny(lateNoon.solarHour(7))))
-        assertTrue(estimateSurfaceHeating(sunny(lateNoon.solarHour(8))) > 0f)
-        assertTrue(estimateSurfaceHeating(sunny(lateNoon.solarHour(22))) > 0f)
-        assertEquals(0f, estimateSurfaceHeating(sunny(lateNoon.solarHour(23))))
+        assertEquals(0f, heating(sunny(lateNoon.solarHour(7))))
+        assertTrue(heating(sunny(lateNoon.solarHour(8))) > 0f)
+        assertTrue(heating(sunny(lateNoon.solarHour(22))) > 0f)
+        assertEquals(0f, heating(sunny(lateNoon.solarHour(23))))
     }
 
     @Test
@@ -71,7 +73,7 @@ class SolarTimeHeatingTest {
         val factors = mapOf(5 to 0f, 6 to 0.125f, 9 to 0.5f, 13 to 1f, 17 to 0.5f, 20 to 0.125f, 21 to 0f)
 
         factors.forEach { (clockHour, factor) ->
-            val heating = estimateSurfaceHeating(sunny(place.solarHour(clockHour)))
+            val heating = heating(sunny(place.solarHour(clockHour)))
 
             assertEquals(factor * CLEAR_NOON_HEATING_C, heating, 0.001f, "at $clockHour:00")
         }
@@ -81,16 +83,28 @@ class SolarTimeHeatingTest {
     fun heating_isZeroWithoutTheSunEvenAtSolarNoon() {
         val polarNight = sunny(solarHour = 12f).copy(shortwaveRadiationWm2 = 0f, isDay = false)
 
-        assertEquals(0f, estimateSurfaceHeating(polarNight))
+        assertEquals(0f, heating(polarNight))
     }
 
     @Test
     fun heating_isZeroAtMidnightUnderTheMidnightSun() {
         val midnightSun = sunny(solarHour = 0f).copy(shortwaveRadiationWm2 = 60f)
 
-        assertEquals(0f, estimateSurfaceHeating(midnightSun))
-        assertEquals(0f, estimateSurfaceHeating(midnightSun.copy(solarHour = 23.5f)))
+        assertEquals(0f, heating(midnightSun))
+        assertEquals(0f, heating(midnightSun.copy(solarHour = 23.5f)))
     }
+
+    @Test
+    fun heating_isUnknownWithoutRadiationOnlyWhileTheSurfaceCanHeat() {
+        fun withoutRadiation(solarHour: Float) =
+            estimateSurfaceHeating(sunny(solarHour).copy(shortwaveRadiationWm2 = null))
+
+        assertNull(withoutRadiation(solarHour = 12f))
+        assertNull(withoutRadiation(solarHour = 19f))
+        assertEquals(0f, withoutRadiation(solarHour = 19.1f))
+    }
+
+    private fun heating(input: SurfaceHeatingInput): Float = assertNotNull(estimateSurfaceHeating(input))
 
     private data class Place(
         val name: String,

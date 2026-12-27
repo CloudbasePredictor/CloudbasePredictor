@@ -134,13 +134,15 @@ data class ThermalForecastLayer(
  * one is worse at valley floors when it does not know the terrain.
  */
 object ThermalForecastEngine {
+    /** Null when the hour lacks the levels or the radiation for the calculation. */
     fun analyze(input: ThermalForecastInput): ThermalForecastResult? = analyze(input, markCumulusPossible = true)
 
     /** [markCumulusPossible] false leaves out [ThermalForecastResult.cumulusPossibleKm], to compare the rest. */
     internal fun analyze(input: ThermalForecastInput, markCumulusPossible: Boolean): ThermalForecastResult? {
         val validatedProfile = buildValidatedProfileWithSurface(input)
         val profile = validatedProfile.levels
-        if (profile.size < 2) return null
+        val heatingEstimate = estimateThermalHeatingEstimate(input.heatingInput)
+        if (profile.size < 2 || heatingEstimate == null) return null
 
         val warnings = linkedSetOf<ThermalForecastWarning>()
         warnings += validatedProfile.warnings
@@ -149,7 +151,6 @@ object ThermalForecastEngine {
         if (input.modelCinJKg == null) warnings += ThermalForecastWarning.MISSING_CIN
         if (input.liftedIndexC == null) warnings += ThermalForecastWarning.MISSING_LIFTED_INDEX
 
-        val heatingEstimate = estimateThermalHeatingEstimate(input.heatingInput)
         val optimisticAllowed = optimisticDryTopAllowed(input, normalizedCinJKg)
         val optimisticDryTopExcessC = if (optimisticAllowed) {
             heatingEstimate.optimisticDryTopExcessC

@@ -4,8 +4,13 @@ import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
+import com.cloudbasepredictor.ui.screens.forecast.StuveForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ThermicForecastChartUiModel
+import com.cloudbasepredictor.ui.screens.forecast.buildRenderableParcelPressures
+import com.cloudbasepredictor.ui.screens.forecast.buildStuveChartFromData
 import com.cloudbasepredictor.ui.screens.forecast.buildThermicChartFromData
+import com.cloudbasepredictor.ui.screens.forecast.views.buildInteractiveParcelFromSurface
+import com.cloudbasepredictor.ui.screens.forecast.views.buildMinimalProfileLevels
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +41,54 @@ class UnknownThermalsTest {
 
         assertEquals(listOf(22 * 60), lateLevelsMissing.chart().missingTimeSlots)
         assertNoThermals(lateLevelsMissing)
+    }
+
+    @Test
+    fun aLightHourTooLateForTheGroundToHeatLeavesTheDayWithoutThermals() {
+        // At 21:00 the sun is 8.5 hours past noon; at 19:00 the ground could still heat.
+        val light = chamonix.change { it.copy(isDay = 1.0) }
+
+        assertNoThermals(light.change(hours = 21..21) { it.copy(pressureLevels = emptyList()) })
+        assertUnknown(light.change(hours = 19..19) { it.copy(pressureLevels = emptyList()) })
+    }
+
+    @Test
+    fun rainOrWindNamesADayWithUnknownHoursOnlyFromMoreThanHalfOfTheDaylight() {
+        // Light from 9:00 to 16:00: eight hours.
+        fun rainUntil(hour: Int) = chamonix
+            .change(hours = 9..hour) { it.copy(precipitationMm = 1.0) }
+            .change(hours = 14..14) { it.copy(pressureLevels = emptyList()) }
+
+        assertNull(rainUntil(10).dayOf(CHAMONIX_DAY))
+        assertNull(rainUntil(12).dayOf(CHAMONIX_DAY))
+        assertEquals(NoFlyingReason.RAIN, rainUntil(13).dayOf(CHAMONIX_DAY)?.reason)
+
+        val wind = chamonix.change(hours = 9..13) { it.copy(windSpeed10mKmh = 40.0) }
+            .change(hours = 14..16) { it.copy(shortwaveRadiationWm2 = null) }
+        assertEquals(NoFlyingReason.WIND, wind.dayOf(CHAMONIX_DAY)?.reason)
+    }
+
+    @Test
+    fun withoutRadiationTheStuveDiagramHasNoParcelLineUntilOneIsDragged() {
+        val dayIndex = showcase.dailyForecasts.indexOfFirst { it.date == THERMALS }
+        val whole = buildStuveChartFromData(showcase, dayIndex, hour = 13)
+        val chart = buildStuveChartFromData(
+            showcase.change(THERMALS, 13..13) { it.copy(shortwaveRadiationWm2 = null) },
+            dayIndex,
+            hour = 13,
+        )
+
+        assertTrue(whole.parcelAscentPath.isNotEmpty())
+        assertEquals(whole.copy(parcelAscentPath = emptyList()), chart)
+
+        fun dragged(chart: StuveForecastChartUiModel) = buildInteractiveParcelFromSurface(
+            parcelStartTempC = 25f,
+            chart = chart,
+            profileLevels = buildMinimalProfileLevels(chart),
+            parcelPressures = buildRenderableParcelPressures(chart.surfacePressureHpa, chart.pressureLevels),
+        )
+        assertTrue(dragged(chart).isNotEmpty())
+        assertEquals(dragged(whole), dragged(chart))
     }
 
     @Test

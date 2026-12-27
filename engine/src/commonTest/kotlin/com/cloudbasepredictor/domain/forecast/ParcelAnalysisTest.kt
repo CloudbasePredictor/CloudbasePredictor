@@ -112,7 +112,7 @@ class ParcelAnalysisTest {
             precipitationMm = 0f,
             isDay = true,
         )
-        val heating = estimateSurfaceHeating(input)
+        val heating = surfaceHeating(input)
         assertTrue(heating >= 4f, "Peak sunny midday heating should be >4°C")
         assertTrue(heating <= 8f, "Heating should not exceed 8°C")
     }
@@ -128,7 +128,7 @@ class ParcelAnalysisTest {
             precipitationMm = 0f,
             isDay = false,
         )
-        val heating = estimateSurfaceHeating(input)
+        val heating = surfaceHeating(input)
         assertEquals(0f, heating, 0.01f)
     }
 
@@ -144,8 +144,8 @@ class ParcelAnalysisTest {
             isDay = true,
         )
         val overcast = clear.copy(cloudCoverLowPercent = 80f)
-        val heatingClear = estimateSurfaceHeating(clear)
-        val heatingOvercast = estimateSurfaceHeating(overcast)
+        val heatingClear = surfaceHeating(clear)
+        val heatingOvercast = surfaceHeating(overcast)
         assertTrue(heatingOvercast < heatingClear, "Heavy low cloud should reduce heating")
     }
 
@@ -165,8 +165,8 @@ class ParcelAnalysisTest {
             cloudCoverHighPercent = 100f,
         )
 
-        val heatingClear = estimateSurfaceHeating(clear)
-        val heatingCloudy = estimateSurfaceHeating(thinHighMidCloud)
+        val heatingClear = surfaceHeating(clear)
+        val heatingCloudy = surfaceHeating(thinHighMidCloud)
 
         assertTrue(heatingCloudy >= 4f, "Strong radiation should still produce strong heating")
         assertEquals(heatingClear, heatingCloudy, 0.001f)
@@ -184,57 +184,10 @@ class ParcelAnalysisTest {
             isDay = true,
         )
         val rainy = dry.copy(precipitationMm = 2f)
-        val heatingDry = estimateSurfaceHeating(dry)
-        val heatingRainy = estimateSurfaceHeating(rainy)
+        val heatingDry = surfaceHeating(dry)
+        val heatingRainy = surfaceHeating(rainy)
         assertTrue(heatingRainy < heatingDry, "Rain should reduce heating")
     }
 
-    @Test
-    fun surfaceHeating_noRadiationData_usesConservativeDefault() {
-        val input = SurfaceHeatingInput(
-            solarHour = 11f,
-            shortwaveRadiationWm2 = null,
-            cloudCoverLowPercent = null,
-            cloudCoverMidPercent = null,
-            cloudCoverHighPercent = null,
-            precipitationMm = null,
-            isDay = true,
-        )
-        val heating = estimateSurfaceHeating(input)
-        assertTrue(heating > 0f, "Should still provide some heating")
-        assertTrue(heating < 5f, "Should be conservative")
-    }
-
-    @Test
-    fun surfaceHeating_noRadiationData_appliesCloudPenaltyExactlyOnce() {
-        // No radiation data exercises the conservative-default branch. The low-cloud
-        // penalty must be applied once (shared with the final penalty step), not twice.
-        val clear = SurfaceHeatingInput(
-            solarHour = 11f,
-            shortwaveRadiationWm2 = null,
-            cloudCoverLowPercent = 0f,
-            cloudCoverMidPercent = 0f,
-            cloudCoverHighPercent = 0f,
-            precipitationMm = 0f,
-            isDay = true,
-        )
-        val cloudy = clear.copy(cloudCoverLowPercent = 50f)
-
-        val heatingClear = estimateSurfaceHeating(clear)
-        val heatingCloudy = estimateSurfaceHeating(cloudy)
-
-        // 50% low cloud → penalty = 0.50 * 0.7 = 0.35 in the no-radiation branch.
-        val penalty = 0.35f
-        assertEquals(
-            heatingClear * (1f - penalty),
-            heatingCloudy,
-            0.01f,
-            "Cloud penalty must be applied exactly once in the no-radiation branch",
-        )
-        // Guard against the previous double-application (penalty squared).
-        assertTrue(
-            heatingCloudy > heatingClear * (1f - penalty) * (1f - penalty) + 0.05f,
-            "Penalty must not be applied twice (squared)",
-        )
-    }
+    private fun surfaceHeating(input: SurfaceHeatingInput): Float = assertNotNull(estimateSurfaceHeating(input))
 }

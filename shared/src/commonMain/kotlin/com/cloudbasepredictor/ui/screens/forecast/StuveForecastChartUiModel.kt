@@ -181,7 +181,7 @@ fun buildPlaceholderStuveChart(
         precipitationMm = 0f,
         isDay = hour in 6..20,
     )
-    val surfaceHeatingC = estimateSurfaceHeating(heatingInput)
+    val surfaceHeatingC = checkNotNull(estimateSurfaceHeating(heatingInput))
     val cclResults = analyzeCclHourly(
         CclHourlyInput(
             time = "placeholderT${hour.toDouble().toFixedDecimalString(0).padStart(2, '0')}:00",

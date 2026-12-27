@@ -74,7 +74,10 @@ suspend fun ForecastCacheStore.readFor(placeId: String, model: ForecastModel): F
     read(placeId, model.apiName)
         ?: model.formerApiName?.let { read(placeId, it) }?.copy(nextExpectedUpdateMillis = 0)
 
-/** [readFor] for each of [placeIds] without the hourly data; a place without a saved forecast is left out. */
+/**
+ * [readFor] for each of [placeIds] without the hourly data; a place without a saved forecast is left out. So is a
+ * forecast that the model itself gave under its former name: it has no day for the list, which then offers to load one.
+ */
 suspend fun ForecastCacheStore.readSummariesFor(
     placeIds: List<String>,
     model: ForecastModel,
@@ -83,5 +86,7 @@ suspend fun ForecastCacheStore.readSummariesFor(
     val formerApiName = model.formerApiName ?: return saved
     val others = placeIds - saved.map(ForecastSummaryRecord::placeId).toSet()
     // Without the run also the later days are due.
-    return saved + readSummaries(others, formerApiName).map { it.copy(nextExpectedUpdateMillis = 0, modelRun = null) }
+    return saved + readSummaries(others, formerApiName)
+        .filter { it.resolvedModelApiName != formerApiName }
+        .map { it.copy(nextExpectedUpdateMillis = 0, modelRun = null) }
 }

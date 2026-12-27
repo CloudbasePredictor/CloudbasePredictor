@@ -209,6 +209,20 @@ class ForecastSummaryFixtureTest {
         assertFalse(summaries.saved(listOf(place), model).getValue(place.id).isOutdated(FETCHED_AT + 1))
     }
 
+    @Test
+    fun aForecastOfTheModelItselfUnderItsFormerNameIsNotListed() = runTest {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val formerApiName = requireNotNull(model.formerApiName)
+        val store = InMemoryForecastCacheStore()
+        store.upsert(
+            record(fetchedAtMillis = FETCHED_AT)
+                .copy(requestedModelApiName = formerApiName, resolvedModelApiName = formerApiName),
+        )
+
+        // The list then offers to load a forecast.
+        assertEquals(emptyMap(), ForecastSummaryStore(store, json) { _, _ -> terrain }.saved(listOf(place), model))
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aPlaceLoadedFromTheListKeepsTheSummaryOfItsDownload() = runTest {

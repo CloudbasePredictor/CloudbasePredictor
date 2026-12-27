@@ -18,6 +18,7 @@ import com.cloudbasepredictor.domain.forecast.analyzeCclHourly
 import com.cloudbasepredictor.domain.forecast.estimateSurfaceHeating
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
 import com.cloudbasepredictor.domain.forecast.estimateThermalHeatingEstimate
+import com.cloudbasepredictor.domain.forecast.isInHeatingWindow
 import com.cloudbasepredictor.domain.forecast.primaryCclResult
 import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import com.cloudbasepredictor.util.toFixedDecimalString
@@ -151,21 +152,23 @@ fun buildStuveChartFromData(
         precipitationMm = hourPoint.precipitationMm?.toFloat(),
         isDay = hourPoint.isDay?.let { it > 0.5 },
     )
-    val surfaceHeatingC = estimateSurfaceHeating(heatingInput)
     val cclResults = hourPoint.analyzeCclForForecast(surfaceHeightMeters)
     val primaryCcl = cclResults.primaryCclResult()
 
-    val parcelPath = buildParcelAscentPath(
-        pressures = buildRenderableParcelPressures(
+    // Without the heating of the ground the start of the parcel is unknown.
+    val parcelPath = estimateSurfaceHeating(heatingInput)?.let { surfaceHeatingC ->
+        buildParcelAscentPath(
+            pressures = buildRenderableParcelPressures(
+                surfacePressureHpa = surfacePressure,
+                profilePressures = profileLevels.map { it.pressureHpa },
+            ),
+            profile = profileLevels,
+            surfaceTemperatureC = surfaceTemperatureC,
+            surfaceDewPointC = surfaceDewPointC,
             surfacePressureHpa = surfacePressure,
-            profilePressures = profileLevels.map { it.pressureHpa },
-        ),
-        profile = profileLevels,
-        surfaceTemperatureC = surfaceTemperatureC,
-        surfaceDewPointC = surfaceDewPointC,
-        surfacePressureHpa = surfacePressure,
-        surfaceHeatingC = surfaceHeatingC,
-    )
+            surfaceHeatingC = surfaceHeatingC,
+        )
+    }.orEmpty()
 
     val windBarbs = pressureLevels.mapNotNull { pl ->
         val speed = pl.windSpeedKmh ?: return@mapNotNull null
@@ -208,12 +211,6 @@ private fun HourlyPoint.surfaceHeatingInput(
     isDay = isDay?.let { it > 0.5 },
 )
 
-/** An hour that the forecast does not mark counts as day. */
-internal val HourlyPoint.isDaylight: Boolean get() = isDay?.let { it > 0.5 } != false
-
-/** False when the heating of the ground, which daylight thermals depend on, would be a guess. */
-private val HourlyPoint.isHeatingKnown: Boolean get() = shortwaveRadiationWm2 != null || !isDaylight
-
 /** The terrain around the place; null when it is unknown, which is not the same to the engine as flat land. */
 private fun HourlyForecastData.thermalTerrain(): ThermalTerrain? = terrainHeightsM?.let { heights ->
     if (heights == FLAT_TERRAIN_HEIGHTS) {
@@ -246,11 +243,11 @@ fun buildThermicChartFromData(
     val dayPointsByHour = dayPoints.associateBy { it.hour }
 
     val terrain = hourlyData.thermalTerrain()
-    val dayMaxTriggerExcessC = dayPoints.filter { it.isHeatingKnown }.maxOfOrNull { hp ->
-        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour)).triggerExcessC
-    }
+    val dayMaxTriggerExcessC = dayPoints.mapNotNull { hp ->
+        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour))?.triggerExcessC
+    }.maxOrNull()
 
-    daytimePoints.filter { it.isHeatingKnown }.forEach { hp ->
+    daytimePoints.forEach { hp ->
         val startMinute = hp.hour * 60
         val surfaceTemp = hp.temperature2mC?.toFloat() ?: return@forEach
         val surfaceDew = hp.dewPoint2mC?.toFloat() ?: return@forEach
@@ -386,7 +383,9 @@ fun buildThermicChartFromData(
         slotDiagnostics = diagnostics,
         pressureLevelAltitudesKm = pressureLevelAltitudesKm.toList().sorted(),
         missingTimeSlots = missingTimeSlots,
-        missingDaylightSlots = missingTimeSlots.filter { dayPointsByHour[it / 60]?.isDaylight != false },
+        missingHeatingSlots = missingTimeSlots.filter { minute ->
+            dayPointsByHour.getValue(minute / 60).surfaceHeatingInput(hourlyData, dayPointsByHour).isInHeatingWindow()
+        },
     )
 }
 
