@@ -20,10 +20,41 @@ The single Binaryen worker keeps peak production-optimization behavior stable
 across local machines and GitHub-hosted runners; it does not change the emitted
 optimization level or release artifact.
 
+`check-browser-release.mjs` needs Node.js 24. Without arguments it is the full gate: all
+scenarios of `scripts/web/scenarios/index.mjs`, in about 3 minutes on four
+free cores and 6 on a GitHub runner. To work on one of them:
+
+```bash
+node scripts/web/check-browser-release.mjs --list
+node scripts/web/check-browser-release.mjs --only near-me
+node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
+```
+
+- Each scenario runs in a process of its own with its own server, Chromium, page, storage
+  and network mocks, so it depends on no other one and sets up the state it needs.
+- As many run side by side as there are processors, at most 4; `--jobs N` or
+  `WEB_GATE_JOBS=N` changes that. A scenario that measures time (`alone`) runs by itself.
+- A failed check does not end its scenario, and a wait that runs out ends only its own.
+  Every failure is listed at the end, with a picture of the page in
+  `webApp/build/reports/release-gates/screenshots/`.
+- A failed scenario runs once more after the others. When it then passes, the gate passes
+  and names it as `FLAKY` with its first failure, in the output, in `browser.json` and in
+  the job summary on GitHub. Treat it as a defect of the check or of the app.
+- After 12 minutes the gate stops, reports the scenarios that did not run as failed and
+  ends with code 1, before the job limit cuts off its report. It also stops its scenarios
+  and their browsers on Ctrl+C and SIGTERM.
+- All scenarios see the launch sites of `scripts/launch-sites/fixtures/sample.geojson`, one
+  of them 120 m from the test favorite, whatever the distribution contains. Only
+  `published-launch-sites` sees those of the distribution, which are live data in a deployment.
+- The clock of every page starts at 10:00 today at the forecast location, or at the
+  `startTime` of its scenario, and goes on from there (`lib/page-clock.mjs`); the mocks date their answers by it.
+
+To add a scenario, write its function in `scripts/web/scenarios/` and add it to `index.mjs`.
+
 To check the gate itself on a busy machine, `WEB_GATE_CPU_THROTTLE=<rate>` (for
 example `4`) makes Chromium slow the page down by that factor
-(`Emulation.setCPUThrottlingRate`) during the checks that resize the window: the
-place history, the panes and phone landscape. It is off by default and no workflow
+(`Emulation.setCPUThrottlingRate`) in the scenarios marked `throttled`, most of which
+resize the window. It is off by default and no workflow
 sets it; to try it in CI, set it on the `Run browser release gates` step of
 `web-verify.yml` in a commit of a branch of its own and start `CI` there with
 `gh workflow run ci.yml --ref <branch>`.
@@ -81,7 +112,7 @@ The browser gate verifies:
   the map says how far each favorite is "from you" and offers "Nearest to me",
   which it does not before; the choice sorts the favorites by that distance under
   "By distance from you", and so does the list of places of the forecast that
-  opens next on the same page;
+  opens next on the same page, below the place of the forecast;
 - the chips of the map on a 390 px phone: the search bar ends before the settings
   button, and under it Favorites, Recent and Launch sites fit whole, without a
   scrolling row;
@@ -265,12 +296,17 @@ The browser gate verifies:
   the map, which still share one entry;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
   in two tabs, and the message that a favorite was not stored;
-- uncaught exceptions during startup and the complete parity journey, and errors that the
-  journey logs to the console.
+- the days half an hour after midnight at the forecast location, while the browser is still
+  on the day before: they start with the local today;
+- in every scenario, on its own page: uncaught exceptions, errors logged to the console,
+  requests that the mocks do not expect, and any request to ParaglidingEarth. Of the two
+  scenarios with a further page, `broken-favorites` checks the exceptions and requests of
+  its second tab too; `startup-page` causes errors on its page and checks how it answers.
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the
-repository's recorded Brauneck test day (`app/src/fixtures/simulated/`) with its dates moved to today. This keeps the test focused on
+repository's recorded Brauneck test day (`app/src/fixtures/simulated/`) with its dates moved to today,
+repeated for each day that the request asks for. This keeps the test focused on
 production Kotlin/Wasm networking, presentation, navigation, and persistence
 code while remaining deterministic. The production application does not contain
 or use these mocks.
@@ -303,10 +339,6 @@ tree, and `element.click()` still activates it. Checks of anything that shares
 the screen with a map therefore use screenshot pixels and `clickControlWithMouse`,
 which presses whatever is on top at the control's place.
 
-At midnight at the forecast location the app moves on to the next day and loads the forecast
-again. When a run would meet it, `check-browser-release.mjs` first waits for it, up to
-6 minutes.
-
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate
 fails.
@@ -336,7 +368,7 @@ So, in every gate:
 - poll **the same value you assert** until it appears, rather than polling a
   proxy and then reading.
 
-`checkEventually` in `check-webkit-input.mjs` is that pattern. It still fails a
+`checkEventually` in `lib/checks.mjs` and in `check-webkit-input.mjs` is that pattern. It still fails a
 genuine regression — with the stale value in the report — but it no longer fails
 a slow machine.
 
