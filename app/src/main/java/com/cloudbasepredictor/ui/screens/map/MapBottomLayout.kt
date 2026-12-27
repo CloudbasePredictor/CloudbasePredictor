@@ -36,8 +36,9 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
  * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
  * the ones at the top and the card has no room left. Only where not even its least height is left do
- * the buttons other than zoom climb over the top ones. The timer takes no touches, so it needs no room of
- * its own.
+ * the buttons other than zoom climb beside the chips, and the card over the rows at the top. Neither covers the
+ * close button of a map pane, which ends above [closeBottom]: the buttons stand in a row under it, and the card
+ * ends left of it. The timer takes no touches, so it needs no room of its own.
  */
 @Composable
 internal fun MapBottomLayout(
@@ -50,6 +51,8 @@ internal fun MapBottomLayout(
     attribution: @Composable () -> Unit,
     attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
+    /** Where the room under the close button at the right edge starts; null without that button. */
+    closeBottom: Dp? = null,
     /** The least height of the card slot that keeps the card's buttons under the first line of its name. */
     cardFloor: Dp = CARD_SLOT_PADDING + selectionCardStackedMinHeight() + 1.dp,
 ) {
@@ -64,13 +67,16 @@ internal fun MapBottomLayout(
         val edge = EDGE_MARGIN.roundToPx()
         val top = groupTop.roundToPx()
         val (upper, zoom, lower) = measurables.take(BUTTON_SLOTS).map { slot -> slot.map { it.measure(loose) } }
-        val column = MapButtonColumn(upper = upper.height(), zoom = zoom.height(), lower = lower.height(), gap = gap)
+        val column = MapButtonColumn(upper.height(gap), zoom.height(gap), lower.height(gap), gap)
         val columnWidth = maxOf(upper.width(), lower.width()) + edge
         val minAttribution = attributionMinHeight.roundToPx()
         val aboveCredits = height - minAttribution
         val cardRoom = mapCardRoom(aboveCredits - top, whole = aboveCredits, floor = cardFloor.roundToPx())
+        val rowTop = closeBottom?.roundToPx()
+        // A card as high as the close button ends left of it.
+        val cardEnd = if (rowTop != null && aboveCredits - cardRoom < rowTop) width - columnWidth else width
         val cardPlaceables = measurables[BUTTON_SLOTS].map {
-            it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0)))
+            it.measure(loose.copy(maxWidth = cardEnd.coerceAtLeast(0), maxHeight = cardRoom.coerceAtLeast(0)))
         }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
         val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
@@ -91,6 +97,7 @@ internal fun MapBottomLayout(
             column = column,
             room = MapButtonRoom(
                 top = top,
+                rowTop = rowTop,
                 aboveAttribution = (height - attributionHeight).coerceAtLeast(0),
                 cardHeight = cardHeight,
                 // Without a selection the card slot keeps only its padding, which takes no taps.
@@ -103,15 +110,11 @@ internal fun MapBottomLayout(
         val timerPlaceable = measurables.last().first().measure(loose)
 
         layout(width, height) {
-            val right = width - edge
-            placement.columnY?.let { columnY ->
-                val belowUpper = placeColumn(upper, right, columnY, gap)
-                val hasZoomInColumn = placement.zoom == ZoomPlace.COLUMN
-                val lowerTop = if (hasZoomInColumn) placeColumn(zoom, right, belowUpper, gap) else belowUpper
-                placeColumn(lower, right, lowerTop, gap)
+            placeButtons(placement, upper, zoom, lower, right = width - edge, gap = gap)
+            cardPlaceables.forEach {
+                val x = minOf((width - it.width) / 2, cardEnd - it.width)
+                it.place(x, placement.aboveAttribution - it.height)
             }
-            placement.zoomBesideY?.let { placeColumn(zoom, right - (columnWidth - edge) - gap, it, gap) }
-            cardPlaceables.forEach { it.place((width - it.width) / 2, placement.aboveAttribution - it.height) }
             timerPlaceable.place(edge, timerTop(placement.aboveAttribution, cardHeight, timerPlaceable.height, top))
             attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
         }
@@ -132,30 +135,61 @@ private fun MeasureScope.timerTop(aboveAttribution: Int, cardHeight: Int, timerH
 /** The card slot's padding and message gap, above and below the card. */
 private val CARD_SLOT_PADDING = 24.dp
 
-/** One under the other, each ending at [right]; returns where the next group starts. */
+private fun Placeable.PlacementScope.placeButtons(
+    placement: MapButtonsPlacement,
+    upper: List<Placeable>,
+    zoom: List<Placeable>,
+    lower: List<Placeable>,
+    right: Int,
+    gap: Int,
+) {
+    placement.columnY?.let { columnY ->
+        val belowUpper = placeColumn(upper, right, columnY, gap)
+        val hasZoomInColumn = placement.zoom == ZoomPlace.COLUMN
+        val lowerTop = if (hasZoomInColumn) placeColumn(zoom, right, belowUpper, gap) else belowUpper
+        placeColumn(lower, right, lowerTop, gap)
+    }
+    placement.rowY?.let { placeRow(upper + lower, right, it, gap) }
+    placement.zoomBesideY?.let { placeColumn(zoom, right - maxOf(upper.width(), lower.width()) - gap, it, gap) }
+}
+
+/** One under the other, [gap] apart, each ending at [right]; returns where the next group starts. */
 private fun Placeable.PlacementScope.placeColumn(placeables: List<Placeable>, right: Int, startY: Int, gap: Int): Int {
     var y = startY
     placeables.forEach { placeable ->
         placeable.place(right - placeable.width, y)
-        y += placeable.height
+        y += placeable.height + gap
     }
-    return y + gap
+    return y
 }
 
-private fun List<Placeable>.height() = sumOf { it.height }
+/** One beside the other, [gap] apart, the last ending at [right]. */
+private fun Placeable.PlacementScope.placeRow(placeables: List<Placeable>, right: Int, y: Int, gap: Int) {
+    var end = right
+    placeables.asReversed().forEach { placeable ->
+        placeable.place(end - placeable.width, y)
+        end -= placeable.width + gap
+    }
+}
+
+private fun List<Placeable>.height(gap: Int) = sumOf { it.height } + gap * (size - 1).coerceAtLeast(0)
 
 private fun List<Placeable>.width() = maxOfOrNull { it.width } ?: 0
 
 /**
  * The card scrolls in the room [belowTop] the buttons at the top rather than draw over them, as in the short
  * pane beside the forecast. Where even its [floor], its buttons and the first line of its name, does not fit
- * there, as in the short pane under the forecast, it keeps that much of the [whole] and draws over the buttons.
+ * there, as in the short pane under the forecast, it keeps that much of the [whole] and draws over the rows at
+ * the top, but not over the close button.
  */
 private fun mapCardRoom(belowTop: Int, whole: Int, floor: Int): Int =
     if (belowTop >= floor) belowTop else minOf(floor, whole)
 
 /** The heights of the map buttons in px; each group keeps [gap] below it, the lowest that to the attribution. */
 internal class MapButtonColumn(upper: Int, val zoom: Int, lower: Int, val gap: Int) {
+    /** North, the layers and Near me side by side. */
+    val row = lower + gap
+
     /** North and the layers above Near me. */
     val essential = upper + gap + lower + gap
 
@@ -170,6 +204,8 @@ internal class MapButtonColumn(upper: Int, val zoom: Int, lower: Int, val gap: I
 internal data class MapButtonRoom(
     /** The buttons stay below this line, which the row at the top ends at. */
     val top: Int,
+    /** The line the close button ends above, which the buttons never pass; null without that button. */
+    val rowTop: Int?,
     val aboveAttribution: Int,
     /** The card slot, which keeps its padding also without a card. */
     val cardHeight: Int,
@@ -178,13 +214,27 @@ internal data class MapButtonRoom(
     val isBesideCard: Boolean,
     /** The zoom buttons fit left of the column without reaching the card. */
     val hasSideRoom: Boolean,
-)
+) {
+    /** Where a column of [height] starts; null while the card leaves it no room. */
+    fun columnY(height: Int): Int? {
+        val lowest = aboveAttribution - height
+        val aboveCard = aboveAttribution - cardHeight - height
+        return when {
+            isBesideCard -> lowest
+            !hasCard -> aboveCard.coerceIn(minOf(top, lowest), lowest)
+            aboveCard >= top -> minOf(aboveCard, lowest)
+            else -> null
+        }
+    }
+}
 
 internal enum class ZoomPlace { COLUMN, BESIDE, NONE }
 
 /** Where the map buttons go: the top of their column, or null while the card leaves them no room. */
 internal data class MapButtonsPlacement(
     val columnY: Int?,
+    /** The top of the row that north, the layers and Near me stand in instead of the column. */
+    val rowY: Int?,
     val zoom: ZoomPlace,
     /** The top of + and − beside the column, level with Near me at the bottom. */
     val zoomBesideY: Int?,
@@ -193,30 +243,25 @@ internal data class MapButtonsPlacement(
 
 /**
  * The zoom buttons come last, as a pinch does the same: where the column with them does not fit whole, they
- * stand left of the others, − level with Near me, and where not even there, they are not placed.
+ * stand left of the others, − level with Near me, and where not even there, they are not placed. Where the
+ * others would climb over the close button, they stand in a row under it and give way to any card.
  */
 internal fun placeMapButtons(column: MapButtonColumn, room: MapButtonRoom): MapButtonsPlacement {
-    fun columnY(height: Int): Int? {
-        val lowest = room.aboveAttribution - height
-        val aboveCard = room.aboveAttribution - room.cardHeight - height
-        return when {
-            room.isBesideCard -> lowest
-            !room.hasCard -> aboveCard.coerceIn(minOf(room.top, lowest), lowest)
-            aboveCard >= room.top -> minOf(aboveCard, lowest)
-            else -> null
+    val fullY = room.columnY(column.full)?.takeIf { it >= room.top }
+    val essentialY = room.columnY(column.essential)
+    return when {
+        fullY != null -> MapButtonsPlacement(fullY, null, ZoomPlace.COLUMN, null, room.aboveAttribution)
+        room.rowTop != null && essentialY != null && essentialY < room.rowTop -> {
+            val rowY = (room.aboveAttribution - room.cardHeight - column.row).coerceAtLeast(room.rowTop)
+            MapButtonsPlacement(null, rowY.takeIf { !room.hasCard }, ZoomPlace.NONE, null, room.aboveAttribution)
+        }
+        else -> {
+            val besideY = essentialY?.let { it + column.essential - column.gap - column.zoom }
+                ?.takeIf { room.hasSideRoom && essentialY >= room.top && it >= room.top }
+            val zoom = if (besideY != null) ZoomPlace.BESIDE else ZoomPlace.NONE
+            MapButtonsPlacement(essentialY, null, zoom, besideY, room.aboveAttribution)
         }
     }
-    val fullY = columnY(column.full)?.takeIf { it >= room.top }
-    if (fullY != null) return MapButtonsPlacement(fullY, ZoomPlace.COLUMN, null, room.aboveAttribution)
-    val essentialY = columnY(column.essential)
-    val besideY = essentialY?.let { it + column.essential - column.gap - column.zoom }
-        ?.takeIf { room.hasSideRoom && essentialY >= room.top && it >= room.top }
-    return MapButtonsPlacement(
-        columnY = essentialY,
-        zoom = if (besideY != null) ZoomPlace.BESIDE else ZoomPlace.NONE,
-        zoomBesideY = besideY,
-        aboveAttribution = room.aboveAttribution,
-    )
 }
 
 /** Plain discs in the slots of the buttons over a short pane: + and − stand beside the others. */

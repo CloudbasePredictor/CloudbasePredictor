@@ -38,6 +38,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -545,17 +546,17 @@ class ScreenLayoutTest {
 
     /**
      * The map under the forecast of a tablet or foldable held upright, dragged to its least height of
-     * 200 dp: the card of a launch site keeps its Close button whole and the first line of its name, also
-     * where that means drawing over the row at the top. The status bar stands above the forecast, which
-     * takes the top inset of the window.
+     * 200 dp: a tap on the close button of the map always reaches it. The card of a launch site keeps its own
+     * Close button whole and the first line of its name, also where that means drawing over the search and the
+     * chips. The status bar stands above the forecast, which takes the top inset of the window.
      */
     @Test
-    fun mapPaneBelowForecast_keepsTheCardUsable() {
+    fun mapPaneBelowForecast_keepsItsCloseButtonAndTheCardUsable() {
         val site = PreviewData.paraglidingLaunchSite
+        var closed = 0
         composeRule.checkLayouts(
             cases = LANGUAGES.flatMap { language ->
-                // At its least height, and a little higher, where the card keeps its buttons under the name.
-                listOf(LOWEST_MAP_PANE_BELOW_FORECAST, LOW_MAP_PANE_BELOW_FORECAST).flatMap { size ->
+                MAP_PANES_BELOW_FORECAST.flatMap { size ->
                     listOf(1f, 1.3f).flatMap { font ->
                         listOf(SystemBars.GESTURE, SystemBars.THREE_BUTTON).map { bars ->
                             LayoutCase(size, font, language, bars.belowOtherPane())
@@ -563,7 +564,7 @@ class ScreenLayoutTest {
                     }
                 }
             },
-            variants = listOf(MapUiState(selectedLaunchSite = site)),
+            variants = listOf(MapUiState(), MapUiState(selectedLaunchSite = site)),
             content = { uiState ->
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     MapScreen(
@@ -579,17 +580,24 @@ class ScreenLayoutTest {
                             place = PlaceLocation(site.latitude, site.longitude, site.name),
                             isForecastOpen = true,
                             isBelowForecast = true,
-                            onClose = {},
+                            onClose = { closed++ },
                             loader = rememberRestingMapLoader(),
                         ),
                     )
                 }
             },
         ) { uiState ->
-            checkMapChrome(topTags = MAP_TOP_WITH_CLOSE, hasCard = true)
-            checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
-            checkShowsWhole(MapTestTags.SELECTION_CARD_CLOSE_BUTTON)
-            checkCardNameShows(uiState.selectedLaunchSite!!.name)
+            val selected = uiState.selectedLaunchSite
+            checkMapChrome(topTags = MAP_TOP_WITH_CHIPS_AND_CLOSE, hasCard = selected != null)
+            if (selected != null) {
+                checkControls(listOf(node(hasTestTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON))))
+                checkShowsWhole(MapTestTags.SELECTION_CARD_CLOSE_BUTTON)
+                checkCardNameShows(selected.name)
+            }
+            closed = 0
+            composeRule.onNodeWithTag(MapTestTags.CLOSE_BUTTON).performClick()
+            composeRule.waitForIdle()
+            require(closed == 1) { "a tap on the close button of the map closed it $closed times" }
         }
     }
 
@@ -724,6 +732,10 @@ class ScreenLayoutTest {
         val MAP_TOP_WITH_SETTINGS = MapTestTags.run { listOf(MapSearchTestTags.BAR, FAVORITES_CHIP, SETTINGS_BUTTON) }
         val MAP_TOP_WITH_CLOSE = MapTestTags.run { listOf(MapSearchTestTags.BAR, FAVORITES_CHIP, CLOSE_BUTTON) }
 
+        val MAP_TOP_WITH_CHIPS_AND_CLOSE = MapTestTags.run {
+            listOf(MapSearchTestTags.BAR, FAVORITES_CHIP, RECENT_CHIP, LAUNCH_SITES_CHIP, CLOSE_BUTTON)
+        }
+
         val LANGUAGES = arrayOf("en", "de", "ru")
 
         // Every language of the app; German and Georgian have the longest names.
@@ -784,11 +796,15 @@ class ScreenLayoutTest {
         /** The map beside the forecast of a 640 x 360 dp phone on its side: the room less the forecast's 60 %. */
         val NARROWEST_MAP_PANE = DpSize(214.dp, 360.dp)
 
-        /** The map under the forecast of a tablet held upright, with the border dragged to the map's least height. */
-        val LOWEST_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 200.dp)
-
-        /** A little higher, where the card keeps its least room and its buttons stay under the name. */
-        val LOW_MAP_PANE_BELOW_FORECAST = DpSize(600.dp, 240.dp)
+        /**
+         * The map under the forecast of a foldable and of a tablet held upright, with the border dragged to the map's
+         * least height, and a little higher, where the card keeps its least room and its buttons stay under the name.
+         */
+        val MAP_PANES_BELOW_FORECAST = listOf(
+            DpSize(520.dp, 200.dp),
+            DpSize(600.dp, 200.dp),
+            DpSize(600.dp, 240.dp),
+        )
 
         const val SHORT_NAME = "Partinges"
         const val COORDINATE_NAME = "-47.6523, -111.5210"

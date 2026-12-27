@@ -51,7 +51,8 @@ private fun SemanticsNode.visibleHeightDp(): Float {
  * The rows at the top, named by [topTags] from the left with the one at the right edge last, and
  * the layer and location buttons below them. Those two are either whole on screen,
  * or both left out while a card needs their room: a button the card covers in part would
- * keep a sliver that still takes taps. The + and − between them stand in their column, or beside
+ * keep a sliver that still takes taps. Where their column would climb over the close button of a pane,
+ * they stand side by side under it. The + and − between them stand in their column, or beside
  * it where the column with them does not fit, or are left out where neither fits.
  */
 internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean) {
@@ -60,13 +61,20 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
     if (hasCard) {
         // The card stays below the row at the top, also in the short pane beside the forecast, where it
         // would otherwise draw over the close button of the map. Only where less than its buttons and
-        // the first line of its name is left below the row may it draw over the row.
+        // the first line of its name is left below the row may it draw over the row, and then it ends
+        // left of the close button.
         val card = node(hasTestTag(MapTestTags.SELECTION_CARD)).boundsDp()
         val rowBottom = top.maxOf { it.boundsDp().bottom }
         val strip = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
         val roomBelowRow = strip.top - rowBottom - MAP_BUTTON_GAP_DP
         require(card.top >= rowBottom - PIXEL_SLACK_DP || roomBelowRow < mapCardFloorDp()) {
             "the card starts at ${card.top} dp, over the controls at the top, which end at $rowBottom dp"
+        }
+        nodes(hasTestTag(MapTestTags.CLOSE_BUTTON)).forEach {
+            val close = it.boundsDp()
+            require(card.top >= close.bottom || card.right <= close.left) {
+                "the card at $card covers the close button at $close"
+            }
         }
     }
     val bottom = listOf(MapTestTags.LAYER_BUTTON, MapTestTags.NEAR_ME_BUTTON)
@@ -99,7 +107,7 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
         hasCard = hasCard,
     )
     checkZoomButtons(
-        topEnd = top.last(),
+        rowsBottom = top.maxOf { it.boundsDp().bottom },
         layerButton = mapButtons[top.size],
         locationButton = mapButtons.last(),
         zoomButtons = zoom.flatten(),
@@ -113,7 +121,7 @@ internal fun LayoutCheck.checkMapChrome(topTags: List<String>, hasCard: Boolean)
  * neither in the column nor beside it.
  */
 private fun LayoutCheck.checkZoomButtons(
-    topEnd: SemanticsNode,
+    rowsBottom: Float,
     layerButton: SemanticsNode,
     locationButton: SemanticsNode,
     zoomButtons: List<SemanticsNode>,
@@ -129,7 +137,7 @@ private fun LayoutCheck.checkZoomButtons(
         // North, shown on a turned map, stands above the layers and takes its room from the column.
         val north = nodes(hasTestTag(MapTestTags.NORTH_BUTTON)).filter { it.layoutInfo.isPlaced }
         val northRoom = if (north.isEmpty()) 0f else MAP_BUTTON_SIZE_DP + MAP_BUTTON_GAP_DP
-        val room = lowest - (topEnd.boundsDp().bottom + MAP_BUTTON_GAP_DP) - northRoom
+        val room = lowest - (rowsBottom + MAP_BUTTON_GAP_DP) - northRoom
         require(room < MAP_BUTTON_COLUMN_WITH_ZOOM_DP - 1) {
             "+ and − are missing although $room dp would hold the column with them"
         }
@@ -155,8 +163,8 @@ private fun LayoutCheck.checkZoomButtons(
             "− at $zoomOut stands neither in the column nor beside the location at $location"
         }
     }
-    require(zoomIn.top >= topEnd.boundsDp().bottom + MAP_BUTTON_GAP_DP - 1) {
-        "+ at $zoomIn climbs over the button above at ${topEnd.boundsDp().bottom} dp"
+    require(zoomIn.top >= rowsBottom + MAP_BUTTON_GAP_DP - 1) {
+        "+ at $zoomIn climbs over the button above at $rowsBottom dp"
     }
     if (card != null) {
         require(zoomOut.bottom <= card.top + 1 || zoomIn.left >= card.right - 1) {
@@ -204,10 +212,16 @@ internal fun LayoutCheck.checkMapButtonPlaces(
     val attribution = node(hasTestTag(MapTestTags.ATTRIBUTION_OVERLAY)).boundsDp()
     // The bars and the cutout at the side move the edge in.
     val edge = case.size.width.value - case.systemBars.safeEnd
-    listOf(layer, location).forEach { button ->
-        require(abs(edge - MAP_EDGE_DP - button.right) <= 1) {
-            "a map button ends at ${button.right} dp, not $MAP_EDGE_DP dp before the edge at $edge dp"
+    val isRow = abs(layer.top - location.top) <= 1
+    if (isRow) {
+        val columnTop = location.bottom - (MAP_BUTTON_GROUP_DP - MAP_BUTTON_GAP_DP)
+        require(columnTop < settings.bottom + MAP_BUTTON_GAP_DP + 1) {
+            "the map buttons stand in a row although their column would start at $columnTop dp"
         }
+    }
+    val layerEnd = if (isRow) location.left - MAP_BUTTON_GAP_DP else edge - MAP_EDGE_DP
+    listOf(layer to layerEnd, location to edge - MAP_EDGE_DP).forEach { (button, end) ->
+        require(abs(end - button.right) <= 1) { "a map button ends at ${button.right} dp, not at $end dp" }
         require(button.top >= settings.bottom + MAP_BUTTON_GAP_DP - 1) {
             "a map button at ${button.top} dp climbs over the button above at ${settings.bottom} dp"
         }

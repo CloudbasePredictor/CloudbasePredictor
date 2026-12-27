@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -72,6 +73,9 @@ internal val BUTTON_SIZE = 48.dp
 internal val BUTTON_GAP = 8.dp
 internal val EDGE_MARGIN = 12.dp
 
+/** In a map pane lower than this the map buttons stand level with the chips. */
+private val LOW_PANE_MAX_HEIGHT = 264.dp
+
 /** Material's alpha for the content of a control that is off. */
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 
@@ -117,7 +121,9 @@ internal fun MapChrome(
         WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isLowPane = onClose != null && maxHeight < LOW_PANE_MAX_HEIGHT
+        val buttonsInRow = if (shouldShowNorthButton(bearing)) 3 else 2
         MapTopBar(
             searchBar = searchBar,
             onFavoritesClick = onFavoritesClick,
@@ -125,6 +131,7 @@ internal fun MapChrome(
             onLaunchSitesClick = onLaunchSitesClick,
             onSettingsClick = onSettingsClick.takeIf { showsNavigation },
             onClose = onClose,
+            chipsEnd = if (isLowPane) (BUTTON_SIZE + BUTTON_GAP) * buttonsInRow else 0.dp,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
@@ -135,6 +142,7 @@ internal fun MapChrome(
         MapBottomLayout(
             // The map buttons stay below the rows at the top, also when a tall card pushes them up.
             groupTop = EDGE_MARGIN + (BUTTON_SIZE + BUTTON_GAP) * (if (searchBar != null) 2 else 1),
+            closeBottom = (EDGE_MARGIN + BUTTON_SIZE + BUTTON_GAP).takeIf { onClose != null },
             upperButtons = {
                 MapUpperButtons(
                     mapLayer = mapLayer,
@@ -178,6 +186,8 @@ private fun MapTopBar(
     onLaunchSitesClick: (() -> Unit)?,
     onSettingsClick: (() -> Unit)?,
     onClose: (() -> Unit)?,
+    /** What the chips under the search leave free at the right for the map buttons. */
+    chipsEnd: Dp,
     modifier: Modifier = Modifier,
 ) {
     val chips = @Composable { chipsModifier: Modifier ->
@@ -215,11 +225,11 @@ private fun MapTopBar(
                 )
             }
         }
-        if (searchBar != null) chips(Modifier.fillMaxWidth())
+        if (searchBar != null) chips(Modifier.fillMaxWidth().padding(end = chipsEnd))
     }
 }
 
-/** North while the map is turned, below it the layers. */
+/** North while the map is turned and the layers, two buttons for [MapBottomLayout] to place. */
 @Composable
 private fun MapUpperButtons(
     mapLayer: MapLayerPreference,
@@ -228,49 +238,47 @@ private fun MapUpperButtons(
     onMapLayerSelected: (MapLayerPreference) -> Unit,
 ) {
     var showMapLayerMenu by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
-        if (shouldShowNorthButton(bearing)) {
-            MapChromeIconButton(
-                onClick = onResetNorthClick,
-                imageVector = Icons.Outlined.Explore,
-                contentDescription = stringResource(R.string.cd_reset_north),
-                modifier = Modifier.testTag(MapTestTags.NORTH_BUTTON),
-                contentColor = MaterialTheme.colorScheme.primary,
-                iconModifier = Modifier.rotate(-normalizedBearingDegrees(bearing).toFloat()),
-            )
-        }
+    if (shouldShowNorthButton(bearing)) {
+        MapChromeIconButton(
+            onClick = onResetNorthClick,
+            imageVector = Icons.Outlined.Explore,
+            contentDescription = stringResource(R.string.cd_reset_north),
+            modifier = Modifier.testTag(MapTestTags.NORTH_BUTTON),
+            contentColor = MaterialTheme.colorScheme.primary,
+            iconModifier = Modifier.rotate(-normalizedBearingDegrees(bearing).toFloat()),
+        )
+    }
 
-        Box {
-            MapChromeIconButton(
-                onClick = { showMapLayerMenu = true },
-                imageVector = Icons.Outlined.Layers,
-                contentDescription = stringResource(R.string.cd_map_layer),
-                modifier = Modifier.testTag(MapTestTags.LAYER_BUTTON),
-                contentColor = if (mapLayer != MapLayerPreference.OPENFREEMAP) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-            )
-            DropdownMenu(
-                expanded = showMapLayerMenu,
-                onDismissRequest = { showMapLayerMenu = false },
-            ) {
-                MapLayerPreference.entries.forEach { layer ->
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(layer.labelRes())) },
-                        leadingIcon = {
-                            RadioButton(
-                                selected = layer == mapLayer,
-                                onClick = null,
-                            )
-                        },
-                        onClick = {
-                            onMapLayerSelected(layer)
-                            showMapLayerMenu = false
-                        },
-                    )
-                }
+    Box {
+        MapChromeIconButton(
+            onClick = { showMapLayerMenu = true },
+            imageVector = Icons.Outlined.Layers,
+            contentDescription = stringResource(R.string.cd_map_layer),
+            modifier = Modifier.testTag(MapTestTags.LAYER_BUTTON),
+            contentColor = if (mapLayer != MapLayerPreference.OPENFREEMAP) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+        )
+        DropdownMenu(
+            expanded = showMapLayerMenu,
+            onDismissRequest = { showMapLayerMenu = false },
+        ) {
+            MapLayerPreference.entries.forEach { layer ->
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(layer.labelRes())) },
+                    leadingIcon = {
+                        RadioButton(
+                            selected = layer == mapLayer,
+                            onClick = null,
+                        )
+                    },
+                    onClick = {
+                        onMapLayerSelected(layer)
+                        showMapLayerMenu = false
+                    },
+                )
             }
         }
     }
