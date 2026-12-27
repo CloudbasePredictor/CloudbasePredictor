@@ -1,0 +1,10 @@
+New in 1.11.0:
+
+- New map screen: search for places, launch sites and towns, zoom buttons, Near me and recent places.
+- Favorites show a week of thermals, rain and wind for each place.
+- Foehn risk in the Alps, shown with the forecast.
+- Wind gusts at 10 m on the wind chart.
+- The forecast loads when the map rests, with a timer.
+- Share favorites with a link or a QR code.
+- Missing forecast data is marked as missing.
+- Clearer charts with large text.
