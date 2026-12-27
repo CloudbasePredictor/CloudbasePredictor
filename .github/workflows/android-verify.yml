@@ -67,7 +67,7 @@ jobs:
           {
             echo "### Gradle user home (MB): total / read / written in this job"
             echo '```text'
-            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+            for d in caches/* caches/9.9.4/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
               [ -e "$d" ] || continue
               t=$(find "$d" -type f -printf '%s\n' | mb)
               r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
@@ -151,7 +151,7 @@ jobs:
           {
             echo "### Gradle user home (MB): total / read / written in this job"
             echo '```text'
-            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+            for d in caches/* caches/9.9.4/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
               [ -e "$d" ] || continue
               t=$(find "$d" -type f -printf '%s\n' | mb)
               r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
@@ -257,7 +257,7 @@ jobs:
           {
             echo "### Gradle user home (MB): total / read / written in this job"
             echo '```text'
-            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+            for d in caches/* caches/9.9.4/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
               [ -e "$d" ] || continue
               t=$(find "$d" -type f -printf '%s\n' | mb)
               r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
