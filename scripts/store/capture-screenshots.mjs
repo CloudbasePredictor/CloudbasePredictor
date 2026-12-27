@@ -1,22 +1,19 @@
 #!/usr/bin/env node
 
-// Captures the phone screenshots for Google Play, F-Droid and the README from a
-// release build running on a connected 1080x1920 emulator or device.
+// Captures the app for the picture set of Google Play, F-Droid, the README and the landing page, in
+// the light and the dark theme. Run by capture-pictures.sh, which prepares the emulator and starts
+// the stand-in for Open-Meteo; render-graphics.mjs makes the framed pictures from the captures.
 //
-// The script installs the given APK on a clean state, drives the app through
-// adb (uiautomator dumps and input events), and writes opaque 24-bit PNGs to the
-// fastlane metadata (F-Droid). Raw captures and the device's Roboto font go to
-// build/store/, where render-graphics.mjs takes them for Google Play and the README.
+// - Thermic, wind, sounding and foehn show recorded days (scripts/store/recorded-days/) through the
+//   stand-in, with the device clock set to the first of them.
+// - The favourites and the clouds use the app's "Simulated" data source.
+// - The map needs the real date and network access for its tiles.
 //
-// Forecast views use the app's "Simulated" data source: five recorded Open-Meteo
-// ICON Seamless days for Brauneck, moved to today by the app; each view is taken
-// on the day that shows it best (FORECAST_VIEWS). The device clock
-// is set to a fixed day while those views are captured so the day chips stay
-// the same, and restored afterwards. Map views need network access for map tiles.
+// The captures (1080x2400) and the device's Roboto font go to build/store/.
 //
-// Usage: node scripts/store/capture-screenshots.mjs --apk <signed release APK>
-// Environment: ADB (default: $ANDROID_HOME/platform-tools/adb or adb), plus the
-// usual ANDROID_SERIAL / ANDROID_ADB_SERVER_PORT when several devices exist.
+// Usage: capture-screenshots.mjs APK PROXY   (PROXY: host:port of the stand-in on the device)
+// Environment: ADB (default: $ANDROID_HOME/platform-tools/adb or adb), plus the usual
+// ANDROID_SERIAL / ANDROID_ADB_SERVER_PORT.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -27,24 +24,17 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const workDirectory = join(repositoryRoot, "build/store");
 const rawDirectory = join(workDirectory, "raw");
 const fontDirectory = join(workDirectory, "fonts");
-const fdroidDirectory = join(repositoryRoot, "fastlane/metadata/android/en-US/images/phoneScreenshots");
-
-const FDROID_SCREENSHOTS = {
-  "thermic-light": "01-thermic-light",
-  "wind-light": "02-wind-light",
-  "stuve-light": "03-stuve-light",
-  "cloud-light": "04-cloud-light",
-  "thermic-dark": "05-thermic-dark",
-  "wind-dark": "06-wind-dark",
-  "stuve-dark": "07-stuve-dark",
-  "cloud-dark": "08-cloud-dark",
-};
 
 const PACKAGE = "com.cloudbasepredictor";
 const ACTIVITY = `${PACKAGE}/.MainActivity`;
-const SCREEN = { width: 1080, height: 1920 };
+const SCREEN = { width: 1080, height: 2400 };
 const CENTER = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 
+// The recorded places (scripts/store/recorded-days/README.md).
+const SAINT_ANDRE = { name: "Saint-André", lat: 43.975, lon: 6.52 };
+const GURSCHEN = { name: "Gurschen", lat: 46.6169, lon: 8.59688 };
+const THERMAL_DAY_UTC = "2025-06-17T08:30:00Z";
+const FOEHN_WEEK_UTC = "2025-10-21T08:30:00Z";
 // Launch sites from the bundled ParaglidingEarth snapshot (exact coordinates,
 // so favourites merge with the launch-site markers).
 const BRAUNECK = { name: "Brauneck", lat: 47.6634, lon: 11.5233 };
@@ -57,49 +47,26 @@ const SHOWCASE_FAVOURITES = [
   { name: "Nebelhorn", lat: 47.421, lon: 10.342 },
   { name: "Bassano", lat: 45.804, lon: 11.766 },
 ];
-// Saved after the list of places is captured, for the stars of the map overview.
+// Saved after the list of places is captured, for the stars of the map.
 const OVERVIEW_FAVOURITES = [
   { name: "Pilatus Kulm", lat: 46.9792, lon: 8.25549 },
   { name: "Rigi Kulm", lat: 47.0549, lon: 8.4862 },
   { name: "Stanserhorn", lat: 46.9313, lon: 8.34734 },
 ];
-// Map overview: Lake Lucerne, one of the densest launch-site areas in the data.
+// The map: Lake Lucerne, one of the densest launch-site areas in the data.
 const MAP_OVERVIEW_CENTER = { lat: 46.935, lon: 8.43 };
 // Where the pilot is for the list of places: Lenggries, in the valley below the Brauneck.
 const FAVOURITES_LOCATION = { lat: 47.6803, lon: 11.5741 };
 // Somewhere off screen, so the location dot does not cover the markers.
 const PARKED_LOCATION = { lat: 0.5, lon: 0.5 };
-// The fixed local time of the forecast captures (Europe/Berlin, CEST).
+// The day of the simulated captures. All captures are taken at 10:30 local time (CEST).
 const SIMULATED_TIME_UTC = "2026-04-18T08:30:00Z";
-const SIMULATED_TIME_ZONE = "Europe/Berlin";
+const TIME_ZONE = "Europe/Berlin";
 const DEMO_CLOCK = "1030";
+const SHARE_LINK = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/";
 
 const MAP_SETTLE_MS = 9000;
 const VIEW_SETTLE_MS = 2500;
-
-function parseArguments(argv) {
-  const options = { apk: null };
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    if (argument === "--apk") {
-      options.apk = argv[index + 1];
-      index += 1;
-    } else if (argument === "--help" || argument === "-h") {
-      console.log("Usage: node scripts/store/capture-screenshots.mjs --apk <signed release APK>");
-      process.exit(0);
-    } else {
-      throw new Error(`Unknown argument: ${argument}`);
-    }
-  }
-  if (!options.apk) {
-    throw new Error("--apk <signed release APK> is required");
-  }
-  options.apk = resolve(options.apk);
-  if (!existsSync(options.apk)) {
-    throw new Error(`APK not found: ${options.apk}`);
-  }
-  return options;
-}
 
 function adbBinary() {
   if (process.env.ADB) return process.env.ADB;
@@ -199,38 +166,6 @@ function tapPoint({ x, y }) {
   sleep(700);
 }
 
-function typeText(text) {
-  // `input text` takes %s for spaces.
-  shell(`input text '${text.replaceAll(" ", "%s")}'`);
-  sleep(400);
-}
-
-// A loaded emulator now and then doubles a typed letter: the field is cleared and filled again until it
-// holds exactly the text.
-function typeIntoField(label, text) {
-  tapLabel(label);
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    typeText(text);
-    const field = readNodes().find((node) => node.focused);
-    if (field?.text === text) return;
-    // Without a focused node the field is tapped again; what it holds is cleared either way.
-    if (field === undefined) tapLabel(label);
-    shell("input keyevent KEYCODE_MOVE_END");
-    const length = field?.text.length ?? text.length * 2;
-    shell(`input keyevent ${Array(length + 2).fill("KEYCODE_DEL").join(" ")}`);
-    sleep(400);
-  }
-  throw new Error(`${label} does not take the text ${text}`);
-}
-
-function hideKeyboard() {
-  const shown = shell("dumpsys input_method", { allowFailure: true }).match(/mInputShown=(true|false)/)?.[1];
-  if (shown === "true") {
-    shell("input keyevent KEYCODE_BACK");
-    sleep(500);
-  }
-}
-
 function zoomMap(steps) {
   // Mouse wheel zoom around the screen centre; negative steps zoom out.
   shell(`input mouse scroll ${CENTER.x} ${CENTER.y} --axis VSCROLL,${steps}`);
@@ -295,13 +230,13 @@ function refreshDemoMode() {
 
 const savedClock = { autoTime: null, timeZone: null };
 
-function setDeviceTime(isoUtc, timeZone) {
+function setDeviceTime(isoUtc) {
   if (savedClock.autoTime === null) {
     savedClock.autoTime = shell("settings get global auto_time").trim();
     savedClock.timeZone = shell("getprop persist.sys.timezone").trim();
   }
   shell("settings put global auto_time 0");
-  shell(`cmd alarm set-timezone ${timeZone}`);
+  shell(`cmd alarm set-timezone ${TIME_ZONE}`);
   shell(`cmd alarm set-time ${Date.parse(isoUtc)}`);
   sleep(500);
 }
@@ -310,10 +245,8 @@ function restoreDeviceTime() {
   if (savedClock.autoTime === null) return;
   if (savedClock.timeZone) shell(`cmd alarm set-timezone ${savedClock.timeZone}`, { allowFailure: true });
   shell(`settings put global auto_time ${savedClock.autoTime === "0" ? "0" : "1"}`, { allowFailure: true });
-  if (savedClock.autoTime === "0") {
-    // Auto time was off before: put the host's clock back explicitly.
-    shell(`cmd alarm set-time ${Date.now()}`, { allowFailure: true });
-  }
+  // Automatic time does not always come back at once, so the host's clock is set as well.
+  shell(`cmd alarm set-time ${Date.now()}`, { allowFailure: true });
   savedClock.autoTime = null;
 }
 
@@ -325,34 +258,46 @@ function capture(name) {
   console.log(`captured ${name}`);
 }
 
-function writeScreenshots(directory, screenshots) {
-  mkdirSync(directory, { recursive: true });
-  for (const [name, fileName] of Object.entries(screenshots)) {
-    const outputPath = join(directory, `${fileName}.png`);
-    // Opaque 24-bit PNGs: drop the alpha channel screencap adds.
-    execFileSync("magick", [join(rawDirectory, `${name}.png`), "-background", "white", "-alpha", "remove", "-alpha", "off", "-strip", `PNG24:${outputPath}`]);
-    const size = execFileSync("magick", ["identify", "-format", "%wx%h %[channels]", outputPath], { encoding: "utf8" });
-    console.log(`wrote ${outputPath} (${size})`);
-  }
-}
-
-function assertDevice() {
-  const size = shell("wm size").match(/(\d+)x(\d+)/g)?.pop();
-  if (size !== `${SCREEN.width}x${SCREEN.height}`) {
-    throw new Error(`Expected a ${SCREEN.width}x${SCREEN.height} display, found ${size}. ` +
-      `Use a 1080x1920 emulator, or run: adb shell wm size ${SCREEN.width}x${SCREEN.height}`);
-  }
-}
-
-function installCleanApp(apk) {
-  adb(["uninstall", PACKAGE], { allowFailure: true });
-  adb(["install", "-g", apk]);
-}
-
-function launchApp() {
+function startApp() {
   shell(`am start -W -n ${ACTIVITY}`);
-  findNode("Settings", { timeoutMs: 30000 });
-  sleep(2000);
+  sleep(MAP_SETTLE_MS);
+  refreshDemoMode();
+}
+
+// Every group of captures starts from an empty app: the views share an altitude range, which the
+// sounding raises, and the forecasts of another source or day must not show.
+function startEmptyApp() {
+  shell(`pm clear ${PACKAGE}`);
+  for (const permission of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]) {
+    shell(`pm grant ${PACKAGE} android.permission.${permission}`);
+  }
+  startApp();
+}
+
+const isShown = (label) => readNodes().some((node) => node.text === label || node.description === label);
+
+function closeSelectionCard() {
+  const close = readNodes().find((node) => node.text === "Close");
+  if (close) tapPoint(close);
+}
+
+function openFavourites() {
+  if (!isShown("Add manually")) tapLabel("Favorites");
+  sleep(VIEW_SETTLE_MS);
+}
+
+function closeFavourites() {
+  if (isShown("Add manually")) shell("input keyevent KEYCODE_BACK");
+  sleep(VIEW_SETTLE_MS);
+  closeSelectionCard();
+}
+
+// Through a share link of the app, which takes any name.
+function addFavourites(places) {
+  const list = places.map(({ name, lat, lon }) => `${lat},${lon},${encodeURIComponent(name).replaceAll("%20", "+")}`);
+  shell(`am start -W -a android.intent.action.VIEW -n ${ACTIVITY} -d '${SHARE_LINK}#1~${list.join("~")}~n${places.length}'`);
+  tapLabel(`Add selected (${places.length})`, { timeoutMs: 30000 });
+  sleep(VIEW_SETTLE_MS);
 }
 
 function useSimulatedForecasts() {
@@ -362,56 +307,6 @@ function useSimulatedForecasts() {
   tapLabel("Back");
 }
 
-function closeSelectionCard() {
-  const close = readNodes().find((node) => node.text === "Close");
-  if (close) tapPoint(close);
-}
-
-function openFavouritesDialog() {
-  if (readNodes().some((node) => node.text === "Add manually")) return;
-  closeSelectionCard();
-  tapLabel("Favorites");
-  findNode("Add manually");
-}
-
-function addManualFavourites(favourites) {
-  for (const favourite of favourites) {
-    openFavouritesDialog();
-    tapLabel("Add manually");
-    typeIntoField("Name", favourite.name);
-    typeIntoField("Coordinates", `${favourite.lat}, ${favourite.lon}`);
-    hideKeyboard();
-    tapLabel("Save");
-    findNode(favourite.name);
-  }
-  // Saving a favourite selects it on the map; close the dialog and its card.
-  const cancel = readNodes().find((node) => node.text === "Cancel");
-  if (cancel) tapPoint(cancel);
-  closeSelectionCard();
-}
-
-function captureLaunchSiteCard() {
-  centerMapOn(BRAUNECK);
-  zoomMap(-1);
-  refreshDemoMode();
-  sleep(MAP_SETTLE_MS);
-  // The launch-site flag sits on the screen centre; tap just above its anchor.
-  tapPoint({ x: CENTER.x + 4, y: CENTER.y - 18 });
-  findNode("ParaglidingEarth launch");
-  findNode(BRAUNECK.name);
-  sleep(1500);
-  capture("launch-site-card");
-}
-
-// Each view on the recorded day that shows it best (app/src/main/assets/simulated/README.md): thermic and the
-// sounding on the thermals day, wind with the foehn strip on the foehn day, clouds on the thunderstorm day.
-const FORECAST_VIEWS = [
-  { label: "Thermic", name: "thermic", day: 0 },
-  { label: "Wind", name: "wind", day: 2 },
-  { label: "Stuve", name: "stuve", day: 0 },
-  { label: "Cloud", name: "cloud", day: 1 },
-];
-
 const WEEKDAY = /^(Today|Tomorrow|Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
 
 function selectDay(day) {
@@ -420,59 +315,64 @@ function selectDay(day) {
     .sort((a, b) => a.x - b.x);
   if (!chips[day]) throw new Error(`Day chip ${day} not found`);
   tapPoint(chips[day]);
+  sleep(VIEW_SETTLE_MS);
 }
 
-// The sounding raises the altitude range all views share, so it comes after thermic and wind.
-function captureForecastViews(theme) {
-  findNode("Thermic", { timeoutMs: 30000 });
-  tapLabel("Thermic");
-  refreshDemoMode();
-  findNode("Thermic forecast chart renderer", { timeoutMs: 30000 });
-  for (const { label, name, day } of FORECAST_VIEWS) {
-    selectDay(day);
-    tapLabel(label);
-    sleep(VIEW_SETTLE_MS);
-    capture(`${name}-${theme}`);
-    if (name === "stuve") {
-      // A point on the chart shows the values and the parcel path at that height.
-      tapPoint({ x: 560, y: 1000 });
-      sleep(1500);
-      capture(`stuve-point-${theme}`);
-    }
-  }
+function openForecast(place) {
+  openFavourites();
+  tapLabel(place.name);
+  findNode("Thermic", { timeoutMs: 40000 });
+  sleep(VIEW_SETTLE_MS);
 }
 
-function captureLightForecasts() {
-  setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
-  tapLabel("Show forecast");
-  captureForecastViews("light");
-
-  // Save Brauneck as a favourite from the forecast screen star.
-  tapLabel("Favorites");
-  tapLabel("Save");
-  restoreDeviceTime();
+function captureView(label, name) {
+  tapLabel(label);
+  sleep(VIEW_SETTLE_MS);
+  capture(name);
 }
 
-function openMapFromForecast() {
-  tapLabel("Open map");
-  sleep(1500);
+function captureThermalDay(theme) {
+  setDeviceTime(THERMAL_DAY_UTC);
+  startEmptyApp();
+  addFavourites([SAINT_ANDRE]);
+  openForecast(SAINT_ANDRE);
+  captureView("Thermic", `thermic-${theme}`);
+  captureView("Wind", `wind-${theme}`);
+  captureView("Stuve", `stuve-${theme}`);
+}
+
+function captureFoehnWeek(theme) {
+  setDeviceTime(FOEHN_WEEK_UTC);
+  startEmptyApp();
+  addFavourites([GURSCHEN]);
+  openForecast(GURSCHEN);
+  tapLabel("Wind");
+  selectDay(2);
+  capture(`foehn-wind-${theme}`);
+  const strip = readNodes().find((node) => node.description.startsWith("Foehn: "));
+  if (!strip) throw new Error("The foehn strip is not shown");
+  tapPoint(strip);
+  sleep(VIEW_SETTLE_MS);
+  capture(`foehn-sheet-${theme}`);
+}
+
+function captureSimulatedDays(theme) {
+  setLocation(FAVOURITES_LOCATION);
+  startEmptyApp();
+  useSimulatedForecasts();
+  addFavourites([BRAUNECK, ...SHOWCASE_FAVOURITES]);
+  closeFavourites();
+  // The map behind the list, loaded while the date is real.
+  tapLabel("Near me");
+  sleep(VIEW_SETTLE_MS);
   closeSelectionCard();
-}
-
-function captureMapOverview() {
-  centerMapOn(MAP_OVERVIEW_CENTER);
   zoomMap(-2);
   sleep(MAP_SETTLE_MS);
-  capture("map-launch-sites");
-}
 
-// The favorites are the list of places: on the simulated day, each showcase place shows a week of its own,
-// measured from the valley below the Brauneck.
-function captureFavourites() {
+  setDeviceTime(SIMULATED_TIME_UTC);
+  openFavourites();
   setLocation(FAVOURITES_LOCATION);
-  setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
-  tapLabel("Favorites");
-  findNode(BRAUNECK.name);
+  tapLabel("Nearest to me");
   // A row that was never opened asks before it loads its forecast.
   for (let attempt = 0; attempt < SHOWCASE_FAVOURITES.length + 1; attempt += 1) {
     const load = readNodes().find((node) => node.text === "Load forecast");
@@ -480,65 +380,62 @@ function captureFavourites() {
     tapPoint(load);
     sleep(VIEW_SETTLE_MS);
   }
-  sleep(1500);
-  capture("favourites");
-  // The favorites are a sheet without a Cancel button; Back closes it.
-  shell("input keyevent KEYCODE_BACK");
-  sleep(700);
+  refreshDemoMode();
+  capture(`favourites-${theme}`);
+
+  openForecast(BRAUNECK);
+  tapLabel("Cloud");
+  selectDay(1);
+  capture(`cloud-${theme}`);
   restoreDeviceTime();
-  setLocation(PARKED_LOCATION);
 }
 
-// Starts from a clean installation, so both themes show the same altitude range.
-function captureDarkForecasts(apk) {
-  installCleanApp(apk);
-  launchApp();
+function captureMap(theme) {
+  startEmptyApp();
+  // So the list of places asks nothing of the real service.
   useSimulatedForecasts();
-  tapLabel("Settings");
-  tapLabel("Auto (system)");
-  tapLabel("Dark");
-  tapLabel("Back");
-  addManualFavourites([BRAUNECK]);
-  setDeviceTime(SIMULATED_TIME_UTC, SIMULATED_TIME_ZONE);
-  tapLabel("Favorites");
-  tapLabel(BRAUNECK.name);
-  captureForecastViews("dark");
-  restoreDeviceTime();
+  addFavourites(OVERVIEW_FAVOURITES);
+  closeFavourites();
+  centerMapOn(MAP_OVERVIEW_CENTER);
+  zoomMap(-2);
+  sleep(MAP_SETTLE_MS);
+  refreshDemoMode();
+  capture(`map-${theme}`);
 }
 
 function pullDeviceFont() {
   mkdirSync(fontDirectory, { recursive: true });
-  adb(["pull", "/system/fonts/Roboto-Regular.ttf", join(fontDirectory, "Roboto-Regular.ttf")], { allowFailure: true });
+  adb(["pull", "/system/fonts/Roboto-Regular.ttf", join(fontDirectory, "Roboto-Regular.ttf")]);
 }
 
 function main() {
-  const options = parseArguments(process.argv.slice(2));
+  const [apk, proxy] = process.argv.slice(2);
+  if (!proxy) throw new Error("Usage: capture-screenshots.mjs APK PROXY");
   mkdirSync(rawDirectory, { recursive: true });
-
-  assertDevice();
   pullDeviceFont();
-  installCleanApp(options.apk);
+  adb(["uninstall", PACKAGE], { allowFailure: true });
+  adb(["install", "-g", apk]);
   setUpMockLocation();
-  setLocation(PARKED_LOCATION);
-  demoMode(true);
+  shell(`wm size ${SCREEN.width}x${SCREEN.height}`);
   try {
-    launchApp();
-    useSimulatedForecasts();
-    addManualFavourites(SHOWCASE_FAVOURITES);
-    captureLaunchSiteCard();
-    captureLightForecasts();
-    openMapFromForecast();
-    captureFavourites();
-    addManualFavourites(OVERVIEW_FAVOURITES);
-    captureMapOverview();
-    captureDarkForecasts(options.apk);
+    for (const theme of ["light", "dark"]) {
+      shell(`cmd uimode night ${theme === "dark" ? "yes" : "no"}`);
+      setLocation(PARKED_LOCATION);
+      shell(`settings put global http_proxy ${proxy}`);
+      captureThermalDay(theme);
+      captureFoehnWeek(theme);
+      restoreDeviceTime();
+      shell("settings put global http_proxy :0");
+      captureSimulatedDays(theme);
+      captureMap(theme);
+    }
   } finally {
     restoreDeviceTime();
     demoMode(false);
     tearDownMockLocation();
+    shell("cmd uimode night no");
+    shell("wm size reset");
   }
-
-  writeScreenshots(fdroidDirectory, FDROID_SCREENSHOTS);
 }
 
 main();
