@@ -13,13 +13,16 @@ internal class TerrainFailures(private val nowMillis: () -> Long, private val ti
     private val mutableCells = MutableStateFlow<Map<TerrainCell, Failure>>(emptyMap())
     val cells: StateFlow<Map<TerrainCell, Failure>> = mutableCells.asStateFlow()
 
-    fun count(cell: TerrainCell): Int = cells.value[cell]?.count ?: 0
-
     /** 0 when [cell] can be asked for. */
     fun waitMillis(cell: TerrainCell): Long = cells.value[cell]?.wait?.remainingMillis ?: 0
 
-    /** The [count]th failure of [cell] in a row. */
-    fun add(cell: TerrainCell, count: Int) {
+    /**
+     * Another failure of [cell]. During the wait it changes nothing: the user asked, or another place of the cell,
+     * which shares the download.
+     */
+    fun add(cell: TerrainCell) {
+        if (waitMillis(cell) > 0) return
+        val count = (cells.value[cell]?.count ?: 0) + 1
         val wait = RetryWait(ForecastRefreshScheduler.retryDelayMillis(count), nowMillis, timeSource)
         mutableCells.update { it + (cell to Failure(count, wait)) }
     }

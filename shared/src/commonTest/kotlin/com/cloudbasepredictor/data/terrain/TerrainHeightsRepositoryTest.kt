@@ -272,6 +272,51 @@ class TerrainHeightsRepositoryTest {
     }
 
     @Test
+    fun asksOfTheUserDuringTheWaitLeaveItAsItIs() = runTest {
+        val asked = mutableListOf<Long>()
+        answer = {
+            asked += testScheduler.currentTime / 1000
+            null
+        }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        runCurrent()
+        repeat(4) {
+            repository.askWithForecast(LATITUDE, LONGITUDE)
+            runCurrent()
+        }
+        advanceTimeBy(5.minutes)
+        assertEquals(listOf<Long>(0, 0, 0, 0, 0, 30, 90, 210), asked)
+
+        // One that succeeds ends the wait and the asking.
+        answer = { HEIGHTS }
+        repository.askWithForecast(LATITUDE, LONGITUDE)
+        advanceTimeBy(1.hours)
+        assertEquals(PlaceTerrain(HEIGHTS), repository.current(LATITUDE, LONGITUDE))
+        assertEquals(9, requests)
+    }
+
+    @Test
+    fun anAskOfTheUserThatOutlastsTheWaitIsTheNextAutomaticOne() = runTest {
+        answer = { null }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        advanceTimeBy(20.seconds)
+        val slow = CompletableDeferred<List<Double>?>()
+        answer = { slow.await() }
+        repository.askWithForecast(LATITUDE, LONGITUDE)
+        advanceTimeBy(20.seconds)
+        assertEquals(2, requests)
+
+        answer = { null }
+        slow.complete(null)
+        advanceTimeBy(59.seconds)
+        assertEquals(2, requests)
+        advanceTimeBy(2.seconds)
+        assertEquals(3, requests)
+    }
+
+    @Test
     fun aBrokenDownloadIsAFailureLikeAnyOther() = runTest {
         answer = { throw NotImplementedError("an Error, like one of no memory") }
         val repository = repository(survivingScope())

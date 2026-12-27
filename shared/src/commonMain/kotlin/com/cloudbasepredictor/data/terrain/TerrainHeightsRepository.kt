@@ -93,16 +93,19 @@ class TerrainHeightsRepository(
 
     private suspend fun askWhileUnknown(latitude: Double, longitude: Double) {
         val cell = cellWithFile(latitude, longitude) ?: return
-        // Each request ends with the heights or with another failure, and either starts this again.
+        // The heights and another failure start this again.
         combine(known, failures.cells) { heights, failed ->
             (heights.heightsAt(latitude, longitude) == null) to failed[cell]
         }.distinctUntilChanged().collectLatest { (isUnknown, failure) ->
             if (!isUnknown) return@collectLatest
-            while (failure != null && failure.wait.remainingMillis > 0) {
-                // In steps: a delay stands still while the device sleeps.
-                delay(failure.wait.remainingMillis.coerceAtMost(WAIT_STEP_MILLIS))
+            while (scope.isActive) {
+                while (failure != null && failure.wait.remainingMillis > 0) {
+                    // In steps: a delay stands still while the device sleeps.
+                    delay(failure.wait.remainingMillis.coerceAtMost(WAIT_STEP_MILLIS))
+                }
+                // It may be one that the user made during the wait, whose failure does not count.
+                request(latitude, longitude)?.join() ?: return@collectLatest
             }
-            request(latitude, longitude)
         }
     }
 
@@ -130,8 +133,6 @@ class TerrainHeightsRepository(
         val key = placeKey(latitude, longitude)
         requests[key]?.takeIf { it.isActive }?.let { return it }
         if (!evenBeforeRetry && failures.waitMillis(cell) > 0) return null
-        // Places of one cell share the download, and so its failure.
-        val failuresBefore = failures.count(cell)
         scope.launch {
             var isSaved = false
             try {
@@ -141,7 +142,7 @@ class TerrainHeightsRepository(
                 }
             } finally {
                 // Also after an error, which goes on to the scope; only the end of the scope is no failure.
-                if (isSaved) failures.remove(cell) else if (isActive) failures.add(cell, failuresBefore + 1)
+                if (isSaved) failures.remove(cell) else if (isActive) failures.add(cell)
             }
         }.also { requests[key] = it }
     }

@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.places.PlaceForecastSummary
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.terrain.withTerrain
@@ -18,7 +19,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.Move
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.NOW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.forecastViewModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snapshot
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -44,6 +44,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalCoroutinesApi::class)
 class TerrainMissingViewModelTest {
     private val viewModels = ViewModelStore()
+    private var loads = 0
     private var requests = 0
     private var heights: List<Double>? = null
     private var listReadings = 0
@@ -83,17 +84,16 @@ class TerrainMissingViewModelTest {
     }
 
     @Test
-    fun aRefreshAsksForTheTerrainAlsoWhileTheForecastCannotBeAskedFor() = runTest {
-        // The load is running; a wait that the forecast service asked for blocks a refresh in the same way.
-        val viewModel = open(answer = CompletableDeferred())
+    fun aRefreshAsksForTheTerrainAlsoDuringAWaitOfTheForecastService() = runTest {
+        val viewModel = open(failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS))
         show(viewModel)
-        assertTrue(viewModel.uiState.value is ForecastLoadingUiState)
-        assertEquals(0, requests)
+        assertTrue(viewModel.uiState.value is ForecastErrorUiState)
+        assertEquals(1 to 0, loads to requests)
 
         viewModel.retryLoad()
         runCurrent()
 
-        assertEquals(1, requests)
+        assertEquals(1 to 1, loads to requests)
     }
 
     @Test
@@ -115,7 +115,7 @@ class TerrainMissingViewModelTest {
     private fun TestScope.show(viewModel: ForecastViewModel): Job =
         backgroundScope.launch { viewModel.uiState.collect {} }.also { runCurrent() }
 
-    private fun TestScope.open(answer: CompletableDeferred<Unit> = CompletableDeferred(Unit)): ForecastViewModel {
+    private fun TestScope.open(failure: Exception? = null): ForecastViewModel {
         val clock = MovedClock(this)
         terrain = TerrainHeightsRepository(
             storage = InMemoryKeyValueStorage(),
@@ -129,7 +129,7 @@ class TerrainMissingViewModelTest {
             timeSource = clock.timeSource,
         )
         val viewModel = forecastViewModel(
-            repository = ForecastWithTerrain(terrain, answer),
+            repository = ForecastWithTerrain(terrain, failure),
             clock = clock,
             placesOverviewSource = object : PlacesOverviewSource by NoPlacesOverviewSource {
                 override suspend fun saved(
@@ -146,9 +146,9 @@ class TerrainMissingViewModelTest {
         return viewModel
     }
 
-    private class ForecastWithTerrain(
+    private inner class ForecastWithTerrain(
         private val terrain: TerrainHeightsRepository,
-        private val answer: CompletableDeferred<Unit>,
+        private val failure: Exception?,
     ) : ForecastRepository {
         override val cacheGeneration = flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
 
@@ -158,7 +158,8 @@ class TerrainMissingViewModelTest {
             model: ForecastModel,
             forecastDays: Int,
         ): ForecastSnapshot {
-            answer.await()
+            loads++
+            failure?.let { throw it }
             return snapshot(LocalDate.of(2026, 7, 11), NOW, model, forecastDays)
         }
 
