@@ -6,10 +6,10 @@ import { SCENARIOS } from "../scenarios/index.mjs";
 import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
-import { createPage, launchChrome, removeProfile, stopChrome } from "./chrome.mjs";
+import { createPage, launchChrome, removeTemporary, stopChrome } from "./chrome.mjs";
 import { config, cpuThrottleRate } from "./config.mjs";
 import { parseGateArguments } from "./gate-runner.mjs";
-import { installPageClock } from "./page-clock.mjs";
+import { installPageClock, startPageClockAt } from "./page-clock.mjs";
 import { INTERACTIVE_ROLES, accessibilitySnapshot, evaluate, waitForExpression } from "./page.mjs";
 import {
   checks,
@@ -28,6 +28,9 @@ import { delay } from "./util.mjs";
 // Several times the longest scenario. A command that the browser never answers would otherwise hold up the job.
 const SCENARIO_TIMEOUT_MILLIS = 180_000;
 
+// The gate is gone, however it ended: neither this process nor its browser may outlive it.
+process.once("disconnect", () => process.kill(-process.pid, "SIGKILL"));
+
 const [name] = parseGateArguments(process.argv.slice(2)).only;
 const scenario = SCENARIOS.find((candidate) => candidate.name === name);
 const { attempt, sharedDirectory } = await new Promise((resolve) => process.once("message", resolve));
@@ -42,6 +45,7 @@ async function runScenario() {
   let page;
   let details;
   let diagnostics;
+  if (scenario.startTime) startPageClockAt(scenario.startTime);
   startScreenshots(`${name}${attempt > 1 ? `-attempt-${attempt}` : ""}`);
   try {
     server = await startStaticServer({
@@ -59,6 +63,7 @@ async function runScenario() {
         throw new Error(`The scenario did not end within ${SCENARIO_TIMEOUT_MILLIS / 1_000} s`);
       }),
     ]);
+    if (checks.length === 0) throw new Error("The scenario checked nothing");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.log(`FAIL  ${message}`);
@@ -72,7 +77,7 @@ async function runScenario() {
     await finishScreenshots();
     if (chrome) {
       await stopChrome(chrome.process);
-      removeProfile(chrome.profileDirectory);
+      removeTemporary(chrome.profileDirectory);
     }
     server?.server.close();
   }

@@ -55,9 +55,10 @@ export function selectScenarios(all, names) {
  * Runs [scenarios], at most [jobs] at a time: first each that measures time ("alone") by itself, then the others,
  * the longest first, so that none of the long ones is left for the end. [runAttempt] runs one and gives
  * { passed, ... }; what it throws is a failed attempt. A failed scenario runs once more after all the others.
- * [onAttempt] hears of each attempt as it ends. The results are in the order of [scenarios].
+ * [onAttempt] hears of each attempt as it ends. Once [signal] aborts, no attempt starts, and a scenario that never ran
+ * is a failed one that tells the reason. The results are in the order of [scenarios].
  */
-export async function runScenarios(scenarios, { jobs, runAttempt, onAttempt = () => {} }) {
+export async function runScenarios(scenarios, { jobs, runAttempt, onAttempt = () => {}, signal }) {
   const attempts = new Map(scenarios.map(({ name }) => [name, []]));
   const run = async (scenario) => {
     const done = attempts.get(scenario.name);
@@ -76,14 +77,17 @@ export async function runScenarios(scenarios, { jobs, runAttempt, onAttempt = ()
       ...group.filter(({ alone }) => alone),
       ...group.filter(({ alone }) => !alone).sort((first, second) => (second.seconds ?? 0) - (first.seconds ?? 0)),
     ];
-    while (queue[0]?.alone) await run(queue.shift());
+    while (queue[0]?.alone && !signal?.aborted) await run(queue.shift());
     const work = async () => {
-      while (queue.length > 0) await run(queue.shift());
+      while (queue.length > 0 && !signal?.aborted) await run(queue.shift());
     };
     await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, work));
   };
   const isPassed = ({ name }) => attempts.get(name).at(-1)?.passed === true;
   for (let number = 1; number <= MAXIMUM_ATTEMPTS; number++) await runAll(scenarios.filter((one) => !isPassed(one)));
+  for (const done of attempts.values()) {
+    if (done.length === 0) done.push({ passed: false, notRun: true, failures: [`not run: ${signal.reason.message}`] });
+  }
   return scenarios.map(({ name }) => ({ name, outcome: outcomeOf(attempts.get(name)), attempts: attempts.get(name) }));
 }
 
@@ -104,7 +108,11 @@ export function describeResults(results) {
   }
   for (const { name, outcome, attempts } of results) {
     if (outcome !== "failed") continue;
-    lines.push(`FAILED scenario ${name}: failed ${attempts.length} times`);
+    if (attempts[0]?.notRun) {
+      lines.push(`FAILED scenario ${name}: ${attempts[0].failures[0]}`);
+      continue;
+    }
+    lines.push(`FAILED scenario ${name}: failed ${attempts.length === 1 ? "once" : `${attempts.length} times`}`);
     attempts.forEach((attempt, index) => {
       lines.push(...failuresOf(attempt).map((failure) => `  - attempt ${index + 1}: ${failure}`));
     });

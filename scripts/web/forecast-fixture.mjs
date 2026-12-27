@@ -109,15 +109,14 @@ export function foehnPressureBody(url, now = new Date()) {
   return JSON.stringify(latitudes.map((_, index) => point(index)));
 }
 
-const GATE_START_HOUR = 10;
-
-/** How far the clock of the gate's pages is from [wallMillis]: they start at ten on that day at the forecast location. */
-export function pageClockOffsetMillis(wallMillis, timeZone = "Europe/Berlin") {
+/** How far the clock of the gate's pages is from [wallMillis]: they start at [time] on that day at the forecast location. */
+export function pageClockOffsetMillis(wallMillis, time = "10:00", timeZone = "Europe/Berlin") {
+  const [startHour, startMinute] = time.split(":").map(Number);
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
   }).formatToParts(new Date(wallMillis));
   const [hour, minute, second] = ["hour", "minute", "second"].map((type) => Number(parts.find((part) => part.type === type).value));
-  return ((GATE_START_HOUR - hour) * 3_600 - minute * 60 - second) * 1_000;
+  return ((startHour - hour) * 3_600 + (startMinute - minute) * 60 - second) * 1_000;
 }
 
 /**

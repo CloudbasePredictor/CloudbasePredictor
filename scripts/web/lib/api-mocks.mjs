@@ -12,6 +12,7 @@ import {
   terrainCellBody,
   withDailyHigh,
 } from "../forecast-fixture.mjs";
+import { BrowserGoneError } from "./cdp-client.mjs";
 import { MOCK_LOCATION, forecastFixturePath, repositoryRoot } from "./config.mjs";
 import { pageNow } from "./page-clock.mjs";
 
@@ -73,6 +74,8 @@ export function installDeterministicApiMocks(client) {
   client.on("Fetch.requestPaused", (params) => {
     void fulfillDeterministicApiRequest(client, params, forecastBody, state)
       .catch(async (error) => {
+        // The scenario tells that itself.
+        if (error instanceof BrowserGoneError) return;
         const message = error instanceof Error ? error.message : String(error);
         // The page navigated away while the request was paused: nobody waits for the answer.
         if (message.includes("Invalid InterceptionId")) return;

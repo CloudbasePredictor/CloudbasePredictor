@@ -1,3 +1,8 @@
+import { delay } from "./util.mjs";
+
+/** The browser or the page is gone: no wait for it can end well. */
+export class BrowserGoneError extends Error {}
+
 /** One page of the browser over the DevTools protocol. */
 export class CdpClient {
   /** The client of the last command to a page: what a failed scenario shows. */
@@ -19,16 +24,35 @@ export class CdpClient {
       this.socket.addEventListener("error", reject, { once: true });
     });
     this.socket.addEventListener("message", (event) => this.handleMessage(event.data));
-    // A browser that crashed or a page that was closed answers nothing more.
-    this.socket.addEventListener("close", () => {
-      for (const { reject } of this.pending.values()) reject(new Error("The browser closed the connection"));
-      this.pending.clear();
-    });
+    this.socket.addEventListener("close", () => this.giveUp("The browser closed the connection"));
+    // The connection to a page that crashed stays open, without an answer.
+    this.on("Inspector.targetCrashed", () => this.giveUp("The page crashed"));
+  }
+
+  /** Nothing more is answered: neither what waits now nor what is sent later. */
+  giveUp(reason) {
+    this.goneError ??= new BrowserGoneError(reason);
+    for (const { reject } of this.pending.values()) reject(this.goneError);
+    this.pending.clear();
+  }
+
+  /**
+   * Sends [method] and holds what is sent after it until its answer, at most for [timeoutMillis]: the page loses a drag
+   * that comes during a screenshot.
+   */
+  sendAlone(method, params, timeoutMillis) {
+    const answer = this.send(method, params);
+    const held = Promise.race([answer.catch(() => {}), delay(timeoutMillis)]).then(() => { this.held = undefined; });
+    this.held = held;
+    return answer;
   }
 
   send(method, params = {}) {
+    // The network mocks go on: the page may wait for them.
+    if (this.held && !method.startsWith("Fetch.")) return this.held.then(() => this.send(method, params));
     // The answers of the network mocks go to pages that no scenario looks at right now.
     if (!method.startsWith("Fetch.")) CdpClient.lastUsed = this;
+    if (this.goneError) return Promise.reject(this.goneError);
     const id = this.nextId++;
     this.socket.send(JSON.stringify({ id, method, params }));
     return new Promise((resolveResult, reject) => {

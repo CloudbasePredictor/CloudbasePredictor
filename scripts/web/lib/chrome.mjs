@@ -39,9 +39,10 @@ export async function launchChrome(extraArguments = []) {
         resolveUrl(match[1]);
       }
     });
-    process.once("exit", (code) => {
+    process.once("exit", (code, endedBy) => {
       clearTimeout(timeout);
-      reject(new Error(`Chromium exited before DevTools was ready (exit ${code})`));
+      const lastWords = stderr.trim().split("\n").at(-1);
+      reject(new Error(`Chromium exited before DevTools was ready (${endedBy ?? `exit ${code}`}): ${lastWords}`));
     });
   });
   await waitForFirstPage(debuggerUrl);
@@ -97,15 +98,15 @@ export async function createPage(debuggerUrl, url) {
 }
 
 /** Child processes of a stopped browser can still write there for a moment, which says nothing about the app. */
-export function removeProfile(directory) {
+export function removeTemporary(directory) {
   try {
     rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   } catch (error) {
-    console.warn(`Could not remove temporary Chromium profile: ${error}`);
+    console.warn(`Could not remove temporary files: ${error}`);
   }
 }
 
-/** A page of its own with the mocks, whose uncaught errors do not count as those of the journey above. */
+/** A page of its own with the mocks, whose uncaught errors and mock failures only its caller sees. */
 export async function openMockedPage(debuggerUrl) {
   const client = await CdpClient.connect(await createPage(debuggerUrl, "about:blank"));
   const mocks = installDeterministicApiMocks(client);

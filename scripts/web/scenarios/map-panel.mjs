@@ -18,8 +18,8 @@ import {
   waitForBrowserPaint,
   waitForExpression,
 } from "../lib/page.mjs";
-import { countDarkPixels } from "../lib/pixels.mjs";
-import { delay } from "../lib/util.mjs";
+import { isDark, readPixels } from "../lib/pixels.mjs";
+import { delay, formatRatio } from "../lib/util.mjs";
 
 // Opens the map under the chart with a real drag. The chart must shrink and end above the map, and
 // the crosshair must be visible in the browser's pixels: Compose drew it below the HTML map before.
@@ -88,17 +88,22 @@ export async function exerciseForecastMapPanel(client, appUrl) {
     `chart ${dragged.height} -> ${rested.height} px`,
   );
 
-  // The selected point's red dot lies under the crosshair, so look at the arm outside the dot.
+  // The two arms of the crosshair, dark over the map and over the red dot of the selected point: each strip lies within
+  // one arm and above the label of the point, whose letters are dark too.
   const center = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
   const crosshair = await evaluate(client, `(() => {
     const element = document.querySelector(".cloudbase-panel-crosshair");
     return element === null ? null : element.getBoundingClientRect().width;
   })()`);
-  const darkPixels = await countDarkPixels(client, { x: center.x - 12, y: center.y - 12, width: 24, height: 24 });
+  const darkParts = [];
+  for (const [width, height] of [[16, 2], [2, 16]]) {
+    const { pixels } = await readPixels(client, { x: center.x - width / 2, y: center.y - height / 2, width, height });
+    darkParts.push(pixels.filter(isDark).length / pixels.length);
+  }
   check(
     "map panel shows its crosshair above the map",
-    crosshair !== null && darkPixels > 0,
-    `${darkPixels} dark pixels at the center`,
+    crosshair !== null && darkParts.every((part) => part >= 0.7),
+    `dark parts of its arms: ${darkParts.map(formatRatio).join(", ")}`,
   );
   const panel = await evaluate(client, `({
     favoriteLabels: [...document.querySelectorAll(".cloudbase-panel-point.favorite")].map((point) => point.textContent),
@@ -122,5 +127,5 @@ export async function exerciseForecastMapPanel(client, appUrl) {
     "message about an ignored map move",
   );
   check("map panel explains an ignored move", true);
-  return { closed, open, map, darkPixels, ...panel };
+  return { closed, open, map, darkParts, ...panel };
 }

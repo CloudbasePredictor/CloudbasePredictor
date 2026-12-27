@@ -1,6 +1,7 @@
 import { forecastUrl, mapUrlOf, openSharedForecast } from "../lib/app.mjs";
 import { MOCK_LOCATION } from "../lib/config.mjs";
 import { exerciseAboutLinks, exerciseAboutScreen } from "./about.mjs";
+import { exerciseAfterMidnight } from "./after-midnight.mjs";
 import { exerciseBrokenFavorites } from "./broken-favorites.mjs";
 import { exerciseChartControls } from "./chart-controls.mjs";
 import { exerciseDayLinks } from "./day-links.mjs";
@@ -63,6 +64,7 @@ import { exerciseZoomButtons } from "./zoom-buttons.mjs";
  * - `throttled`: WEB_GATE_CPU_THROTTLE slows its page.
  * - `publishedLaunchSites`: it sees the launch sites of the distribution, live data in a deployment, instead of the
  *   fixture that every other scenario sees.
+ * - `startTime`: when its page clock starts at the forecast location, instead of 10:00.
  * - `chromeArguments`: more arguments for its browser.
  * - `run`: gets the page: its DevTools `client`, the `origin` and the `appUrl` of the site, the `apiMocks`, and the
  *   `debuggerUrl` of the browser for more pages. What it returns goes to the report.
@@ -284,6 +286,12 @@ export const SCENARIOS = Object.freeze([
     name: "unresponsive-database",
     seconds: 15,
     run: ({ client, appUrl, apiMocks }) => exerciseUnresponsiveDatabase(client, appUrl, apiMocks),
+  },
+  {
+    name: "after-midnight",
+    seconds: 4,
+    startTime: "00:30",
+    run: ({ client, appUrl, apiMocks }) => exerciseAfterMidnight(client, appUrl, apiMocks),
   },
   {
     name: "history-limit",

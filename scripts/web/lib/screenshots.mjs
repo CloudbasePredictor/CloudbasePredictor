@@ -7,6 +7,7 @@ import { delay } from "./util.mjs";
 
 // A scenario that fails all over needs no more to be understood.
 const MAXIMUM_SCREENSHOTS = 5;
+const SCREENSHOT_TIMEOUT_MILLIS = 10_000;
 
 let prefix = "scenario";
 const pending = [];
@@ -24,7 +25,7 @@ export function saveScreenshot() {
   const client = CdpClient.lastUsed;
   if (client === undefined || pending.length === MAXIMUM_SCREENSHOTS) return;
   const file = resolve(screenshotDirectory, `${prefix}${pending.length > 0 ? `-${pending.length + 1}` : ""}.png`);
-  pending.push(client.send("Page.captureScreenshot", { format: "png" })
+  pending.push(client.sendAlone("Page.captureScreenshot", { format: "png" }, SCREENSHOT_TIMEOUT_MILLIS)
     .then(({ data }) => {
       mkdirSync(screenshotDirectory, { recursive: true });
       writeFileSync(file, Buffer.from(data, "base64"));
@@ -35,5 +36,5 @@ export function saveScreenshot() {
 
 /** Waits for the pictures; a browser that hangs gives none. */
 export async function finishScreenshots() {
-  await Promise.race([Promise.all(pending), delay(10_000)]);
+  await Promise.race([Promise.all(pending), delay(SCREENSHOT_TIMEOUT_MILLIS)]);
 }

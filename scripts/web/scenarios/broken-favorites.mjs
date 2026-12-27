@@ -32,7 +32,7 @@ export async function exerciseBrokenFavorites(client, appUrl, apiMocks, debugger
   await clickControlWithMouse(client, "Close", timeout);
 
   // Each tab saves one; both must be in the storage and in the open list of the first tab.
-  const { client: otherTab } = await openMockedPage(debuggerUrl);
+  const { client: otherTab, mocks: otherMocks, errors: otherErrors } = await openMockedPage(debuggerUrl);
   await otherTab.send("Page.navigate", { url: `${url}&name=${encodeURIComponent(MOCK_LOCATION.name)}` });
   await waitForForecastReady(otherTab, config.browser.forecastReadyTimeoutMillis, "second tab");
   await saveShownPlace(otherTab, timeout);
@@ -42,7 +42,9 @@ export async function exerciseBrokenFavorites(client, appUrl, apiMocks, debugger
   const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
   check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
 
-  check("unusual states have no uncaught errors", runtimeExceptions.length === 0, runtimeExceptions.join("; "));
-  check("unusual states have no mock failures", apiMocks.failures.length === 0, apiMocks.failures.join("; "));
+  const errors = [...runtimeExceptions, ...otherErrors];
+  const mockFailures = [...apiMocks.failures, ...otherMocks.failures];
+  check("unusual states have no uncaught errors", errors.length === 0, errors.join("; "));
+  check("unusual states have no mock failures", mockFailures.length === 0, mockFailures.join("; "));
   return { stored };
 }

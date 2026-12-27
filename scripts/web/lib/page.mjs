@@ -1,3 +1,4 @@
+import { BrowserGoneError } from "./cdp-client.mjs";
 import { STATE_SUFFIXES, config } from "./config.mjs";
 import { settledReadings } from "./run-state.mjs";
 import { delay } from "./util.mjs";
@@ -42,6 +43,7 @@ export async function waitForExpression(client, expression, timeoutMillis, label
     try {
       if (await evaluate(client, `Boolean(${expression})`)) return;
     } catch (error) {
+      if (error instanceof BrowserGoneError) throw error;
       lastError = error;
     }
     await delay(100);

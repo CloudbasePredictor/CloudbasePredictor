@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { SCENARIOS } from "../scenarios/index.mjs";
 import {
@@ -48,6 +49,18 @@ test("the scenarios of the gate have names of their own", () => {
   }
 });
 
+test("every file of scenarios/ is a scenario of index.mjs", () => {
+  const directory = new URL("../scenarios/", import.meta.url);
+  const files = readdirSync(directory).filter((file) => file !== "index.mjs").sort();
+  const index = readFileSync(new URL("index.mjs", directory), "utf8");
+  const imports = [...index.matchAll(/^import \{([^}]+)\} from "\.\/([^"]+)";$/gmu)];
+  assert.deepEqual(imports.map(([, , file]) => file).sort(), files);
+  // An import that no scenario calls would run nothing.
+  for (const name of imports.flatMap(([, names]) => names.split(",").map((one) => one.trim()))) {
+    assert.ok(index.includes(`${name}(`), name);
+  }
+});
+
 test("a scenario that measures time runs by itself, the others side by side with the longest first", async () => {
   const running = new Set();
   const started = [];
@@ -91,6 +104,30 @@ test("a failed scenario does not stop the others and runs once more after them",
   assert.deepEqual(heard, ["broken 1 false", "flaky 1 false", "good 1 true", "broken 2 false", "flaky 2 true"]);
   assert.deepEqual(results.map(({ outcome }) => outcome), ["failed", "flaky", "passed"]);
   assert.deepEqual(results[0].attempts.map(({ failures }) => failures), [["no browser"], ["no browser"]]);
+});
+
+test("once the gate stops, what did not run has failed and nothing runs again", async () => {
+  const stop = new AbortController();
+  const started = [];
+  const results = await runScenarios([{ name: "done" }, { name: "cut" }, { name: "late" }], {
+    jobs: 1,
+    signal: stop.signal,
+    runAttempt: async ({ name }) => {
+      started.push(name);
+      if (name === "done") return PASSED;
+      stop.abort(new Error("limit"));
+      return failedWith("stopped: limit");
+    },
+  });
+  assert.deepEqual(started, ["done", "cut"]);
+  assert.deepEqual(results.map(({ outcome }) => outcome), ["passed", "failed", "failed"]);
+  assert.equal(describeResults(results), [
+    "FAILED scenario cut: failed once",
+    "  - attempt 1: stopped: limit",
+    "FAILED scenario late: not run: limit",
+    "3 scenarios: 1 passed, 0 flaky, 2 failed",
+  ].join("\n"));
+  assert.match(summarizeForJob(results), /- `late` failed\n {2}- not run: limit/);
 });
 
 test("only a pass at the first attempt counts as passed", () => {

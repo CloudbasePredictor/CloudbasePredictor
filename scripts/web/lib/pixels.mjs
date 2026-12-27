@@ -30,9 +30,9 @@ export async function captureChart(client, rendererName, width) {
   return capturePixels(client, { ...bounds, width: width ?? bounds.width });
 }
 
-export async function countDarkPixels(client, clip) {
-  const { pixels } = await readPixels(client, clip);
-  return pixels.filter((pixel) => Math.max(...pixel) < 110).length;
+/** Whether a pixel is as dark as the crosshair of a map or a letter. */
+export function isDark(pixel) {
+  return Math.max(...pixel) < 110;
 }
 
 /** The screen inside [clip] as [red, green, blue] per pixel, row by row. */

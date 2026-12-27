@@ -143,3 +143,9 @@ test("the pages of the gate start at ten in the morning, whenever it runs", () =
     assert.equal(berlin.format(wallMillis + pageClockOffsetMillis(wallMillis)), page, wall);
   }
 });
+
+test("a scenario can start its pages at another time of the same day", () => {
+  const wallMillis = Date.parse("2026-12-26T22:59:59Z");
+  const page = new Date(wallMillis + pageClockOffsetMillis(wallMillis, "00:30"));
+  assert.equal(page.toISOString(), "2026-12-25T23:30:00.000Z");
+});

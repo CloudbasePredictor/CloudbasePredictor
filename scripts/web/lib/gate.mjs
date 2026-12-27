@@ -5,6 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSnapshot, writeSnapshot } from "../../launch-sites/build-snapshot.mjs";
 import { SCENARIOS } from "../scenarios/index.mjs";
+import { removeTemporary } from "./chrome.mjs";
 import {
   config,
   configPath,
@@ -21,6 +22,9 @@ import { formatBytes, toPosix } from "./util.mjs";
 
 // As on a runner of GitHub. More pages at a time than processors only make each one slower.
 const DEFAULT_MAXIMUM_JOBS = 4;
+// With the 10 minutes before it in the job on GitHub, well within the 30 of that job: a job that is cut off has no report.
+const LIMIT_MINUTES = 12;
+const EXIT_CODES = Object.freeze({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 });
 const WORKER = fileURLToPath(new URL("scenario-worker.mjs", import.meta.url));
 
 /** Runs the scenarios that [options] ask for and gives the exit code: 0 when each passed, also at the second attempt. */
@@ -48,6 +52,16 @@ export async function runGate(options) {
   // Pictures of an earlier run would pass for those of this one.
   rmSync(screenshotDirectory, { recursive: true, force: true });
   const sharedDirectory = mkdtempSync(join(tmpdir(), "cloudbase-web-gate-shared-"));
+  const stop = new AbortController();
+  const limit = setTimeout(
+    () => stop.abort(new Error(`the gate reached its limit of ${LIMIT_MINUTES} minutes`)), LIMIT_MINUTES * 60_000,
+  );
+  let stoppedBy;
+  const onSignal = (signal) => {
+    stoppedBy ??= signal;
+    stop.abort(new Error(`the gate was stopped by ${signal}`));
+  };
+  for (const signal of Object.keys(EXIT_CODES)) process.on(signal, onSignal);
   const started = performance.now();
   let results;
   try {
@@ -58,11 +72,13 @@ export async function runGate(options) {
     );
     results = await runScenarios(scenarios, {
       jobs,
-      runAttempt: (scenario, number) => runInWorker(scenario, number, sharedDirectory),
+      runAttempt: (scenario, number) => runInWorker(scenario, number, { sharedDirectory, signal: stop.signal }),
       onAttempt: printAttempt,
+      signal: stop.signal,
     });
   } finally {
-    rmSync(sharedDirectory, { recursive: true, force: true });
+    clearTimeout(limit);
+    removeTemporary(sharedDirectory);
   }
   const millis = Math.round(performance.now() - started);
   const passed = results.every(({ outcome }) => outcome !== "failed");
@@ -86,14 +102,27 @@ export async function runGate(options) {
   const summary = summarizeForJob(results);
   if (summary && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   console.log(`Browser release gate ${passed ? "passed" : "failed"} in ${(millis / 1_000).toFixed(1)} s, ${jobs} at a time.`);
+  for (const signal of Object.keys(EXIT_CODES)) process.off(signal, onSignal);
+  if (stoppedBy) return EXIT_CODES[stoppedBy];
   return passed ? 0 : 1;
 }
 
-/** One attempt in a process and a browser of its own, whose output comes with the result. */
-function runInWorker(scenario, number, sharedDirectory) {
+/**
+ * One attempt in a process and a browser of its own, whose output comes with the result. The process leads a process
+ * group with its browser in it, and has a directory for temporary files; both go with it, however it ended. It ends at once when [signal] aborts.
+ */
+function runInWorker(scenario, number, { sharedDirectory, signal }) {
   return new Promise((resolve) => {
     const started = performance.now();
-    const child = fork(WORKER, [configPath, "--only", scenario.name], { stdio: ["ignore", "pipe", "pipe", "ipc"] });
+    // A short name: Chromium keeps a socket below it, whose whole path must fit in about 100 characters.
+    const directory = mkdtempSync(join(tmpdir(), "g-"));
+    const child = fork(WORKER, [configPath, "--only", scenario.name], {
+      detached: true,
+      env: { ...process.env, TMPDIR: directory },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    });
+    const killGroup = () => killProcessGroup(child.pid);
+    signal.addEventListener("abort", killGroup);
     let output = "";
     let result;
     for (const stream of [child.stdout, child.stderr]) {
@@ -101,8 +130,14 @@ function runInWorker(scenario, number, sharedDirectory) {
       stream.on("data", (chunk) => { output += chunk; });
     }
     child.on("message", (message) => { result = message; });
-    child.on("close", (code) => {
-      const failures = [`The process of the scenario ended without a result (exit ${code})`];
+    child.on("exit", () => {
+      signal.removeEventListener("abort", killGroup);
+      killGroup();
+    });
+    child.on("close", (code, endedBy) => {
+      removeTemporary(directory);
+      const failures = [signal.aborted ? `stopped: ${signal.reason.message}`
+        : `The process of the scenario ended without a result (${endedBy ?? `exit ${code}`})`];
       resolve({
         ...(result ?? { passed: false, failures }),
         millis: Math.round(performance.now() - started),
@@ -111,6 +146,15 @@ function runInWorker(scenario, number, sharedDirectory) {
     });
     child.send({ attempt: number, sharedDirectory });
   });
+}
+
+function killProcessGroup(leader) {
+  try {
+    process.kill(-leader, "SIGKILL");
+  } catch (error) {
+    // Nothing of it is left.
+    if (error.code !== "ESRCH") throw error;
+  }
 }
 
 function printAttempt({ name }, attempt, number) {

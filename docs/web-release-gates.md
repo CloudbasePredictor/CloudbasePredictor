@@ -39,11 +39,14 @@ node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
 - A failed scenario runs once more after the others. When it then passes, the gate passes
   and names it as `FLAKY` with its first failure, in the output, in `browser.json` and in
   the job summary on GitHub. Treat it as a defect of the check or of the app.
+- After 12 minutes the gate stops, reports the scenarios that did not run as failed and
+  ends with code 1, before the job limit cuts off its report. It also stops its scenarios
+  and their browsers on Ctrl+C and SIGTERM.
 - All scenarios see the launch sites of `scripts/launch-sites/fixtures/sample.geojson`, one
   of them 120 m from the test favorite, whatever the distribution contains. Only
   `published-launch-sites` sees those of the distribution, which are live data in a deployment.
-- The clock of every page starts at 10:00 today at the forecast location and goes on from
-  there (`lib/page-clock.mjs`); the mocks date their answers by it.
+- The clock of every page starts at 10:00 today at the forecast location, or at the
+  `startTime` of its scenario, and goes on from there (`lib/page-clock.mjs`); the mocks date their answers by it.
 
 To add a scenario, write its function in `scripts/web/scenarios/` and add it to `index.mjs`.
 
@@ -291,8 +294,12 @@ The browser gate verifies:
   the map, which still share one entry;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
   in two tabs, and the message that a favorite was not stored;
-- in every scenario: uncaught exceptions, errors logged to the console, requests that the
-  mocks do not expect, and any request to ParaglidingEarth.
+- the days half an hour after midnight at the forecast location, while the browser is still
+  on the day before: they start with the local today;
+- in every scenario, on its own page: uncaught exceptions, errors logged to the console,
+  requests that the mocks do not expect, and any request to ParaglidingEarth. Of the two
+  scenarios with a further page, `broken-favorites` checks the exceptions and requests of
+  its second tab too; `startup-page` causes errors on its page and checks how it answers.
 
 Forecast requests are fulfilled through CDP so the release gate does not depend
 on Open-Meteo availability or mutable live data. Forecast responses use the
