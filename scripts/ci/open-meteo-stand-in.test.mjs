@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
 import test from 'node:test';
-import { createStandIn, forecastAnswer } from './open-meteo-stand-in.mjs';
+import { createStandIn, forecastAnswer, recordedAnswer } from './open-meteo-stand-in.mjs';
 
 const recording = JSON.parse(fs.readFileSync(
   new URL('../../app/src/main/assets/simulated/brauneck_showcase.json', import.meta.url), 'utf8',
@@ -25,9 +25,24 @@ test('moves the recorded days to today and repeats them for a longer forecast', 
   assert.equal(answer.timezone, 'Etc/GMT+10');
 });
 
+test('answers with the recording of the asked place, its dates and values unchanged', () => {
+  const place = (latitude, longitude) => ({
+    latitude, longitude, hourly: { time: Array.from({ length: 48 }, (_, hour) => `hour ${hour}`), pressure_msl: Array(48).fill(1013) },
+  });
+  const pair = [place(45.99, 8.95), place(47.47, 8.54)];
+  const recordings = [place(43.96, 6.52), pair];
+  const answer = recordedAnswer(recordings, query('latitude=43.975&longitude=6.52&hourly=pressure_msl,not_recorded&forecast_days=1'));
+  assert.deepEqual(answer.hourly.time, recordings[0].hourly.time.slice(0, 24));
+  assert.deepEqual(answer.hourly.pressure_msl, Array(24).fill(1013));
+  assert.deepEqual(answer.hourly.not_recorded, Array(24).fill(null));
+  assert.equal(recordedAnswer(recordings, query('latitude=46.0,47.48&longitude=8.96,8.54&hourly=pressure_msl&forecast_days=2')).length, 2);
+  assert.equal(recordedAnswer(recordings, query('latitude=43.975&longitude=6.52&hourly=pressure_msl&forecast_days=3')), null);
+  assert.equal(recordedAnswer(recordings, query('latitude=10&longitude=6.52&hourly=pressure_msl&forecast_days=1')), null);
+});
+
 test('refuses every other host', async (t) => {
   const lines = [];
-  const server = createStandIn({ recording, log: (line) => lines.push(line) });
+  const server = createStandIn({ answerTo: () => null, log: (line) => lines.push(line) });
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   t.after(() => server.close());
   const ask = (request) => new Promise((resolve, reject) => {

@@ -18,70 +18,40 @@ The data attributions follow the About screen
 
 ## Phone screenshots
 
-1080×1920 (9:16), opaque 24-bit PNG: a caption and the app in a phone frame. The
-app is captured from a release build on an emulator with a clean status bar
-(System UI demo mode, clock 10:30).
+One set of eight pictures for Google Play, F-Droid (the same files in
+`fastlane/metadata/android/en-US/images/phoneScreenshots/`) and the README, which
+shows the files of this directory. 1080×1920 (9:16), opaque 24-bit PNG: a caption
+and the app in a phone frame, captured from the published 1.11.0.
 
-| File | Shows |
-|---|---|
-| `01-map-launch-sites.png` | Map around Lake Lucerne with ParaglidingEarth launch sites and favourites |
-| `02-launch-site-card.png` | Brauneck launch-site card |
-| `03-thermic-forecast.png` | Thermic view: updraft, thermal top, cloud layer |
-| `04-stuve-sounding.png` | Sounding (Skew-T log-P) view |
-| `05-wind-forecast.png` | Wind view with freezing level and cumulus base |
-| `06-cloud-forecast.png` | Cloud, sunshine, radiation and rain view |
-| `07-favourites.png` | Favourites list |
-| `08-stuve-sounding-dark.png` | Sounding view in the dark theme |
+| File | Shows | Data |
+|---|---|---|
+| `01-map.png` | Launch sites and favourites around Lake Lucerne | live map tiles, launch sites of the APK |
+| `02-favourites.png` | Favourites with the coming days, nearest first | Simulated source |
+| `03-thermic.png` | Thermic view, Saint-André, 17 June 2025 | recorded day |
+| `04-wind-foehn.png` | Wind with the foehn strip, Gurschen, 23 October 2025 | recorded day |
+| `05-foehn-sheet.png` | Foehn sheet of the same day | recorded day |
+| `06-sounding.png` | Sounding (Skew-T log-P), Saint-André, 17 June 2025 | recorded day |
+| `07-clouds.png` | Clouds, sun and rain, Brauneck | Simulated source |
+| `08-dark.png` | Wind in the dark theme, Saint-André, 17 June 2025 | recorded day |
 
-The same captures make two more sets:
+How the captures are made:
 
-- `fastlane/metadata/android/en-US/images/phoneScreenshots/` for F-Droid: thermic,
-  wind, sounding and cloud views in the light and the dark theme, without a frame.
-- `docs/screenshots/` for the README: the same views in a phone frame, a sounding
-  with a point selected, and the web version in a browser window. The web pictures
-  come from `build/store/raw/web-light.png` and `web-dark.png`, which
-  `scripts/store/capture-web.mjs` takes from the published site with the
-  Simulated days, and are skipped when those are missing.
-
-How the script works:
-
-- It installs the APK on a clean state (uninstall, then `adb install -g`) and
-  drives the app with uiautomator dumps and `adb shell input` events.
-- Forecast views use the app's **Simulated** data source (Settings > Data
-  source): five recorded Open-Meteo ICON Seamless days for Brauneck
-  (`app/src/main/assets/simulated/`), whose dates the app moves to today. Each
-  view is taken on the day that shows it best (`FORECAST_VIEWS`): thermic and
-  the sounding on the thermals day, wind with the foehn strip on the foehn day,
-  clouds on the thunderstorm day. While those views are
-  captured, the device clock is set to 18 April 2026 10:30 Europe/Berlin, which
-  fixes the day chips and the status bar; the clock and time zone are restored
-  afterwards.
-- The map and launch-site views use live map tiles (OpenFreeMap), so the
-  device needs network access. Launch sites come from the snapshot bundled in
-  the APK.
-- The map camera is positioned with test location providers
-  (`cmd location providers`) and the app's "Near me" button, then
-  zoomed with mouse-wheel events.
-- Favourites are added through "Add manually" in the list of places: first
-  the showcase places of the Simulated data (Wallberg, Blomberg, Herzogstand,
-  Nebelhorn, Bassano), each with a week of its own; Brauneck is saved with the
-  forecast-screen star. The list of places (07) is taken on the simulated day
-  with the device location in Lenggries, below the Brauneck, after a tap on
-  "Load forecast" of each row that asks for it. The three Swiss summits of the
-  map overview (01) are saved only after that.
-- The dark views start from a second clean installation, so both themes show the
-  same altitude range.
-- Raw captures go to `build/store/raw/`; the script converts them to opaque
-  24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
-  device to `build/store/fonts/` for the feature graphic.
-
-The screenshots were captured from the published 1.11.0 on a 1080×1920 emulator
-at density 420.
-
-**Map rendering on the software-GL emulator.** Master patches the MapLibre
-shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
-place labels) draw on SwiftShader, so a release build from master renders them
-on an emulator.
+- `scripts/store/capture-pictures.sh` starts a local stand-in for Open-Meteo on the
+  emulator, as the update check of the CI does (`scripts/ci/stand-in-device.sh`).
+  It answers with the days in `scripts/store/recorded-days/`, unchanged, while the
+  device clock is set to their first day. Forecasts do not come from the real service.
+- The Simulated source (Settings > Data source) shows the recorded days that ship
+  with the app (`app/src/main/assets/simulated/`).
+- `scripts/store/capture-screenshots.mjs` drives the app with uiautomator dumps and
+  `adb shell input` events, with a clean status bar (System UI demo mode, 10:30). It
+  captures every view in the light and the dark theme at 1080×2400 to
+  `build/store/raw/`; the landing page uses the same captures.
+- Clock, time zone, screen size, proxy and trust store are restored at the end, and
+  the app is uninstalled. If the script says that something was not undone, reboot
+  the emulator.
+- The web pictures of the README (`docs/screenshots/`) come from
+  `scripts/store/capture-web.mjs`, which takes them from the published site with the
+  Simulated days. They are kept as they are when those captures are missing.
 
 ## Feature graphic and icon
 
@@ -92,8 +62,8 @@ on an emulator.
   `fastlane/metadata/android/en-US/images/icon.png` for F-Droid.
 - `images/featureGraphic.png`: an HTML template rendered with Playwright
   Chromium: brand colours from `ui/theme/Color.kt`, the icon above, and the
-  screenshots `03-thermic-forecast.png` and `01-map-launch-sites.png` in phone
-  frames. Saved as a 24-bit PNG without an alpha channel.
+  captures of the thermic view and the map in phone frames. Saved as a 24-bit PNG
+  without an alpha channel.
 
 The web app's `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` and
 `icon-512.png` in `webApp/src/wasmJsMain/resources/` are drawn the same way.
@@ -112,46 +82,28 @@ bitmaps for Android 7.1 and the store icon.
 
 ## Regenerate
 
-Requirements: JDK and Android SDK for the build, Node.js with the repository's
-`npm ci` (Playwright and its Chromium), ImageMagick 7 (`magick`), and a
-1080×1920 emulator or device that `adb` can reach. If several devices are
-connected, set `ANDROID_SERIAL`.
+Requirements: Node.js with the repository's `npm ci` (Playwright and its Chromium),
+ImageMagick 7 (`magick`), OpenSSL 3.4 or later, and an x86_64 emulator with root
+(a "Google APIs" or AOSP image), 1080 pixels wide at density 420, that `adb` can
+reach. If several devices are connected, set `ANDROID_SERIAL`.
 
-1. Build and sign a release APK from master. A throwaway signing key is enough:
+1. Download the published APK:
 
    ```bash
-   git fetch origin master
-   git worktree add --detach ../wt-store-capture origin/master
-   cd ../wt-store-capture
    mkdir -p build/store
-   keytool -genkeypair -keystore build/store/capture.keystore -storepass capture -keypass capture \
-     -alias capture -keyalg RSA -keysize 2048 -validity 30 -dname CN=capture
-   KEYSTORE_PATH="$PWD/build/store/capture.keystore" KEYSTORE_PASSWORD=capture KEY_ALIAS=capture \
-     ./gradlew :app:assembleRelease
+   gh release download --repo CloudbasePredictor/CloudbasePredictor --pattern '*_x86_64.apk' --dir build/store
    ```
 
-   The APK for an x86_64 emulator is
-   `app/build/outputs/apk/release/CloudbasePredictor_v1.11.0_x86_64.apk`
-   (the version in the name follows `versionName`).
-
-2. Capture the screenshots (about 15–20 minutes on a software-rendered
-   emulator), from the repository that holds `docs/store/`:
+2. Capture the app (about 25 minutes on a software-rendered emulator) and the web
+   version for the README (about half a minute):
 
    ```bash
    npm ci
-   node scripts/store/capture-screenshots.mjs \
-     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.11.0_x86_64.apk
-   ```
-
-   The script uninstalls the app first, so its data on the device is lost.
-
-   Capture the web version for the README (about half a minute):
-
-   ```bash
+   bash scripts/store/capture-pictures.sh build/store/CloudbasePredictor_v1.11.0_x86_64.apk
    node scripts/store/capture-web.mjs
    ```
 
-3. Render the framed screenshots, the icon and the feature graphic:
+3. Render the picture set, the icon and the feature graphic:
 
    ```bash
    node scripts/store/render-graphics.mjs
