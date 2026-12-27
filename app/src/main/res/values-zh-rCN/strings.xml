@@ -275,7 +275,7 @@
     <string name="help_thermic_pressure_levels_line">灰色虚线 — 原始气压层</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Skew-T log-P 图</string>
+    <string name="help_stuve_title">Stüve 图 (Skew-T log-P)</string>
     <string name="help_stuve_summary">某一预报时刻的垂直探空。越往上海拔越高；气压向上递减。</string>
     <string name="help_stuve_lines_title">线条：</string>
     <string name="help_stuve_temperature_line">红色 — 气温</string>

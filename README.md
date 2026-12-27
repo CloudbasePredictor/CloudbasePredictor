@@ -61,7 +61,7 @@ Google Play releases go to a closed test first. To join it:
 
 - **Thermic forecast** — thermal strength, thermal top, and cloudbase estimates across the day
 - **Wind forecast** — wind speed and direction at every pressure level, colour-coded
-- **Stüve diagram** — classic atmospheric sounding plot with temperature and dew-point profiles
+- **Stüve diagram** — atmospheric sounding with temperature and dew-point profiles (strictly speaking a Skew-T log-P; many pilots call it Stüve)
 - **Cloud forecast** — cloud cover at low, mid, and high levels
 - **Multiple models** — ICON Seamless, ICON D2, GFS Seamless, and more via Open-Meteo
 - **Favourite places** — save your flying sites, switch between them instantly, and choose whether Favorites opens on startup
