@@ -16,9 +16,8 @@
 # Only real data is ever saved, so a local stand-in answers for Open-Meteo (open-meteo-stand-in.mjs).
 # The candidate downloads one forecast from it too: that runs Ktor, OkHttp and the decoding in the
 # minified build. The network of the emulator is off all the time and the stand-in is its HTTP
-# proxy, so no request can reach the real service. The app trusts it through a CA made for this run,
-# which root adds to what the zygote sees of the system's trust store. Emulators only. Root reads
-# the files of the app and never writes them. Every exit undoes the changes and checks that.
+# proxy, so no request can reach the real service (stand-in-device.sh). Emulators only. Root reads the
+# files of the app and never writes them. Every exit undoes the changes and checks that.
 #
 # Usage: update-check.sh CANDIDATE.apk RELEASES_DIR [output dir]
 #   RELEASES_DIR   as earlier-releases.mjs writes it; default output: app/build/reports/release-smoke/update
@@ -33,6 +32,8 @@ TITLE="Update check"
 mkdir -p "$OUT"
 # shellcheck source=scripts/ci/app-walk.sh
 . "$HERE/app-walk.sh"
+# shellcheck source=scripts/ci/stand-in-device.sh
+. "$HERE/stand-in-device.sh"
 
 # What the steps look for: texts or content descriptions. They are the same in every release so far;
 # when a screen changes, add its new label here with "|" and keep the old one for earlier releases.
@@ -58,20 +59,12 @@ FIRST_AT="45.0,-30.0"
 SECOND=Bravo
 SECOND_AT="46.0,-31.0"
 
-PORT=18080
-DEVICE_CA=/data/local/tmp/update-check-ca
-DEVICE_STAND_IN=/data/local/tmp/open-meteo-stand-in
-TRUST_STORE=/apex/com.android.conscrypt/cacerts
 SERVED=""
 work=""
-stand_in=""
 changed=""
 
-[ "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1 ] || [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] \
-  || fail "this check changes the trust store and runs on an emulator only"
+require_emulator
 [ -s "$RELEASES" ] || fail "no earlier release to update from ($RELEASES)"
-
-set_proxy() { adb shell settings put global http_proxy "$1"; }
 
 # Without an active network nothing but the proxy on the loopback can be reached.
 network() {
@@ -91,62 +84,13 @@ network() {
   done
 }
 
-# Adds a throwaway CA to the trust store as the zygote, and so every app started from now on, sees it.
-trust_stand_in() {
-  local hash
-  openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout "$work/ca.key" -out "$work/ca.pem" \
-    -subj "/CN=Update check $(date +%s)" -addext "basicConstraints=critical,CA:TRUE" 2>/dev/null
-  openssl req -newkey rsa:2048 -nodes -keyout "$work/site.key" -out "$work/site.csr" \
-    -subj "/CN=api.open-meteo.com" 2>/dev/null
-  printf 'subjectAltName=DNS:api.open-meteo.com\nextendedKeyUsage=serverAuth\n' > "$work/site.ext"
-  openssl x509 -req -days 2 -in "$work/site.csr" -CA "$work/ca.pem" -CAkey "$work/ca.key" -CAcreateserial \
-    -extfile "$work/site.ext" -out "$work/site.pem" 2>/dev/null
-  hash="$(openssl x509 -in "$work/ca.pem" -noout -subject_hash_old)"
-  adb shell "mkdir $DEVICE_CA && mount -t tmpfs tmpfs $DEVICE_CA && cp $TRUST_STORE/* $DEVICE_CA/"
-  adb push "$work/ca.pem" "$DEVICE_CA/$hash.0" >/dev/null
-  adb shell "chmod 755 $DEVICE_CA && chmod 644 $DEVICE_CA/* \
-    && chcon u:object_r:system_security_cacerts_file:s0 $DEVICE_CA $DEVICE_CA/* \
-    && for pid in \$(pidof zygote64 zygote); do \
-      nsenter --mount=/proc/\$pid/ns/mnt -- mount --bind $DEVICE_CA $TRUST_STORE || exit 1; done"
-}
-
-start_stand_in() {
-  local deadline=$((SECONDS + 30))
-  node "$HERE/open-meteo-stand-in.mjs" "$work/site.pem" "$work/site.key" \
-    "$HERE/../../app/src/main/assets/simulated/brauneck_showcase.json" "$work/requests.log" "$PORT" > "$work/stand-in.txt" 2>&1 &
-  stand_in=$!
-  until grep -q '^ready$' "$work/stand-in.txt"; do
-    if [ "$SECONDS" -ge "$deadline" ] || ! kill -0 "$stand_in" 2>/dev/null; then
-      cat "$work/stand-in.txt"
-      fail "the stand-in for Open-Meteo did not start"
-    fi
-    sleep 0.5
-  done
-}
-
 # Undoes everything and then looks: a proxy or a CA left behind on a shared emulator fails the run.
 # shellcheck disable=SC2317,SC2329 # called by the EXIT trap in app-walk.sh
 undo_device() {
-  local left="" trusting state
-  # An app that was started meanwhile keeps its own view of the mounts, so every process counts.
-  trusting="trusting() { for m in /proc/[0-9]*/mounts; do if grep -q ' $TRUST_STORE tmpfs' \$m; then \
-    m=\${m#/proc/}; echo \${m%/mounts}; fi; done 2>/dev/null; }"
+  local left=""
   if [ -n "$changed" ]; then
-    adb uninstall "$PKG" >/dev/null 2>&1
-    # The setting ":0" is what makes the system drop the proxy; deleting the value alone does not.
-    set_proxy :0
-    adb shell "settings delete global http_proxy; settings delete global global_http_proxy_host; \
-      settings delete global global_http_proxy_port" >/dev/null
-    [ -z "$stand_in" ] || kill "$stand_in" 2>/dev/null
-    adb shell "$trusting; [ ! -f $DEVICE_STAND_IN/pid ] || kill \$(cat $DEVICE_STAND_IN/pid); rm -rf /data/local/tmp/open-meteo-stand-in; \
-      for pid in \$(pidof zygote64 zygote) \$(trusting); do \
-        nsenter --mount=/proc/\$pid/ns/mnt -- umount -l $TRUST_STORE; done; \
-      umount -l $DEVICE_CA; rmdir $DEVICE_CA" >/dev/null 2>&1
+    left="$(undo_stand_in)"
     [ -n "$was_offline" ] || network on || left="$left network"
-    case "$(adb shell settings get global http_proxy | tr -d '\r')" in null|:0) ;; *) left="$left proxy" ;; esac
-    state="$(adb shell dumpsys connectivity)" || left="$left unknown-proxy"
-    ! grep -q "127\.0\.0\.1.*$PORT" <<< "$state" || left="$left active-proxy"
-    [ -z "$(adb shell "$trusting; trusting")" ] || left="$left CA"
     [ -n "$was_root" ] || { adb unroot >/dev/null; adb wait-for-device; }
   fi
   [ -z "$work" ] || rm -rf /tmp/cloudbase-update-check
@@ -294,7 +238,7 @@ check_from() {
   echo "== v$version (schema $schema)"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install --no-incremental "$apk" >/dev/null
-  set_proxy "127.0.0.1:$PORT"
+  set_proxy "127.0.0.1:$STAND_IN_PORT"
   fill "$version"
   # Leaving the app first lets it write its preferences, as before any update from a store.
   adb shell input keyevent KEYCODE_HOME
@@ -328,7 +272,7 @@ check_from() {
   if [ -n "$encrypted" ]; then
     ! has_file databases/cloudbase_predictor.db || fail "the encrypted database of v$version is still there after the update"
     after="$(describe_database)"
-    set_proxy "127.0.0.1:$PORT"
+    set_proxy "127.0.0.1:$STAND_IN_PORT"
     lost="after the update from v$version the favorite $FIRST does not load its forecast"
   else
     after="$(describe_database)"
@@ -348,7 +292,7 @@ check_from() {
     || fail "the app got a forecast from the stand-in while it should be offline; see stand-in.log"
 
   # A new forecast over the network path, through the stand-in.
-  set_proxy "127.0.0.1:$PORT"
+  set_proxy "127.0.0.1:$STAND_IN_PORT"
   adb shell input keyevent KEYCODE_BACK
   open_favorites
   step tap label "$SECOND"
@@ -369,12 +313,10 @@ mkdir -m 700 /tmp/cloudbase-update-check \
   || fail "/tmp/cloudbase-update-check exists: another run is using it or was killed; delete it if none is running"
 work=/tmp/cloudbase-update-check
 changed=1
-adb root >/dev/null
-adb wait-for-device
-[ "$(adb shell id -u | tr -d '\r')" = 0 ] || fail "adb root does not work on this emulator image"
+root_adb
 network off || fail "the network of the emulator did not go off"
-trust_stand_in
-start_stand_in
+trust_stand_in -days 2
+start_stand_in "$HERE/../../app/src/main/assets/simulated/brauneck_showcase.json" "$work/requests.log"
 CANDIDATE="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$HERE/../../app/build.gradle.kts")"
 checked=0
 while IFS=$'\t' read -r version schema apk _ <&3; do
