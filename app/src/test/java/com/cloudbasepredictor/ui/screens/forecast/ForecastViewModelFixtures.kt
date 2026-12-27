@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
@@ -15,6 +16,7 @@ import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
@@ -63,6 +65,7 @@ internal object ForecastViewModelFixtures {
         favorites: List<SavedPlace> = emptyList(),
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState: DeviceLocationState = DeviceLocationState(),
+        stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -78,6 +81,7 @@ internal object ForecastViewModelFixtures {
                 visibleTopAltitudeKm.value = value
             }
         },
+        stuveHours = stuveHours,
         mapLayerRepository = object : MapLayerRepository {
             override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
             override fun selectLayer(layer: MapLayerPreference) {

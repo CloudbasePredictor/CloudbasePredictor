@@ -3,14 +3,14 @@ package com.cloudbasepredictor.model
 /**
  * A forecast that a link opens in the web app. [date] (yyyy-MM-dd) names the day. Without it, as in links
  * of earlier versions, [dayIndex] counts from the first day that is not over at [location] when the link
- * is opened.
+ * is opened. Without an [hour] the Stüve chart opens at the one last chosen for the place, else at [DEFAULT_HOUR].
  */
 data class ForecastLink(
     val location: PlaceLocation,
     val model: ForecastModel = ForecastModel.ICON_SEAMLESS,
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
-    val hour: Int = DEFAULT_HOUR,
+    val hour: Int? = null,
     val date: String? = null,
 ) {
     /** The link into the published web app. */
@@ -24,7 +24,7 @@ data class ForecastLink(
             add("model" to model.apiName)
             add("view" to mode.name.lowercase())
             add(date?.let { "date" to it } ?: ("day" to dayIndex.coerceIn(DAY_INDICES).toString()))
-            add("hour" to hour.coerceIn(HOURS).toString())
+            hour?.let { add("hour" to it.coerceIn(HOURS).toString()) }
         }
         return parameters.joinToString("&") { (key, value) -> "$key=${percentEncode(value)}" }
     }

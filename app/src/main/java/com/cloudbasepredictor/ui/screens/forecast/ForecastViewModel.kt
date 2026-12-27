@@ -15,6 +15,7 @@ import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.forecast.expiresAtMillis
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
@@ -33,6 +34,7 @@ import com.cloudbasepredictor.data.places.PlacesOverviewState
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
@@ -86,6 +88,7 @@ class ForecastViewModel(
     private val forecastModeRepository: ForecastModeRepository,
     private val forecastModelRepository: ForecastModelRepository,
     private val forecastViewportRepository: ForecastViewportRepository,
+    private val stuveHours: StuveHourStore,
     private val mapLayerRepository: MapLayerRepository,
     private val unitSettingsRepository: UnitSettingsRepository,
     foehnStates: FoehnStateSource,
@@ -104,7 +107,8 @@ class ForecastViewModel(
             visibleTopAltitudeKm = forecastViewportRepository.visibleTopAltitudeKm.value,
         ),
     )
-    private val stuveHour = savedState.getMutableStateFlow("stuve_hour", 12)
+    /** The hour chosen for the place on screen; [stuveHours] keeps it. */
+    private val stuveHour = MutableStateFlow(ForecastLink.DEFAULT_HOUR)
     private val mapPanelExpanded = savedState.getMutableStateFlow("map_panel_expanded", false)
 
     /** True when the user left the map below the charts open. */
@@ -437,6 +441,7 @@ class ForecastViewModel(
     }
 
     fun setPlaceLocation(location: PlaceLocation) {
+        stuveHour.value = stuveHours.hourFor(location)
         placeLocation.value = location
     }
 
@@ -498,7 +503,9 @@ class ForecastViewModel(
     }
 
     fun updateStuveHour(hour: Int) {
-        stuveHour.value = hour.coerceIn(6, 22)
+        val location = placeLocation.value ?: return
+        stuveHours.choose(location, hour)
+        stuveHour.value = stuveHours.hourFor(location)
     }
 
     fun setMapPanelExpanded(isExpanded: Boolean) {

@@ -103,8 +103,8 @@ internal class PaneNavigator(
         when {
             entry?.destination?.route != TopLevelDestination.Forecast.route ->
                 navController.navigate(TopLevelDestination.forecastRoute(location, date)) { launchSingleTop = true }
-            // The open screen stays as it is and only loads the other place: the day, the hour and the map
-            // panel stay, and Back leaves the forecast as before.
+            // The open screen stays as it is and only loads the other place: the day and the map panel
+            // stay, and Back leaves the forecast as before.
             else -> {
                 entry.moveForecastTo(location, date)
                 entry.markOpenedOnce(false)

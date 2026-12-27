@@ -37,6 +37,25 @@ class WebPaneNavigationTest {
     }
 
     @Test
+    fun theHourOfALinkLastsUntilAPlaceIsOpenedAgain() {
+        route = route.copy(hour = 15)
+        navigation().openForecast(place, WebForecastDay(2, "2026-07-12"))
+        assertEquals(15, route.hour, "the forecast was open")
+
+        navigation().closeForecast()
+        navigation().openForecast()
+        assertEquals(15, route.hour, "the rail returns to the forecast of the link")
+
+        navigation().closeForecast()
+        navigation().openForecast(place)
+        assertEquals(null, route.hour)
+
+        route = route.copy(hour = 15)
+        navigation().followMap(place.copy(latitude = 48.0))
+        assertEquals(null, route.hour)
+    }
+
+    @Test
     fun closedPanesComeBackFromTheRail() {
         assertEquals(VisiblePanes(forecast = true, map = true), navigation().visiblePanes)
 
