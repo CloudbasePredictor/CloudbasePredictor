@@ -624,9 +624,10 @@ try {
   await evaluate(browser, "globalThis.__cloudbaseCopiedText = null");
   await clickAccessibleControl(browser, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(browser, "Copy link", config.browser.interactionTimeoutMillis);
-  // The address of today follows the calendar; a link that is sent names the day.
+  // The address of today follows the calendar and names no hour that nobody chose; a link that is sent names
+  // the day and the hour on the screen.
   const confirmedDay = firstShownDay(confirmedForecastAccessibility, apiMocks.today);
-  const expectedShareUrl = `${baseUrl}${confirmedHash}`.replace("day=0", `date=${confirmedDay}`);
+  const expectedShareUrl = `${baseUrl}${confirmedHash}&hour=12`.replace("day=0", `date=${confirmedDay}`);
   await waitForExpression(
     browser,
     `globalThis.__cloudbaseCopiedText === ${JSON.stringify(expectedShareUrl)}`,
@@ -1017,7 +1018,7 @@ try {
   const terrainRequests = await exerciseTerrainRequests(browser, baseUrl, apiMocks);
   // Drops the saved forecasts at the end; the checks before it rely on theirs.
   const foehn = await exerciseFoehn(browser, baseUrl, apiMocks);
-  await exerciseStuveHour(browser, baseUrl);
+  await exerciseStuveHour(browser, baseUrl, apiMocks);
   await exerciseSettingsOnForecast(browser, baseUrl);
   const aboutLinks = await exerciseAboutLinks(browser, baseUrl);
   await exerciseLicenseDialog(browser, baseUrl);
@@ -4272,7 +4273,7 @@ async function exerciseTerrainRequests(client, appUrl, apiMocks) {
 
 // The slider of Stüve and a link with an hour must both draw the diagram of that hour. The slider
 // itself is missing in the accessibility tree; the text below it tells the hour.
-async function exerciseStuveHour(client, appUrl) {
+async function exerciseStuveHour(client, appUrl, mocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "stuve");
   const size = { width: 360, height: 740 };
@@ -4331,6 +4332,7 @@ async function exerciseStuveHour(client, appUrl) {
   ]) {
     await client.send("Page.navigate", { url: "about:blank" });
     await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+    mocks.location = location;
     await client.send("Page.navigate", { url: forecastUrl(appUrl, location, "stuve").replace("&hour=12", query) });
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `Stüve: ${what}`);
     await checkEventually(what, readHour, (hour) => hour === expected);
