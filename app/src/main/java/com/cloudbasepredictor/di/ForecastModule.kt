@@ -6,12 +6,12 @@ import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.hasCurrentForecast
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.DatabaseGuardedForecastCacheStore
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
@@ -69,13 +69,13 @@ object ForecastModule {
     @SingleIn(AppScope::class)
     fun provideForecastMapLoads(
         forecasts: ForecastRepository,
-        models: ForecastModelRepository,
+        preferences: UserPreferences,
         clock: AppClock,
     ): ForecastMapLoads = ForecastMapLoads(
         nowMillis = evenClock(clock.timeSource),
         isSaved = { location ->
             val place = SavedPlace.fromCoordinates(location.latitude, location.longitude)
-            forecasts.hasCurrentForecast(place, models.selectedModel.value, clock.nowMillis())
+            forecasts.hasCurrentForecast(place, preferences.forecastModel.value, clock.nowMillis())
         },
     )
 }

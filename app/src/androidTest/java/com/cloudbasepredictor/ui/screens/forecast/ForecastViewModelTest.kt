@@ -28,7 +28,6 @@ import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
@@ -36,11 +35,10 @@ import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
-import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.GeoPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoApi
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
@@ -48,10 +46,6 @@ import com.cloudbasepredictor.data.remote.OpenMeteoPressureResponse
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
-import com.cloudbasepredictor.data.units.DisplayUnits
-import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.di.ForecastModule
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
@@ -183,11 +177,9 @@ class ForecastViewModelTest {
                     forecastRepository = forecastRepository,
                     placeRepository = placeRepository,
                     forecastModeRepository = FakeForecastModeRepository(),
-                    forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
+                    userPreferences = UserPreferences(InMemoryKeyValueStorage()),
                     forecastViewportRepository = FakeForecastViewportRepository(),
                     stuveHours = StuveHourStore(InMemoryKeyValueStorage()),
-                    mapLayerRepository = FakeMapLayerRepository(),
-                    unitSettingsRepository = FakeUnitSettingsRepository(),
                     foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
                     stringResources = FakeAppStringResources(),
                     clock = System::currentTimeMillis,
@@ -306,11 +298,9 @@ class ForecastRouteInstrumentedTest {
         forecastRepository = repository(nowMillis, answer),
         placeRepository = FakePlaceRepository(),
         forecastModeRepository = FakeForecastModeRepository(),
-        forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
+        userPreferences = UserPreferences(InMemoryKeyValueStorage()),
         forecastViewportRepository = FakeForecastViewportRepository(),
         stuveHours = StuveHourStore(InMemoryKeyValueStorage()),
-        mapLayerRepository = FakeMapLayerRepository(),
-        unitSettingsRepository = FakeUnitSettingsRepository(),
         foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
         stringResources = FakeAppStringResources(),
         clock = { nowMillis },
@@ -468,16 +458,6 @@ private class FakeForecastModeRepository : ForecastModeRepository {
     }
 }
 
-private class FakeForecastModelRepository(initialModel: ForecastModel) : ForecastModelRepository {
-    private val mutableSelectedModel = MutableStateFlow(initialModel)
-
-    override val selectedModel: StateFlow<ForecastModel> = mutableSelectedModel.asStateFlow()
-
-    override fun selectModel(model: ForecastModel) {
-        mutableSelectedModel.value = model
-    }
-}
-
 private class FakeForecastViewportRepository : ForecastViewportRepository {
     private val mutableVisibleTopAltitudeKm = MutableStateFlow(DEFAULT_TOP_ALTITUDE_KM)
 
@@ -485,16 +465,6 @@ private class FakeForecastViewportRepository : ForecastViewportRepository {
 
     override fun setVisibleTopAltitudeKm(value: Float) {
         mutableVisibleTopAltitudeKm.value = value
-    }
-}
-
-private class FakeMapLayerRepository : MapLayerRepository {
-    private val mutableSelectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
-
-    override val selectedLayer: StateFlow<MapLayerPreference> = mutableSelectedLayer.asStateFlow()
-
-    override fun selectLayer(layer: MapLayerPreference) {
-        mutableSelectedLayer.value = layer
     }
 }
 
@@ -507,19 +477,4 @@ private class FakeAppStringResources : AppStringResources {
     override fun formatWeekday(date: ForecastDate): String = "weekday:${date.toIsoString()}"
 
     override fun formatDayMonth(date: ForecastDate): String = "date:${date.toIsoString()}"
-}
-
-private class FakeUnitSettingsRepository : UnitSettingsRepository {
-    private val mutableUnitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
-    private val mutableDisplayUnits = MutableStateFlow(
-        UnitPreset.METRIC_KMH.resolveDisplayUnits(),
-    )
-
-    override val unitPreset: StateFlow<UnitPreset> = mutableUnitPreset.asStateFlow()
-    override val displayUnits: StateFlow<DisplayUnits> = mutableDisplayUnits.asStateFlow()
-
-    override fun setUnitPreset(unitPreset: UnitPreset) {
-        mutableUnitPreset.value = unitPreset
-        mutableDisplayUnits.value = unitPreset.resolveDisplayUnits()
-    }
 }

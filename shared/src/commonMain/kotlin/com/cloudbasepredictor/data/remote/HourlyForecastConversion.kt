@@ -19,8 +19,6 @@ fun OpenMeteoHourlyForecastResponse.toHourlyForecastData(): HourlyForecastData {
 
     val tempByPressure = hourly.temperaturesByPressure().toMap()
     val dewByPressure = hourly.dewPointsByPressure().toMap()
-    val relativeHumidityByPressure = hourly.relativeHumidityByPressure().toMap()
-    val cloudCoverByPressure = hourly.cloudCoverByPressure().toMap()
     val windSpeedByPressure = hourly.windSpeedsByPressure().toMap()
     val windDirByPressure = hourly.windDirectionsByPressure().toMap()
     val geoHeightByPressure = hourly.geopotentialHeightsByPressure().toMap()
@@ -34,8 +32,6 @@ fun OpenMeteoHourlyForecastResponse.toHourlyForecastData(): HourlyForecastData {
         val pressureLevelData = STANDARD_PRESSURE_LEVELS.mapNotNull { pHpa ->
             val temp = tempByPressure[pHpa]?.getOrNull(i)
             val dew = dewByPressure[pHpa]?.getOrNull(i)
-            val relativeHumidity = relativeHumidityByPressure[pHpa]?.getOrNull(i)
-            val cloudCover = cloudCoverByPressure[pHpa]?.getOrNull(i)
             val ws = windSpeedByPressure[pHpa]?.getOrNull(i)
             val wd = windDirByPressure[pHpa]?.getOrNull(i)
             val gh = geoHeightByPressure[pHpa]?.getOrNull(i)
@@ -47,8 +43,6 @@ fun OpenMeteoHourlyForecastResponse.toHourlyForecastData(): HourlyForecastData {
                 windSpeedKmh = ws,
                 windDirectionDeg = wd,
                 geopotentialHeightM = gh,
-                relativeHumidityPercent = relativeHumidity,
-                cloudCoverPercent = cloudCover,
             )
         }
         val completedPressureLevelData = completePressureLevels(pressureLevelData)
@@ -192,10 +186,6 @@ data class PressureLevelPoint(
     val windDirectionDeg: Double?,
     /** Geopotential height, metres above sea level. */
     val geopotentialHeightM: Double?,
-    /** Relative humidity at this pressure level, percent. Null if unavailable. */
-    val relativeHumidityPercent: Double? = null,
-    /** Cloud cover at this pressure level, percent. Null if unavailable. */
-    val cloudCoverPercent: Double? = null,
     /** True when this level was synthesized by interpolation/extrapolation, not returned directly. */
     val isSynthetic: Boolean = false,
 )

@@ -10,31 +10,25 @@ import com.cloudbasepredictor.ui.places.PlaceSheetRowKind
 import com.cloudbasepredictor.ui.places.launchSiteSheetBounds
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
-import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
-import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapLayerRepository
-import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
-import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -366,20 +360,9 @@ class MapViewModelFavoriteFailureTest {
             }
             override suspend fun deleteFavorite(placeId: String) = saveSucceeds
         },
-        mapLayerRepository = object : MapLayerRepository {
-            override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
-            override fun selectLayer(layer: MapLayerPreference) = Unit
-        },
-        mapStartupRepository = object : MapStartupRepository {
-            override val startWithFavorites = MutableStateFlow(false)
-            override fun setStartWithFavorites(startWithFavorites: Boolean) = Unit
-        },
+        userPreferences = userPreferences(FakeSharedPreferences()).apply { setStartWithFavorites(false) },
         launchSiteRepository = object : LaunchSiteRepository {
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites()
-        },
-        launchSiteDisplayRepository = object : LaunchSiteDisplayRepository {
-            override val showLaunchSites = MutableStateFlow(true)
-            override fun setShowLaunchSites(showLaunchSites: Boolean) = Unit
         },
         mapCameraStore = object : MapCameraStore {
             override fun read(): MapCameraPosition? = null
@@ -389,11 +372,6 @@ class MapViewModelFavoriteFailureTest {
         sharedFavoritesInbox = inbox,
         recentPlacesStore = recentPlaces,
         deviceLocationState = DeviceLocationState(),
-        unitSettingsRepository = object : UnitSettingsRepository {
-            override val unitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
-            override val displayUnits = MutableStateFlow(UnitPreset.METRIC_KMH.resolveDisplayUnits())
-            override fun setUnitPreset(unitPreset: UnitPreset) = Unit
-        },
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
         },

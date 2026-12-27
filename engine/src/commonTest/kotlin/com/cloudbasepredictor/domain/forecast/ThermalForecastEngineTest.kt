@@ -179,13 +179,13 @@ class ThermalForecastEngineTest {
     fun analyze_missingNewOpenMeteoFieldsKeepTheForecastAndCostHalfAPoint() {
         val complete = analyze(profile = crossingProfileWithoutSurface())
         val result = analyze(
-            profile = crossingProfileWithoutSurface(includeMoistureDiagnostics = false),
+            profile = crossingProfileWithoutSurface(),
             boundaryLayerHeightM = null,
         )
 
         assertNotNull(complete)
         assertNotNull(result)
-        // Humidity and cloud of the levels only add moisture context, which the dew points already give.
+        // A missing boundary-layer height changes no value of the thermals.
         assertEquals(complete.topLowKm, result.topLowKm)
         assertEquals(complete.topNominalKm, result.topNominalKm)
         assertEquals(complete.topHighKm, result.topHighKm)
@@ -479,7 +479,7 @@ class ThermalForecastEngineTest {
     @Test
     fun missingPressureDewpointProfile_doesNotForceUnknownCloudBaseOrLowConfidence() {
         val result = analyze(
-            profile = crossingProfileWithoutSurface(includeMoistureDiagnostics = false)
+            profile = crossingProfileWithoutSurface()
                 .map { it.copy(dewPointC = null) },
         )
 
@@ -504,8 +504,6 @@ class ThermalForecastEngineTest {
                     temperatureC = -16f,
                     dewPointC = -24f,
                     heightKm = 3.20f,
-                    relativeHumidityPercent = 30f,
-                    cloudCoverPercent = 0f,
                     windSpeedKmh = 18f,
                     isSynthetic = true,
                 ),
@@ -546,15 +544,14 @@ class ThermalForecastEngineTest {
     }
 
     private fun crossingProfileWithoutSurface(
-        includeMoistureDiagnostics: Boolean = true,
         windSpeedsKmh: List<Float> = listOf(8f, 12f, 16f, 20f, 24f),
     ): List<ProfileLevel> {
         return listOf(
-            level(950f, 18f, 8f, 0.65f, includeMoistureDiagnostics, windSpeedsKmh[0]),
-            level(900f, 17f, 7f, 1.00f, includeMoistureDiagnostics, windSpeedsKmh[1]),
-            level(850f, 14f, 4f, 1.50f, includeMoistureDiagnostics, windSpeedsKmh[2]),
-            level(800f, 18f, 2f, 2.00f, includeMoistureDiagnostics, windSpeedsKmh[3]),
-            level(750f, 21f, -4f, 2.60f, includeMoistureDiagnostics, windSpeedsKmh[4]),
+            level(950f, 18f, 8f, 0.65f, windSpeedKmh = windSpeedsKmh[0]),
+            level(900f, 17f, 7f, 1.00f, windSpeedKmh = windSpeedsKmh[1]),
+            level(850f, 14f, 4f, 1.50f, windSpeedKmh = windSpeedsKmh[2]),
+            level(800f, 18f, 2f, 2.00f, windSpeedKmh = windSpeedsKmh[3]),
+            level(750f, 21f, -4f, 2.60f, windSpeedKmh = windSpeedsKmh[4]),
         )
     }
 
@@ -588,8 +585,6 @@ class ThermalForecastEngineTest {
                 temperatureC = 1.5f,
                 dewPointC = -5f,
                 heightKm = 2.03687f,
-                relativeHumidityPercent = 60f,
-                cloudCoverPercent = 0f,
                 windSpeedKmh = 14f,
             ),
             ProfileLevel(
@@ -597,8 +592,6 @@ class ThermalForecastEngineTest {
                 temperatureC = -6.2f,
                 dewPointC = -15f,
                 heightKm = 3.096f,
-                relativeHumidityPercent = 40f,
-                cloudCoverPercent = 0f,
                 windSpeedKmh = 18f,
             ),
             ProfileLevel(
@@ -606,8 +599,6 @@ class ThermalForecastEngineTest {
                 temperatureC = -12.3f,
                 dewPointC = -25f,
                 heightKm = 4.287f,
-                relativeHumidityPercent = 25f,
-                cloudCoverPercent = 0f,
                 windSpeedKmh = 22f,
             ),
             ProfileLevel(
@@ -615,8 +606,6 @@ class ThermalForecastEngineTest {
                 temperatureC = -21.5f,
                 dewPointC = -35f,
                 heightKm = 5.656f,
-                relativeHumidityPercent = 20f,
-                cloudCoverPercent = 0f,
                 windSpeedKmh = 28f,
             ),
         )
@@ -638,7 +627,6 @@ class ThermalForecastEngineTest {
         temperatureC: Float,
         dewPointC: Float,
         heightKm: Float,
-        includeMoistureDiagnostics: Boolean = true,
         windSpeedKmh: Float = 12f,
     ): ProfileLevel {
         return ProfileLevel(
@@ -646,8 +634,6 @@ class ThermalForecastEngineTest {
             temperatureC = temperatureC,
             dewPointC = dewPointC,
             heightKm = heightKm,
-            relativeHumidityPercent = if (includeMoistureDiagnostics) 45f else null,
-            cloudCoverPercent = if (includeMoistureDiagnostics) 5f else null,
             windSpeedKmh = windSpeedKmh,
             isSynthetic = false,
         )

@@ -13,8 +13,6 @@ data class ProfileLevel(
     val temperatureC: Float,
     val dewPointC: Float?,
     val heightKm: Float,
-    val relativeHumidityPercent: Float? = null,
-    val cloudCoverPercent: Float? = null,
     val windSpeedKmh: Float? = null,
     val isSynthetic: Boolean = false,
 )
