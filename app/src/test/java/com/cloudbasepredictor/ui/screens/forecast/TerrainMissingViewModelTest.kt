@@ -18,6 +18,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.Move
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.NOW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.forecastViewModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snapshot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,6 +48,7 @@ class TerrainMissingViewModelTest {
     private var requests = 0
     private var heights: List<Double>? = null
     private var listReadings = 0
+    private lateinit var terrain: TerrainHeightsRepository
 
     @Before
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -65,6 +67,7 @@ class TerrainMissingViewModelTest {
         show(viewModel)
         viewModel.setScreenStarted(true)
         viewModel.setPlacesListShown(true)
+        viewModel.setMarkedChartShown(viewModel.ready().selectedPlace?.id)
         runCurrent()
 
         assertTrue(viewModel.ready().isTerrainMissing)
@@ -87,6 +90,29 @@ class TerrainMissingViewModelTest {
     }
 
     @Test
+    fun theMessageWaitsForTheForecastAndItsChartWhenTheTerrainFailedFirst() = runTest {
+        val answer = CompletableDeferred<Unit>()
+        val viewModel = open(answer)
+        val messages = mutableListOf<Boolean>()
+        backgroundScope.launch { viewModel.terrainMessage.toList(messages) }
+        backgroundScope.launch { terrain.askWithForecast(LOCATION.latitude, LOCATION.longitude) }
+        show(viewModel)
+
+        assertTrue(terrain.current(LOCATION.latitude, LOCATION.longitude).isMissing)
+        assertTrue(viewModel.uiState.value is ForecastLoadingUiState)
+        assertEquals(listOf(false), messages)
+
+        answer.complete(Unit)
+        runCurrent()
+        assertTrue(viewModel.ready().isTerrainMissing)
+        assertEquals("the state alone shows nothing", listOf(false), messages)
+
+        viewModel.setMarkedChartShown(viewModel.ready().selectedPlace?.id)
+        runCurrent()
+        assertEquals(listOf(false, true), messages)
+    }
+
+    @Test
     fun nothingIsAskedForWhileTheScreenIsHidden() = runTest {
         val viewModel = open()
         val screen = show(viewModel)
@@ -105,9 +131,9 @@ class TerrainMissingViewModelTest {
     private fun TestScope.show(viewModel: ForecastViewModel): Job =
         backgroundScope.launch { viewModel.uiState.collect {} }.also { runCurrent() }
 
-    private fun TestScope.open(): ForecastViewModel {
+    private fun TestScope.open(answer: CompletableDeferred<Unit> = CompletableDeferred(Unit)): ForecastViewModel {
         val clock = MovedClock(this)
-        val terrain = TerrainHeightsRepository(
+        terrain = TerrainHeightsRepository(
             storage = InMemoryKeyValueStorage(),
             fetch = { _, _ ->
                 requests++
@@ -119,7 +145,7 @@ class TerrainMissingViewModelTest {
             timeSource = clock.timeSource,
         )
         val viewModel = forecastViewModel(
-            repository = ForecastWithTerrain(terrain),
+            repository = ForecastWithTerrain(terrain, answer),
             clock = clock,
             placesOverviewSource = object : PlacesOverviewSource by NoPlacesOverviewSource {
                 override suspend fun saved(
@@ -136,7 +162,10 @@ class TerrainMissingViewModelTest {
         return viewModel
     }
 
-    private class ForecastWithTerrain(private val terrain: TerrainHeightsRepository) : ForecastRepository {
+    private class ForecastWithTerrain(
+        private val terrain: TerrainHeightsRepository,
+        private val answer: CompletableDeferred<Unit>,
+    ) : ForecastRepository {
         override val cacheGeneration = flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
 
         override suspend fun loadForecast(
@@ -144,7 +173,10 @@ class TerrainMissingViewModelTest {
             forceRefresh: Boolean,
             model: ForecastModel,
             forecastDays: Int,
-        ): ForecastSnapshot = snapshot(LocalDate.of(2026, 7, 11), NOW, model, forecastDays)
+        ): ForecastSnapshot {
+            answer.await()
+            return snapshot(LocalDate.of(2026, 7, 11), NOW, model, forecastDays)
+        }
 
         override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
         override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null

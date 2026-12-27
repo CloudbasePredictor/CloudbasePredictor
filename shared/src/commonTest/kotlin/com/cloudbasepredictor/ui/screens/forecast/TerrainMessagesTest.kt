@@ -3,12 +3,18 @@ package com.cloudbasepredictor.ui.screens.forecast
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
-import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TerrainMessagesTest {
     private val messages = TerrainMessages()
     private val withTerrain = ForecastPreviewData.stateForMode(ForecastMode.THERMIC).copy(selectedPlace = place("a"))
@@ -53,7 +59,39 @@ class TerrainMessagesTest {
         assertEquals(listOf(false), shownFor(state))
     }
 
-    private suspend fun shownFor(vararg states: ForecastUiState) = messages.of(states.asList().asFlow()).toList()
+    @Test
+    fun waitsUntilTheChartOfThePlaceIsOnScreen() = runTest {
+        val marked = MutableStateFlow<String?>(null)
+        val states = MutableStateFlow<ForecastUiState>(ForecastLoadingUiState(selectedPlace = missing.selectedPlace))
+        val shown = mutableListOf<Boolean>()
+        backgroundScope.launch { messages.of(states, marked).toList(shown) }
+        runCurrent()
+
+        states.value = missing
+        runCurrent()
+        marked.value = "b"
+        runCurrent()
+        assertEquals(listOf(false), shown)
+        marked.value = "a"
+        runCurrent()
+        assertEquals(listOf(false, true), shown)
+        marked.value = null
+        runCurrent()
+        assertEquals(listOf(false, true, false), shown)
+    }
+
+    /** What is shown for [states] one after the other, each with its chart on screen. */
+    private fun TestScope.shownFor(vararg states: ForecastUiState): List<Boolean> {
+        val current = MutableStateFlow(states.first())
+        val shown = mutableListOf<Boolean>()
+        val screen = launch { messages.of(current, current.map { it.selectedPlace?.id }).toList(shown) }
+        states.forEach {
+            current.value = it
+            runCurrent()
+        }
+        screen.cancel()
+        return shown
+    }
 
     private fun place(id: String) = SavedPlace(id, "Place $id", 47.5, 11.5)
 }

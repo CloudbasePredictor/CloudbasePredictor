@@ -205,7 +205,10 @@ fun WebForecastDestination(
         place = location.resolveWebForecastPlace(favoritePlaces),
         favoritePlaces = favoritePlaces,
     )
-    ShowTerrainMessage(uiState, terrainMessages, snackbarHostState, strings.forecastChart.calculatedWithoutTerrain)
+    val markedPlaceId = remember(controller) { MutableStateFlow<String?>(null) }
+    ShowTerrainMessage(
+        uiState, markedPlaceId, terrainMessages, snackbarHostState, strings.forecastChart.calculatedWithoutTerrain,
+    )
     val dayRowScrollState = rememberScrollState()
     val placesOverview = rememberPlacesOverview(
         source = placesOverviewSource,
@@ -276,6 +279,7 @@ fun WebForecastDestination(
                 onRenameFavorite = placeListActions.onRename,
                 onDeleteFavoritePlace = placeListActions.onDelete,
                 onSharePlaceLink = placeListActions.onShareLink,
+                onMarkedChartShown = { markedPlaceId.value = it },
             ),
             platform = WebForecastScreenPlatform,
             mapPanel = if (layout.hasNavigationRail) {
@@ -419,6 +423,7 @@ private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, ho
 @Composable
 private fun ShowTerrainMessage(
     uiState: ForecastUiState,
+    markedPlaceId: StateFlow<String?>,
     terrainMessages: TerrainMessages,
     snackbarHostState: SnackbarHostState,
     message: String,
@@ -426,10 +431,10 @@ private fun ShowTerrainMessage(
     val currentUiState by rememberUpdatedState(uiState)
     val currentMessage by rememberUpdatedState(message)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(terrainMessages, snackbarHostState, lifecycle) {
+    LaunchedEffect(terrainMessages, markedPlaceId, snackbarHostState, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             // Cancelling the call takes the message away.
-            terrainMessages.of(snapshotFlow { currentUiState }).collectLatest { isShown ->
+            terrainMessages.of(snapshotFlow { currentUiState }, markedPlaceId).collectLatest { isShown ->
                 if (isShown) snackbarHostState.showSnackbar(currentMessage, duration = SnackbarDuration.Long)
             }
         }

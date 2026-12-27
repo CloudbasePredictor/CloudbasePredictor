@@ -76,7 +76,7 @@ export async function exerciseMissingTerrain(client, appUrl, apiMocks) {
   await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{
       const wait = window.setTimeout.bind(window);
-      window.setTimeout = (task, millis, ...rest) => wait(task, millis >= ${CUT_WAIT_MILLIS} ? 1_000 : millis, ...rest);
+      window.setTimeout = (task, millis, ...rest) => wait(task, millis >= ${CUT_WAIT_MILLIS} && !window.gateKeepsWaits ? 1_000 : millis, ...rest);
       let visibility = "visible";
       Object.defineProperty(document, "visibilityState", { get: () => visibility });
       window.gateSetVisibility = (value) => {
@@ -143,8 +143,28 @@ export async function exerciseMissingTerrain(client, appUrl, apiMocks) {
   await client.send("Page.reload");
   await waitForForecastReady(client, forecastReadyTimeoutMillis, "forecast without its terrain again");
   await checkEventually("the message comes again after a new start", readings, ({ message }) => message);
+
+  // Another place of the cell, whose terrain is known to be missing before its forecast is there.
+  const other = { ...MOCK_LOCATION, latitude: MOCK_LOCATION.latitude + 0.01 };
+  const forecastRequests = apiMocks.forecastRequests;
+  let answerForecast;
+  apiMocks.location = null;
+  apiMocks.forecastGate = new Promise((resolve) => { answerForecast = resolve; });
+  // The time limit of the held request is one of the long waits.
+  await evaluate(client, "window.gateKeepsWaits = true");
+  await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, other, "thermic")).hash)}`);
+  await checkEventually("the other place asks for its forecast", () => apiMocks.forecastRequests > forecastRequests, Boolean);
+  await evaluate(client, "window.gateKeepsWaits = false");
+  await delay(2_000);
+  const whileLoading = await readings();
+  check("no mark and no message over a loading forecast", !whileLoading.mark && !whileLoading.message, JSON.stringify(whileLoading));
+  answerForecast();
+  apiMocks.forecastGate = undefined;
+  await checkEventually("they come with the chart", readings, ({ mark, message }) => mark && message);
+  apiMocks.location = MOCK_LOCATION;
+
   apiMocks.terrainDown = false;
-  await advancePageClock(client, 31_000);
+  await advancePageClock(client, 61_000);
   await checkEventually("the message goes with the heights", readings, ({ mark, message }) => !mark && !message, 6_000);
   return { terrainRequests: requests() };
 }

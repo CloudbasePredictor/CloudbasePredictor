@@ -173,6 +173,9 @@ class ForecastViewModel(
             previous.generation == current.generation
     }
 
+    /** See [setMarkedChartShown]. */
+    private val markedPlaceId = MutableStateFlow<String?>(null)
+
     /** True while the shown forecast lacks its terrain, see [runPlacesOverview]. */
     private val isTerrainMissing = MutableStateFlow(false)
 
@@ -346,7 +349,7 @@ class ForecastViewModel(
     )
 
     /** True to say that the thermals are calculated without the terrain, false to take that away. */
-    val terrainMessage: Flow<Boolean> = terrainMessages.of(uiState)
+    val terrainMessage: Flow<Boolean> = terrainMessages.of(uiState, markedPlaceId)
 
     init {
         viewModelScope.launch { runPlacesOverview() }
@@ -434,6 +437,11 @@ class ForecastViewModel(
     /** The list of places opened (true) or closed. */
     fun setPlacesListShown(isShown: Boolean) {
         isPlacesListShown.value = isShown
+    }
+
+    /** The place whose thermic chart is on screen without its terrain; null when there is none. */
+    fun setMarkedChartShown(placeId: String?) {
+        markedPlaceId.value = placeId
     }
 
     /** The screen started (true) or stopped, such as when the app went to the background. */

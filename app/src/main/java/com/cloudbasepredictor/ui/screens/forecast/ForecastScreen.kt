@@ -136,6 +136,7 @@ fun ForecastRoute(
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
         },
         onLoadPlaceForecast = viewModel::loadPlaceForecast,
+        onMarkedChartShown = viewModel::setMarkedChartShown,
     )
 }
 
@@ -199,6 +200,7 @@ fun ForecastScreen(
     onRenameFavorite: (SavedPlace, String) -> Unit = { _, _ -> },
     onDeleteFavoritePlace: (SavedPlace) -> Unit = {},
     onSharePlaceLink: (SavedPlace) -> Unit = {},
+    onMarkedChartShown: (String?) -> Unit = {},
 ) {
     val screenStrings = forecastScreenStrings()
     CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
@@ -224,6 +226,7 @@ fun ForecastScreen(
                 onRenameFavorite = onRenameFavorite,
                 onDeleteFavoritePlace = onDeleteFavoritePlace,
                 onSharePlaceLink = onSharePlaceLink,
+                onMarkedChartShown = onMarkedChartShown,
             ),
             platform = AndroidForecastScreenPlatform,
             // Beside the rail the map is a pane of its own.

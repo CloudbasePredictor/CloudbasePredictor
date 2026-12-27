@@ -69,4 +69,6 @@ class ForecastScreenActions(
     val onDeleteFavoritePlace: (SavedPlace) -> Unit = {},
     /** Shares the link of a place of the list other than the place on screen, which [onShareLink] shares. */
     val onSharePlaceLink: (SavedPlace) -> Unit = {},
+    /** The place whose thermic chart is on screen without its terrain; null when there is none. */
+    val onMarkedChartShown: (String?) -> Unit = {},
 )

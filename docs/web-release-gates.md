@@ -154,7 +154,7 @@ The browser gate verifies:
   for its file, a place does not ask again after a reload, and flat land takes no
   request;
 - a terrain file that does not load: the thermic chart has its mark and the message comes once,
-  a click on the mark opens the help that names the missing terrain, a hidden tab does not ask
+  neither over a loading forecast, a click on the mark opens the help that names the missing terrain, a hidden tab does not ask
   again, and with the file the chart changes and mark and message go;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
