@@ -2,10 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun cloudCoverByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun dewPointsByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun geopotentialHeightsByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun relativeHumidityByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun temperaturesByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun windDirectionsByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:OpenMeteoHourlyForecastResponse.kt:OpenMeteoHourlyResponse$fun windSpeedsByPressure: List&lt;Pair&lt;Int, List&lt;Double?&gt;&gt;&gt;</ID>
