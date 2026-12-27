@@ -145,10 +145,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # Read only: the release smoke test builds what the release rehearsal of android-verify.yml builds,
+      # the other checks what its unit test job builds (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.id == 'release-smoke' && 'release-rehearsal' || 'unit-tests' }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: "TEMP: mark the restored Gradle cache"
         run: |
@@ -313,10 +324,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Read only: the debug build of android-verify.yml's unit test job (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-unit-tests-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4

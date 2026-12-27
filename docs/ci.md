@@ -151,7 +151,23 @@ from the Plugin Portal alone, so Maven Central and the mirror are never asked fo
 (such as HTTP 429) on a lookup that can only return 404 would otherwise fail the plugin's resolution,
 and Gradle rechecks such misses once its 24-hour cache of them expires, even with a restored Gradle cache.
 
-## Local commands
+## Gradle cache
+
+Each Gradle job of `android-verify.yml` (`static-analysis`, `unit-tests`, `release-rehearsal`) and
+`web-verify.yml` (`verify-web`) restores a Gradle user home of its own (`~/.gradle/caches` and
+`~/.gradle/wrapper`, `actions/cache`) under the key `gradle-<job>-<hash>`, where the hash covers the
+build files (`*.gradle*`, `gradle-wrapper.properties`, the version catalog). `setup-gradle` runs with
+its cache off. Only runs on `master` save an entry, once per key; a pull request restores the entry of
+its base and saves nothing, and one that changes a build file starts empty, as there is no fallback key.
+The other Gradle jobs only restore: the emulator checks and `codeql-kotlin` of `periodic.yml` the
+entry of `unit-tests`, `release-smoke` that of `release-rehearsal`, and `open-meteo-check.yml` that of
+`verify-web`. The signed release build restores nothing.
+
+With one key for all jobs, the first job to finish saved what it had used and the others downloaded
+the rest in every run. Every push to `master` deletes, in `web-deploy.yml`, all but the newest entry
+of each job, so that the entries of old build files do not fill the 10 GB that GitHub keeps for the
+repository.
+
 
 ```bash
 bash scripts/ci/check-repo.sh

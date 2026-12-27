@@ -28,10 +28,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-static-analysis-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: "TEMP: mark the restored Gradle cache"
         run: |
@@ -83,6 +93,17 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Save the Gradle cache
+        if: >-
+          !cancelled() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && (github.ref == 'refs/heads/master' || github.head_ref == 'ci-tidy')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
@@ -100,10 +121,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-unit-tests-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: "TEMP: mark the restored Gradle cache"
         run: |
@@ -167,6 +198,17 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Save the Gradle cache
+        if: >-
+          !cancelled() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && (github.ref == 'refs/heads/master' || github.head_ref == 'ci-tidy')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+
   release-rehearsal:
     name: Release Rehearsal
     runs-on: ubuntu-latest
@@ -184,10 +226,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-rehearsal-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: "TEMP: mark the restored Gradle cache"
         run: |
@@ -273,3 +325,13 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Save the Gradle cache
+        if: >-
+          !cancelled() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && (github.ref == 'refs/heads/master' || github.head_ref == 'ci-tidy')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}

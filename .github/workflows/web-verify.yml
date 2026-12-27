@@ -111,10 +111,20 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v2
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-verify-web-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: "TEMP: mark the restored Gradle cache"
         run: |
@@ -250,6 +260,17 @@ jobs:
               | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the Gradle cache
+        if: >-
+          !cancelled() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && (github.ref == 'refs/heads/master' || github.head_ref == 'ci-tidy')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   verify-webkit-input:
     name: Verify mobile WebKit input
