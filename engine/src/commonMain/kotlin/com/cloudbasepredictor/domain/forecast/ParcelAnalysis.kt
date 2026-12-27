@@ -70,9 +70,6 @@ private const val EPSILON = 0.622f
 /** Cap for surface heating estimate, °C. */
 private const val MAX_SURFACE_HEATING_C = 8f
 
-/** Default conservative surface heating when no radiation data available, °C. */
-private const val DEFAULT_SURFACE_HEATING_C = 2f
-
 /** Minimum surface heating during daytime, °C. */
 private const val MIN_DAYTIME_SURFACE_HEATING_C = 0.5f
 
@@ -97,38 +94,24 @@ private const val REFERENCE_RADIATION_WM2 = 900f
 
 /**
  * Estimates convective surface heating above T2m based on radiation, clouds,
- * precipitation and local solar time. Returns °C offset.
+ * precipitation and local solar time. Returns °C offset; null when the surface can heat but the radiation is unknown.
  */
-fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
+fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float? = when {
     // Night time — no convective heating
-    if (!input.isInHeatingWindow()) return 0f
+    !input.isInHeatingWindow() -> 0f
+    else -> input.shortwaveRadiationWm2?.let { surfaceHeatingC(input, it) }
+}
 
-    // If we have shortwave radiation, use it as primary driver
-    val radiationFraction = input.shortwaveRadiationWm2?.let {
-        (it / REFERENCE_RADIATION_WM2).coerceIn(0f, 1.2f)
-    }
+private fun surfaceHeatingC(input: SurfaceHeatingInput, radiationWm2: Float): Float {
+    val radiationFraction = (radiationWm2 / REFERENCE_RADIATION_WM2).coerceIn(0f, 1.2f)
 
-    val cloudPenalty = if (radiationFraction != null) {
-        lowCloudHeatingPenalty(input)
-    } else {
-        val low = (input.cloudCoverLowPercent ?: 0f) / 100f
-        val mid = (input.cloudCoverMidPercent ?: 0f) / 100f
-        val high = (input.cloudCoverHighPercent ?: 0f) / 100f
-        (low * 0.7f + mid * 0.4f + high * 0.15f).coerceIn(0f, 0.85f)
-    }
-
+    val cloudPenalty = lowCloudHeatingPenalty(input)
     val precipPenalty = precipitationHeatingPenalty(input)
 
     val solarFactor = solarElevationFactor(input.hoursFromSolarNoon())
 
-    val baseHeating = if (radiationFraction != null) {
-        // Radiation-driven: up to ~MAX_SURFACE_HEATING_C at peak radiation
-        radiationFraction * MAX_SURFACE_HEATING_C * solarFactor
-    } else {
-        // No radiation data: use conservative default with solar curve.
-        // The cloud penalty is applied once below (shared with the radiation branch).
-        DEFAULT_SURFACE_HEATING_C * solarFactor
-    }
+    // Radiation-driven: up to ~MAX_SURFACE_HEATING_C at peak radiation
+    val baseHeating = radiationFraction * MAX_SURFACE_HEATING_C * solarFactor
 
     val heating = baseHeating * (1f - cloudPenalty) * (1f - precipPenalty)
     return heating.coerceIn(MIN_DAYTIME_SURFACE_HEATING_C, MAX_SURFACE_HEATING_C)
@@ -139,8 +122,10 @@ fun estimateSurfaceHeating(input: SurfaceHeatingInput): Float {
  *
  * Open-Meteo shortwave radiation is an hourly mean for the preceding hour. Blend the current
  * and previous values lightly so a single timestamp is not treated as an instantaneous flux.
+ *
+ * Null when [estimateSurfaceHeating] is.
  */
-fun estimateThermalHeatingEstimate(input: SurfaceHeatingInput): SurfaceHeatingEstimate {
+fun estimateThermalHeatingEstimate(input: SurfaceHeatingInput): SurfaceHeatingEstimate? {
     val effectiveRadiation = when {
         input.shortwaveRadiationWm2 != null && input.previousShortwaveRadiationWm2 != null ->
             (input.shortwaveRadiationWm2 * 0.65f) + (input.previousShortwaveRadiationWm2 * 0.35f)
@@ -148,7 +133,7 @@ fun estimateThermalHeatingEstimate(input: SurfaceHeatingInput): SurfaceHeatingEs
     }
     val triggerExcess = estimateSurfaceHeating(
         input.copy(shortwaveRadiationWm2 = effectiveRadiation),
-    )
+    ) ?: return null
     val precipitation = input.precipitationMm ?: 0f
     val lowCloud = input.cloudCoverLowPercent ?: 100f
     val optimisticAllowed = precipitation <= 0.1f && lowCloud < 40f
@@ -179,7 +164,8 @@ internal fun heatingRadiationWm2(input: SurfaceHeatingInput, effectiveRadiationW
 
 private fun SurfaceHeatingInput.hoursFromSolarNoon(): Float = abs(solarHour - SOLAR_NOON_HOUR)
 
-private fun SurfaceHeatingInput.isInHeatingWindow(): Boolean =
+/** False at night and too far from solar noon: the surface does not heat then, whatever the radiation. */
+fun SurfaceHeatingInput.isInHeatingWindow(): Boolean =
     isDay != false && hoursFromSolarNoon() <= HEATING_WINDOW_HALF_WIDTH_H
 
 /** Radiation data already hold most of the shade; this is the rest that thick low cloud takes away. */

@@ -13,7 +13,7 @@ FORECAST VIEWS
 • Pinch to zoom the altitude range of the charts.
 
 WEATHER MODELS
-Compare ICON Seamless, ICON D2, ICON EU, ICON Global, ECMWF IFS, GFS Seamless, AROME HD, ARPEGE EU and Open-Meteo's best match, with forecasts of up to 14 days depending on the model. When a model does not cover the place, the app switches to a suitable one and shows which.
+Compare ICON Seamless, ICON D2, ICON EU, ICON Global, ECMWF IFS, GFS Seamless, AROME Seamless, ARPEGE EU and Open-Meteo's best match, with forecasts of up to 14 days depending on the model. When a model does not cover the place, the app switches to a suitable one and shows which.
 
 MAP AND LAUNCH SITES
 • Tap any point on the map to get its forecast, or centre the map on your position.

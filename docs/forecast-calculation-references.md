@@ -138,7 +138,7 @@ A column has one strength, `0.70 w*`, with 0.75 and 1.25 times that as the low a
 `w* = (g / T * F * depth)^(1/3)` is the convective velocity scale of Deardorff. `F` is the radiation that heats the
 ground, after the penalties for low cloud and rain, divided by the density and heat capacity of the air. The factor
 0.70 also holds the share of the radiation that becomes heat in the air. The depth is the nominal top above the place;
-on a crest the crest height is added. Without radiation data the strength comes from the buoyancy in each layer.
+on a crest the crest height is added.
 
 Thermals are drawn only in hours in which the formula without terrain would draw one below the new top.
 
@@ -201,8 +201,9 @@ hours, with and without terrain heights). GFS did not change in a single hour. I
 
 ### Missing pressure levels
 
-The app works with 19 pressure levels from 1000 to 250 hPa. ICON Seamless delivers 13 of them (not 875, 750, 650, 550,
-450 and 350 hPa) and ECMWF IFS 9 (1000, 925, 850, 700, 600, 500, 400, 300 and 250 hPa). `HourlyForecastConversion.kt`
+The app works with 19 pressure levels from 1000 to 250 hPa. The ICON models deliver 13 of them (not 875, 750, 650, 550,
+450 and 350 hPa), AROME and ARPEGE 17 (not 975 and 875 hPa) and ECMWF IFS 9 (1000, 925, 850, 700, 600, 500, 400, 300 and
+250 hPa). `HourlyForecastConversion.kt`
 fills the others and marks them as synthetic:
 
 - between two delivered levels, temperature, dew point, wind speed, wind direction (the short way round) and height are
@@ -215,6 +216,13 @@ fills the others and marks them as synthetic:
   has it.
 
 The wind chart does not draw filled levels.
+
+An hour without any level, or an hour in which the ground can heat without radiation, cannot be calculated: its thermals
+are unknown. The charts hatch it in grey, the line of the thermal top stops before it, and the Stüve diagram draws no
+parcel line for an hour without radiation. When no thermal is drawn on a day on which such an hour could have heated the
+ground, the thermic chart says that data is missing, not that no thermals are expected. The list of places leaves the day
+out unless rain or wind rules out more than half of its daylight hours. The wind chart, the Stüve diagram and the rows of
+the cloud chart also say when they lack their values.
 
 Checked by leaving those levels out of 497 stored forecasts that have all 19. The mean error of the nominal top at the
 airports (2,296 hours) is 321 m with all levels, 320 m with the levels of ICON Seamless and 332 m with those of ECMWF

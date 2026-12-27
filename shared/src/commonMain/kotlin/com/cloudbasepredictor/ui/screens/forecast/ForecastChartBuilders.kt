@@ -18,6 +18,7 @@ import com.cloudbasepredictor.domain.forecast.analyzeCclHourly
 import com.cloudbasepredictor.domain.forecast.estimateSurfaceHeating
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
 import com.cloudbasepredictor.domain.forecast.estimateThermalHeatingEstimate
+import com.cloudbasepredictor.domain.forecast.isInHeatingWindow
 import com.cloudbasepredictor.domain.forecast.primaryCclResult
 import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import com.cloudbasepredictor.util.toFixedDecimalString
@@ -151,21 +152,23 @@ fun buildStuveChartFromData(
         precipitationMm = hourPoint.precipitationMm?.toFloat(),
         isDay = hourPoint.isDay?.let { it > 0.5 },
     )
-    val surfaceHeatingC = estimateSurfaceHeating(heatingInput)
     val cclResults = hourPoint.analyzeCclForForecast(surfaceHeightMeters)
     val primaryCcl = cclResults.primaryCclResult()
 
-    val parcelPath = buildParcelAscentPath(
-        pressures = buildRenderableParcelPressures(
+    // Without the heating of the ground the start of the parcel is unknown.
+    val parcelPath = estimateSurfaceHeating(heatingInput)?.let { surfaceHeatingC ->
+        buildParcelAscentPath(
+            pressures = buildRenderableParcelPressures(
+                surfacePressureHpa = surfacePressure,
+                profilePressures = profileLevels.map { it.pressureHpa },
+            ),
+            profile = profileLevels,
+            surfaceTemperatureC = surfaceTemperatureC,
+            surfaceDewPointC = surfaceDewPointC,
             surfacePressureHpa = surfacePressure,
-            profilePressures = profileLevels.map { it.pressureHpa },
-        ),
-        profile = profileLevels,
-        surfaceTemperatureC = surfaceTemperatureC,
-        surfaceDewPointC = surfaceDewPointC,
-        surfacePressureHpa = surfacePressure,
-        surfaceHeatingC = surfaceHeatingC,
-    )
+            surfaceHeatingC = surfaceHeatingC,
+        )
+    }.orEmpty()
 
     val windBarbs = pressureLevels.mapNotNull { pl ->
         val speed = pl.windSpeedKmh ?: return@mapNotNull null
@@ -240,9 +243,9 @@ fun buildThermicChartFromData(
     val dayPointsByHour = dayPoints.associateBy { it.hour }
 
     val terrain = hourlyData.thermalTerrain()
-    val dayMaxTriggerExcessC = dayPoints.maxOf { hp ->
-        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour)).triggerExcessC
-    }
+    val dayMaxTriggerExcessC = dayPoints.mapNotNull { hp ->
+        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour))?.triggerExcessC
+    }.maxOrNull()
 
     daytimePoints.forEach { hp ->
         val startMinute = hp.hour * 60
@@ -370,13 +373,8 @@ fun buildThermicChartFromData(
     // Drop negligible thermals (rounding artefacts)
     cells.removeAll { it.strengthMps < THERMIC_MIN_DISPLAY_STRENGTH_MPS }
 
-    if (cells.isEmpty()) return ThermicForecastChartUiModel(
-        timeSlots = timeSlots,
-        cells = emptyList(),
-        cloudMarkers = emptyList(),
-        slotDiagnostics = diagnostics,
-        pressureLevelAltitudesKm = pressureLevelAltitudesKm.toList().sorted(),
-    )
+    // Every hour that could be calculated has diagnostics, also one without thermals.
+    val missingTimeSlots = timeSlots - diagnostics.map { it.startMinuteOfDayLocal }.toSet()
 
     return ThermicForecastChartUiModel(
         timeSlots = timeSlots,
@@ -384,6 +382,10 @@ fun buildThermicChartFromData(
         cloudMarkers = cloudMarkers,
         slotDiagnostics = diagnostics,
         pressureLevelAltitudesKm = pressureLevelAltitudesKm.toList().sorted(),
+        missingTimeSlots = missingTimeSlots,
+        missingHeatingSlots = missingTimeSlots.filter { minute ->
+            dayPointsByHour.getValue(minute / 60).surfaceHeatingInput(hourlyData, dayPointsByHour).isInHeatingWindow()
+        },
     )
 }
 
@@ -407,6 +409,7 @@ fun buildWindChartFromData(
     val cellList = mutableListOf<WindForecastCellUiModel>()
     val pressureSamples = mutableListOf<WindPressureSample>()
     val hoursWithSurfaceWind = mutableSetOf<Int>()
+    val hoursWithWindAloft = mutableSetOf<Int>()
 
     daytimePoints.forEach { hp ->
         // Surface wind
@@ -463,6 +466,7 @@ fun buildWindChartFromData(
         val cellsInView = hourlyCells.filter { it.altitudeKm in visibleAltitudes }
         cellsInView.forEach { altitudeSet.add(it.altitudeKm) }
         cellList += cellsInView
+        if (hourlyCells.any { it.altitudeKm >= elevationKm }) hoursWithWindAloft += hour
 
         // Keep the closest real sample above the ceiling to interpolate up to it from a sample in
         // view of the same hour. Levels below the terrain are model extrapolation and are never used.
@@ -521,6 +525,7 @@ fun buildWindChartFromData(
                 gustKmh = hp.windGusts10mKmh?.toFloat(),
             )
         },
+        missingHours = hours - hoursWithWindAloft,
     )
 }
 
@@ -574,9 +579,9 @@ fun buildCloudChartFromData(
     val layers = daytimePoints.map { hp ->
         CloudLayerUiModel(
             hour = hp.hour,
-            lowCloudPercent = hp.cloudCoverLowPercent?.toFloat() ?: 0f,
-            midCloudPercent = hp.cloudCoverMidPercent?.toFloat() ?: 0f,
-            highCloudPercent = hp.cloudCoverHighPercent?.toFloat() ?: 0f,
+            lowCloudPercent = hp.cloudCoverLowPercent?.toFloat(),
+            midCloudPercent = hp.cloudCoverMidPercent?.toFloat(),
+            highCloudPercent = hp.cloudCoverHighPercent?.toFloat(),
         )
     }
 
@@ -584,21 +589,21 @@ fun buildCloudChartFromData(
         CloudPrecipitationUiModel(
             hour = hp.hour,
             probabilityPercent = hp.precipitationProbabilityPercent?.toFloat(),
-            amountMm = hp.precipitationMm?.toFloat() ?: 0f,
+            amountMm = hp.precipitationMm?.toFloat(),
         )
     }
 
     val radiation = daytimePoints.map { hp ->
         CloudRadiationUiModel(
             hour = hp.hour,
-            radiationWm2 = hp.shortwaveRadiationWm2?.toFloat() ?: 0f,
+            radiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
         )
     }
 
     val sunshine = daytimePoints.map { hp ->
         CloudSunshineUiModel(
             hour = hp.hour,
-            durationS = hp.sunshineDurationS?.toFloat() ?: 0f,
+            durationS = hp.sunshineDurationS?.toFloat(),
         )
     }
 

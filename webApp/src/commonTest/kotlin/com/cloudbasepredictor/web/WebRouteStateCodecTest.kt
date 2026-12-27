@@ -50,6 +50,13 @@ class WebRouteStateCodecTest {
     }
 
     @Test
+    fun aLinkWithTheFormerNameOfAromeOpensArome() {
+        val link = WebRouteStateCodec.decode("#/forecast?lat=45.9&lon=6.1&model=meteofrance_arome_france_hd")
+
+        assertEquals(ForecastModel.METEOFRANCE_AROME, link.model)
+    }
+
+    @Test
     fun forecastAndMapEncodeToExplicitSlugs() {
         assertEquals("#/map", WebRouteStateCodec.encodeFragment(WebRouteState(WebDestination.Map)))
         assertEquals(

@@ -18,15 +18,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Live check (real Open-Meteo API, two requests) of the values the app does not ask ICON Seamless and ECMWF for: the
- * models still deliver none of them, and nothing the app asks for is always empty.
+ * Live check (real Open-Meteo API, one request for each of these models) of the values the app does not ask a model
+ * for: the models still deliver none of them, and nothing the app asks for is always empty.
  */
 @RunWith(AndroidJUnit4::class)
 class MissingForecastValuesLiveBackendTest {
     @Test
     fun theModelsStillLackWhatTheAppLeavesOut() {
         val all = namesAskedOf(ForecastModel.BEST_MATCH)
-        for (model in listOf(ForecastModel.ICON_SEAMLESS, ForecastModel.ECMWF_IFS)) {
+        for (model in ForecastModel.entries.filter { namesAskedOf(it) != all }) {
             val hourly = ask(model, all).getJSONObject("hourly")
             val empty = all.filter { name ->
                 val values = hourly.getJSONArray(name)

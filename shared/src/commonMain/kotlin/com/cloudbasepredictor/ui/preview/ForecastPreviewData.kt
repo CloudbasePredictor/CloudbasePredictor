@@ -138,6 +138,30 @@ object ForecastPreviewData {
         ),
     )
 
+    /** A model that gives only values near the ground: every view says what it lacks. */
+    val missingDataState: ForecastReadyUiState = readyState.copy(
+        thermicChart = ThermicForecastChartUiModel(
+            timeSlots = readyState.thermicChart.timeSlots,
+            cells = emptyList(),
+            cloudMarkers = emptyList(),
+            missingTimeSlots = readyState.thermicChart.timeSlots,
+        ),
+        stuveChart = readyState.stuveChart.copy(
+            temperatureProfile = readyState.stuveChart.temperatureProfile.take(1),
+            dewpointProfile = readyState.stuveChart.dewpointProfile.take(1),
+            parcelAscentPath = emptyList(),
+            windBarbs = emptyList(),
+        ),
+        windChart = windWithoutLevelsState.windChart.copy(
+            surfaceWind = readyState.windChart.surfaceWind,
+            missingHours = readyState.windChart.hours,
+        ),
+        cloudChart = readyState.cloudChart.copy(
+            radiation = readyState.cloudChart.radiation.map { it.copy(radiationWm2 = null) },
+            sunshine = readyState.cloudChart.sunshine.map { it.copy(durationS = null) },
+        ),
+    )
+
     val helpStrings = ForecastHelpStrings(
         thermicTitle = "Thermic forecast help",
         thermicSummary = "Color shows estimated air updraft in {unit}, not glider net climb. The scale runs from pale blue through green to red.",
@@ -190,6 +214,7 @@ object ForecastPreviewData {
         cloudLow = "Low",
         rain = "Rain",
         windNoData = "No wind data at these heights.",
+        dataMissing = "Data for this chart is missing.",
         windCalm = "calm",
         windGusts = "gusts",
         parcel = "Parcel",

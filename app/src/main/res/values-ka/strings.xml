@@ -232,6 +232,7 @@
     <string name="chart_cloud_low">დაბალი</string>
     <string name="chart_rain">წვიმა</string>
     <string name="chart_wind_no_data">ამ სიმაღლეებზე ქარის მონაცემები არ არის.</string>
+    <string name="chart_data_missing">ამ გრაფიკისთვის მონაცემები აკლია.</string>
     <string name="chart_wind_calm">უქარო</string>
     <string name="chart_wind_gusts">ბიძგები</string>
     <string name="chart_parcel">ნაწილაკი</string>

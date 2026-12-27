@@ -203,6 +203,61 @@ class ForecastReadyUiStateFactoryTest {
     }
 
     @Test
+    fun aDayWithoutThermalsIsNoMissingData() {
+        val data = forecastData()
+        val cold = data.copy(hourlyPoints = data.hourlyPoints.map { point ->
+            point.copy(
+                temperature2mC = -5.0,
+                dewPoint2mC = -8.0,
+                shortwaveRadiationWm2 = 0.0,
+                sunshineDurationS = 0.0,
+            )
+        })
+
+        val state = buildForecastReadyUiState(renderInput(cold))
+
+        assertTrue(state.thermicChart.cells.isEmpty())
+        assertFalse(state.thermicChart.isDataMissing)
+        assertFalse(state.windChart.isDataMissing)
+        assertFalse(state.stuveChart.isDataMissing)
+        assertFalse(state.cloudChart.isRadiationMissing || state.cloudChart.isSunshineMissing)
+    }
+
+    @Test
+    fun hoursWithoutValuesAreMarkedInEveryChart() {
+        val data = forecastData()
+        val partly = data.copy(hourlyPoints = data.hourlyPoints.map { point ->
+            if (point.hour < 18) {
+                point
+            } else {
+                point.copy(
+                    pressureLevels = emptyList(),
+                    shortwaveRadiationWm2 = null,
+                    sunshineDurationS = null,
+                    cloudCoverLowPercent = null,
+                    precipitationMm = null,
+                )
+            }
+        })
+        val missing = (18..22).toList()
+
+        val state = buildForecastReadyUiState(renderInput(partly).copy(stuveHour = 20))
+
+        assertEquals(missing, state.thermicChart.missingTimeSlots.map { it / 60 })
+        assertEquals(missing, state.windChart.missingHours)
+        assertFalse(state.windChart.isDataMissing)
+        assertTrue(state.stuveChart.isDataMissing)
+        assertFalse(buildForecastReadyUiState(renderInput(partly)).stuveChart.isDataMissing)
+        with(state.cloudChart) {
+            assertEquals(missing, radiation.filter { it.radiationWm2 == null }.map { it.hour })
+            assertEquals(missing, sunshine.filter { it.durationS == null }.map { it.hour })
+            assertEquals(missing, layers.filter { it.lowCloudPercent == null }.map { it.hour })
+            assertEquals(missing, precipitation.filter { it.amountMm == null }.map { it.hour })
+            assertFalse(isRadiationMissing || isSunshineMissing || areLayersMissing || isRainMissing)
+        }
+    }
+
+    @Test
     fun missingRequestedHourUsesAndLabelsTheClosestAvailableDaytimeHour() {
         val data = forecastData()
         val limitedHours = data.copy(hourlyPoints = data.hourlyPoints.filter { it.hour <= 20 })

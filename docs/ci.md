@@ -115,7 +115,7 @@ next day.
   another model here; the check does not.
 - Open-Meteo cannot be reached or answers 429 or 5xx: two more attempts, after 2 and 10 minutes, then the run
   passes with a warning and leaves the issues alone.
-- Values that a model never delivers are listed in `NEVER_DELIVERED` (`OpenMeteoCheck.kt`).
+- The app does not ask a model for values it never delivers: `MISSING_VALUES` in `ForecastVariables.kt`.
 
 A run on another branch than `master` changes no issue. One request by name, on GitHub or locally:
 
