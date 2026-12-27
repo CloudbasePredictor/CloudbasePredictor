@@ -863,13 +863,15 @@ private class MapLibreBinding(
         camera: MapCameraPosition,
     ) {
         val container = mapContainer ?: return
+        // The map before it can report its last stop after the camera was chosen, as when a phone turns during a glide.
+        val stop = follower.waitingCenter
         val createdMap = createMapLibreMap(
             module = module,
             options = mapOptions(
                 container = container,
                 style = styleFor(state.layer),
-                longitude = camera.longitude,
-                latitude = camera.latitude,
+                longitude = stop?.longitude ?: camera.longitude,
+                latitude = stop?.latitude ?: camera.latitude,
                 zoom = camera.zoom,
             ),
         )

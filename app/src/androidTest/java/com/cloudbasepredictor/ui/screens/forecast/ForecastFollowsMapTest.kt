@@ -26,6 +26,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
@@ -121,7 +122,6 @@ class ForecastFollowsMapTest {
         showOpenPanel()
         loadFirstPlace()
         openShownPlace()
-        val home = PreviewData.savedPlace.run { ForecastMapLocation(latitude, longitude) }
         repeat(2) {
             swipeMap()
             openShownPlace()
@@ -138,9 +138,9 @@ class ForecastFollowsMapTest {
     /** The user opens it, for example in the list of places; the map then flies there. */
     private fun openShownPlace() {
         composeRule.runOnUiThread { loads.placeOpened() }
-        repeat(FLIGHT_FRAMES) {
-            composeRule.mainClock.advanceTimeByFrame()
-            Thread.sleep(FRAME_MILLIS)
+        awaitThat {
+            val center = composeRule.activity.mapCenter()
+            center != null && forecastMapDistanceMeters(home, center) < LANDED_METERS
         }
         assertEquals(null, timerText())
     }
@@ -290,7 +290,8 @@ class ForecastFollowsMapTest {
         const val RETRY_MILLIS = 3_000L
         const val FRAME_MILLIS = 16L
         const val DRAG_STEPS = 10
-        const val FLIGHT_FRAMES = 90
+        const val LANDED_METERS = 1.0
+        val home = PreviewData.savedPlace.run { ForecastMapLocation(latitude, longitude) }
         val PANEL_DRAG = 400.dp
         const val CARD = "card"
         const val ATTRIBUTION = "attribution"

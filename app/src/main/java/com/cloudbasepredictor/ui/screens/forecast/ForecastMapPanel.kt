@@ -170,6 +170,7 @@ fun ForecastMapPanel(
     }
 
     var isNewMap by remember { mutableStateOf(true) }
+    var isMovedByUser by remember { mutableStateOf(false) }
     // Re-center camera when currentPlace changes or is opened again
     LaunchedEffect(loader, currentPlace?.latitude, currentPlace?.longitude, loader.loads.openings) {
         if (currentPlace == null) return@LaunchedEffect
@@ -177,6 +178,8 @@ fun ForecastMapPanel(
         val hasToMove = loader.showPlace(currentPlace.toForecastMapLocation(), center, isNewMap)
         isNewMap = false
         if (hasToMove) {
+            // The flight can take over from a glide without a rest between them.
+            isMovedByUser = false
             cameraState.animateTo(
                 CameraPosition(
                     target = Position(longitude = currentPlace.longitude, latitude = currentPlace.latitude),
@@ -201,7 +204,6 @@ fun ForecastMapPanel(
         }
     }
 
-    var isMovedByUser by remember { mutableStateOf(false) }
     LaunchedEffect(cameraState, loader) {
         snapshotFlow { cameraState.isCameraMoving }
             .drop(1) // skip initial value

@@ -37,7 +37,7 @@ internal class WebMapForecastFollower(
     val timer: ForecastMapTimer? get() = loader?.timer
 
     /** Where a new map has to stand: the forecast comes there next. Null when none waits. */
-    val waitingCenter: ForecastMapLocation? get() = loader?.waitingCenter
+    val waitingCenter: ForecastMapLocation? get() = currentLoader().waitingCenter
 
     /** The place of that forecast. */
     private var place: ForecastMapLocation? = null

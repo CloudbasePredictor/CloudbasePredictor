@@ -1,7 +1,6 @@
 package com.cloudbasepredictor
 
 import android.content.pm.ActivityInfo
-import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -23,7 +22,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
-import androidx.core.view.allViews
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
@@ -31,6 +29,8 @@ import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.findMapView
+import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.windowLayout
@@ -46,7 +46,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.maplibre.android.maps.MapView
 
 /** The real map and the real forecast beside each other, with the bundled simulated forecast. */
 @RunWith(AndroidJUnit4::class)
@@ -272,33 +271,26 @@ class RealPanesInstrumentedTest {
 
     private fun swipeMap() {
         val corner = IntArray(2)
-        val map = composeRule.runOnUiThread { checkNotNull(findMap()).also { it.getLocationOnScreen(corner) } }
+        val map = composeRule.runOnUiThread {
+            checkNotNull(composeRule.activity.findMapView()).also { it.getLocationOnScreen(corner) }
+        }
         val x = corner[0] + map.width / 2
         val y = corner[1] + map.height / 2
         ShellInput.swipe(composeRule.activity, x, y, x, y + map.height / 4)
     }
 
     private fun awaitMapAtRest(): ForecastMapLocation {
-        composeRule.waitUntil(TIMEOUT_MILLIS) { composeRule.runOnUiThread { findMap() != null } }
         var last: ForecastMapLocation? = null
         var isAtRest = false
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             Thread.sleep(MAP_POLL_MILLIS)
-            var center: ForecastMapLocation? = null
-            composeRule.runOnUiThread {
-                findMap()?.getMapAsync { map ->
-                    center = map.cameraPosition.target?.let { ForecastMapLocation(it.latitude, it.longitude) }
-                }
-            }
+            val center = composeRule.activity.mapCenter()
             isAtRest = center != null && center == last
             last = center
             isAtRest
         }
         return checkNotNull(last)
     }
-
-    private fun findMap(): MapView? =
-        (composeRule.activity.window.decorView as ViewGroup).allViews.filterIsInstance<MapView>().firstOrNull()
 
     private fun turn(orientation: Int) {
         val isLandscape = orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE

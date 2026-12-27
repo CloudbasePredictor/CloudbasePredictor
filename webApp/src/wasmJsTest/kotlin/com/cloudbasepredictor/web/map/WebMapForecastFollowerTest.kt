@@ -89,6 +89,7 @@ class WebMapForecastFollowerTest {
         userMovesTo(place(1))
         follower.release(map)
         val next = follower()
+        assertEquals(place(1).latitude, next.waitingCenter?.latitude, "where it is made, before it follows")
         next.follow(HOME, map)
         assertEquals(0, map.flights(), "it opened at the stop")
         assertNotNull(next.waitingCenter)
