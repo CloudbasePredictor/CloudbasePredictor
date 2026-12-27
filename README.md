@@ -45,7 +45,7 @@ Google Play releases go to a closed test first. To join it:
 
 <p align="center">
   <img src="docs/store/images/phoneScreenshots/05-foehn-sheet.png" width="180" alt="Foehn sheet with the likelihood in ten days like this and the pressure curve" />
-  <img src="docs/store/images/phoneScreenshots/06-sounding.png" width="180" alt="Stüve diagram of the air over Saint-André at noon" />
+  <img src="docs/store/images/phoneScreenshots/06-sounding.png" width="180" alt="Stüve diagram of the air over Saint-André at noon with the values at 2.1 km" />
   <img src="docs/store/images/phoneScreenshots/07-clouds.png" width="180" alt="Sunshine, radiation, cloud layers and rain at Brauneck" />
   <img src="docs/store/images/phoneScreenshots/08-dark.png" width="180" alt="Wind by height at Saint-André in the dark theme" />
 </p>
