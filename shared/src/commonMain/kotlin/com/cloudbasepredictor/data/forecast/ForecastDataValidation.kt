@@ -20,6 +20,10 @@ fun HourlyForecastData.hasRequiredForecastWindow(forecastDays: Int): Boolean {
     return dailyForecasts.take(forecastDays).all { day -> pointsByDate.isCompleteDay(day.date) }
 }
 
+/** True when every saved day of the [forecastDays] is complete: an older version could save one with a gap. */
+fun HourlyForecastData.hasCompleteDays(forecastDays: Int): Boolean =
+    hasRequiredForecastWindow(minOf(forecastDays, dailyForecasts.size))
+
 /**
  * The downloaded forecast as far as the charts can draw it: the requested days up to, not including,
  * the first day with a gap. A gap in a later day of a model run so costs only the days from that one on.

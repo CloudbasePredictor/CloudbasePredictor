@@ -73,7 +73,6 @@ class ForecastMapPanelTest {
                     ForecastMapPanel(
                         currentPlace = PreviewData.savedPlace,
                         favoritePlaces = emptyList(),
-                        onLocationChanged = { _, _ -> },
                         onExpandedChanged = { rests += it },
                         modifier = Modifier.fillMaxSize(),
                     )

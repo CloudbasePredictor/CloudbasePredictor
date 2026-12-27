@@ -45,7 +45,7 @@ class PaneNavigatorOpenOnceTest {
                     ),
                 ) {}
             }
-            navigator = rememberPaneNavigator(controller, PanePreferences(InMemoryKeyValueStorage()))
+            navigator = rememberPaneNavigator(controller, PanePreferences(InMemoryKeyValueStorage())) {}
         }
 
         onNavigator { it.openForecast(OWN) }

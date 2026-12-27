@@ -2,11 +2,13 @@ package com.cloudbasepredictor
 
 import android.content.pm.ActivityInfo
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -18,10 +20,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.findMapView
+import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.windowLayout
@@ -30,6 +39,9 @@ import com.cloudbasepredictor.ui.screens.settings.SettingsTestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +96,85 @@ class RealPanesInstrumentedTest {
         composeRule.onNodeWithTag(ForecastTestTags.THERMIC_VIEW).assertDoesNotExist()
         openForecastFromMap()
         composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertIsDisplayed()
+    }
+
+    @Test
+    fun openingTheShownFavoriteAgain_endsTheWaitForTheMovedMap() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+        repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
+        openFavorite(FIRST)
+
+        // The second that the map has to rest passes only with the frames that the test draws.
+        composeRule.mainClock.autoAdvance = false
+        moveMap()
+        composeRule.onNodeWithTag(MainNavigationItem.FAVORITES.testTag).performClick()
+        repeat(FRAMES_BEFORE_LOAD) { drawFrame() }
+        // The forecast shows the name as well.
+        val isInList = hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+        composeRule.onNode(hasText(FIRST.name) and isInList).performClick()
+        repeat(FRAMES_AFTER_LOAD) { drawFrame() }
+        assertFalse("the list is still open", exists(MapTestTags.FAVORITES_DIALOG))
+
+        assertTrue("the forecast left the favorite that was opened", isForecastOf(FIRST))
+    }
+
+    @Test
+    fun closingTheMapPane_keepsTheWaitOfTheMovedMap() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+        repeatUntil({ !isForecastOf(FIRST) }) { swipeMap() }
+        openFavorite(FIRST)
+
+        composeRule.mainClock.autoAdvance = false
+        moveMap()
+        repeat(FRAMES_OF_A_STOP) { drawFrame() }
+        composeRule.runOnUiThread { graph.panePreferences.setMapOpen(currentLayout(), false) }
+        repeat(2) { drawFrame() }
+        composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).assertDoesNotExist()
+        assertTrue("it loaded before the map was closed", isForecastOf(FIRST))
+        repeat(FRAMES_AFTER_LOAD) { drawFrame() }
+
+        assertFalse("the stop was dropped with the map", isForecastOf(FIRST))
+    }
+
+    @Test
+    fun turningTheDevice_keepsTheWaitOfTheMovedMap() {
+        saveFavorite(FIRST)
+        openFavorite(FIRST)
+        assertTurnKeepsTheStop(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+
+        composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).performTouchInput {
+            swipe(start = topCenter + Offset(0f, HANDLE_MIDDLE.toPx()), end = topCenter - Offset(0f, PANEL_DRAG.toPx()))
+        }
+        assertTurnKeepsTheStop(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        assertIsNear("the map beside the forecast", awaitMapAtRest())
+    }
+
+    /** From the map pane to the panel of an upright phone, or back. */
+    private fun assertTurnKeepsTheStop(orientation: Int) {
+        val loads = graph.forecastMapLoads
+        val before = loads.loadedPlace
+        composeRule.mainClock.autoAdvance = false
+        val stop = moveMap()
+        repeat(FRAMES_OF_A_STOP) { drawFrame() }
+        turn(orientation)
+        assertEquals("it loaded before the turn", before, loads.loadedPlace)
+        repeat(FRAMES_AFTER_LOAD) { if (loads.loadedPlace == before) drawFrame() }
+        assertIsNear("the stop of the map", stop)
+        composeRule.mainClock.autoAdvance = true
+    }
+
+    private fun assertIsNear(name: String, place: ForecastMapLocation) {
+        val loaded = checkNotNull(graph.forecastMapLoads.loadedPlace)
+        val distance = forecastMapDistanceMeters(loaded, place)
+        assertTrue("the forecast of $loaded, not of $name at $place", distance < NEAR_METERS)
+    }
+
+    /** The map and the saved places need real time as well. */
+    private fun drawFrame() {
+        composeRule.mainClock.advanceTimeByFrame()
+        Thread.sleep(FRAME_MILLIS)
     }
 
     @Test
@@ -166,12 +257,39 @@ class RealPanesInstrumentedTest {
         composeRule.waitUntil(RETRY_MILLIS) { isDone() }
     }
 
+    /** The user moves the map; returns where it comes to rest. It takes no input before its style is there. */
+    private fun moveMap(): ForecastMapLocation {
+        val start = awaitMapAtRest()
+        repeat(SWIPES) {
+            swipeMap()
+            val center = awaitMapAtRest()
+            val distance = forecastMapDistanceMeters(start, center)
+            if (distance > FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS) return center
+        }
+        throw AssertionError("the map did not move")
+    }
+
     private fun swipeMap() {
-        val node = composeRule.onNodeWithTag(MapTestTags.MAP_CONTENT).fetchSemanticsNode()
-        val start = node.positionOnScreen
-        val x = (start.x + node.size.width / 2).toInt()
-        val y = (start.y + node.size.height / 2).toInt()
-        ShellInput.swipe(composeRule.activity, x, y, x, y + node.size.height / 4)
+        val corner = IntArray(2)
+        val map = composeRule.runOnUiThread {
+            checkNotNull(composeRule.activity.findMapView()).also { it.getLocationOnScreen(corner) }
+        }
+        val x = corner[0] + map.width / 2
+        val y = corner[1] + map.height / 2
+        ShellInput.swipe(composeRule.activity, x, y, x, y + map.height / 4)
+    }
+
+    private fun awaitMapAtRest(): ForecastMapLocation {
+        var last: ForecastMapLocation? = null
+        var isAtRest = false
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            Thread.sleep(MAP_POLL_MILLIS)
+            val center = composeRule.activity.mapCenter()
+            isAtRest = center != null && center == last
+            last = center
+            isAtRest
+        }
+        return checkNotNull(last)
     }
 
     private fun turn(orientation: Int) {
@@ -210,5 +328,14 @@ class RealPanesInstrumentedTest {
             .copy(name = "Panes Test Two", isFavorite = true)
         const val TIMEOUT_MILLIS = 30_000L
         const val RETRY_MILLIS = 4_000L
+        const val FRAME_MILLIS = 60L
+        const val MAP_POLL_MILLIS = 300L
+        const val SWIPES = 5
+        const val NEAR_METERS = 50.0
+        val HANDLE_MIDDLE = 12.dp
+        val PANEL_DRAG = 400.dp
+        const val FRAMES_OF_A_STOP = 20
+        const val FRAMES_BEFORE_LOAD = 40
+        const val FRAMES_AFTER_LOAD = 150
     }
 }

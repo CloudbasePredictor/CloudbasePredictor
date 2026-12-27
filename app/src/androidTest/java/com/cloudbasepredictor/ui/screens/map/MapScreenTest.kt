@@ -22,7 +22,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -54,6 +54,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 
 class MapScreenTest {
+    /** The v2 rule, for the location provider resumes from its own thread, see [MapLocationPermissionTest]. */
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 

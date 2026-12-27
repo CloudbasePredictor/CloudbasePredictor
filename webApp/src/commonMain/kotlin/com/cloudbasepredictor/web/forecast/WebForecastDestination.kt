@@ -2,6 +2,8 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
+import com.cloudbasepredictor.web.map.rememberWebRestingMapLoader
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -30,8 +32,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
@@ -79,6 +83,7 @@ import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
@@ -123,6 +128,8 @@ fun WebForecastDestination(
     isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
     /** What the list of places does to a favorite other than the place on screen. */
     placeListActions: WebPlaceListActions = WebPlaceListActions(),
+    /** Moves the forecast with the map under it; it outlives that map. */
+    mapLoader: RestingMapLoader = rememberWebRestingMapLoader(),
 ) {
     val location = routeState.location
     if (location == null) {
@@ -142,6 +149,7 @@ fun WebForecastDestination(
     val point = location.copy(name = null)
     val controller = rememberForecastController(point, currentRoute, repository, nowMillis) { currentRoute }
     val loadState by controller.state.collectAsState()
+    ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
     var visibleTopAltitudeKm by remember(point, routeState.model) {
@@ -215,6 +223,7 @@ fun WebForecastDestination(
                 onSaveFavorite = { name -> onSaveFavorite(location, name) },
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onFavoriteSelected = { place ->
+                    mapLoader.loads.placeOpened()
                     onRouteChanged(
                         routeState.copy(location = PlaceLocation(place.latitude, place.longitude, place.name)),
                     )
@@ -237,6 +246,7 @@ fun WebForecastDestination(
                 onClose = onClose,
                 onPlacesShown = placesOverview.onShown,
                 onPlaceDaySelected = { place, date ->
+                    mapLoader.loads.placeOpened()
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
                     onRouteChanged(routeForDate(other, date) ?: routeState.copy(location = other))
                 },
@@ -257,7 +267,7 @@ fun WebForecastDestination(
                         mapLayer = preferences.mapLayer,
                         maxMapHeight = maxHeight / MAP_SHARE,
                         onHeightChanged = onHeightChanged,
-                        onLocationChanged = { onRouteChanged(currentRoute.copy(location = it)) },
+                        loader = mapLoader,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -274,6 +284,20 @@ fun WebForecastDestination(
             },
         )
     }
+}
+
+/**
+ * Tells the maps that the forecast is there. From [controller] itself: its collected state is that of the place before
+ * for a moment.
+ */
+@Composable
+private fun ReportLoaded(
+    controller: ForecastLoadController<ForecastSnapshot>,
+    point: PlaceLocation,
+    mapLoads: ForecastMapLoads,
+) = LaunchedEffect(mapLoads, controller) {
+    controller.state.first { !it.isLoading && (it.value != null || it.error != null) }
+    mapLoads.forecastLoaded(ForecastMapLocation(point.latitude, point.longitude))
 }
 
 /** What the list of places does to a favorite that is not on screen: rename it, delete it, share its link. */

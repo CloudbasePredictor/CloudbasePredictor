@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -10,6 +11,8 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.LocationAccess
 import com.cloudbasepredictor.ui.places.NearMeAction
@@ -99,6 +102,8 @@ data class WebMapPane(
     val forecastPlace: PlaceLocation?,
     /** Whether the map can be closed: it cannot when it stands alone. */
     val canClose: Boolean,
+    /** [ForecastMapLoads.openings]: another number brings the map back to the place. */
+    val openings: Int = 0,
 )
 
 @Composable
@@ -110,8 +115,6 @@ internal expect fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    /** The user moved the map to this center, with a forecast beside it that follows. */
-    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -120,6 +123,8 @@ internal expect fun WebMapDestination(
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
+    /** Loads the forecast beside the map once the user has moved it; also after the map closes. */
+    forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(),
 )
 
 /** What the DOM controls of the map tell about the sheets. */
@@ -160,7 +165,6 @@ private fun WebMapModelsPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
-        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

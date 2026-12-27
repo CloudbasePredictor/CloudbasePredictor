@@ -1,42 +1,116 @@
 package com.cloudbasepredictor.web.map
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
 import com.cloudbasepredictor.model.ForecastMapLocation
-import com.cloudbasepredictor.model.ForecastMapLocationUpdateDecision
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
-import com.cloudbasepredictor.ui.panes.ForecastMapFollower
-import com.cloudbasepredictor.web.forecast.forecastMapUpdateMessage
-import com.cloudbasepredictor.web.forecast.panelNowMillis
+import com.cloudbasepredictor.ui.panes.ForecastMapTimer
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
+import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
+import org.w3c.dom.HTMLElement
+import kotlin.math.roundToInt
 
-/** Moves the forecast with the center of the map beside it, and the map with the place of the forecast. */
+/**
+ * Moves the forecast with the center of a map beside it, once the map rests, and the map with the place of the
+ * forecast; for the map pane and for the small map of the forecast.
+ */
 internal class WebMapForecastFollower(
-    private val strings: WebStrings,
-    private val status: WebMapStatus,
-    private val onLocationChanged: (PlaceLocation) -> Unit,
+    private val strings: () -> WebStrings,
+    /** It outlives the map, see [rememberWebRestingMapLoader]. */
+    private val currentLoader: () -> RestingMapLoader,
 ) {
     /** Not null while there is a forecast beside the map. */
-    private var follower: ForecastMapFollower? = null
+    private var loader by mutableStateOf<RestingMapLoader?>(null)
+
+    /** For [render]. Compose sees its changes. */
+    val timer: ForecastMapTimer? get() = loader?.timer
+
+    /** Where a new map has to stand: the forecast comes there next. Null when none waits. */
+    val waitingCenter: ForecastMapLocation? get() = currentLoader().waitingCenter
+
+    /** The place of that forecast. */
+    private var place: ForecastMapLocation? = null
+
+    private var disc: WebForecastMapTimer? = null
+    private var colors: WebMapColors? = null
 
     /** Where the app itself is moving the map. */
     private var flightTarget: ForecastMapLocation? = null
-    private var message: String? = null
+    private var isMoving = false
+    private var isNewMap = true
 
-    /** Keeps [place] in the center, with the zoom of the user; null when the map is alone. */
-    fun follow(place: PlaceLocation?, map: MapLibreMap) {
-        if (place == null) {
-            stop()
-            return
-        }
-        val target = place.toMapLocation()
-        val current = follower ?: ForecastMapFollower().also { follower = it }
-        if (!current.showPlace(target, map.centerLocation())) return
+    private var message: String? = null
+    private var onMessageShown: (String) -> Unit = {}
+    private var onMessageCleared: (String) -> Unit = {}
+
+    /** The DOM of the map is there: the timer goes to [host], the messages to the given functions. */
+    fun attach(host: HTMLElement, onMessageShown: (String) -> Unit, onMessageCleared: (String) -> Unit) {
+        this.onMessageShown = onMessageShown
+        this.onMessageCleared = onMessageCleared
+        disc?.release()
+        val nowMillis = { currentLoader().loads.nowMillis() }
+        disc = WebForecastMapTimer(nowMillis) { strings().forecastMapTimer }.also { it.addTo(host) }
+        updateDisc(timer)
+    }
+
+    /** The DOM of the map goes, with [map] when it is there still. A forecast that waits loads all the same. */
+    fun release(map: MapLibreMap?) {
+        onMapGone(map)
+        disc?.release()
+        disc = null
+    }
+
+    /** [map] goes, and another one may come. While it moves it stops there, but not on its way to the forecast. */
+    fun onMapGone(map: MapLibreMap?) {
+        val isOnItsWay = flightTarget != null && flightTarget == place
+        flightTarget = null
+        if (isMoving && map != null && !isOnItsWay) onMapIdle(map)
+        isMoving = false
+        isNewMap = true
         clearMessage()
-        if (flightTarget != target) {
-            flightTarget = target
-            WebForecastPanelInterop.flyTo(map, place.longitude, place.latitude, current.placeZoom(map.getZoom()))
+    }
+
+    fun render(timer: ForecastMapTimer?, colors: WebMapColors) {
+        this.colors = colors
+        updateDisc(timer)
+    }
+
+    /**
+     * Keeps [place] in the center of [map], with the zoom of the user; null when the map is alone. Without a map it
+     * only ends the wait for another place. Not observed: a map that Compose updates would come back here for each
+     * change of the timer, still with the place before.
+     */
+    fun follow(place: PlaceLocation?, map: MapLibreMap?) = Snapshot.withoutReadObservation {
+        this.place = place?.toMapLocation()
+        if (place == null) {
+            // Its loader ends with the forecast.
+            loader = null
+            onMapGone(map)
+        } else {
+            val target = place.toMapLocation()
+            val current = currentLoader().also { loader = it }
+            current.onTooClose = ::onTooClose
+            val hasToMove = current.showPlace(target, map?.centerLocation() ?: target, isNewMap && map != null)
+            if (map != null) isNewMap = false
+            if (hasToMove && map != null) {
+                clearMessage()
+                if (flightTarget != target) {
+                    flightTarget = target
+                    val zoom = current.placeZoom(map.getZoom())
+                    WebForecastPanelInterop.flyTo(map, place.longitude, place.latitude, zoom)
+                }
+            }
         }
     }
 
@@ -45,31 +119,55 @@ internal class WebMapForecastFollower(
         flightTarget = place.toMapLocation()
     }
 
-    fun onMapIdle(map: MapLibreMap) {
+    /** Listens to the moves of [map]. */
+    fun listenTo(map: MapLibreMap): List<MapLibreSubscription> = listOf(
+        map.on("movestart") {
+            isMoving = true
+            loader?.onMapMove()
+        },
+        map.on("moveend") { onMapIdle(map) },
+        map.on("dragstart") { clearMessage() },
+        map.on("zoomstart") { clearMessage() },
+    )
+
+    private fun onMapIdle(map: MapLibreMap) {
+        isMoving = false
         val center = map.centerLocation()
         val target = flightTarget
         flightTarget = null
         // A flight that the user or the next flight has cut short ends somewhere on the way.
         if (target != null && forecastMapDistanceMeters(target, center) > ARRIVED_METERS) return
-        val decision = follower?.onMapIdle(center, panelNowMillis()) ?: return
+        loader?.onMapIdle(center)
+    }
+
+    private fun updateDisc(timer: ForecastMapTimer?) {
+        val disc = disc ?: return
+        colors?.applyTo(disc.element)
+        disc.update(timer)
+    }
+
+    private fun onTooClose() {
         clearMessage()
-        message = forecastMapUpdateMessage(decision, strings)?.also(status::showNotice)
-        if (decision == ForecastMapLocationUpdateDecision.UPDATE) {
-            onLocationChanged(PlaceLocation(latitude = center.latitude, longitude = center.longitude))
-        }
+        val meters = FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS.roundToInt().toString()
+        message = strings().mapUpdateTooClose.replace("%s", meters).also { onMessageShown(it) }
     }
 
     /** Takes away why the forecast did not follow the last move. */
-    fun clearMessage() {
-        message?.let(status::clearNotice)
+    private fun clearMessage() {
+        message?.let { onMessageCleared(it) }
         message = null
     }
+}
 
-    fun stop() {
-        follower = null
-        flightTarget = null
-        clearMessage()
-    }
+@Composable
+internal fun rememberWebMapForecastFollower(loader: RestingMapLoader): WebMapForecastFollower {
+    val strings by rememberUpdatedState(LocalWebStrings.current)
+    val currentLoader by rememberUpdatedState(loader)
+    val follower = remember { WebMapForecastFollower({ strings }) { currentLoader } }
+    val colors = MaterialTheme.colorScheme.toWebMapColors()
+    val timer = follower.timer
+    SideEffect { follower.render(timer, colors) }
+    return follower
 }
 
 internal fun MapCameraPosition.shows(place: PlaceLocation): Boolean = forecastMapDistanceMeters(

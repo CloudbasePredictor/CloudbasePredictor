@@ -13,6 +13,7 @@ import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.theme.ThemeRepository
 import com.cloudbasepredictor.data.units.UnitSettingsRepository
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -40,6 +41,7 @@ import kotlin.reflect.KClass
 interface AppGraph : ViewModelGraph {
     val dataSourceRepository: DataSourceRepository
     val databaseErrorManager: DatabaseErrorManager
+    val forecastMapLoads: ForecastMapLoads
     val forecastModelRepository: ForecastModelRepository
     val legacyDatabaseCleanup: LegacyDatabaseCleanup
     val mapStartupRepository: MapStartupRepository
