@@ -191,6 +191,8 @@ jobs:
       - name: Check production bundle budgets
         run: node scripts/web/check-bundle.mjs
 
+      # A scenario that passed only at its second attempt is named in the job summary, like a failed one.
+      # The gate has a launch-site fixture of its own and looks at the snapshot above in one scenario.
       - name: Run browser release gates
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
