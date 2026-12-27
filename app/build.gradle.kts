@@ -357,6 +357,7 @@ dependencies {
     testImplementation(libs.ktor.client.mock)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.test.runner)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
     robolectricAndroid(libs.robolectric.android)

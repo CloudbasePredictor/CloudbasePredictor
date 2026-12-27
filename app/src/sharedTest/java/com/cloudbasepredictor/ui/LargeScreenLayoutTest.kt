@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.TextUnit
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.model.ForecastMode
@@ -45,6 +46,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import kotlin.math.abs
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The real app shell, with the rail, the panes and the real forecast and map screens, in the windows of
@@ -52,6 +54,7 @@ import org.junit.Test
  * does not size (panes, border, chart area); controls sized by their text get relations: inside their pane,
  * apart, whole.
  */
+@RunWith(AndroidJUnit4::class)
 class LargeScreenLayoutTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

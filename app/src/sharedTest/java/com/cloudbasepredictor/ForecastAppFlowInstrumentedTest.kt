@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.model.ForecastMode
@@ -127,35 +128,31 @@ class ForecastAppFlowInstrumentedTest {
 
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
         composeRule.onNodeWithText("Thermic forecast help").assertIsDisplayed()
-        composeRule.onNodeWithText("Lines, bands and diagnostics:").assertIsDisplayed()
-        composeRule.onNodeWithText("Colored squares are time-altitude bins", substring = true)
-            .assertIsDisplayed()
-        composeRule.onNodeWithText("Tap a cell for time, altitude, lift range", substring = true)
-            .assertIsDisplayed()
+        assertInHelp("Lines, bands and diagnostics:")
+        assertInHelp("Colored squares are time-altitude bins", substring = true)
+        assertInHelp("Tap a cell for time, altitude, lift range", substring = true)
         composeRule.onAllNodesWithText("Showing the thermic forecast", substring = true).assertCountEquals(0)
         composeRule.onNodeWithText("Close").performClick()
 
         composeRule.onNodeWithTag(STUVE_MODE_TAB).performClick()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
         composeRule.onNodeWithText("Stüve diagram (Skew-T log-P)").assertIsDisplayed()
-        composeRule.onNodeWithText("Lines:").assertIsDisplayed()
-        composeRule.onNodeWithText("Controls:").assertIsDisplayed()
-        composeRule.onNodeWithText("Green - parcel path from your tap or heating change").assertIsDisplayed()
+        assertInHelp("Lines:")
+        assertInHelp("Controls:")
+        assertInHelp("Green - parcel path from your tap or heating change")
         composeRule.onNodeWithText("Close").performClick()
 
         composeRule.onNodeWithTag(WIND_MODE_TAB).performClick()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
         composeRule.onNodeWithText("Wind forecast help").assertIsDisplayed()
-        composeRule.onNodeWithText("Moisture cues:").assertIsDisplayed()
-        composeRule.onNodeWithText("Orange CCL line - estimated cumulus base when heating is sufficient.")
-            .assertIsDisplayed()
+        assertInHelp("Moisture cues:")
+        assertInHelp("Orange CCL line - estimated cumulus base when heating is sufficient.")
         composeRule.onNodeWithText("Close").performClick()
 
         composeRule.onNodeWithTag(CLOUD_MODE_TAB).performClick()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
         composeRule.onNodeWithText("Cloud forecast help").assertIsDisplayed()
-        composeRule.onNodeWithText("Sun h - direct sunshine reaching the ground.")
-            .assertIsDisplayed()
+        assertInHelp("Sun h - direct sunshine reaching the ground.")
         composeRule.onAllNodesWithText("Showing the cloud forecast", substring = true).assertCountEquals(0)
     }
 
@@ -165,6 +162,11 @@ class ForecastAppFlowInstrumentedTest {
 
         composeRule.onNodeWithContentDescription("Open map").performClick()
         composeRule.onNodeWithText("Test map destination").assertIsDisplayed()
+    }
+
+    /** On a small phone the help is longer than the dialog and scrolls. */
+    private fun assertInHelp(text: String, substring: Boolean = false) {
+        composeRule.onNodeWithText(text, substring = substring).performScrollTo().assertIsDisplayed()
     }
 
     private fun openForecast() {

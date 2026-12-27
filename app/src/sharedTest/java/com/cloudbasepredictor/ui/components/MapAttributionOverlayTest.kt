@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapTestTags.ATTRIBUTION_OVERLAY
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -41,6 +42,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 private const val WINDOW_TAG = "window"
 private val NAVIGATION_BAR = 48.dp
@@ -50,6 +52,7 @@ private const val TALL_CARD_TAG = "tall_card"
 private const val SWIPES = 6
 private val DRAG = 100.dp
 
+@RunWith(AndroidJUnit4::class)
 class MapAttributionOverlayTest {
     @get:Rule
     val composeRule = createComposeRule()

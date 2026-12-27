@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
@@ -19,9 +18,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.turnHost
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.DAY_BUTTON
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.DAY_CHIP_PREFIX
@@ -33,8 +34,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The sheets of the forecast screen on a phone in landscape, which is lower than the list of models. */
+@RunWith(AndroidJUnit4::class)
 class ForecastSheetInstrumentedTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -43,12 +46,7 @@ class ForecastSheetInstrumentedTest {
 
     @Before
     fun showForecastInLandscape() {
-        composeRule.runOnUiThread {
-            composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
-        composeRule.waitUntil(TIMEOUT_MILLIS) {
-            composeRule.activity.resources.configuration.run { screenWidthDp > screenHeightDp }
-        }
+        composeRule.turnHost(isLandscape = true)
         composeRule.setContent {
             CloudbasePredictorTheme {
                 ForecastScreen(

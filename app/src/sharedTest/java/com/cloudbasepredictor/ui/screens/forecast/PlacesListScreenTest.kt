@@ -34,6 +34,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.data.places.DaySummary
 import com.cloudbasepredictor.data.places.ForecastSummary
@@ -51,8 +52,10 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The list of places of the forecast screen: what its rows offer and where a tap leads. */
+@RunWith(AndroidJUnit4::class)
 class PlacesListScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

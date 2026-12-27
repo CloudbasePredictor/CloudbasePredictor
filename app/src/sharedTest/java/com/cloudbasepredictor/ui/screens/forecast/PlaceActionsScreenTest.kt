@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.places.PlacesOverviewState
@@ -22,8 +23,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The actions of the places in the list of places: open, rename, share and delete, and sharing them all. */
+@RunWith(AndroidJUnit4::class)
 class PlaceActionsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

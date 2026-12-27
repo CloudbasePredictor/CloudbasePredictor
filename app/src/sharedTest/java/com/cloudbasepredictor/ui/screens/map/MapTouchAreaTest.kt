@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -24,11 +25,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The buttons over the map take touches up to 24 dp from their centers instead of the map, 8 dp apart; an
  * off zoom button too.
  */
+@RunWith(AndroidJUnit4::class)
 class MapTouchAreaTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

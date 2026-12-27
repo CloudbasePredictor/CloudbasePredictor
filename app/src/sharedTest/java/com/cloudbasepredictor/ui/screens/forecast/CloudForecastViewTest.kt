@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
@@ -25,8 +26,10 @@ import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The cloud rows in a pane as wide as a tablet's; the phone cases are in [ForecastScreenTest]. */
+@RunWith(AndroidJUnit4::class)
 class CloudForecastViewTest {
     @get:Rule
     val composeRule = createComposeRule()

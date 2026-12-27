@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.testutil.checkLayouts
 import com.cloudbasepredictor.testutil.layoutCasesWithRail
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -16,8 +17,10 @@ import com.cloudbasepredictor.ui.screens.map.MapUiState
 import kotlin.time.Duration.Companion.hours
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The "My location" card of Near me in the layout cases of the map. */
+@RunWith(AndroidJUnit4::class)
 class MapNearMeLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -8,11 +8,14 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
@@ -29,12 +32,14 @@ import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The labels of the four charts on a 360 dp phone: each inside its canvas and none over another, at the
  * default font size and at 1.3 times it. Thermic and Wind also with the foehn strip of a day with every level.
  */
 @OptIn(ChartTextProbeApi::class)
+@RunWith(AndroidJUnit4::class)
 class ChartLabelLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -129,7 +134,8 @@ class ChartLabelLayoutTest {
                 }
             }
         }
-        composeRule.waitForIdle()
+        // The host draws nothing, and so records no text, until it takes a picture.
+        composeRule.onRoot().captureToImage()
 
         val problems = composeRule.runOnIdle { recorder.problems() }
         assertTrue("Charts should draw text", recorder.textCount() > 0)

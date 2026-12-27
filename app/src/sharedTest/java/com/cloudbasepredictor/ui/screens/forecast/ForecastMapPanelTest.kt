@@ -3,11 +3,13 @@ package com.cloudbasepredictor.ui.screens.forecast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,14 +18,17 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 import kotlin.math.abs
 
 /** The map panel under the chart rests open or closed, however the drag of its handle ends. */
+@RunWith(AndroidJUnit4::class)
 class ForecastMapPanelTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -68,14 +73,17 @@ class ForecastMapPanelTest {
 
     private fun showPanel() {
         composeRule.setContent {
-            CloudbasePredictorTheme {
-                Box(modifier = Modifier.height(windowHeight)) {
-                    ForecastMapPanel(
-                        currentPlace = PreviewData.savedPlace,
-                        favoritePlaces = emptyList(),
-                        onExpandedChanged = { rests += it },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+            // The host has no native map; inspection mode leaves it out of the panel.
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                CloudbasePredictorTheme {
+                    Box(modifier = Modifier.height(windowHeight)) {
+                        ForecastMapPanel(
+                            currentPlace = PreviewData.savedPlace,
+                            favoritePlaces = emptyList(),
+                            onExpandedChanged = { rests += it },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }
@@ -90,7 +98,7 @@ class ForecastMapPanelTest {
         repeat(DRAG_STEPS) { moveBy(Offset(0f, distance.toPx() / DRAG_STEPS)) }
     }
 
-    /** Waits, because the map inside the panel keeps the screen from becoming idle in a predictable time. */
+    /** Waits until the panel has come to rest. */
     private fun assertRests(isOpen: List<Boolean>, height: Dp) {
         var panelHeight = Dp.Unspecified
         val hasSettled = runCatching {

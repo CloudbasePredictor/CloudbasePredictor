@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -23,7 +22,6 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,46 +51,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 
-class MapScreenTest {
+/** What needs the real map: taps and drags on its markers, and the limits of its zoom. */
+class MapGesturesTest {
     /** The v2 rule, for the location provider resumes from its own thread, see [MapLocationPermissionTest]. */
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
-
-    @Test
-    fun mapScreen_showsFavoritesButtonWhenNoFavoritesExist() {
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).assertIsDisplayed()
-    }
-
-    @Test
-    fun mapScreen_showsCurrentLocationButton() {
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).assertIsDisplayed()
-    }
 
     /**
      * + goes one whole level in around the middle of the map and turns off at the closest level; − goes back
@@ -193,108 +156,6 @@ class MapScreenTest {
         }
         composeRule.waitForIdle()
         Thread.sleep(MAP_SETTLE_MILLIS)
-    }
-
-    @Test
-    fun favoritesDialogs_openAtStart_butNotAfterTheUserWentOn() {
-        val favorites = mutableStateOf(emptyList<SavedPlace>())
-        val isStartOver = mutableStateOf(true)
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                val dialogs = remember(isStartOver.value) {
-                    FavoritesDialogsState().apply { if (isStartOver.value) endStart() }
-                }
-                FavoritesDialogs(
-                    state = dialogs,
-                    favorites = favorites.value,
-                    opensAtStart = true,
-                    onPlaceClick = {},
-                    onManualFavoriteSave = {},
-                )
-            }
-        }
-        favorites.value = favoritePlaces
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertDoesNotExist()
-
-        isStartOver.value = false
-
-        composeRule.onNodeWithTag(MapTestTags.FAVORITES_DIALOG).assertIsDisplayed()
-    }
-
-    @Test
-    fun mapScreen_selectedPlaceCloseButtonDismissesSelection() {
-        var dismissed = false
-
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(selectedPlace = favoritePlaces.first()),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onDismissSelection = { dismissed = true },
-                    onSaveCameraPosition = { _, _, _ -> },
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON)
-            .assertIsDisplayed()
-            .performClick()
-
-        composeRule.runOnIdle {
-            assertTrue(dismissed)
-        }
-    }
-
-    @Test
-    fun mapScreen_selectedPlaceHasOneCloseAndShowsTheForecast() {
-        var opened = false
-
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(selectedPlace = favoritePlaces.first()),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = { opened = true },
-                    onSaveCameraPosition = { _, _, _ -> },
-                )
-            }
-        }
-
-        val activity = composeRule.activity
-        composeRule.onAllNodesWithText(activity.getString(R.string.action_close)).assertCountEquals(1)
-        composeRule.onNodeWithText(activity.getString(R.string.action_show_forecast))
-            .assertIsDisplayed()
-            .performClick()
-
-        composeRule.runOnIdle {
-            assertTrue(opened)
-        }
-    }
-
-    @Test
-    fun mapScreen_tappedPointShowsItsCoordinatesOnce() {
-        val point = SavedPlace.fromCoordinates(latitude = 47.65981, longitude = 11.57612)
-
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                MapScreen(
-                    uiState = MapUiState(selectedPlace = point),
-                    onMapTapped = { _, _ -> },
-                    onFavoriteTapped = {},
-                    onLaunchSiteTapped = {},
-                    onOpenForecast = {},
-                    onSaveCameraPosition = { _, _, _ -> },
-                )
-            }
-        }
-
-        composeRule.onNodeWithText("47.6598, 11.5761").assertIsDisplayed()
-        composeRule.onAllNodesWithText("Lat", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -722,7 +583,7 @@ private fun View.findMapView(): MapView? {
 
 @Preview(showBackground = true)
 @Composable
-private fun MapScreenTestPreview() {
+private fun MapGesturesTestPreview() {
     CloudbasePredictorTheme {
         MapScreen(
             uiState = PreviewData.mapUiState,

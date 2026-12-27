@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.testutil
 
-import android.content.pm.ActivityInfo
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,8 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onNodeWithTag
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
@@ -198,17 +195,8 @@ internal class AppShell(
         val hosts = ActivityLifecycleMonitorRegistry.getInstance()
         hosts.addLifecycleCallback(setContentOfNewHost)
         try {
-            rule.runOnUiThread {
-                rule.activity.setContent { Content() }
-                rule.activity.requestedOrientation = if (isLandscape) {
-                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                } else {
-                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                }
-            }
-            rule.waitUntil(TURN_TIMEOUT_MILLIS) {
-                rule.activity.resources.configuration.run { (screenWidthDp > screenHeightDp) == isLandscape }
-            }
+            rule.runOnUiThread { rule.activity.setContent { Content() } }
+            rule.turnHost(isLandscape)
             return block()
         } finally {
             hosts.removeLifecycleCallback(setContentOfNewHost)
@@ -408,13 +396,7 @@ internal class AppShell(
         }
     }
 
-    /** Saves the content of the current case, without the system bars, as [name] for the screenshot lanes. */
-    fun capture(name: String) {
-        saveScreenshot(name, rule.onNodeWithTag(LAYOUT_SCREEN_TAG).captureToImage())
-    }
-
     private companion object {
-        const val TURN_TIMEOUT_MILLIS = 10_000L
         const val LOG_TAG = "AppShell"
         const val MILLIS = 1_000_000
     }
