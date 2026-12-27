@@ -154,8 +154,6 @@ class GoldenFixtureTest {
                             temperatureC = pl.temperatureC.toFloat(),
                             dewPointC = pl.dewPointC?.toFloat(),
                             heightKm = (pl.geopotentialHeightM!! / 1000.0).toFloat(),
-                            relativeHumidityPercent = pl.relativeHumidityPercent?.toFloat(),
-                            cloudCoverPercent = pl.cloudCoverPercent?.toFloat(),
                             windSpeedKmh = pl.windSpeedKmh?.toFloat(),
                             isSynthetic = pl.isSynthetic,
                         )
@@ -245,8 +243,6 @@ private data class FixturePressureLevelPoint(
     val dewPointC: Double?,
     val windSpeedKmh: Double?,
     val geopotentialHeightM: Double?,
-    val relativeHumidityPercent: Double? = null,
-    val cloudCoverPercent: Double? = null,
     val isSynthetic: Boolean = false,
 )
 

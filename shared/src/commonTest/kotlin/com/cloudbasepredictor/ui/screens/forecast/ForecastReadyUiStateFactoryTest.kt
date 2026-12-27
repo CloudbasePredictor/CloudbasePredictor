@@ -419,7 +419,5 @@ class ForecastReadyUiStateFactoryTest {
         windSpeedKmh = 20.0,
         windDirectionDeg = 250.0,
         geopotentialHeightM = heightMeters,
-        relativeHumidityPercent = 60.0,
-        cloudCoverPercent = 20.0,
     )
 }
