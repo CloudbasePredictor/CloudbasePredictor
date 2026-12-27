@@ -50,8 +50,9 @@ How the captures are made:
   the app is uninstalled. If the script says that something was not undone, reboot
   the emulator.
 - The web pictures of the README (`docs/screenshots/`) come from
-  `scripts/store/capture-web.mjs`, which takes them from the published site with the
-  Simulated days. They are kept as they are when those captures are missing.
+  `scripts/store/capture-web.mjs`: the published site with the thermic view of the
+  same recorded day at Saint-André, 17 June 2025. They are kept as they are when
+  those captures are missing.
 
 ## Feature graphic and icon
 
