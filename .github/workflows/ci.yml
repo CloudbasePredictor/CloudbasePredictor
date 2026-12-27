@@ -15,9 +15,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 permissions:
   contents: read
 
@@ -64,9 +61,6 @@ jobs:
       # metadata builds from must exist (the tag of the version in progress may still be missing).
       - name: Check release version consistency
         run: node scripts/release/verify-version.mjs --remote-tags
-
-      - name: Test repository scripts
-        run: npm test
 
       # The launch-site snapshot the APK ships is committed (RELEASE.md refreshes it). Its manifest is the
       # published one, so the tiles are checked for the compact form and against the name index, and

@@ -6,7 +6,6 @@ on:
       - "v*"
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   BINARYEN_CORES: 1
 
 # Only the job that publishes the GitHub Release may write to the repository.
@@ -229,7 +228,7 @@ jobs:
         run: mv artifacts/mapping/mapping.txt "artifacts/mapping/CloudbasePredictor_${GITHUB_REF_NAME}_mapping.txt"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: true
