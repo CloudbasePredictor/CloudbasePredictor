@@ -39,8 +39,9 @@ The same captures make two more sets:
   wind, sounding and cloud views in the light and the dark theme, without a frame.
 - `docs/screenshots/` for the README: the same views in a phone frame, a sounding
   with a point selected, and the web version in a browser window. The web pictures
-  come from `build/store/raw/web-light.png` and `web-dark.png` (1200×750 browser
-  captures made by hand) and are skipped when those are missing.
+  come from `build/store/raw/web-light.png` and `web-dark.png`, which
+  `scripts/store/capture-web.mjs` takes from the published site with the
+  Simulated days, and are skipped when those are missing.
 
 How the script works:
 
@@ -74,10 +75,8 @@ How the script works:
   24-bit PNGs with ImageMagick. It also copies `Roboto-Regular.ttf` from the
   device to `build/store/fonts/` for the feature graphic.
 
-The screenshots were captured at commit `f1385d8`, the first with the showcase
-days of the Simulated data, on a 1080×1920 emulator at density 420; the map
-(01), the launch-site card (02) and the list of places (07) again after the map
-gained its chips and sheets, from a release build of that version.
+The screenshots were captured from the published 1.11.0 on a 1080×1920 emulator
+at density 420.
 
 **Map rendering on the software-GL emulator.** Master patches the MapLibre
 shaders (since `1a048a3`) so map symbols (launch-site flags, favourite markers,
@@ -132,7 +131,7 @@ connected, set `ANDROID_SERIAL`.
    ```
 
    The APK for an x86_64 emulator is
-   `app/build/outputs/apk/release/CloudbasePredictor_v1.10.2_x86_64.apk`
+   `app/build/outputs/apk/release/CloudbasePredictor_v1.11.0_x86_64.apk`
    (the version in the name follows `versionName`).
 
 2. Capture the screenshots (about 15–20 minutes on a software-rendered
@@ -141,10 +140,16 @@ connected, set `ANDROID_SERIAL`.
    ```bash
    npm ci
    node scripts/store/capture-screenshots.mjs \
-     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.10.2_x86_64.apk
+     --apk ../wt-store-capture/app/build/outputs/apk/release/CloudbasePredictor_v1.11.0_x86_64.apk
    ```
 
    The script uninstalls the app first, so its data on the device is lost.
+
+   Capture the web version for the README (about half a minute):
+
+   ```bash
+   node scripts/store/capture-web.mjs
+   ```
 
 3. Render the framed screenshots, the icon and the feature graphic:
 
