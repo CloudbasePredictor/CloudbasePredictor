@@ -4,6 +4,9 @@ coreKtx = "1.20.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 testRunner = "1.7.0"
+robolectric = "4.18.1"
+# The Android that Robolectric 4.18.1 runs for sdk=34 (robolectric.properties); update them together.
+robolectricAndroid = "14-robolectric-10818077-i7"
 activityCompose = "1.13.0"
 lifecycle = "2.10.0"
 navigationCompose = "2.10.2"
@@ -38,6 +41,8 @@ qrose = "1.3.1"
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-sqlite = { group = "androidx.sqlite", name = "sqlite-ktx", version.ref = "sqlite" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+robolectric-android = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricAndroid" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "testRunner" }

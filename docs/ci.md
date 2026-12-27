@@ -11,7 +11,7 @@ pull request cancels its unfinished run.
 | Job | What it checks |
 |---|---|
 | `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test`; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
-| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests, androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests (the screen tests of `app/src/sharedTest` among them), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
@@ -129,6 +129,20 @@ gh workflow run open-meteo-check.yml -f request=icon_seamless
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
 version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
 `release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
+
+## Screen tests on the host
+
+The tests in `app/src/sharedTest` run twice: with the unit tests on the JVM (Robolectric, in every pull
+request) and with the instrumented suite on the emulator. `app/src/test/resources/robolectric.properties`
+sets the Android version and the screen. Put a test there when it shows a composable and needs only
+`createComposeRule`, with `@RunWith(AndroidJUnit4::class)`. On the host:
+
+- There is no native map: wrap the content in `LocalInspectionMode provides true`, which leaves the map out.
+- Nothing is drawn until the test takes an image (`captureToImage()`).
+- `requestedOrientation`, the keyboard, system dialogs and shell commands do nothing; such tests stay in
+  `app/src/androidTest`.
+
+Run them alone with `./gradlew :app:testDebugUnitTest --tests '*ScreenLayoutTest'`.
 
 ## Dependency downloads
 
