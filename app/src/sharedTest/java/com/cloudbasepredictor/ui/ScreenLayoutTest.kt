@@ -67,6 +67,7 @@ import com.cloudbasepredictor.testutil.checkNothingOnThePlot
 import com.cloudbasepredictor.testutil.headerMaxHeight
 import com.cloudbasepredictor.testutil.largeWindow
 import com.cloudbasepredictor.testutil.layoutCasesWithRail
+import com.cloudbasepredictor.testutil.isWholeLine
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
@@ -677,8 +678,7 @@ class ScreenLayoutTest {
             RAIL_LABELS.forEach { (item, id) ->
                 val label = node(hasText(string(id)), useUnmergedTree = true)
                 val layout = label.textLayout()
-                // Rounding to whole pixels may leave the line one pixel wider than its box.
-                require(layout.lineCount == 1 && layout.getLineRight(0) <= layout.size.width + 1) {
+                require(layout.isWholeLine()) {
                     "${item.name} is cut at ${layout.layoutInput.style.fontSize}"
                 }
                 require(label.boundsDp().right <= rail.right + 1) { "${item.name} leaves the rail" }

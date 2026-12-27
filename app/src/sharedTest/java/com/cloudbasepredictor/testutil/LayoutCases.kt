@@ -305,6 +305,15 @@ internal fun SemanticsNode.textLayout(): TextLayoutResult {
     return results.single()
 }
 
+/**
+ * Whether all of the text stands in its one line. A line that is cut without an ellipsis reports only the
+ * width of what is left, so its end has to be the end of the text. Rounding to whole pixels may leave the
+ * line one pixel wider than its box.
+ */
+internal fun TextLayoutResult.isWholeLine(): Boolean =
+    lineCount == 1 && !isLineEllipsized(0) && getLineEnd(0, visibleEnd = true) == layoutInput.text.length &&
+        getLineRight(0) <= size.width + 1
+
 internal val TOUCH_TARGET = DpSize(48.dp, 48.dp)
 
 internal const val LAYOUT_SCREEN_TAG = "layout_screen"

@@ -32,6 +32,7 @@ import com.cloudbasepredictor.testutil.checkCaption
 import com.cloudbasepredictor.testutil.checkName
 import com.cloudbasepredictor.testutil.checkNothingOnThePlot
 import com.cloudbasepredictor.testutil.headerMaxHeight
+import com.cloudbasepredictor.testutil.isWholeLine
 import com.cloudbasepredictor.testutil.largeWindow
 import com.cloudbasepredictor.testutil.textLayout
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -144,8 +145,7 @@ class LargeScreenLayoutTest {
             require(label.size == 1) { "${item.name} has ${label.size} labels" }
             label.forEach {
                 val layout = it.textLayout()
-                val isWhole = !layout.isLineEllipsized(0) && layout.getLineRight(0) <= layout.size.width + 1
-                require(layout.lineCount == 1 && isWhole) {
+                require(layout.isWholeLine()) {
                     "the ${item.name} label is cut at ${layout.layoutInput.style.fontSize}"
                 }
             }
