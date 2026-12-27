@@ -279,7 +279,7 @@
     <string name="help_thermic_pressure_levels_line">Gris discontinuo: niveles de presión sin procesar</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Diagrama Skew-T log-P</string>
+    <string name="help_stuve_title">Diagrama Stüve (Skew-T log-P)</string>
     <string name="help_stuve_summary">Sondeo vertical para una hora del pronóstico. La mayor altitud está arriba; la presión disminuye hacia arriba.</string>
     <string name="help_stuve_lines_title">Líneas:</string>
     <string name="help_stuve_temperature_line">Rojo: temperatura del aire</string>

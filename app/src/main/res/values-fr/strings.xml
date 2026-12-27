@@ -279,7 +279,7 @@
     <string name="help_thermic_pressure_levels_line">Pointillés gris – niveaux de pression bruts</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Diagramme Skew-T log-P</string>
+    <string name="help_stuve_title">Diagramme Stüve (Skew-T log-P)</string>
     <string name="help_stuve_summary">Sondage vertical pour une heure de prévision. L\'altitude augmente vers le haut ; la pression diminue vers le haut.</string>
     <string name="help_stuve_lines_title">Lignes :</string>
     <string name="help_stuve_temperature_line">Rouge – température de l\'air</string>

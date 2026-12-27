@@ -58,6 +58,7 @@ import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
+import com.cloudbasepredictor.web.movedTo
 import com.cloudbasepredictor.web.preview.WebPreviewData
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
@@ -66,6 +67,7 @@ import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.forecastClock
 import com.cloudbasepredictor.data.forecast.hasRequiredForecastInputs
@@ -108,10 +110,13 @@ fun WebForecastDestination(
     onForecastModelSelected: (ForecastModel) -> Unit,
     onSaveFavorite: (PlaceLocation, String) -> Unit,
     onDeleteFavorite: (PlaceLocation) -> Unit,
-    onShareRequested: (date: String?) -> Unit,
+    /** The link names the hour on the screen, also one that the address leaves out. */
+    onShareRequested: (date: String?, hour: Int) -> Unit,
     onFavoriteLocationsClick: () -> Unit,
     initialTopAltitudeKm: Float?,
     onTopAltitudeChanged: (Float) -> Unit,
+    /** The hour of the Stüve chart where the address names none; the slider stores it. */
+    stuveHours: StuveHourStore,
     onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
     /** Closes the forecast; null where it is the page or the only pane. */
@@ -147,7 +152,11 @@ fun WebForecastDestination(
     val currentRoute by rememberUpdatedState(routeState)
     // Keyed by the point, not its name: renaming a favorite must not reload the forecast.
     val point = location.copy(name = null)
-    val controller = rememberForecastController(point, currentRoute, repository, nowMillis) { currentRoute }
+    val stuveHour = remember(point, routeState.hour, stuveHours) { stuveHours.hourFor(point, routeState.hour) }
+    val currentStuveHour by rememberUpdatedState(stuveHour)
+    val controller = rememberForecastController(
+        point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
+    )
     val loadState by controller.state.collectAsState()
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
@@ -167,6 +176,7 @@ fun WebForecastDestination(
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
         rememberReadyState(
             routeState = routeState,
+            stuveHour = stuveHour,
             result = result,
             foehn = foehn,
             isLoading = loadState.isLoading,
@@ -206,7 +216,7 @@ fun WebForecastDestination(
         if (index < 0) {
             null
         } else {
-            routeState.copy(location = place, dayIndex = index, selectedDate = date.takeIf { index > 0 })
+            routeState.movedTo(place).copy(dayIndex = index, selectedDate = date.takeIf { index > 0 })
         }
     }
 
@@ -219,16 +229,21 @@ fun WebForecastDestination(
                 onDateSelected = { date -> routeForDate(location, date)?.let(onRouteChanged) },
                 onModeSelected = { mode -> onRouteChanged(routeState.copy(mode = mode)) },
                 onVisibleTopAltitudeChanged = showTopAltitude,
-                onStuveHourChanged = { hour -> onRouteChanged(routeState.copy(hour = hour)) },
+                onStuveHourChanged = { hour ->
+                    stuveHours.choose(location, hour)
+                    onRouteChanged(routeState.copy(hour = hour))
+                },
                 onSaveFavorite = { name -> onSaveFavorite(location, name) },
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onFavoriteSelected = { place ->
                     mapLoader.loads.placeOpened()
-                    onRouteChanged(
-                        routeState.copy(location = PlaceLocation(place.latitude, place.longitude, place.name)),
-                    )
+                    onRouteChanged(routeState.movedTo(PlaceLocation(place.latitude, place.longitude, place.name)))
                 },
-                onShareLink = { onShareRequested(uiState.selectedDate) },
+                onShareLink = {
+                    // A forecast without the chosen hour shows the nearest one.
+                    val shownHour = (uiState as? ForecastReadyUiState)?.stuveChart?.selectedHour ?: stuveHour
+                    onShareRequested(uiState.selectedDate, shownHour)
+                },
                 onRefresh = {
                     scope.launch {
                         val error = controller.refresh()
@@ -248,7 +263,7 @@ fun WebForecastDestination(
                 onPlaceDaySelected = { place, date ->
                     mapLoader.loads.placeOpened()
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
-                    onRouteChanged(routeForDate(other, date) ?: routeState.copy(location = other))
+                    onRouteChanged(routeForDate(other, date) ?: routeState.movedTo(other))
                 },
                 onLoadPlaceForecast = { place -> placesOverview.load(place, routeState.model) },
                 onRenameFavorite = placeListActions.onRename,
@@ -360,6 +375,7 @@ private fun rememberForecastController(
     repository: ForecastRepository,
     nowMillis: () -> Long,
     currentRoute: () -> WebRouteState,
+    currentHour: () -> Int,
 ): ForecastLoadController<ForecastSnapshot> {
     val model = routeState.model
     val controller = remember(point, model, repository) {
@@ -368,7 +384,7 @@ private fun rememberForecastController(
             place = SavedPlace.fromCoordinates(point.latitude, point.longitude),
             model = model,
             nowMillis = nowMillis,
-            accept = { snapshot -> requireShowable(snapshot, currentRoute(), nowMillis()) },
+            accept = { snapshot -> requireShowable(snapshot, currentRoute(), currentHour(), nowMillis()) },
         )
     }
     LaunchedEffect(controller) { controller.load() }
@@ -380,13 +396,13 @@ private fun rememberForecastController(
     return controller
 }
 
-/** Throws when the day and hour of [route] cannot be drawn from [snapshot]. */
-private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, now: Long) {
+/** Throws when the day of [route] and the [hour] cannot be drawn from [snapshot]. */
+private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, hour: Int, now: Long) {
     val shownData = snapshot.hourlyData?.withoutPastDays(now) ?: throw IncompleteForecastDataException()
     val selectedDay = route.withSelectedDate(shownData.firstShownDateAt(now)).dayIndex.coerceIn(
         0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
     )
-    if (!shownData.hasRequiredForecastInputs(selectedDay, route.hour)) throw IncompleteForecastDataException()
+    if (!shownData.hasRequiredForecastInputs(selectedDay, hour)) throw IncompleteForecastDataException()
 }
 
 /** [result] with the terrain heights around [point]; the first ones of a new place follow a moment later. */
@@ -408,6 +424,7 @@ private fun rememberWithTerrain(
 @Composable
 private fun rememberReadyState(
     routeState: WebRouteState,
+    stuveHour: Int,
     result: WebForecastResult,
     foehn: FoehnState?,
     isLoading: Boolean,
@@ -436,6 +453,7 @@ private fun rememberReadyState(
         nowMillis,
         refreshError,
         datedRoute,
+        stuveHour,
         visibleTopAltitudeKm,
         preferences.unitPreset,
         preferences.mapLayer,
@@ -451,7 +469,7 @@ private fun rememberReadyState(
                     result = result,
                     mode = datedRoute.mode,
                     dayIndex = datedRoute.dayIndex,
-                    hour = datedRoute.hour,
+                    hour = stuveHour,
                     visibleTopAltitudeKm = visibleTopAltitudeKm,
                     unitPreset = preferences.unitPreset,
                     mapLayer = preferences.mapLayer,

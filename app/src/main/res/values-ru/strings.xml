@@ -281,7 +281,7 @@
     <string name="help_thermic_pressure_levels_line">Серый пунктир — исходные уровни давления</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Диаграмма Skew-T log-P</string>
+    <string name="help_stuve_title">Диаграмма Штюве (Skew-T log-P)</string>
     <string name="help_stuve_summary">Вертикальное зондирование для одного часа прогноза. Большая высота — вверху; давление уменьшается кверху.</string>
     <string name="help_stuve_lines_title">Линии:</string>
     <string name="help_stuve_temperature_line">Красный — температура воздуха</string>

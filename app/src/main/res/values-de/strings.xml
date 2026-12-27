@@ -277,7 +277,7 @@
     <string name="help_thermic_pressure_levels_line">Grau gestrichelt – rohe Druckniveaus</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Skew-T-log-P-Diagramm</string>
+    <string name="help_stuve_title">Stüve-Diagramm (Skew-T log-P)</string>
     <string name="help_stuve_summary">Vertikale Sondierung für eine Vorhersagestunde. Größere Höhe ist oben; der Druck nimmt nach oben ab.</string>
     <string name="help_stuve_lines_title">Linien:</string>
     <string name="help_stuve_temperature_line">Rot – Lufttemperatur</string>

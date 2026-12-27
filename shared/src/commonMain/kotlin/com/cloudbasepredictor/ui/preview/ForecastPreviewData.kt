@@ -173,7 +173,7 @@ object ForecastPreviewData {
         thermicCumulusLegend = "Grey cloud - cumulus from the cloud base to the cloud top, by the app's thermal calculation",
         thermicCumulusPossibleLegend = "Dashed cloud - cumulus possible from this height; the base is not certain and the drawn height is not a forecast",
         thermicPressureLevelsLine = "Grey dashed - raw pressure levels",
-        stuveTitle = "Skew-T log-P diagram",
+        stuveTitle = "Stüve diagram (Skew-T log-P)",
         stuveSummary = "Vertical sounding for one forecast hour. Higher altitude is upward; pressure decreases upward.",
         stuveLinesTitle = "Lines:",
         stuveTemperatureLine = "Red - air temperature",

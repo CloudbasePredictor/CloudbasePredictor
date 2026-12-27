@@ -231,7 +231,7 @@ fun CloudbaseWebApp(
                                 onShareLink = { place ->
                                     val location = PlaceLocation(place.latitude, place.longitude, place.name)
                                     copyWebShareUrl(
-                                        routeState.copy(location = location, dayIndex = 0, selectedDate = null),
+                                        routeState.movedTo(location).copy(dayIndex = 0, selectedDate = null),
                                     )
                                 },
                             ),
@@ -438,10 +438,11 @@ private fun WebPanes(content: WebAppContent) {
                 onForecastModelSelected = environment.preferences::selectForecastModel,
                 onSaveFavorite = content.onSaveFavorite,
                 onDeleteFavorite = content.onDeleteFavorite,
-                onShareRequested = { date -> copyWebShareUrl(route.copy(selectedDate = date)) },
+                onShareRequested = { date, hour -> copyWebShareUrl(route.copy(selectedDate = date, hour = hour)) },
                 onFavoriteLocationsClick = content.onFavoritesClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                stuveHours = environment.stuveHours,
                 onOpenMap = navigation::openMap,
                 onClose = {
                     content.onForecastClosed()
@@ -454,7 +455,7 @@ private fun WebPanes(content: WebAppContent) {
                     onDelete = content.onDeleteFavoritePlace,
                     onShareLink = { place ->
                         val other = PlaceLocation(place.latitude, place.longitude, place.name)
-                        copyWebShareUrl(route.copy(location = other, dayIndex = 0, selectedDate = null))
+                        copyWebShareUrl(route.movedTo(other).copy(dayIndex = 0, selectedDate = null))
                     },
                 ),
                 mapLoader = mapLoader,
@@ -503,7 +504,7 @@ private fun rememberForecastMapLoader(content: WebAppContent): RestingMapLoader 
     val loader = rememberWebRestingMapLoader(content.mapLoads, forecastKey = place == null) { location ->
         // On a phone each place is a step for the Back button of the browser.
         if (hasPanel) {
-            navigation.onNavigate(navigation.route.copy(location = location))
+            navigation.onNavigate(navigation.route.movedTo(location))
         } else {
             navigation.followMap(location)
         }

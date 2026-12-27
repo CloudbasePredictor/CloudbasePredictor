@@ -32,6 +32,7 @@ import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
@@ -184,6 +185,7 @@ class ForecastViewModelTest {
                     forecastModeRepository = FakeForecastModeRepository(),
                     forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
                     forecastViewportRepository = FakeForecastViewportRepository(),
+                    stuveHours = StuveHourStore(InMemoryKeyValueStorage()),
                     mapLayerRepository = FakeMapLayerRepository(),
                     unitSettingsRepository = FakeUnitSettingsRepository(),
                     foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
@@ -305,6 +307,7 @@ class ForecastRouteInstrumentedTest {
         forecastModeRepository = FakeForecastModeRepository(),
         forecastModelRepository = FakeForecastModelRepository(ForecastModel.ICON_SEAMLESS),
         forecastViewportRepository = FakeForecastViewportRepository(),
+        stuveHours = StuveHourStore(InMemoryKeyValueStorage()),
         mapLayerRepository = FakeMapLayerRepository(),
         unitSettingsRepository = FakeUnitSettingsRepository(),
         foehnStates = FoehnStateSource { _, _ -> flowOf(null) },

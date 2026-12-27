@@ -277,7 +277,7 @@
     <string name="help_thermic_pressure_levels_line">Grey dashed - raw pressure levels</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Skew-T log-P diagram</string>
+    <string name="help_stuve_title">Stüve diagram (Skew-T log-P)</string>
     <string name="help_stuve_summary">Vertical sounding for one forecast hour. Higher altitude is upward; pressure decreases upward.</string>
     <string name="help_stuve_lines_title">Lines:</string>
     <string name="help_stuve_temperature_line">Red - air temperature</string>
