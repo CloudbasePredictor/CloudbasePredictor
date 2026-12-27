@@ -21,7 +21,8 @@ across local machines and GitHub-hosted runners; it does not change the emitted
 optimization level or release artifact.
 
 `check-browser-release.mjs` needs Node.js 24. Without arguments it is the full gate: all
-scenarios of `scripts/web/scenarios/index.mjs`, in about 3 minutes. To work on one of them:
+scenarios of `scripts/web/scenarios/index.mjs`, in about 3 minutes on four
+free cores and 6 on a GitHub runner. To work on one of them:
 
 ```bash
 node scripts/web/check-browser-release.mjs --list

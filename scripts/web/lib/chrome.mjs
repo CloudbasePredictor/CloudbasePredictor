@@ -41,7 +41,9 @@ export async function launchChrome(extraArguments = []) {
     });
     process.once("exit", (code, endedBy) => {
       clearTimeout(timeout);
-      const lastWords = stderr.trim().split("\n").at(-1);
+      const lines = stderr.trim().split("\n");
+      // A stack trace may follow the reason.
+      const lastWords = lines.find((line) => line.includes("FATAL")) ?? lines.at(-1);
       reject(new Error(`Chromium exited before DevTools was ready (${endedBy ?? `exit ${code}`}): ${lastWords}`));
     });
   });

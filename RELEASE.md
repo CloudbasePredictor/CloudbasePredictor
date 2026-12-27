@@ -261,7 +261,7 @@ node scripts/launch-sites/verify-snapshot.mjs \
   --min-sites 1
 BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
-# The full gate, about 3 minutes; add --only <name> to repeat one scenario (docs/web-release-gates.md)
+# The full gate, 3 to 6 minutes; add --only <name> to repeat one scenario (docs/web-release-gates.md)
 CHROME_BIN=/path/to/chrome node scripts/web/check-browser-release.mjs
 npm ci --ignore-scripts
 npx playwright install webkit

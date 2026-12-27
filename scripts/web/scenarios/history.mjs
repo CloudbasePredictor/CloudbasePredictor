@@ -1,5 +1,5 @@
 import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
-import { check } from "../lib/checks.mjs";
+import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
@@ -12,7 +12,6 @@ import {
   waitForAccessibleControl,
   waitForExpression,
 } from "../lib/page.mjs";
-import { delay } from "../lib/util.mjs";
 
 // Back of the browser and the Back buttons of the pages must agree.
 export async function exerciseHistory(client, appUrl, apiMocks) {
@@ -46,9 +45,11 @@ export async function exerciseHistory(client, appUrl, apiMocks) {
   apiMocks.location = MOCK_LOCATION;
   await evaluate(client, "history.back()");
   await waitForAccessibleControl(client, name, timeout, "first favorite again");
-  await delay(500);
-  const isOpen = findAccessibleControl(await accessibilitySnapshot(client), "Cancel") !== undefined;
-  check("going back closes the editor of the other place", !isOpen);
+  await checkEventually(
+    "going back closes the editor of the other place",
+    async () => findAccessibleControl(await accessibilitySnapshot(client), "Cancel") === undefined,
+    (isClosed) => isClosed,
+  );
 
   // With one favorite, so that the map does not open the list of them by itself.
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
