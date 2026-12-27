@@ -229,9 +229,10 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
   await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
   await clickAccessibleControl(client, "Edit favorite", config.browser.interactionTimeoutMillis);
   await clickAccessibleControl(client, "Copy link", config.browser.interactionTimeoutMillis);
-  // The address of today follows the calendar; a link that is sent names the day.
+  // The address of today follows the calendar and names no hour that nobody chose; a link that is sent names
+  // the day and the hour on the screen.
   const confirmedDay = firstShownDay(confirmedForecastAccessibility, apiMocks.today);
-  const expectedShareUrl = `${appUrl}${confirmedHash}`.replace("day=0", `date=${confirmedDay}`);
+  const expectedShareUrl = `${appUrl}${confirmedHash}&hour=12`.replace("day=0", `date=${confirmedDay}`);
   await waitForExpression(
     client,
     `globalThis.__cloudbaseCopiedText === ${JSON.stringify(expectedShareUrl)}`,

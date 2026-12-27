@@ -165,7 +165,7 @@ export const SCENARIOS = Object.freeze([
     run: ({ client, appUrl, apiMocks }) => exerciseTerrainRequests(client, appUrl, apiMocks),
   },
   { name: "foehn", seconds: 27, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
-  { name: "stuve-hour", seconds: 13, run: ({ client, appUrl }) => exerciseStuveHour(client, appUrl) },
+  { name: "stuve-hour", seconds: 16, run: ({ client, appUrl, apiMocks }) => exerciseStuveHour(client, appUrl, apiMocks) },
   {
     name: "settings-on-forecast",
     seconds: 10,

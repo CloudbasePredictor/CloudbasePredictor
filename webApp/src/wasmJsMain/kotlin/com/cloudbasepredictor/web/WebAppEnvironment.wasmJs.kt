@@ -8,6 +8,7 @@ import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.AppPlacesOverviewSource
@@ -114,6 +115,9 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         favoritesStorageNotice = favoritesStorageNotice,
         mapCameraStore = WebMapCameraStore(keyValueStorage),
         chartViewportStore = ForecastChartViewportStore(keyValueStorage),
+        stuveHours = StuveHourStore(
+            BrowserLocalStorageKeyValueStorage(STUVE_HOURS_STORAGE_KEY, legacySettingsKey = null),
+        ),
         panePreferences = PanePreferences(keyValueStorage),
         recentPlaces = RecentPlacesStore(
             storage = BrowserLocalStorageKeyValueStorage(RECENT_PLACES_STORAGE_KEY, legacySettingsKey = null),
@@ -176,6 +180,7 @@ private fun foehnRepository(
 private const val OPEN_METEO_CALLS_STORAGE_KEY = "cbp.kmp.open-meteo-calls"
 private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 private const val RECENT_PLACES_STORAGE_KEY = "cbp.kmp.recent-places"
+private const val STUVE_HOURS_STORAGE_KEY = "cbp.kmp.stuve-hours"
 
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()
 

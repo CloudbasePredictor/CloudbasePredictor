@@ -110,7 +110,7 @@ export function isCompleteForecastHash(hash, location) {
   return Math.abs(latitude - location.latitude) < 0.000001 &&
     Math.abs(longitude - location.longitude) < 0.000001 &&
     parameters.get("name") === location.name &&
-    ["model", "view", "hour"].every((name) => parameters.has(name)) &&
+    ["model", "view"].every((name) => parameters.has(name)) &&
     (parameters.has("day") || parameters.has("date"));
 }
 

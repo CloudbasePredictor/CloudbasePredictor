@@ -17,7 +17,7 @@ internal fun ForecastUiState.toForecastLink(): ForecastLink? {
         model = selectedModel,
         mode = selectedForecastMode,
         dayIndex = selectedDayIndex,
-        hour = (this as? ForecastReadyUiState)?.stuveChart?.selectedHour ?: ForecastLink.DEFAULT_HOUR,
+        hour = (this as? ForecastReadyUiState)?.stuveChart?.selectedHour,
         date = selectedDate,
     )
 }

@@ -63,13 +63,15 @@ internal class WebPaneNavigation(
     fun openForecast(location: PlaceLocation? = null, day: WebForecastDay? = null) {
         if (location != null) onPlaceOpened()
         panes.showForecast(layout, isMapShown = isPanePage && visiblePanes.map)
-        val shown = route.copy(destination = WebDestination.Forecast, location = location ?: route.location)
+        // A place opened from another page shows the hour chosen for it, not that of the link that opened the page.
+        val from = if (isForecastPage || location == null) route else route.copy(hour = null)
+        val shown = (location?.let(from::movedTo) ?: from).copy(destination = WebDestination.Forecast)
         val next = if (day == null) shown else shown.copy(dayIndex = day.index, selectedDate = day.selectedDate)
         if (next != route) onNavigate(next)
     }
 
     /** The forecast beside the map follows its center. */
-    fun followMap(location: PlaceLocation) = onMapMove(route.copy(location = location))
+    fun followMap(location: PlaceLocation) = onMapMove(route.movedTo(location))
 
     fun closeForecast() = open(WebDestination.Map)
 

@@ -275,7 +275,7 @@
     <string name="help_thermic_pressure_levels_line">เส้นประสีเทา – ระดับความกดอากาศดิบ</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">แผนภาพ Skew-T log-P</string>
+    <string name="help_stuve_title">แผนภาพ Stüve (Skew-T log-P)</string>
     <string name="help_stuve_summary">การหยั่งอากาศแนวดิ่งสำหรับหนึ่งชั่วโมงพยากรณ์ ระดับความสูงเพิ่มขึ้นด้านบน ความกดอากาศลดลงด้านบน</string>
     <string name="help_stuve_lines_title">เส้น:</string>
     <string name="help_stuve_temperature_line">สีแดง – อุณหภูมิอากาศ</string>

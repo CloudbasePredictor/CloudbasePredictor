@@ -6,6 +6,7 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PreviewData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,9 +39,11 @@ class ForecastShareTest {
         val link = requireNotNull(state.toForecastLink())
 
         assertNull(link.location.name)
-        assertTrue("without a known date", "&day=${state.selectedDayIndex}&" in link.toUrl())
-        assertTrue("&date=2026-07-14&" in state.copy(selectedDate = "2026-07-14").toForecastLink()?.toUrl().orEmpty())
-        assertEquals(12, link.hour)
+        assertTrue("without a known date", link.toUrl().endsWith("&day=${state.selectedDayIndex}"))
+        assertTrue(
+            state.copy(selectedDate = "2026-07-14").toForecastLink()?.toUrl().orEmpty().endsWith("&date=2026-07-14"),
+        )
+        assertFalse("an hour that nobody saw is not named", "hour=" in link.toUrl())
     }
 
     @Test
