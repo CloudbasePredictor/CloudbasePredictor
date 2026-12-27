@@ -10,12 +10,14 @@ import com.cloudbasepredictor.model.WeatherCode
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
  * Recorded `meteofrance_arome_france_hd` response for Innsbruck (2026-12-21), reduced to five
  * hours per day and a few representative null fields. Open-Meteo returns daily `weather_code`
- * and all pressure-level fields as null for this model.
+ * and all pressure-level, radiation and sunshine fields as null for this model. The app asked for it before AROME
+ * Seamless, and forecasts saved then are still shown.
  */
 class AromeHdForecastOutcomeTest {
     @Test
@@ -48,6 +50,17 @@ class AromeHdForecastOutcomeTest {
             assertTrue(state.thermicChart.timeSlots.isNotEmpty())
             assertTrue(state.windChart.hours.isNotEmpty())
             assertTrue(state.cloudChart.hours.isNotEmpty())
+
+            // No level and no radiation is no forecast of a day without thermals, wind and sun.
+            assertTrue(state.thermicChart.isDataMissing)
+            assertEquals(state.thermicChart.timeSlots, state.thermicChart.missingTimeSlots)
+            assertTrue(state.stuveChart.isDataMissing)
+            assertTrue(state.windChart.isDataMissing)
+            assertTrue(state.windChart.surfaceWind.all { it.speedKmh != null })
+            assertTrue(state.cloudChart.isRadiationMissing)
+            assertTrue(state.cloudChart.isSunshineMissing)
+            assertFalse(state.cloudChart.areLayersMissing)
+            assertFalse(state.cloudChart.isRainMissing)
         }
     }
 }
@@ -72,6 +85,8 @@ private val AROME_HD_RESPONSE = """
        "wind_direction_10m": [315, 274, 225, 69, 297, 360, 352, 210, 360, 323],
        "cape": [10.0, 10.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0],
        "surface_pressure": [null, null, null, null, null, null, null, null, null, null],
+       "shortwave_radiation": [null, null, null, null, null, null, null, null, null, null],
+       "sunshine_duration": [null, null, null, null, null, null, null, null, null, null],
        "is_day": [0, 1, 1, 1, 0, 0, 1, 1, 1, 0],
        "temperature_850hPa": [null, null, null, null, null, null, null, null, null, null],
        "dew_point_850hPa": [null, null, null, null, null, null, null, null, null, null],

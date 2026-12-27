@@ -13,12 +13,31 @@ import kotlin.test.assertTrue
 class WebRouteStateCodecTest {
     @Test
     fun stuveHourIsKeptWithinTheRenderedForecastWindow() {
-        assertEquals(12, WebRouteStateCodec.decode("#/?lat=47&lon=11&hour=23").hour)
+        assertNull(WebRouteStateCodec.decode("#/?lat=47&lon=11&hour=23").hour)
         val location = PlaceLocation(47.0, 11.0, "Test")
         val encoded = WebRouteStateCodec.encodeFragment(
             WebRouteState(location = location, hour = 2),
         )
         assertTrue(encoded.contains("hour=6"))
+    }
+
+    @Test
+    fun anAddressWithoutAnHourStaysWithoutOneAndDiffersFromAChosenNoon() {
+        val open = WebRouteStateCodec.decode(PLACE)
+        val noon = WebRouteStateCodec.decode("$PLACE&hour=12")
+
+        assertNull(open.hour)
+        assertFalse("hour=" in WebRouteStateCodec.encodeFragment(open))
+        assertEquals(12, noon.hour)
+        assertTrue("hour=12" in WebRouteStateCodec.encodeFragment(noon))
+    }
+
+    @Test
+    fun theHourStaysAtItsPoint() {
+        val opened = WebRouteStateCodec.decode("$PLACE&hour=15")
+
+        assertEquals(15, opened.movedTo(PlaceLocation(47.0, 11.0, "Renamed")).hour)
+        assertNull(opened.movedTo(PlaceLocation(48.0, 12.0)).hour)
     }
 
     @Test
@@ -47,6 +66,13 @@ class WebRouteStateCodecTest {
         val legacy = WebRouteStateCodec.decode("#/?lat=47.6631&lon=11.5217&name=Brauneck")
         assertEquals(WebDestination.Forecast, legacy.destination)
         assertEquals(PlaceLocation(47.6631, 11.5217, "Brauneck"), legacy.location)
+    }
+
+    @Test
+    fun aLinkWithTheFormerNameOfAromeOpensArome() {
+        val link = WebRouteStateCodec.decode("#/forecast?lat=45.9&lon=6.1&model=meteofrance_arome_france_hd")
+
+        assertEquals(ForecastModel.METEOFRANCE_AROME, link.model)
     }
 
     @Test

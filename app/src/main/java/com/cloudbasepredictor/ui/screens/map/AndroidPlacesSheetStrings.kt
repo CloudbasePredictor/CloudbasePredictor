@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.MapSearchStrings
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -63,6 +64,17 @@ internal fun placesSheetStrings(context: Context): PlacesSheetStrings {
             today = named(R.string.places_today),
             yesterday = named(R.string.places_yesterday),
             bestDirections = named(R.string.places_best_directions),
+            town = context.getString(R.string.map_search_town),
+        ),
+        search = MapSearchStrings(
+            placeholder = context.getString(R.string.map_search_placeholder),
+            hint = context.getString(R.string.map_search_hint),
+            searching = context.getString(R.string.map_search_searching),
+            nothingFound = named(R.string.map_search_nothing_found),
+            townsOffline = context.getString(R.string.map_search_towns_offline),
+            townsFailed = context.getString(R.string.map_search_towns_failed),
+            close = context.getString(R.string.cd_map_search_close),
+            clear = context.getString(R.string.cd_map_search_clear),
         ),
     )
 }

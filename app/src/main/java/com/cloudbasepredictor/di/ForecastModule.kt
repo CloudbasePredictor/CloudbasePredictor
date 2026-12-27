@@ -8,14 +8,18 @@ import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
+import com.cloudbasepredictor.data.forecast.hasCurrentForecast
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.DatabaseGuardedForecastCacheStore
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.evenClock
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -58,6 +62,21 @@ object ForecastModule {
         nowMillis = clock::nowMillis,
         dispatcher = ioDispatcher,
         log = { message, failure -> if (failure == null) Timber.i(message) else Timber.e(failure, message) },
+    )
+
+    /** The pace and the clock of all maps that load forecasts. */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideForecastMapLoads(
+        forecasts: ForecastRepository,
+        preferences: UserPreferences,
+        clock: AppClock,
+    ): ForecastMapLoads = ForecastMapLoads(
+        nowMillis = evenClock(clock.timeSource),
+        isSaved = { location ->
+            val place = SavedPlace.fromCoordinates(location.latitude, location.longitude)
+            forecasts.hasCurrentForecast(place, preferences.forecastModel.value, clock.nowMillis())
+        },
     )
 }
 

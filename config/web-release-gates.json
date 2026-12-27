@@ -53,7 +53,7 @@
         "controlName": "Stüve",
         "routeValue": "stuve",
         "rendererName": "Stuve diagram is ready for the selected hour.",
-        "helpTitle": "Skew-T log-P diagram"
+        "helpTitle": "Stüve diagram (Skew-T log-P)"
       },
       {
         "controlName": "Wind",

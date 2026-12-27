@@ -112,7 +112,7 @@ test("a built snapshot lists the index in its manifest and writes it next to the
     sha256: sha256(text),
   });
   assert.deepEqual(manifest.source, SOURCE);
-  assert.ok(text.includes("\n5001\t47.6631\t11.5217\tde\tBrauneck Nordhang\n"), text);
+  assert.ok(text.includes("\n5001\t47.6642\t11.5217\tde\tBrauneck Nordhang\n"), text);
   assert.equal(text, (await builtFixture()).nameIndex.text, "the same input gives the same index");
 });
 

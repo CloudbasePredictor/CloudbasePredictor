@@ -26,6 +26,10 @@ class ModelRunTest {
             listOf(KeyModel.GFS, KeyModel.GFS_SURFACE, KeyModel.GEFS_025, KeyModel.GEFS_05),
             members(ForecastModel.GFS_SEAMLESS, 47.66, 11.52),
         )
+        assertEquals(
+            listOf(KeyModel.AROME_HD, KeyModel.AROME, KeyModel.AROME_HD_15_MINUTES, KeyModel.AROME_15_MINUTES),
+            members(ForecastModel.METEOFRANCE_AROME, 45.9, 6.1),
+        )
         // The members of best match are not published.
         assertEquals(null, members(ForecastModel.BEST_MATCH, 47.66, 11.52))
         for (model in ForecastModel.entries) {
@@ -223,7 +227,7 @@ class ModelRunTest {
     }
 
     @Test
-    fun icon_EuAndAromeHdUpdateEveryThreeHours() {
+    fun iconEuAndAromeUpdateEveryThreeHours() {
         assertEquals(3 * HOUR, ForecastModel.ICON_EU.updateIntervalMillis)
         assertEquals(3 * HOUR, ForecastModel.METEOFRANCE_AROME.updateIntervalMillis)
     }

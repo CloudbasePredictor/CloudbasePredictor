@@ -154,6 +154,7 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     cloudLow = getString(R.string.chart_cloud_low),
     rain = getString(R.string.chart_rain),
     windNoData = getString(R.string.chart_wind_no_data),
+    dataMissing = getString(R.string.chart_data_missing),
     windCalm = getString(R.string.chart_wind_calm),
     windGusts = getString(R.string.chart_wind_gusts),
     parcel = getString(R.string.chart_parcel),

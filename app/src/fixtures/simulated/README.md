@@ -1,4 +1,4 @@
-# Recorded test day
+# Recorded test days
 
 ## brauneck_icon_seamless_20260418.json
 
@@ -20,3 +20,9 @@ model (`icon_seamless`), since the snapshot predates the gust request. Weather d
 [Open-Meteo.com](https://open-meteo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The terrain heights of the place are in `app/src/main/assets/simulated/brauneck_terrain_heights.json`.
+
+## chamonix_arome_seamless_20261227.json
+
+One winter day without thermals, 27 December 2026, from the answer for AROME Seamless (`meteofrance_arome_seamless`),
+Chamonix (45.92, 6.87), downloaded on 26 December 2026. It has 24 hours with 17 pressure levels; the values that the
+model never delivers are left out. `UnknownThermalsTest` takes values away from it. Same source and license as above.

@@ -11,7 +11,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -47,6 +47,7 @@ import org.junit.Test
 
 /** The Recent and Launch sites sheets of the map and the favorites sheet. */
 class MapPlacesSheetsTest {
+    /** The v2 rule, for the location provider resumes from its own thread, see [MapLocationPermissionTest]. */
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 

@@ -52,9 +52,9 @@ class OpenMeteoCallBudgetTest {
             return openMeteoWeight(sent.single().url)
         }
 
-        val expected = mapOf(ForecastModel.ICON_SEAMLESS to 8.5, ForecastModel.ECMWF_IFS to 6.3)
         for (model in ForecastModel.entries) {
-            assertEquals(expected[model] ?: 11.7, weightOf { app.forecast(model) }!!, 1e-9, model.name)
+            val names = forecastVariables(model).run { hourly.size + daily.size }
+            assertEquals(names / 10.0, weightOf { app.forecast(model) }!!, 1e-9, model.name)
         }
         // One call for each point: Lugano and Zurich; Bolzano, Innsbruck and the Brenner pass point.
         assertEquals(2.0, weightOf { app.foehn(FoehnSector.SWISS) })

@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.foehn.FoehnRepository
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
@@ -16,6 +17,7 @@ import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.panes.ForecastMapPace
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
@@ -36,6 +38,8 @@ class WebAppEnvironment(
     /** Search by name; the launch-site name index is fetched on the first search, not at start. */
     val placeSearch: PlaceSearch,
     val chartViewportStore: ForecastChartViewportStore,
+    /** The hours chosen on the Stüve charts. */
+    val stuveHours: StuveHourStore,
     val panePreferences: PanePreferences,
     /** The places whose forecast was opened, for the Recent sheet of the map. */
     val recentPlaces: RecentPlacesStore,
@@ -51,6 +55,8 @@ class WebAppEnvironment(
     val placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     /** True while the page is seen, not in a hidden tab: only then the list of places loads. */
     val isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** The pace of all maps that load forecasts, until the page is loaded again. */
+    val forecastMapPace: ForecastMapPace = ForecastMapPace(),
 ) {
     fun close() = closeAction()
 }

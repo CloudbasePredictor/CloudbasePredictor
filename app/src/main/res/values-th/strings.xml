@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">จุดบินขึ้น</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ข้อมูลจุดบินขึ้นจัดทำโดย ParaglidingEarth และอยู่ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 3.0 แอปอ่านสำเนารายสัปดาห์จากเว็บไซต์ Cloudbase Predictor</string>
+    <string name="about_town_search_label">ค้นหาเมือง</string>
+    <string name="about_town_search_detail">ชื่อเมืองในการค้นหาบนแผนที่มาจาก API ระบุพิกัดของ Open-Meteo ซึ่งใช้ข้อมูลจาก GeoNames</string>
     <string name="about_map_services_label">บริการแผนที่และภาพถ่าย</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -153,7 +155,9 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">ขออภัย คาดว่าจะไม่มีกระแสอากาศร้อน</string>
-    <string name="forecast_map_update_too_frequent">ไม่ได้อัปเดตการพยากรณ์: รอ %1$.1f วินาทีก่อนเลื่อนแผนที่อีกครั้ง</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="other">การพยากรณ์จะอัปเดตใน %1$d วินาที</item>
+    </plurals>
     <string name="forecast_map_update_too_close">ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %1$d ม.</string>
 
     <!-- Forecast summary -->
@@ -229,6 +233,7 @@
     <string name="chart_cloud_low">ต่ำ</string>
     <string name="chart_rain">ฝน</string>
     <string name="chart_wind_no_data">ไม่มีข้อมูลลมที่ระดับความสูงเหล่านี้</string>
+    <string name="chart_data_missing">ข้อมูลสำหรับกราฟนี้ไม่ครบ</string>
     <string name="chart_wind_calm">สงบ</string>
     <string name="chart_wind_gusts">ลมกระโชก</string>
     <string name="chart_parcel">ก้อนอากาศ</string>
@@ -270,7 +275,7 @@
     <string name="help_thermic_pressure_levels_line">เส้นประสีเทา – ระดับความกดอากาศดิบ</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">แผนภาพ Skew-T log-P</string>
+    <string name="help_stuve_title">แผนภาพ Stüve (Skew-T log-P)</string>
     <string name="help_stuve_summary">การหยั่งอากาศแนวดิ่งสำหรับหนึ่งชั่วโมงพยากรณ์ ระดับความสูงเพิ่มขึ้นด้านบน ความกดอากาศลดลงด้านบน</string>
     <string name="help_stuve_lines_title">เส้น:</string>
     <string name="help_stuve_temperature_line">สีแดง – อุณหภูมิอากาศ</string>
@@ -411,4 +416,13 @@
     <string name="places_today">วันนี้ %1$s</string>
     <string name="places_yesterday">เมื่อวาน %1$s</string>
     <string name="places_best_directions">ดีที่สุด %1$s</string>
+    <string name="map_search_placeholder">ค้นหาสถานที่</string>
+    <string name="map_search_hint">รายการโปรด จุดบินขึ้น และเมือง ชื่อเมืองค้นหาที่ Open-Meteo</string>
+    <string name="map_search_searching">กำลังค้นหา…</string>
+    <string name="map_search_nothing_found">ไม่พบ “%1$s”</string>
+    <string name="map_search_towns_offline">ไม่มีการเชื่อมต่อ: เฉพาะรายการโปรดและจุดบินขึ้น</string>
+    <string name="map_search_towns_failed">ค้นหาเมืองไม่ได้ในขณะนี้</string>
+    <string name="map_search_town">เมือง</string>
+    <string name="cd_map_search_close">ปิดการค้นหา</string>
+    <string name="cd_map_search_clear">ล้างการค้นหา</string>
 </resources>

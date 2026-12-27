@@ -1,23 +1,22 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.ui.places.findSearchedLaunchSite
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
-import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
-import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlace
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.units.DisplayUnits
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
@@ -76,15 +75,14 @@ sealed interface MapEvent {
 @ViewModelKey
 class MapViewModel @Inject constructor(
     private val placeRepository: PlaceRepository,
-    private val mapLayerRepository: MapLayerRepository,
-    private val mapStartupRepository: MapStartupRepository,
+    private val userPreferences: UserPreferences,
     private val launchSiteRepository: LaunchSiteRepository,
-    private val launchSiteDisplayRepository: LaunchSiteDisplayRepository,
     private val mapCameraStore: MapCameraStore,
     private val sharedFavoritesInbox: SharedFavoritesInbox,
     private val recentPlacesStore: RecentPlacesStore,
     private val deviceLocationState: DeviceLocationState,
-    private val unitSettingsRepository: UnitSettingsRepository,
+    /** The search by name of the map: favorites, launch sites and towns. */
+    val placeSearch: PlaceSearch,
 ) : ViewModel() {
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)
     private val selectedLaunchSiteDraft = MutableStateFlow<ParaglidingLaunchSite?>(null)
@@ -110,15 +108,15 @@ class MapViewModel @Inject constructor(
     val recentPlaces: StateFlow<List<RecentPlace>> = recentPlacesStore.places
 
     /** The distances in the sheets follow the units of the heights. */
-    val displayUnits: StateFlow<DisplayUnits> = unitSettingsRepository.displayUnits
+    val displayUnits: StateFlow<DisplayUnits> = userPreferences.displayUnits
 
     /** Where the device was when the map last saw it; null while unknown. */
     val deviceLocation: StateFlow<PlaceLocation?> = deviceLocationState.location
 
     private val mapPreferences = combine(
-        mapLayerRepository.selectedLayer,
-        launchSiteDisplayRepository.showLaunchSites,
-        mapStartupRepository.startWithFavorites,
+        userPreferences.mapLayer,
+        userPreferences.showLaunchSites,
+        userPreferences.startWithFavorites,
     ) { mapLayer, showLaunchSites, startWithFavorites ->
         MapPreferences(
             mapLayer = mapLayer,
@@ -149,9 +147,9 @@ class MapViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = MapUiState(
             initialCamera = initialCameraPosition,
-            mapLayer = mapLayerRepository.selectedLayer.value,
-            showLaunchSites = launchSiteDisplayRepository.showLaunchSites.value,
-            startWithFavorites = mapStartupRepository.startWithFavorites.value,
+            mapLayer = userPreferences.mapLayer.value,
+            showLaunchSites = userPreferences.showLaunchSites.value,
+            startWithFavorites = userPreferences.startWithFavorites.value,
         ),
     )
 
@@ -189,7 +187,7 @@ class MapViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            launchSiteDisplayRepository.showLaunchSites.collect { showLaunchSites ->
+            userPreferences.showLaunchSites.collect { showLaunchSites ->
                 if (!showLaunchSites) {
                     clearLaunchSites(clearSelection = true)
                 }
@@ -275,7 +273,7 @@ class MapViewModel @Inject constructor(
      * Throws when they did not load, so that the sheet offers to try again.
      */
     suspend fun sheetLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
-        if (!launchSiteDisplayRepository.showLaunchSites.value) return emptyList()
+        if (!userPreferences.showLaunchSites.value) return emptyList()
         return try {
             launchSiteRepository.getLaunchSitesOrFail(bounds).also { sheetLaunchSitesCache = it }
         } catch (throwable: CancellationException) {
@@ -286,13 +284,30 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /** A row of a sheet: selects its favorite, its launch site or the point, as the shared rule says. */
-    fun selectSheetPlace(row: PlaceSheetRow) {
-        when (val selection = row.selection(sheetLaunchSitesCache + visibleLaunchSites.value)) {
+    /**
+     * A row of a sheet: selects its favorite, its launch site or the point, as the shared rule says, then opens
+     * its forecast when [openForecast]. A launch site of the search carries only its id and point, so its details
+     * load first, also while the map hides launch sites; without them the place opens as the point.
+     */
+    fun selectSheetPlace(row: PlaceSheetRow, openForecast: Boolean = false) {
+        val selection = row.selection(sheetLaunchSitesCache + visibleLaunchSites.value)
+        if (selection is SheetPlaceSelection.Point && row.searchedLaunchSiteId != null) {
+            // The point shows at once; its site takes its place once loaded, unless another selection came first.
+            selectFavoritePlace(selection.place)
+            viewModelScope.launch {
+                val site = row.findSearchedLaunchSite(launchSiteRepository::getLaunchSitesOrFail)
+                if (selectedPlaceDraft.value != selection.place) return@launch
+                if (site != null) selectLaunchSite(site)
+                if (openForecast) openSelectedForecast()
+            }
+            return
+        }
+        when (selection) {
             is SheetPlaceSelection.Favorite -> selectFavoritePlace(selection.place)
             is SheetPlaceSelection.LaunchSite -> selectLaunchSite(selection.site)
             is SheetPlaceSelection.Point -> selectFavoritePlace(selection.place)
         }
+        if (openForecast) openSelectedForecast()
     }
 
     /** The star of a sheet: saves the place as a favorite under its name. */
@@ -349,7 +364,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun selectMapLayer(layer: MapLayerPreference) {
-        mapLayerRepository.selectLayer(layer)
+        userPreferences.selectMapLayer(layer)
     }
 
     fun loadLaunchSitesForVisibleBounds(
@@ -359,7 +374,7 @@ class MapViewModel @Inject constructor(
         east: Double,
         zoom: Double,
     ) {
-        if (!launchSiteDisplayRepository.showLaunchSites.value) {
+        if (!userPreferences.showLaunchSites.value) {
             clearLaunchSites(clearSelection = true)
             return
         }
@@ -378,7 +393,7 @@ class MapViewModel @Inject constructor(
 
         if (
             !shouldRequestLaunchSites(
-                showLaunchSites = launchSiteDisplayRepository.showLaunchSites.value,
+                showLaunchSites = userPreferences.showLaunchSites.value,
                 boundsKey = bounds.key,
                 lastBoundsKey = lastLaunchSiteBoundsKey,
             )

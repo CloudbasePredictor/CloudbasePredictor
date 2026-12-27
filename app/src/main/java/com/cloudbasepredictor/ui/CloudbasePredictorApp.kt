@@ -30,25 +30,28 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.theme.ThemePreference
-import com.cloudbasepredictor.data.theme.ThemeRepository
 import com.cloudbasepredictor.ui.navigation.CloudbaseNavGraph
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun CloudbasePredictorApp(
     databaseErrorManager: DatabaseErrorManager? = null,
-    themeRepository: ThemeRepository? = null,
+    themePreference: StateFlow<ThemePreference>? = null,
     panePreferences: PanePreferences = remember { PanePreferences(InMemoryKeyValueStorage()) },
+    forecastMapLoads: ForecastMapLoads = remember { ForecastMapLoads() },
     navGraph: @Composable (Modifier, NavHostController) -> Unit = { modifier, navController ->
         CloudbaseNavGraph(
             navController = navController,
             panePreferences = panePreferences,
+            forecastMapLoads = forecastMapLoads,
             modifier = modifier,
         )
     },
 ) {
-    val themePref = themeRepository?.preference?.collectAsStateWithLifecycle()
+    val themePref = themePreference?.collectAsStateWithLifecycle()
     val darkTheme = when (themePref?.value) {
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true

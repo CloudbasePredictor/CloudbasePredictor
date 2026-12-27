@@ -9,16 +9,18 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -129,44 +132,64 @@ fun CloudForecastView(
                         .height(scrollContentHeight),
                 ) {
                     // Sunshine duration row (short)
-                    CloudSunshineCanvas(
-                        chart = uiState.cloudChart,
-                        rowLayout = sunshineLayout,
+                    CloudRow(
+                        missingText = strings.limitMissingData.takeIf { uiState.cloudChart.isSunshineMissing },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(sunshineRowHeight * rows.rowScale)
                             .testTag(CLOUD_SUNSHINE_ROW),
-                    )
+                    ) { rowModifier ->
+                        CloudSunshineCanvas(
+                            chart = uiState.cloudChart,
+                            rowLayout = sunshineLayout,
+                            modifier = rowModifier,
+                        )
+                    }
 
                     // Shortwave radiation row (bar chart like rain)
-                    CloudRadiationCanvas(
-                        chart = uiState.cloudChart,
+                    CloudRow(
+                        missingText = strings.limitMissingData.takeIf { uiState.cloudChart.isRadiationMissing },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(RADIATION_ROW_HEIGHT * rows.rowScale)
                             .testTag(CLOUD_RADIATION_ROW),
-                    )
+                    ) { rowModifier ->
+                        CloudRadiationCanvas(
+                            chart = uiState.cloudChart,
+                            modifier = rowModifier,
+                        )
+                    }
 
                     // Cloud layers (High / Mid / Low)
-                    CloudLayersCanvas(
-                        chart = uiState.cloudChart,
-                        strings = strings,
+                    CloudRow(
+                        missingText = strings.limitMissingData.takeIf { uiState.cloudChart.areLayersMissing },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(CLOUD_LAYERS_HEIGHT * rows.rowScale)
                             .testTag(CLOUD_LAYERS_ROW),
-                    )
+                    ) { rowModifier ->
+                        CloudLayersCanvas(
+                            chart = uiState.cloudChart,
+                            strings = strings,
+                            modifier = rowModifier,
+                        )
+                    }
 
                     // Rain row (bar chart). It takes the rest of the column, RAIN_ROW_HEIGHT grown by the row scale,
                     // so that the rows end on the time axis whatever the rounding of the rows above to pixels.
-                    CloudRainCanvas(
-                        chart = uiState.cloudChart,
-                        label = strings.rain,
+                    CloudRow(
+                        missingText = strings.limitMissingData.takeIf { uiState.cloudChart.isRainMissing },
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
                             .testTag(CLOUD_RAIN_ROW),
-                    )
+                    ) { rowModifier ->
+                        CloudRainCanvas(
+                            chart = uiState.cloudChart,
+                            label = strings.rain,
+                            modifier = rowModifier,
+                        )
+                    }
                 }
             }
 
@@ -177,6 +200,30 @@ fun CloudForecastView(
                     .fillMaxWidth()
                     .height(rows.timeAxisHeight)
                     .testTag(CLOUD_TIME_AXIS_ROW),
+            )
+        }
+    }
+}
+
+/** One row of the chart, with [missingText] over the hatched plot when the model gives none of its values. */
+@Composable
+private fun CloudRow(
+    missingText: String?,
+    modifier: Modifier = Modifier,
+    canvas: @Composable (Modifier) -> Unit,
+) {
+    Box(modifier = modifier) {
+        canvas(Modifier.fillMaxSize())
+        if (missingText != null) {
+            Text(
+                text = missingText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(start = LEFT_AXIS_WIDTH)
+                    .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraSmall)
+                    .padding(horizontal = 6.dp),
             )
         }
     }
@@ -286,6 +333,7 @@ private fun CloudSunshineCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
 
     val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
@@ -317,13 +365,15 @@ private fun CloudSunshineCanvas(
 
         drawVerticalGrid(chart, plotLeft, columnWidth, outlineColor, 0f, size.height)
 
+        drawMissingHours(chart.sunshine.filter { it.durationS == null }.map { it.hour }, chart, missingDataColors)
+
         // Sun circles sized by fraction
         val sunColor = Color(0xFFFFB300)
         chart.sunshine.forEach { sun ->
             val hourIndex = chart.hours.indexOf(sun.hour)
             if (hourIndex < 0) return@forEach
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
-            val fraction = (sun.durationS / 3600f).coerceIn(0f, 1f)
+            val fraction = ((sun.durationS ?: 0f) / 3600f).coerceIn(0f, 1f)
             if (fraction > 0.01f) {
                 val radius = rowLayout.maxDotRadius * (0.4f + 0.6f * fraction)
                 drawCircle(
@@ -352,7 +402,7 @@ private fun CloudSunshineCanvas(
             val hourIndex = chart.hours.indexOf(sun.hour)
             if (hourIndex < 0) return@forEachIndexed
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
-            val hours = sun.durationS / 3600f
+            val hours = (sun.durationS ?: 0f) / 3600f
             if (hours > 0.05f) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
@@ -385,6 +435,7 @@ private fun CloudRadiationCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
 
     val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
@@ -416,16 +467,19 @@ private fun CloudRadiationCanvas(
 
         drawVerticalGrid(chart, plotLeft, columnWidth, outlineColor, 0f, size.height)
 
+        drawMissingHours(chart.radiation.filter { it.radiationWm2 == null }.map { it.hour }, chart, missingDataColors)
+
         chart.radiation.forEach { rad ->
             val hourIndex = chart.hours.indexOf(rad.hour)
             if (hourIndex < 0) return@forEach
             val x = plotLeft + hourIndex * columnWidth
+            val radiationWm2 = rad.radiationWm2 ?: return@forEach
 
-            if (rad.radiationWm2 > 0f) {
-                val barHeight = (rad.radiationWm2 / maxRadiation).coerceIn(0f, 1f) * (size.height * 0.7f)
+            if (radiationWm2 > 0f) {
+                val barHeight = (radiationWm2 / maxRadiation).coerceIn(0f, 1f) * (size.height * 0.7f)
                 val barTop = size.height - barHeight - 2.dp.toPx()
                 drawRoundRect(
-                    color = radiationColor(rad.radiationWm2),
+                    color = radiationColor(radiationWm2),
                     topLeft = Offset(x + columnWidth * 0.15f, barTop),
                     size = Size(columnWidth * 0.7f, barHeight),
                     cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
@@ -442,10 +496,11 @@ private fun CloudRadiationCanvas(
             val hourIndex = chart.hours.indexOf(rad.hour)
             if (hourIndex < 0) return@forEachIndexed
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
-            if (rad.radiationWm2 > 5f) {
+            val radiationWm2 = rad.radiationWm2 ?: 0f
+            if (radiationWm2 > 5f) {
                 drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
-                    text = "${rad.radiationWm2.toInt()}",
+                    text = "${radiationWm2.toInt()}",
                     x = cx,
                     top = 2.dp.toPx(),
                     style = valueStyle,
@@ -475,6 +530,7 @@ private fun CloudLayersCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
 
     val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val axisLabelStyle = remember(axisLabelColor) {
@@ -524,9 +580,15 @@ private fun CloudLayersCanvas(
             if (hourIndex < 0) return@forEach
             val x = plotLeft + hourIndex * columnWidth
 
-            drawCloudCell(x, layerTopY(0), columnWidth, layerHeight, layer.highCloudPercent, CLOUD_COLOR)
-            drawCloudCell(x, layerTopY(1), columnWidth, layerHeight, layer.midCloudPercent, CLOUD_COLOR)
-            drawCloudCell(x, layerTopY(2), columnWidth, layerHeight, layer.lowCloudPercent, CLOUD_COLOR)
+            val percents = listOf(layer.highCloudPercent, layer.midCloudPercent, layer.lowCloudPercent)
+            percents.forEachIndexed { index, percent ->
+                val top = layerTopY(index)
+                if (percent == null) {
+                    drawMissingData(Rect(x, top, x + columnWidth, top + layerHeight), plotLeft, missingDataColors)
+                } else {
+                    drawCloudCell(x, top, columnWidth, layerHeight, percent, CLOUD_COLOR)
+                }
+            }
         }
 
         for (i in 0..2) {
@@ -552,30 +614,33 @@ private fun CloudLayersCanvas(
             if (hourIndex < 0) return@forEachIndexed
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
 
-            if (layer.highCloudPercent > 5f) {
+            val highCloud = layer.highCloudPercent ?: 0f
+            if (highCloud > 5f) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
-                    text = "${layer.highCloudPercent.toInt()}%",
+                    text = "${highCloud.toInt()}%",
                     x = cx,
                     baselineY = centredBaseline(layerTopY(0) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
             }
-            if (layer.midCloudPercent > 5f) {
+            val midCloud = layer.midCloudPercent ?: 0f
+            if (midCloud > 5f) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
-                    text = "${layer.midCloudPercent.toInt()}%",
+                    text = "${midCloud.toInt()}%",
                     x = cx,
                     baselineY = centredBaseline(layerTopY(1) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
             }
-            if (layer.lowCloudPercent > 5f) {
+            val lowCloud = layer.lowCloudPercent ?: 0f
+            if (lowCloud > 5f) {
                 drawCanvasText(
                     textMeasurer = textMeasurer,
-                    text = "${layer.lowCloudPercent.toInt()}%",
+                    text = "${lowCloud.toInt()}%",
                     x = cx,
                     baselineY = centredBaseline(layerTopY(2) + layerHeight / 2f, percentStyle),
                     style = percentStyle,
@@ -605,6 +670,7 @@ private fun CloudRainCanvas(
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridBackgroundColor = cloudGridBackground()
     val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
 
     val textMeasurer = rememberTextMeasurer(cacheSize = CHART_TEXT_CACHE_SIZE)
     val labelStyle = remember(axisLabelColor) {
@@ -635,16 +701,19 @@ private fun CloudRainCanvas(
 
         drawVerticalGrid(chart, plotLeft, columnWidth, outlineColor, 0f, size.height)
 
+        drawMissingHours(chart.precipitation.filter { it.amountMm == null }.map { it.hour }, chart, missingDataColors)
+
         chart.precipitation.forEach { precip ->
             val hourIndex = chart.hours.indexOf(precip.hour)
             if (hourIndex < 0) return@forEach
             val x = plotLeft + hourIndex * columnWidth
+            val amountMm = precip.amountMm ?: return@forEach
 
-            if (precip.amountMm > 0f) {
-                val barHeight = (precip.amountMm / 8f).coerceIn(0f, 1f) * (size.height * 0.6f)
+            if (amountMm > 0f) {
+                val barHeight = (amountMm / 8f).coerceIn(0f, 1f) * (size.height * 0.6f)
                 val barTop = size.height - barHeight - 2.dp.toPx()
                 drawRoundRect(
-                    color = precipColor(precip.amountMm),
+                    color = precipColor(amountMm),
                     topLeft = Offset(x + columnWidth * 0.15f, barTop),
                     size = Size(columnWidth * 0.7f, barHeight),
                     cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
@@ -664,9 +733,10 @@ private fun CloudRainCanvas(
             val cx = plotLeft + hourIndex * columnWidth + columnWidth / 2f
 
             val probability = precip.probabilityPercent
+            val amountMm = precip.amountMm ?: 0f
             // The probability on top, the amount on the line below it.
             val lineGap = 2.dp.toPx()
-            val probabilityBottom = if (probability != null && (precip.amountMm > 0f || probability > 10f)) {
+            val probabilityBottom = if (probability != null && (amountMm > 0f || probability > 10f)) {
                 drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
                     text = "${probability.toInt()}%",
@@ -678,10 +748,10 @@ private fun CloudRainCanvas(
             } else {
                 textMeasurer.measureCanvasText("0", precipStyle).size.height + lineGap
             }
-            if (precip.amountMm > 0f) {
+            if (amountMm > 0f) {
                 drawCanvasTextBelow(
                     textMeasurer = textMeasurer,
-                    text = formatFixedDecimal(precip.amountMm, fractionDigits = 1),
+                    text = formatFixedDecimal(amountMm, fractionDigits = 1),
                     x = cx,
                     top = probabilityBottom,
                     style = precipStyle,
@@ -814,6 +884,20 @@ private fun DrawScope.drawVerticalGrid(
     }
 }
 
+/** Hatches [hours] over the whole height of a row. */
+private fun DrawScope.drawMissingHours(
+    hours: List<Int>,
+    chart: CloudForecastChartUiModel,
+    colors: MissingDataColors,
+) {
+    val plotLeft = LEFT_AXIS_WIDTH.toPx()
+    val columnWidth = (size.width - plotLeft) / chart.hours.size
+    hours.forEach { hour ->
+        val left = plotLeft + chart.hours.indexOf(hour) * columnWidth
+        drawMissingData(Rect(left, 0f, left + columnWidth, size.height), plotLeft, colors)
+    }
+}
+
 private fun DrawScope.drawCloudCell(
     x: Float,
     y: Float,
@@ -925,6 +1009,17 @@ private fun CloudForecastViewFoldablePreview() {
         CloudForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.CLOUD),
+        )
+    }
+}
+
+@Preview(name = "Cloud missing data", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun CloudForecastViewMissingDataPreview() {
+    CloudbasePredictorTheme {
+        CloudForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.missingDataState,
         )
     }
 }
