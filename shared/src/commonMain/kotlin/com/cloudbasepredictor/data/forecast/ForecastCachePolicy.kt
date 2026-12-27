@@ -100,9 +100,7 @@ data class SavedForecast(
             coversForecastDays(forecastDays, resolvedModel, minimumForecastDays) &&
             hasCompleteDays()
 
-    /** True when every day kept is still complete: an older version could save one with a gap. */
-    fun hasCompleteDays(): Boolean =
-        hourlyData.hasRequiredForecastWindow(minOf(forecastDays, hourlyData.dailyForecasts.size))
+    fun hasCompleteDays(): Boolean = hourlyData.hasCompleteDays(forecastDays)
 
     /** True when this record is still worth showing after a failed download. */
     fun isUsableOffline(nowMillis: Long): Boolean =

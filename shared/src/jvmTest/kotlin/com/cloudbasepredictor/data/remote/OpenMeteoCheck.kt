@@ -26,13 +26,11 @@ import kotlinx.serialization.json.contentOrNull
 /**
  * One of the requests the app sends to Open-Meteo, for the daily check that the answer still fits the app.
  *
- * @property neverDelivered what the app asks for although the service has only nulls for it; no reason for an alarm
  * @property send asks through the code of the app and tells what it could use of the answer
  */
 internal class OpenMeteoCheckRequest(
     val id: String,
     val name: String,
-    val neverDelivered: Set<String> = emptySet(),
     val send: suspend (OpenMeteoRemoteDataSource) -> UsableAnswer,
 )
 
@@ -45,44 +43,6 @@ internal sealed interface OpenMeteoVerdict {
     class Unreachable(val reason: String, val retryAfter: Duration? = null) : OpenMeteoVerdict
 }
 
-private class NeverDelivered(val surface: Set<String>, val levelsHpa: Set<Int>)
-
-private val ICON_NEVER_DELIVERED = NeverDelivered(
-    surface = setOf("lifted_index", "boundary_layer_height"),
-    levelsHpa = setOf(875, 750, 650, 550, 450, 350),
-)
-
-/** What a model has only nulls for at the place of the check, although the app asks for it; checked on 2026-12-26. */
-private val NEVER_DELIVERED = mapOf(
-    ForecastModel.METEOFRANCE_AROME to NeverDelivered(
-        surface = setOf(
-            "surface_pressure", "shortwave_radiation", "precipitation_probability", "lifted_index",
-            "convective_inhibition", "boundary_layer_height", "freezing_level_height", "sunshine_duration",
-            "weather_code",
-        ),
-        levelsHpa = STANDARD_PRESSURE_LEVELS.toSet(),
-    ),
-    ForecastModel.METEOFRANCE_ARPEGE to NeverDelivered(
-        surface = setOf(
-            "precipitation_probability", "lifted_index", "convective_inhibition", "boundary_layer_height",
-            "freezing_level_height",
-        ),
-        levelsHpa = setOf(975, 875),
-    ),
-    ForecastModel.ICON_D2 to ICON_NEVER_DELIVERED,
-    ForecastModel.ICON_EU to ICON_NEVER_DELIVERED,
-    ForecastModel.ICON_GLOBAL to NeverDelivered(
-        surface = ICON_NEVER_DELIVERED.surface + "convective_inhibition",
-        levelsHpa = ICON_NEVER_DELIVERED.levelsHpa,
-    ),
-)
-
-private fun neverDelivered(model: ForecastModel): Set<String> {
-    val missing = NEVER_DELIVERED[model] ?: return emptySet()
-    val levels = missing.levelsHpa.map { "_${it}hPa" }
-    return missing.surface + forecastVariables(model).hourly.filter { name -> levels.any(name::endsWith) }
-}
-
 /** Every model of the app and every foehn sector, in the order of their days. */
 internal val OPEN_METEO_CHECK_REQUESTS: List<OpenMeteoCheckRequest> =
     ForecastModel.entries.map(::forecastRequest) + FoehnSector.entries.map(::foehnRequest)
@@ -90,7 +50,6 @@ internal val OPEN_METEO_CHECK_REQUESTS: List<OpenMeteoCheckRequest> =
 private fun forecastRequest(model: ForecastModel) = OpenMeteoCheckRequest(
     id = model.apiName,
     name = model.displayName,
-    neverDelivered = neverDelivered(model),
 ) { source ->
     // Without the fallback of the app: another model that answers instead is what the check has to notice.
     val data = source.getHourlyForecast(CHECK_LATITUDE, CHECK_LONGITUDE, model, model.forecastHorizonDays)
@@ -193,24 +152,18 @@ private fun judge(request: OpenMeteoCheckRequest, url: Url, body: String, usable
         val where = if (places.size > 1) " at point ${index + 1}" else ""
         BLOCKS.flatMap { block ->
             val asked = url.parameters[block]?.split(',').orEmpty()
-            blockProblems(place as JsonObject, block, asked, request.neverDelivered).map { it + where }
+            blockProblems(place as JsonObject, block, asked).map { it + where }
         }
     } + sizeProblems(url.parameters["forecast_days"]?.toInt() ?: 0, usable)
     val size = "${usable.hours} hours" + usable.days?.let { ", $it days" }.orEmpty()
     return if (problems.isEmpty()) OpenMeteoVerdict.Fits(size) else OpenMeteoVerdict.Changed(problems)
 }
 
-private fun blockProblems(
-    place: JsonObject,
-    block: String,
-    asked: List<String>,
-    neverDelivered: Set<String>,
-): List<String> {
+private fun blockProblems(place: JsonObject, block: String, asked: List<String>): List<String> {
     val values = place[block] as? JsonObject
         ?: return if (asked.isEmpty()) emptyList() else listOf("No `$block` block")
     val units = place["${block}_units"] as? JsonObject
-    val needed = asked - neverDelivered
-    val (present, absent) = needed.partition { it in values }
+    val (present, absent) = asked.partition { it in values }
     val (delivered, empty) = present.partition { name -> (values[name] as? JsonArray).orEmpty().any { it != JsonNull } }
     val otherUnits = (delivered + "time").mapNotNull { name ->
         val unit = (units?.get(name) as? JsonPrimitive)?.contentOrNull

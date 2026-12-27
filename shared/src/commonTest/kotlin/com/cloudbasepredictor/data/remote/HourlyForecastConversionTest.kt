@@ -194,8 +194,6 @@ class HourlyForecastConversionTest {
                 boundaryLayerHeight = listOf(1750.0),
                 temperature850hPa = listOf(8.8),
                 dewPoint850hPa = listOf(1.0),
-                relativeHumidity850hPa = listOf(61.0),
-                cloudCover850hPa = listOf(35.0),
                 windSpeed850hPa = listOf(14.0),
                 windDirection850hPa = listOf(260.0),
                 geopotentialHeight850hPa = listOf(1541.0),
@@ -208,8 +206,6 @@ class HourlyForecastConversionTest {
         assertEquals(-2.5, point.liftedIndexC!!, 0.0001)
         assertEquals(45.0, point.convectiveInhibitionJKg!!, 0.0001)
         assertEquals(1750.0, point.boundaryLayerHeightM!!, 0.0001)
-        assertEquals(61.0, level850.relativeHumidityPercent!!, 0.0001)
-        assertEquals(35.0, level850.cloudCoverPercent!!, 0.0001)
         assertEquals(false, level850.isSynthetic)
     }
 
@@ -304,12 +300,9 @@ class HourlyForecastConversionTest {
         )
 
         val point = response.toHourlyForecastData().hourlyPoints.single()
-        val level850 = requireNotNull(point.pressureLevels.firstOrNull { it.pressureHpa == 850 })
         assertNull(point.liftedIndexC)
         assertNull(point.convectiveInhibitionJKg)
         assertNull(point.boundaryLayerHeightM)
-        assertNull(level850.relativeHumidityPercent)
-        assertNull(level850.cloudCoverPercent)
     }
 
     @Test

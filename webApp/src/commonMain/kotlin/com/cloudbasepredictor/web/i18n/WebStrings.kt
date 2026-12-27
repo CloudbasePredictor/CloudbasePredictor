@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.cloudbasepredictor.ui.panes.ForecastMapTimerStrings
 import com.cloudbasepredictor.ui.places.NearMeTexts
 import com.cloudbasepredictor.ui.places.PlacesOverviewStrings
 import com.cloudbasepredictor.ui.screens.about.OpenMeteoUsageStrings
@@ -35,7 +36,7 @@ data class WebForecastAgeStrings(
  * the browser release gate asserts several of them as control names (with English as its default).
  *
  * Fields whose name ends in `...ContentDescription`, `...Suffix`, `...Prefix`, `loadingForecastFor`,
- * `addedToFavorites`, `mapUpdateToo*`, `forecastModelFellBack` and the `launchDetail*` group carry a single
+ * `addedToFavorites`, `mapUpdateTooClose`, `forecastModelFellBack` and the `launchDetail*` group carry a single
  * `%s` placeholder that call sites fill via [String.replace]; keep the placeholder in every
  * translation.
  */
@@ -146,6 +147,8 @@ class WebStrings(
     val aboutOpenMeteoUsage: OpenMeteoUsageStrings,
     val aboutTerrain: String,
     val aboutLaunchSitesDetail: String,
+    val aboutTownSearch: String,
+    val aboutTownSearchDetail: String,
     val aboutMapServices: String,
     val aboutMapRendering: String,
     val aboutOpenSourceLicenses: String,
@@ -179,7 +182,7 @@ class WebStrings(
     val forecastModelFellBack: String,
     // Forecast help and map panel
     val openForecastHelp: String,
-    val mapUpdateTooSoon: String,
+    val forecastMapTimer: ForecastMapTimerStrings,
     val mapUpdateTooClose: String,
     // Map DOM overlay
     val mapAriaLabel: String,
@@ -340,6 +343,9 @@ val englishWebStrings = WebStrings(
     aboutOpenMeteoUsage = englishOpenMeteoUsageStrings,
     aboutTerrain = "Terrain heights",
     aboutLaunchSitesDetail = "Community-maintained paragliding launch and landing database.",
+    aboutTownSearch = "Town search",
+    aboutTownSearchDetail = "Town names in the map search come from the Open-Meteo geocoding API, which uses " +
+        "GeoNames data.",
     aboutMapServices = "Map services",
     aboutMapRendering = "Map rendering",
     aboutOpenSourceLicenses = "Open-source licenses",
@@ -372,7 +378,7 @@ val englishWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Fell back to %s",
     openForecastHelp = "Open forecast help",
-    mapUpdateTooSoon = "Forecast not updated: wait %s seconds before moving the map again.",
+    forecastMapTimer = englishForecastMapTimerStrings,
     mapUpdateTooClose = "Forecast not updated: move at least %s m from the current forecast point.",
     mapAriaLabel = "Forecast location map",
     loadingMap = "Loading map…",
@@ -504,6 +510,9 @@ val germanWebStrings = WebStrings(
     aboutOpenMeteoUsage = germanOpenMeteoUsageStrings,
     aboutTerrain = "Geländehöhen",
     aboutLaunchSitesDetail = "Von der Community gepflegte Datenbank für Gleitschirm-Start- und Landeplätze.",
+    aboutTownSearch = "Ortssuche",
+    aboutTownSearchDetail = "Ortsnamen in der Kartensuche stammen von der Geocoding-API von Open-Meteo, die " +
+        "Daten von GeoNames nutzt.",
     aboutMapServices = "Kartendienste",
     aboutMapRendering = "Kartendarstellung",
     aboutOpenSourceLicenses = "Open-Source-Lizenzen",
@@ -536,7 +545,7 @@ val germanWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Auf %s zurückgegriffen",
     openForecastHelp = "Vorhersagehilfe öffnen",
-    mapUpdateTooSoon = "Vorhersage nicht aktualisiert: Warte %s Sekunden, bevor du die Karte erneut bewegst.",
+    forecastMapTimer = germanForecastMapTimerStrings,
     mapUpdateTooClose = "Vorhersage nicht aktualisiert: Bewege dich mindestens %s m vom aktuellen Vorhersagepunkt weg.",
     mapAriaLabel = "Karte zur Vorhersage-Ortsauswahl",
     loadingMap = "Karte wird geladen…",
@@ -669,6 +678,9 @@ val spanishWebStrings = WebStrings(
     aboutOpenMeteoUsage = spanishOpenMeteoUsageStrings,
     aboutTerrain = "Alturas del terreno",
     aboutLaunchSitesDetail = "Base de datos de despegues y aterrizajes de parapente mantenida por la comunidad.",
+    aboutTownSearch = "Búsqueda de localidades",
+    aboutTownSearchDetail = "Los nombres de localidades de la búsqueda del mapa vienen de la API de " +
+        "geocodificación de Open-Meteo, que usa datos de GeoNames.",
     aboutMapServices = "Servicios de mapas",
     aboutMapRendering = "Representación del mapa",
     aboutOpenSourceLicenses = "Licencias de código abierto",
@@ -703,7 +715,7 @@ val spanishWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Se recurrió a %s",
     openForecastHelp = "Abrir la ayuda del pronóstico",
-    mapUpdateTooSoon = "Pronóstico no actualizado: espera %s segundos antes de volver a mover el mapa.",
+    forecastMapTimer = spanishForecastMapTimerStrings,
     mapUpdateTooClose = "Pronóstico no actualizado: aléjate al menos %s m del punto de pronóstico actual.",
     mapAriaLabel = "Mapa de selección de ubicación del pronóstico",
     loadingMap = "Cargando el mapa…",
@@ -837,6 +849,9 @@ val frenchWebStrings = WebStrings(
     aboutTerrain = "Altitudes du terrain",
     aboutLaunchSitesDetail = "Base de données de décollages et d'atterrissages de parapente " +
         "maintenue par la communauté.",
+    aboutTownSearch = "Recherche de localités",
+    aboutTownSearchDetail = "Les noms de localités de la recherche sur la carte viennent de l’API de " +
+        "géocodage d’Open-Meteo, qui utilise les données de GeoNames.",
     aboutMapServices = "Services cartographiques",
     aboutMapRendering = "Rendu de la carte",
     aboutOpenSourceLicenses = "Licences open source",
@@ -869,7 +884,7 @@ val frenchWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Repli sur %s",
     openForecastHelp = "Ouvrir l'aide des prévisions",
-    mapUpdateTooSoon = "Prévisions non mises à jour : attendez %s secondes avant de déplacer à nouveau la carte.",
+    forecastMapTimer = frenchForecastMapTimerStrings,
     mapUpdateTooClose = "Prévisions non mises à jour : déplacez-vous d'au moins %s m du point de prévision actuel.",
     mapAriaLabel = "Carte de sélection du lieu de prévision",
     loadingMap = "Chargement de la carte…",
@@ -1001,6 +1016,9 @@ val portugueseWebStrings = WebStrings(
     aboutOpenMeteoUsage = portugueseOpenMeteoUsageStrings,
     aboutTerrain = "Altitudes do terreno",
     aboutLaunchSitesDetail = "Base de dados de descolagens e aterragens de parapente mantida pela comunidade.",
+    aboutTownSearch = "Pesquisa de localidades",
+    aboutTownSearchDetail = "Os nomes de localidades da pesquisa no mapa vêm da API de geocodificação do " +
+        "Open-Meteo, que usa dados do GeoNames.",
     aboutMapServices = "Serviços de mapas",
     aboutMapRendering = "Renderização do mapa",
     aboutOpenSourceLicenses = "Licenças de código aberto",
@@ -1033,7 +1051,7 @@ val portugueseWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Recorreu a %s",
     openForecastHelp = "Abrir a ajuda da previsão",
-    mapUpdateTooSoon = "Previsão não atualizada: aguarde %s segundos antes de mover novamente o mapa.",
+    forecastMapTimer = portugueseForecastMapTimerStrings,
     mapUpdateTooClose = "Previsão não atualizada: afaste-se pelo menos %s m do ponto de previsão atual.",
     mapAriaLabel = "Mapa de seleção do local de previsão",
     loadingMap = "A carregar o mapa…",
@@ -1165,6 +1183,9 @@ val russianWebStrings = WebStrings(
     aboutOpenMeteoUsage = russianOpenMeteoUsageStrings,
     aboutTerrain = "Высоты рельефа",
     aboutLaunchSitesDetail = "Поддерживаемая сообществом база мест старта и посадки парапланов.",
+    aboutTownSearch = "Поиск населённых пунктов",
+    aboutTownSearchDetail = "Названия населённых пунктов в поиске на карте дают API геокодирования " +
+        "Open-Meteo на данных GeoNames.",
     aboutMapServices = "Картографические сервисы",
     aboutMapRendering = "Отрисовка карты",
     aboutOpenSourceLicenses = "Лицензии открытого ПО",
@@ -1197,7 +1218,7 @@ val russianWebStrings = WebStrings(
     ),
     forecastModelFellBack = "Выполнен переход на %s",
     openForecastHelp = "Открыть справку по прогнозу",
-    mapUpdateTooSoon = "Прогноз не обновлён: подождите %s с, прежде чем снова двигать карту.",
+    forecastMapTimer = russianForecastMapTimerStrings,
     mapUpdateTooClose = "Прогноз не обновлён: переместитесь не менее чем на %s м от текущей точки прогноза.",
     mapAriaLabel = "Карта выбора места прогноза",
     loadingMap = "Загрузка карты…",
@@ -1330,6 +1351,9 @@ val georgianWebStrings = WebStrings(
     aboutOpenMeteoUsage = georgianOpenMeteoUsageStrings,
     aboutTerrain = "რელიეფის სიმაღლეები",
     aboutLaunchSitesDetail = "საზოგადოების მიერ შენახული პარაპლანის ასაფრენი და დასაშვები ადგილების ბაზა.",
+    aboutTownSearch = "დასახლებების ძებნა",
+    aboutTownSearchDetail = "რუკის ძებნაში დასახლებების სახელები მოდის Open-Meteo-ს გეოკოდირების API-დან, " +
+        "რომელიც GeoNames-ის მონაცემებს იყენებს.",
     aboutMapServices = "რუკის სერვისები",
     aboutMapRendering = "რუკის რენდერინგი",
     aboutOpenSourceLicenses = "ღია კოდის ლიცენზიები",
@@ -1362,7 +1386,7 @@ val georgianWebStrings = WebStrings(
     ),
     forecastModelFellBack = "დაბრუნდა %s-ზე",
     openForecastHelp = "პროგნოზის დახმარების გახსნა",
-    mapUpdateTooSoon = "პროგნოზი არ განახლდა: დაელოდეთ %s წამს, სანამ რუკას ხელახლა გადააადგილებთ.",
+    forecastMapTimer = georgianForecastMapTimerStrings,
     mapUpdateTooClose = "პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %s მ.",
     mapAriaLabel = "პროგნოზის ადგილის ასარჩევი რუკა",
     loadingMap = "იტვირთება რუკა…",
@@ -1494,6 +1518,8 @@ val thaiWebStrings = WebStrings(
     aboutOpenMeteoUsage = thaiOpenMeteoUsageStrings,
     aboutTerrain = "ความสูงของภูมิประเทศ",
     aboutLaunchSitesDetail = "ฐานข้อมูลจุดบินขึ้นและจุดลงจอดร่มร่อนที่ดูแลโดยชุมชน",
+    aboutTownSearch = "ค้นหาเมือง",
+    aboutTownSearchDetail = "ชื่อเมืองในการค้นหาบนแผนที่มาจาก API ระบุพิกัดของ Open-Meteo ซึ่งใช้ข้อมูลจาก GeoNames",
     aboutMapServices = "บริการแผนที่",
     aboutMapRendering = "การเรนเดอร์แผนที่",
     aboutOpenSourceLicenses = "ใบอนุญาตโอเพนซอร์ส",
@@ -1526,7 +1552,7 @@ val thaiWebStrings = WebStrings(
     ),
     forecastModelFellBack = "เปลี่ยนไปใช้ %s",
     openForecastHelp = "เปิดวิธีใช้การพยากรณ์",
-    mapUpdateTooSoon = "ไม่ได้อัปเดตการพยากรณ์: รอ %s วินาทีก่อนเลื่อนแผนที่อีกครั้ง",
+    forecastMapTimer = thaiForecastMapTimerStrings,
     mapUpdateTooClose = "ไม่ได้อัปเดตการพยากรณ์: เลื่อนออกจากจุดพยากรณ์ปัจจุบันอย่างน้อย %s ม.",
     mapAriaLabel = "แผนที่เลือกตำแหน่งพยากรณ์",
     loadingMap = "กำลังโหลดแผนที่…",
@@ -1658,6 +1684,8 @@ val chineseWebStrings = WebStrings(
     aboutOpenMeteoUsage = chineseOpenMeteoUsageStrings,
     aboutTerrain = "地形高度",
     aboutLaunchSitesDetail = "由社区维护的滑翔伞起飞与降落场数据库。",
+    aboutTownSearch = "城镇搜索",
+    aboutTownSearchDetail = "地图搜索中的城镇名称来自 Open-Meteo 地理编码 API，该 API 使用 GeoNames 数据。",
     aboutMapServices = "地图服务",
     aboutMapRendering = "地图渲染",
     aboutOpenSourceLicenses = "开源许可",
@@ -1689,7 +1717,7 @@ val chineseWebStrings = WebStrings(
     ),
     forecastModelFellBack = "已回退到 %s",
     openForecastHelp = "打开预报帮助",
-    mapUpdateTooSoon = "预报未更新：请等待 %s 秒后再移动地图。",
+    forecastMapTimer = chineseForecastMapTimerStrings,
     mapUpdateTooClose = "预报未更新：请从当前预报点移动至少 %s 米。",
     mapAriaLabel = "预报地点选择地图",
     loadingMap = "正在加载地图…",

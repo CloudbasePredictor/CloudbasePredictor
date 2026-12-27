@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * The version of [summarizeForecast]. A stored summary of another version is calculated again, so raise it
  * with every change to the rule below or to the thermal calculation behind the thermic chart.
  */
-const val PLACES_SUMMARY_VERSION = 2
+const val PLACES_SUMMARY_VERSION = 3
 
 /** The first and the last hour, local time, that count for a day. */
 const val SUMMARY_FIRST_HOUR = 8
@@ -96,8 +96,10 @@ enum class NoFlyingReason { RAIN, WIND, LOW, WEAK }
  * [buildThermicChartFromData], so the list cannot contradict the chart. An hour from [SUMMARY_FIRST_HOUR] to
  * [SUMMARY_LAST_HOUR] is good when the thermals reach [GOOD_HOUR_MIN_HEIGHT_M] above the place, climb at least
  * [GOOD_HOUR_MIN_CLIMB_MPS], the wind is at most [GOOD_HOUR_MAX_WIND_KMH], the gusts at most
- * [GOOD_HOUR_MAX_GUST_KMH] and the rain at most [GOOD_HOUR_MAX_RAIN_MM]. A value the forecast does not have
- * does not count against an hour. A day without the data of the chart is left out.
+ * [GOOD_HOUR_MAX_GUST_KMH] and the rain at most [GOOD_HOUR_MAX_RAIN_MM]. Missing gusts do not count against
+ * an hour. An hour is unknown when it lacks the data for its thermals, or when it would be good if the wind and the
+ * rain were known. A day without the data of the chart is left out, and so is a day without a good hour that has an
+ * unknown one: only rain or wind can still name its reason, when they rule out more than half of its daylight hours.
  *
  * A day without a good hour names the reason of most of its daylight hours: those the forecast marks as day, as the
  * surface heating of the chart does, so that the dark hours of a winter evening do not make every day "low". Hours
@@ -128,14 +130,18 @@ private fun summarizeDay(
     chart: ThermicForecastChartUiModel,
     points: List<HourlyPoint>,
     elevationKm: Float,
-): DaySummary {
+): DaySummary? {
     val pointsByHour = points.associateBy(HourlyPoint::hour)
     val scores = (SUMMARY_FIRST_HOUR..SUMMARY_LAST_HOUR).mapNotNull { hour ->
         pointsByHour[hour]?.let { scoreHour(hour, it, chart, elevationKm) }
     }
-    val good = scores.filter { it.reason == null }
-    val daylight = scores.filter { pointsByHour[it.hour]?.isDay?.let { isDay -> isDay > HALF } != false }
-    val reason = if (good.isEmpty()) dayReason(daylight.ifEmpty { scores }) else null
+    val good = scores.filter { it.reason == null && !it.isUnknown }
+    val daylight = scores.filter { pointsByHour[it.hour]?.isDaylight != false }.ifEmpty { scores }
+    val reason = if (good.isEmpty()) dayReason(daylight) else null
+    if (reason != null && (chart.isDataMissing || daylight.any { it.isUnknown })) {
+        val ruledOutHours = daylight.count { it.reason.isWeather }
+        if (!reason.isWeather || ruledOutHours <= daylight.size - ruledOutHours) return null
+    }
     return DaySummary(
         date = date,
         goodHours = good.map { GoodHour(it.hour, (it.climbMps * TENTHS).roundToInt() / TENTHS) },
@@ -149,12 +155,20 @@ private fun summarizeDay(
     )
 }
 
+/** An hour that the forecast does not mark counts as day. */
+private val HourlyPoint.isDaylight: Boolean get() = isDay?.let { it > IS_DAY_THRESHOLD } != false
+
+/** True for a reason that stands whatever the thermals are. */
+private val NoFlyingReason?.isWeather: Boolean get() = this == NoFlyingReason.RAIN || this == NoFlyingReason.WIND
+
 private class HourScore(
     val hour: Int,
     val heightM: Int,
     val climbMps: Float,
     val reason: NoFlyingReason?,
     val windOverLimitKmh: Double,
+    /** True when the hour has no reason, and may not be good either, for want of data. */
+    val isUnknown: Boolean,
 )
 
 private fun scoreHour(
@@ -169,14 +183,18 @@ private fun scoreHour(
     val heightM = usableHeightM(cells.maxOfOrNull { it.endAltitudeKm }, cloudBaseKm, elevationKm)
     val climbMps = cells.maxOfOrNull { it.strengthMps } ?: 0f
     val windOverLimitKmh = windOverLimitKmh(point)
+    val areThermalsUnknown = minute in chart.missingHeatingSlots
     val reason = when {
         (point.precipitationMm ?: 0.0) > GOOD_HOUR_MAX_RAIN_MM -> NoFlyingReason.RAIN
         windOverLimitKmh > 0.0 -> NoFlyingReason.WIND
+        areThermalsUnknown -> null
         heightM < GOOD_HOUR_MIN_HEIGHT_M -> NoFlyingReason.LOW
         climbMps < GOOD_HOUR_MIN_CLIMB_MPS -> NoFlyingReason.WEAK
         else -> null
     }
-    return HourScore(hour, heightM, climbMps, reason, windOverLimitKmh)
+    val isUnknown = reason == null &&
+        (areThermalsUnknown || point.precipitationMm == null || point.windSpeed10mKmh == null)
+    return HourScore(hour, heightM, climbMps, reason, windOverLimitKmh, isUnknown)
 }
 
 /** Above the place, metres: the lower of the thermal top and the cloud base less its clearance. */
@@ -215,4 +233,4 @@ private fun longestRun(hours: List<Int>): Int {
 private const val KM_IN_M = 1000f
 private const val MINUTES_PER_HOUR = 60
 private const val TENTHS = 10f
-private const val HALF = 0.5
+private const val IS_DAY_THRESHOLD = 0.5

@@ -32,6 +32,13 @@ class ForecastVariablesTest {
         )
         assertEquals(listOf(1000, 925, 850, 700, 600, 500, 400, 300, 250), levelsOf(ForecastModel.ECMWF_IFS))
 
+        for (model in listOf(ForecastModel.ICON_D2, ForecastModel.ICON_EU, ForecastModel.ICON_GLOBAL)) {
+            assertEquals(levelsOf(ForecastModel.ICON_SEAMLESS), levelsOf(model))
+        }
+        for (model in listOf(ForecastModel.METEOFRANCE_AROME, ForecastModel.METEOFRANCE_ARPEGE)) {
+            assertEquals(listOf(975, 875), levelsOf(ForecastModel.BEST_MATCH) - levelsOf(model).toSet())
+        }
+
         val all = surfaceOf(ForecastModel.BEST_MATCH)
         assertEquals(setOf("lifted_index", "boundary_layer_height"), all - surfaceOf(ForecastModel.ICON_SEAMLESS))
         assertEquals(
@@ -46,12 +53,20 @@ class ForecastVariablesTest {
             forecastVariables(model).run { hourly.size + daily.size }
         }
 
-        assertEquals(85, names[ForecastModel.ICON_SEAMLESS], "8.5 calls")
-        assertEquals(63, names[ForecastModel.ECMWF_IFS], "6.3 calls")
+        // Every ten of them count as one call.
         assertEquals(
-            setOf(117),
-            (names - ForecastModel.ICON_SEAMLESS - ForecastModel.ECMWF_IFS).values.toSet(),
-            "11.7 calls",
+            mapOf(
+                ForecastModel.BEST_MATCH to 117,
+                ForecastModel.ICON_SEAMLESS to 85,
+                ForecastModel.ECMWF_IFS to 63,
+                ForecastModel.GFS_SEAMLESS to 117,
+                ForecastModel.METEOFRANCE_AROME to 102,
+                ForecastModel.METEOFRANCE_ARPEGE to 102,
+                ForecastModel.ICON_D2 to 85,
+                ForecastModel.ICON_EU to 85,
+                ForecastModel.ICON_GLOBAL to 84,
+            ),
+            names,
         )
     }
 

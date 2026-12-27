@@ -74,7 +74,8 @@ class OpenMeteoRemoteDataSource(
 
     /**
      * Fetch hourly forecast, falling back through the model's fallback chain
-     * if the requested model is not available for that location. When the service rejects a
+     * if the requested model is not available for that location: the service refuses it, or, at the edge of
+     * the area of a regional model, answers without any temperature. When the service rejects a
      * variable name instead, the request is repeated once with the reduced variable list.
      *
      * The requested model is asked for [forecastDays]; a fallback model for its own horizon, so the days
@@ -95,7 +96,11 @@ class OpenMeteoRemoteDataSource(
             try {
                 val days = forecastDaysAsked(requestedModel, currentModel, forecastDays)
                 val data = getHourlyForecast(latitude, longitude, currentModel, days, variables)
-                return currentModel to data
+                val hours = data.hourlyPoints
+                val isOutsideArea = hours.isNotEmpty() && hours.all { it.temperature2mC == null }
+                if (!isOutsideArea || currentModel == ForecastModel.BEST_MATCH) return currentModel to data
+                currentModel = ForecastModel.fallbackFor(currentModel)
+                variables = forecastVariables(currentModel)
             } catch (exception: RemoteApiException) {
                 if (exception.statusCode != HttpStatusCode.BadRequest.value) throw exception
                 val rejected = variables.namesIn(exception.reason)

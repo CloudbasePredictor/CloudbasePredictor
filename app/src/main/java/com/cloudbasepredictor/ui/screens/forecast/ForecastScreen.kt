@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -16,10 +17,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.screens.map.AndroidShareFavoritesDialog
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
@@ -32,7 +36,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The forecast of [placeLocation]. Its owner keeps the place, also for the map beside the forecast:
- * [onMapLocationChanged] asks to change it in place, so that only the forecast data reloads. Going
+ * [mapLoader] asks to change it in place, so that only the forecast data reloads. Going
  * through navigation would recreate the screen and collapse the map panel on every move.
  */
 @Suppress("LongParameterList", "LongMethod")
@@ -41,13 +45,13 @@ fun ForecastRoute(
     placeLocation: PlaceLocation,
     onOpenMap: () -> Unit,
     onPlaceLocationChanged: (PlaceLocation) -> Unit,
-    onMapLocationChanged: (PlaceLocation) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
     onClose: (() -> Unit)? = null,
     isBesideMap: Boolean = onClose != null,
     /** The day (yyyy-MM-dd) to show; [onRequestedDateShown] says that it is selected. */
     requestedDate: String? = null,
     onRequestedDateShown: () -> Unit = {},
+    mapLoader: RestingMapLoader = rememberRestingMapLoader(),
     viewModel: ForecastViewModel = assistedMetroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,6 +68,11 @@ fun ForecastRoute(
             viewModel.selectDay(requestedDate)
             onRequestedDateShown()
         }
+    }
+
+    val loadedPlace = uiState.selectedPlace.takeUnless { uiState.isLoading }
+    LaunchedEffect(mapLoader.loads, loadedPlace) {
+        loadedPlace?.let { mapLoader.loads.forecastLoaded(ForecastMapLocation(it.latitude, it.longitude)) }
     }
 
     // The list of places loads only while it is seen: not with the app in the background.
@@ -107,9 +116,7 @@ fun ForecastRoute(
         onRetryLoad = viewModel::retryLoad,
         onModelSelected = viewModel::selectModel,
         onOpenMap = onOpenMap,
-        onMapLocationChanged = { latitude, longitude ->
-            onMapLocationChanged(PlaceLocation(latitude = latitude, longitude = longitude))
-        },
+        mapLoader = mapLoader,
         initiallyExpandedMap = isMapPanelExpanded,
         onMapExpandedChanged = viewModel::setMapPanelExpanded,
         layout = layout,
@@ -124,6 +131,9 @@ fun ForecastRoute(
         onLoadPlaceForecast = viewModel::loadPlaceForecast,
     )
 }
+
+private val ForecastUiState.isLoading: Boolean
+    get() = this is ForecastLoadingUiState || this is ForecastReadyUiState && isRefreshing
 
 private val PhoneInPortrait = WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null)
 
@@ -141,7 +151,7 @@ fun ForecastScreen(
     onRetryLoad: () -> Unit = {},
     onModelSelected: (ForecastModel) -> Unit = {},
     onOpenMap: () -> Unit,
-    onMapLocationChanged: (Double, Double) -> Unit = { _, _ -> },
+    mapLoader: RestingMapLoader = rememberRestingMapLoader(),
     initiallyExpandedMap: Boolean = false,
     onMapExpandedChanged: (Boolean) -> Unit = {},
     layout: WindowLayout = PhoneInPortrait,
@@ -193,7 +203,7 @@ fun ForecastScreen(
                         currentPlace = uiState.selectedPlace,
                         favoritePlaces = uiState.favoritePlaces,
                         mapLayer = uiState.mapLayer,
-                        onLocationChanged = onMapLocationChanged,
+                        loader = mapLoader,
                         initiallyExpanded = initiallyExpandedMap,
                         onExpandedChanged = onMapExpandedChanged,
                         onPanelHeightChanged = onHeightChanged,

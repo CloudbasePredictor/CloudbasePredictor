@@ -26,7 +26,8 @@ data class WebRouteState(
     val model: ForecastModel = ForecastModel.ICON_SEAMLESS,
     val mode: ForecastMode = ForecastMode.THERMIC,
     val dayIndex: Int = 0,
-    val hour: Int = ForecastLink.DEFAULT_HOUR,
+    /** The hour of the Stüve chart, or null when the address names none: then the one chosen for the place counts. */
+    val hour: Int? = null,
     /**
      * The calendar date behind [dayIndex], see [withSelectedDate], or null for the first day. The address
      * then names no date, so that a bookmark or a tab opened again tomorrow shows the new today.
@@ -81,7 +82,14 @@ private fun WebRouteState.linkedDate(firstDateWhenOpened: String): String? =
  */
 fun isRouteNavigation(previous: WebRouteState, next: WebRouteState): Boolean =
     previous.destination != next.destination ||
-        previous.location?.copy(name = null) != next.location?.copy(name = null)
+        !previous.location.isSamePoint(next.location)
+
+private fun PlaceLocation?.isSamePoint(other: PlaceLocation?): Boolean =
+    this?.copy(name = null) == other?.copy(name = null)
+
+/** This view at [location]. The hour belongs to its point: another one starts with the hour chosen there. */
+fun WebRouteState.movedTo(location: PlaceLocation): WebRouteState =
+    copy(location = location, hour = hour.takeIf { location.isSamePoint(this.location) })
 
 /**
  * Whether [next] gets an entry of its own in the history. A forecast that follows the map gets one for all
@@ -129,8 +137,7 @@ object WebRouteStateCodec {
             model = model,
             mode = mode,
             dayIndex = parameters["day"]?.toIntOrNull()?.takeIf { it in ForecastLink.DAY_INDICES } ?: 0,
-            hour = parameters["hour"]?.toIntOrNull()?.takeIf { it in ForecastLink.HOURS }
-                ?: ForecastLink.DEFAULT_HOUR,
+            hour = parameters["hour"]?.toIntOrNull()?.takeIf { it in ForecastLink.HOURS },
             selectedDate = date,
         )
     }

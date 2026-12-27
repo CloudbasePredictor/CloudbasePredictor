@@ -340,6 +340,23 @@ class ForecastRepositoryTest {
     }
 
     @Test
+    fun aForecastSavedUnderTheFormerNameIsShownUntilTheDownloadThatReplacesIt() = runTest {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val formerName = requireNotNull(model.formerApiName)
+        val fixture = fixture(model = model)
+        fixture.store.upsert(record().copy(requestedModelApiName = formerName, resolvedModelApiName = formerName))
+
+        val saved = assertNotNull(fixture.repository.savedForecast(PLACE, model))
+        assertEquals(model, saved.resolvedModel)
+
+        fixture.load(forceRefresh = false)
+        assertEquals(1, fixture.api.forecastRequests, "a current record of the former name is not kept")
+        fixture.load(forceRefresh = false)
+        assertEquals(1, fixture.api.forecastRequests)
+        assertNotNull(fixture.store.read(PLACE.id, model.apiName))
+    }
+
+    @Test
     fun validationChecksOnlyTheRequestedPartOfALongerResponse() = runTest {
         val fixture = fixture()
         fixture.api.nextResponse = responseWithUnmatchedSecondDay()

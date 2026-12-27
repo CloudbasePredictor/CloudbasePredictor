@@ -31,8 +31,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 225.0,
             "geopotentialHeightM": 182.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -42,8 +40,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 219.0,
             "geopotentialHeightM": 396.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -53,8 +49,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 219.0,
             "geopotentialHeightM": 615.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -64,8 +58,6 @@
             "windSpeedKmh": 2.1,
             "windDirectionDeg": 203.0,
             "geopotentialHeightM": 838.96,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -75,8 +67,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 183.0,
             "geopotentialHeightM": 1067.94,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -86,8 +76,6 @@
             "windSpeedKmh": 2.1,
             "windDirectionDeg": 163.0,
             "geopotentialHeightM": 1305.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -97,8 +85,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 143.0,
             "geopotentialHeightM": 1542.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -108,8 +94,6 @@
             "windSpeedKmh": 7.6,
             "windDirectionDeg": 289.0,
             "geopotentialHeightM": 2037.26,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -119,8 +103,6 @@
             "windSpeedKmh": 17.1,
             "windDirectionDeg": 292.0,
             "geopotentialHeightM": 2573.1,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -130,8 +112,6 @@
             "windSpeedKmh": 26.7,
             "windDirectionDeg": 295.0,
             "geopotentialHeightM": 3109.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -141,8 +121,6 @@
             "windSpeedKmh": 22.1,
             "windDirectionDeg": 313.5,
             "geopotentialHeightM": 3714.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -152,8 +130,6 @@
             "windSpeedKmh": 17.6,
             "windDirectionDeg": 332.0,
             "geopotentialHeightM": 4320.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -163,8 +139,6 @@
             "windSpeedKmh": 22.8,
             "windDirectionDeg": 330.5,
             "geopotentialHeightM": 5012.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -174,8 +148,6 @@
             "windSpeedKmh": 28.0,
             "windDirectionDeg": 329.0,
             "geopotentialHeightM": 5705.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -185,8 +157,6 @@
             "windSpeedKmh": 28.95490590991954,
             "windDirectionDeg": 337.8700899768953,
             "geopotentialHeightM": 6472.698321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -196,8 +166,6 @@
             "windSpeedKmh": 31.94105922108716,
             "windDirectionDeg": 343.35190450216254,
             "geopotentialHeightM": 7314.635448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -207,8 +175,6 @@
             "windSpeedKmh": 35.24650648958184,
             "windDirectionDeg": 349.41986115434594,
             "geopotentialHeightM": 8246.596567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -218,8 +184,6 @@
             "windSpeedKmh": 38.95936385619109,
             "windDirectionDeg": 356.2357186544974,
             "geopotentialHeightM": 9293.425762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -229,8 +193,6 @@
             "windSpeedKmh": 43.21243816471339,
             "windDirectionDeg": 4.043276436044152,
             "geopotentialHeightM": 10492.56753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -265,8 +227,6 @@
             "windSpeedKmh": 2.6,
             "windDirectionDeg": 236.0,
             "geopotentialHeightM": 183.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -276,8 +236,6 @@
             "windSpeedKmh": 2.7,
             "windDirectionDeg": 236.0,
             "geopotentialHeightM": 397.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -287,8 +245,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 239.0,
             "geopotentialHeightM": 616.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -298,8 +254,6 @@
             "windSpeedKmh": 1.7,
             "windDirectionDeg": 239.0,
             "geopotentialHeightM": 839.73,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -309,8 +263,6 @@
             "windSpeedKmh": 1.1,
             "windDirectionDeg": 239.0,
             "geopotentialHeightM": 1068.46,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -320,8 +272,6 @@
             "windSpeedKmh": 0.6,
             "windDirectionDeg": 254.5,
             "geopotentialHeightM": 1305.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -331,8 +281,6 @@
             "windSpeedKmh": 0.0,
             "windDirectionDeg": 270.0,
             "geopotentialHeightM": 1542.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -342,8 +290,6 @@
             "windSpeedKmh": 8.2,
             "windDirectionDeg": 294.0,
             "geopotentialHeightM": 2037.26,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -353,8 +299,6 @@
             "windSpeedKmh": 16.4,
             "windDirectionDeg": 294.0,
             "geopotentialHeightM": 2573.1,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -364,8 +308,6 @@
             "windSpeedKmh": 24.5,
             "windDirectionDeg": 294.0,
             "geopotentialHeightM": 3109.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -375,8 +317,6 @@
             "windSpeedKmh": 21.6,
             "windDirectionDeg": 310.0,
             "geopotentialHeightM": 3714.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -386,8 +326,6 @@
             "windSpeedKmh": 18.8,
             "windDirectionDeg": 326.0,
             "geopotentialHeightM": 4319.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -397,8 +335,6 @@
             "windSpeedKmh": 25.0,
             "windDirectionDeg": 329.0,
             "geopotentialHeightM": 5012.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -408,8 +344,6 @@
             "windSpeedKmh": 31.1,
             "windDirectionDeg": 332.0,
             "geopotentialHeightM": 5705.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -419,8 +353,6 @@
             "windSpeedKmh": 33.59482602488795,
             "windDirectionDeg": 342.42878240038846,
             "geopotentialHeightM": 6472.198321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -430,8 +362,6 @@
             "windSpeedKmh": 38.0622466694959,
             "windDirectionDeg": 351.0046810046389,
             "geopotentialHeightM": 7314.135448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -441,8 +371,6 @@
             "windSpeedKmh": 43.00734554024414,
             "windDirectionDeg": 0.49755617293453724,
             "geopotentialHeightM": 8246.096567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -452,8 +380,6 @@
             "windSpeedKmh": 48.561948375953605,
             "windDirectionDeg": 11.160467614556069,
             "geopotentialHeightM": 9292.925762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -463,8 +389,6 @@
             "windSpeedKmh": 54.92474023191325,
             "windDirectionDeg": 23.374821743603775,
             "geopotentialHeightM": 10492.06753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -499,8 +423,6 @@
             "windSpeedKmh": 2.6,
             "windDirectionDeg": 254.0,
             "geopotentialHeightM": 183.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -510,8 +432,6 @@
             "windSpeedKmh": 2.7,
             "windDirectionDeg": 254.0,
             "geopotentialHeightM": 397.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -521,8 +441,6 @@
             "windSpeedKmh": 2.8,
             "windDirectionDeg": 254.0,
             "geopotentialHeightM": 616.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -532,8 +450,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 261.0,
             "geopotentialHeightM": 839.73,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -543,8 +459,6 @@
             "windSpeedKmh": 1.8,
             "windDirectionDeg": 272.0,
             "geopotentialHeightM": 1068.46,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -554,8 +468,6 @@
             "windSpeedKmh": 1.6,
             "windDirectionDeg": 293.5,
             "geopotentialHeightM": 1305.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -565,8 +477,6 @@
             "windSpeedKmh": 1.3,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 1542.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -576,8 +486,6 @@
             "windSpeedKmh": 7.7,
             "windDirectionDeg": 301.0,
             "geopotentialHeightM": 2036.66,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -587,8 +495,6 @@
             "windSpeedKmh": 14.2,
             "windDirectionDeg": 300.0,
             "geopotentialHeightM": 2571.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -598,8 +504,6 @@
             "windSpeedKmh": 20.6,
             "windDirectionDeg": 299.0,
             "geopotentialHeightM": 3107.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -609,8 +513,6 @@
             "windSpeedKmh": 20.2,
             "windDirectionDeg": 314.5,
             "geopotentialHeightM": 3712.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -620,8 +522,6 @@
             "windSpeedKmh": 19.8,
             "windDirectionDeg": 330.0,
             "geopotentialHeightM": 4318.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -631,8 +531,6 @@
             "windSpeedKmh": 24.2,
             "windDirectionDeg": 328.5,
             "geopotentialHeightM": 5011.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -642,8 +540,6 @@
             "windSpeedKmh": 28.6,
             "windDirectionDeg": 327.0,
             "geopotentialHeightM": 5704.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -653,8 +549,6 @@
             "windSpeedKmh": 31.215954094258706,
             "windDirectionDeg": 334.26828901106506,
             "geopotentialHeightM": 6471.073321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -664,8 +558,6 @@
             "windSpeedKmh": 34.99750601641714,
             "windDirectionDeg": 338.64063392631545,
             "geopotentialHeightM": 7313.010448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -675,8 +567,6 @@
             "windSpeedKmh": 39.18339976307206,
             "windDirectionDeg": 343.48049111080144,
             "geopotentialHeightM": 8244.971567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -686,8 +576,6 @@
             "windSpeedKmh": 43.88522229137064,
             "windDirectionDeg": 348.9168807855152,
             "geopotentialHeightM": 9291.800762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -697,8 +585,6 @@
             "windSpeedKmh": 49.27115517911861,
             "windDirectionDeg": 355.1442595866989,
             "geopotentialHeightM": 10490.94253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -733,8 +619,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 262.0,
             "geopotentialHeightM": 181.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -744,8 +628,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 261.0,
             "geopotentialHeightM": 395.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -755,8 +637,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 261.0,
             "geopotentialHeightM": 614.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -766,8 +646,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 275.0,
             "geopotentialHeightM": 837.49,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -777,8 +655,6 @@
             "windSpeedKmh": 1.6,
             "windDirectionDeg": 297.0,
             "geopotentialHeightM": 1065.98,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -788,8 +664,6 @@
             "windSpeedKmh": 1.8,
             "windDirectionDeg": 321.5,
             "geopotentialHeightM": 1302.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -799,8 +673,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 346.0,
             "geopotentialHeightM": 1539.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -810,8 +682,6 @@
             "windSpeedKmh": 6.5,
             "windDirectionDeg": 314.0,
             "geopotentialHeightM": 2033.96,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -821,8 +691,6 @@
             "windSpeedKmh": 11.4,
             "windDirectionDeg": 310.5,
             "geopotentialHeightM": 2569.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -832,8 +700,6 @@
             "windSpeedKmh": 16.4,
             "windDirectionDeg": 307.0,
             "geopotentialHeightM": 3105.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -843,8 +709,6 @@
             "windSpeedKmh": 20.4,
             "windDirectionDeg": 317.0,
             "geopotentialHeightM": 3710.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -854,8 +718,6 @@
             "windSpeedKmh": 24.3,
             "windDirectionDeg": 327.0,
             "geopotentialHeightM": 4315.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -865,8 +727,6 @@
             "windSpeedKmh": 26.6,
             "windDirectionDeg": 328.5,
             "geopotentialHeightM": 5007.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -876,8 +736,6 @@
             "windSpeedKmh": 29.0,
             "windDirectionDeg": 330.0,
             "geopotentialHeightM": 5700.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -887,8 +745,6 @@
             "windSpeedKmh": 32.56209383973455,
             "windDirectionDeg": 336.2833735336953,
             "geopotentialHeightM": 6467.823321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -898,8 +754,6 @@
             "windSpeedKmh": 36.09415424927549,
             "windDirectionDeg": 341.3114952581318,
             "geopotentialHeightM": 7309.760448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -909,8 +763,6 @@
             "windSpeedKmh": 40.003879643887004,
             "windDirectionDeg": 346.8772480805141,
             "geopotentialHeightM": 8241.721567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -920,8 +772,6 @@
             "windSpeedKmh": 44.39549492426429,
             "windDirectionDeg": 353.12900304398664,
             "geopotentialHeightM": 9288.550762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -931,8 +781,6 @@
             "windSpeedKmh": 49.42608572741817,
             "windDirectionDeg": 0.2903819478588048,
             "geopotentialHeightM": 10487.69253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -967,8 +815,6 @@
             "windSpeedKmh": 2.6,
             "windDirectionDeg": 254.0,
             "geopotentialHeightM": 179.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -978,8 +824,6 @@
             "windSpeedKmh": 2.7,
             "windDirectionDeg": 254.0,
             "geopotentialHeightM": 394.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -989,8 +833,6 @@
             "windSpeedKmh": 2.7,
             "windDirectionDeg": 262.0,
             "geopotentialHeightM": 612.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1000,8 +842,6 @@
             "windSpeedKmh": 2.1,
             "windDirectionDeg": 268.0,
             "geopotentialHeightM": 835.73,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1011,8 +851,6 @@
             "windSpeedKmh": 1.6,
             "windDirectionDeg": 279.0,
             "geopotentialHeightM": 1064.46,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1022,8 +860,6 @@
             "windSpeedKmh": 1.3,
             "windDirectionDeg": 306.0,
             "geopotentialHeightM": 1301.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1033,8 +869,6 @@
             "windSpeedKmh": 1.0,
             "windDirectionDeg": 333.0,
             "geopotentialHeightM": 1538.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1044,8 +878,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 317.0,
             "geopotentialHeightM": 2032.66,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1055,8 +887,6 @@
             "windSpeedKmh": 9.1,
             "windDirectionDeg": 316.0,
             "geopotentialHeightM": 2567.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1066,8 +896,6 @@
             "windSpeedKmh": 13.2,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 3103.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1077,8 +905,6 @@
             "windSpeedKmh": 19.2,
             "windDirectionDeg": 323.0,
             "geopotentialHeightM": 3708.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1088,8 +914,6 @@
             "windSpeedKmh": 25.3,
             "windDirectionDeg": 331.0,
             "geopotentialHeightM": 4313.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1099,8 +923,6 @@
             "windSpeedKmh": 27.5,
             "windDirectionDeg": 329.5,
             "geopotentialHeightM": 5005.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1110,8 +932,6 @@
             "windSpeedKmh": 29.6,
             "windDirectionDeg": 328.0,
             "geopotentialHeightM": 5697.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1121,8 +941,6 @@
             "windSpeedKmh": 34.25922163951976,
             "windDirectionDeg": 331.2900864028624,
             "geopotentialHeightM": 6465.448321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1132,8 +950,6 @@
             "windSpeedKmh": 38.43858771694634,
             "windDirectionDeg": 332.90116431064774,
             "geopotentialHeightM": 7307.385448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1143,8 +959,6 @@
             "windSpeedKmh": 43.06483183274739,
             "windDirectionDeg": 334.6845064618044,
             "geopotentialHeightM": 8239.346567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1154,8 +968,6 @@
             "windSpeedKmh": 48.26127974126506,
             "windDirectionDeg": 336.6876529364786,
             "geopotentialHeightM": 9286.175762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1165,8 +977,6 @@
             "windSpeedKmh": 54.213805495162916,
             "windDirectionDeg": 338.9822551703976,
             "geopotentialHeightM": 10485.31753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -1201,8 +1011,6 @@
             "windSpeedKmh": 1.8,
             "windDirectionDeg": 259.0,
             "geopotentialHeightM": 180.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1212,8 +1020,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 259.0,
             "geopotentialHeightM": 394.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1223,8 +1029,6 @@
             "windSpeedKmh": 1.6,
             "windDirectionDeg": 256.0,
             "geopotentialHeightM": 612.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1234,8 +1038,6 @@
             "windSpeedKmh": 1.2,
             "windDirectionDeg": 267.0,
             "geopotentialHeightM": 835.49,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1245,8 +1047,6 @@
             "windSpeedKmh": 0.8,
             "windDirectionDeg": 289.0,
             "geopotentialHeightM": 1063.98,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1256,8 +1056,6 @@
             "windSpeedKmh": 0.9,
             "windDirectionDeg": 324.5,
             "geopotentialHeightM": 1300.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1267,8 +1065,6 @@
             "windSpeedKmh": 0.9,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1537.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1278,8 +1074,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 317.0,
             "geopotentialHeightM": 2031.67,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1289,8 +1083,6 @@
             "windSpeedKmh": 7.2,
             "windDirectionDeg": 313.5,
             "geopotentialHeightM": 2566.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1300,8 +1092,6 @@
             "windSpeedKmh": 10.6,
             "windDirectionDeg": 310.0,
             "geopotentialHeightM": 3102.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1311,8 +1101,6 @@
             "windSpeedKmh": 17.8,
             "windDirectionDeg": 323.5,
             "geopotentialHeightM": 3706.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1322,8 +1110,6 @@
             "windSpeedKmh": 24.9,
             "windDirectionDeg": 337.0,
             "geopotentialHeightM": 4310.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1333,8 +1119,6 @@
             "windSpeedKmh": 27.4,
             "windDirectionDeg": 328.5,
             "geopotentialHeightM": 5002.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1344,8 +1128,6 @@
             "windSpeedKmh": 29.8,
             "windDirectionDeg": 320.0,
             "geopotentialHeightM": 5694.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1355,8 +1137,6 @@
             "windSpeedKmh": 35.18817727447026,
             "windDirectionDeg": 321.69334132652386,
             "geopotentialHeightM": 6462.698321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1366,8 +1146,6 @@
             "windSpeedKmh": 40.006276243035956,
             "windDirectionDeg": 319.07196986651115,
             "geopotentialHeightM": 7304.635448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1377,8 +1155,6 @@
             "windSpeedKmh": 45.339549660520106,
             "windDirectionDeg": 316.1703086893022,
             "geopotentialHeightM": 8236.596567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1388,8 +1164,6 @@
             "windSpeedKmh": 51.33017116732306,
             "windDirectionDeg": 312.911005726012,
             "geopotentialHeightM": 9283.425762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1399,8 +1173,6 @@
             "windSpeedKmh": 58.192421964189236,
             "windDirectionDeg": 309.17747752169,
             "geopotentialHeightM": 10482.56753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -1435,8 +1207,6 @@
             "windSpeedKmh": 2.9,
             "windDirectionDeg": 240.0,
             "geopotentialHeightM": 180.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1446,8 +1216,6 @@
             "windSpeedKmh": 3.0,
             "windDirectionDeg": 240.0,
             "geopotentialHeightM": 394.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1457,8 +1225,6 @@
             "windSpeedKmh": 2.8,
             "windDirectionDeg": 236.0,
             "geopotentialHeightM": 612.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1468,8 +1234,6 @@
             "windSpeedKmh": 2.1,
             "windDirectionDeg": 241.0,
             "geopotentialHeightM": 835.49,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1479,8 +1243,6 @@
             "windSpeedKmh": 1.5,
             "windDirectionDeg": 249.0,
             "geopotentialHeightM": 1063.98,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1490,8 +1252,6 @@
             "windSpeedKmh": 1.1,
             "windDirectionDeg": 282.0,
             "geopotentialHeightM": 1300.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1501,8 +1261,6 @@
             "windSpeedKmh": 0.6,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 1537.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1512,8 +1270,6 @@
             "windSpeedKmh": 3.2,
             "windDirectionDeg": 331.0,
             "geopotentialHeightM": 2031.36,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1523,8 +1279,6 @@
             "windSpeedKmh": 5.8,
             "windDirectionDeg": 332.0,
             "geopotentialHeightM": 2566.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1534,8 +1288,6 @@
             "windSpeedKmh": 8.3,
             "windDirectionDeg": 333.0,
             "geopotentialHeightM": 3101.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1545,8 +1297,6 @@
             "windSpeedKmh": 16.3,
             "windDirectionDeg": 330.0,
             "geopotentialHeightM": 3705.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1556,8 +1306,6 @@
             "windSpeedKmh": 24.3,
             "windDirectionDeg": 327.0,
             "geopotentialHeightM": 4309.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1567,8 +1315,6 @@
             "windSpeedKmh": 28.3,
             "windDirectionDeg": 322.5,
             "geopotentialHeightM": 5000.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1578,8 +1324,6 @@
             "windSpeedKmh": 32.3,
             "windDirectionDeg": 318.0,
             "geopotentialHeightM": 5691.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1589,8 +1333,6 @@
             "windSpeedKmh": 39.15910655942081,
             "windDirectionDeg": 313.48372879957986,
             "geopotentialHeightM": 6460.948321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1600,8 +1342,6 @@
             "windSpeedKmh": 45.69718430199588,
             "windDirectionDeg": 308.34573685771034,
             "geopotentialHeightM": 7302.885448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1611,8 +1351,6 @@
             "windSpeedKmh": 52.9343449442773,
             "windDirectionDeg": 302.6583659627579,
             "geopotentialHeightM": 8234.846567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1622,8 +1360,6 @@
             "windSpeedKmh": 61.06351568015357,
             "windDirectionDeg": 296.27000299438436,
             "geopotentialHeightM": 9281.675762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1633,8 +1369,6 @@
             "windSpeedKmh": 70.37547242734237,
             "windDirectionDeg": 288.95213976089366,
             "geopotentialHeightM": 10480.81753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -1669,8 +1403,6 @@
             "windSpeedKmh": 3.1,
             "windDirectionDeg": 249.0,
             "geopotentialHeightM": 181.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1680,8 +1412,6 @@
             "windSpeedKmh": 3.2,
             "windDirectionDeg": 249.0,
             "geopotentialHeightM": 395.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1691,8 +1421,6 @@
             "windSpeedKmh": 3.3,
             "windDirectionDeg": 249.0,
             "geopotentialHeightM": 614.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1702,8 +1430,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 255.0,
             "geopotentialHeightM": 837.49,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1713,8 +1439,6 @@
             "windSpeedKmh": 1.8,
             "windDirectionDeg": 266.0,
             "geopotentialHeightM": 1065.98,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1724,8 +1448,6 @@
             "windSpeedKmh": 1.4,
             "windDirectionDeg": 299.5,
             "geopotentialHeightM": 1302.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1735,8 +1457,6 @@
             "windSpeedKmh": 1.0,
             "windDirectionDeg": 333.0,
             "geopotentialHeightM": 1539.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1746,8 +1466,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 348.0,
             "geopotentialHeightM": 2033.07,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1757,8 +1475,6 @@
             "windSpeedKmh": 4.0,
             "windDirectionDeg": 351.0,
             "geopotentialHeightM": 2567.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1768,8 +1484,6 @@
             "windSpeedKmh": 5.6,
             "windDirectionDeg": 354.0,
             "geopotentialHeightM": 3102.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1779,8 +1493,6 @@
             "windSpeedKmh": 13.9,
             "windDirectionDeg": 337.5,
             "geopotentialHeightM": 3705.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1790,8 +1502,6 @@
             "windSpeedKmh": 22.1,
             "windDirectionDeg": 321.0,
             "geopotentialHeightM": 4309.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1801,8 +1511,6 @@
             "windSpeedKmh": 28.4,
             "windDirectionDeg": 318.5,
             "geopotentialHeightM": 5000.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1812,8 +1520,6 @@
             "windSpeedKmh": 34.8,
             "windDirectionDeg": 316.0,
             "geopotentialHeightM": 5691.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1823,8 +1529,6 @@
             "windSpeedKmh": 43.266816188520465,
             "windDirectionDeg": 305.5772873685632,
             "geopotentialHeightM": 6461.073321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1834,8 +1538,6 @@
             "windSpeedKmh": 51.97859565141222,
             "windDirectionDeg": 297.24012879263904,
             "geopotentialHeightM": 7303.010448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1845,8 +1547,6 @@
             "windSpeedKmh": 61.62188071706879,
             "windDirectionDeg": 288.0115208913856,
             "geopotentialHeightM": 8234.971567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1856,8 +1556,6 @@
             "windSpeedKmh": 72.45374070031437,
             "windDirectionDeg": 277.6454487545515,
             "geopotentialHeightM": 9281.800762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -1867,8 +1565,6 @@
             "windSpeedKmh": 84.86162521065435,
             "windDirectionDeg": 265.7711237449374,
             "geopotentialHeightM": 10480.94253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -1903,8 +1599,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 248.0,
             "geopotentialHeightM": 183.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1914,8 +1608,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 253.0,
             "geopotentialHeightM": 397.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1925,8 +1617,6 @@
             "windSpeedKmh": 3.7,
             "windDirectionDeg": 252.0,
             "geopotentialHeightM": 616.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1936,8 +1626,6 @@
             "windSpeedKmh": 3.1,
             "windDirectionDeg": 256.0,
             "geopotentialHeightM": 839.49,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1947,8 +1635,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 262.0,
             "geopotentialHeightM": 1067.98,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1958,8 +1644,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 275.0,
             "geopotentialHeightM": 1304.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1969,8 +1653,6 @@
             "windSpeedKmh": 1.4,
             "windDirectionDeg": 288.0,
             "geopotentialHeightM": 1541.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1980,8 +1662,6 @@
             "windSpeedKmh": 2.1,
             "windDirectionDeg": 327.0,
             "geopotentialHeightM": 2035.06,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -1991,8 +1671,6 @@
             "windSpeedKmh": 3.2,
             "windDirectionDeg": 339.5,
             "geopotentialHeightM": 2569.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2002,8 +1680,6 @@
             "windSpeedKmh": 4.4,
             "windDirectionDeg": 352.0,
             "geopotentialHeightM": 3104.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2013,8 +1689,6 @@
             "windSpeedKmh": 12.1,
             "windDirectionDeg": 333.5,
             "geopotentialHeightM": 3707.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2024,8 +1698,6 @@
             "windSpeedKmh": 19.7,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 4311.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2035,8 +1707,6 @@
             "windSpeedKmh": 26.5,
             "windDirectionDeg": 317.0,
             "geopotentialHeightM": 5002.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2046,8 +1716,6 @@
             "windSpeedKmh": 33.2,
             "windDirectionDeg": 319.0,
             "geopotentialHeightM": 5693.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2057,8 +1725,6 @@
             "windSpeedKmh": 41.65730920467721,
             "windDirectionDeg": 310.42901110687126,
             "geopotentialHeightM": 6463.073321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2068,8 +1734,6 @@
             "windSpeedKmh": 50.51792350465088,
             "windDirectionDeg": 305.38314421659476,
             "geopotentialHeightM": 7305.010448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2079,8 +1743,6 @@
             "windSpeedKmh": 60.32595754814774,
             "windDirectionDeg": 299.79774882939995,
             "geopotentialHeightM": 8236.971567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2090,8 +1752,6 @@
             "windSpeedKmh": 71.34287250469328,
             "windDirectionDeg": 293.5239302734573,
             "geopotentialHeightM": 9283.800762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2101,8 +1761,6 @@
             "windSpeedKmh": 83.96273729730439,
             "windDirectionDeg": 286.3372775470215,
             "geopotentialHeightM": 10482.94253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -2137,8 +1795,6 @@
             "windSpeedKmh": 0.7,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 182.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2148,8 +1804,6 @@
             "windSpeedKmh": 0.7,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 396.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2159,8 +1813,6 @@
             "windSpeedKmh": 0.8,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 615.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2170,8 +1822,6 @@
             "windSpeedKmh": 0.9,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 838.72,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2181,8 +1831,6 @@
             "windSpeedKmh": 1.1,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1067.46,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2192,8 +1840,6 @@
             "windSpeedKmh": 1.2,
             "windDirectionDeg": 0.0,
             "geopotentialHeightM": 1304.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2203,8 +1849,6 @@
             "windSpeedKmh": 1.4,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1541.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2214,8 +1858,6 @@
             "windSpeedKmh": 2.6,
             "windDirectionDeg": 5.0,
             "geopotentialHeightM": 2035.06,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2225,8 +1867,6 @@
             "windSpeedKmh": 3.8,
             "windDirectionDeg": 6.0,
             "geopotentialHeightM": 2569.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2236,8 +1876,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 7.0,
             "geopotentialHeightM": 3104.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2247,8 +1885,6 @@
             "windSpeedKmh": 11.6,
             "windDirectionDeg": 336.5,
             "geopotentialHeightM": 3707.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2258,8 +1894,6 @@
             "windSpeedKmh": 18.2,
             "windDirectionDeg": 306.0,
             "geopotentialHeightM": 4311.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2269,8 +1903,6 @@
             "windSpeedKmh": 23.2,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 5002.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2280,8 +1912,6 @@
             "windSpeedKmh": 28.3,
             "windDirectionDeg": 324.0,
             "geopotentialHeightM": 5694.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2291,8 +1921,6 @@
             "windSpeedKmh": 35.06213416521549,
             "windDirectionDeg": 313.57602201130163,
             "geopotentialHeightM": 6463.448321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2302,8 +1930,6 @@
             "windSpeedKmh": 42.01442423253168,
             "windDirectionDeg": 310.36858245020306,
             "geopotentialHeightM": 7305.385448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2313,8 +1939,6 @@
             "windSpeedKmh": 49.710086785037205,
             "windDirectionDeg": 306.81818793547893,
             "geopotentialHeightM": 8237.346567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2324,8 +1948,6 @@
             "windSpeedKmh": 58.35427169500291,
             "windDirectionDeg": 302.8301925576655,
             "geopotentialHeightM": 9284.175762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2335,8 +1957,6 @@
             "windSpeedKmh": 68.25617665082571,
             "windDirectionDeg": 298.2619479392697,
             "geopotentialHeightM": 10483.31753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -2371,8 +1991,6 @@
             "windSpeedKmh": 2.6,
             "windDirectionDeg": 56.0,
             "geopotentialHeightM": 181.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2382,8 +2000,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 51.0,
             "geopotentialHeightM": 395.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2393,8 +2009,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 51.0,
             "geopotentialHeightM": 614.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2404,8 +2018,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 48.0,
             "geopotentialHeightM": 838.19,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2415,8 +2027,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 44.0,
             "geopotentialHeightM": 1067.41,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2426,8 +2036,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 40.5,
             "geopotentialHeightM": 1304.7,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2437,8 +2045,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 37.0,
             "geopotentialHeightM": 1542.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2448,8 +2054,6 @@
             "windSpeedKmh": 2.0,
             "windDirectionDeg": 21.0,
             "geopotentialHeightM": 2036.06,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2459,8 +2063,6 @@
             "windSpeedKmh": 2.0,
             "windDirectionDeg": 1.5,
             "geopotentialHeightM": 2570.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2470,8 +2072,6 @@
             "windSpeedKmh": 2.0,
             "windDirectionDeg": 342.0,
             "geopotentialHeightM": 3105.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2481,8 +2081,6 @@
             "windSpeedKmh": 9.7,
             "windDirectionDeg": 321.5,
             "geopotentialHeightM": 3708.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2492,8 +2090,6 @@
             "windSpeedKmh": 17.3,
             "windDirectionDeg": 301.0,
             "geopotentialHeightM": 4312.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2503,8 +2099,6 @@
             "windSpeedKmh": 21.1,
             "windDirectionDeg": 313.0,
             "geopotentialHeightM": 5004.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2514,8 +2108,6 @@
             "windSpeedKmh": 25.0,
             "windDirectionDeg": 325.0,
             "geopotentialHeightM": 5696.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2525,8 +2117,6 @@
             "windSpeedKmh": 31.510310205523858,
             "windDirectionDeg": 321.8477587555193,
             "geopotentialHeightM": 6464.823321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2536,8 +2126,6 @@
             "windSpeedKmh": 37.754110027669725,
             "windDirectionDeg": 325.0192416501569,
             "geopotentialHeightM": 7306.760448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2547,8 +2135,6 @@
             "windSpeedKmh": 44.66552713072184,
             "windDirectionDeg": 328.52983483770436,
             "geopotentialHeightM": 8238.721567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2558,8 +2144,6 @@
             "windSpeedKmh": 52.42880508386325,
             "windDirectionDeg": 332.4731232095349,
             "geopotentialHeightM": 9285.550762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2569,8 +2153,6 @@
             "windSpeedKmh": 61.32163202339545,
             "windDirectionDeg": 336.9901559983929,
             "geopotentialHeightM": 10484.69253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -2605,8 +2187,6 @@
             "windSpeedKmh": 5.6,
             "windDirectionDeg": 63.0,
             "geopotentialHeightM": 180.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2616,8 +2196,6 @@
             "windSpeedKmh": 5.5,
             "windDirectionDeg": 62.0,
             "geopotentialHeightM": 394.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2627,8 +2205,6 @@
             "windSpeedKmh": 5.5,
             "windDirectionDeg": 65.0,
             "geopotentialHeightM": 613.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2638,8 +2214,6 @@
             "windSpeedKmh": 5.7,
             "windDirectionDeg": 65.0,
             "geopotentialHeightM": 837.66,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2649,8 +2223,6 @@
             "windSpeedKmh": 5.8,
             "windDirectionDeg": 64.0,
             "geopotentialHeightM": 1067.37,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2660,8 +2232,6 @@
             "windSpeedKmh": 5.9,
             "windDirectionDeg": 63.5,
             "geopotentialHeightM": 1305.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2671,8 +2241,6 @@
             "windSpeedKmh": 6.1,
             "windDirectionDeg": 63.0,
             "geopotentialHeightM": 1543.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2682,8 +2250,6 @@
             "windSpeedKmh": 3.6,
             "windDirectionDeg": 56.0,
             "geopotentialHeightM": 2037.06,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2693,8 +2259,6 @@
             "windSpeedKmh": 2.8,
             "windDirectionDeg": 352.0,
             "geopotentialHeightM": 2571.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2704,8 +2268,6 @@
             "windSpeedKmh": 2.0,
             "windDirectionDeg": 288.0,
             "geopotentialHeightM": 3106.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2715,8 +2277,6 @@
             "windSpeedKmh": 10.3,
             "windDirectionDeg": 293.5,
             "geopotentialHeightM": 3709.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2726,8 +2286,6 @@
             "windSpeedKmh": 18.7,
             "windDirectionDeg": 299.0,
             "geopotentialHeightM": 4313.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2737,8 +2295,6 @@
             "windSpeedKmh": 20.5,
             "windDirectionDeg": 311.5,
             "geopotentialHeightM": 5005.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2748,8 +2304,6 @@
             "windSpeedKmh": 22.3,
             "windDirectionDeg": 324.0,
             "geopotentialHeightM": 5698.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2759,8 +2313,6 @@
             "windSpeedKmh": 27.929818570276893,
             "windDirectionDeg": 334.9980104376004,
             "geopotentialHeightM": 6466.198321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2770,8 +2322,6 @@
             "windSpeedKmh": 32.63782982551264,
             "windDirectionDeg": 348.2061612006832,
             "geopotentialHeightM": 7308.135448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2781,8 +2331,6 @@
             "windSpeedKmh": 37.84924441881637,
             "windDirectionDeg": 2.8265913368126903,
             "geopotentialHeightM": 8240.096567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2792,8 +2340,6 @@
             "windSpeedKmh": 43.70298749547253,
             "windDirectionDeg": 19.249050182645462,
             "geopotentialHeightM": 9286.925762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -2803,8 +2349,6 @@
             "windSpeedKmh": 50.408444190878285,
             "windDirectionDeg": 38.06095996084487,
             "geopotentialHeightM": 10486.06753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -2839,8 +2383,6 @@
             "windSpeedKmh": 4.8,
             "windDirectionDeg": 42.0,
             "geopotentialHeightM": 176.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2850,8 +2392,6 @@
             "windSpeedKmh": 4.7,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 391.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2861,8 +2401,6 @@
             "windSpeedKmh": 4.9,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 610.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2872,8 +2410,6 @@
             "windSpeedKmh": 4.9,
             "windDirectionDeg": 44.0,
             "geopotentialHeightM": 834.89,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2883,8 +2419,6 @@
             "windSpeedKmh": 4.9,
             "windDirectionDeg": 43.0,
             "geopotentialHeightM": 1064.85,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2894,8 +2428,6 @@
             "windSpeedKmh": 4.8,
             "windDirectionDeg": 42.0,
             "geopotentialHeightM": 1302.9,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2905,8 +2437,6 @@
             "windSpeedKmh": 4.8,
             "windDirectionDeg": 41.0,
             "geopotentialHeightM": 1541.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2916,8 +2446,6 @@
             "windSpeedKmh": 3.1,
             "windDirectionDeg": 13.0,
             "geopotentialHeightM": 2035.96,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2927,8 +2455,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 333.0,
             "geopotentialHeightM": 2571.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2938,8 +2464,6 @@
             "windSpeedKmh": 4.7,
             "windDirectionDeg": 293.0,
             "geopotentialHeightM": 3107.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2949,8 +2473,6 @@
             "windSpeedKmh": 13.0,
             "windDirectionDeg": 297.5,
             "geopotentialHeightM": 3710.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2960,8 +2482,6 @@
             "windSpeedKmh": 21.3,
             "windDirectionDeg": 302.0,
             "geopotentialHeightM": 4314.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2971,8 +2491,6 @@
             "windSpeedKmh": 21.7,
             "windDirectionDeg": 310.5,
             "geopotentialHeightM": 5006.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2982,8 +2500,6 @@
             "windSpeedKmh": 22.1,
             "windDirectionDeg": 319.0,
             "geopotentialHeightM": 5698.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -2993,8 +2509,6 @@
             "windSpeedKmh": 26.777217462691937,
             "windDirectionDeg": 326.8929341400871,
             "geopotentialHeightM": 6466.823321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3004,8 +2518,6 @@
             "windSpeedKmh": 30.19847419189353,
             "windDirectionDeg": 336.1595509995175,
             "geopotentialHeightM": 7308.760448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3015,8 +2527,6 @@
             "windSpeedKmh": 33.98554824065916,
             "windDirectionDeg": 346.4169993601357,
             "geopotentialHeightM": 8240.721567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3026,8 +2536,6 @@
             "windSpeedKmh": 38.23939488763883,
             "windDirectionDeg": 357.9387208140917,
             "geopotentialHeightM": 9287.550762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3037,8 +2545,6 @@
             "windSpeedKmh": 43.112171862420745,
             "windDirectionDeg": 11.136840932161817,
             "geopotentialHeightM": 10486.69253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -3073,8 +2579,6 @@
             "windSpeedKmh": 6.6,
             "windDirectionDeg": 9.0,
             "geopotentialHeightM": 174.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3084,8 +2588,6 @@
             "windSpeedKmh": 6.8,
             "windDirectionDeg": 6.0,
             "geopotentialHeightM": 389.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3095,8 +2597,6 @@
             "windSpeedKmh": 6.6,
             "windDirectionDeg": 7.0,
             "geopotentialHeightM": 608.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3106,8 +2606,6 @@
             "windSpeedKmh": 6.8,
             "windDirectionDeg": 6.0,
             "geopotentialHeightM": 833.13,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3117,8 +2615,6 @@
             "windSpeedKmh": 7.0,
             "windDirectionDeg": 5.0,
             "geopotentialHeightM": 1063.32,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3128,8 +2624,6 @@
             "windSpeedKmh": 7.2,
             "windDirectionDeg": 4.5,
             "geopotentialHeightM": 1301.7,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3139,8 +2633,6 @@
             "windSpeedKmh": 7.3,
             "windDirectionDeg": 4.0,
             "geopotentialHeightM": 1540.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3150,8 +2642,6 @@
             "windSpeedKmh": 5.2,
             "windDirectionDeg": 338.0,
             "geopotentialHeightM": 2035.56,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3161,8 +2651,6 @@
             "windSpeedKmh": 6.0,
             "windDirectionDeg": 304.0,
             "geopotentialHeightM": 2571.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3172,8 +2660,6 @@
             "windSpeedKmh": 6.8,
             "windDirectionDeg": 270.0,
             "geopotentialHeightM": 3108.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3183,8 +2669,6 @@
             "windSpeedKmh": 14.6,
             "windDirectionDeg": 288.0,
             "geopotentialHeightM": 3711.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3194,8 +2678,6 @@
             "windSpeedKmh": 22.3,
             "windDirectionDeg": 306.0,
             "geopotentialHeightM": 4314.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3205,8 +2687,6 @@
             "windSpeedKmh": 21.4,
             "windDirectionDeg": 310.5,
             "geopotentialHeightM": 5006.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3216,8 +2696,6 @@
             "windSpeedKmh": 20.4,
             "windDirectionDeg": 315.0,
             "geopotentialHeightM": 5698.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3227,8 +2705,6 @@
             "windSpeedKmh": 23.910049814903303,
             "windDirectionDeg": 327.49581252985627,
             "geopotentialHeightM": 6466.948321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3238,8 +2714,6 @@
             "windSpeedKmh": 25.907948078748756,
             "windDirectionDeg": 338.1672530218036,
             "geopotentialHeightM": 7308.885448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3249,8 +2723,6 @@
             "windSpeedKmh": 28.119471289650477,
             "windDirectionDeg": 349.97973555345857,
             "geopotentialHeightM": 8240.846567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3260,8 +2732,6 @@
             "windSpeedKmh": 30.60357391723926,
             "windDirectionDeg": 3.2481555956185915,
             "geopotentialHeightM": 9287.675762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3271,8 +2741,6 @@
             "windSpeedKmh": 33.449110931438945,
             "windDirectionDeg": 18.44711715646335,
             "geopotentialHeightM": 10486.81753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -3307,8 +2775,6 @@
             "windSpeedKmh": 8.6,
             "windDirectionDeg": 2.0,
             "geopotentialHeightM": 170.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3318,8 +2784,6 @@
             "windSpeedKmh": 8.6,
             "windDirectionDeg": 2.0,
             "geopotentialHeightM": 385.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3329,8 +2793,6 @@
             "windSpeedKmh": 8.5,
             "windDirectionDeg": 3.0,
             "geopotentialHeightM": 604.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3340,8 +2802,6 @@
             "windSpeedKmh": 9.0,
             "windDirectionDeg": 2.0,
             "geopotentialHeightM": 829.36,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3351,8 +2811,6 @@
             "windSpeedKmh": 9.5,
             "windDirectionDeg": 1.0,
             "geopotentialHeightM": 1059.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3362,8 +2820,6 @@
             "windSpeedKmh": 10.0,
             "windDirectionDeg": 0.5,
             "geopotentialHeightM": 1298.4,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3373,8 +2829,6 @@
             "windSpeedKmh": 10.5,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1537.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3384,8 +2838,6 @@
             "windSpeedKmh": 7.6,
             "windDirectionDeg": 346.0,
             "geopotentialHeightM": 2033.16,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3395,8 +2847,6 @@
             "windSpeedKmh": 6.7,
             "windDirectionDeg": 314.5,
             "geopotentialHeightM": 2570.1,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3406,8 +2856,6 @@
             "windSpeedKmh": 5.7,
             "windDirectionDeg": 283.0,
             "geopotentialHeightM": 3107.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3417,8 +2865,6 @@
             "windSpeedKmh": 15.3,
             "windDirectionDeg": 297.0,
             "geopotentialHeightM": 3709.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3428,8 +2874,6 @@
             "windSpeedKmh": 24.9,
             "windDirectionDeg": 311.0,
             "geopotentialHeightM": 4312.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3439,8 +2883,6 @@
             "windSpeedKmh": 23.6,
             "windDirectionDeg": 308.5,
             "geopotentialHeightM": 5004.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3450,8 +2892,6 @@
             "windSpeedKmh": 22.3,
             "windDirectionDeg": 306.0,
             "geopotentialHeightM": 5696.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3461,8 +2901,6 @@
             "windSpeedKmh": 26.569212581726887,
             "windDirectionDeg": 311.8345518626778,
             "geopotentialHeightM": 6465.073321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3472,8 +2910,6 @@
             "windSpeedKmh": 28.948835962787314,
             "windDirectionDeg": 314.7639277680202,
             "geopotentialHeightM": 7307.010448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3483,8 +2919,6 @@
             "windSpeedKmh": 31.582900187003812,
             "windDirectionDeg": 318.00652671580224,
             "geopotentialHeightM": 8238.971567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3494,8 +2928,6 @@
             "windSpeedKmh": 34.54162376194014,
             "windDirectionDeg": 321.6487894452618,
             "geopotentialHeightM": 9285.800762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3505,8 +2937,6 @@
             "windSpeedKmh": 37.93083858493587,
             "windDirectionDeg": 325.82099766927433,
             "geopotentialHeightM": 10484.94253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -3541,8 +2971,6 @@
             "windSpeedKmh": 10.2,
             "windDirectionDeg": 94.0,
             "geopotentialHeightM": 165.75,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3552,8 +2980,6 @@
             "windSpeedKmh": 10.2,
             "windDirectionDeg": 94.0,
             "geopotentialHeightM": 380.92,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3563,8 +2989,6 @@
             "windSpeedKmh": 10.3,
             "windDirectionDeg": 95.0,
             "geopotentialHeightM": 601.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3574,8 +2998,6 @@
             "windSpeedKmh": 10.7,
             "windDirectionDeg": 93.0,
             "geopotentialHeightM": 826.69,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3585,8 +3007,6 @@
             "windSpeedKmh": 11.3,
             "windDirectionDeg": 91.0,
             "geopotentialHeightM": 1057.96,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3596,8 +3016,6 @@
             "windSpeedKmh": 11.6,
             "windDirectionDeg": 90.0,
             "geopotentialHeightM": 1296.9,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3607,8 +3025,6 @@
             "windSpeedKmh": 11.9,
             "windDirectionDeg": 89.0,
             "geopotentialHeightM": 1535.75,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3618,8 +3034,6 @@
             "windSpeedKmh": 8.9,
             "windDirectionDeg": 351.0,
             "geopotentialHeightM": 2033.07,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3629,8 +3043,6 @@
             "windSpeedKmh": 8.1,
             "windDirectionDeg": 316.5,
             "geopotentialHeightM": 2570.3,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3640,8 +3052,6 @@
             "windSpeedKmh": 7.2,
             "windDirectionDeg": 282.0,
             "geopotentialHeightM": 3107.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3651,8 +3061,6 @@
             "windSpeedKmh": 17.4,
             "windDirectionDeg": 293.0,
             "geopotentialHeightM": 3709.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3662,8 +3070,6 @@
             "windSpeedKmh": 27.6,
             "windDirectionDeg": 304.0,
             "geopotentialHeightM": 4311.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3673,8 +3079,6 @@
             "windSpeedKmh": 28.0,
             "windDirectionDeg": 308.0,
             "geopotentialHeightM": 5002.9,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3684,8 +3088,6 @@
             "windSpeedKmh": 28.3,
             "windDirectionDeg": 312.0,
             "geopotentialHeightM": 5694.25,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3695,8 +3097,6 @@
             "windSpeedKmh": 33.99085827574687,
             "windDirectionDeg": 320.4623671516597,
             "geopotentialHeightM": 6464.235821105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3706,8 +3106,6 @@
             "windSpeedKmh": 38.079004569308395,
             "windDirectionDeg": 328.1106030876673,
             "geopotentialHeightM": 7306.1729488997025,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3717,8 +3115,6 @@
             "windSpeedKmh": 42.60427524068456,
             "windDirectionDeg": 336.57662540773174,
             "geopotentialHeightM": 8238.134067206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3728,8 +3124,6 @@
             "windSpeedKmh": 47.68730430856962,
             "windDirectionDeg": 346.08612012468853,
             "geopotentialHeightM": 9284.963262298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3739,8 +3133,6 @@
             "windSpeedKmh": 53.509908896754226,
             "windDirectionDeg": 356.97923657765193,
             "geopotentialHeightM": 10484.105032488951,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -3775,8 +3167,6 @@
             "windSpeedKmh": 10.7,
             "windDirectionDeg": 345.0,
             "geopotentialHeightM": 162.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3786,8 +3176,6 @@
             "windSpeedKmh": 10.7,
             "windDirectionDeg": 345.0,
             "geopotentialHeightM": 377.35,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3797,8 +3185,6 @@
             "windSpeedKmh": 10.7,
             "windDirectionDeg": 345.0,
             "geopotentialHeightM": 597.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3808,8 +3194,6 @@
             "windSpeedKmh": 11.1,
             "windDirectionDeg": 344.0,
             "geopotentialHeightM": 823.41,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3819,8 +3203,6 @@
             "windSpeedKmh": 12.2,
             "windDirectionDeg": 343.0,
             "geopotentialHeightM": 1054.88,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3830,8 +3212,6 @@
             "windSpeedKmh": 12.5,
             "windDirectionDeg": 343.0,
             "geopotentialHeightM": 1294.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3841,8 +3221,6 @@
             "windSpeedKmh": 12.8,
             "windDirectionDeg": 343.0,
             "geopotentialHeightM": 1533.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3852,8 +3230,6 @@
             "windSpeedKmh": 9.3,
             "windDirectionDeg": 334.0,
             "geopotentialHeightM": 2032.03,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3863,8 +3239,6 @@
             "windSpeedKmh": 10.6,
             "windDirectionDeg": 289.5,
             "geopotentialHeightM": 2569.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3874,8 +3248,6 @@
             "windSpeedKmh": 11.9,
             "windDirectionDeg": 245.0,
             "geopotentialHeightM": 3106.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3885,8 +3257,6 @@
             "windSpeedKmh": 20.6,
             "windDirectionDeg": 275.0,
             "geopotentialHeightM": 3708.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3896,8 +3266,6 @@
             "windSpeedKmh": 29.4,
             "windDirectionDeg": 305.0,
             "geopotentialHeightM": 4310.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3907,8 +3275,6 @@
             "windSpeedKmh": 29.9,
             "windDirectionDeg": 313.0,
             "geopotentialHeightM": 5000.8,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3918,8 +3284,6 @@
             "windSpeedKmh": 30.3,
             "windDirectionDeg": 321.0,
             "geopotentialHeightM": 5691.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -3929,8 +3293,6 @@
             "windSpeedKmh": 35.31577125179283,
             "windDirectionDeg": 342.2187730488338,
             "geopotentialHeightM": 6462.273321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3940,8 +3302,6 @@
             "windSpeedKmh": 38.97929861970694,
             "windDirectionDeg": 0.48447778275959763,
             "geopotentialHeightM": 7304.210448899703,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3951,8 +3311,6 @@
             "windSpeedKmh": 43.03454805584262,
             "windDirectionDeg": 20.703240025840046,
             "geopotentialHeightM": 8236.17156720651,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3962,8 +3320,6 @@
             "windSpeedKmh": 47.58962381999214,
             "windDirectionDeg": 43.41404865178714,
             "geopotentialHeightM": 9283.000762298958,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -3973,8 +3329,6 @@
             "windSpeedKmh": 52.80745843979315,
             "windDirectionDeg": 69.42925665881955,
             "geopotentialHeightM": 10482.142532488951,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -4009,8 +3363,6 @@
             "windSpeedKmh": 9.2,
             "windDirectionDeg": 343.0,
             "geopotentialHeightM": 160.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4020,8 +3372,6 @@
             "windSpeedKmh": 9.2,
             "windDirectionDeg": 342.0,
             "geopotentialHeightM": 375.52,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4031,8 +3381,6 @@
             "windSpeedKmh": 9.1,
             "windDirectionDeg": 342.0,
             "geopotentialHeightM": 595.75,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4042,8 +3390,6 @@
             "windSpeedKmh": 9.6,
             "windDirectionDeg": 341.0,
             "geopotentialHeightM": 821.77,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4053,8 +3399,6 @@
             "windSpeedKmh": 10.9,
             "windDirectionDeg": 339.0,
             "geopotentialHeightM": 1053.56,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4064,8 +3408,6 @@
             "windSpeedKmh": 10.9,
             "windDirectionDeg": 338.5,
             "geopotentialHeightM": 1293.4,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4075,8 +3417,6 @@
             "windSpeedKmh": 10.9,
             "windDirectionDeg": 338.0,
             "geopotentialHeightM": 1533.25,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4086,8 +3426,6 @@
             "windSpeedKmh": 9.0,
             "windDirectionDeg": 326.0,
             "geopotentialHeightM": 2031.84,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4097,8 +3435,6 @@
             "windSpeedKmh": 12.6,
             "windDirectionDeg": 295.0,
             "geopotentialHeightM": 2569.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4108,8 +3444,6 @@
             "windSpeedKmh": 16.1,
             "windDirectionDeg": 264.0,
             "geopotentialHeightM": 3106.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4119,8 +3453,6 @@
             "windSpeedKmh": 23.6,
             "windDirectionDeg": 287.0,
             "geopotentialHeightM": 3707.6,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4130,8 +3462,6 @@
             "windSpeedKmh": 31.0,
             "windDirectionDeg": 310.0,
             "geopotentialHeightM": 4308.75,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4141,8 +3471,6 @@
             "windSpeedKmh": 31.6,
             "windDirectionDeg": 314.5,
             "geopotentialHeightM": 4999.2,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4152,8 +3480,6 @@
             "windSpeedKmh": 32.1,
             "windDirectionDeg": 319.0,
             "geopotentialHeightM": 5689.75,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4163,8 +3489,6 @@
             "windSpeedKmh": 36.436786447231015,
             "windDirectionDeg": 334.2191494402861,
             "geopotentialHeightM": 6461.023321105577,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4174,8 +3498,6 @@
             "windSpeedKmh": 39.6738560990585,
             "windDirectionDeg": 346.7650242982911,
             "geopotentialHeightM": 7302.960448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4185,8 +3507,6 @@
             "windSpeedKmh": 43.257048897145744,
             "windDirectionDeg": 0.652364785860982,
             "geopotentialHeightM": 8234.92156720651,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4196,8 +3516,6 @@
             "windSpeedKmh": 47.28188508290589,
             "windDirectionDeg": 16.251377640592125,
             "geopotentialHeightM": 9281.750762298958,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4207,8 +3525,6 @@
             "windSpeedKmh": 51.89233080905029,
             "windDirectionDeg": 34.12003087985033,
             "geopotentialHeightM": 10480.892532488951,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -4243,8 +3559,6 @@
             "windSpeedKmh": 8.3,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 160.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4254,8 +3568,6 @@
             "windSpeedKmh": 8.2,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 375.21,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4265,8 +3577,6 @@
             "windSpeedKmh": 8.1,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 595.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4276,8 +3586,6 @@
             "windSpeedKmh": 8.4,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 821.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4287,8 +3595,6 @@
             "windSpeedKmh": 10.1,
             "windDirectionDeg": 358.0,
             "geopotentialHeightM": 1053.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4298,8 +3604,6 @@
             "windSpeedKmh": 10.1,
             "windDirectionDeg": 359.0,
             "geopotentialHeightM": 1292.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4309,8 +3613,6 @@
             "windSpeedKmh": 10.0,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1532.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4320,8 +3622,6 @@
             "windSpeedKmh": 6.3,
             "windDirectionDeg": 342.0,
             "geopotentialHeightM": 2032.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4331,8 +3631,6 @@
             "windSpeedKmh": 16.0,
             "windDirectionDeg": 302.5,
             "geopotentialHeightM": 2568.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4342,8 +3640,6 @@
             "windSpeedKmh": 25.6,
             "windDirectionDeg": 263.0,
             "geopotentialHeightM": 3105.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4353,8 +3649,6 @@
             "windSpeedKmh": 28.2,
             "windDirectionDeg": 285.0,
             "geopotentialHeightM": 3706.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4364,8 +3658,6 @@
             "windSpeedKmh": 30.9,
             "windDirectionDeg": 307.0,
             "geopotentialHeightM": 4308.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4375,8 +3667,6 @@
             "windSpeedKmh": 32.8,
             "windDirectionDeg": 310.5,
             "geopotentialHeightM": 4998.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4386,8 +3676,6 @@
             "windSpeedKmh": 34.8,
             "windDirectionDeg": 314.0,
             "geopotentialHeightM": 5689.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4397,8 +3685,6 @@
             "windSpeedKmh": 37.487150419316265,
             "windDirectionDeg": 328.0309901064176,
             "geopotentialHeightM": 6460.198321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4408,8 +3694,6 @@
             "windSpeedKmh": 40.22905092568037,
             "windDirectionDeg": 339.30871722099437,
             "geopotentialHeightM": 7302.135448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4419,8 +3703,6 @@
             "windSpeedKmh": 43.264128697926964,
             "windDirectionDeg": 351.79231347383717,
             "geopotentialHeightM": 8234.096567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4430,8 +3712,6 @@
             "windSpeedKmh": 46.67329240546046,
             "windDirectionDeg": 5.814564789390886,
             "geopotentialHeightM": 9280.925762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4441,8 +3721,6 @@
             "windSpeedKmh": 50.57848593873611,
             "windDirectionDeg": 21.87703930138332,
             "geopotentialHeightM": 10480.06753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -4477,8 +3755,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 160.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4488,8 +3764,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 375.21,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4499,8 +3773,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 595.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4510,8 +3782,6 @@
             "windSpeedKmh": 5.2,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 821.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4521,8 +3791,6 @@
             "windSpeedKmh": 7.1,
             "windDirectionDeg": 3.0,
             "geopotentialHeightM": 1053.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4532,8 +3800,6 @@
             "windSpeedKmh": 7.9,
             "windDirectionDeg": 1.5,
             "geopotentialHeightM": 1292.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4543,8 +3809,6 @@
             "windSpeedKmh": 8.7,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1531.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4554,8 +3818,6 @@
             "windSpeedKmh": 6.9,
             "windDirectionDeg": 330.0,
             "geopotentialHeightM": 2030.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4565,8 +3827,6 @@
             "windSpeedKmh": 17.4,
             "windDirectionDeg": 302.0,
             "geopotentialHeightM": 2566.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4576,8 +3836,6 @@
             "windSpeedKmh": 28.0,
             "windDirectionDeg": 274.0,
             "geopotentialHeightM": 3103.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4587,8 +3845,6 @@
             "windSpeedKmh": 29.0,
             "windDirectionDeg": 289.5,
             "geopotentialHeightM": 3705.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4598,8 +3854,6 @@
             "windSpeedKmh": 30.0,
             "windDirectionDeg": 305.0,
             "geopotentialHeightM": 4307.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4609,8 +3863,6 @@
             "windSpeedKmh": 32.0,
             "windDirectionDeg": 307.0,
             "geopotentialHeightM": 4996.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4620,8 +3872,6 @@
             "windSpeedKmh": 34.1,
             "windDirectionDeg": 309.0,
             "geopotentialHeightM": 5686.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4631,8 +3881,6 @@
             "windSpeedKmh": 35.94798939960213,
             "windDirectionDeg": 318.60034410905615,
             "geopotentialHeightM": 6458.323321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4642,8 +3890,6 @@
             "windSpeedKmh": 38.15248705995526,
             "windDirectionDeg": 326.1367636683962,
             "geopotentialHeightM": 7300.260448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4653,8 +3899,6 @@
             "windSpeedKmh": 40.59270027424864,
             "windDirectionDeg": 334.4790136638963,
             "geopotentialHeightM": 8232.221567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4664,8 +3908,6 @@
             "windSpeedKmh": 43.33367989753348,
             "windDirectionDeg": 343.84948060345636,
             "geopotentialHeightM": 9279.050762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4675,8 +3917,6 @@
             "windSpeedKmh": 46.473469247055974,
             "windDirectionDeg": 354.58334087988715,
             "geopotentialHeightM": 10478.19253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -4711,8 +3951,6 @@
             "windSpeedKmh": 2.5,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 163.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4722,8 +3960,6 @@
             "windSpeedKmh": 2.4,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 378.21,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4733,8 +3969,6 @@
             "windSpeedKmh": 2.2,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 598.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4744,8 +3978,6 @@
             "windSpeedKmh": 2.3,
             "windDirectionDeg": 45.0,
             "geopotentialHeightM": 823.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4755,8 +3987,6 @@
             "windSpeedKmh": 4.2,
             "windDirectionDeg": 37.0,
             "geopotentialHeightM": 1054.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4766,8 +3996,6 @@
             "windSpeedKmh": 4.6,
             "windDirectionDeg": 18.5,
             "geopotentialHeightM": 1293.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4777,8 +4005,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 360.0,
             "geopotentialHeightM": 1532.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4788,8 +4014,6 @@
             "windSpeedKmh": 7.6,
             "windDirectionDeg": 302.0,
             "geopotentialHeightM": 2031.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4799,8 +4023,6 @@
             "windSpeedKmh": 18.2,
             "windDirectionDeg": 293.0,
             "geopotentialHeightM": 2567.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4810,8 +4032,6 @@
             "windSpeedKmh": 28.8,
             "windDirectionDeg": 284.0,
             "geopotentialHeightM": 3103.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4821,8 +4041,6 @@
             "windSpeedKmh": 28.4,
             "windDirectionDeg": 296.0,
             "geopotentialHeightM": 3705.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4832,8 +4050,6 @@
             "windSpeedKmh": 28.0,
             "windDirectionDeg": 308.0,
             "geopotentialHeightM": 4307.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4843,8 +4059,6 @@
             "windSpeedKmh": 31.5,
             "windDirectionDeg": 308.0,
             "geopotentialHeightM": 4996.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4854,8 +4068,6 @@
             "windSpeedKmh": 35.0,
             "windDirectionDeg": 308.0,
             "geopotentialHeightM": 5686.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4865,8 +4077,6 @@
             "windSpeedKmh": 37.07109365289359,
             "windDirectionDeg": 314.42158410374043,
             "geopotentialHeightM": 6458.323321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4876,8 +4086,6 @@
             "windSpeedKmh": 40.06488358346285,
             "windDirectionDeg": 318.8662464681114,
             "geopotentialHeightM": 7300.260448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4887,8 +4095,6 @@
             "windSpeedKmh": 43.378784015647184,
             "windDirectionDeg": 323.78615363320824,
             "geopotentialHeightM": 8232.221567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4898,8 +4104,6 @@
             "windSpeedKmh": 47.10113643346341,
             "windDirectionDeg": 329.3124597809636,
             "geopotentialHeightM": 9279.050762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -4909,8 +4113,6 @@
             "windSpeedKmh": 51.36508731341278,
             "windDirectionDeg": 335.6428378098702,
             "geopotentialHeightM": 10478.19253248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -4945,8 +4147,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 124.0,
             "geopotentialHeightM": 168.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4956,8 +4156,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 125.0,
             "geopotentialHeightM": 382.72,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4967,8 +4165,6 @@
             "windSpeedKmh": 3.9,
             "windDirectionDeg": 127.0,
             "geopotentialHeightM": 602.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4978,8 +4174,6 @@
             "windSpeedKmh": 3.8,
             "windDirectionDeg": 122.0,
             "geopotentialHeightM": 826.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -4989,8 +4183,6 @@
             "windSpeedKmh": 5.0,
             "windDirectionDeg": 95.0,
             "geopotentialHeightM": 1057.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5000,8 +4192,6 @@
             "windSpeedKmh": 3.2,
             "windDirectionDeg": 38.5,
             "geopotentialHeightM": 1295.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5011,8 +4201,6 @@
             "windSpeedKmh": 1.4,
             "windDirectionDeg": 342.0,
             "geopotentialHeightM": 1534.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5022,8 +4210,6 @@
             "windSpeedKmh": 8.6,
             "windDirectionDeg": 280.0,
             "geopotentialHeightM": 2033.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5033,8 +4219,6 @@
             "windSpeedKmh": 17.1,
             "windDirectionDeg": 282.0,
             "geopotentialHeightM": 2569.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5044,8 +4228,6 @@
             "windSpeedKmh": 25.6,
             "windDirectionDeg": 284.0,
             "geopotentialHeightM": 3106.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5055,8 +4237,6 @@
             "windSpeedKmh": 25.0,
             "windDirectionDeg": 293.5,
             "geopotentialHeightM": 3707.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5066,8 +4246,6 @@
             "windSpeedKmh": 24.3,
             "windDirectionDeg": 303.0,
             "geopotentialHeightM": 4309.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5077,8 +4255,6 @@
             "windSpeedKmh": 30.9,
             "windDirectionDeg": 306.5,
             "geopotentialHeightM": 4998.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5088,8 +4264,6 @@
             "windSpeedKmh": 37.5,
             "windDirectionDeg": 310.0,
             "geopotentialHeightM": 5688.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5099,8 +4273,6 @@
             "windSpeedKmh": 41.438031340422896,
             "windDirectionDeg": 317.371160079471,
             "geopotentialHeightM": 6460.448321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5110,8 +4282,6 @@
             "windSpeedKmh": 47.10521720777495,
             "windDirectionDeg": 324.03286240631905,
             "geopotentialHeightM": 7302.385448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5121,8 +4291,6 @@
             "windSpeedKmh": 53.37836600265911,
             "windDirectionDeg": 331.40686617144877,
             "geopotentialHeightM": 8234.346567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5132,8 +4300,6 @@
             "windSpeedKmh": 60.424706428936304,
             "windDirectionDeg": 339.68974651315654,
             "geopotentialHeightM": 9281.175762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5143,8 +4309,6 @@
             "windSpeedKmh": 68.49628216616165,
             "windDirectionDeg": 349.17777745630406,
             "geopotentialHeightM": 10480.31753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -5179,8 +4343,6 @@
             "windSpeedKmh": 5.5,
             "windDirectionDeg": 157.0,
             "geopotentialHeightM": 169.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5190,8 +4352,6 @@
             "windSpeedKmh": 5.5,
             "windDirectionDeg": 156.0,
             "geopotentialHeightM": 383.23,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5201,8 +4361,6 @@
             "windSpeedKmh": 5.5,
             "windDirectionDeg": 155.0,
             "geopotentialHeightM": 602.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5212,8 +4370,6 @@
             "windSpeedKmh": 5.4,
             "windDirectionDeg": 153.0,
             "geopotentialHeightM": 825.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5223,8 +4379,6 @@
             "windSpeedKmh": 4.5,
             "windDirectionDeg": 124.0,
             "geopotentialHeightM": 1055.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5234,8 +4388,6 @@
             "windSpeedKmh": 3.2,
             "windDirectionDeg": 174.5,
             "geopotentialHeightM": 1293.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5245,8 +4397,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 225.0,
             "geopotentialHeightM": 1532.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5256,8 +4406,6 @@
             "windSpeedKmh": 8.5,
             "windDirectionDeg": 273.0,
             "geopotentialHeightM": 2031.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5267,8 +4415,6 @@
             "windSpeedKmh": 17.8,
             "windDirectionDeg": 277.0,
             "geopotentialHeightM": 2567.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5278,8 +4424,6 @@
             "windSpeedKmh": 27.1,
             "windDirectionDeg": 281.0,
             "geopotentialHeightM": 3103.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5289,8 +4433,6 @@
             "windSpeedKmh": 26.4,
             "windDirectionDeg": 286.5,
             "geopotentialHeightM": 3704.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5300,8 +4442,6 @@
             "windSpeedKmh": 25.7,
             "windDirectionDeg": 292.0,
             "geopotentialHeightM": 4306.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5311,8 +4451,6 @@
             "windSpeedKmh": 30.9,
             "windDirectionDeg": 299.5,
             "geopotentialHeightM": 4995.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5322,8 +4460,6 @@
             "windSpeedKmh": 36.0,
             "windDirectionDeg": 307.0,
             "geopotentialHeightM": 5685.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5333,8 +4469,6 @@
             "windSpeedKmh": 39.016140830096404,
             "windDirectionDeg": 314.8441954106525,
             "geopotentialHeightM": 6457.448321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5344,8 +4478,6 @@
             "windSpeedKmh": 43.387472334120226,
             "windDirectionDeg": 323.61606642804077,
             "geopotentialHeightM": 7299.385448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5355,8 +4487,6 @@
             "windSpeedKmh": 48.22620774854893,
             "windDirectionDeg": 333.32586832788905,
             "geopotentialHeightM": 8231.346567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5366,8 +4496,6 @@
             "windSpeedKmh": 53.66133739038897,
             "windDirectionDeg": 344.23244362127923,
             "geopotentialHeightM": 9278.175762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5377,8 +4505,6 @@
             "windSpeedKmh": 59.88727282520706,
             "windDirectionDeg": 356.7259144428218,
             "geopotentialHeightM": 10477.31753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],
@@ -5413,8 +4539,6 @@
             "windSpeedKmh": 6.4,
             "windDirectionDeg": 164.0,
             "geopotentialHeightM": 167.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5424,8 +4548,6 @@
             "windSpeedKmh": 6.4,
             "windDirectionDeg": 165.0,
             "geopotentialHeightM": 380.74,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5435,8 +4557,6 @@
             "windSpeedKmh": 6.4,
             "windDirectionDeg": 166.0,
             "geopotentialHeightM": 599.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5446,8 +4566,6 @@
             "windSpeedKmh": 6.7,
             "windDirectionDeg": 163.0,
             "geopotentialHeightM": 822.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5457,8 +4575,6 @@
             "windSpeedKmh": 3.6,
             "windDirectionDeg": 144.0,
             "geopotentialHeightM": 1051.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5468,8 +4584,6 @@
             "windSpeedKmh": 2.8,
             "windDirectionDeg": 184.5,
             "geopotentialHeightM": 1289.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5479,8 +4593,6 @@
             "windSpeedKmh": 1.9,
             "windDirectionDeg": 225.0,
             "geopotentialHeightM": 1528.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5490,8 +4602,6 @@
             "windSpeedKmh": 9.0,
             "windDirectionDeg": 273.0,
             "geopotentialHeightM": 2027.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5501,8 +4611,6 @@
             "windSpeedKmh": 16.9,
             "windDirectionDeg": 277.5,
             "geopotentialHeightM": 2562.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5512,8 +4620,6 @@
             "windSpeedKmh": 24.7,
             "windDirectionDeg": 282.0,
             "geopotentialHeightM": 3098.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5523,8 +4629,6 @@
             "windSpeedKmh": 25.8,
             "windDirectionDeg": 286.0,
             "geopotentialHeightM": 3699.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5534,8 +4638,6 @@
             "windSpeedKmh": 26.9,
             "windDirectionDeg": 290.0,
             "geopotentialHeightM": 4301.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5545,8 +4647,6 @@
             "windSpeedKmh": 31.6,
             "windDirectionDeg": 297.0,
             "geopotentialHeightM": 4990.5,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5556,8 +4656,6 @@
             "windSpeedKmh": 36.3,
             "windDirectionDeg": 304.0,
             "geopotentialHeightM": 5680.0,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": false
           },
           {
@@ -5567,8 +4665,6 @@
             "windSpeedKmh": 39.95982221838332,
             "windDirectionDeg": 310.7147191996876,
             "geopotentialHeightM": 6452.448321105578,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5578,8 +4674,6 @@
             "windSpeedKmh": 44.58763715217013,
             "windDirectionDeg": 318.48200301958514,
             "geopotentialHeightM": 7294.385448899702,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5589,8 +4683,6 @@
             "windSpeedKmh": 49.7102804453918,
             "windDirectionDeg": 327.0798023991704,
             "geopotentialHeightM": 8226.346567206509,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5600,8 +4692,6 @@
             "windSpeedKmh": 55.464310790704566,
             "windDirectionDeg": 336.7373162452948,
             "geopotentialHeightM": 9273.175762298957,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           },
           {
@@ -5611,8 +4701,6 @@
             "windSpeedKmh": 62.05554665454187,
             "windDirectionDeg": 347.79998845903,
             "geopotentialHeightM": 10472.31753248895,
-            "relativeHumidityPercent": null,
-            "cloudCoverPercent": null,
             "isSynthetic": true
           }
         ],

@@ -111,6 +111,14 @@ fun StuveForecastView(
                 description = description,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (stuveChart.isDataMissing) {
+                ForecastInformationView(
+                    message = strings.dataMissing,
+                    // Beside the heights and the wind, over the plot.
+                    modifier = Modifier.padding(end = 48.dp),
+                    isOnHatching = true,
+                )
+            }
         }
 
         StuveTimeSlider(
@@ -199,6 +207,17 @@ private fun SkewTForecastViewDarkPreview() {
         StuveForecastView(
             strings = ForecastPreviewData.chartStrings,
             uiState = ForecastPreviewData.stateForMode(ForecastMode.STUVE),
+        )
+    }
+}
+
+@Preview(name = "Stuve missing data", showBackground = true, widthDp = 420, heightDp = 720)
+@Composable
+private fun StuveForecastViewMissingDataPreview() {
+    CloudbasePredictorTheme {
+        StuveForecastView(
+            strings = ForecastPreviewData.chartStrings,
+            uiState = ForecastPreviewData.missingDataState,
         )
     }
 }

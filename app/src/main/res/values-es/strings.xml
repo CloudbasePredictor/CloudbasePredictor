@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">Sitios de despegue</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">Los datos de los sitios de despegue los proporciona ParaglidingEarth y están licenciados bajo Creative Commons Attribution-ShareAlike 3.0. La aplicación lee una copia semanal desde el sitio web de Cloudbase Predictor.</string>
+    <string name="about_town_search_label">Búsqueda de localidades</string>
+    <string name="about_town_search_detail">Los nombres de localidades de la búsqueda del mapa vienen de la API de geocodificación de Open-Meteo, que usa datos de GeoNames.</string>
     <string name="about_map_services_label">Servicios de mapas e imágenes</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -153,7 +155,11 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">Lamentablemente, no se esperan térmicas.</string>
-    <string name="forecast_map_update_too_frequent">Pronóstico no actualizado: espera %1$.1f segundos antes de volver a mover el mapa.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">El pronóstico se actualiza en %1$d segundo</item>
+        <item quantity="many">El pronóstico se actualiza en %1$d segundos</item>
+        <item quantity="other">El pronóstico se actualiza en %1$d segundos</item>
+    </plurals>
     <string name="forecast_map_update_too_close">Pronóstico no actualizado: aléjate al menos %1$d m del punto de pronóstico actual.</string>
 
     <!-- Forecast summary -->
@@ -231,6 +237,7 @@
     <string name="chart_cloud_low">Bajas</string>
     <string name="chart_rain">Lluvia</string>
     <string name="chart_wind_no_data">Sin datos de viento a estas alturas.</string>
+    <string name="chart_data_missing">Faltan datos para este gráfico.</string>
     <string name="chart_wind_calm">calma</string>
     <string name="chart_wind_gusts">ráfagas</string>
     <string name="chart_parcel">Parcela</string>
@@ -272,7 +279,7 @@
     <string name="help_thermic_pressure_levels_line">Gris discontinuo: niveles de presión sin procesar</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Diagrama Skew-T log-P</string>
+    <string name="help_stuve_title">Diagrama Stüve (Skew-T log-P)</string>
     <string name="help_stuve_summary">Sondeo vertical para una hora del pronóstico. La mayor altitud está arriba; la presión disminuye hacia arriba.</string>
     <string name="help_stuve_lines_title">Líneas:</string>
     <string name="help_stuve_temperature_line">Rojo: temperatura del aire</string>
@@ -413,4 +420,13 @@
     <string name="places_today">hoy, %1$s</string>
     <string name="places_yesterday">ayer, %1$s</string>
     <string name="places_best_directions">mejor %1$s</string>
+    <string name="map_search_placeholder">Buscar lugares</string>
+    <string name="map_search_hint">Favoritos, sitios de despegue y localidades. Las localidades se buscan en Open-Meteo.</string>
+    <string name="map_search_searching">Buscando…</string>
+    <string name="map_search_nothing_found">Nada encontrado para «%1$s»</string>
+    <string name="map_search_towns_offline">Sin conexión: solo favoritos y sitios de despegue</string>
+    <string name="map_search_towns_failed">Ahora no se pudieron buscar localidades</string>
+    <string name="map_search_town">Localidad</string>
+    <string name="cd_map_search_close">Cerrar búsqueda</string>
+    <string name="cd_map_search_clear">Borrar búsqueda</string>
 </resources>

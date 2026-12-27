@@ -62,16 +62,34 @@ private val DAILY_VARIABLES = listOf("temperature_2m_max", "temperature_2m_min",
 
 private class MissingValues(val levelsHpa: Set<Int>, val surface: Set<String>)
 
+private val ICON_MISSING_VALUES = MissingValues(
+    levelsHpa = setOf(875, 750, 650, 550, 450, 350),
+    surface = setOf("lifted_index", "boundary_layer_height"),
+)
+
+private val METEOFRANCE_MISSING_VALUES = MissingValues(
+    levelsHpa = setOf(975, 875),
+    surface = setOf(
+        "precipitation_probability", "lifted_index", "convective_inhibition", "boundary_layer_height",
+        "freezing_level_height",
+    ),
+)
+
 /**
- * What a model never delivers, at any place and hour; checked on 2026-12-26. ICON has the convective inhibition in
- * some regions only, so it stays in the request. `MissingForecastValuesLiveBackendTest` tells when a model delivers
- * more.
+ * What a model never delivers, at any place and hour; checked on 2026-12-26. ICON Seamless has the convective
+ * inhibition only where ICON D2 or ICON EU gives it, so it stays in the request.
+ * `MissingForecastValuesLiveBackendTest` tells when a model delivers more.
  */
 private val MISSING_VALUES = mapOf(
-    ForecastModel.ICON_SEAMLESS to MissingValues(
-        levelsHpa = setOf(875, 750, 650, 550, 450, 350),
-        surface = setOf("lifted_index", "boundary_layer_height"),
+    ForecastModel.ICON_SEAMLESS to ICON_MISSING_VALUES,
+    ForecastModel.ICON_D2 to ICON_MISSING_VALUES,
+    ForecastModel.ICON_EU to ICON_MISSING_VALUES,
+    ForecastModel.ICON_GLOBAL to MissingValues(
+        levelsHpa = ICON_MISSING_VALUES.levelsHpa,
+        surface = ICON_MISSING_VALUES.surface + "convective_inhibition",
     ),
+    ForecastModel.METEOFRANCE_AROME to METEOFRANCE_MISSING_VALUES,
+    ForecastModel.METEOFRANCE_ARPEGE to METEOFRANCE_MISSING_VALUES,
     ForecastModel.ECMWF_IFS to MissingValues(
         levelsHpa = setOf(975, 950, 900, 875, 800, 750, 650, 550, 450, 350),
         surface = setOf("lifted_index", "convective_inhibition", "boundary_layer_height", "freezing_level_height"),

@@ -42,10 +42,10 @@ class AppLaunchInstrumentedTest {
     @Test
     fun turningTheDevice_keepsTheActivity_theMap_andTheDarkSystemBars() {
         val activity = composeRule.activity
-        val themes = (activity.application as CloudbasePredictorApplication).appGraph.themeRepository
-        val previousTheme = themes.preference.value
+        val preferences = (activity.application as CloudbasePredictorApplication).appGraph.userPreferences
+        val previousTheme = preferences.themePreference.value
         try {
-            composeRule.runOnUiThread { themes.setPreference(ThemePreference.DARK) }
+            composeRule.runOnUiThread { preferences.selectTheme(ThemePreference.DARK) }
             composeRule.waitForIdle()
             turn(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
 
@@ -57,7 +57,7 @@ class AppLaunchInstrumentedTest {
             turn(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
             assertFalse("Dark icons on a dark bar", areStatusBarIconsDark())
         } finally {
-            composeRule.runOnUiThread { themes.setPreference(previousTheme) }
+            composeRule.runOnUiThread { preferences.selectTheme(previousTheme) }
         }
     }
 

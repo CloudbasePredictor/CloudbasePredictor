@@ -2,28 +2,27 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.lifecycle.SavedStateHandle
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
-import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.data.map.MapLayerRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.PressureLevelPoint
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.data.time.AppClock
-import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.DailyForecast
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import com.cloudbasepredictor.ui.text.AppStringResources
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -46,23 +45,21 @@ internal object ForecastViewModelFixtures {
         override val timeSource get() = scope.testTimeSource
     }
 
-    class SelectedModel(model: ForecastModel) : ForecastModelRepository {
-        override val selectedModel = MutableStateFlow(model)
-        override fun selectModel(model: ForecastModel) {
-            selectedModel.value = model
-        }
-    }
+    /** The settings of a fresh install with [model] chosen. */
+    fun preferencesWithModel(model: ForecastModel): UserPreferences =
+        userPreferences(FakeSharedPreferences()).apply { selectForecastModel(model) }
 
     @Suppress("LongParameterList")
     fun forecastViewModel(
         repository: ForecastRepository,
         clock: AppClock,
         savedState: SavedStateHandle = SavedStateHandle(),
-        models: ForecastModelRepository = SelectedModel(MODEL),
+        preferences: UserPreferences = preferencesWithModel(MODEL),
         favoriteWritesSucceed: Boolean = true,
         favorites: List<SavedPlace> = emptyList(),
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState: DeviceLocationState = DeviceLocationState(),
+        stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -71,27 +68,14 @@ internal object ForecastViewModelFixtures {
             override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
         },
         forecastModeRepository = InMemoryForecastModeRepository(),
-        forecastModelRepository = models,
+        userPreferences = preferences,
         forecastViewportRepository = object : ForecastViewportRepository {
             override val visibleTopAltitudeKm = MutableStateFlow(4f)
             override fun setVisibleTopAltitudeKm(value: Float) {
                 visibleTopAltitudeKm.value = value
             }
         },
-        mapLayerRepository = object : MapLayerRepository {
-            override val selectedLayer = MutableStateFlow(MapLayerPreference.OPENFREEMAP)
-            override fun selectLayer(layer: MapLayerPreference) {
-                selectedLayer.value = layer
-            }
-        },
-        unitSettingsRepository = object : UnitSettingsRepository {
-            override val unitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
-            override val displayUnits = MutableStateFlow(UnitPreset.METRIC_KMH.resolveDisplayUnits())
-            override fun setUnitPreset(unitPreset: UnitPreset) {
-                this.unitPreset.value = unitPreset
-                displayUnits.value = unitPreset.resolveDisplayUnits()
-            }
-        },
+        stuveHours = stuveHours,
         foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
         stringResources = object : AppStringResources {
             override fun getString(resId: Int) = "res:$resId"

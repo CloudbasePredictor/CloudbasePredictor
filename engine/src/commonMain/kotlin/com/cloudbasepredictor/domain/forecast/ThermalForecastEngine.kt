@@ -134,13 +134,15 @@ data class ThermalForecastLayer(
  * one is worse at valley floors when it does not know the terrain.
  */
 object ThermalForecastEngine {
+    /** Null when the hour lacks the levels or the radiation for the calculation. */
     fun analyze(input: ThermalForecastInput): ThermalForecastResult? = analyze(input, markCumulusPossible = true)
 
     /** [markCumulusPossible] false leaves out [ThermalForecastResult.cumulusPossibleKm], to compare the rest. */
     internal fun analyze(input: ThermalForecastInput, markCumulusPossible: Boolean): ThermalForecastResult? {
         val validatedProfile = buildValidatedProfileWithSurface(input)
         val profile = validatedProfile.levels
-        if (profile.size < 2) return null
+        val heatingEstimate = estimateThermalHeatingEstimate(input.heatingInput)
+        if (profile.size < 2 || heatingEstimate == null) return null
 
         val warnings = linkedSetOf<ThermalForecastWarning>()
         warnings += validatedProfile.warnings
@@ -149,7 +151,6 @@ object ThermalForecastEngine {
         if (input.modelCinJKg == null) warnings += ThermalForecastWarning.MISSING_CIN
         if (input.liftedIndexC == null) warnings += ThermalForecastWarning.MISSING_LIFTED_INDEX
 
-        val heatingEstimate = estimateThermalHeatingEstimate(input.heatingInput)
         val optimisticAllowed = optimisticDryTopAllowed(input, normalizedCinJKg)
         val optimisticDryTopExcessC = if (optimisticAllowed) {
             heatingEstimate.optimisticDryTopExcessC
@@ -663,18 +664,6 @@ object ThermalForecastEngine {
                     ((input.heatingInput.cloudCoverHighPercent ?: 0f) / 100f) * 0.10f
                 ).coerceIn(0f, 0.55f)
         }
-        val profileCloudPenalty = if (radiation == null) {
-            profile
-                .filter { it.heightKm <= topKm + 0.2f }
-                .mapNotNull(ProfileLevel::cloudCoverPercent)
-                .takeIf { it.isNotEmpty() }
-                ?.average()
-                ?.toFloat()
-                ?.let { (it / 100f * 0.25f).coerceIn(0f, 0.35f) }
-                ?: 0f
-        } else {
-            0f
-        }
         val precipFactor = if ((input.heatingInput.precipitationMm ?: 0f) > 0.1f) 0.55f else 1f
         val shearKmh = lowLevelWindShearKmh(profile, topKm)
         val shearFactor = when {
@@ -691,7 +680,6 @@ object ThermalForecastEngine {
 
         val factor = radiationFactor *
             (1f - cloudPenalty) *
-            (1f - profileCloudPenalty) *
             precipFactor *
             shearFactor *
             capeFactor *
@@ -840,7 +828,7 @@ object ThermalForecastEngine {
         // Counted in half points: every finding costs a whole point, missing model values half a point.
         var halfPoints = CONFIDENCE_START_HALF_POINTS
         val bracketDepthKm = nominalTop.bracketDepthKm
-        val hasTopMoistureContext = hasHumidityOrCloudNearTop(profile, nominalTop.topKm)
+        val hasTopMoistureContext = hasDewPointNearTop(profile, nominalTop.topKm)
         val findings = listOf(
             bracketDepthKm > 0.5f,
             bracketDepthKm > 1.0f,
@@ -873,10 +861,10 @@ object ThermalForecastEngine {
         return confidence
     }
 
-    private fun hasHumidityOrCloudNearTop(profile: List<ProfileLevel>, topKm: Float): Boolean {
+    private fun hasDewPointNearTop(profile: List<ProfileLevel>, topKm: Float): Boolean {
         return profile
             .filter { abs(it.heightKm - topKm) <= TOP_MOISTURE_CONTEXT_KM }
-            .any { it.dewPointC != null || it.relativeHumidityPercent != null || it.cloudCoverPercent != null }
+            .any { it.dewPointC != null }
     }
 
     private fun resolveLimitingReason(

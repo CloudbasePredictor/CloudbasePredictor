@@ -3,16 +3,14 @@ package com.cloudbasepredictor.di
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
-import com.cloudbasepredictor.data.map.MapStartupRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
 import com.cloudbasepredictor.data.search.PlaceSearch
-import com.cloudbasepredictor.data.theme.ThemeRepository
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -40,16 +38,14 @@ import kotlin.reflect.KClass
 interface AppGraph : ViewModelGraph {
     val dataSourceRepository: DataSourceRepository
     val databaseErrorManager: DatabaseErrorManager
-    val forecastModelRepository: ForecastModelRepository
+    val forecastMapLoads: ForecastMapLoads
     val legacyDatabaseCleanup: LegacyDatabaseCleanup
-    val mapStartupRepository: MapStartupRepository
     val openMeteoRemoteDataSource: OpenMeteoRemoteDataSource
     val panePreferences: PanePreferences
     val placeRepository: PlaceRepository
     val placeSearch: PlaceSearch
     val sharedFavoritesInbox: SharedFavoritesInbox
-    val themeRepository: ThemeRepository
-    val unitSettingsRepository: UnitSettingsRepository
+    val userPreferences: UserPreferences
 
     @DependencyGraph.Factory
     fun interface Factory {

@@ -122,6 +122,8 @@
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_paraglidingearth">ParaglidingEarth</string>
     <string name="about_paraglidingearth_detail">ასაფრენი ადგილების მონაცემებს გთავაზობთ ParaglidingEarth და ლიცენზირებულია Creative Commons Attribution-ShareAlike 3.0-ით. აპი კითხულობს ყოველკვირეულ ასლს Cloudbase Predictor-ის ვებსაიტიდან.</string>
+    <string name="about_town_search_label">დასახლებების ძებნა</string>
+    <string name="about_town_search_detail">რუკის ძებნაში დასახლებების სახელები მოდის Open-Meteo-ს გეოკოდირების API-დან, რომელიც GeoNames-ის მონაცემებს იყენებს.</string>
     <string name="about_map_services_label">რუკის სერვისები და გამოსახულებები</string>
     <string name="about_openfreemap">OpenFreeMap</string>
     <string name="about_opentopomap">OpenTopoMap</string>
@@ -153,7 +155,10 @@
 
     <!-- Forecast information messages -->
     <string name="forecast_no_thermals">სამწუხაროდ, თერმიკი მოსალოდნელი არ არის.</string>
-    <string name="forecast_map_update_too_frequent">პროგნოზი არ განახლდა: დაელოდეთ %1$.1f წამს, სანამ რუკას ხელახლა გადააადგილებთ.</string>
+    <plurals name="forecast_map_updates_in_seconds">
+        <item quantity="one">პროგნოზი განახლდება %1$d წამში</item>
+        <item quantity="other">პროგნოზი განახლდება %1$d წამში</item>
+    </plurals>
     <string name="forecast_map_update_too_close">პროგნოზი არ განახლდა: გადაინაცვლეთ მიმდინარე პროგნოზის წერტილიდან მინიმუმ %1$d მ.</string>
 
     <!-- Forecast summary -->
@@ -230,6 +235,7 @@
     <string name="chart_cloud_low">დაბალი</string>
     <string name="chart_rain">წვიმა</string>
     <string name="chart_wind_no_data">ამ სიმაღლეებზე ქარის მონაცემები არ არის.</string>
+    <string name="chart_data_missing">ამ გრაფიკისთვის მონაცემები აკლია.</string>
     <string name="chart_wind_calm">უქარო</string>
     <string name="chart_wind_gusts">ბიძგები</string>
     <string name="chart_parcel">ნაწილაკი</string>
@@ -271,7 +277,7 @@
     <string name="help_thermic_pressure_levels_line">ნაცრისფერი წყვეტილი – წნევის დაუმუშავებელი დონეები</string>
 
     <!-- Help dialog - Skew-T -->
-    <string name="help_stuve_title">Skew-T log-P დიაგრამა</string>
+    <string name="help_stuve_title">Stüve დიაგრამა (Skew-T log-P)</string>
     <string name="help_stuve_summary">ვერტიკალური ზონდირება ერთი პროგნოზის საათისთვის. სიმაღლე იზრდება ზევით; წნევა მცირდება ზევით.</string>
     <string name="help_stuve_lines_title">ხაზები:</string>
     <string name="help_stuve_temperature_line">წითელი – ჰაერის ტემპერატურა</string>
@@ -412,4 +418,13 @@
     <string name="places_today">დღეს, %1$s</string>
     <string name="places_yesterday">გუშინ, %1$s</string>
     <string name="places_best_directions">საუკეთესო %1$s</string>
+    <string name="map_search_placeholder">ადგილების ძებნა</string>
+    <string name="map_search_hint">რჩეულები, ასაფრენი ადგილები და დასახლებები. დასახლებებს Open-Meteo-ში ვეძებთ.</string>
+    <string name="map_search_searching">ძებნა…</string>
+    <string name="map_search_nothing_found">„%1$s“ ვერ მოიძებნა</string>
+    <string name="map_search_towns_offline">კავშირი არ არის: მხოლოდ რჩეულები და ასაფრენი ადგილები</string>
+    <string name="map_search_towns_failed">დასახლებების ძებნა ახლა ვერ მოხერხდა</string>
+    <string name="map_search_town">დასახლება</string>
+    <string name="cd_map_search_close">ძებნის დახურვა</string>
+    <string name="cd_map_search_clear">ძებნის გასუფთავება</string>
 </resources>

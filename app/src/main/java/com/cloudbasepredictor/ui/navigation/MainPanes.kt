@@ -38,11 +38,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.model.ForecastMapLocation
+import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
+import com.cloudbasepredictor.ui.panes.ClosedMapEffect
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.ForecastMapPanes
 import com.cloudbasepredictor.ui.panes.MainNavigationItem
 import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.PaneArrangement
 import com.cloudbasepredictor.ui.panes.PaneBorder
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.panes.VisiblePanes
 import com.cloudbasepredictor.ui.screens.forecast.ForecastCloseButton
 import com.cloudbasepredictor.ui.screens.map.MapPane
@@ -111,6 +117,7 @@ private fun mainNavigationLabels(): (MainNavigationItem) -> String {
 internal fun MapAndPanes(
     navigator: PaneNavigator,
     forecasts: ForecastPages,
+    mapLoader: RestingMapLoader,
     map: @Composable (MapPane?) -> Unit,
     isMapPageShown: Boolean,
 ) {
@@ -143,7 +150,8 @@ internal fun MapAndPanes(
             ),
             forecast = {
                 Box(Modifier.withoutInsets(WindowInsetsSides.Bottom, isStacked)) {
-                    ForecastPane(navigator, forecasts, canClose = navigator.canClose(MainNavigationItem.FORECAST))
+                    val canClose = navigator.canClose(MainNavigationItem.FORECAST)
+                    ForecastPane(navigator, forecasts, mapLoader, canClose)
                 }
             },
             map = {
@@ -153,7 +161,7 @@ internal fun MapAndPanes(
                         LocalLifecycleOwner provides mapLifecycle,
                     ) {
                         savedMap.SaveableStateProvider(mapEntry.id) {
-                            map(arrangement?.let(navigator::mapPane))
+                            map(arrangement?.let { navigator.mapPane(it, mapLoader) })
                         }
                     }
                 }
@@ -163,12 +171,40 @@ internal fun MapAndPanes(
     }
 }
 
-private fun PaneNavigator.mapPane(arrangement: PaneArrangement) = MapPane(
+/**
+ * For the map pane and for the map panel of the forecast, which a turn of the phone swaps: a stop of one also loads
+ * without it, until the forecast leaves the screen.
+ */
+@Composable
+internal fun rememberForecastMapLoader(navigator: PaneNavigator, loads: ForecastMapLoads): RestingMapLoader {
+    val isPane = navigator.layout.arrangement != null
+    val isForecastShown = if (isPane) {
+        navigator.isPanePageOnTop && navigator.visiblePanes.forecast
+    } else {
+        navigator.isForecastOnTop
+    }
+    val place = navigator.place.takeIf { isForecastShown }
+    val loader = rememberRestingMapLoader(
+        loads = loads,
+        forecastKey = place == null,
+        onLoad = { navigator.forecastEntry?.moveForecastTo(PlaceLocation(it.latitude, it.longitude)) },
+    )
+    ClosedMapEffect(
+        loader = loader,
+        openings = loads.openings,
+        place = place?.let { ForecastMapLocation(it.latitude, it.longitude) },
+        // Without the rail the panel is there, also closed, and listens itself.
+        isMapShown = isPane && navigator.visiblePanes.map || !navigator.layout.hasNavigationRail,
+    )
+    return loader
+}
+
+private fun PaneNavigator.mapPane(arrangement: PaneArrangement, loader: RestingMapLoader) = MapPane(
     place = place,
     isForecastOpen = visiblePanes.forecast,
     isBelowForecast = visiblePanes.areBoth && !arrangement.isSideBySide,
     onClose = ::closeMap.takeIf { canClose(MainNavigationItem.MAP) },
-    onPlaceMoved = { location -> forecastEntry?.moveForecastTo(location) },
+    loader = loader,
 )
 
 /** That edge of the window belongs to the other pane. */
@@ -177,7 +213,12 @@ private fun Modifier.withoutInsets(side: WindowInsetsSides, isInner: Boolean): M
 }
 
 @Composable
-private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, canClose: Boolean) {
+private fun ForecastPane(
+    navigator: PaneNavigator,
+    forecasts: ForecastPages,
+    mapLoader: RestingMapLoader,
+    canClose: Boolean,
+) {
     val entry = navigator.forecastEntry
     val place = navigator.place
     if (entry == null || place == null) {
@@ -194,7 +235,7 @@ private fun ForecastPane(navigator: PaneNavigator, forecasts: ForecastPages, can
                 placeLocation = place,
                 onOpenMap = navigator::openMap,
                 onPlaceLocationChanged = navigator::openForecast,
-                onMapLocationChanged = entry::moveForecastTo,
+                mapLoader = mapLoader,
                 layout = navigator.layout,
                 onClose = navigator::closeForecast.takeIf { canClose },
                 isBesideMap = navigator.visiblePanes.areBoth,
