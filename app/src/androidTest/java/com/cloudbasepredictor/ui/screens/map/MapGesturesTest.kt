@@ -1,7 +1,5 @@
 package com.cloudbasepredictor.ui.screens.map
 
-import android.view.View
-import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -33,6 +31,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.findMapView
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
@@ -430,8 +429,7 @@ class MapGesturesTest {
         val coordinates = AtomicReference<ShellSwipeCoordinates>()
 
         composeRule.runOnIdle {
-            val contentView = composeRule.activity.findViewById<View>(android.R.id.content)
-            val mapView = requireNotNull(contentView.findMapView()) {
+            val mapView = requireNotNull(composeRule.activity.findMapView()) {
                 "MapView should be present before swiping"
             }
             val location = IntArray(2)
@@ -567,18 +565,6 @@ class MapGesturesTest {
                 abs(before.target.longitude - after.target.longitude) > CAMERA_MOVE_EPSILON_DEGREES
         }
     }
-}
-
-private fun View.findMapView(): MapView? {
-    if (this is MapView) return this
-    if (this !is ViewGroup) return null
-
-    for (index in 0 until childCount) {
-        val childMapView = getChildAt(index).findMapView()
-        if (childMapView != null) return childMapView
-    }
-
-    return null
 }
 
 @Preview(showBackground = true)

@@ -462,7 +462,6 @@
     <ID>ReturnCount:MapLayerRepository.kt:SharedPrefsMapLayerRepository$private fun loadLayerPreference: MapLayerPreference</ID>
     <ID>ReturnCount:MapMarkerLayerData.kt:private fun favoritePlacesWithSelected: List&lt;SavedPlace&gt;</ID>
     <ID>ReturnCount:MapMarkerLayerData.kt:private fun launchSitesWithSelected: List&lt;ParaglidingLaunchSite&gt;</ID>
-    <ID>ReturnCount:MapScreenTest.kt:private fun View.findMapView: MapView?</ID>
     <ID>ReturnCount:MapStartupRepository.kt:SharedPrefsMapStartupRepository$private fun loadStartWithFavorites: Boolean</ID>
     <ID>ReturnCount:MapViewModel.kt:MapViewModel$fun loadLaunchSitesForVisibleBounds</ID>
     <ID>ReturnCount:ParcelAnalysis.kt:fun interpolateHeightKmAtPressure: Float?</ID>
