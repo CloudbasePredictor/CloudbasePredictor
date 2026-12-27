@@ -106,6 +106,7 @@ fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUi
         isStale = input.isStale,
         refreshError = input.refreshError,
         foehn = foehn?.foehn,
+        isTerrainMissing = input.hourlyData.isTerrainMissing,
     )
 }
 

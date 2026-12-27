@@ -1,15 +1,19 @@
 package com.cloudbasepredictor.data.terrain
 
+import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,12 +22,27 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlin.time.TimeSource
+
+/** What is known of the terrain around a place. */
+data class PlaceTerrain(
+    /** Null while the heights are not there. */
+    val heightsM: List<Double>?,
+    /** True from a failed download until the heights are there; false on the first request and without a file. */
+    val isMissing: Boolean = false,
+)
+
+/** This forecast calculated with [terrain]. */
+fun HourlyForecastData.withTerrain(terrain: PlaceTerrain): HourlyForecastData =
+    copy(terrainHeightsM = terrain.heightsM, isTerrainMissing = terrain.isMissing)
 
 /**
  * The terrain heights around places. They never change, so they are kept apart from the forecasts of a place, which
  * expire. On flat land they are [FLAT_TERRAIN_HEIGHTS], and outside the terrain grid null; neither takes a request.
  *
  * A place is known by its coordinates rounded to four decimals (about 10 m), like the forecasts of a place.
+ *
+ * After a failure the shown place asks again, each time later, see [observe]; the wait is that of the cell.
  */
 class TerrainHeightsRepository(
     private val storage: KeyValueStorage,
@@ -32,56 +51,94 @@ class TerrainHeightsRepository(
     private val favoritePlaces: suspend () -> List<SavedPlace>,
     /** Outlives the screens: an answer on its way is kept although the user moved on. */
     private val scope: CoroutineScope,
+    nowMillis: () -> Long,
+    timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     private val known by lazy { MutableStateFlow(readStorage()) }
 
-    /** The last request of each place that has no heights yet. */
+    private val failures = TerrainFailures(nowMillis, timeSource)
+
+    /** The requests on their way, by place. */
     private val requests = mutableMapOf<String, Job>()
     private val mutex = Mutex()
 
     /** The heights that are there without a request. */
     fun saved(latitude: Double, longitude: Double): List<Double>? = known.value.heightsAt(latitude, longitude)
 
+    /** What is known around a place without a request. */
+    fun current(latitude: Double, longitude: Double): PlaceTerrain =
+        terrainAt(latitude, longitude, known.value, failures.cells.value.keys)
+
     /**
-     * Asks for the heights around a place whose forecast is being downloaded, unless they are there or on their way.
-     * Only this asks again after a failure. Does not wait for the answer.
+     * Asks for the heights around a place whose forecast is being downloaded, unless they are there or on their way;
+     * after a failure at once. Does not wait for the answer.
      */
     suspend fun askWithForecast(latitude: Double, longitude: Double) {
-        request(latitude, longitude, again = true)
+        request(latitude, longitude, evenBeforeRetry = true)
     }
 
-    /** The heights around the place of a shown forecast: null first when they are not there yet. */
-    fun observe(latitude: Double, longitude: Double): Flow<List<Double>?> =
-        known.map { it.heightsAt(latitude, longitude) }.distinctUntilChanged().transform { heights ->
-            emit(heights)
-            if (heights == null) request(latitude, longitude, again = false)
+    /**
+     * The terrain around the place of a shown forecast. While this is collected and the heights are not there, it
+     * asks for them, after each failure later: collect it only while the forecast is seen.
+     */
+    fun observe(latitude: Double, longitude: Double): Flow<PlaceTerrain> = channelFlow {
+        send(current(latitude, longitude))
+        launch { askWhileUnknown(latitude, longitude) }
+        combine(known, failures.cells) { heights, failed -> terrainAt(latitude, longitude, heights, failed.keys) }
+            .collect { send(it) }
+    }.distinctUntilChanged()
+
+    private suspend fun askWhileUnknown(latitude: Double, longitude: Double) {
+        val cell = cellWithFile(latitude, longitude) ?: return
+        known.map { it.heightsAt(latitude, longitude) == null }.distinctUntilChanged().collectLatest { isUnknown ->
+            while (isUnknown) {
+                val waitMillis = failures.waitMillis(cell)
+                if (waitMillis > 0) {
+                    // In steps: another request can change the wait, and a delay stands still while the device sleeps.
+                    delay(waitMillis.coerceAtMost(WAIT_STEP_MILLIS))
+                } else {
+                    request(latitude, longitude)?.join() ?: break
+                }
+            }
         }
+    }
 
     /**
      * The heights of a place whose forecast is not on the screen, such as one the list of places loads: asked for
-     * like in [observe], waited for at most [timeoutMillis]; null when they did not come.
+     * unless a failure was just before, waited for at most [timeoutMillis]; null when they did not come.
      */
     suspend fun awaitHeights(
         latitude: Double,
         longitude: Double,
         timeoutMillis: Long = AWAIT_MILLIS,
     ): List<Double>? = saved(latitude, longitude) ?: run {
-        withTimeoutOrNull(timeoutMillis) { request(latitude, longitude, again = false)?.join() }
+        withTimeoutOrNull(timeoutMillis) { request(latitude, longitude)?.join() }
         saved(latitude, longitude)
     }
 
-    /** The request of the place, on its way or ended; null when there is nothing to ask for. */
-    private suspend fun request(latitude: Double, longitude: Double, again: Boolean): Job? = mutex.withLock {
-        val isMissing = saved(latitude, longitude) == null
-        if (!isMissing || terrainCoverage(latitude, longitude) != TerrainCoverage.FILE) return null
+    /** The request of the place on its way; null when there is nothing to ask for now. */
+    private suspend fun request(
+        latitude: Double,
+        longitude: Double,
+        evenBeforeRetry: Boolean = false,
+    ): Job? = mutex.withLock {
+        val cell = cellWithFile(latitude, longitude)
+        if (cell == null || saved(latitude, longitude) != null) return null
         val key = placeKey(latitude, longitude)
-        requests[key]?.takeIf { it.isActive || !again }
-            ?: scope.launch { fetch(latitude, longitude)?.let { save(key, it) } }.also { requests[key] = it }
+        requests[key]?.takeIf { it.isActive }?.let { return it }
+        if (!evenBeforeRetry && failures.waitMillis(cell) > 0) return null
+        // Places of one cell share the download, and so its failure.
+        val failuresBefore = failures.count(cell)
+        scope.launch {
+            val heights = fetch(latitude, longitude)
+            if (heights == null) {
+                failures.add(cell, failuresBefore + 1)
+            } else {
+                save(key, heights)
+                failures.remove(cell)
+            }
+        }.also { requests[key] = it }
     }
-
-    private fun Map<String, List<Double>>.heightsAt(latitude: Double, longitude: Double): List<Double>? =
-        this[placeKey(latitude, longitude)]
-            ?: FLAT_TERRAIN_HEIGHTS.takeIf { terrainCoverage(latitude, longitude) == TerrainCoverage.FLAT }
 
     private suspend fun save(key: String, heights: List<Double>) = mutex.withLock {
         // Read again: another browser tab may have saved places since.
@@ -113,9 +170,27 @@ class TerrainHeightsRepository(
 
         /** About 40 kB of text. */
         const val MAX_PLACES = 200
+        private const val WAIT_STEP_MILLIS = 60_000L
         private const val STORAGE_KEY = "terrain_heights"
         private val HEIGHTS_BY_PLACE = MapSerializer(String.serializer(), ListSerializer(Double.serializer()))
-
-        private fun placeKey(latitude: Double, longitude: Double) = SavedPlace.fromCoordinates(latitude, longitude).id
     }
+}
+
+private fun placeKey(latitude: Double, longitude: Double) = SavedPlace.fromCoordinates(latitude, longitude).id
+
+private fun Map<String, List<Double>>.heightsAt(latitude: Double, longitude: Double): List<Double>? =
+    this[placeKey(latitude, longitude)]
+        ?: FLAT_TERRAIN_HEIGHTS.takeIf { terrainCoverage(latitude, longitude) == TerrainCoverage.FLAT }
+
+private fun cellWithFile(latitude: Double, longitude: Double): TerrainCell? =
+    TerrainCell.at(latitude, longitude)?.takeIf { it.coverage == TerrainCoverage.FILE }
+
+private fun terrainAt(
+    latitude: Double,
+    longitude: Double,
+    known: Map<String, List<Double>>,
+    failed: Set<TerrainCell>,
+): PlaceTerrain {
+    val heights = known.heightsAt(latitude, longitude)
+    return PlaceTerrain(heights, isMissing = heights == null && cellWithFile(latitude, longitude) in failed)
 }

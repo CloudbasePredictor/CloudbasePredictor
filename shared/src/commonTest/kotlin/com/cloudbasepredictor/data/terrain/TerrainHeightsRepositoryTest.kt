@@ -9,12 +9,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TerrainHeightsRepositoryTest {
@@ -26,10 +32,10 @@ class TerrainHeightsRepositoryTest {
     @Test
     fun heightsOfANewPlaceFollowOnceAndAreKeptForGood() = runTest {
         val repository = repository()
-        val seen = mutableListOf<List<Double>?>()
+        val seen = mutableListOf<PlaceTerrain>()
         backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).toList(seen) }
         runCurrent()
-        assertEquals(listOf(null, HEIGHTS), seen)
+        assertEquals(listOf(PlaceTerrain(null), PlaceTerrain(HEIGHTS)), seen)
 
         show(repository)
         // Another start of the app, and a position that rounds to the same place.
@@ -59,10 +65,11 @@ class TerrainHeightsRepositoryTest {
         val repository = repository()
 
         assertEquals(FLAT_TERRAIN_HEIGHTS, repository.saved(52.4, 13.1))
-        assertEquals(FLAT_TERRAIN_HEIGHTS, repository.observe(52.4, 13.1).first())
+        assertEquals(PlaceTerrain(FLAT_TERRAIN_HEIGHTS), repository.observe(52.4, 13.1).first())
         repository.askWithForecast(52.4, 13.1)
         assertNull(repository.saved(84.5, 13.1))
-        assertNull(repository.observe(84.5, 13.1).first())
+        show(repository, 84.5)
+        assertEquals(PlaceTerrain(null), repository.current(84.5, 13.1))
         assertNull(repository.awaitHeights(84.5, 13.1))
         repository.askWithForecast(84.5, 13.1)
         runCurrent()
@@ -134,20 +141,109 @@ class TerrainHeightsRepositoryTest {
     }
 
     @Test
-    fun failureIsRepeatedOnlyWithTheNextForecast() = runTest {
-        answer = { null }
+    fun missingFromTheFailureUntilTheHeightsAreThere() = runTest {
+        val answers = List(3) { CompletableDeferred<List<Double>?>() }
+        answer = { answers[requests - 1].await() }
+        val repository = repository()
+        val seen = mutableListOf<PlaceTerrain>()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).toList(seen) }
+        runCurrent()
+        // The first request is on its way: nothing is wrong yet.
+        assertEquals(listOf(PlaceTerrain(null)), seen)
+
+        answers[0].complete(null)
+        runCurrent()
+        assertEquals(PlaceTerrain(null, isMissing = true), seen.last())
+
+        // The mark stays through the next request and its failure.
+        advanceTimeBy(30.seconds)
+        runCurrent()
+        assertEquals(2, requests)
+        answers[1].complete(null)
+        advanceTimeBy(1.minutes)
+        runCurrent()
+        assertEquals(3, requests)
+        answers[2].complete(HEIGHTS)
+        runCurrent()
+
+        assertEquals(
+            listOf(PlaceTerrain(null), PlaceTerrain(null, isMissing = true), PlaceTerrain(HEIGHTS)),
+            seen,
+        )
+        advanceTimeBy(1.hours)
+        assertEquals(3, requests)
+    }
+
+    @Test
+    fun aShownPlaceAsksAgainAfterEachFailureLaterAndLater() = runTest {
+        val asked = mutableListOf<Long>()
+        answer = {
+            asked += testScheduler.currentTime / 1000
+            null
+        }
         val repository = repository()
 
-        repository.askWithForecast(LATITUDE, LONGITUDE)
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        advanceTimeBy(20.minutes)
+
+        assertEquals(listOf<Long>(0, 30, 90, 210, 450, 750, 1050), asked)
+    }
+
+    @Test
+    fun aHiddenForecastAsksForNothingAndTheWaitGoesOn() = runTest {
+        answer = { null }
+        val repository = repository()
         show(repository)
-        show(repository)
-        assertNull(repository.awaitHeights(LATITUDE, LONGITUDE))
         assertEquals(1, requests)
+
+        // Shown again too early, also another place of the same cell, by the screen and by the list.
+        advanceTimeBy(20.seconds)
+        show(repository)
+        show(repository, placeLatitude(1))
+        assertNull(repository.awaitHeights(LATITUDE, LONGITUDE))
+        assertTrue(repository.current(placeLatitude(1), LONGITUDE).isMissing)
+        assertEquals(1, requests)
+
+        advanceTimeBy(1.hours)
+        assertEquals(1, requests)
+        show(repository)
+        assertEquals(2, requests)
+    }
+
+    @Test
+    fun aNewForecastAsksAtOnceAlsoDuringTheWait() = runTest {
+        answer = { null }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        runCurrent()
 
         answer = { HEIGHTS }
         repository.askWithForecast(LATITUDE, LONGITUDE)
         runCurrent()
+
+        assertEquals(PlaceTerrain(HEIGHTS), repository.current(LATITUDE, LONGITUDE))
+        // The other places of the cell can ask at once again.
+        assertFalse(repository.current(placeLatitude(1), LONGITUDE).isMissing)
+        advanceTimeBy(1.hours)
         assertEquals(2, requests)
+    }
+
+    @Test
+    fun aFailedRequestOfTwoPlacesOfACellCountsOnce() = runTest {
+        val gate = CompletableDeferred<List<Double>?>()
+        answer = { gate.await() }
+        val repository = repository()
+        repository.askWithForecast(LATITUDE, LONGITUDE)
+        repository.askWithForecast(placeLatitude(1), LONGITUDE)
+        runCurrent()
+        gate.complete(null)
+        runCurrent()
+        assertEquals(2, requests)
+
+        answer = { HEIGHTS }
+        advanceTimeBy(30.seconds)
+        show(repository)
+
         assertEquals(HEIGHTS, repository.saved(LATITUDE, LONGITUDE))
     }
 
@@ -223,6 +319,8 @@ class TerrainHeightsRepositoryTest {
         },
         favoritePlaces = { favorites },
         scope = backgroundScope,
+        nowMillis = { testScheduler.currentTime },
+        timeSource = testScheduler.timeSource,
     )
 
     /** Shows a forecast of the place, then leaves it. */

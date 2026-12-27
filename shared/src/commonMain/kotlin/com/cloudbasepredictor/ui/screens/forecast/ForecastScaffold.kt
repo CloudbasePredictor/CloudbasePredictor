@@ -148,6 +148,7 @@ fun ForecastScaffold(
                         messages = messages,
                         altitudeChartModifier = altitudeChartModifier,
                         onOpenFoehn = { openDialog = ForecastDialog.FOEHN },
+                        onOpenHelp = { openDialog = ForecastDialog.HELP },
                         // Beside the controls nothing above the chart keeps it from under the status bar.
                         topInsets = if (controls == ForecastControls.BESIDE_CHART) {
                             WindowInsets.statusBars
@@ -285,6 +286,7 @@ private fun ForecastChartArea(
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
     onOpenFoehn: () -> Unit,
+    onOpenHelp: () -> Unit,
     /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
     modifier: Modifier = Modifier,
@@ -315,6 +317,7 @@ private fun ForecastChartArea(
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
                     onOpenFoehn = onOpenFoehn,
+                    onOpenHelp = onOpenHelp,
                 )
             }
         }

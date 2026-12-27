@@ -107,6 +107,7 @@ internal object ForecastViewModelFixtures {
         savedState = savedState,
         placesOverviewSource = placesOverviewSource,
         deviceLocationState = deviceLocationState,
+        terrainMessages = TerrainMessages(),
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

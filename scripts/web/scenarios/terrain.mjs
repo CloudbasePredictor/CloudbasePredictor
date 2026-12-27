@@ -1,7 +1,18 @@
+import { fingerprintDifferenceRatio } from "../chart-pixels.mjs";
 import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_LOCATION, TERRAIN_STORAGE_KEY, config } from "../lib/config.mjs";
-import { evaluate, waitForExpression } from "../lib/page.mjs";
+import { advancePageClock } from "../lib/page-clock.mjs";
+import {
+  accessibilitySnapshot,
+  clickControlWithMouse,
+  evaluate,
+  findAccessibleControl,
+  findAccessibleNode,
+  pressKey,
+  waitForExpression,
+} from "../lib/page.mjs";
+import { captureRendererVisualMetrics } from "../lib/pixels.mjs";
 import { delay } from "../lib/util.mjs";
 
 // Places in one cell of the terrain grid share the request for its file, a place asks once and not again after a
@@ -47,4 +58,93 @@ export async function exerciseTerrainRequests(client, appUrl, apiMocks) {
   check("flat land takes no terrain request", requestsFor("48/11") === 0, `${requestsFor("48/11")} requests`);
   apiMocks.location = MOCK_LOCATION;
   return { mountains: requestsFor("46/11"), flat: requestsFor("48/11") };
+}
+
+const WITHOUT_TERRAIN = "Thermals calculated without surrounding terrain";
+const TERRAIN_ROW = "Surrounding terrain - not loaded yet";
+// Longer waits of the page are cut to a second: the app looks at the clock then, which the check moves. The message
+// stays its ten seconds.
+const CUT_WAIT_MILLIS = 20_000;
+
+// The file of the terrain does not load: the thermic chart has its mark, the message comes once, and a click on the
+// mark opens the help that says what is missing. The file is asked for again half a minute later, but not in a hidden
+// tab; with it the chart changes and mark and message go.
+export async function exerciseMissingTerrain(client, appUrl, apiMocks) {
+  const { interactionTimeoutMillis: timeout, forecastReadyTimeoutMillis } = config.browser;
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
+  await client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{
+      const wait = window.setTimeout.bind(window);
+      window.setTimeout = (task, millis, ...rest) => wait(task, millis >= ${CUT_WAIT_MILLIS} ? 1_000 : millis, ...rest);
+      let visibility = "visible";
+      Object.defineProperty(document, "visibilityState", { get: () => visibility });
+      window.gateSetVisibility = (value) => {
+        visibility = value;
+        document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+      };
+    }`,
+  });
+  const readings = async () => {
+    const nodes = await accessibilitySnapshot(client);
+    return {
+      mark: findAccessibleControl(nodes, WITHOUT_TERRAIN) !== undefined,
+      message: nodes.some(({ role, name }) => role !== "button" && name.trim() === WITHOUT_TERRAIN),
+    };
+  };
+  const showView = (view) => evaluate(client, `location.hash = location.hash.replace(/view=[^&]*/u, "view=${view}")`);
+  const setTab = (visibility) => evaluate(client, `window.gateSetVisibility("${visibility}")`);
+  const requests = () => apiMocks.terrainRequests.length;
+
+  apiMocks.terrainDown = true;
+  await openWithFavorites(client, url, { width: 360, height: 740 });
+  await waitForForecastReady(client, forecastReadyTimeoutMillis, "forecast without its terrain");
+  await checkEventually("a failed terrain file shows the mark and the message", readings, ({ mark, message }) => mark && message);
+  check("the terrain is asked for once at first", requests() === 1, `${requests()} requests`);
+
+  await showView("wind");
+  await checkEventually("the wind chart has neither mark nor message", readings, ({ mark, message }) => !mark && !message);
+  await showView("thermic");
+  await checkEventually("the mark comes back with the thermic chart", readings, ({ mark }) => mark);
+  await delay(500);
+  check("the message is not repeated", !(await readings()).message);
+
+  await clickControlWithMouse(client, WITHOUT_TERRAIN, timeout);
+  await checkEventually(
+    "a click on the mark opens the help that names the missing terrain",
+    async () => findAccessibleNode(await accessibilitySnapshot(client), TERRAIN_ROW) !== undefined,
+    Boolean,
+  );
+  await pressKey(client, "Escape", 27);
+  await checkEventually(
+    "Escape closes the help",
+    async () => findAccessibleNode(await accessibilitySnapshot(client), TERRAIN_ROW) === undefined,
+    Boolean,
+  );
+  await delay(500);
+  const before = await captureRendererVisualMetrics(client, rendererName);
+
+  apiMocks.terrainDown = false;
+  await setTab("hidden");
+  await advancePageClock(client, 31_000);
+  await delay(3_000);
+  check("a hidden tab does not ask for the terrain", requests() === 1, `${requests()} requests`);
+  await setTab("visible");
+  await checkEventually("the terrain is asked for again", requests, (count) => count === 2);
+  await checkEventually("the mark goes with the heights", readings, ({ mark, message }) => !mark && !message);
+  await delay(500);
+  const after = await captureRendererVisualMetrics(client, rendererName);
+  const difference = fingerprintDifferenceRatio(before.fingerprint, after.fingerprint);
+  check("the open chart is calculated again with the terrain", difference > 0.02, `${difference}`);
+
+  // The message goes by itself when the heights come while it is on the screen.
+  await evaluate(client, `localStorage.removeItem(${JSON.stringify(TERRAIN_STORAGE_KEY)})`);
+  apiMocks.terrainDown = true;
+  await client.send("Page.reload");
+  await waitForForecastReady(client, forecastReadyTimeoutMillis, "forecast without its terrain again");
+  await checkEventually("the message comes again after a new start", readings, ({ message }) => message);
+  apiMocks.terrainDown = false;
+  await advancePageClock(client, 31_000);
+  await checkEventually("the message goes with the heights", readings, ({ mark, message }) => !mark && !message, 6_000);
+  return { terrainRequests: requests() };
 }

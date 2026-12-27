@@ -443,6 +443,7 @@ private fun WebPanes(content: WebAppContent) {
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
                 stuveHours = environment.stuveHours,
+                terrainMessages = environment.terrainMessages,
                 onOpenMap = navigation::openMap,
                 onClose = {
                     content.onForecastClosed()

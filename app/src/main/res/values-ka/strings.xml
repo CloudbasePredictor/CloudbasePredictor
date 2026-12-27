@@ -263,6 +263,8 @@
     <string name="chart_cloud_base">ღრუბლის ფუძე</string>
     <string name="chart_cumulus_possible_from">შესაძლო გროვა ღრუბლები, სიმაღლიდან</string>
     <string name="chart_diagnostics">დიაგნ.</string>
+    <string name="chart_without_terrain">რელიეფის გარეშე</string>
+    <string name="chart_calculated_without_terrain">თერმიკა გამოთვლილია რელიეფის გარეშე</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">თერმიკის პროგნოზის დახმარება</string>
@@ -318,6 +320,8 @@
     <string name="help_model_label">ამინდის მოდელი</string>
     <string name="help_data_downloaded_label">მონაცემები ჩამოტვირთულია</string>
     <string name="help_model_run_label">მოდელის გაშვება</string>
+    <string name="help_terrain_label">მიმდებარე რელიეფი</string>
+    <string name="help_terrain_not_loaded">ჯერ არ ჩატვირთულა</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">მონაცემთა ბაზის შეცდომა</string>

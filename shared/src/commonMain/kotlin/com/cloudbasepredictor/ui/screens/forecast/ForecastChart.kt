@@ -42,6 +42,7 @@ internal fun ForecastChart(
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
     onOpenFoehn: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
 ) {
     AnimatedContent(
         targetState = uiState.selectedForecastMode,
@@ -64,6 +65,8 @@ internal fun ForecastChart(
                     overlayBackHandler = overlayBackHandler,
                     foehnStrings = strings.foehn,
                     onOpenFoehn = onOpenFoehn,
+                    openHelp = strings.openHelp,
+                    onOpenHelp = onOpenHelp,
                     modifier = altitudeModifier.semantics {
                         chartRequestedModel?.let { this[ChartRequestedModelKey] = it }
                     },

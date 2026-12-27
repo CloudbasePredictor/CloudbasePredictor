@@ -37,6 +37,8 @@ val englishForecastChartStrings = ForecastChartStrings(
     cloudBase = "Cloud base",
     cumulusPossibleFrom = "Cumulus possible from",
     diagnostics = "Diag",
+    withoutTerrain = "without terrain",
+    calculatedWithoutTerrain = "Thermals calculated without surrounding terrain",
 )
 
 val germanForecastChartStrings = ForecastChartStrings(
@@ -73,6 +75,8 @@ val germanForecastChartStrings = ForecastChartStrings(
     cloudBase = "Wolkenbasis",
     cumulusPossibleFrom = "Cumulus möglich ab",
     diagnostics = "Diagnose",
+    withoutTerrain = "ohne Gelände",
+    calculatedWithoutTerrain = "Thermik ohne umliegendes Gelände berechnet",
 )
 
 val spanishForecastChartStrings = ForecastChartStrings(
@@ -109,6 +113,8 @@ val spanishForecastChartStrings = ForecastChartStrings(
     cloudBase = "Base de nubes",
     cumulusPossibleFrom = "Cúmulos posibles desde",
     diagnostics = "Diagn.",
+    withoutTerrain = "sin relieve",
+    calculatedWithoutTerrain = "Térmicas calculadas sin el relieve de alrededor",
 )
 
 val frenchForecastChartStrings = ForecastChartStrings(
@@ -145,6 +151,8 @@ val frenchForecastChartStrings = ForecastChartStrings(
     cloudBase = "Base des nuages",
     cumulusPossibleFrom = "Cumulus possibles à partir de",
     diagnostics = "Diagn.",
+    withoutTerrain = "sans relief",
+    calculatedWithoutTerrain = "Thermiques calculés sans le relief alentour",
 )
 
 val portugueseForecastChartStrings = ForecastChartStrings(
@@ -181,6 +189,8 @@ val portugueseForecastChartStrings = ForecastChartStrings(
     cloudBase = "Base das nuvens",
     cumulusPossibleFrom = "Cúmulos possíveis a partir de",
     diagnostics = "Diagn.",
+    withoutTerrain = "sem relevo",
+    calculatedWithoutTerrain = "Térmicas calculadas sem o relevo em redor",
 )
 
 val russianForecastChartStrings = ForecastChartStrings(
@@ -217,4 +227,6 @@ val russianForecastChartStrings = ForecastChartStrings(
     cloudBase = "База облаков",
     cumulusPossibleFrom = "Возможны кучевые от",
     diagnostics = "Диагн.",
+    withoutTerrain = "без рельефа",
+    calculatedWithoutTerrain = "Термики рассчитаны без учёта рельефа",
 )

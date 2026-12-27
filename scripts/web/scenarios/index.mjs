@@ -49,7 +49,7 @@ import { exerciseSortByDistanceFromDevice } from "./sort-by-distance.mjs";
 import { exerciseStartup } from "./startup-page.mjs";
 import { exerciseStorageNotice } from "./storage-notice.mjs";
 import { exerciseStuveHour } from "./stuve-hour.mjs";
-import { exerciseTerrainRequests } from "./terrain.mjs";
+import { exerciseMissingTerrain, exerciseTerrainRequests } from "./terrain.mjs";
 import { exerciseTouch } from "./touch.mjs";
 import { exerciseUnresponsiveDatabase } from "./unresponsive-database.mjs";
 import { exerciseWideWindows } from "./wide-windows.mjs";
@@ -163,6 +163,11 @@ export const SCENARIOS = Object.freeze([
     name: "terrain",
     seconds: 8,
     run: ({ client, appUrl, apiMocks }) => exerciseTerrainRequests(client, appUrl, apiMocks),
+  },
+  {
+    name: "missing-terrain",
+    seconds: 20,
+    run: ({ client, appUrl, apiMocks }) => exerciseMissingTerrain(client, appUrl, apiMocks),
   },
   { name: "foehn", seconds: 27, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
   { name: "stuve-hour", seconds: 16, run: ({ client, appUrl, apiMocks }) => exerciseStuveHour(client, appUrl, apiMocks) },

@@ -56,6 +56,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -99,6 +100,7 @@ class ForecastViewModel(
     placesOverviewSource: PlacesOverviewSource,
     /** Where the map last saw the device, for the distances of the list of places. */
     deviceLocationState: DeviceLocationState,
+    terrainMessages: TerrainMessages,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -175,6 +177,9 @@ class ForecastViewModel(
             previous.generation == current.generation
     }
 
+    /** True while the shown forecast lacks its terrain, see [runPlacesOverview]. */
+    private val isTerrainMissing = MutableStateFlow(false)
+
     /** The shown forecast with its terrain; a change of the loading flags alone does not start it again. */
     private val observedForecast = targetLoad
         .map { load -> load.target to load.state.value }
@@ -186,7 +191,8 @@ class ForecastViewModel(
             } else {
                 forecastRepository.withTerrain(place, snapshot).map { ObservedForecast(target, it) }
             }
-        }.runningReduce { previous, current ->
+        }.onEach { isTerrainMissing.value = it.snapshot?.hourlyData?.isTerrainMissing == true }
+        .runningReduce { previous, current ->
             if (current.dated == null) current.copy(dated = previous.dated) else current
         }
 
@@ -343,6 +349,9 @@ class ForecastViewModel(
         initialValue = ForecastLoadingUiState(),
     )
 
+    /** True to say that the thermals are calculated without the terrain, false to take that away. */
+    val terrainMessage: Flow<Boolean> = terrainMessages.of(uiState)
+
     init {
         viewModelScope.launch { runPlacesOverview() }
         viewModelScope.launch {
@@ -399,11 +408,13 @@ class ForecastViewModel(
 
     /**
      * While the list of places is open it reads the saved forecasts again when the places, the model or the
-     * forecast on screen change, and every few minutes, so that the near places that got out of date load. A new
-     * data source or cleared caches forget its forecasts.
+     * forecast on screen change or get their terrain, and every few minutes, so that the near places that got out
+     * of date load. A new data source or cleared caches forget its forecasts.
      */
     private suspend fun runPlacesOverview() {
-        val shownForecast = targetLoad.map { it.state.value?.updatedAtUtcMillis }.distinctUntilChanged()
+        val shownForecast = combine(targetLoad, isTerrainMissing) { load, isMissing ->
+            load.state.value?.updatedAtUtcMillis to isMissing
+        }.distinctUntilChanged()
         var previousGeneration: ForecastCacheGeneration? = null
         combine(
             combine(isPlacesListShown, isScreenStarted) { shown, started -> shown && started },

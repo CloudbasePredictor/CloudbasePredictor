@@ -147,6 +147,8 @@ class PlacesOverviewViewModelTest {
             fetch = { _, _ -> HEIGHTS },
             favoritePlaces = { listOf(CURRENT, NEAR, FAR) },
             scope = CoroutineScope(Dispatchers.Unconfined),
+            nowMillis = clock::nowMillis,
+            timeSource = clock.timeSource,
         )
         val repository = ForecastModule.provideForecastRepository(
             openMeteoRemoteDataSource = OpenMeteoRemoteDataSource(api),

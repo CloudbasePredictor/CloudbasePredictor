@@ -13,9 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.ForecastMode
@@ -32,6 +36,7 @@ import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -87,6 +92,8 @@ fun ForecastRoute(
         }
     }
 
+    ShowTerrainMessage(viewModel.terrainMessage)
+
     val textLocales = LocalConfiguration.current.locales.toLanguageTags()
     LaunchedEffect(viewModel, textLocales) {
         viewModel.setTextLocales(textLocales)
@@ -130,6 +137,31 @@ fun ForecastRoute(
         },
         onLoadPlaceForecast = viewModel::loadPlaceForecast,
     )
+}
+
+/** Only while the app is in front; the toast goes when the heights arrive or the screen is left. */
+@Composable
+private fun ShowTerrainMessage(message: Flow<Boolean>) {
+    val context = LocalContext.current
+    val text = stringResource(R.string.chart_calculated_without_terrain)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(message, lifecycle, context, text) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var toast: Toast? = null
+            try {
+                message.collect { isShown ->
+                    toast?.cancel()
+                    toast = if (isShown) {
+                        Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).apply { show() }
+                    } else {
+                        null
+                    }
+                }
+            } finally {
+                toast?.cancel()
+            }
+        }
+    }
 }
 
 private val ForecastUiState.isLoading: Boolean

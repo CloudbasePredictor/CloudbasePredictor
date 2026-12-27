@@ -194,6 +194,7 @@ class ForecastViewModelTest {
                     savedState = SavedStateHandle(),
                     placesOverviewSource = NoPlacesOverviewSource,
                     deviceLocationState = DeviceLocationState(),
+                    terrainMessages = TerrainMessages(),
                 ) as T
             }
         }
@@ -316,6 +317,7 @@ class ForecastRouteInstrumentedTest {
         savedState = SavedStateHandle(),
         placesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState = DeviceLocationState(),
+        terrainMessages = TerrainMessages(),
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */
@@ -351,6 +353,7 @@ class ForecastRouteInstrumentedTest {
                 fetch = { _, _ -> null },
                 favoritePlaces = { emptyList() },
                 scope = CoroutineScope(Dispatchers.IO),
+                nowMillis = { nowMillis },
             ),
             modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = DatabaseErrorManager(context, healthPrefs),

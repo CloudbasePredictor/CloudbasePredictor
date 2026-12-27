@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.places.encodeForecastSummary
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
+import com.cloudbasepredictor.data.terrain.withTerrain
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
@@ -59,7 +60,7 @@ class DefaultForecastRepository(
             flowOf(snapshot)
         } else {
             terrain.observe(place.latitude, place.longitude)
-                .map { snapshot.copy(hourlyData = snapshot.hourlyData?.copy(terrainHeightsM = it)) }
+                .map { snapshot.copy(hourlyData = snapshot.hourlyData?.withTerrain(it)) }
         }
 
     override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? =

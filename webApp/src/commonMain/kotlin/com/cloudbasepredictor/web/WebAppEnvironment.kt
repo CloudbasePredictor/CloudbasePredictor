@@ -21,6 +21,7 @@ import com.cloudbasepredictor.ui.panes.ForecastMapPace
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
 import com.cloudbasepredictor.web.favorites.WebFavoritePlaceStore
+import com.cloudbasepredictor.ui.screens.forecast.TerrainMessages
 
 @Suppress("LongParameterList")
 class WebAppEnvironment(
@@ -40,6 +41,8 @@ class WebAppEnvironment(
     val chartViewportStore: ForecastChartViewportStore,
     /** The hours chosen on the Stüve charts. */
     val stuveHours: StuveHourStore,
+    /** Which places had the message about missing terrain, until the page is loaded again. */
+    val terrainMessages: TerrainMessages = TerrainMessages(),
     val panePreferences: PanePreferences,
     /** The places whose forecast was opened, for the Recent sheet of the map. */
     val recentPlaces: RecentPlacesStore,
