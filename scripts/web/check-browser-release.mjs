@@ -3024,15 +3024,43 @@ async function exerciseMapSearch(client, mapUrl, apiMocks) {
     check(`${width} px: the search stays closed after its back arrow, with its text`,
       !refocused.open && refocused.text === "Br", JSON.stringify(refocused));
 
-    // The focus moving on by Tab past the buttons of the bar closes the search.
+    // Another tab in front takes the focus of the page, but not the search.
     await clickPoint(client, await center(".cloudbase-map-search-input"));
-    await waitSearch(`({ open }) => open`, "search opened before Tab");
+    await waitSearch(`({ open }) => open`, "search opened before another tab");
+    const { targetId } = await client.send("Target.createTarget", { url: "about:blank" });
+    await waitForExpression(client, `document.visibilityState === "hidden"`, timeout, "another tab in front");
+    await delay(300);
+    const behind = await searchState();
+    await client.send("Target.closeTarget", { targetId });
+    await client.send("Page.bringToFront");
+    await waitForExpression(client, `document.hasFocus()`, timeout, "focus back from another tab");
+    await delay(300);
+    const returned = await searchState();
+    check(`${width} px: a switch to another tab and back keeps the search open`,
+      behind.open && returned.open && returned.focused, JSON.stringify({ behind, returned }));
+
+    // The focus moving out of the bar by Tab or Shift+Tab closes the search, also when the results scroll, which
+    // makes a box a stop of Tab by itself.
     const inBar = `document.querySelector(".cloudbase-map-search").contains(document.activeElement)`;
-    for (let step = 0; step < 4 && await evaluate(client, inBar); step++) await pressKey(client, "Tab", 9);
-    await waitForExpression(client, isClosed, timeout, "search closed by Tab").catch(() => {});
-    const tabbed = await searchState();
-    check(`${width} px: Tab out of the search bar closes the search`,
-      !(await evaluate(client, inBar)) && !tabbed.open, JSON.stringify(tabbed));
+    for (const { keys, modifiers, scrolls } of [
+      { keys: "Tab", modifiers: 0, scrolls: false },
+      { keys: "Tab", modifiers: 0, scrolls: true },
+      { keys: "Shift+Tab", modifiers: 8, scrolls: true },
+    ]) {
+      const label = `${keys} out of the search bar${scrolls ? " with results that scroll" : ""}`;
+      await clickPoint(client, await center(".cloudbase-map-search-input"));
+      await waitSearch(`({ open, rows }) => open && rows.length > 1`, `search opened before ${label}`);
+      if (scrolls) {
+        await evaluate(client, `Object.assign(${panel}.style, { bottom: "auto", height: "80px" })`);
+        await waitForExpression(client, `${panel}.scrollHeight > ${panel}.clientHeight`, timeout, "results that scroll");
+      }
+      for (let step = 0; step < 4 && await evaluate(client, inBar); step++) await pressKey(client, "Tab", 9, modifiers);
+      await waitForExpression(client, isClosed, timeout, `search closed by ${label}`).catch(() => {});
+      const tabbed = await searchState();
+      check(`${width} px: ${label} closes the search`,
+        !(await evaluate(client, inBar)) && !tabbed.open, JSON.stringify(tabbed));
+      await evaluate(client, `Object.assign(${panel}.style, { bottom: "", height: "" })`);
+    }
     if (width >= 1000) {
       // Beside the panel the map takes no clicks while it is open: a press there closes the search.
       await clickPoint(client, await center(".cloudbase-map-search-input"));

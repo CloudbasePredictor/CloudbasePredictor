@@ -9,6 +9,7 @@ import kotlinx.browser.window
 import org.w3c.dom.HTMLDivElement
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLInputElement
+import org.w3c.dom.Node
 import org.w3c.dom.events.Event
 
 /**
@@ -80,37 +81,29 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         appendChild(back)
         appendChild(input)
         appendChild(clear)
-        // The focus moving to a control outside the search, such as by Tab, closes the results. A window that
-        // loses the focus has no next control and keeps them.
-        addEventListener("focusout", { event ->
-            if (relatedTarget(event) != null) {
-                if (leavesSearch(event)) closeIfOpen()
-            } else {
-                // The focus went to no element, such as by Tab past the last one: closed once it has settled, while
-                // the page still has the focus; a switch to another window leaves the search as it was.
-                window.setTimeout({
-                    val isInSearch = document.activeElement?.let { bar.contains(it) || panel.contains(it) } == true
-                    if (document.hasFocus() && !isInSearch) closeIfOpen()
-                    null
-                }, 0)
-            }
-        })
+        closesWhenFocusLeaves()
     }
 
     /** The results, which cover the map under the bar while the search is open. */
     val panel: HTMLDivElement = (document.createElement("div") as HTMLDivElement).apply {
         className = "cloudbase-map-search-panel"
         setAttribute("data-testid", MapSearchTestTags.SEARCH)
+        // No stop of Tab, which a browser makes of a box that scrolls: the arrow keys of the field walk the rows.
+        tabIndex = -1
         style.display = "none"
         appendChild(notice)
         appendChild(list)
         appendChild(message)
+        closesWhenFocusLeaves()
     }
 
     private var view: WebMapSearchView? = null
     private var shownRows: List<PlaceSheetRow> = emptyList()
     private var active = NONE
     private var coveredHost: HTMLElement? = null
+
+    /** Tab is down and has not moved the focus yet. */
+    private var isTabbing = false
 
     fun render(next: WebMapSearchView) {
         val previous = view
@@ -135,7 +128,7 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
             // A press on the map beside the results, which takes no clicks while they are open, closes them.
             host.addEventListener("pointerdown", { event ->
                 val target = eventTarget(event)
-                if (target != null && !bar.contains(target) && !panel.contains(target)) closeIfOpen()
+                if (target != null && !isInSearch(target)) closeIfOpen()
             })
         }
         val covered = host.querySelectorAll(COVERED_BY_RESULTS)
@@ -159,10 +152,33 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
         if (view?.isOpen == true) callbacks.onClose()
     }
 
-    private fun leavesSearch(event: Event): Boolean {
-        val next = relatedTarget(event) ?: return false
-        return !bar.contains(next) && !panel.contains(next)
+    /**
+     * The focus moving out of the search, by Tab or to another control, closes the results. A switch to another
+     * window or browser tab takes the focus too, but keeps them.
+     */
+    private fun HTMLElement.closesWhenFocusLeaves() {
+        addEventListener("keydown", { event -> isTabbing = isTabKey(event) })
+        addEventListener("keyup", { isTabbing = false })
+        addEventListener("focusout", { event ->
+            val next = relatedTarget(event)
+            val isByTab = isTabbing
+            isTabbing = false
+            when {
+                next != null -> if (!isInSearch(next)) closeIfOpen()
+                // Past the last control of the page the focus goes to the browser itself, and the page loses it as
+                // in a switch to another window: only the key tells the two apart.
+                isByTab -> closeIfOpen()
+                // The focus went to no element, such as by a press on the page: closed once it has settled, while
+                // the page still has the focus.
+                else -> window.setTimeout({
+                    if (document.hasFocus() && !isInSearch(document.activeElement)) closeIfOpen()
+                    null
+                }, 0)
+            }
+        })
     }
+
+    private fun isInSearch(node: Node?): Boolean = bar.contains(node) || panel.contains(node)
 
     private fun showRows(rows: List<PlaceSheetRow>) {
         val isSamePlaces = rows.map { it.key } == shownRows.map { it.key }
@@ -259,9 +275,9 @@ internal class WebMapSearch(private val callbacks: WebMapSearchCallbacks) {
             scrollIntoViewNearest(list.children.item(index) as HTMLElement)
         }
     }
-
-    private fun optionId(index: Int) = "$LIST_ID-$index"
 }
+
+private fun optionId(index: Int) = "$LIST_ID-$index"
 
 /** A press on a button of the bar leaves the focus in the field, so the field does not lose and regain it. */
 private fun HTMLElement.keepsFocusInField() {
@@ -275,9 +291,13 @@ private fun eventKey(event: JsAny): String = js("event.key")
 
 private fun isComposing(event: JsAny): Boolean = js("event.isComposing === true || event.keyCode === 229")
 
-private fun eventTarget(event: JsAny): org.w3c.dom.Node? = js("event.target instanceof Node ? event.target : null")
+/** Tab or Shift+Tab; with another modifier it is a shortcut of the browser or the system. */
+private fun isTabKey(event: JsAny): Boolean =
+    js("event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey")
 
-private fun relatedTarget(event: JsAny): org.w3c.dom.Node? =
+private fun eventTarget(event: JsAny): Node? = js("event.target instanceof Node ? event.target : null")
+
+private fun relatedTarget(event: JsAny): Node? =
     js("event.relatedTarget instanceof Node ? event.relatedTarget : null")
 
 private fun scrollIntoViewNearest(element: HTMLElement): Unit = js("element.scrollIntoView({ block: 'nearest' })")

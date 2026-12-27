@@ -89,9 +89,10 @@ The browser gate verifies:
   labelled combobox that the focus alone does not open but a click does, its empty
   state says what it looks through, two letters find the favorite and a town, an
   Enter while an input method composes picks nothing, the back arrow closes the
-  search by mouse and by touch and gives the chips back, Tab out of the bar and a
-  press on the map beside the results close it without picking a place, the clear button empties
-  the field, the row the arrow chose stays chosen when the towns arrive, the arrow
+  search by mouse and by touch and gives the chips back, a switch to another tab and
+  back keeps it open, Tab and Shift+Tab out of the bar close it, also when the results
+  scroll, and so does a press on the map beside the results, which picks no place; the
+  clear button empties the field, the row the arrow chose stays chosen when the towns arrive, the arrow
   keys walk the results and Enter or a click on a row shows the place with its
   card; Escape closes the results, then empties the field; a text that matches
   nothing says so, and without a network or with a failing geocoder the favorites
