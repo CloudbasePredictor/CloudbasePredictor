@@ -115,7 +115,7 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
 
-      - name: Run engine tests (JVM and Wasm)
+      - name: Run engine tests (JVM, Android host and Wasm)
         run: ./gradlew :engine:allTests
 
       - name: Compile androidTest sources
