@@ -232,7 +232,7 @@ jobs:
 
       - name: Save the Gradle cache
         if: >-
-          !cancelled() && steps.gradle-cache.outputs.cache-hit != 'true'
+          success() && steps.gradle-cache.outputs.cache-hit != 'true'
           && github.ref == 'refs/heads/master'
         uses: actions/cache/save@v6
         with:
