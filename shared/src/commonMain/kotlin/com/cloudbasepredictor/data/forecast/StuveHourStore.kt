@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.data.forecast
 
-import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.PlaceLocation
@@ -47,7 +46,7 @@ class StuveHourStore(
     }
 
     companion object {
-        const val MAX_PLACES = RecentPlacesStore.MAX_RECENT_PLACES
+        const val MAX_PLACES = 100
         internal const val STORAGE_KEY = "stuve_hours"
         private val json = Json { ignoreUnknownKeys = true }
     }
