@@ -1,6 +1,6 @@
 import {
+  chartBounds,
   dragMap,
-  findChart,
   forecastUrl,
   openMapPanel,
   openWithFavorites,
@@ -14,7 +14,6 @@ import {
   dragMouse,
   elementBounds,
   evaluate,
-  requiredBounds,
   waitForExpression,
   waitForSteadyBox,
 } from "../lib/page.mjs";
@@ -151,7 +150,7 @@ async function checkClosedMapPanelKeepsTheWait(client, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const map = ".cloudbase-forecast-map";
   const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
-  await openMapPanel(client, await requiredBounds(client, thermic.rendererName, findChart));
+  await openMapPanel(client, await chartBounds(client, thermic.rendererName));
   await waitForSteadyBox(client, map);
   await makeForecastPauseLong(client, apiMocks, map, [41, -53, 45, -59, 39]);
   const requests = apiMocks.forecastRequests;
@@ -169,7 +168,7 @@ async function checkClosedMapPanelKeepsTheWait(client, apiMocks) {
     !isEarly && apiMocks.forecastRequests === requests + 1,
     JSON.stringify({ isEarly, requests: apiMocks.forecastRequests - requests }),
   );
-  await openMapPanel(client, await requiredBounds(client, thermic.rendererName, findChart));
+  await openMapPanel(client, await chartBounds(client, thermic.rendererName));
   await waitForSteadyBox(client, map);
   const offset = await evaluate(client, `(() => {
     const point = document.querySelector(".cloudbase-panel-point:not(.favorite)").getBoundingClientRect();

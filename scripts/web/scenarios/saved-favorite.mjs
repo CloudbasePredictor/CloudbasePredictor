@@ -1,4 +1,4 @@
-import { isPlacesListOpen } from "../lib/app.mjs";
+import { isPlacesListOpen, saveFirstFavorite } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
@@ -9,7 +9,9 @@ import {
   waitForAccessibility,
 } from "../lib/page.mjs";
 
-export async function exerciseSavedFavorite(client) {
+export async function exerciseSavedFavorite(client, appUrl) {
+  check("no favorite is stored before the first save", !await localStorageHas(client, FAVORITES_STORAGE_KEY));
+  await saveFirstFavorite(client, appUrl);
   const favoriteStorageBeforeReload = await localStorageHas(client, FAVORITES_STORAGE_KEY);
   check("favorite is written to durable browser storage", favoriteStorageBeforeReload);
 

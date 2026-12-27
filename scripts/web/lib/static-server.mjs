@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, relative, resolve } from "node:path";
+import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { extname, join, relative, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { config, distDirectory } from "./config.mjs";
 import { transfers } from "./run-state.mjs";
@@ -30,9 +30,21 @@ const CONTENT_TYPES = new Map([
   [".webmanifest", "application/manifest+json; charset=utf-8"],
 ]);
 
-export async function startStaticServer() {
+/**
+ * Serves the distribution. Compressing it takes a second, so the servers of a run share the results through
+ * [gzipDirectory].
+ */
+export async function startStaticServer({ gzipDirectory }) {
   const basePath = normalizeBasePath(config.basePath);
-  const gzipCache = new Map();
+  const compressed = (file, raw) => {
+    const cached = join(gzipDirectory, `${toPosix(relative(distDirectory, file)).replaceAll("/", "__")}.gz`);
+    if (existsSync(cached)) return readFileSync(cached);
+    const body = gzipSync(raw, { level: 9 });
+    // Another server may read it already: the name appears with the whole file.
+    writeFileSync(`${cached}.${process.pid}`, body);
+    renameSync(`${cached}.${process.pid}`, cached);
+    return body;
+  };
   const staticServer = createServer((request, response) => {
     try {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -51,9 +63,7 @@ export async function startStaticServer() {
       const raw = readFileSync(file);
       const supportsGzip = request.headers["accept-encoding"]?.includes("gzip") === true;
       const shouldCompress = supportsGzip && COMPRESSIBLE_EXTENSIONS.has(extname(file));
-      const body = shouldCompress
-        ? gzipCache.get(file) ?? gzipCache.set(file, gzipSync(raw, { level: 9 })).get(file)
-        : raw;
+      const body = shouldCompress ? compressed(file, raw) : raw;
       transfers.push({
         path: toPosix(relative(distDirectory, file)),
         bytes: raw.length,

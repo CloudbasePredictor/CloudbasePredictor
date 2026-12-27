@@ -202,13 +202,15 @@ export async function nodeBounds(client, backendDOMNodeId, box = "content") {
  * The bounds of the node that [find] picks from [nodes] or a fresh snapshot. A node that is not there
  * is looked for again for [absentMillis], then the result is null. A node that Compose replaces before
  * its box is read is looked up again, by its exact role and name, for [timeoutMillis]; a node that does
- * not come back, or a box that still cannot be read, then stops the gate.
+ * not come back, or a box that still cannot be read, then ends the scenario. With [mayRename] it is whatever [find]
+ * picks then: the name of a chart tells its place and day, so it changes with each forecast that arrives.
  */
 export async function findBounds(client, find, {
   box = "content",
   nodes,
   absentMillis = 2_000,
   timeoutMillis = config.browser.interactionTimeoutMillis,
+  mayRename = false,
 } = {}) {
   const start = performance.now();
   let snapshot = nodes ?? await accessibilitySnapshot(client);
@@ -226,8 +228,10 @@ export async function findBounds(client, find, {
         const { role, name } = node;
         goneName = `${role} "${name}"`;
         // First what [find] picks: a dialog can have buttons named like those of the dialog below it.
-        pick = (candidates) => [find(candidates), ...candidates]
-          .find((candidate) => candidate?.role === role && candidate.name === name);
+        if (!mayRename) {
+          pick = (candidates) => [find(candidates), ...candidates]
+            .find((candidate) => candidate?.role === role && candidate.name === name);
+        }
       }
     }
     const waited = performance.now() - start;
@@ -246,6 +250,19 @@ export async function requiredBounds(client, name, find = findAccessibleControl,
   const bounds = await findBounds(client, (nodes) => find(nodes, name), { box });
   if (bounds === null) throw new Error(`${name} is not on the page`);
   return bounds;
+}
+
+/** The middle of the element and whether a tap there would really hit it; null when there is none. */
+export function elementCenter(client, selector) {
+  return evaluate(client, `(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (element === null) return null;
+    const bounds = element.getBoundingClientRect();
+    const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    // Only what a tap at this point would really hit counts.
+    const hit = document.elementFromPoint(center.x, center.y);
+    return { ...center, isHit: hit !== null && element.contains(hit) };
+  })()`);
 }
 
 export function elementBounds(client, selector) {

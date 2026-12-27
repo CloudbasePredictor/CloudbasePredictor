@@ -1,14 +1,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { openSharedForecast, turnLaunchSitesOff } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { config, distDirectory } from "../lib/config.mjs";
-import { clickAccessibleControl, evaluate, waitForExpression } from "../lib/page.mjs";
-import { requestedUrls, transfers } from "../lib/run-state.mjs";
+import {
+  accessibleControlHasExpectedState,
+  clickAccessibleControl,
+  evaluate,
+  waitForAccessibility,
+  waitForExpression,
+} from "../lib/page.mjs";
+import { transfers } from "../lib/run-state.mjs";
 import { waitForTransferQuiet } from "../lib/static-server.mjs";
-import { exercisePlacesSheets } from "./places-sheets.mjs";
 
-export async function exerciseLaunchSites(client, apiMocks, initialTransfers) {
-  // --- ParaglidingEarth launch-site snapshot journey ---
+export async function exerciseLaunchSites(client, appUrl) {
   // The build-time snapshot must be published in the same distribution and be structurally valid.
   const launchManifestFile = join(distDirectory, "data", "launch-sites", "manifest.json");
   const launchSnapshotPresent = existsSync(launchManifestFile);
@@ -28,6 +33,10 @@ export async function exerciseLaunchSites(client, apiMocks, initialTransfers) {
     );
   }
 
+  const transfersBefore = transfers.length;
+  await openSharedForecast(client, appUrl);
+  await waitForTransferQuiet();
+  const initialTransfers = transfers.slice(transfersBefore);
   // Launch sites are on by default, but their data loads only with the map: nothing under
   // data/launch-sites is requested while the forecast route starts up.
   check(
@@ -36,8 +45,17 @@ export async function exerciseLaunchSites(client, apiMocks, initialTransfers) {
     initialTransfers.filter((transfer) => transfer.path.startsWith("data/launch-sites")).map((transfer) => transfer.path).join(", "),
   );
 
-  // The persistence journey turned "Show paragliding launch sites" back on; open the map (route is
-  // centered on the deterministic location) and confirm the tiles for the viewport are loaded.
+  // Turn "Show paragliding launch sites" off and on again; open the map (route is centered on the
+  // deterministic location) and confirm the tiles for the viewport are loaded.
+  await turnLaunchSitesOff(client);
+  const launchSites = config.browser.persistenceSelections.find((selection) => selection.id === "launch-sites");
+  await clickAccessibleControl(client, launchSites.controlName, config.browser.interactionTimeoutMillis);
+  await waitForAccessibility(
+    client,
+    (nodes) => accessibleControlHasExpectedState(nodes, launchSites),
+    config.browser.interactionTimeoutMillis,
+    "launch sites turned on again",
+  );
   const launchTransfersStart = transfers.length;
   await clickAccessibleControl(client, "Back", config.browser.interactionTimeoutMillis);
   await waitForExpression(
@@ -141,15 +159,5 @@ export async function exerciseLaunchSites(client, apiMocks, initialTransfers) {
     "launch-site selection exposes an enabled Show forecast control",
     launchCard.confirmLabel === "Show forecast" && launchCard.confirmEnabled,
     `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
-  );
-
-  await exercisePlacesSheets(client, apiMocks);
-
-  // The browser must never contact ParaglidingEarth directly — the snapshot is same-origin only.
-  const paraglidingRequests = requestedUrls.filter((url) => /paragliding\.?earth|paraglidingearth\.com/iu.test(url));
-  check(
-    "browser never requests ParaglidingEarth directly",
-    paraglidingRequests.length === 0,
-    paraglidingRequests.join(", "),
   );
 }

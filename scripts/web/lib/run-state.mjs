@@ -1,3 +1,6 @@
+// What one scenario leaves behind. Each runs in a process of its own, so nothing here is ever reset.
+// Every check with its result, and the failed ones as text.
+export const checks = [];
 export const failures = [];
 export const runtimeExceptions = [];
 export const consoleMessages = [];

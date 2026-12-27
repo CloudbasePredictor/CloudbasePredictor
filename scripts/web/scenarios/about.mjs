@@ -1,6 +1,6 @@
-import { openWithFavorites } from "../lib/app.mjs";
+import { mapUrlOf, openWithFavorites } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { config } from "../lib/config.mjs";
+import { PHONE_SIZE, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
   clickAccessibleControl,
@@ -12,8 +12,9 @@ import {
   waitForExpression,
 } from "../lib/page.mjs";
 
-export async function exerciseAboutScreen(client) {
-  await clickAccessibleControl(client, "Settings", config.browser.interactionTimeoutMillis);
+export async function exerciseAboutScreen(client, appUrl) {
+  await openWithFavorites(client, mapUrlOf(appUrl), PHONE_SIZE);
+  await clickAccessibleControl(client, "Settings", config.browser.mapMountTimeoutMillis);
   await clickAccessibleControl(client, "About", config.browser.interactionTimeoutMillis);
   const aboutSourceControl = await waitForAccessibleControl(
     client,

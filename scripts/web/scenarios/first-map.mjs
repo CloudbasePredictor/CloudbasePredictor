@@ -1,12 +1,17 @@
-import { firstShownDay, hasStorageNotice, isCompleteForecastHash, waitForForecastReady } from "../lib/app.mjs";
+import {
+  closeStorageNotice,
+  firstShownDay,
+  isCompleteForecastHash,
+  openSharedForecast,
+  turnLaunchSitesOff,
+  waitForForecastReady,
+} from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_LOCATION, USER_STATE_STORAGE_KEY, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
-  accessibleControlHasExpectedState,
   accessibleNodeMatchesState,
   clickAccessibleControl,
-  clickControlWithMouse,
   describeAccessibleState,
   evaluate,
   exerciseTextInput,
@@ -19,37 +24,20 @@ import {
 import { transfers } from "../lib/run-state.mjs";
 import { transferMatchesMapLibre, waitForTransferQuiet } from "../lib/static-server.mjs";
 
-export async function exerciseFirstMap(client, appUrl, apiMocks, initialTransfers) {
-  const initialTransferCount = initialTransfers.length;
+export async function exerciseFirstMap(client, appUrl, apiMocks) {
+  const transfersBefore = transfers.length;
+  await openSharedForecast(client, appUrl);
+  await waitForTransferQuiet();
+  const initialTransferCount = transfers.length;
+  const initialTransfers = transfers.slice(transfersBefore, initialTransferCount);
   // Launch sites are on by default, like on Android. Turn them off before the first map visit: the
-  // favorite journey below then sees no launch site merged with the saved location, and the map
-  // must not request launch-site data while the feature is disabled. The persistence journey turns
-  // them on again.
-  const launchSitesControlName = config.browser.persistenceSelections
-    .find((selection) => selection.id === "launch-sites").controlName;
-  // On a phone the settings open from the map, so go there by address to keep the map unvisited.
-  await evaluate(client, `location.hash = location.hash.replace(/^#[^?]*/u, "#/settings")`);
-  const defaultLaunchSitesNodes = await waitForAccessibility(
-    client,
-    (nodes) => findAccessibleControl(nodes, launchSitesControlName) !== undefined,
-    config.browser.interactionTimeoutMillis,
-    "launch-site toggle",
-  );
-  const defaultLaunchSitesControl = findAccessibleControl(defaultLaunchSitesNodes, launchSitesControlName);
+  // favorite below then stands apart from every launch site, and the map must not request launch-site
+  // data while the feature is disabled.
+  const defaultLaunchSitesControl = await turnLaunchSitesOff(client);
   check(
     "launch sites are shown by default",
     accessibleNodeMatchesState(defaultLaunchSitesControl, "checked"),
     describeAccessibleState(defaultLaunchSitesControl),
-  );
-  await clickAccessibleControl(client, launchSitesControlName, config.browser.interactionTimeoutMillis);
-  await waitForAccessibility(
-    client,
-    (nodes) => accessibleControlHasExpectedState(nodes, {
-      controlName: launchSitesControlName,
-      expectedState: "unchecked",
-    }),
-    config.browser.interactionTimeoutMillis,
-    "launch sites turned off",
   );
   const disabledMapTransfersStart = transfers.length;
 
@@ -174,16 +162,8 @@ export async function exerciseFirstMap(client, appUrl, apiMocks, initialTransfer
     "favorite saved from the manual-add form",
   );
   check("manually added location is written to durable browser storage", await localStorageHas(client, FAVORITES_STORAGE_KEY));
-  // The first save tells where favorites are stored. exerciseFavoriteEditor saves again later,
-  // before and after a reload, and expects no second notice.
-  await waitForAccessibility(client, hasStorageNotice, config.browser.interactionTimeoutMillis, "storage notice");
-  await clickControlWithMouse(client, "OK", config.browser.interactionTimeoutMillis);
-  await waitForAccessibility(
-    client,
-    (nodes) => !hasStorageNotice(nodes),
-    config.browser.interactionTimeoutMillis,
-    "storage notice closed over the map",
-  );
+  // The first save tells where favorites are stored.
+  await closeStorageNotice(client, config.browser.interactionTimeoutMillis, "storage notice closed over the map");
 
   // Tapping the favorite marker selects it (Android snaps to a favorite within ~200 m of the tap).
   await evaluate(client, `document.querySelector(${JSON.stringify(favoriteMarkerSelector)}).click()`);

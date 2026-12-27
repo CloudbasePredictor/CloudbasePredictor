@@ -9,6 +9,7 @@ import { waitForTransferQuiet } from "../lib/static-server.mjs";
 import { formatBytes, sum } from "../lib/util.mjs";
 
 export async function exerciseFirstStart(client, appUrl, apiMocks) {
+  const transfersBefore = transfers.length;
   const navigationStarted = performance.now();
   await client.send("Page.navigate", { url: `${appUrl}${SHAREABLE_HASH}` });
   await waitForExpression(
@@ -33,8 +34,7 @@ export async function exerciseFirstStart(client, appUrl, apiMocks) {
   );
   const forecastReadyMillis = Math.round(performance.now() - navigationStarted);
   await waitForTransferQuiet();
-  const initialTransferCount = transfers.length;
-  const initialTransfers = transfers.slice(0, initialTransferCount);
+  const initialTransfers = transfers.slice(transfersBefore);
   const initialTransferBytes = sum(initialTransfers.map((transfer) => transfer.bytes));
   const initialTransferGzipBytes = sum(initialTransfers.map((transfer) => transfer.gzipBytes));
 

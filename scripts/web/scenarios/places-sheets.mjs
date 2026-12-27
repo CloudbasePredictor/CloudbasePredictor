@@ -1,9 +1,10 @@
-import { waitForForecastReady } from "../lib/app.mjs";
+import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { MOCK_LOCATION, PHONE_SIZE, config } from "../lib/config.mjs";
 import {
   INTERACTIVE_ROLES,
   accessibilitySnapshot,
+  accessibleControlHasExpectedState,
   clickAccessibleControl,
   clickBackendNode,
   clickControlWithMouse,
@@ -19,8 +20,24 @@ import { delay } from "../lib/util.mjs";
 // nearest around the map center, numbered like their flags; a row shows the site with its card, and
 // closing that card goes back to the sheet. Recent lists the site whose forecast was then opened from
 // its card, and Clear empties it.
-export async function exercisePlacesSheets(client, apiMocks) {
+export async function exercisePlacesSheets(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
+  // Best Effort as the model of new places, chosen in the settings: the forecast of a site below must ask for it.
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), PHONE_SIZE);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the settings");
+  await evaluate(client, `location.hash = location.hash.replace(/^#[^?]*/u, "#/settings")`);
+  const model = config.browser.persistenceSelections.find((selection) => selection.id === "forecast-model");
+  await clickAccessibleControl(client, model.controlName, timeout);
+  await waitForAccessibility(
+    client, (nodes) => accessibleControlHasExpectedState(nodes, model), timeout, "model of new places",
+  );
+  await clickAccessibleControl(client, "Back", timeout);
+  await waitForExpression(
+    client,
+    `document.querySelectorAll(".cloudbase-launch-marker").length > 0`,
+    config.browser.mapMountTimeoutMillis,
+    "launch-site markers before their sheet",
+  );
   // The chips carry the same names as the sheets: the subtitle and the empty text tell the sheets apart.
   const sheetOpen = (title) => (nodes) => nodes.some((node) => (title === "Launch sites" ?
     ["Near the map center", "Near you"] :
@@ -103,14 +120,14 @@ export async function exercisePlacesSheets(client, apiMocks) {
     "card of the site of the sheet",
   );
   const recentName = await evaluate(client, `document.querySelector(".cloudbase-map-selection-label")?.textContent ?? ""`);
-  // The settings above chose Best Effort, which the request names by leaving the model out.
-  const { model, location } = apiMocks;
+  // The request names Best Effort by leaving the model out.
+  const { model: earlierModel, location } = apiMocks;
   apiMocks.model = null;
   apiMocks.location = null;
   await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of the launch site");
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the launch site");
-  apiMocks.model = model;
+  apiMocks.model = earlierModel;
   apiMocks.location = location;
   await clickAccessibleControl(client, "Open map", timeout);
   await waitForExpression(client, `location.hash.startsWith("#/map")`, timeout, "map again");

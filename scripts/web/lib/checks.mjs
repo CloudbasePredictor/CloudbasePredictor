@@ -1,10 +1,14 @@
 import { config } from "./config.mjs";
-import { failures } from "./run-state.mjs";
+import { checks, failures } from "./run-state.mjs";
+import { saveScreenshot } from "./screenshots.mjs";
 import { delay } from "./util.mjs";
 
 export function check(label, passed, detail = "") {
   console.log(`${passed ? "PASS" : "FAIL"}  ${label}${detail ? ` (${detail})` : ""}`);
-  if (!passed) failures.push(`${label}${detail ? `: ${detail}` : ""}`);
+  checks.push({ label, passed: Boolean(passed), ...(detail ? { detail } : {}) });
+  if (passed) return;
+  failures.push(`${label}${detail ? `: ${detail}` : ""}`);
+  saveScreenshot();
 }
 
 /** Polls the asserted value itself, so that a slow machine does not fail the check; see "Assert transitions". */

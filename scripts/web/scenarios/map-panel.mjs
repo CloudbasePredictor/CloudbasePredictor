@@ -1,11 +1,18 @@
-import { findChart, openMapPanel } from "../lib/app.mjs";
+import {
+  chartBounds,
+  findChart,
+  forecastUrl,
+  openMapPanel,
+  openWithFavorites,
+  userStateWith,
+  waitForForecastReady,
+} from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { MOCK_FAVORITE, MOCK_LOCATION, PHONE_SIZE, config } from "../lib/config.mjs";
 import {
   clickAccessibleControl,
   dragMouse,
   evaluate,
-  requiredBounds,
   sendTouch,
   waitForAccessibility,
   waitForBrowserPaint,
@@ -16,10 +23,19 @@ import { delay } from "../lib/util.mjs";
 
 // Opens the map under the chart with a real drag. The chart must shrink and end above the map, and
 // the crosshair must be visible in the browser's pixels: Compose drew it below the HTML map before.
-export async function exerciseForecastMapPanel(client) {
+export async function exerciseForecastMapPanel(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
+  // Without launch sites, whose flags have dark pixels of their own near the crosshair.
+  await openWithFavorites(
+    client,
+    forecastUrl(appUrl, MOCK_LOCATION, "thermic"),
+    PHONE_SIZE,
+    [MOCK_FAVORITE],
+    userStateWith({ show_launch_sites: false }),
+  );
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast with a map panel");
   const [thermic] = config.browser.forecastModes.filter((mode) => mode.routeValue === "thermic");
-  const chartBounds = () => requiredBounds(client, thermic.rendererName, findChart);
+  const readChart = () => chartBounds(client, thermic.rendererName);
   await clickAccessibleControl(client, thermic.controlName, timeout);
   await waitForAccessibility(
     client,
@@ -27,10 +43,10 @@ export async function exerciseForecastMapPanel(client) {
     timeout,
     "Thermic view before the map panel",
   );
-  const closed = await chartBounds();
+  const closed = await readChart();
   await openMapPanel(client, closed);
   await delay(500);
-  const open = await chartBounds();
+  const open = await readChart();
   const map = await evaluate(client, `(() => {
     const bounds = document.querySelector(".cloudbase-forecast-map").getBoundingClientRect();
     return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
@@ -51,7 +67,7 @@ export async function exerciseForecastMapPanel(client) {
   }
   // The accessibility tree follows the drawing a little later.
   await delay(500);
-  const dragged = await chartBounds();
+  const dragged = await readChart();
   check(
     "a finger drags the map panel",
     dragged.height >= open.height + 40,
@@ -60,11 +76,11 @@ export async function exerciseForecastMapPanel(client) {
   await sendTouch(client, "touchCancel", []);
   const isOpenAgain = ({ height }) => Math.abs(height - open.height) <= 1;
   const cancelledAt = performance.now();
-  let rested = await chartBounds();
+  let rested = await readChart();
   // A busy machine starts the way back late.
   while (!isOpenAgain(rested) && performance.now() - cancelledAt < timeout) {
     await delay(250);
-    rested = await chartBounds();
+    rested = await readChart();
   }
   check(
     "map panel opens again after an interrupted drag",

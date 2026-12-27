@@ -14,7 +14,7 @@ import {
 import { readPixels } from "../lib/pixels.mjs";
 import { delay } from "../lib/util.mjs";
 
-// Fingers on a phone. The mouse checks above never reach the touch gestures of the charts and the days.
+// Fingers on a phone. The mouse checks of the other scenarios never reach the touch gestures of the charts and the days.
 export async function exerciseTouch(client, appUrl, apiMocks) {
   const size = { width: 360, height: 740 };
   // The emulated screen may be higher than the browser window. Below the edge of the window the browser

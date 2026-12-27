@@ -1,0 +1,285 @@
+import { forecastUrl, mapUrlOf, openSharedForecast } from "../lib/app.mjs";
+import { MOCK_LOCATION } from "../lib/config.mjs";
+import { exerciseAboutLinks, exerciseAboutScreen } from "./about.mjs";
+import { exerciseBrokenFavorites } from "./broken-favorites.mjs";
+import { exerciseChartControls } from "./chart-controls.mjs";
+import { exerciseDayLinks } from "./day-links.mjs";
+import { exerciseDayRow } from "./day-row.mjs";
+import { exerciseDialogsThroughAccessibility } from "./dialogs-accessibility.mjs";
+import { exerciseDialogsOverMap } from "./dialogs-over-map.mjs";
+import { exerciseDialogsOnShortScreen } from "./dialogs-short-screen.mjs";
+import { exerciseFavoriteEditor } from "./favorite-editor.mjs";
+import { exerciseFavoritesOnMap } from "./favorites-on-map.mjs";
+import { exerciseFirstMap } from "./first-map.mjs";
+import { exerciseFirstStart } from "./first-start.mjs";
+import { exerciseFoehn } from "./foehn.mjs";
+import { exerciseForecastModes, exerciseModelSheet } from "./forecast-views.mjs";
+import { checkForecastWaitsForMap } from "./forecast-waits-for-map.mjs";
+import { exerciseFullMap } from "./full-map.mjs";
+import { exerciseHistory } from "./history.mjs";
+import { exerciseHistoryLimit } from "./history-limit.mjs";
+import { exerciseKeyboardFocus } from "./keyboard-focus.mjs";
+import { exerciseKeyboardRefresh } from "./keyboard-refresh.mjs";
+import { exerciseLanguage } from "./language.mjs";
+import { exerciseLaunchSites } from "./launch-sites.mjs";
+import { exerciseLicenseDialog } from "./licenses.mjs";
+import { exerciseMapChipsFit } from "./map-chips.mjs";
+import { exerciseMapLayersMenu } from "./map-layers.mjs";
+import { exerciseMapMoves } from "./map-moves.mjs";
+import { exerciseForecastMapPanel } from "./map-panel.mjs";
+import { exerciseMapSearch } from "./map-search.mjs";
+import { exerciseMapTap } from "./map-tap.mjs";
+import { exerciseModelChoice } from "./model-choice.mjs";
+import { exerciseNarrowScreen } from "./narrow-screen.mjs";
+import { exerciseNearMe } from "./near-me.mjs";
+import { exerciseOffline } from "./offline.mjs";
+import { exercisePanes } from "./panes.mjs";
+import { exercisePhoneLandscape } from "./phone-landscape.mjs";
+import { exercisePhonePortrait } from "./phone-portrait.mjs";
+import { exercisePlaceActions } from "./place-actions.mjs";
+import { exercisePlaceName } from "./place-name.mjs";
+import { exercisePlacesSheets } from "./places-sheets.mjs";
+import { exercisePreferences } from "./preferences.mjs";
+import { exerciseSavedFavorite } from "./saved-favorite.mjs";
+import { exerciseSettingsOnForecast } from "./settings-on-forecast.mjs";
+import { exerciseSharedFavorites } from "./shared-favorites.mjs";
+import { exerciseSoftwareCompositing } from "./software-compositing.mjs";
+import { exerciseSortByDistanceFromDevice } from "./sort-by-distance.mjs";
+import { exerciseStartup } from "./startup-page.mjs";
+import { exerciseStorageNotice } from "./storage-notice.mjs";
+import { exerciseStuveHour } from "./stuve-hour.mjs";
+import { exerciseTerrainRequests } from "./terrain.mjs";
+import { exerciseTouch } from "./touch.mjs";
+import { exerciseUnresponsiveDatabase } from "./unresponsive-database.mjs";
+import { exerciseWideWindows } from "./wide-windows.mjs";
+import { exerciseZoomButtons } from "./zoom-buttons.mjs";
+
+/**
+ * The scenarios of the browser gate. Each gets a browser and a page of its own, with nothing stored and network mocks
+ * in their first state, so it runs alone (`--only <name>`), in any order and beside others.
+ *
+ * - `seconds`: about how long it takes; the longest start first.
+ * - `alone`: it measures time, so nothing else runs meanwhile.
+ * - `throttled`: WEB_GATE_CPU_THROTTLE slows its page.
+ * - `chromeArguments`: more arguments for its browser.
+ * - `run`: gets the page: its DevTools `client`, the `origin` and the `appUrl` of the site, the `apiMocks`, and the
+ *   `debuggerUrl` of the browser for more pages. What it returns goes to the report.
+ */
+export const SCENARIOS = Object.freeze([
+  {
+    name: "first-start",
+    seconds: 10,
+    alone: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseFirstStart(client, appUrl, apiMocks),
+  },
+  {
+    name: "forecast-views",
+    seconds: 10,
+    run: async ({ client, appUrl }) => {
+      await openSharedForecast(client, appUrl);
+      const forecastModes = await exerciseForecastModes(client);
+      await exerciseModelSheet(client);
+      return { forecastModes };
+    },
+  },
+  {
+    name: "first-map",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseFirstMap(client, appUrl, apiMocks),
+  },
+  { name: "chart-controls", seconds: 10, run: ({ client, appUrl }) => exerciseChartControls(client, appUrl) },
+  { name: "favorite-editor", seconds: 10, run: ({ client, appUrl }) => exerciseFavoriteEditor(client, appUrl) },
+  { name: "map-panel", seconds: 10, run: ({ client, appUrl }) => exerciseForecastMapPanel(client, appUrl) },
+  { name: "saved-favorite", seconds: 10, run: ({ client, appUrl }) => exerciseSavedFavorite(client, appUrl) },
+  { name: "preferences", seconds: 10, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
+  { name: "launch-sites", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl) },
+  {
+    name: "places-sheets",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exercisePlacesSheets(client, appUrl, apiMocks),
+  },
+  {
+    name: "about",
+    seconds: 10,
+    run: async ({ client, appUrl }) => {
+      await exerciseAboutScreen(client, appUrl);
+      return { aboutLinks: await exerciseAboutLinks(client, appUrl) };
+    },
+  },
+  { name: "licenses", seconds: 10, run: ({ client, appUrl }) => exerciseLicenseDialog(client, appUrl) },
+  {
+    name: "offline",
+    seconds: 10,
+    run: ({ client, origin, appUrl, apiMocks }) => exerciseOffline(client, origin, appUrl, apiMocks),
+  },
+  { name: "language", seconds: 10, run: ({ client, appUrl }) => exerciseLanguage(client, appUrl) },
+  { name: "dialogs-over-map", seconds: 10, run: ({ client, appUrl }) => exerciseDialogsOverMap(client, appUrl) },
+  {
+    name: "dialogs-accessibility",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseDialogsThroughAccessibility(client, appUrl, apiMocks),
+  },
+  {
+    name: "dialogs-short-screen",
+    seconds: 10,
+    run: ({ client, appUrl }) => exerciseDialogsOnShortScreen(client, appUrl),
+  },
+  {
+    name: "narrow-screen",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseNarrowScreen(client, appUrl, apiMocks),
+  },
+  { name: "storage-notice", seconds: 10, run: ({ client, appUrl }) => exerciseStorageNotice(client, appUrl) },
+  {
+    name: "shared-favorites",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseSharedFavorites(client, appUrl, apiMocks),
+  },
+  {
+    name: "phone-portrait",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exercisePhonePortrait(client, appUrl, apiMocks),
+  },
+  { name: "place-name", seconds: 10, run: ({ client, appUrl }) => exercisePlaceName(client, appUrl) },
+  { name: "map-tap", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseMapTap(client, appUrl, apiMocks) },
+  { name: "day-row", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseDayRow(client, appUrl, apiMocks) },
+  { name: "touch", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseTouch(client, appUrl, apiMocks) },
+  {
+    name: "model-choice",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseModelChoice(client, appUrl, apiMocks),
+  },
+  {
+    name: "terrain",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseTerrainRequests(client, appUrl, apiMocks),
+  },
+  { name: "foehn", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
+  { name: "stuve-hour", seconds: 10, run: ({ client, appUrl }) => exerciseStuveHour(client, appUrl) },
+  {
+    name: "settings-on-forecast",
+    seconds: 10,
+    run: ({ client, appUrl }) => exerciseSettingsOnForecast(client, appUrl),
+  },
+  {
+    name: "history",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseHistory(client, appUrl, apiMocks),
+  },
+  {
+    name: "place-actions",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl }) => exercisePlaceActions(client, appUrl),
+  },
+  {
+    name: "panes",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exercisePanes(client, appUrl, apiMocks),
+  },
+  {
+    name: "forecast-waits-for-map",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => checkForecastWaitsForMap(client, appUrl, apiMocks),
+  },
+  {
+    name: "map-moves",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseMapMoves(client, appUrl, apiMocks),
+  },
+  {
+    name: "map-layers",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl }) => exerciseMapLayersMenu(client, appUrl),
+  },
+  {
+    name: "phone-landscape",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exercisePhoneLandscape(client, appUrl, apiMocks),
+  },
+  {
+    name: "wide-windows",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl }) => exerciseWideWindows(client, appUrl),
+  },
+  {
+    name: "keyboard-refresh",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseKeyboardRefresh(client, appUrl, apiMocks),
+  },
+  {
+    name: "keyboard-focus",
+    seconds: 10,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseKeyboardFocus(client, appUrl, apiMocks),
+  },
+  {
+    name: "full-map",
+    seconds: 10,
+    run: ({ client, origin, appUrl, apiMocks }) => exerciseFullMap(client, origin, appUrl, apiMocks),
+  },
+  {
+    name: "near-me",
+    seconds: 10,
+    run: ({ client, origin, appUrl, apiMocks }) => exerciseNearMe(client, origin, appUrl, apiMocks),
+  },
+  {
+    name: "favorites-on-map",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseFavoritesOnMap(client, appUrl, apiMocks),
+  },
+  {
+    name: "sort-by-distance",
+    seconds: 10,
+    run: ({ client, origin, appUrl }) =>
+      exerciseSortByDistanceFromDevice(client, origin, mapUrlOf(appUrl), forecastUrl(appUrl, MOCK_LOCATION, "thermic")),
+  },
+  { name: "map-chips", seconds: 10, run: ({ client, appUrl }) => exerciseMapChipsFit(client, mapUrlOf(appUrl)) },
+  { name: "zoom-buttons", seconds: 10, run: ({ client, appUrl }) => exerciseZoomButtons(client, mapUrlOf(appUrl)) },
+  {
+    name: "map-search-phone",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseMapSearch(client, mapUrlOf(appUrl), apiMocks, 390),
+  },
+  {
+    name: "map-search-desktop",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseMapSearch(client, mapUrlOf(appUrl), apiMocks, 1440),
+  },
+  {
+    name: "software-compositing",
+    seconds: 10,
+    chromeArguments: ["--use-gl=swiftshader"],
+    run: ({ client, appUrl, apiMocks }) => exerciseSoftwareCompositing(client, appUrl, apiMocks),
+  },
+  { name: "startup-page", seconds: 10, run: ({ appUrl, debuggerUrl }) => exerciseStartup(debuggerUrl, appUrl) },
+  {
+    name: "day-links",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseDayLinks(client, appUrl, apiMocks),
+  },
+  {
+    name: "unresponsive-database",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseUnresponsiveDatabase(client, appUrl, apiMocks),
+  },
+  {
+    name: "history-limit",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks }) => exerciseHistoryLimit(client, appUrl, apiMocks),
+  },
+  {
+    name: "broken-favorites",
+    seconds: 10,
+    run: ({ client, appUrl, apiMocks, debuggerUrl }) =>
+      exerciseBrokenFavorites(client, appUrl, apiMocks, debuggerUrl),
+  },
+]);

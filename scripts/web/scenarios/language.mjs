@@ -1,3 +1,4 @@
+import { openSharedForecast } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { config } from "../lib/config.mjs";
 import {
@@ -8,8 +9,8 @@ import {
   waitForAccessibility,
 } from "../lib/page.mjs";
 
-export async function exerciseLanguage(client) {
-  // --- Interface language ---
+export async function exerciseLanguage(client, appUrl) {
+  await openSharedForecast(client, appUrl);
   // Choosing a language translates the interface at once and survives a reload. The fresh profile
   // starts in English, so the German names are absent until the choice is made.
   await clickAccessibleControl(client, "Open map", config.browser.interactionTimeoutMillis);

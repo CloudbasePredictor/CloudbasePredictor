@@ -5,13 +5,19 @@ import {
   FORECAST_CAPTION,
   MOCK_FAVORITE,
   MOCK_LOCATION,
+  SHAREABLE_HASH,
   STATE_SUFFIXES,
   STORAGE_NOTICE,
+  TERRAIN_STORAGE_KEY,
+  USER_STATE_STORAGE_KEY,
   config,
 } from "./config.mjs";
 import {
   INTERACTIVE_ROLES,
   accessibilitySnapshot,
+  accessibleControlHasExpectedState,
+  clickAccessibleControl,
+  clickControlWithMouse,
   clickPoint,
   dragMouse,
   elementBounds,
@@ -21,9 +27,11 @@ import {
   findBounds,
   requiredBounds,
   waitForAccessibility,
+  waitForAccessibleControl,
   waitForBrowserPaint,
   waitForExpression,
 } from "./page.mjs";
+import { delay } from "./util.mjs";
 
 export function forecastUrl(appUrl, location, view) {
   const route = new URLSearchParams({
@@ -37,16 +45,24 @@ export function forecastUrl(appUrl, location, view) {
   return `${appUrl}#/forecast?${route}`;
 }
 
-/** Opens [url] in a fresh page with the mock location as the only favorite. */
-export async function openWithFavorites(client, url, size, places = [MOCK_FAVORITE]) {
+/** Opens the shared link of the mock location in the page as it is: nothing is stored, and no favorite is saved. */
+export async function openSharedForecast(client, appUrl, label = "shared forecast") {
+  await client.send("Page.navigate", { url: `${appUrl}${SHAREABLE_HASH}` });
+  return waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, label);
+}
+
+/** Opens [url] in a fresh page with the mock location as the only favorite and with [userState] as the settings. */
+export async function openWithFavorites(client, url, size, places = [MOCK_FAVORITE], userState = undefined) {
   await evaluate(client, `(() => {
     localStorage.clear();
     localStorage.setItem(
       ${JSON.stringify(FAVORITES_STORAGE_KEY)},
       ${JSON.stringify(JSON.stringify({ schemaVersion: 1, places }))}
     );
+    const userState = ${JSON.stringify(userState === undefined ? null : JSON.stringify(userState))};
+    if (userState !== null) localStorage.setItem(${JSON.stringify(USER_STATE_STORAGE_KEY)}, userState);
   })()`);
-  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: true });
+  await client.send("Emulation.setDeviceMetricsOverride", { deviceScaleFactor: 1, ...size, mobile: true });
   await client.send("Page.navigate", { url: "about:blank" });
   await waitForExpression(
     client,
@@ -104,7 +120,7 @@ export function findChart(nodes, rendererName) {
 }
 
 export async function chartBounds(client, rendererName) {
-  const bounds = await findBounds(client, (nodes) => findChart(nodes, rendererName));
+  const bounds = await findBounds(client, (nodes) => findChart(nodes, rendererName), { mayRename: true });
   if (bounds === null) throw new Error(`No ${rendererName} chart`);
   return bounds;
 }
@@ -294,4 +310,83 @@ export async function exerciseMapLayers(client) {
     JSON.stringify(state),
   );
   return state;
+}
+
+/** Saves the place on screen as a favorite, through its editor. */
+export async function saveShownPlace(client, timeoutMillis) {
+  await clickControlWithMouse(client, "Save favorite", timeoutMillis);
+  await waitForAccessibleControl(client, "Cancel", timeoutMillis, "favorite editor");
+  await clickControlWithMouse(client, "Save", timeoutMillis);
+}
+
+/** Waits for the notice of the first save, which tells where favorites are kept, and closes it. */
+export async function closeStorageNotice(client, timeoutMillis, label) {
+  await waitForAccessibility(client, hasStorageNotice, timeoutMillis, "storage notice");
+  await clickControlWithMouse(client, "OK", timeoutMillis);
+  await waitForAccessibility(client, (nodes) => !hasStorageNotice(nodes), timeoutMillis, label);
+}
+
+/** Opens the forecast of the mock location, saves it as the first favorite and closes the notice that follows. */
+export async function saveFirstFavorite(client, appUrl) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const url = `${forecastUrl(appUrl, MOCK_LOCATION, "thermic")}&name=${encodeURIComponent(MOCK_LOCATION.name)}`;
+  await client.send("Page.navigate", { url });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast to save as a favorite");
+  await saveShownPlace(client, timeout);
+  await closeStorageNotice(client, timeout, "storage notice of the first save");
+}
+
+/** The settings with every choice of the user but [booleans] at its default. */
+export function userStateWith(booleans) {
+  return { schemaVersion: 1, strings: {}, booleans, floats: {} };
+}
+
+/** The address of the map at the mock location. */
+export function mapUrlOf(appUrl) {
+  return `${appUrl}#/map?${new URLSearchParams({
+    lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name,
+  })}`;
+}
+
+/** Opens the map alone on a small phone and waits for its pins. */
+export async function openSmallMap(client, appUrl) {
+  await openWithFavorites(client, mapUrlOf(appUrl), { width: 320, height: 568 });
+  await waitForExpression(
+    client,
+    `document.querySelector(".cloudbase-map-root .maplibregl-marker") !== null`,
+    config.browser.mapMountTimeoutMillis,
+    "pins on the map tab",
+  );
+}
+
+/**
+ * Goes from the forecast to the settings and turns the launch sites off; gives their control as it was before.
+ * On a phone the settings open from the map, so this goes there by address to keep the map unvisited.
+ */
+export async function turnLaunchSitesOff(client) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  const { controlName } = config.browser.persistenceSelections.find((selection) => selection.id === "launch-sites");
+  await evaluate(client, `location.hash = location.hash.replace(/^#[^?]*/u, "#/settings")`);
+  const control = await waitForAccessibleControl(client, controlName, timeout, "launch-site toggle");
+  await clickAccessibleControl(client, controlName, timeout);
+  await waitForAccessibility(
+    client,
+    (nodes) => accessibleControlHasExpectedState(nodes, { controlName, expectedState: "unchecked" }),
+    timeout,
+    "launch sites turned off",
+  );
+  return control;
+}
+
+/** Opens [url] with the mock favorite and waits until the terrain heights are there, which change the chart once. */
+export async function openWithTerrain(client, url, size) {
+  await openWithFavorites(client, url, size);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `forecast at ${size.width}x${size.height}`);
+  await waitForExpression(
+    client,
+    `localStorage.getItem(${JSON.stringify(TERRAIN_STORAGE_KEY)}) !== null`,
+    config.browser.interactionTimeoutMillis,
+    "terrain heights",
+  );
+  await delay(1_000);
 }

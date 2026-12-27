@@ -1,4 +1,10 @@
-import { answerDeletion, asksToDelete, hasStorageNotice, waitForForecastReady } from "../lib/app.mjs";
+import {
+  answerDeletion,
+  asksToDelete,
+  hasStorageNotice,
+  saveFirstFavorite,
+  waitForForecastReady,
+} from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_LOCATION, RENAMED_FAVORITE, config } from "../lib/config.mjs";
 import {
@@ -17,7 +23,7 @@ import {
 import { delay } from "../lib/util.mjs";
 
 // Renames the saved favorite, deletes it, and saves it again under its first name.
-export async function exerciseFavoriteEditor(client) {
+export async function exerciseFavoriteEditor(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
   const readNames = () => evaluate(
     client,
@@ -47,6 +53,8 @@ export async function exerciseFavoriteEditor(client) {
     return input.value;
   };
 
+  // The first save of a browser shows the storage notice; those below must not show it again.
+  await saveFirstFavorite(client, appUrl);
   const namesBefore = await readNames();
   const prefilled = await saveAs("Edit favorite", RENAMED_FAVORITE);
   const namesAfter = await readNames();

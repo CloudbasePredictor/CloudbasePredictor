@@ -1,13 +1,21 @@
+import { openSmallMap } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
-import { clickAccessibleControl, clickPoint, evaluate, pressKey, waitForExpression } from "../lib/page.mjs";
+import {
+  clickAccessibleControl,
+  clickPoint,
+  elementCenter,
+  evaluate,
+  pressKey,
+  waitForExpression,
+} from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
 
 // Near me, the location button at the bottom right, with the location of the browser in each of its states: a
 // refusal says where to allow it, the question of the browser shows while it is open, a fix that does not come
 // is waited for until the card says so, and a fix that comes then shows "My location" at the device, whose
 // "Show forecast" opens the forecast there. Escape, as Back, closes the card.
-export async function exerciseNearMe(client, origin, openMap, elementCenter, apiMocks) {
+export async function exerciseNearMe(client, origin, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   // NEAR_ME_TIMEOUT of the shared code: how long Near me waits for a fix.
   const nearMeTimeoutMillis = 15_000;
@@ -25,7 +33,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
     };
   })()`;
   const tapNearMe = async () => {
-    await clickPoint(client, await elementCenter(".cloudbase-map-geolocate"));
+    await clickPoint(client, await elementCenter(client, ".cloudbase-map-geolocate"));
   };
   const waitForStatus = (status, label, waitMillis = timeout) =>
     waitForExpression(client, `${card}?.dataset.nearMe === ${JSON.stringify(status)}`, waitMillis, label);
@@ -45,7 +53,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
   });
 
   await setPermission("denied");
-  await openMap();
+  await openSmallMap(client, appUrl);
   await tapNearMe();
   await waitForStatus("DENIED", "Near me refused");
   const denied = await evaluate(client, cardState);
@@ -66,7 +74,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
       Geolocation.prototype.watchPosition = () => 1;
     })();`,
   });
-  await openMap();
+  await openSmallMap(client, appUrl);
   await recordStates();
   await tapNearMe();
   await waitForStatus("ASKING", "Near me asks");
@@ -109,7 +117,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
       };
     })();`,
   });
-  await openMap();
+  await openSmallMap(client, appUrl);
   await tapNearMe();
   await waitForStatus("FOUND", "Near me with a browser that still says it asks");
   await pressKey(client, "Escape", 27);
@@ -128,7 +136,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   // Without coordinates the browser reports that the position is unavailable.
   await client.send("Emulation.setGeolocationOverride", {});
-  await openMap();
+  await openSmallMap(client, appUrl);
   await recordStates();
   await tapNearMe();
   await waitForStatus("WAITING", "Near me waits for a fix");
@@ -184,12 +192,12 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
   };
   await escapeKeepsTheCard(
     "layer menu",
-    async () => clickPoint(client, await elementCenter(".cloudbase-map-layer-menu-button")),
+    async () => clickPoint(client, await elementCenter(client, ".cloudbase-map-layer-menu-button")),
     `document.querySelector(".cloudbase-map-layer-menu").style.display === "flex"`,
   );
   await escapeKeepsTheCard(
     "add form",
-    async () => clickPoint(client, await elementCenter(".cloudbase-map-add-point")),
+    async () => clickPoint(client, await elementCenter(client, ".cloudbase-map-add-point")),
     `document.querySelector("[data-testid=manual-favorite-form]").style.display === "flex"`,
   );
   await escapeKeepsTheCard(
@@ -217,7 +225,7 @@ export async function exerciseNearMe(client, origin, openMap, elementCenter, api
   // The forecast of the device is not the place that the mocks expect.
   apiMocks.location = null;
   const requestsBefore = apiMocks.forecastRequestParams.length;
-  await clickPoint(client, await elementCenter(".cloudbase-map-confirm"));
+  await clickPoint(client, await elementCenter(client, ".cloudbase-map-confirm"));
   await waitForExpression(client, `location.hash.startsWith("#/forecast")`, timeout, "forecast of my location");
   const hash = await evaluate(client, "location.hash");
   // Its request comes before the mocks expect their place again.

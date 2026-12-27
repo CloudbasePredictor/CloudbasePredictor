@@ -1,4 +1,8 @@
+/** One page of the browser over the DevTools protocol. */
 export class CdpClient {
+  /** The client of the last command to a page: what a failed scenario shows. */
+  static lastUsed;
+
   static async connect(url) {
     const client = new CdpClient(url);
     await client.opened;
@@ -15,9 +19,16 @@ export class CdpClient {
       this.socket.addEventListener("error", reject, { once: true });
     });
     this.socket.addEventListener("message", (event) => this.handleMessage(event.data));
+    // A browser that crashed or a page that was closed answers nothing more.
+    this.socket.addEventListener("close", () => {
+      for (const { reject } of this.pending.values()) reject(new Error("The browser closed the connection"));
+      this.pending.clear();
+    });
   }
 
   send(method, params = {}) {
+    // The answers of the network mocks go to pages that no scenario looks at right now.
+    if (!method.startsWith("Fetch.")) CdpClient.lastUsed = this;
     const id = this.nextId++;
     this.socket.send(JSON.stringify({ id, method, params }));
     return new Promise((resolveResult, reject) => {

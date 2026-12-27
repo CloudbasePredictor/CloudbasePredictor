@@ -1,6 +1,6 @@
-import { chartBounds, findChart } from "../lib/app.mjs";
+import { chartBounds, findChart, forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MODEL_RUN_ROW, TOP_ALTITUDE_EXPRESSION, config } from "../lib/config.mjs";
+import { MOCK_LOCATION, MODEL_RUN_ROW, PHONE_SIZE, TOP_ALTITUDE_EXPRESSION, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
   clickAccessibleControl,
@@ -15,8 +15,10 @@ import { delay } from "../lib/util.mjs";
 
 // Help of every view, and mouse-wheel zoom of the altitude range. The help title is absent until the
 // button is pressed. The wheel is sent as a real input event at the chart.
-export async function exerciseChartControls(client) {
+export async function exerciseChartControls(client, appUrl) {
   const timeout = config.browser.interactionTimeoutMillis;
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), PHONE_SIZE);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast with its help");
   const helpTitles = [];
   for (const mode of config.browser.forecastModes) {
     await clickAccessibleControl(client, mode.controlName, timeout);

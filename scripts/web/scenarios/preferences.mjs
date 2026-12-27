@@ -1,3 +1,4 @@
+import { openSharedForecast, turnLaunchSitesOff } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { USER_STATE_STORAGE_KEY, config } from "../lib/config.mjs";
 import {
@@ -12,8 +13,10 @@ import {
   waitForAccessibility,
 } from "../lib/page.mjs";
 
-export async function exercisePreferences(client) {
-  await clickAccessibleControl(client, "Settings", config.browser.interactionTimeoutMillis);
+export async function exercisePreferences(client, appUrl) {
+  // Every choice below changes something: the launch sites, which are shown by default, are turned on again.
+  await openSharedForecast(client, appUrl);
+  await turnLaunchSitesOff(client);
   await waitForAccessibility(
     client,
     (nodes) => nodes.some((node) => node.name.trim() === "Settings") &&

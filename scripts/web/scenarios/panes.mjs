@@ -1,5 +1,4 @@
 import {
-  exerciseMapLayers,
   findChart,
   forecastUrl,
   hasMap,
@@ -13,7 +12,6 @@ import { check } from "../lib/checks.mjs";
 import { MOCK_LOCATION, PANE_BORDER_NAME, PANE_BORDER_WIDTH, PANE_CONTROL_NAMES, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
-  clickAccessibleControl,
   clickControlWithMouse,
   clickPoint,
   cutControls,
@@ -26,15 +24,12 @@ import {
   pressKey,
   reloadCurrentPage,
   resizeWindow,
-  settleLayout,
   settledReading,
   waitForAccessibility,
-  waitForAccessibleControl,
   waitForBrowserPaint,
   waitForExpression,
 } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
-import { checkForecastWaitsForMap } from "./forecast-waits-for-map.mjs";
 
 /** The forecast and the map side by side or above each other, in one page that is never loaded again. */
 export async function exercisePanes(client, appUrl, apiMocks) {
@@ -219,125 +214,5 @@ export async function exercisePanes(client, appUrl, apiMocks) {
     JSON.stringify({ cutByResize, cutByBack, unfinished }),
   );
 
-  await checkForecastWaitsForMap(client, appUrl, apiMocks);
-
-  // The forecast follows the map; however often the user moves it, one step back is the place before.
-  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 1280, height: 800 });
-  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the map moves");
-  await waitForMap(client, "map before it moves");
-  await delay(1_000);
-  apiMocks.location = null;
-  const historyState = async () => {
-    const { currentIndex, entries } = await client.send("Page.getNavigationHistory");
-    return { index: currentIndex, url: entries[currentIndex].url };
-  };
-  const moveMap = async (distance) => {
-    const { x, y, width, height } = await mapBounds(client);
-    const from = { x: x + width / 2, y: y + height / 2 + 100 };
-    const hash = await evaluate(client, "location.hash");
-    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
-    await waitForExpression(client, `location.hash !== ${JSON.stringify(hash)}`, timeout, "forecast that follows the map");
-    return historyState();
-  };
-  // The browser keeps 50 entries, which the checks before this one have used up.
-  await client.send("Page.resetNavigationHistory");
-  const beforeMoves = await historyState();
-  const moves = [await moveMap(80), await moveMap(-60), await moveMap(70)];
-  check(
-    "all moves of the map share one history entry",
-    moves.every(({ index }) => index === beforeMoves.index + 1) && new Set(moves.map(({ url }) => url)).size === 3,
-    JSON.stringify({ beforeMoves, moves }),
-  );
-  await delay(500);
-  const root = await mapBounds(client);
-  await clickPoint(client, { x: root.x + root.width / 4, y: root.y + root.height * 0.7 });
-  await waitForExpression(client, `location.href !== ${JSON.stringify(moves[2].url)}`, timeout, "tapped place");
-  const tapped = await historyState();
-  check("a tap on the map adds a history entry", tapped.index === beforeMoves.index + 2, JSON.stringify(tapped));
-  await delay(1_500);
-  for (const [label, url] of [["to the moved map", moves[2].url], ["to the place before all moves", beforeMoves.url]]) {
-    await evaluate(client, "history.back()");
-    await delay(2_000);
-    const back = await historyState();
-    check(`the browser goes back ${label}`, back.url === url, JSON.stringify({ back, url }));
-  }
-
-  // The same while the browser refuses history calls, as Safari does after 100 of them in 10 seconds.
-  await evaluate(client, `for (const name of ["pushState", "replaceState"]) {
-    history[name] = () => { throw new DOMException("more than 100 times per 10 seconds", "SecurityError"); };
-  }`);
-  // Places the moves above did not reach: the forecast of one of those is still current and asks nothing.
-  const refused = [await moveMap(40)];
-  for (const distance of [-30, 50]) {
-    const requestsBefore = apiMocks.forecastRequests;
-    const { x, y, width, height } = await mapBounds(client);
-    const from = { x: x + width / 2, y: y + height / 2 + 100 };
-    await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
-    for (let waited = 0; apiMocks.forecastRequests === requestsBefore && waited < timeout; waited += 100) await delay(100);
-    check("the forecast follows the map at the history limit", apiMocks.forecastRequests > requestsBefore);
-    refused.push(await historyState());
-  }
-  await evaluate(client, "delete history.pushState; delete history.replaceState");
-  await waitForExpression(client, `location.href !== ${JSON.stringify(refused[2].url)}`, timeout, "address after the limit");
-  refused.push(await historyState());
-  check(
-    "map moves at the history limit share one entry too, and its address catches up",
-    refused.every(({ index }) => index === beforeMoves.index + 1) &&
-      await evaluate(client, "history.state") === "map-move",
-    JSON.stringify(refused),
-  );
-  const next = await moveMap(-50);
-  check("a move after the limit stays in that entry", next.index === beforeMoves.index + 1, JSON.stringify(next));
-  await evaluate(client, "history.back()");
-  await delay(2_000);
-  const backAfterLimit = await historyState();
-  check("the browser goes back to the place before the refused moves", backAfterLimit.url === beforeMoves.url, JSON.stringify(backAfterLimit));
-  apiMocks.location = MOCK_LOCATION;
-
-  await openWithFavorites(client, appUrl, { width: 1280, height: 800 });
-  await waitForMap(client, "map beside a forecast without a place");
-  await waitForPage("forecast");
-  await clickControlWithMouse(client, "Close forecast", timeout);
-  await waitForPage("map");
-  await delay(700);
-  check("a forecast without a place can be closed for the map", (await mapBounds(client)).width === 1_200);
-  await clickControlWithMouse(client, "Forecast", timeout);
-  await waitForPage("forecast");
-  await waitForAccessibleControl(client, "Close forecast", timeout);
-  const promptPage = await railPage(client);
-  check(
-    "beside a forecast without a place the map is the page and only the prompt closes",
-    promptPage.map && !promptPage.forecast && promptPage.closesForecast && !promptPage.closesMap,
-    JSON.stringify(promptPage),
-  );
-  // The map has its close button beside a forecast of a place.
-  await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, MOCK_LOCATION, "thermic")).hash)}`);
-  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast beside the map again");
-  // The layers are a menu behind one of the map buttons at the bottom right; exerciseMapLayers fails
-  // on a menu that leaves the map or controls that cover each other. The map beside the forecast
-  // takes 40 % of the window less the rail: 480, 481, 518, 560 and 598 px, and 260 px at the least.
-  const switchers = {};
-  for (const language of ["English", "Русский"]) {
-    if (language !== "English") {
-      await clickControlWithMouse(client, "Settings", timeout);
-      await waitForPage("settings");
-      await clickAccessibleControl(client, `Language option: ${language}`, timeout);
-      await evaluate(client, "history.back()");
-      await waitForPage("forecast");
-      await waitForMap(client, "map beside the forecast in Russian");
-      await settleLayout(client);
-    }
-    switchers[language] = [];
-    for (const width of [1_304, 1_307, 1_400, 1_504, 1_600]) {
-      await resize(width, 800);
-      switchers[language].push(await exerciseMapLayers(client));
-    }
-  }
-  await resize(1_400, 800);
-  await evaluate(client, `document.querySelector(".cloudbase-map-root").style.width = "260px"`);
-  await settleLayout(client);
-  switchers.narrow = await exerciseMapLayers(client);
-  await evaluate(client, `document.querySelector(".cloudbase-map-root").style.width = ""`);
-  await settleLayout(client);
   return { chart, start, dragged, stepped, above, below, alone, mapAlone };
 }

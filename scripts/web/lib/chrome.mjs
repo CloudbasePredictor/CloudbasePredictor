@@ -43,7 +43,22 @@ export async function launchChrome(extraArguments = []) {
       reject(new Error(`Chromium exited before DevTools was ready (exit ${code})`));
     });
   });
+  await waitForFirstPage(debuggerUrl);
   return { process, debuggerUrl, profileDirectory: profile };
+}
+
+/**
+ * Waits for the page that Chromium opens by itself. A page created before it gets a window of its own, and then a new
+ * tab can land in the other window, where it hides nothing.
+ */
+async function waitForFirstPage(debuggerUrl, timeoutMillis = 15_000) {
+  const deadline = performance.now() + timeoutMillis;
+  while (performance.now() < deadline) {
+    const targets = await (await fetch(`http://${new URL(debuggerUrl).host}/json/list`)).json();
+    if (targets.some(({ type }) => type === "page")) return;
+    await delay(50);
+  }
+  throw new Error("Timed out waiting for the first page of Chromium");
 }
 
 export async function stopChrome(chromeProcess) {

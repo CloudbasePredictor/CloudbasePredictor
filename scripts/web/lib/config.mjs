@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseGateArguments } from "./gate-runner.mjs";
 
 export const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const configPath = resolve(repositoryRoot, process.argv[2] ?? "config/web-release-gates.json");
+export const configPath = resolve(repositoryRoot, parseGateArguments(process.argv.slice(2)).configPath ?? "config/web-release-gates.json");
 export const config = JSON.parse(readFileSync(configPath, "utf8"));
 export const distDirectory = resolveFromRepository(config.distDirectory);
 export const reportPath = resolve(
@@ -11,6 +12,7 @@ export const reportPath = resolve(
   process.env.WEB_RELEASE_REPORT_DIR ?? "webApp/build/reports/release-gates",
   "browser.json",
 );
+export const screenshotDirectory = resolve(dirname(reportPath), "screenshots");
 // Opt-in: WEB_GATE_CPU_THROTTLE=<rate> slows the CPU of the page by that factor during the checks that
 // resize the window (place history, panes, phone landscape), to reproduce a busy machine. Off by default.
 export const cpuThrottleRate = Number(process.env.WEB_GATE_CPU_THROTTLE ?? 1);
@@ -29,6 +31,8 @@ export const MOCK_LOCATION = Object.freeze({
 export const MOCK_FAVORITE = { ...MOCK_LOCATION, id: "place:47.6631:11.5217", isFavorite: true };
 // 150 m north of the mock location: near enough to belong to a favorite saved there.
 export const NEARBY_LOCATION = Object.freeze({ ...MOCK_LOCATION, latitude: 47.66445 });
+// The window of a phone, with its pixels.
+export const PHONE_SIZE = Object.freeze({ width: 390, height: 844, deviceScaleFactor: 2 });
 export const SHAREABLE_HASH =
   "#/?lat=47.6631&lon=11.5217&name=Release%20Gate&model=icon_seamless&view=thermic&day=0&hour=12";
 export const PANE_BORDER_WIDTH = 24;

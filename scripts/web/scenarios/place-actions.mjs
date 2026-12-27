@@ -1,8 +1,13 @@
-import { answerDeletion, forecastUrl, hasStorageNotice, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
+import {
+  answerDeletion,
+  closeStorageNotice,
+  forecastUrl,
+  openWithFavorites,
+  waitForForecastReady,
+} from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
-  accessibilitySnapshot,
   clickBackendNode,
   clickControlWithMouse,
   clickRestingControlWithMouse,
@@ -101,11 +106,7 @@ export async function exercisePlaceActions(client, appUrl) {
   await clickControlWithMouse(client, "Save", timeout);
   await waitForAccessibleControl(client, `Actions for ${renamed}`, timeout, "renamed row");
   // The first save of this browser tells where favorites are kept.
-  await delay(500);
-  if (hasStorageNotice(await accessibilitySnapshot(client))) {
-    await clickControlWithMouse(client, "OK", timeout);
-    await waitForAccessibility(client, (snapshot) => !hasStorageNotice(snapshot), timeout, "storage notice closes");
-  }
+  await closeStorageNotice(client, timeout, "storage notice closes");
   const afterRename = await storedNames();
   check("rename is prefilled with the saved name", prefilled === second.name, prefilled);
   check(
@@ -115,7 +116,7 @@ export async function exercisePlaceActions(client, appUrl) {
   );
 
   // Delete asks first, then the row goes.
-  await clickControlWithMouse(client, `Actions for ${renamed}`, timeout);
+  await clickRestingControlWithMouse(client, `Actions for ${renamed}`, timeout);
   await clickControlWithMouse(client, "Delete", timeout);
   await answerDeletion(client, renamed, "Delete", timeout);
   await waitForAccessibility(

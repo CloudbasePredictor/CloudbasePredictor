@@ -3,12 +3,12 @@ import { existsSync } from "node:fs";
 import { relative } from "node:path";
 import {
   FOEHN_SECTOR_POINTS,
-  gateAnswerDate,
+  TERRAIN_CELL_URL,
   foehnPressureBody,
   forecastFixtureForToday,
+  gateAnswerDate,
   isFoehnPressureRequest,
   repeatForecastDay,
-  TERRAIN_CELL_URL,
   terrainCellBody,
   withDailyHigh,
 } from "../forecast-fixture.mjs";

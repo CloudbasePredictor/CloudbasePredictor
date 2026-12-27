@@ -1,10 +1,11 @@
-import { forecastUrl, isPlacesHeading, isPlacesListOpen, openWithFavorites } from "../lib/app.mjs";
+import { isPlacesHeading, isPlacesListOpen, openSmallMap } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
   clickControlWithMouse,
   clickPoint,
   dragMouse,
+  elementCenter,
   evaluate,
   findAccessibleControl,
   nodeBounds,
@@ -12,12 +13,6 @@ import {
   waitForExpression,
 } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
-import { exerciseFavoritesOnMap } from "./favorites-on-map.mjs";
-import { exerciseMapChipsFit } from "./map-chips.mjs";
-import { exerciseMapSearch } from "./map-search.mjs";
-import { exerciseNearMe } from "./near-me.mjs";
-import { exerciseSortByDistanceFromDevice } from "./sort-by-distance.mjs";
-import { exerciseZoomButtons } from "./zoom-buttons.mjs";
 
 export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
@@ -33,31 +28,12 @@ export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
       }
     })();`,
   });
-  const mapUrl = `${appUrl}#/map?${new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude, name: MOCK_LOCATION.name })}`;
-  const openMap = async () => {
-    await openWithFavorites(client, mapUrl, { width: 320, height: 568 });
-    await waitForExpression(
-      client,
-      `document.querySelector(".cloudbase-map-root .maplibregl-marker") !== null`,
-      config.browser.mapMountTimeoutMillis,
-      "pins on the map tab",
-    );
-  };
-  const elementCenter = (selector) => evaluate(client, `(() => {
-    const element = document.querySelector(${JSON.stringify(selector)});
-    if (element === null) return null;
-    const bounds = element.getBoundingClientRect();
-    const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
-    // Only what a tap at this point would really hit counts.
-    const hit = document.elementFromPoint(center.x, center.y);
-    return { ...center, isHit: hit !== null && element.contains(hit) };
-  })()`);
   const statusExpression = `(document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText ?? "")`;
 
   apiMocks.mapProvider = "style-down";
-  await openMap();
+  await openSmallMap(client, appUrl);
   await waitForExpression(client, `${statusExpression}.includes("reported an error")`, timeout, "map error");
-  const retry = await elementCenter(".cloudbase-map-retry");
+  const retry = await elementCenter(client, ".cloudbase-map-retry");
   check("a map that failed to load offers Retry", retry?.isHit === true, JSON.stringify(retry));
   // A short notice must not take the error and its Retry away.
   await evaluate(client, `(() => {
@@ -81,7 +57,7 @@ export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   await waitForAccessibility(client, (nodes) => !isPlacesListOpen(nodes), timeout, "favorites close after adding");
   await delay(500);
   const messageWithNotice = await evaluate(client, statusExpression);
-  const retryWithNotice = await elementCenter(".cloudbase-map-retry");
+  const retryWithNotice = await elementCenter(client, ".cloudbase-map-retry");
   check(
     "a notice leaves the map error and Retry in place",
     messageWithNotice.includes("reported an error") && retryWithNotice?.isHit === true,
@@ -124,25 +100,24 @@ export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
     beforePermission.requests === 0 && beforePermission.dots === 0,
     JSON.stringify(beforePermission),
   );
-  const close = await elementCenter(".cloudbase-map-selection-close");
+  const close = await elementCenter(client, ".cloudbase-map-selection-close");
   check("selection card has a close button", close?.isHit === true, JSON.stringify(close));
   if (close !== null) await clickPoint(client, close);
   await delay(300);
   const isCardShown = `document.querySelector(".cloudbase-map-selection-card")?.style.display === "flex"`;
   check("close button hides the selection card", !await evaluate(client, isCardShown));
 
-  const nearMe = await exerciseNearMe(client, origin, openMap, elementCenter, apiMocks);
   const position = { latitude: MOCK_LOCATION.latitude + 0.002, longitude: MOCK_LOCATION.longitude, accuracy: 10 };
   await client.send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
   await client.send("Emulation.setGeolocationOverride", position);
-  await openMap();
+  await openSmallMap(client, appUrl);
   await waitForExpression(
     client,
     `document.querySelector(".cloudbase-device-location") !== null`,
     timeout,
     "own position on the map",
   );
-  const before = await elementCenter(".cloudbase-device-location");
+  const before = await elementCenter(client, ".cloudbase-device-location");
   await client.send("Emulation.setGeolocationOverride", { ...position, latitude: position.latitude + 0.002 });
   await waitForExpression(
     client,
@@ -158,7 +133,7 @@ export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   await client.send("Browser.resetPermissions");
 
   apiMocks.mapProvider = "tiles-down";
-  await openMap();
+  await openSmallMap(client, appUrl);
   await waitForExpression(client, `document.querySelector(".cloudbase-map-retry") !== null`, timeout, "tile errors");
   await evaluate(client, `document.querySelector(".cloudbase-map-retry").dataset.first = "yes"`);
   // Beside the message and the selection card.
@@ -180,10 +155,5 @@ export async function exerciseFullMap(client, origin, appUrl, apiMocks) {
   const messageAfterRecovery = await evaluate(client, statusExpression);
   check("the map error goes away once tiles load again", messageAfterRecovery === "", messageAfterRecovery);
 
-  const tappedFavorites = await exerciseFavoritesOnMap(client, appUrl, apiMocks);
-  await exerciseSortByDistanceFromDevice(client, origin, mapUrl, forecastUrl(appUrl, MOCK_LOCATION, "thermic"));
-  await exerciseMapChipsFit(client, mapUrl);
-  const zoom = await exerciseZoomButtons(client, mapUrl);
-  await exerciseMapSearch(client, mapUrl, apiMocks);
-  return { zoom, tappedFavorites, retry, messageWithNotice, afterRetry, credits, beforePermission, close, nearMe, isSameRetry };
+  return { retry, messageWithNotice, afterRetry, credits, beforePermission, close, isSameRetry };
 }
