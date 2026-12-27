@@ -74,7 +74,9 @@ import com.cloudbasepredictor.data.forecast.hasCurrentForecast
 
 /**
  * [onMapMove] is [onNavigate] for a forecast that follows the map. [onBack] leaves a page that has a Back
- * button; it gets the page to show when there is none to go back to.
+ * button; it gets the page to show when there is none to go back to. [addressOpens] counts the pages opened by
+ * the address: an edited one, Back and Forward, not what the user chooses in the app nor a forecast that follows
+ * the map.
  */
 @Suppress("LongMethod")
 @Composable
@@ -85,6 +87,7 @@ fun CloudbaseWebApp(
     onMapMove: (WebRouteState) -> Unit,
     onBack: (parent: WebRouteState) -> Unit,
     modifier: Modifier = Modifier,
+    addressOpens: Int = 0,
 ) {
     val preferences = environment.preferences.collectAsWebState()
     val favoritePlaces by environment.favoritePlaceStore
@@ -112,9 +115,9 @@ fun CloudbaseWebApp(
         ThemePreference.DARK -> true
     }
     val overlayState = remember { WebOverlayState() }
-    // The dialogs belong to the page they opened over: another page in the address closes them.
-    var showFavorites by remember(routeState.destination) { mutableStateOf(false) }
-    var showShareFavorites by remember(routeState.destination) { mutableStateOf(false) }
+    // The dialogs belong to the page they opened over: another page by the address closes them.
+    var showFavorites by remember(addressOpens) { mutableStateOf(false) }
+    var showShareFavorites by remember(addressOpens) { mutableStateOf(false) }
     val incoming = remember { IncomingFavoritesState(environment.incomingFavorites) }
     // A link of favorites opened the page for its places, not for the list.
     var autoOpenHandled by remember { mutableStateOf(incoming.places != null) }
@@ -182,6 +185,7 @@ fun CloudbaseWebApp(
                         onDeleteFavoritePlace = deleteFavorite,
                         mapPlaces = mapPlaces,
                         mapLoads = mapLoads,
+                        addressOpens = addressOpens,
                     )
                     RailAndContent(content)
                     // The list of favorites can open by itself after a save; it waits for the notice.
@@ -329,6 +333,7 @@ private class WebAppContent(
     val onDeleteFavoritePlace: (SavedPlace) -> Unit,
     val mapPlaces: WebMapPlaces,
     val mapLoads: ForecastMapLoads,
+    val addressOpens: Int,
 )
 
 /** What a link or the browser's Back opened counts like what the user opened here. */
@@ -486,6 +491,7 @@ private fun WebPanes(content: WebAppContent) {
                 },
                 onClose = navigation::closeMap,
                 forecastLoader = mapLoader,
+                addressOpens = content.addressOpens,
             )
         },
         modifier = Modifier.fillMaxSize(),

@@ -217,14 +217,21 @@ export const SCENARIOS = Object.freeze([
   },
   {
     name: "low-map-panes",
-    seconds: 50,
+    seconds: 60,
     throttled: true,
-    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks),
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 16),
+  },
+  {
+    // At 1.3 times the default font.
+    name: "low-map-panes-large-font",
+    seconds: 60,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 21),
   },
   {
     name: "map-sheets-address",
     seconds: 28,
-    run: ({ client, appUrl }) => exerciseMapSheetsAndAddress(client, appUrl),
+    run: ({ client, appUrl, apiMocks }) => exerciseMapSheetsAndAddress(client, appUrl, apiMocks),
   },
   {
     name: "phone-landscape",

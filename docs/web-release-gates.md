@@ -191,10 +191,12 @@ The browser gate verifies:
 - the lowest and the narrowest map pane, 200 px high under the forecast and 214 px wide beside
   it, at the default font size of the browser and at 1.3 times that: no other control touches the close
   button of the map, also on a turned map and with the card of a launch site, the map
-  buttons are whole on the map, and a click on the close button closes it;
+  buttons are whole on the map, the card's own close button is free, and a click on the close
+  button closes it; there and in phone windows on their side every layer of the menu is whole on
+  the map and can be chosen;
 - an address of a forecast, edited or by Back, at 390x844 and 1280x800: it closes the Favorites,
   Recent and Launch sites sheets and the share dialog of the map, which stay closed on the
-  next map;
+  next map; at 1280x800 also from one forecast to another;
 - desktop and cramped windows, 1920x1080, 841x701 (the narrowest with the panes side
   by side) and 1001x479 (the lowest that is not short): the four rail items within
   80 px, the chart and then a map of at least 280 px apart, the forecast's controls

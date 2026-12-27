@@ -32,11 +32,14 @@ const SHEETS = [
   },
 ];
 
+const OTHER_LOCATION = { ...MOCK_LOCATION, name: "Other", latitude: MOCK_LOCATION.latitude + 0.1 };
+
 /**
  * An address of a forecast, by an edited hash and by Back, closes what is open over the map: on a phone, where the map
  * goes with it, and in a wide window, where the map stays beside that forecast. It is not there again on the next map.
+ * In the wide window an address of another forecast does the same to what is open over the first one.
  */
-export async function exerciseMapSheetsAndAddress(client, appUrl) {
+export async function exerciseMapSheetsAndAddress(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const forecast = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const goTo = async (action, slug) => {
@@ -70,6 +73,27 @@ export async function exerciseMapSheetsAndAddress(client, appUrl) {
       await delay(500);
       check(`${label}: ${name} stays closed on the next map`, !isOpen(await accessibilitySnapshot(client)));
       await goTo("history.back()", "forecast");
+    }
+  }
+
+  // The map stays beside both forecasts of the wide window.
+  apiMocks.location = null;
+  const other = forecastUrl(appUrl, OTHER_LOCATION, "thermic");
+  await evaluate(client, setHash(forecast));
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "first forecast");
+  for (const { name, clicks, isOpen } of SHEETS) {
+    for (const [way, action, url] of [["an edited address", setHash(other), other], ["Back", "history.back()", forecast]]) {
+      for (const control of clicks) await clickAccessibleControl(client, control, timeout);
+      await waitForAccessibility(client, isOpen, timeout, `${name} beside a forecast`);
+      await evaluate(client, action);
+      const { hash } = new URL(url);
+      await waitForExpression(client, `location.hash === ${JSON.stringify(hash)}`, timeout, "address of the other forecast");
+      await checkEventually(
+        `wide window: ${way} to another forecast closes ${name}`,
+        async () => isOpen(await accessibilitySnapshot(client)),
+        (isStillOpen) => !isStillOpen,
+      );
+      await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `other forecast after ${name}`);
     }
   }
 }
