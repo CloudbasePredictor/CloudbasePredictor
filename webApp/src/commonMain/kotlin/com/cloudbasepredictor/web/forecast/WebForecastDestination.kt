@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -86,7 +85,6 @@ import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.terrain.withTerrain
 import com.cloudbasepredictor.ui.screens.forecast.TerrainMessages
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
@@ -205,10 +203,6 @@ fun WebForecastDestination(
         place = location.resolveWebForecastPlace(favoritePlaces),
         favoritePlaces = favoritePlaces,
     )
-    val markedPlaceId = remember(controller) { MutableStateFlow<String?>(null) }
-    ShowTerrainMessage(
-        uiState, markedPlaceId, terrainMessages, snackbarHostState, strings.forecastChart.calculatedWithoutTerrain,
-    )
     val dayRowScrollState = rememberScrollState()
     val placesOverview = rememberPlacesOverview(
         source = placesOverviewSource,
@@ -256,6 +250,8 @@ fun WebForecastDestination(
                 },
                 onRefresh = {
                     scope.launch {
+                        // From another server than the forecast, which may be loading or have asked for a wait.
+                        terrainHeightsRepository.askWithForecast(location.latitude, location.longitude)
                         val error = controller.refresh()
                         // Without a forecast the screen itself names the error.
                         if (error != null && controller.state.value.value != null) {
@@ -279,7 +275,14 @@ fun WebForecastDestination(
                 onRenameFavorite = placeListActions.onRename,
                 onDeleteFavoritePlace = placeListActions.onDelete,
                 onSharePlaceLink = placeListActions.onShareLink,
-                onMarkedChartShown = { markedPlaceId.value = it },
+                terrainMessages = terrainMessages,
+                showTerrainMessage = {
+                    // Cancelling the call takes the message away.
+                    snackbarHostState.showSnackbar(
+                        strings.forecastChart.calculatedWithoutTerrain,
+                        duration = SnackbarDuration.Long,
+                    )
+                },
             ),
             platform = WebForecastScreenPlatform,
             mapPanel = if (layout.hasNavigationRail) {
@@ -417,28 +420,6 @@ private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, ho
         0, shownData.dailyForecasts.lastIndex.coerceAtLeast(0),
     )
     if (!shownData.hasRequiredForecastInputs(selectedDay, hour)) throw IncompleteForecastDataException()
-}
-
-/** Says once for a place that its thermals lack the terrain; the message goes when the heights arrive. */
-@Composable
-private fun ShowTerrainMessage(
-    uiState: ForecastUiState,
-    markedPlaceId: StateFlow<String?>,
-    terrainMessages: TerrainMessages,
-    snackbarHostState: SnackbarHostState,
-    message: String,
-) {
-    val currentUiState by rememberUpdatedState(uiState)
-    val currentMessage by rememberUpdatedState(message)
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(terrainMessages, markedPlaceId, snackbarHostState, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            // Cancelling the call takes the message away.
-            terrainMessages.of(snapshotFlow { currentUiState }, markedPlaceId).collectLatest { isShown ->
-                if (isShown) snackbarHostState.showSnackbar(currentMessage, duration = SnackbarDuration.Long)
-            }
-        }
-    }
 }
 
 /**

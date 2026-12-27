@@ -24,7 +24,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -60,18 +59,14 @@ class TerrainMissingViewModelTest {
     }
 
     @Test
-    fun theMarkAndTheMessageGoAndTheListIsReadAgainWhenTheHeightsCome() = runTest {
+    fun theMarkGoesAndTheListIsReadAgainWhenTheHeightsCome() = runTest {
         val viewModel = open()
-        val messages = mutableListOf<Boolean>()
-        backgroundScope.launch { viewModel.terrainMessage.toList(messages) }
         show(viewModel)
         viewModel.setScreenStarted(true)
         viewModel.setPlacesListShown(true)
-        viewModel.setMarkedChartShown(viewModel.ready().selectedPlace?.id)
         runCurrent()
 
         assertTrue(viewModel.ready().isTerrainMissing)
-        assertTrue(messages.last())
         val readingsBefore = listReadings
 
         advanceTimeBy(29_000)
@@ -84,32 +79,21 @@ class TerrainMissingViewModelTest {
 
         assertEquals(2, requests)
         assertFalse(viewModel.ready().isTerrainMissing)
-        assertFalse(messages.last())
-        assertEquals(1, messages.count { it })
         assertEquals(readingsBefore + 1, listReadings)
     }
 
     @Test
-    fun theMessageWaitsForTheForecastAndItsChartWhenTheTerrainFailedFirst() = runTest {
-        val answer = CompletableDeferred<Unit>()
-        val viewModel = open(answer)
-        val messages = mutableListOf<Boolean>()
-        backgroundScope.launch { viewModel.terrainMessage.toList(messages) }
-        backgroundScope.launch { terrain.askWithForecast(LOCATION.latitude, LOCATION.longitude) }
+    fun aRefreshAsksForTheTerrainAlsoWhileTheForecastCannotBeAskedFor() = runTest {
+        // The load is running; a wait that the forecast service asked for blocks a refresh in the same way.
+        val viewModel = open(answer = CompletableDeferred())
         show(viewModel)
-
-        assertTrue(terrain.current(LOCATION.latitude, LOCATION.longitude).isMissing)
         assertTrue(viewModel.uiState.value is ForecastLoadingUiState)
-        assertEquals(listOf(false), messages)
+        assertEquals(0, requests)
 
-        answer.complete(Unit)
+        viewModel.retryLoad()
         runCurrent()
-        assertTrue(viewModel.ready().isTerrainMissing)
-        assertEquals("the state alone shows nothing", listOf(false), messages)
 
-        viewModel.setMarkedChartShown(viewModel.ready().selectedPlace?.id)
-        runCurrent()
-        assertEquals(listOf(false, true), messages)
+        assertEquals(1, requests)
     }
 
     @Test
@@ -183,6 +167,8 @@ class TerrainMissingViewModelTest {
         override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot) =
             terrain.observe(place.latitude, place.longitude)
                 .map { snapshot.copy(hourlyData = snapshot.hourlyData?.withTerrain(it)) }
+        override suspend fun askForTerrain(place: SavedPlace) =
+            terrain.askWithForecast(place.latitude, place.longitude)
         override suspend fun clearAllCaches() = Unit
     }
 

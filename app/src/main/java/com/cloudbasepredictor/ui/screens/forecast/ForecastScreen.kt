@@ -3,6 +3,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
@@ -19,7 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withResumed
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.ForecastMode
@@ -36,8 +37,8 @@ import com.cloudbasepredictor.ui.panes.forecastControls
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 /**
  * The forecast of [placeLocation]. Its owner keeps the place, also for the map beside the forecast:
@@ -92,8 +93,6 @@ fun ForecastRoute(
         }
     }
 
-    ShowTerrainMessage(viewModel.terrainMessage)
-
     val textLocales = LocalConfiguration.current.locales.toLanguageTags()
     LaunchedEffect(viewModel, textLocales) {
         viewModel.setTextLocales(textLocales)
@@ -136,30 +135,26 @@ fun ForecastRoute(
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
         },
         onLoadPlaceForecast = viewModel::loadPlaceForecast,
-        onMarkedChartShown = viewModel::setMarkedChartShown,
+        terrainMessages = viewModel.terrainMessages,
+        showTerrainMessage = rememberTerrainToast(),
     )
 }
 
-/** Only while the app is in front; the toast goes when the heights arrive or the screen is left. */
+/** The toast comes with the app in front, and goes when it is cancelled or the app goes to the background. */
 @Composable
-private fun ShowTerrainMessage(message: Flow<Boolean>) {
-    val context = LocalContext.current
+private fun rememberTerrainToast(): suspend () -> Unit {
+    val activity = LocalActivity.current
+    val context = LocalContext.current.applicationContext
     val text = stringResource(R.string.chart_calculated_without_terrain)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(message, lifecycle, context, text) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var toast: Toast? = null
+    return remember(activity, context, text, lifecycle) {
+        {
+            val toast = lifecycle.withResumed { Toast.makeText(context, text, Toast.LENGTH_LONG).apply { show() } }
             try {
-                message.collect { isShown ->
-                    toast?.cancel()
-                    toast = if (isShown) {
-                        Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).apply { show() }
-                    } else {
-                        null
-                    }
-                }
+                lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.STARTED) }
             } finally {
-                toast?.cancel()
+                // It stays over the screen that comes after a change of the language or the theme.
+                if (activity?.isChangingConfigurations != true) toast.cancel()
             }
         }
     }
@@ -200,7 +195,8 @@ fun ForecastScreen(
     onRenameFavorite: (SavedPlace, String) -> Unit = { _, _ -> },
     onDeleteFavoritePlace: (SavedPlace) -> Unit = {},
     onSharePlaceLink: (SavedPlace) -> Unit = {},
-    onMarkedChartShown: (String?) -> Unit = {},
+    terrainMessages: TerrainMessages = remember { TerrainMessages() },
+    showTerrainMessage: suspend () -> Unit = {},
 ) {
     val screenStrings = forecastScreenStrings()
     CompositionLocalProvider(LocalForecastFoehnStrings provides screenStrings.foehn) {
@@ -226,7 +222,8 @@ fun ForecastScreen(
                 onRenameFavorite = onRenameFavorite,
                 onDeleteFavoritePlace = onDeleteFavoritePlace,
                 onSharePlaceLink = onSharePlaceLink,
-                onMarkedChartShown = onMarkedChartShown,
+                terrainMessages = terrainMessages,
+                showTerrainMessage = showTerrainMessage,
             ),
             platform = AndroidForecastScreenPlatform,
             // Beside the rail the map is a pane of its own.

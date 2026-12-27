@@ -1,10 +1,16 @@
 package com.cloudbasepredictor.data.terrain
 
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
+import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository.Companion.MAX_PLACES
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -222,10 +228,85 @@ class TerrainHeightsRepositoryTest {
         runCurrent()
 
         assertEquals(PlaceTerrain(HEIGHTS), repository.current(LATITUDE, LONGITUDE))
-        // The other places of the cell can ask at once again.
-        assertFalse(repository.current(placeLatitude(1), LONGITUDE).isMissing)
         advanceTimeBy(1.hours)
         assertEquals(2, requests)
+    }
+
+    @Test
+    fun aShownPlaceGetsItsHeightsAsSoonAsAnotherOneOfItsCellDoes() = runTest {
+        answer = { null }
+        val repository = repository()
+        val seen = mutableListOf<PlaceTerrain>()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).toList(seen) }
+        advanceTimeBy(451.seconds)
+        assertEquals(5, requests)
+
+        answer = { HEIGHTS }
+        repository.askWithForecast(placeLatitude(1), LONGITUDE)
+        runCurrent()
+
+        // Never without both the heights and the mark.
+        assertEquals(
+            listOf(PlaceTerrain(null), PlaceTerrain(null, isMissing = true), PlaceTerrain(HEIGHTS)),
+            seen,
+        )
+        assertEquals(7, requests)
+    }
+
+    @Test
+    fun aShownPlaceKeepsAskingWhileAnotherOneOfItsCellFailsToo() = runTest {
+        answer = { null }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        backgroundScope.launch { repository.observe(placeLatitude(1), LONGITUDE).collect {} }
+        advanceTimeBy(1.hours)
+        repository.askWithForecast(placeLatitude(1), LONGITUDE)
+        runCurrent()
+
+        answer = { HEIGHTS }
+        advanceTimeBy(5.minutes)
+        runCurrent()
+
+        assertEquals(HEIGHTS, repository.saved(LATITUDE, LONGITUDE))
+        assertEquals(HEIGHTS, repository.saved(placeLatitude(1), LONGITUDE))
+    }
+
+    @Test
+    fun aBrokenDownloadIsAFailureLikeAnyOther() = runTest {
+        answer = { throw NotImplementedError("an Error, like one of no memory") }
+        val repository = repository(survivingScope())
+        val seen = mutableListOf<PlaceTerrain>()
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).toList(seen) }
+        advanceTimeBy(20.minutes)
+
+        assertEquals(7, requests)
+        assertEquals(PlaceTerrain(null, isMissing = true), seen.last())
+    }
+
+    @Test
+    fun heightsThatCannotBeSavedAreAFailureToo() = runTest {
+        val full = object : KeyValueStorage by storage {
+            override fun putString(key: String, value: String): Unit = throw IllegalStateException("full")
+        }
+        val repository = repository(survivingScope(), full)
+        backgroundScope.launch { repository.observe(LATITUDE, LONGITUDE).collect {} }
+        advanceTimeBy(20.minutes)
+
+        assertEquals(7, requests)
+        assertTrue(repository.current(LATITUDE, LONGITUDE).isMissing)
+    }
+
+    @Test
+    fun theEndOfTheScopeIsNoFailure() = runTest {
+        answer = { CompletableDeferred<List<Double>?>().await() }
+        val scope = survivingScope()
+        val repository = repository(scope)
+        repository.askWithForecast(LATITUDE, LONGITUDE)
+        runCurrent()
+        scope.cancel()
+        runCurrent()
+
+        assertFalse(repository.current(LATITUDE, LONGITUDE).isMissing)
     }
 
     @Test
@@ -311,14 +392,23 @@ class TerrainHeightsRepositoryTest {
     /** All in one cell that has a file. */
     private fun placeLatitude(index: Int) = 46 + index / 1000.0
 
-    private fun TestScope.repository() = TerrainHeightsRepository(
+    /** Like the scope of the app: an error of one request ends only that request. */
+    private fun TestScope.survivingScope() = CoroutineScope(
+        backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext[Job]) +
+            CoroutineExceptionHandler { _, _ -> },
+    )
+
+    private fun TestScope.repository(
+        scope: CoroutineScope = backgroundScope,
+        storage: KeyValueStorage = this@TerrainHeightsRepositoryTest.storage,
+    ) = TerrainHeightsRepository(
         storage = storage,
         fetch = { _, _ ->
             requests += 1
             answer()
         },
         favoritePlaces = { favorites },
-        scope = backgroundScope,
+        scope = scope,
         nowMillis = { testScheduler.currentTime },
         timeSource = testScheduler.timeSource,
     )

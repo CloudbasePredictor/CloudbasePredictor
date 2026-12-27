@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningReduce
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -70,8 +71,8 @@ class TerrainHeightsRepository(
         terrainAt(latitude, longitude, known.value, failures.cells.value.keys)
 
     /**
-     * Asks for the heights around a place whose forecast is being downloaded, unless they are there or on their way;
-     * after a failure at once. Does not wait for the answer.
+     * Asks for the heights around a place whose forecast is being downloaded or refreshed by the user, unless they are
+     * there or on their way; after a failure at once. Does not wait for the answer.
      */
     suspend fun askWithForecast(latitude: Double, longitude: Double) {
         request(latitude, longitude, evenBeforeRetry = true)
@@ -85,21 +86,23 @@ class TerrainHeightsRepository(
         send(current(latitude, longitude))
         launch { askWhileUnknown(latitude, longitude) }
         combine(known, failures.cells) { heights, failed -> terrainAt(latitude, longitude, heights, failed.keys) }
+            // The file is there once another place of the cell got it; this place has its heights a moment later.
+            .runningReduce { last, now -> if (last.isMissing && now.heightsM == null) last else now }
             .collect { send(it) }
     }.distinctUntilChanged()
 
     private suspend fun askWhileUnknown(latitude: Double, longitude: Double) {
         val cell = cellWithFile(latitude, longitude) ?: return
-        known.map { it.heightsAt(latitude, longitude) == null }.distinctUntilChanged().collectLatest { isUnknown ->
-            while (isUnknown) {
-                val waitMillis = failures.waitMillis(cell)
-                if (waitMillis > 0) {
-                    // In steps: another request can change the wait, and a delay stands still while the device sleeps.
-                    delay(waitMillis.coerceAtMost(WAIT_STEP_MILLIS))
-                } else {
-                    request(latitude, longitude)?.join() ?: break
-                }
+        // Each request ends with the heights or with another failure, and either starts this again.
+        combine(known, failures.cells) { heights, failed ->
+            (heights.heightsAt(latitude, longitude) == null) to failed[cell]
+        }.distinctUntilChanged().collectLatest { (isUnknown, failure) ->
+            if (!isUnknown) return@collectLatest
+            while (failure != null && failure.wait.remainingMillis > 0) {
+                // In steps: a delay stands still while the device sleeps.
+                delay(failure.wait.remainingMillis.coerceAtMost(WAIT_STEP_MILLIS))
             }
+            request(latitude, longitude)
         }
     }
 
@@ -130,12 +133,15 @@ class TerrainHeightsRepository(
         // Places of one cell share the download, and so its failure.
         val failuresBefore = failures.count(cell)
         scope.launch {
-            val heights = fetch(latitude, longitude)
-            if (heights == null) {
-                failures.add(cell, failuresBefore + 1)
-            } else {
-                save(key, heights)
-                failures.remove(cell)
+            var isSaved = false
+            try {
+                fetch(latitude, longitude)?.let { heights ->
+                    save(key, heights)
+                    isSaved = true
+                }
+            } finally {
+                // Also after an error, which goes on to the scope; only the end of the scope is no failure.
+                if (isSaved) failures.remove(cell) else if (isActive) failures.add(cell, failuresBefore + 1)
             }
         }.also { requests[key] = it }
     }

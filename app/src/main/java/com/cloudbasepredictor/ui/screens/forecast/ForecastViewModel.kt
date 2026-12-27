@@ -54,7 +54,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -96,7 +95,7 @@ class ForecastViewModel(
     placesOverviewSource: PlacesOverviewSource,
     /** Where the map last saw the device, for the distances of the list of places. */
     deviceLocationState: DeviceLocationState,
-    terrainMessages: TerrainMessages,
+    val terrainMessages: TerrainMessages,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -172,9 +171,6 @@ class ForecastViewModel(
             previous.model == current.model &&
             previous.generation == current.generation
     }
-
-    /** See [setMarkedChartShown]. */
-    private val markedPlaceId = MutableStateFlow<String?>(null)
 
     /** True while the shown forecast lacks its terrain, see [runPlacesOverview]. */
     private val isTerrainMissing = MutableStateFlow(false)
@@ -348,9 +344,6 @@ class ForecastViewModel(
         initialValue = ForecastLoadingUiState(),
     )
 
-    /** True to say that the thermals are calculated without the terrain, false to take that away. */
-    val terrainMessage: Flow<Boolean> = terrainMessages.of(uiState, markedPlaceId)
-
     init {
         viewModelScope.launch { runPlacesOverview() }
         viewModelScope.launch {
@@ -437,11 +430,6 @@ class ForecastViewModel(
     /** The list of places opened (true) or closed. */
     fun setPlacesListShown(isShown: Boolean) {
         isPlacesListShown.value = isShown
-    }
-
-    /** The place whose thermic chart is on screen without its terrain; null when there is none. */
-    fun setMarkedChartShown(placeId: String?) {
-        markedPlaceId.value = placeId
     }
 
     /** The screen started (true) or stopped, such as when the app went to the background. */
@@ -537,6 +525,8 @@ class ForecastViewModel(
      * and model only.
      */
     fun retryLoad() {
+        // From another server than the forecast, which may be loading or have asked for a wait.
+        placeLocation.value?.toSavedPlace()?.let { viewModelScope.launch { forecastRepository.askForTerrain(it) } }
         userRefresh.update { last ->
             UserRefresh(
                 placeId = placeLocation.value?.toSavedPlace()?.id,

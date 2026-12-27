@@ -26,20 +26,21 @@ import com.cloudbasepredictor.testutil.LAYOUT_SCREEN_TAG
 import com.cloudbasepredictor.testutil.LayoutCase
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.testutil.checkLayouts
+import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbe
 import com.cloudbasepredictor.ui.screens.forecast.views.ChartTextProbeApi
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicForecastView
 import com.cloudbasepredictor.ui.screens.forecast.views.chartTextProbe
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import kotlinx.coroutines.awaitCancellation
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The mark of missing terrain in the corner under the altitude axis of a 360 dp wide thermic chart. */
+/** The mark of missing terrain in the corner under the altitude axis of a narrow thermic chart. */
 @OptIn(ChartTextProbeApi::class)
 @RunWith(AndroidJUnit4::class)
 class TerrainMarkLayoutTest {
@@ -64,8 +65,10 @@ class TerrainMarkLayoutTest {
         val withFoehn = simulated.copy(selectedDayIndex = 0, dayChips = foehn.dayChips, foehn = foehn.foehn)
 
         composeRule.checkLayouts(
-            cases = listOf("en", "de", "ru").flatMap { language ->
-                listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(360.dp, 560.dp), it, language) }
+            cases = listOf("en", "de", "ru", "ka", "th").flatMap { language ->
+                listOf(320.dp, 360.dp).flatMap { width ->
+                    listOf(1f, 1.3f, 2f).map { LayoutCase(DpSize(width, 560.dp), it, language) }
+                }
             },
             variants = listOf(false, true),
             content = { hasFoehn ->
@@ -111,43 +114,68 @@ class TerrainMarkLayoutTest {
     }
 
     @Test
-    fun theChartIsReportedOnlyWhileItIsOnScreenWithItsMark() {
+    fun message_comesOnceWithTheMarkedChartAndGoesWithIt() {
         val place = requireNotNull(simulated.selectedPlace)
-        var state by mutableStateOf<ForecastUiState>(ForecastLoadingUiState(selectedPlace = place))
-        var markedPlaceId: String? = null
-        showScreen(onMarkedChartShown = { markedPlaceId = it }) { state }
+        val withTerrain = simulated.copy(isTerrainMissing = false)
+        val loading = ForecastLoadingUiState(selectedPlace = place)
+        var state by mutableStateOf<ForecastUiState>(loading)
+        var layout by mutableStateOf(WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null))
+        var shows = 0
+        var isShown = false
+        showScreen(
+            layout = { layout },
+            showTerrainMessage = {
+                shows++
+                isShown = true
+                try {
+                    awaitCancellation()
+                } finally {
+                    isShown = false
+                }
+            },
+        ) { state }
 
-        fun reportedFor(next: ForecastUiState): String? {
-            composeRule.runOnIdle { state = next }
-            // The frames that the report waits for are not work that the test waits for.
+        fun check(expectedShows: Int, expectShown: Boolean, change: () -> Unit) {
+            composeRule.runOnIdle(change)
+            // The frames that the message waits for are not work that the test waits for.
             composeRule.mainClock.advanceTimeBy(1_000)
-            return composeRule.runOnIdle { markedPlaceId }
+            composeRule.runOnIdle { assertEquals(expectedShows to expectShown, shows to isShown) }
         }
 
-        assertNull(reportedFor(state))
-        assertNull(reportedFor(simulated.copy(selectedForecastMode = ForecastMode.WIND)))
-        assertNull(reportedFor(simulated.copy(isTerrainMissing = false)))
-        assertEquals(place.id, reportedFor(simulated))
+        check(0, false) { state = loading }
+        check(0, false) { state = ForecastErrorUiState(ForecastLoadError.Offline, selectedPlace = place) }
+        check(0, false) { state = simulated.copy(selectedForecastMode = ForecastMode.WIND) }
+        check(1, true) { state = simulated }
         composeRule.onNodeWithTag(ForecastTestTags.TERRAIN_MARK).assertIsDisplayed()
-        assertNull(reportedFor(ForecastErrorUiState(ForecastLoadError.Offline, selectedPlace = place)))
-        assertEquals(place.id, reportedFor(simulated))
-        assertNull(reportedFor(ForecastLoadingUiState(selectedPlace = place)))
+        // A turned phone, another day and a refresh leave it.
+        check(1, true) { layout = layout.copy(isShort = true) }
+        check(1, true) { state = simulated.copy(isRefreshing = true) }
+        check(1, false) { state = loading }
+        check(1, false) { state = simulated }
+        // Said again after the heights had come.
+        check(1, false) { state = withTerrain }
+        check(2, true) { state = simulated }
+        check(2, false) { state = withTerrain }
     }
 
     /** Without the map, which the host does not have. */
-    private fun showScreen(onMarkedChartShown: (String?) -> Unit = {}, uiState: () -> ForecastUiState) =
-        composeRule.setContent {
-            CompositionLocalProvider(LocalInspectionMode provides true) {
-                CloudbasePredictorTheme {
-                    ForecastScreen(
-                        uiState = uiState(),
-                        onDateSelected = {},
-                        onOpenMap = {},
-                        onMarkedChartShown = onMarkedChartShown,
-                    )
-                }
+    private fun showScreen(
+        layout: () -> WindowLayout = { WindowLayout(hasNavigationRail = false, isShort = false, arrangement = null) },
+        showTerrainMessage: suspend () -> Unit = {},
+        uiState: () -> ForecastUiState,
+    ) = composeRule.setContent {
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = uiState(),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    layout = layout(),
+                    showTerrainMessage = showTerrainMessage,
+                )
             }
         }
+    }
 
     /** The texts of the last frame of each chart; the chart of the case before is gone from them. */
     private class LastFrame : ChartTextProbe {

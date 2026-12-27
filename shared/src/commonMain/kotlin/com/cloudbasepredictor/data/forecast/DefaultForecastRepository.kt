@@ -63,6 +63,10 @@ class DefaultForecastRepository(
                 .map { snapshot.copy(hourlyData = snapshot.hourlyData?.withTerrain(it)) }
         }
 
+    override suspend fun askForTerrain(place: SavedPlace) {
+        if (source.value == DataSourcePreference.REAL) terrain.askWithForecast(place.latitude, place.longitude)
+    }
+
     override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? =
         memory.get(source.value, cacheKey(place, model))
 

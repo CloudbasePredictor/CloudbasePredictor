@@ -44,7 +44,6 @@ internal fun ForecastChart(
     onOpenFoehn: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
 ) {
-    ReportMarkedChart(uiState, actions.onMarkedChartShown)
     AnimatedContent(
         targetState = uiState.selectedForecastMode,
         transitionSpec = { modeTransition() },

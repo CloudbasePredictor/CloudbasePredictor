@@ -93,6 +93,8 @@ fun ForecastScaffold(
     var lastDayChips by remember { mutableStateOf<List<ForecastDayChipUiModel>>(emptyList()) }
     if (uiState is ForecastReadyUiState) {
         lastDayChips = uiState.dayChips
+        // Not in the chart, which a turned phone may compose anew.
+        TerrainMessage(uiState, actions.terrainMessages, actions.showTerrainMessage)
     }
 
     Surface(
