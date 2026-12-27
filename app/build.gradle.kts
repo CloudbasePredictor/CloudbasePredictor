@@ -303,11 +303,12 @@ val robolectricAndroid = configurations.create("robolectricAndroid") { isTransit
 tasks.withType<Test>().configureEach {
     // Some unit tests read the translations themselves.
     inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(robolectricAndroid).withNormalizer(ClasspathNormalizer::class)
+    val androidJar: FileCollection = files(robolectricAndroid)
+    inputs.files(androidJar).withNormalizer(ClasspathNormalizer::class)
     jvmArgumentProviders.add {
         listOf(
             "-Drobolectric.offline=true",
-            "-Drobolectric.dependency.dir=${robolectricAndroid.singleFile.parent}",
+            "-Drobolectric.dependency.dir=${androidJar.singleFile.parent}",
         )
     }
 }
