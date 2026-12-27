@@ -77,7 +77,8 @@ internal fun TerrainMarkButton(
 private val MARK_START = 8.dp
 private val MARK_MIN_START = 4.dp
 private val MARK_BOTTOM = 3.dp
-private val MARK_MIN_SIZE = 7.dp
+// Reached only by long words at twice the font size, whose time labels leave the least room.
+private val MARK_MIN_SIZE = 4.dp
 private const val MARK_SIZE_STEP = 0.5f
 private val MARK_TOUCH_HEIGHT = 48.dp
 
