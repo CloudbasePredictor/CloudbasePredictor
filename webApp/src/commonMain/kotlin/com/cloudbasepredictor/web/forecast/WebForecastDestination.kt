@@ -239,7 +239,11 @@ fun WebForecastDestination(
                     mapLoader.loads.placeOpened()
                     onRouteChanged(routeState.movedTo(PlaceLocation(place.latitude, place.longitude, place.name)))
                 },
-                onShareLink = { onShareRequested(uiState.selectedDate, stuveHour) },
+                onShareLink = {
+                    // A forecast without the chosen hour shows the nearest one.
+                    val shownHour = (uiState as? ForecastReadyUiState)?.stuveChart?.selectedHour ?: stuveHour
+                    onShareRequested(uiState.selectedDate, shownHour)
+                },
                 onRefresh = {
                     scope.launch {
                         val error = controller.refresh()

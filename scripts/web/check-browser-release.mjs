@@ -4321,6 +4321,21 @@ async function exerciseStuveHour(client, appUrl) {
   await waitForBrowserPaint(client);
   const afternoon = await readChart();
 
+  // The hour is remembered for its place: fresh pages, with the storage that the slider left.
+  const other = { latitude: 46.9792, longitude: 8.2555 };
+  for (const [what, location, query, expected] of [
+    ["the place opens again at the hour of the slider", MOCK_LOCATION, "", "15:00"],
+    ["another place opens at noon", other, "", "12:00"],
+    ["the hour of a link wins over the remembered one", MOCK_LOCATION, "&hour=12", "12:00"],
+    ["a link leaves the remembered hour as it was", MOCK_LOCATION, "", "15:00"],
+  ]) {
+    await client.send("Page.navigate", { url: "about:blank" });
+    await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
+    await client.send("Page.navigate", { url: forecastUrl(appUrl, location, "stuve").replace("&hour=12", query) });
+    await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `Stüve: ${what}`);
+    await checkEventually(what, readHour, (hour) => hour === expected);
+  }
+
   await open(15);
   await checkEventually("a link with an hour opens Stüve at that hour", readHour, (hour) => hour === "15:00");
   await checkEventually(
