@@ -1,8 +1,9 @@
 # How accurate the forecasts are
 
-This page says what the thermal and foehn forecasts of the app were compared with, how far off they were, and what was
-never checked. How the numbers are calculated is in
-[Atmospheric calculation references](forecast-calculation-references.md).
+This page says what the forecasts of the app were compared with, how far off they were, and what was never checked:
+[thermals](#thermals), [foehn](#foehn) and other [local winds](#local-winds-elsewhere), and [wind, rain and the weather
+models](#wind-rain-and-weather-models) around the world. How the numbers are calculated is in [Atmospheric calculation
+references](forecast-calculation-references.md).
 
 All numbers come from past weather: forecasts for days that are over, compared with what was measured on those days.
 A good score there does not promise the same score for tomorrow. Where this page says "unknown", the comparison
@@ -76,12 +77,13 @@ was tuned, at that time with measured weather instead of a forecast. The lidar h
   least 10 degrees up. The factor is an assumption and can be off by about 20 %.
 
 **Forecasts.** The soundings, airports and flight sites were compared with archived forecasts of the default model of
-Open-Meteo ("best match"). The app offers it too, but starts with another model, ICON Seamless, whose thermal errors
-were not measured. The archive joins the first hours of every model run ([Historical Forecast
-API](https://open-meteo.com/en/docs/historical-forecast-api)), and most global models run every 6 hours. So these are
-forecasts made a few hours ahead, not on the day before, and a forecast for tomorrow or later can be further off than
-the numbers here. The exact number of hours of each case is unknown. The forecasts for 2024 come from the weather
-models of that year. The lidars were compared with forecasts of a third model, ECMWF IFS.
+Open-Meteo ("best match"). The app offers it as "Best Effort", but starts with another model, ICON Seamless, whose
+thermal errors were measured at other places ([Thermal top in other parts of the
+world](#thermal-top-in-other-parts-of-the-world)). The archive joins the first hours of every model run ([Historical
+Forecast API](https://open-meteo.com/en/docs/historical-forecast-api)), and most global models run every 6 hours. So
+these are forecasts made a few hours ahead, not on the day before, and a forecast for tomorrow or later can be further
+off than the numbers here. The exact number of hours of each case is unknown. The forecasts for 2024 come from the
+weather models of that year. The lidars were compared with forecasts of a third model, ECMWF IFS.
 
 ### Thermal top
 
@@ -178,14 +180,45 @@ flight sites:
   the flight days above). On the earlier set about half of the correct bases disappear: 7 of 10 are right instead of 13
   of 28.
 
+### Thermal top in other parts of the world
+
+The same formula with forecasts of ICON Seamless, again from the first hours of each run, against afternoon soundings at
+15 more stations. The formula was not fitted to them.
+
+| When | Stations | Soundings | Mean absolute error of the top |
+|---|---|---|---|
+| 12 to 25 January 2026 | 9 | 99 | 257 m [201, 332] |
+| 6 to 19 July 2026 | 11 | 140 | 368 m [308, 437] |
+
+Square brackets are 95 % ranges. They cover the choice of days, not the differences between places.
+
+- **Stations:** in both months Algiers, Ajaccio, Yuma (Arizona), and Jeju and Deokjeokdo in Korea; only in January
+  Trappes near Paris, Niš, Green Bay (Wisconsin) and Réunion; only in July Port Hardy (Canada), Kyzylorda (Kazakhstan),
+  and La Paz, Mazatlán, Manzanillo and Guadalajara in Mexico.
+- **By kind of place in July,** one to three stations each, so examples only: deserts 510 m, the high plateau of
+  Guadalajara 483 m, islands 331 m, tropics 275 m, coasts 274 m. Trappes, Niš and Green Bay in January: 168 m.
+- **Against simple guesses:** in January the forecast was 159 m closer than the top measured the day before. In July no
+  gain over that could be shown, and the average top of the same two weeks was 57 m closer than the forecast.
+- **By the sea:** three of the four largest errors, 518 to 685 m, are at La Paz, Ajaccio and Jeju, where the forecast
+  2 m temperature was 1 to 3 °C off. With the measured temperature the error over both months falls from 318 m to 241 m;
+  a part of that is built in, because the measured top uses the same temperature.
+- **Thermals or none:** in 1 of 128 soundings with thermals the app showed none. In 101 of 114 soundings without
+  thermals it showed some, in 46 of them with a top 500 m or more above the ground.
+- **Days ahead:** at 7 stations in Mexico, Korea and Canada the error was 380 m one day, 413 m three days and 432 m five
+  days ahead (93 soundings, autumn 2026, ICON Global with fewer levels than the app uses). The sample is too small to
+  say whether the error really grows.
+
 ### Not checked
 
-- **Winter:** there are no unseen winter data. The December lowland number above comes from the earlier set.
+- **Winter:** only two weeks of January 2026 were checked on unseen data, at nine stations, two of them in the European
+  lowland (Trappes and Niš). The December lowland number above comes from the earlier set.
 - **Alpine airports:** no soundings come from them; only their cloud base and hours were checked.
-- **Eastern USA:** the thermal top was scored at one station only, Topeka in Kansas. Pittsburgh and Peachtree City gave
-  one sounding each, too few to count.
+- **Eastern USA:** the thermal top was scored at two stations only, Topeka in Kansas and Green Bay in Wisconsin.
+  Pittsburgh and Peachtree City gave one sounding each, too few to count.
 - **Mountains outside the Swiss Alps:** the flight sites are all in the Swiss Alps.
-- **Forecasts saved before the day:** no score of them is published yet.
+- **Andes, Brazil, Australia, New Zealand and Japan:** no usable afternoon soundings.
+- **Strength outside Europe:** no measurements to compare with.
+- **Forecasts made one to five days ahead:** scored at the seven stations above only, none of them in Europe.
 
 ## Foehn
 
@@ -437,18 +470,187 @@ valley stations were judged not trustworthy for derived foehn days over the whol
 | Carinthia, October to March | Ferlach, Bad Eisenkappel, Klagenfurt airport, Villach, Loibl tunnel | Trieste - Klagenfurt 2.5 hPa | 52 of 78 | 10 % |
 | Bora in Primorska, Slovenia | Nova Gorica, Postojna, Portorož | Zagreb - Trieste 3.5 hPa | 105 of 143 | 17 % |
 
+### Local winds elsewhere
+
+The same idea, a limit on the measured pressure difference between two airports, was tried for strong local winds in
+other places. It was fitted on 2024 and 2025 and scored on January to November 2026. A dangerous day is defined [as for
+foehn](#what-dangerous-means), with the wind from the direction of the local wind. The app uses none of these rules.
+
+| Wind | Pressure pair and limit | Dangerous days found | False alarms | Warnings that were right |
+|---|---|---|---|---|
+| Mistral, lower Rhône valley and Saint-Auban | Lyon - Nice 5 hPa | 88 % | 16 % | 70 % |
+| Bora, Croatia | Zagreb - Split 7.5 hPa | 58 % | 10 % | 31 % |
+| Chinook, Alberta | Cranbrook - Lethbridge 2.5 hPa | 91 % | 40 % | 45 % |
+| Chinook, Montana | Kalispell - Cut Bank 1.5 hPa | 94 % | 52 % | 52 % |
+| Chinook, Colorado Front Range | Grand Junction - Fort Collins 4 hPa | 71 % | 25 % | 34 % |
+| Zonda, Mendoza | Santiago - Mendoza 17.5 hPa | 13 % | 0 % | 75 % of only 8 |
+| North-wester, Canterbury (New Zealand) | Westport - Christchurch 10 hPa | 77 % | 11 % | 19 % |
+| Columbia Gorge, west wind | Portland - The Dalles 2.5 hPa | 97 % | 40 % | 34 % |
+| Columbia Gorge, east wind | The Dalles - Portland 3.5 hPa | 82 % | 11 % | 27 % |
+| Owens Valley, south wind | China Lake - Tonopah 0 hPa | 56 % | 33 % | 37 % |
+| Owens Valley, north wind | Tonopah - China Lake 2.5 hPa | 84 % | 48 % | 14 % |
+| Upper Durance, valley wind | Marseille - Turin 5.5 hPa | 10 % | 9 % | 19 % |
+
+- **False alarms** are the share of the other days with a warning.
+- **Missing gusts:** airports report a gust only when it stands out, and six of the seven New Zealand stations report
+  none. So some warnings counted as wrong may have been right. The mistral and the upper Durance are the exception:
+  their stations report the strongest gust of every hour.
+- **Mistral:** the gust forecast of ICON does at least as well as pressure. At Montélimar, Orange and Avignon, one day
+  ahead, a gust of 35 km/h from north to north-west found 98 % of the dangerous days with 6 % false alarms; the forecast
+  pressure difference found 86 %, also with 6 % (504 station-days of 2026).
+
+## Wind, rain and weather models
+
+These numbers compare forecasts made one, three and five days ahead with what weather stations measured. They come from
+one autumn, in the southern hemisphere one spring.
+
+### What wind and rain were compared with
+
+| Measurement | Where |
+|---|---|
+| Hourly weather reports | 582 stations in 18 regions where people fly; 145 of them for ICON and Best Effort |
+| Weather balloon soundings, for the wind at height | 287 stations at 850 hPa, 299 at 700 hPa |
+
+- **Forecasts:** 34 model runs of 00 UTC from 24 September to 29 November 2026. One day ahead means 24 to 48 hours after
+  the run, three days 72 to 96, five days 120 to 144.
+- **Unseen part:** limits and choices were fixed on the runs up to 26 October. Where this chapter says "November", the
+  number comes from the 15 runs of November alone, which were scored afterwards.
+- **Stations:** those with enough reports closest to launch sites, and high ones. They are airports, valley towns,
+  coasts and summits, not launches. In the Alps nearly all are Swiss.
+- **Ranges:** square brackets are 95 % ranges over the choice of days and stations.
+- **Models:** ECMWF is the app's ECMWF IFS (25 km). GFS here is the 25 km GFS; GFS Seamless in the app uses finer models
+  for a part of the values. ICON was scored as Open-Meteo delivered it until 30 November 2026. Since then it comes on
+  the model's own grid, and a place in the mountains can get another grid cell.
+
+### Which model is best where
+
+The app starts with ICON Seamless. The score joins the errors of the 10 m wind, of the dryness of the air near the
+ground, of days with rain and of days with strong wind, each divided by the error of the forecast "like yesterday".
+Lower is better; 1 is as good as "like yesterday". One day ahead, all 34 runs:
+
+| Region | ICON Seamless | ECMWF | GFS | Is the first place clear? |
+|---|---|---|---|---|
+| Alps | 0.58 | 0.82 | 0.87 | yes |
+| Pyrenees and Spain | 0.51 | 0.61 | 0.69 | yes |
+| Balkans and Turkey | 0.71 | 1.07 | 1.18 | likely |
+| Rest of Europe | 0.80 | 1.07 | 1.24 | yes |
+| Caucasus | 0.83 | 0.91 | 1.10 | no |
+| Himalaya | 1.14 | 1.15 | 1.57 | no |
+| Central Asia | 0.90 | 0.89 | 1.04 | no |
+| Japan | 0.57 | 0.53 | 0.64 | no |
+| Korea and Taiwan | 0.50 | 0.55 | 0.53 | no |
+| Australia | 0.54 | 0.59 | 0.85 | no |
+| New Zealand | 0.60 | 0.69 | 0.77 | no |
+| Southern Africa | 0.60 | 0.60 | 0.81 | no |
+| Brazil | 0.86 | 0.85 | 0.98 | no |
+| Mexico | 0.69 | 0.79 | 0.84 | likely |
+| Western North America | 0.64 | 0.66 | 0.76 | no |
+| Eastern North America | 0.81 | 0.84 | 1.04 | no |
+
+- **Compare within a row only.** Where a region had too few days with rain or strong wind, that part is left out. The
+  Andes and the islands have too few stations for a comparison.
+- **Five days ahead** ICON and ECMWF are close to each other in most regions; GFS stays behind.
+- **Another choice than ICON Seamless:** the model that was best in each region on the earlier runs, and the mean of
+  ICON and ECMWF, were tested on the November runs, one day ahead. No gain could be shown: -0.4 % [-3.8, +3.7] and -1.4 %
+  [-15.0, +3.0], where plus would be better.
+- **Best Effort** is the same forecast as ICON Seamless in the Alps, the Balkans, Turkey and the Caucasus. In Central
+  Asia, the Himalaya, Australia, New Zealand, southern Africa, South America and on most islands it is ECMWF with 9 km,
+  and no difference to ICON Seamless could be shown (+1.4 % [-4.8, +8.4]). In North America, Mexico, Japan, Korea and
+  the Pyrenees it uses regional models for some or all places, such as HRRR, JMA MSM and AROME; no advantage over ICON
+  Seamless could be shown there either. In the rest of Europe it was not compared.
+
+### Wind at 10 m
+
+ICON Seamless, one day ahead, daytime, all 34 runs:
+
+| Terrain of the station | Mean absolute error | Too weak on average by | Too weak by, when 30 km/h or more was measured |
+|---|---|---|---|
+| Plain (42 stations) | 5.2 km/h | 0.3 km/h | 13 km/h |
+| Coast (30) | 5.7 km/h | 3.6 km/h | 11 km/h |
+| Valley (59) | 5.7 km/h | 1.1 km/h | 16 km/h |
+| Ridge or summit (11) | 15.5 km/h | 13 km/h | 27 km/h |
+
+- **Strong wind:** these hours are chosen by the measurement, so every forecast looks too weak in them to some degree.
+- **Ridges and summits:** the 10 m wind of every model is far too weak there. One station, Mount Washington, weighs
+  heavily; without it the wind is too weak by 9 km/h on average.
+- **Days ahead:** from one to five days the error grows by only 9 %.
+- **The usual wind of a place,** the mean of the last 30 days at the same hour, has a smaller average error than the
+  models, except on coasts. One day ahead the difference to ICON may be chance. But it finds only 11 % of the days with
+  strong wind.
+
+### Wind at height
+
+- **Against soundings, one day ahead:** the speed is off by 6.5 km/h for ECMWF and 7.5 km/h for GFS at 850 hPa (about
+  1,500 m), and by 6.5 and 7.6 km/h at 700 hPa (about 3,000 m). For GFS at 850 hPa it is 9.3 km/h three days and 11.7
+  km/h five days ahead. ICON was not compared with soundings. The models themselves start from such soundings, which can
+  make them look better than they are.
+- **At ridges and summits above 1,500 m** the model wind at the height of the station is much closer than its 10 m wind.
+  Mean absolute error, one day ahead, all hours of the day, November:
+
+| Model | Stations | 10 m wind | Wind at the height of the station |
+|---|---|---|---|
+| ECMWF | 31 | 16 km/h | 9 km/h |
+| GFS | 31 | 15 km/h | 10 km/h |
+| ICON Global | 9, windier ones | 23 km/h | 11 km/h |
+
+On average the wind at height is no better than the usual wind of the place (9 km/h at the 31 stations, 10 km/h at the
+9). Its value is in strong wind: when 30 km/h or more was measured, ECMWF was too weak by 33 km/h at 10 m and by 4 km/h
+at the height of the station.
+
+### Days with strong wind
+
+A day counts when a gust reached 40 km/h or the mean wind 30 km/h in the daytime. ICON Seamless, November, at the 88
+stations that can report gusts:
+
+| | One day ahead | Three days | Five days |
+|---|---|---|---|
+| Such days that were forecast | 64 % [51, 75] | 66 % [52, 78] | 52 % [36, 67] |
+| Forecast days that did not come | 37 % [27, 49] | 39 % [27, 51] | 42 % [30, 56] |
+
+### Rain, showers and thunderstorms
+
+How often it came when the forecast showed rain, and when it did not. ICON Global, which ICON Seamless uses everywhere
+outside Europe and its surroundings, one day ahead, November:
+
+| | Rain shown | No rain shown |
+|---|---|---|
+| Rain in the daytime (72 stations) | 67 % [54, 77] | 13 % [7, 20] |
+| Showers or thunderstorm in the afternoon after a dry morning (54) | 34 % [15, 58] | 8 % [5, 15] |
+| Thunderstorm or thundercloud in the daytime (56) | 14 % [5, 28] | 7 % [3, 11] |
+
+- Rain counts as shown from 0.1 mm in the daytime in the first row and from 0.2 mm in the other two.
+- Five days ahead rain came on 50 % of the days with rain shown and on 19 % of the others.
+- CAPE together with rain was tested as a sign of thunderstorms, with ECMWF. No gain over rain alone could be shown.
+
+### Not checked for wind and rain
+
+- **Other seasons:** thunderstorms in the northern summer are not covered.
+- **Thunderstorms in the Alps:** the mountain stations used here do not report them.
+- **Finer ICON models:** in Europe ICON Seamless starts with ICON-D2 and ICON-EU. Their rain and their wind at height
+  were not checked.
+- **Cloud layers.**
+
 ## Sources
 
 - Flights: Korner, J., 2026: Paraglider flight logs as hypsometers: derived data and code,
   [doi:10.5281/zenodo.23474337](https://doi.org/10.5281/zenodo.23474337), CC BY 4.0.
-- Soundings: [Integrated Global Radiosonde Archive](https://www.ncei.noaa.gov/pub/data/igra/) (IGRA), NOAA.
+- Soundings: Durre, Imke; Yin, Xungang; Vose, Russell S.; Applequist, Scott; Arnfield, Jeff; Korzeniewski, Bryant;
+  Hundermark, Bruce. (2016) Integrated Global Radiosonde Archive (IGRA), Version 2. Soundings of 2026 at the stations
+  used. NOAA National Centers for Environmental Information. [doi:10.7289/V5X63K0Q](https://doi.org/10.7289/V5X63K0Q),
+  accessed on 26 December 2026 for the numbers around the world.
 - Mixed height in soundings: Liu, S., and Liang, X.-Z., 2010: Observed diurnal cycle climatology of planetary boundary
   layer height. Journal of Climate, 23, 5790-5809, [doi:10.1175/2010JCLI3552.1](https://doi.org/10.1175/2010JCLI3552.1).
-- Airport weather reports: archive of the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/).
+- Weather reports of airports and other stations: archive of the [Iowa Environmental
+  Mesonet](https://mesonet.agron.iastate.edu/) of Iowa State University.
+- Weather reports around the world: Menne, Matthew J.; Noone, Simon; Casey, Nancy W.; Dunn, Robert H.; McNeill, Shelley;
+  Kantor, Diana; Thorne, Peter W.; Orcutt, Karen; Cunningham, Sam; Risavi, Nicholas. 2023. Global Historical Climatology
+  Network-Hourly (GHCNh). Stations used, 2024 to 2026. NOAA National Centers for Environmental Information.
+  [doi:10.25921/jp3d-3v19](https://doi.org/10.25921/jp3d-3v19), accessed on 26 December 2026, CC0 1.0.
 - German ceilometers: German Weather Service, [open data](https://opendata.dwd.de/), CC BY 4.0.
 - Ground temperature in the USA: [U.S. Climate Reference Network](https://www.ncei.noaa.gov/pub/data/uscrn/), NOAA.
 - Lidars and the forecasts used with them: ACTRIS [Cloudnet](https://cloudnet.fmi.fi/), CC BY 4.0.
-- Foehn index of the Swiss automatic stations: [MeteoSwiss open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
+- Foehn index, wind, gusts and rain of the Swiss automatic stations: Source: MeteoSwiss,
+  [open data](https://opendatadocs.meteoswiss.ch/), CC BY 4.0.
 - Hourly station data of Austria: [GeoSphere Austria Data Hub](https://data.hub.geosphere.at/), dataset
   `klima-v2-1h`.
 - Station data of South Tyrol:
@@ -463,8 +665,27 @@ valley stations were judged not trustworthy for derived foehn days over the whol
   [doi:10.60669/9bdm-yq93](https://doi.org/10.60669/9bdm-yq93), CC BY 4.0; Météo-France, "Données climatologiques de
   base - horaires", on [data.gouv.fr](https://www.data.gouv.fr/), Licence Ouverte 2.0; for Slovenia the NOAA Integrated
   Surface Database, open to the public.
-- Forecasts, archived forecasts and earlier runs: [Open-Meteo](https://open-meteo.com/en/docs), CC BY 4.0; for foehn
-  the model `icon_seamless` of DWD.
+- Station data for the mistral and the upper Durance: Météo-France, original data downloaded from
+  [data.gouv.fr](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires), updated on 26 December
+  2026, Licence Ouverte 2.0.
+- Launch sites near which the stations for wind and rain were chosen:
+  [ParaglidingEarth](https://www.paraglidingearth.com/), CC BY-SA 3.0.
+- Terrain around those stations and terrain heights of the thermal formula: produced using Copernicus WorldDEM™-90
+  © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
+  ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur
+  any liability for any use of the Copernicus WorldDEM™-90.
+- Forecasts, archived forecasts and earlier runs: [Weather data by Open-Meteo.com](https://open-meteo.com/),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from models of DWD, ECMWF, NOAA, JMA and Météo-France,
+  reduced to the places used here and compared with measurements; for foehn and the mistral the model `icon_seamless` of
+  DWD.
+- ECMWF forecasts for wind, rain and the comparison of models: Copyright © 2026 European Centre for Medium-Range Weather
+  Forecasts (ECMWF). Source: [www.ecmwf.int](https://www.ecmwf.int/). This data is published under a Creative Commons
+  Attribution 4.0 International (CC BY 4.0). <https://creativecommons.org/licenses/by/4.0/> Disclaimer: ECMWF does not
+  accept any liability whatsoever for any error or omission in the data, their availability, or for any loss or damage
+  arising from their use. The data were reduced to the places of the stations; the results are based on data and
+  products of the European Centre for Medium-Range Weather Forecasts (ECMWF).
+- GFS forecasts: NOAA Global Forecast System (GFS) was accessed on 26 December 2026 from
+  <https://registry.opendata.aws/noaa-gfs-bdp-pds>.
 - Landing in strong wind:
   - [DHV-info 170, "Starkwindlanden"](https://fluso.ch/wp-content/uploads/2018/02/6-landeeinteilung-bei-starkwind.pdf);
   - [DHV-magazin 239, "Windfarben für die Sicherheit"](https://www.dhv.de/media/jahre/2024/07_wetter/Wetterwissen/DHVmagazin_Artikel/Wind/2_2023_239_Windfarben_fuer_die_Sicherheit.pdf);
