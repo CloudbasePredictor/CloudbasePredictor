@@ -33,6 +33,13 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: "TEMP: mark the restored Gradle cache"
+        run: |
+          du -sm ~/.gradle/caches ~/.gradle/wrapper || true
+          find ~/.gradle -type f -exec touch -a -d 2000-01-01 {} + || true
+          touch "$RUNNER_TEMP/gradle-mark"
+          sleep 2
+
       - name: Run detekt
         run: ./gradlew :app:detekt :engine:detekt :baselineprofile:detekt
 
@@ -51,6 +58,30 @@ jobs:
             app/build/reports/lint-results-*.html
             app/build/reports/lint-results-*.xml
           if-no-files-found: ignore
+
+      - name: "TEMP: report Gradle cache use"
+        if: always()
+        run: |
+          cd ~/.gradle || exit 0
+          mb() { awk '{s+=$1} END {printf "%d", s/1048576}'; }
+          {
+            echo "### Gradle user home (MB): total / read / written in this job"
+            echo '```text'
+            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+              [ -e "$d" ] || continue
+              t=$(find "$d" -type f -printf '%s\n' | mb)
+              r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              w=$(find "$d" -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              echo "$d $t / $r / $w"
+            done
+            echo "-- largest groups written (files-2.1)"
+            find caches/modules-2/files-2.1 -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo "-- largest groups not read (files-2.1)"
+            find caches/modules-2/files-2.1 -type f ! -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   unit-tests:
     name: Unit Tests
@@ -73,6 +104,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+
+      - name: "TEMP: mark the restored Gradle cache"
+        run: |
+          du -sm ~/.gradle/caches ~/.gradle/wrapper || true
+          find ~/.gradle -type f -exec touch -a -d 2000-01-01 {} + || true
+          touch "$RUNNER_TEMP/gradle-mark"
+          sleep 2
 
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
@@ -104,6 +142,31 @@ jobs:
   # signing step or a version mismatch was found when the release was already public. Signing uses
   # a key generated for this run, which exercises the same signing and verification steps as
   # release.yml without touching the real key.
+
+      - name: "TEMP: report Gradle cache use"
+        if: always()
+        run: |
+          cd ~/.gradle || exit 0
+          mb() { awk '{s+=$1} END {printf "%d", s/1048576}'; }
+          {
+            echo "### Gradle user home (MB): total / read / written in this job"
+            echo '```text'
+            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+              [ -e "$d" ] || continue
+              t=$(find "$d" -type f -printf '%s\n' | mb)
+              r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              w=$(find "$d" -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              echo "$d $t / $r / $w"
+            done
+            echo "-- largest groups written (files-2.1)"
+            find caches/modules-2/files-2.1 -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo "-- largest groups not read (files-2.1)"
+            find caches/modules-2/files-2.1 -type f ! -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
   release-rehearsal:
     name: Release Rehearsal
     runs-on: ubuntu-latest
@@ -125,6 +188,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+
+      - name: "TEMP: mark the restored Gradle cache"
+        run: |
+          du -sm ~/.gradle/caches ~/.gradle/wrapper || true
+          find ~/.gradle -type f -exec touch -a -d 2000-01-01 {} + || true
+          touch "$RUNNER_TEMP/gradle-mark"
+          sleep 2
 
       - name: Create a throwaway signing key
         run: |
@@ -178,3 +248,28 @@ jobs:
             app/build/outputs/mapping/release/
             app/build/reports/
           if-no-files-found: ignore
+
+      - name: "TEMP: report Gradle cache use"
+        if: always()
+        run: |
+          cd ~/.gradle || exit 0
+          mb() { awk '{s+=$1} END {printf "%d", s/1048576}'; }
+          {
+            echo "### Gradle user home (MB): total / read / written in this job"
+            echo '```text'
+            for d in caches/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
+              [ -e "$d" ] || continue
+              t=$(find "$d" -type f -printf '%s\n' | mb)
+              r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              w=$(find "$d" -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
+              echo "$d $t / $r / $w"
+            done
+            echo "-- largest groups written (files-2.1)"
+            find caches/modules-2/files-2.1 -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo "-- largest groups not read (files-2.1)"
+            find caches/modules-2/files-2.1 -type f ! -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
+              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
