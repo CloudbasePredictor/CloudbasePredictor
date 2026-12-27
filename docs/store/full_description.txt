@@ -10,7 +10,7 @@ FORECAST VIEWS
 • Sounding (Skew-T log-P diagram): temperature, dew point, parcel path and estimated cumulus base for any forecast hour. Tap or drag the chart to read values at a level, and drag the parcel handle to try a warmer or cooler start.
 • Wind: speed and direction from the ground upwards through the day, colour-coded, with 10 m wind and gusts, the freezing level and the estimated cumulus base.
 • Cloud: low, mid and high cloud cover, sunshine, solar radiation at the ground, and rain probability and amount.
-• Foehn in the Alps: hours of possible, likely and dangerous foehn, and on how many of 10 such days it reached the valley.
+• Foehn in the Alps: hours of possible, likely and dangerous foehn, and near the main ridge on how many of 10 such days it reached the valley.
 • Pinch to zoom the altitude range of the charts.
 
 WEATHER MODELS
