@@ -20,8 +20,8 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.LOCA
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.MODEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.MovedClock
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.NOW
-import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.SelectedModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.forecastViewModel
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.preferencesWithModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snapshot
 import java.io.IOException
 import java.time.LocalDate
@@ -95,12 +95,12 @@ class ForecastLoadViewModelTest {
         val screen = Screen(this, repository = repository)
         screen.viewModel.setPlaceLocation(LOCATION)
         runCurrent()
-        screen.models.selectModel(OTHER_MODEL)
+        screen.preferences.selectForecastModel(OTHER_MODEL)
         runCurrent()
         assertEquals(2, repository.requests.size)
 
         screen.states.clear()
-        screen.models.selectModel(MODEL)
+        screen.preferences.selectForecastModel(MODEL)
         runCurrent()
         screen.viewModel.setPlaceLocation(OTHER_PLACE)
         runCurrent()
@@ -125,7 +125,7 @@ class ForecastLoadViewModelTest {
         screen.viewModel.setPlaceLocation(LOCATION)
         runCurrent()
 
-        screen.models.selectModel(OTHER_MODEL)
+        screen.preferences.selectForecastModel(OTHER_MODEL)
         runCurrent()
         assertEquals(listOf(Request(LOCATION, MODEL, MODEL.forecastHorizonDays)), repository.cancelled)
         repository.gate?.complete(Unit)
@@ -175,18 +175,18 @@ class ForecastLoadViewModelTest {
         val screen = Screen(this, repository = repository)
         screen.viewModel.setPlaceLocation(LOCATION)
         runCurrent()
-        screen.models.selectModel(OTHER_MODEL)
+        screen.preferences.selectForecastModel(OTHER_MODEL)
         runCurrent()
-        screen.models.selectModel(MODEL)
+        screen.preferences.selectForecastModel(MODEL)
         runCurrent()
         repository.uninterruptibleMillis = 5_000
         screen.viewModel.retryLoad()
         runCurrent()
 
         screen.states.clear()
-        screen.models.selectModel(OTHER_MODEL)
+        screen.preferences.selectForecastModel(OTHER_MODEL)
         runCurrent()
-        screen.models.selectModel(MODEL)
+        screen.preferences.selectForecastModel(MODEL)
         runCurrent()
         repository.uninterruptibleMillis = 0
         advanceTimeBy(6_000)
@@ -376,8 +376,8 @@ class ForecastLoadViewModelTest {
         model: ForecastModel = MODEL,
         repository: ForecastRepository,
     ) {
-        val models = SelectedModel(model)
-        val viewModel = forecastViewModel(repository, MovedClock(scope), models = models)
+        val preferences = preferencesWithModel(model)
+        val viewModel = forecastViewModel(repository, MovedClock(scope), preferences = preferences)
             .also { viewModelStore.put("forecast-${System.identityHashCode(it)}", it) }
         val states = mutableListOf<ForecastUiState>()
         val errors = mutableListOf<ForecastLoadError>()

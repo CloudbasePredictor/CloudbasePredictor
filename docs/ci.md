@@ -53,7 +53,8 @@ The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that a
 - Only real data is saved, so `scripts/ci/open-meteo-stand-in.mjs` answers for Open-Meteo with the bundled
   recording, moved to today. It is the HTTP proxy of an emulator without network and refuses every other
   host. A CA made for the run is added to the emulator's trust store and removed at the end; if the check
-  reports that something was not undone, reboot the emulator.
+  reports that something was not undone, reboot the emulator. `scripts/ci/stand-in-device.sh` holds this
+  part; the store pictures use it too (`docs/store/README.md`).
 - When a screen changes, add its new label to the table at the top of `update-check.sh` and keep the old one.
 
 When tests fail, the job summary lists them with the first line of their message

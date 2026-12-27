@@ -37,17 +37,17 @@ Google Play releases go to a closed test first. To join it:
 ## Preview
 
 <p align="center">
-  <img src="docs/screenshots/thermic-light.png" width="180" alt="Light theme thermic forecast" />
-  <img src="docs/screenshots/wind-light.png" width="180" alt="Light theme wind forecast" />
-  <img src="docs/screenshots/stuve-light.png" width="180" alt="Light theme Stüve diagram" />
-  <img src="docs/screenshots/cloud-light.png" width="180" alt="Light theme cloud forecast" />
+  <img src="docs/store/images/phoneScreenshots/01-map.png" width="180" alt="Launch sites and favorites on the map around Lake Lucerne" />
+  <img src="docs/store/images/phoneScreenshots/02-favourites.png" width="180" alt="Favorite places side by side with the usable thermals of the coming days" />
+  <img src="docs/store/images/phoneScreenshots/03-thermic.png" width="180" alt="Thermic forecast of a day with cumulus at Saint-André" />
+  <img src="docs/store/images/phoneScreenshots/04-wind-foehn.png" width="180" alt="Wind by height at Gurschen with dangerous south foehn marked under the chart" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/thermic-dark.png" width="180" alt="Dark theme thermic forecast" />
-  <img src="docs/screenshots/wind-dark.png" width="180" alt="Dark theme wind forecast" />
-  <img src="docs/screenshots/stuve-point-dark.png" width="180" alt="Dark theme Stüve diagram with the values at a selected height" />
-  <img src="docs/screenshots/cloud-dark.png" width="180" alt="Dark theme cloud forecast" />
+  <img src="docs/store/images/phoneScreenshots/05-foehn-sheet.png" width="180" alt="Foehn sheet with the likelihood in ten days like this and the pressure curve" />
+  <img src="docs/store/images/phoneScreenshots/06-sounding.png" width="180" alt="Stüve diagram of the air over Saint-André at noon with the values at 2.1 km" />
+  <img src="docs/store/images/phoneScreenshots/07-clouds.png" width="180" alt="Sunshine, radiation, cloud layers and rain at Brauneck" />
+  <img src="docs/store/images/phoneScreenshots/08-dark.png" width="180" alt="Wind by height at Saint-André in the dark theme" />
 </p>
 
 <p align="center">

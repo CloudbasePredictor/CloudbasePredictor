@@ -265,8 +265,6 @@ fun buildThermicChartFromData(
                     temperatureC = pl.temperatureC.toFloat(),
                     dewPointC = pl.dewPointC?.toFloat(),
                     heightKm = (pl.geopotentialHeightM!! / 1000.0).toFloat(),
-                    relativeHumidityPercent = pl.relativeHumidityPercent?.toFloat(),
-                    cloudCoverPercent = pl.cloudCoverPercent?.toFloat(),
                     windSpeedKmh = pl.windSpeedKmh?.toFloat(),
                     isSynthetic = pl.isSynthetic,
                 )
