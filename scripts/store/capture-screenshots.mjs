@@ -34,6 +34,9 @@ const CENTER = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 const SAINT_ANDRE = { name: "Saint-André", lat: 43.975, lon: 6.52 };
 const GURSCHEN = { name: "Gurschen", lat: 46.6169, lon: 8.59688 };
 const THERMAL_DAY_UTC = "2025-06-17T08:30:00Z";
+// The point tapped in the sounding of that day, by the dew-point curve at 800 hPa: there no curve runs
+// through the values it shows.
+const SOUNDING_POINT = { x: 482, y: 1521 };
 const FOEHN_WEEK_UTC = "2025-10-21T08:30:00Z";
 // Launch sites from the bundled ParaglidingEarth snapshot (exact coordinates,
 // so favourites merge with the launch-site markers).
@@ -338,7 +341,10 @@ function captureThermalDay(theme) {
   openForecast(SAINT_ANDRE);
   captureView("Thermic", `thermic-${theme}`);
   captureView("Wind", `wind-${theme}`);
-  captureView("Stuve", `stuve-${theme}`);
+  tapLabel("Stuve");
+  sleep(VIEW_SETTLE_MS);
+  tapPoint(SOUNDING_POINT);
+  capture(`stuve-${theme}`);
 }
 
 function captureFoehnWeek(theme) {

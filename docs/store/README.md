@@ -30,7 +30,7 @@ and the app in a phone frame, captured from the published 1.11.0.
 | `03-thermic.png` | Thermic view, Saint-André, 17 June 2025 | recorded day |
 | `04-wind-foehn.png` | Wind with the foehn strip, Gurschen, 23 October 2025 | recorded day |
 | `05-foehn-sheet.png` | Foehn sheet of the same day | recorded day |
-| `06-sounding.png` | Sounding (Skew-T log-P), Saint-André, 17 June 2025 | recorded day |
+| `06-sounding.png` | Sounding (Skew-T log-P) with the values at a tapped point, Saint-André, 17 June 2025 | recorded day |
 | `07-clouds.png` | Clouds, sun and rain, Brauneck | Simulated source |
 | `08-dark.png` | Wind in the dark theme, Saint-André, 17 June 2025 | recorded day |
 
@@ -50,8 +50,9 @@ How the captures are made:
   the app is uninstalled. If the script says that something was not undone, reboot
   the emulator.
 - The web pictures of the README (`docs/screenshots/`) come from
-  `scripts/store/capture-web.mjs`, which takes them from the published site with the
-  Simulated days. They are kept as they are when those captures are missing.
+  `scripts/store/capture-web.mjs`: the published site with the thermic view of the
+  same recorded day at Saint-André, 17 June 2025. They are kept as they are when
+  those captures are missing.
 
 ## Feature graphic and icon
 
