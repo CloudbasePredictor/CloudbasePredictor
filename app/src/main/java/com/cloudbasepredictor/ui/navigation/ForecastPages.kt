@@ -8,11 +8,9 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation.NavBackStackEntry
-import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 
 /** The forecasts, which keep their state while they move from a page to a pane and back. */
 internal class ForecastPages(
-    val mapLoads: ForecastMapLoads,
     private val newForecast: () -> @Composable (ForecastDestinationState) -> Unit,
 ) {
     private val forecasts = mutableMapOf<String, @Composable (ForecastDestinationState) -> Unit>()
@@ -24,10 +22,7 @@ internal class ForecastPages(
 }
 
 @Composable
-internal fun rememberForecastPages(
-    mapLoads: ForecastMapLoads,
-    forecast: @Composable (ForecastDestinationState) -> Unit,
-): ForecastPages {
+internal fun rememberForecastPages(forecast: @Composable (ForecastDestinationState) -> Unit): ForecastPages {
     val currentForecast by rememberUpdatedState(forecast)
-    return remember(mapLoads) { ForecastPages(mapLoads) { movableContentOf { state -> currentForecast(state) } } }
+    return remember { ForecastPages { movableContentOf { state -> currentForecast(state) } } }
 }

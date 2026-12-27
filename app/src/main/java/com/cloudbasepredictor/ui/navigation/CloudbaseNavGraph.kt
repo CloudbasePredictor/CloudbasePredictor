@@ -37,6 +37,7 @@ import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.PanePreferences
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.screens.about.AboutRoute
 import com.cloudbasepredictor.ui.screens.forecast.ForecastRoute
@@ -68,8 +69,8 @@ class ForecastDestinationState internal constructor(
     val onOpenMap: () -> Unit,
     /** Opens another place. */
     val onPlaceLocationChanged: (PlaceLocation) -> Unit,
-    /** Moves the forecast that is open. */
-    val onMapLocationChanged: (PlaceLocation) -> Unit,
+    /** Moves the forecast that is open, with the map beside or under it. */
+    val mapLoader: RestingMapLoader,
     val layout: WindowLayout,
     /** Closes the forecast; null where it is the page or the only pane. */
     val onClose: (() -> Unit)?,
@@ -77,7 +78,6 @@ class ForecastDestinationState internal constructor(
     /** The day (yyyy-MM-dd) that the forecast is asked to show, until [onRequestedDateShown]. */
     val requestedDate: String? = null,
     val onRequestedDateShown: () -> Unit = {},
-    val mapLoads: ForecastMapLoads = ForecastMapLoads(),
 )
 
 /** The favorites over the pages. */
@@ -114,13 +114,12 @@ fun CloudbaseNavGraph(
             placeLocation = state.placeLocation,
             onOpenMap = state.onOpenMap,
             onPlaceLocationChanged = state.onPlaceLocationChanged,
-            onMapLocationChanged = state.onMapLocationChanged,
             layout = state.layout,
             onClose = state.onClose,
             isBesideMap = state.isBesideMap,
             requestedDate = state.requestedDate,
             onRequestedDateShown = state.onRequestedDateShown,
-            mapLoads = state.mapLoads,
+            mapLoader = state.mapLoader,
         )
     },
     favoritesDialogs: @Composable (FavoritesDialogsDestinationState) -> Unit = { state ->
@@ -136,13 +135,15 @@ fun CloudbaseNavGraph(
     val layout = navigator.layout
     val dialogs = rememberFavoritesDialogsState()
     LaunchedEffect(navigator.isAtStart) { if (!navigator.isAtStart) dialogs.endStart() }
-    val forecasts = rememberForecastPages(forecastMapLoads, forecastDestination)
+    val forecasts = rememberForecastPages(forecastDestination)
+    val mapLoader = rememberForecastMapLoader(navigator, forecastMapLoads)
     var isMapPageShown by remember { mutableStateOf(false) }
 
     RailAndContent(navigator, onFavoritesClick = dialogs::open, modifier = modifier) {
         MapAndPanes(
             navigator = navigator,
             forecasts = forecasts,
+            mapLoader = mapLoader,
             map = { pane ->
                 mapDestination(
                     MapDestinationState(
@@ -156,7 +157,7 @@ fun CloudbaseNavGraph(
             },
             isMapPageShown = isMapPageShown,
         )
-        PageNavHost(navController, navigator, forecasts, onMapPageShown = { isMapPageShown = it })
+        PageNavHost(navController, navigator, forecasts, mapLoader, onMapPageShown = { isMapPageShown = it })
     }
     navigator.mapEntry?.let { entry ->
         CompositionLocalProvider(LocalViewModelStoreOwner provides entry) {
@@ -186,6 +187,7 @@ private fun PageNavHost(
     navController: NavHostController,
     currentNavigator: PaneNavigator,
     forecasts: ForecastPages,
+    mapLoader: RestingMapLoader,
     onMapPageShown: (Boolean) -> Unit,
 ) {
     // Behind a state: the graph must not be built again for every new navigator.
@@ -248,12 +250,11 @@ private fun PageNavHost(
                         placeLocation = placeLocation,
                         onOpenMap = navigator::openMap,
                         onPlaceLocationChanged = navigator::openForecast,
-                        onMapLocationChanged = backStackEntry::moveForecastTo,
+                        mapLoader = mapLoader,
                         layout = navigator.layout,
                         onClose = null,
                         requestedDate = backStackEntry.requestedForecastDate(),
                         onRequestedDateShown = backStackEntry::forecastDateShown,
-                        mapLoads = forecasts.mapLoads,
                     ),
                 )
             }

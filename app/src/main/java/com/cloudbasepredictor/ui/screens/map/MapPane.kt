@@ -20,7 +20,6 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
-import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.drop
@@ -40,7 +39,6 @@ data class MapPane(
     val onClose: (() -> Unit)?,
     /** Kept with the forecast, so that a stop of the map loads also when the map closes. */
     val loader: RestingMapLoader,
-    val loads: ForecastMapLoads,
 ) {
     val isFollowedByForecast: Boolean get() = isForecastOpen && place != null
 
@@ -68,7 +66,7 @@ internal fun MapFollowedByForecast(cameraState: CameraState, pane: MapPane) {
     var isFlying by remember { mutableStateOf(false) }
     var isNewMap by remember { mutableStateOf(true) }
 
-    LaunchedEffect(loader, place?.latitude, place?.longitude, pane.loads.openings) {
+    LaunchedEffect(loader, place?.latitude, place?.longitude, loader.loads.openings) {
         val wasOpening = isOpening
         isOpening = false
         if (place == null) return@LaunchedEffect
@@ -110,8 +108,7 @@ internal fun MapFollowedByForecast(cameraState: CameraState, pane: MapPane) {
     // A map that closes while the user moves it stops there; not when the forecast closes.
     DisposableEffect(cameraState, loader) {
         onDispose {
-            val isFollowed = currentPane.isFollowedByForecast && currentPane.loader === loader
-            if (isFollowed && !isFlying && cameraState.isCameraMoving) {
+            if (currentPane.isFollowedByForecast && !isFlying && cameraState.isCameraMoving) {
                 loader.onMapIdle(cameraState.position.target.toMapLocation())
             }
         }
@@ -128,7 +125,6 @@ private const val SAME_SITE_METERS = 50.0
 @Composable
 private fun MapFollowedByForecastPreview() {
     CloudbasePredictorTheme {
-        val loads = remember { ForecastMapLoads() }
         MapFollowedByForecast(
             cameraState = rememberCameraState(CameraPosition()),
             pane = MapPane(
@@ -136,8 +132,7 @@ private fun MapFollowedByForecastPreview() {
                 isForecastOpen = false,
                 isBelowForecast = false,
                 onClose = null,
-                loader = rememberRestingMapLoader(loads, onLoad = {}),
-                loads = loads,
+                loader = rememberRestingMapLoader(),
             ),
         )
     }

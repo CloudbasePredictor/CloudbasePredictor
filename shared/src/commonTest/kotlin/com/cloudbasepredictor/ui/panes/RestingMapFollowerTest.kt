@@ -185,20 +185,12 @@ class RestingMapFollowerTest {
     }
 
     @Test
-    fun aHiddenMapLoadsNothing() {
-        moveAway()
-        follower.cancelWait()
-        assertNull(follower.waitAt(nowMs))
-        assertNull(follower.placeToLoad(nowMs + 60_000))
-    }
-
-    @Test
     fun mapsShareThePace() {
         val other = RestingMapFollower(pace).apply { showPlace(HOME, center = HOME) }
         repeat(5) { load() }
 
         val stop = nextPlace()
-        other.onMapIdle(stop, nowMs, isSaved = false)
+        other.onMapIdle(stop, nowMs)
         assertEquals(ForecastMapWait(leftMs = 5_000, totalMs = 5_000), other.waitAt(nowMs))
         nowMs += 1_000
         // The pause starts again with the load of the first map.
@@ -234,7 +226,7 @@ class RestingMapFollowerTest {
     private fun nextPlace() = ForecastMapLocation(HOME.latitude + ++places * 0.01, HOME.longitude)
 
     private fun idle(center: ForecastMapLocation, isSaved: Boolean = false) =
-        follower.onMapIdle(center, nowMs, isSaved)
+        follower.onMapIdle(center, nowMs).also { if (isSaved) follower.onStopSaved() }
 
     /** The user moves the map to the next place and leaves it there. */
     private fun moveAway(isSaved: Boolean = false): ForecastMapLocation = nextPlace().also {

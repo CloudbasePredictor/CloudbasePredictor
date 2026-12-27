@@ -1,8 +1,8 @@
 package com.cloudbasepredictor.web.map
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -15,19 +15,19 @@ import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import kotlinx.coroutines.flow.first
 
 /**
- * The rules for a map beside the forecast, until this leaves the composition or [key] changes: then nothing waits on.
- * So it belongs where the forecast is, not in a map that can close before it.
+ * The rules for the maps beside a forecast, until this leaves the composition or [forecastKey] changes: then nothing
+ * waits on. So it belongs where the forecast is, not in a map that can close before it.
  */
 @Composable
 internal fun rememberWebRestingMapLoader(
-    loads: ForecastMapLoads,
-    onLocationChanged: (PlaceLocation) -> Unit,
-    key: Any? = Unit,
-): RestingMapLoader {
+    loads: ForecastMapLoads = remember { ForecastMapLoads() },
+    forecastKey: Any? = Unit,
+    onLocationChanged: (PlaceLocation) -> Unit = {},
+): RestingMapLoader = key(loads, forecastKey) {
     val scope = rememberCoroutineScope()
     val lifecycle by rememberUpdatedState(LocalLifecycleOwner.current.lifecycle)
     val currentOnLocationChanged by rememberUpdatedState(onLocationChanged)
-    val loader = remember(loads, key) {
+    remember {
         val callbacks = RestingMapCallbacks(
             onLoad = { currentOnLocationChanged(PlaceLocation(it.latitude, it.longitude)) },
             // A hidden tab makes no requests.
@@ -35,6 +35,4 @@ internal fun rememberWebRestingMapLoader(
         )
         RestingMapLoader(loads, scope, callbacks)
     }
-    DisposableEffect(loader) { onDispose { loader.cancel() } }
-    return loader
 }

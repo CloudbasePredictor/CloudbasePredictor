@@ -74,27 +74,12 @@ class RestingMapLoaderTest {
     }
 
     @Test
-    fun cancelEndsTheWait() = runTest {
-        val map = TestMap(this)
-        map.stopAt(place(1))
-        map.loads.forecastLoaded(place(1))
-        advance(1_000)
-        map.stopAt(place(2))
-        assertNotNull(map.loader.timer)
-        map.loader.cancel()
-
-        assertNull(map.loader.timer)
-        advance(10_000)
-        assertEquals(1, map.loaded.size)
-    }
-
-    @Test
-    fun theEndOfTheMapEndsTheWait() = runTest {
-        val mapScope = TestScope(testScheduler)
-        val map = TestMap(mapScope)
+    fun theEndOfTheForecastEndsTheWait() = runTest {
+        val forecastScope = TestScope(testScheduler)
+        val map = TestMap(forecastScope)
         map.stopAt(place(1))
         runCurrent()
-        mapScope.cancel()
+        forecastScope.cancel()
         advance(10_000)
 
         assertTrue(map.loaded.isEmpty())
@@ -184,7 +169,10 @@ class RestingMapLoaderTest {
         advance(10_000)
 
         assertEquals(1, map.tooClose)
+        assertTrue(map.loader.isTooClose)
         assertTrue(map.loaded.isEmpty())
+        map.loader.onMapMove()
+        assertFalse(map.loader.isTooClose)
     }
 
     @Test
@@ -303,6 +291,20 @@ class RestingMapLoaderTest {
         assertEquals(listOf(place(1)), map.loaded)
         assertFalse(map.loader.showPlace(place(1), center = place(1), isNewMap = true))
         assertTrue(map.loader.showPlace(place(1), center = place(2), isNewMap = true), "it was left elsewhere")
+    }
+
+    @Test
+    fun aMapThatGoesHandsItsStopToTheNextOneAtOnce() = runTest {
+        val map = TestMap(this, isSaved = { delay(700); false })
+        map.loader.onMapMove()
+        map.loader.onMapIdle(place(1))
+        assertEquals(place(1), map.loader.waitingCenter)
+        assertFalse(map.loader.showPlace(HOME, center = place(1), isNewMap = true))
+        map.loader.onMapMove()
+        map.loader.onMapIdle(place(2))
+        advance(10_000)
+
+        assertEquals(listOf(place(2)), map.loaded, "the last stop of both maps")
     }
 
     /** The second load waits for the pause, under the timer. */

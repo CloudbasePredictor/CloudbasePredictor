@@ -82,7 +82,6 @@ internal actual fun WebMapDestination(
     modifier: Modifier,
     pane: WebMapPane?,
     onClose: () -> Unit,
-    forecastLoads: ForecastMapLoads,
     forecastLoader: RestingMapLoader,
 ) {
     val strings = LocalWebStrings.current
@@ -177,7 +176,7 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
-        follower = rememberWebMapForecastFollower(forecastLoads, forecastLoader),
+        follower = rememberWebMapForecastFollower(forecastLoader),
         onCameraChanged = { camera ->
             mapCenter = camera.center()
             onCameraChanged(camera)
@@ -553,8 +552,8 @@ private class MapLibreBinding(
         val state = latestState ?: return
         val camera = map?.cameraPosition() ?: state.initialCamera
         loadJob?.cancel()
+        follower.onMapGone(map)
         releaseCurrentMap()
-        follower.stop()
         loadMap(host, camera)
     }
 

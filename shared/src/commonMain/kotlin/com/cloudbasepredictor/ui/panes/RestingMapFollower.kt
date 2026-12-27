@@ -8,8 +8,8 @@ import com.cloudbasepredictor.model.forecastMapDistanceMeters
  * Lets the forecast follow the center of the map beside it: a forecast loads once the map has rested for a second and
  * the pause of [pace] is over, both counted at the same time. A stop during the pause waits for its end.
  *
- * One for each map with a forecast beside it, also while that map is closed; when the forecast closes, drop it, and the
- * waiting load is gone with it.
+ * One for a forecast and the maps that come and go beside it; when the forecast closes, drop it, and the waiting load
+ * is gone with it.
  * It has no clock: after [onMapIdle] ask [placeToLoad], and while it gives null, again after the time that [waitAt]
  * tells, until that is null too. Moves of the app itself, to the place of the forecast or by a resize, change nothing.
  */
@@ -57,18 +57,23 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
     }
 
     /**
-     * The map rests at [center]; [isSaved] tells that its forecast shows without a download, and so without a wait.
-     * Returns true when the user moved the map less than the minimum distance from the place, which needs a message.
+     * The map rests at [center]. Returns true when the user moved the map less than the minimum
+     * distance from the place, which needs a message.
      */
-    fun onMapIdle(center: ForecastMapLocation, nowMs: Long, isSaved: Boolean): Boolean {
+    fun onMapIdle(center: ForecastMapLocation, nowMs: Long): Boolean {
         val isUnmoved = isUnmoved(lastCenter, center)
         lastCenter = center
         if (restsSinceMs == null || !isUnmoved) restsSinceMs = nowMs
         if (isUnmoved) return false
         val distance = place?.let { forecastMapDistanceMeters(it, center) } ?: Double.MAX_VALUE
         val isFar = distance >= FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
-        stop = if (isFar) Stop(center, isSaved) else null
+        stop = if (isFar) Stop(center) else null
         return !isFar && distance > SAME_PLACE_METERS
+    }
+
+    /** The forecast where the map rests shows without a download, and so without a wait. */
+    fun onStopSaved() {
+        stop?.isSaved = true
     }
 
     /**
@@ -97,15 +102,10 @@ class RestingMapFollower(private val pace: ForecastMapPace) {
         return due.center
     }
 
-    /** Ends a waiting load. */
-    fun cancelWait() {
-        stop = null
-    }
-
     private fun isUnmoved(from: ForecastMapLocation?, to: ForecastMapLocation): Boolean =
         from != null && forecastMapDistanceMeters(from, to) < UNMOVED_METERS
 
-    private class Stop(val center: ForecastMapLocation, val isSaved: Boolean)
+    private class Stop(val center: ForecastMapLocation, var isSaved: Boolean = false)
 }
 
 /**

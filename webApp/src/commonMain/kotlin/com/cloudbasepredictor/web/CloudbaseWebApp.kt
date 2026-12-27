@@ -413,7 +413,7 @@ private fun WebPanes(content: WebAppContent) {
     val environment = content.environment
     val arrangement = navigation.layout.arrangement
     val visible = navigation.visiblePanes
-    val mapLoader = rememberMapPaneLoader(content)
+    val mapLoader = rememberForecastMapLoader(content)
     ForecastMapPanes(
         arrangement = arrangement,
         visible = visible,
@@ -457,7 +457,7 @@ private fun WebPanes(content: WebAppContent) {
                         copyWebShareUrl(route.copy(location = other, dayIndex = 0, selectedDate = null))
                     },
                 ),
-                mapLoads = content.mapLoads,
+                mapLoader = mapLoader,
             )
         },
         map = {
@@ -483,7 +483,6 @@ private fun WebPanes(content: WebAppContent) {
                     )
                 },
                 onClose = navigation::closeMap,
-                forecastLoads = content.mapLoads,
                 forecastLoader = mapLoader,
             )
         },
@@ -491,18 +490,30 @@ private fun WebPanes(content: WebAppContent) {
     )
 }
 
-/** Not in the map pane: a stop there loads also when that pane closes, until the forecast leaves the screen. */
+/**
+ * For the map pane and for the map panel of the forecast, which a turn of the phone swaps: a stop of one also loads
+ * without it, until the forecast leaves the screen.
+ */
 @Composable
-private fun rememberMapPaneLoader(content: WebAppContent): RestingMapLoader {
+private fun rememberForecastMapLoader(content: WebAppContent): RestingMapLoader {
     val navigation = content.navigation
     val visible = navigation.visiblePanes
     val place = navigation.route.location.takeIf { visible.forecast }
-    val loader = rememberWebRestingMapLoader(content.mapLoads, navigation::followMap, key = place == null)
+    val hasPanel = !navigation.layout.hasNavigationRail
+    val loader = rememberWebRestingMapLoader(content.mapLoads, forecastKey = place == null) { location ->
+        // On a phone each place is a step for the Back button of the browser.
+        if (hasPanel) {
+            navigation.onNavigate(navigation.route.copy(location = location))
+        } else {
+            navigation.followMap(location)
+        }
+    }
     ClosedMapEffect(
         loader = loader,
         openings = content.mapLoads.openings,
         place = place?.let { ForecastMapLocation(it.latitude, it.longitude) },
-        isMapShown = visible.map,
+        // The panel is there also closed, and listens itself.
+        isMapShown = visible.map || hasPanel,
     )
     return loader
 }

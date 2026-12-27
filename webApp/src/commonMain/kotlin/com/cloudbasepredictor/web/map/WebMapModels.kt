@@ -123,9 +123,8 @@ internal expect fun WebMapDestination(
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
-    forecastLoads: ForecastMapLoads = remember { ForecastMapLoads() },
     /** Loads the forecast beside the map once the user has moved it; also after the map closes. */
-    forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(forecastLoads, onLocationChanged = {}),
+    forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(),
 )
 
 /** What the DOM controls of the map tell about the sheets. */

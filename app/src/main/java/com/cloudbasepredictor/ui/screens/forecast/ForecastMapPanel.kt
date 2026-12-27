@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -52,7 +53,7 @@ import com.cloudbasepredictor.ui.components.ForecastMapTimer
 import com.cloudbasepredictor.ui.components.MapAttributionOverlay
 import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
-import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.screens.map.FavoriteLabelsLayer
 import com.cloudbasepredictor.ui.map.MapRasterBaseLayer
 import com.cloudbasepredictor.ui.map.mapBaseStyle
@@ -91,8 +92,8 @@ fun ForecastMapPanel(
     currentPlace: SavedPlace?,
     favoritePlaces: List<SavedPlace>,
     mapLayer: MapLayerPreference = MapLayerPreference.OPENFREEMAP,
-    onLocationChanged: (latitude: Double, longitude: Double) -> Unit,
-    loads: ForecastMapLoads = remember { ForecastMapLoads() },
+    /** Loads the forecast where the map rests; it outlives the panel. */
+    loader: RestingMapLoader = rememberRestingMapLoader(),
     modifier: Modifier = Modifier,
     maxFraction: Float = 1f / 3f,
     initiallyExpanded: Boolean = false,
@@ -153,34 +154,29 @@ fun ForecastMapPanel(
         onPanelHeightChanged(totalHeight)
     }
 
+    // Also a stop of the map that was here before, whose forecast still waits.
+    val firstPlace = loader.waitingCenter ?: currentPlace?.toForecastMapLocation() ?: ForecastMapLocation(52.52, 13.405)
     val cameraState = rememberCameraState(
         firstPosition = CameraPosition(
-            target = if (currentPlace != null) {
-                Position(longitude = currentPlace.longitude, latitude = currentPlace.latitude)
-            } else {
-                Position(longitude = 13.4050, latitude = 52.5200)
-            },
+            target = Position(longitude = firstPlace.longitude, latitude = firstPlace.latitude),
             zoom = MAP_INITIAL_ZOOM,
         ),
     )
 
-    var isTooClose by remember { mutableStateOf(false) }
-    val loader = rememberRestingMapLoader(
-        loads = loads,
-        onLoad = { onLocationChanged(it.latitude, it.longitude) },
-        onTooClose = { isTooClose = true },
-    )
     var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
     val mapAttributionText = stringResource(mapLayerAttributionRes(mapLayer))
     val mapAttributionDetailText = mapLayerAttributionDetailRes(mapLayer)?.let { detailRes ->
         stringResource(detailRes)
     }
 
+    var isNewMap by remember { mutableStateOf(true) }
     // Re-center camera when currentPlace changes or is opened again
-    LaunchedEffect(loader, currentPlace?.latitude, currentPlace?.longitude, loads.openings) {
+    LaunchedEffect(loader, currentPlace?.latitude, currentPlace?.longitude, loader.loads.openings) {
         if (currentPlace == null) return@LaunchedEffect
         val center = cameraState.position.target.toForecastMapLocation()
-        if (loader.showPlace(currentPlace.toForecastMapLocation(), center)) {
+        val hasToMove = loader.showPlace(currentPlace.toForecastMapLocation(), center, isNewMap)
+        isNewMap = false
+        if (hasToMove) {
             cameraState.animateTo(
                 CameraPosition(
                     target = Position(longitude = currentPlace.longitude, latitude = currentPlace.latitude),
@@ -210,7 +206,6 @@ fun ForecastMapPanel(
         snapshotFlow { cameraState.isCameraMoving }
             .drop(1) // skip initial value
             .collect { isMoving ->
-                if (isMoving) isTooClose = false
                 // The map also moves by itself, to the place and when it appears.
                 isMovedByUser = isMoving && cameraState.moveReason == CameraMoveReason.GESTURE
                 if (cameraState.moveReason != CameraMoveReason.GESTURE) return@collect
@@ -222,12 +217,12 @@ fun ForecastMapPanel(
             }
     }
 
-    // The forecast follows the last move also after the panel closes; a map that goes while it glides stops there.
+    // The forecast follows the last move also without the panel; a map that goes while it glides stops there.
     val isMapShown = panelHeightPx > 0f
-    LaunchedEffect(loader, isMapShown) {
-        if (!isMapShown && isMovedByUser) {
+    DisposableEffect(loader, isMapShown) {
+        onDispose {
+            if (isMovedByUser) loader.onMapIdle(cameraState.position.target.toForecastMapLocation())
             isMovedByUser = false
-            loader.onMapIdle(cameraState.position.target.toForecastMapLocation())
         }
     }
 
@@ -362,14 +357,14 @@ fun ForecastMapPanel(
                             mapLoadError != null -> ForecastInformationView(
                                 message = mapUnavailableMessage,
                             )
-                            isTooClose -> ForecastInformationView(message = tooCloseMessage)
+                            loader.isTooClose -> ForecastInformationView(message = tooCloseMessage)
                         }
                     }
                 }
                 // Always here, also over a closed panel, for the screen reader.
                 ForecastMapTimer(
                     timer = loader.timer,
-                    nowMillis = loads.nowMillis,
+                    nowMillis = loader.loads.nowMillis,
                     modifier = Modifier.padding(start = 8.dp, top = (DRAG_HANDLE_HEIGHT_DP + 8).dp),
                 )
             }
@@ -439,7 +434,6 @@ private fun ForecastMapPanelPreview() {
         ForecastMapPanel(
             currentPlace = com.cloudbasepredictor.ui.preview.PreviewData.savedPlace,
             favoritePlaces = com.cloudbasepredictor.ui.preview.PreviewData.favoritePlaces,
-            onLocationChanged = { _, _ -> },
         )
     }
 }
@@ -451,7 +445,6 @@ private fun ForecastMapPanelDarkPreview() {
         ForecastMapPanel(
             currentPlace = com.cloudbasepredictor.ui.preview.PreviewData.savedPlace,
             favoritePlaces = com.cloudbasepredictor.ui.preview.PreviewData.favoritePlaces,
-            onLocationChanged = { _, _ -> },
         )
     }
 }

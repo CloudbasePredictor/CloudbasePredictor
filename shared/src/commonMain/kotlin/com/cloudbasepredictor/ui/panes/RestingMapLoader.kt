@@ -21,16 +21,21 @@ class RestingMapCallbacks(
 )
 
 /**
- * Lets time pass for a [RestingMapFollower]: loads the forecast by itself at the end of the wait. One for each map
- * with a forecast beside it, in the [scope] of the two, on the main thread.
+ * Lets time pass for a [RestingMapFollower]: loads the forecast by itself at the end of the wait. One for a forecast
+ * and the maps that come and go beside it, on the main thread. The [scope] is that of the forecast: nothing waits on
+ * after it.
  */
 class RestingMapLoader(
-    private val loads: ForecastMapLoads,
+    val loads: ForecastMapLoads,
     private val scope: CoroutineScope,
     private val callbacks: RestingMapCallbacks,
 ) {
     /** The user moved the map less than the minimum distance. Of the map that is there now. */
     var onTooClose: () -> Unit = {}
+
+    /** The same until the next move. Compose sees its changes. */
+    var isTooClose by mutableStateOf(false)
+        private set
 
     private val follower = RestingMapFollower(loads.pace)
     private var seenOpenings = loads.openings
@@ -56,6 +61,7 @@ class RestingMapLoader(
     fun showPlace(place: ForecastMapLocation, center: ForecastMapLocation, isNewMap: Boolean = false): Boolean {
         val isOpened = isPlaceOpened()
         seenOpenings = loads.openings
+        isTooClose = false
         if (isOpened) waiting?.cancel()
         val hasToMove = follower.showPlace(place, center, isOpened, isNewMap)
         if (loading?.isNear(place) == false) loading = null
@@ -67,6 +73,7 @@ class RestingMapLoader(
 
     fun onMapMove() {
         waiting?.cancel()
+        isTooClose = false
         follower.onMapMove()
         showWait()
         if (shownWait == null) return
@@ -80,22 +87,17 @@ class RestingMapLoader(
     }
 
     fun onMapIdle(center: ForecastMapLocation) {
-        val restsSinceMs = loads.nowMillis()
         waiting?.cancel()
+        // At once: a map that goes with this stop has the next one take it over.
+        if (follower.onMapIdle(center, loads.nowMillis())) {
+            isTooClose = true
+            onTooClose()
+        }
         waiting = scope.launch {
-            val isTooClose = follower.onMapIdle(center, restsSinceMs, loads.isSaved(center))
+            if (loads.isSaved(center)) follower.onStopSaved()
             showWait()
-            if (isTooClose) onTooClose()
             loadAfterWait()
         }
-    }
-
-    /** Ends a waiting load, as when the forecast closes. */
-    fun cancel() {
-        waiting?.cancel()
-        follower.cancelWait()
-        loading = null
-        showWait()
     }
 
     private suspend fun loadAfterWait() {
@@ -135,7 +137,7 @@ class RestingMapLoader(
     private fun ForecastMapLocation.isLoaded() = loads.loadedPlace?.isNear(this) == true
 }
 
-/** While the map of [loader] is closed: another [place], or the same one opened again, ends the wait all the same. */
+/** While no map of [loader] is there: another [place], or the same one opened again, ends the wait all the same. */
 @Suppress("FunctionNaming")
 @Composable
 fun ClosedMapEffect(loader: RestingMapLoader, openings: Int, place: ForecastMapLocation?, isMapShown: Boolean) {

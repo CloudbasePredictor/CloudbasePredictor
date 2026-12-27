@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.platform.ViewRootForTest
@@ -19,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
-import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import org.junit.Assert.assertTrue
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
@@ -213,7 +211,6 @@ class MapSearchTest {
     /** The map in the pane under the forecast, as on a tablet held upright. */
     @Composable
     private fun StackedUnderAForecast(height: Dp) {
-        val loads = remember { ForecastMapLoads() }
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f))
             Box(Modifier.fillMaxWidth().height(height)) {
@@ -223,8 +220,7 @@ class MapSearchTest {
                         isForecastOpen = true,
                         isBelowForecast = true,
                         onClose = {},
-                        loader = rememberRestingMapLoader(loads, onLoad = {}),
-                        loads = loads,
+                        loader = rememberRestingMapLoader(),
                     ),
                 )
             }

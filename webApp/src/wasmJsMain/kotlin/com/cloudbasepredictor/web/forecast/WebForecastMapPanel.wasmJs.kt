@@ -38,7 +38,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.map.MapLibreMap
 import com.cloudbasepredictor.web.map.MapLibreMarker
@@ -71,8 +71,7 @@ internal actual fun WebForecastMapPanel(
     mapLayer: MapLayerPreference,
     maxMapHeight: Dp,
     onHeightChanged: (Float) -> Unit,
-    onLocationChanged: (PlaceLocation) -> Unit,
-    loads: ForecastMapLoads,
+    loader: RestingMapLoader,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -100,12 +99,12 @@ internal actual fun WebForecastMapPanel(
         }
     }
 
-    val follower = rememberWebMapForecastFollower(loads, rememberWebRestingMapLoader(loads, onLocationChanged))
+    val follower = rememberWebMapForecastFollower(loader)
     val binding = remember(follower) { ForecastMapPanelBinding(scope, follower) }
 
     // Recenter the map when the forecast location changes from outside the panel (e.g. a favorite jump), and when it is
     // opened again.
-    LaunchedEffect(binding, currentLocation.latitude, currentLocation.longitude, loads.openings) {
+    LaunchedEffect(binding, currentLocation.latitude, currentLocation.longitude, loader.loads.openings) {
         binding.recenter(currentLocation)
     }
 
@@ -361,8 +360,7 @@ private fun WebForecastMapPanelPreview() {
         mapLayer = MapLayerPreference.OPENFREEMAP,
         maxMapHeight = 200.dp,
         onHeightChanged = {},
-        onLocationChanged = {},
-        loads = remember { ForecastMapLoads() },
+        loader = rememberWebRestingMapLoader(),
         modifier = Modifier.fillMaxSize(),
     )
 }

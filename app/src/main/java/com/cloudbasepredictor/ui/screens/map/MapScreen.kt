@@ -552,7 +552,7 @@ fun MapScreen(
             zoom = rememberMapZoomControls(cameraState, zoomLimits),
             showsNavigation = !hasNavigationRail,
             onClose = pane?.onClose,
-            timer = { if (pane != null) ForecastMapTimer(pane.loader.timer, pane.loads.nowMillis) },
+            timer = { if (pane != null) ForecastMapTimer(pane.loader.timer, pane.loader.loads.nowMillis) },
             card = {
                 val nearMeCard = nearMe.card(nearMeTexts)
                 if (nearMeCard != null) {

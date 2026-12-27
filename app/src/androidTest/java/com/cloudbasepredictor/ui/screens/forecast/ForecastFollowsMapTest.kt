@@ -27,6 +27,7 @@ import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.map.MapChrome
@@ -214,10 +215,7 @@ class ForecastFollowsMapTest {
                     ForecastMapPanel(
                         currentPlace = PreviewData.savedPlace,
                         favoritePlaces = emptyList(),
-                        onLocationChanged = { latitude, longitude ->
-                            loaded += ForecastMapLocation(latitude, longitude)
-                        },
-                        loads = loads,
+                        loader = rememberRestingMapLoader(loads) { loaded += it },
                         initiallyExpanded = true,
                         modifier = Modifier.fillMaxSize(),
                     )

@@ -46,6 +46,9 @@ class WebMapForecastFollowerTest {
         map.moveTo(HOME.latitude + STEP / 2, HOME.longitude)
         map.fire("moveend")
         pass(LONG)
+        follower.follow(place(1), map)
+        follower.release(map)
+        pass(LONG)
 
         assertTrue(loaded.isEmpty())
     }
@@ -98,16 +101,6 @@ class WebMapForecastFollowerTest {
     }
 
     @Test
-    fun aMapThatGoesWhileTheUserMovesItStopsThere() = followerTest {
-        map.fire("movestart")
-        map.moveTo(place(1).latitude, place(1).longitude)
-        follower.release(map)
-        pass(REST)
-
-        assertEquals(listOf(place(1)), loaded)
-    }
-
-    @Test
     fun aPlaceOpenedWithoutTheMapEndsTheWait() = followerTest {
         userMovesTo(place(1))
         follower.release(map)
@@ -118,12 +111,26 @@ class WebMapForecastFollowerTest {
     }
 
     @Test
-    fun aClosedForecastEndsTheWait() = followerTest {
+    fun aMapThatGoesDuringAFlightToTheDeviceStopsThere() = followerTest {
         userMovesTo(place(1))
-        follower.follow(null, map)
-        pass(LONG)
+        follower.expectFlightTo(place(-1))
+        map.fire("movestart")
+        map.moveTo(place(2).latitude, place(2).longitude)
+        follower.release(map)
+        pass(REST)
 
-        assertTrue(loaded.isEmpty())
+        assertEquals(listOf(place(2)), loaded)
+    }
+
+    @Test
+    fun aMapThatIsMadeAnewKeepsTheWait() = followerTest {
+        userMovesTo(place(1))
+        follower.onMapGone(map)
+        follower.follow(HOME, map)
+        assertEquals(0, map.flights(), "it stands at the stop")
+        pass(REST)
+
+        assertEquals(listOf(place(1)), loaded)
     }
 
     @Test
@@ -157,7 +164,7 @@ class WebMapForecastFollowerTest {
 
         /** That of another map with the same forecast. */
         fun follower() =
-            WebMapForecastFollower(loads.nowMillis, { webStringsFor(AppLanguage.ENGLISH) }) { loader }
+            WebMapForecastFollower({ webStringsFor(AppLanguage.ENGLISH) }) { loader }
 
         fun userMovesTo(place: PlaceLocation) {
             map.fire("movestart")
