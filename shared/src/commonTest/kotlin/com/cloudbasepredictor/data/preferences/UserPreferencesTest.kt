@@ -36,6 +36,15 @@ class UserPreferencesTest {
         assertFalse(UserPreferences(storage).showFoehn.value)
     }
 
+    @Test
+    fun aromeStaysTheModelUnderTheNameOfEarlierVersions() {
+        val storage = InMemoryKeyValueStorage().apply {
+            putString("selected_forecast_model", "meteofrance_arome_france_hd")
+        }
+
+        assertEquals(ForecastModel.METEOFRANCE_AROME, UserPreferences(storage).forecastModel.value)
+    }
+
     // The keys and values exactly as the released Android app and the released web app wrote them.
     @Test
     fun readsSettingsSavedByTheReleasedApps() {

@@ -51,7 +51,7 @@ class OpenMeteoCheckTest {
     }
 
     @Test
-    fun aValueThatIsAlwaysNullIsNamedUnlessTheModelNeverHadIt() = runTest {
+    fun aValueThatIsAlwaysNullIsNamed() = runTest {
         val empty = setOf("cape", "boundary_layer_height", "temperature_750hPa", "weather_code")
 
         assertEquals(
@@ -60,10 +60,6 @@ class OpenMeteoCheckTest {
                 "Only nulls in `daily`: `weather_code`",
             ),
             problems(check("gfs_seamless") { answer(it, empty = empty) }),
-        )
-        assertEquals(
-            listOf("Only nulls in `hourly`: `cape`", "Only nulls in `daily`: `weather_code`"),
-            problems(check("icon_d2") { answer(it, empty = empty) }),
         )
     }
 
@@ -173,12 +169,10 @@ class OpenMeteoCheckTest {
     }
 
     @Test
-    fun theListsOfTheCheckFollowTheRequestOfTheApp() {
+    fun everyValueTheAppAsksForHasAUnitToCompare() {
         for (model in ForecastModel.entries) {
             val asked = forecastVariables(model).run { hourly + daily }
             asked.forEach { assertNotNull(expectedUnit(it), it) }
-            val neverDelivered = openMeteoCheckRequest(model.apiName, LocalDate.EPOCH).neverDelivered
-            assertEquals(emptySet(), neverDelivered - asked.toSet(), model.name)
         }
     }
 

@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.HtmlElementView
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
 import com.cloudbasepredictor.ui.places.recentPlaceKind
 import com.cloudbasepredictor.ui.places.selection
@@ -36,6 +39,7 @@ import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.nearestWithinReach
@@ -70,7 +74,6 @@ internal actual fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -79,6 +82,7 @@ internal actual fun WebMapDestination(
     modifier: Modifier,
     pane: WebMapPane?,
     onClose: () -> Unit,
+    forecastLoader: RestingMapLoader,
 ) {
     val strings = LocalWebStrings.current
     var selectedLocation by remember(routeState.location) { mutableStateOf(routeState.location) }
@@ -87,7 +91,9 @@ internal actual fun WebMapDestination(
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites)
-    val initialCamera = resolveInitialCamera(routeState, preferences, favoritePlaces, savedCamera, pane)
+    val waitingCenter = forecastLoader.waitingCenter
+    val initialCamera =
+        resolveInitialCamera(routeState, preferences, favoritePlaces, savedCamera, pane, waitingCenter)
     // Beside a forecast the card describes the launch site of that forecast.
     val shownLaunchSite = selectedLaunchSite?.takeIf {
         showLaunchSites && (pane == null || launchSiteLocation?.isSamePoint(routeState.location) == true)
@@ -96,6 +102,8 @@ internal actual fun WebMapDestination(
     val sheets = rememberWebMapSheets(launchSiteRepository, favoritePlaces, preferences, places)
     val nearMe = rememberNearMeState()
     NearMeEffects(nearMe)
+    var mapCenter by remember { mutableStateOf(initialCamera.center()) }
+    WebMapSearchEffects(places, sheets, origin = { mapCenter })
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
@@ -125,7 +133,26 @@ internal actual fun WebMapDestination(
         nearMe = nearMe.card(strings.nearMe),
         nearMeStatus = nearMe.status.kind.name.takeIf { nearMe.isShown },
         hasSheet = sheets.openSheet != null,
+        search = places.searchView(sheets, strings.placeSheets.sheet.search),
     )
+    val searchScope = rememberCoroutineScope()
+    // A row of a sheet or of the search: the place with its card. A launch site of the search carries only its
+    // id and point, so its details load first.
+    val showPlace: (PlaceSheetRow) -> Unit = { row ->
+        val location = row.favorite?.toLocation() ?: row.location
+        val known = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
+        selectedLaunchSite = known
+        launchSiteLocation = location
+        selectedLocation = location
+        nearMe.dismiss()
+        searchScope.launch {
+            val site = row.launchSiteToLoad(known, launchSiteRepository)
+            // A newer selection while the site loaded keeps its own card and forecast.
+            if (selectedLocation != location) return@launch
+            if (site != null) selectedLaunchSite = site
+            if (pane != null) confirmLocation(location)
+        }
+    }
 
     WebMapSurface(
         state = renderState,
@@ -149,8 +176,11 @@ internal actual fun WebMapDestination(
         onViewportChanged = { bounds -> viewportBounds = bounds },
         onLayerSelected = onMapLayerSelected,
         onLocationConfirmed = confirmLocation,
-        onMapMoved = onMapMoved,
-        onCameraChanged = onCameraChanged,
+        follower = rememberWebMapForecastFollower(forecastLoader),
+        onCameraChanged = { camera ->
+            mapCenter = camera.center()
+            onCameraChanged(camera)
+        },
         onAddFavorite = onAddFavorite,
         onFavoritesClick = onFavoritesClick,
         onSettingsClick = onSettingsClick,
@@ -163,6 +193,7 @@ internal actual fun WebMapDestination(
                 places.onDeviceLocationChanged(location)
                 nearMe.locationChanged(location)
             },
+            search = webMapSearchCallbacks(sheets, onPicked = showPlace),
         ),
         nearMeCallbacks = nearMeCallbacks(
             nearMe = nearMe,
@@ -181,10 +212,7 @@ internal actual fun WebMapDestination(
 
     WebMapSheetHost(
         sheets = sheets,
-        onPlaceShown = { row ->
-            val site = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
-            select(row.favorite?.toLocation() ?: row.location, site)
-        },
+        onPlaceShown = showPlace,
         onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
         onClearRecent = places.recent::clear,
     )
@@ -298,11 +326,14 @@ private fun resolveInitialCamera(
     favoritePlaces: List<SavedPlace>,
     savedCamera: MapCameraPosition?,
     pane: WebMapPane?,
+    waitingCenter: ForecastMapLocation?,
 ): MapCameraPosition {
     val location = routeState.location
     val favorite = favoritePlaces.firstOrNull()?.takeIf { preferences.startWithFavorites }
     return when {
-        // A map that was closed beside the forecast comes back as it was.
+        // A map that was closed beside the forecast comes back as it was, also where the forecast is not yet.
+        waitingCenter != null ->
+            MapCameraPosition(waitingCenter.latitude, waitingCenter.longitude, savedCamera?.zoom ?: INITIAL_MAP_ZOOM)
         pane?.forecastPlace != null && savedCamera?.shows(pane.forecastPlace) == true -> savedCamera
         location != null ->
             MapCameraPosition(location.latitude, location.longitude, INITIAL_MAP_ZOOM)
@@ -325,7 +356,7 @@ private fun WebMapSurface(
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
+    follower: WebMapForecastFollower,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -344,7 +375,6 @@ private fun WebMapSurface(
     val currentViewportChanged = rememberUpdatedState(onViewportChanged)
     val currentLayerSelected = rememberUpdatedState(onLayerSelected)
     val currentLocationConfirmed = rememberUpdatedState(onLocationConfirmed)
-    val currentMapMoved = rememberUpdatedState(onMapMoved)
     val currentCameraChanged = rememberUpdatedState(onCameraChanged)
     val currentAddFavorite = rememberUpdatedState(onAddFavorite)
     val currentFavoritesClick = rememberUpdatedState(onFavoritesClick)
@@ -362,7 +392,7 @@ private fun WebMapSurface(
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
             onLocationConfirmed = { currentLocationConfirmed.value(it) },
-            onMapMoved = { currentMapMoved.value(it) },
+            follower = follower,
             onCameraChanged = { currentCameraChanged.value(it) },
             onAddFavorite = { currentAddFavorite.value(it) },
             onFavoritesClick = { currentFavoritesClick.value() },
@@ -372,6 +402,13 @@ private fun WebMapSurface(
                 onRecentClick = { currentSheetCallbacks.value.onRecentClick() },
                 onLaunchSitesClick = { center -> currentSheetCallbacks.value.onLaunchSitesClick(center) },
                 onDeviceLocationChanged = { currentSheetCallbacks.value.onDeviceLocationChanged(it) },
+                search = WebMapSearchCallbacks(
+                    onTextChanged = { currentSheetCallbacks.value.search.onTextChanged(it) },
+                    onOpen = { currentSheetCallbacks.value.search.onOpen() },
+                    onClose = { currentSheetCallbacks.value.search.onClose() },
+                    onClear = { currentSheetCallbacks.value.search.onClear() },
+                    onPick = { currentSheetCallbacks.value.search.onPick(it) },
+                ),
             ),
             nearMeCallbacks = WebNearMeCallbacks(
                 onAccess = { access, location -> currentNearMeCallbacks.value.onAccess(access, location) },
@@ -419,7 +456,7 @@ private class MapLibreBinding(
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
     private val onLocationConfirmed: (PlaceLocation) -> Unit,
-    onMapMoved: (PlaceLocation) -> Unit,
+    private val follower: WebMapForecastFollower,
     private val onCameraChanged: (MapCameraPosition) -> Unit,
     private val onAddFavorite: (SavedPlace) -> Unit,
     private val onFavoritesClick: () -> Unit,
@@ -457,8 +494,8 @@ private class MapLibreBinding(
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
     private var hasTileSinceError = false
-    private val follower = WebMapForecastFollower(strings, status, onMapMoved)
     private var chipRow: WebMapChipRow? = null
+    private val search = WebMapSearch(sheetCallbacks.search)
     private val deviceLocation = MapDeviceLocation(
         onLocationChanged = sheetCallbacks.onDeviceLocationChanged,
         onAccess = nearMeCallbacks.onAccess,
@@ -515,6 +552,7 @@ private class MapLibreBinding(
         val state = latestState ?: return
         val camera = map?.cameraPosition() ?: state.initialCamera
         loadJob?.cancel()
+        follower.onMapGone(map)
         releaseCurrentMap()
         loadMap(host, camera)
     }
@@ -534,6 +572,7 @@ private class MapLibreBinding(
         loadJob?.cancel()
         loadJob = null
         deviceLocation.stop()
+        follower.release(map)
         releaseCurrentMap()
         root = null
         mapContainer = null
@@ -583,6 +622,7 @@ private class MapLibreBinding(
         document.addEventListener("keydown", escapeListener)
 
         host.appendChild(status.element)
+        follower.attach(host, onMessageShown = status::showNotice, onMessageCleared = status::clearNotice)
 
         // The card stands on the credits, however many lines they take, and the map buttons on the
         // card, or beside it on a short map.
@@ -598,10 +638,13 @@ private class MapLibreBinding(
     }
 
     /**
-     * The chips that lead to places at the top left, settings and the close button at the top right;
+     * The search at the top left, under it the chips that lead to places, settings and the close button at the
+     * top right;
      * what styles.css shows of those depends on the window and on the forecast beside the map.
      */
     private fun buildNavigation(host: HTMLDivElement) {
+        host.appendChild(search.bar)
+        host.appendChild(search.panel)
         (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-chips"
             appendChild(domChip(STAR_ICON_PATH, strings.navFavorites, "cloudbase-map-favorites", onFavoritesClick))
@@ -806,20 +849,11 @@ private class MapLibreBinding(
             }
             is ManualFavoriteInputResult.Invalid -> {
                 manualError?.apply {
-                    textContent = manualFavoriteErrorMessage(result.error)
+                    textContent = strings.manualFavoriteErrorMessage(result.error)
                     style.display = "block"
                 }
             }
         }
-    }
-
-    private fun manualFavoriteErrorMessage(error: ManualFavoriteInputError): String = when (error) {
-        ManualFavoriteInputError.BLANK_NAME -> strings.manualErrorBlankName
-        ManualFavoriteInputError.NAME_TOO_LONG -> strings.manualErrorNameTooLong
-        ManualFavoriteInputError.BLANK_COORDINATES -> strings.manualErrorBlankCoordinates
-        ManualFavoriteInputError.COORDINATES_FORMAT -> strings.manualErrorCoordinatesFormat
-        ManualFavoriteInputError.LATITUDE_OUT_OF_RANGE -> strings.manualErrorLatitudeRange
-        ManualFavoriteInputError.LONGITUDE_OUT_OF_RANGE -> strings.manualErrorLongitudeRange
     }
 
     private fun createMap(
@@ -829,13 +863,15 @@ private class MapLibreBinding(
         camera: MapCameraPosition,
     ) {
         val container = mapContainer ?: return
+        // The map before it can report its last stop after the camera was chosen, as when a phone turns during a glide.
+        val stop = follower.waitingCenter
         val createdMap = createMapLibreMap(
             module = module,
             options = mapOptions(
                 container = container,
                 style = styleFor(state.layer),
-                longitude = camera.longitude,
-                latitude = camera.latitude,
+                longitude = stop?.longitude ?: camera.longitude,
+                latitude = stop?.latitude ?: camera.latitude,
                 zoom = camera.zoom,
             ),
         )
@@ -861,10 +897,8 @@ private class MapLibreBinding(
             isZoomStepRunning = false
             saveCamera(createdMap)
             reportViewport(createdMap)
-            follower.onMapIdle(createdMap)
         }
-        subscriptions += createdMap.on("dragstart") { follower.clearMessage() }
-        subscriptions += createdMap.on("zoomstart") { follower.clearMessage() }
+        subscriptions += follower.listenTo(createdMap)
         subscriptions += createdMap.on("rotate") {
             updateNorthReset(createdMap)
         }
@@ -986,6 +1020,9 @@ private class MapLibreBinding(
         attributionDetail?.textContent = state.layer.attributionFull
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
         chipRow?.showLaunchSites(state.showLaunchSites)
+        root?.classList?.toggle("cloudbase-map-with-search", state.search != null)
+        state.search?.let(search::render)
+        root?.let { host -> search.coverMap(host, state.search?.isOpen == true) }
     }
 
     private fun confirmSelection() {
@@ -1035,7 +1072,6 @@ private class MapLibreBinding(
         map = null
         mapModule = null
         appliedLayer = null
-        follower.stop()
     }
 
     // Pairs a live MapLibre marker with the model it was built from, so [syncMap] can tell whether a
@@ -1104,7 +1140,6 @@ private fun WebMapDestinationPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
-        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

@@ -12,12 +12,12 @@ import kotlin.test.assertTrue
 class ThermicChartDiagnosticsTest {
 
     private val pressureLevels = listOf(
-        PressureLevelPoint(950, 18.0, 8.0, 10.0, 270.0, 600.0, 45.0, 5.0),
-        PressureLevelPoint(900, 14.0, 4.0, 15.0, 280.0, 1000.0, 42.0, 5.0),
-        PressureLevelPoint(850, 10.0, 1.0, 20.0, 290.0, 1500.0, 38.0, 5.0),
-        PressureLevelPoint(800, 6.0, -2.0, 25.0, 300.0, 2000.0, 35.0, 10.0),
-        PressureLevelPoint(700, -1.0, -10.0, 30.0, 310.0, 3000.0, 30.0, 10.0),
-        PressureLevelPoint(600, -8.0, -18.0, 35.0, 320.0, 4200.0, 25.0, 5.0),
+        PressureLevelPoint(950, 18.0, 8.0, 10.0, 270.0, 600.0),
+        PressureLevelPoint(900, 14.0, 4.0, 15.0, 280.0, 1000.0),
+        PressureLevelPoint(850, 10.0, 1.0, 20.0, 290.0, 1500.0),
+        PressureLevelPoint(800, 6.0, -2.0, 25.0, 300.0, 2000.0),
+        PressureLevelPoint(700, -1.0, -10.0, 30.0, 310.0, 3000.0),
+        PressureLevelPoint(600, -8.0, -18.0, 35.0, 320.0, 4200.0),
     )
 
     private fun makeHourlyData(

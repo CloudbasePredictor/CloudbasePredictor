@@ -265,7 +265,7 @@ class DefaultForecastRepository(
         readRecord(place, model)?.toSavedForecast(json)
 
     private suspend fun readRecord(place: SavedPlace, model: ForecastModel): ForecastCacheRecord? =
-        stored("read") { store.read(place.id, model.apiName) }
+        stored("read") { store.readFor(place.id, model) }
 
     /** The summary of the list of places, or null: a failure there must not cost the forecast. */
     private suspend fun summaryJsonOf(place: SavedPlace, hourlyData: HourlyForecastData): String? =

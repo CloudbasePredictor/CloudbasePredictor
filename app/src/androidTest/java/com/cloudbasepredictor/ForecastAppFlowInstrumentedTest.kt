@@ -137,7 +137,7 @@ class ForecastAppFlowInstrumentedTest {
 
         composeRule.onNodeWithTag(STUVE_MODE_TAB).performClick()
         composeRule.onNodeWithTag(HELP_BUTTON).performClick()
-        composeRule.onNodeWithText("Skew-T log-P diagram").assertIsDisplayed()
+        composeRule.onNodeWithText("Stüve diagram (Skew-T log-P)").assertIsDisplayed()
         composeRule.onNodeWithText("Lines:").assertIsDisplayed()
         composeRule.onNodeWithText("Controls:").assertIsDisplayed()
         composeRule.onNodeWithText("Green - parcel path from your tap or heating change").assertIsDisplayed()

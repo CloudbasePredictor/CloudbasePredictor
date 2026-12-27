@@ -314,6 +314,32 @@ class KtorRemoteApiTest {
         assertTrue(error.cause?.message.orEmpty().contains("temperature_850hPa"))
     }
 
+    /** Open-Meteo answers so at the edge of the area of AROME, for example for Graz. */
+    @Test
+    fun anAnswerWithoutAnyTemperatureLeadsToTheFallbackModel() = runTest {
+        val requests = mutableListOf<String?>()
+        val emptyModels = mutableSetOf<String?>("meteofrance_arome_seamless")
+        val api = api { request ->
+            val model = request.url.parameters["models"]
+            requests += model
+            respondJson(if (model in emptyModels) EMPTY_FORECAST_RESPONSE else HOURLY_FORECAST_RESPONSE)
+        }
+        val dataSource = OpenMeteoRemoteDataSource(api)
+
+        val (model, forecast) =
+            dataSource.getHourlyForecastWithFallback(47.07, 15.44, ForecastModel.METEOFRANCE_AROME)
+        assertEquals(ForecastModel.METEOFRANCE_ARPEGE, model)
+        assertTrue(forecast.hourlyPoints.any { it.temperature2mC != null })
+        assertEquals(listOf<String?>("meteofrance_arome_seamless", "meteofrance_arpege_europe"), requests)
+
+        // The answer of a fallback model can be empty too; the last model has none.
+        requests.clear()
+        emptyModels += listOf("meteofrance_arpege_europe", null)
+        val (last, _) = dataSource.getHourlyForecastWithFallback(47.07, 15.44, ForecastModel.METEOFRANCE_AROME)
+        assertEquals(ForecastModel.BEST_MATCH, last)
+        assertEquals(listOf("meteofrance_arome_seamless", "meteofrance_arpege_europe", null), requests)
+    }
+
     @Test
     fun aFallbackModelIsAskedForItsOwnHorizon() = runTest {
         val requests = mutableListOf<Pair<String?, String?>>()
@@ -373,7 +399,9 @@ class KtorRemoteApiTest {
         const val FORECAST_RESPONSE =
             """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]},"daily":{"time":["2026-07-11"],"temperature_2m_max":[20.0],"temperature_2m_min":[10.0],"weather_code":[1]}}"""
         const val HOURLY_FORECAST_RESPONSE =
-            """{"latitude":46.5,"longitude":7.8,"hourly":{"time":[]}}"""
+            """{"latitude":46.5,"longitude":7.8,"hourly":{"time":["2026-07-11T12:00"],"temperature_2m":[20.0]}}"""
+        const val EMPTY_FORECAST_RESPONSE =
+            """{"latitude":47.0,"longitude":15.4,"hourly":{"time":["2026-12-26T12:00"],"temperature_2m":[null]}}"""
         const val ERROR_RESPONSE = """{"error":true}"""
     }
 }

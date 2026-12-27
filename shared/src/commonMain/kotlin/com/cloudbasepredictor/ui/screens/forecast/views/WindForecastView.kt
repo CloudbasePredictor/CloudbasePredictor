@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,7 +94,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -148,8 +146,8 @@ fun WindForecastView(
                 labelHours = uiState.foehn?.selectedDayLevelHours,
             )
         }
-        if (uiState.windChart.cells.isEmpty()) {
-            ForecastInformationView(message = strings.windNoData)
+        if (uiState.windChart.isDataMissing) {
+            ForecastInformationView(message = strings.windNoData, isOnHatching = true)
         }
 
         Box(
@@ -179,6 +177,7 @@ private fun WindChartCanvas(
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val missingDataColors = MaterialTheme.colorScheme.missingDataColors()
     val surfaceColor = MaterialTheme.colorScheme.surface
     val gridBackgroundColor = lerp(
         start = MaterialTheme.colorScheme.surface,
@@ -379,6 +378,13 @@ private fun WindChartCanvas(
 
         // Horizontal clustering: skip arrow columns if cells are too narrow.
         val hourCluster = windHourClusterSize(columnWidth, arrowSizePx)
+
+        chart.hours.forEachIndexed { hourIndex, hour ->
+            if (hour in chart.missingHours) {
+                val x = plotLeft + hourIndex * columnWidth
+                drawMissingData(Rect(x, plotTop, x + columnWidth, plotBottom), plotLeft, missingDataColors)
+            }
+        }
 
         // ── Interpolated wind-speed background ────────────────────
         // Sample every few display pixels with the same vector interpolation used by arrows and
@@ -620,8 +626,7 @@ private fun WindChartCanvas(
                     top = stripTop,
                     height = stripHeight,
                     columnWidth = columnWidth,
-                    hatchBackground = lerp(surfaceColor, onSurfaceColor, 0.1f),
-                    hatchLine = lerp(surfaceColor, onSurfaceColor, 0.3f),
+                    missingDataColors = missingDataColors,
                 )
                 drawCanvasLayout(
                     layout = gustLabelLayout,
@@ -1242,26 +1247,16 @@ private fun DrawScope.drawWindGustStrip(
     top: Float,
     height: Float,
     columnWidth: Float,
-    hatchBackground: Color,
-    hatchLine: Color,
+    missingDataColors: MissingDataColors,
 ) {
-    val hatchStep = WIND_GUST_HATCH_STEP.toPx()
-    val hatchWidth = 1.dp.toPx()
     hours.forEachIndexed { index, hour ->
         val left = plotLeft + index * columnWidth
         val color = windGustStripColor(surfaceByHour[hour]?.gustKmh)
         if (color != null) {
             drawRect(color = color, topLeft = Offset(left, top), size = Size(columnWidth, height))
-            return@forEachIndexed
-        }
-        drawRect(color = hatchBackground, topLeft = Offset(left, top), size = Size(columnWidth, height))
-        // Lines rising to the right at 45°, on one pattern across neighboring columns, clipped to this column.
-        clipRect(left = left, top = top, right = left + columnWidth, bottom = top + height) {
-            var x = floor((left - height - plotLeft) / hatchStep) * hatchStep + plotLeft
-            while (x < left + columnWidth) {
-                drawLine(hatchLine, Offset(x, top + height), Offset(x + height, top), hatchWidth)
-                x += hatchStep
-            }
+        } else {
+            val column = Rect(left, top, left + columnWidth, top + height)
+            drawMissingData(column, plotLeft, missingDataColors, WIND_GUST_HATCH_STEP)
         }
     }
 }

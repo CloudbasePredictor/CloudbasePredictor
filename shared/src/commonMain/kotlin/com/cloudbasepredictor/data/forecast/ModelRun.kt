@@ -15,6 +15,9 @@ enum class KeyModel(val metaPath: String, val displayName: String) {
     ECMWF_IFS("ecmwf_ifs025", "ECMWF IFS"),
     GFS("ncep_gfs025", "GFS"),
     AROME_HD("meteofrance_arome_france_hd", "AROME HD"),
+    AROME("meteofrance_arome_france0025", "AROME"),
+    AROME_HD_15_MINUTES("meteofrance_arome_france_hd_15min", "AROME HD nowcast"),
+    AROME_15_MINUTES("meteofrance_arome_france0025_15min", "AROME nowcast"),
     ARPEGE_EUROPE("meteofrance_arpege_europe", "ARPEGE EU"),
     ICON_D2_RUC("dwd_icon_d2_ruc_native", "ICON D2 RUC"),
     ICON_D2_EPS("dwd_icon_d2_eps", "ICON D2 EPS"),
@@ -96,7 +99,8 @@ fun keyModelFor(model: ForecastModel, latitude: Double, longitude: Double): KeyM
  * where they are not known: Open-Meteo does not publish the members of best match, and in North America
  * regional models with hourly runs feed GFS Seamless. The ensembles (EPS, GEFS) give the rain probability
  * only; ICON D2 RUC, with a new run every hour, is a part of ICON D2 and ICON Seamless
- * (https://open-meteo.com/en/docs/dwd-api).
+ * (https://open-meteo.com/en/docs/dwd-api). The nowcasts of AROME, also with a run every hour, give the first hours of
+ * AROME Seamless.
  */
 fun memberModelsFor(model: ForecastModel, latitude: Double, longitude: Double): List<KeyModel>? = when (model) {
     ForecastModel.BEST_MATCH -> null
@@ -109,7 +113,8 @@ fun memberModelsFor(model: ForecastModel, latitude: Double, longitude: Double): 
     ForecastModel.GFS_SEAMLESS ->
         listOf(KeyModel.GFS, KeyModel.GFS_SURFACE, KeyModel.GEFS_025, KeyModel.GEFS_05)
             .takeUnless { NOAA_REGIONAL_BOX.contains(latitude, longitude) }
-    ForecastModel.METEOFRANCE_AROME -> listOf(KeyModel.AROME_HD)
+    ForecastModel.METEOFRANCE_AROME ->
+        listOf(KeyModel.AROME_HD, KeyModel.AROME, KeyModel.AROME_HD_15_MINUTES, KeyModel.AROME_15_MINUTES)
     ForecastModel.METEOFRANCE_ARPEGE -> listOf(KeyModel.ARPEGE_EUROPE)
     ForecastModel.ICON_D2 -> listOf(KeyModel.ICON_D2, KeyModel.ICON_D2_RUC, KeyModel.ICON_D2_EPS)
     ForecastModel.ICON_EU -> listOf(KeyModel.ICON_EU, KeyModel.ICON_EU_EPS)

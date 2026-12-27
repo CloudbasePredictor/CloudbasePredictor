@@ -111,6 +111,18 @@ class ForecastSummaryFixtureTest {
         assertEquals(expected, withoutGusts.goodHours.map(GoodHour::hour))
     }
 
+    /** Without levels the thermals are unknown: the day is not "low". Rain and wind still name themselves. */
+    @Test
+    fun aDayWithoutTheDataForThermalsIsLeftOut() {
+        val withoutLevels = forecast.withEveryHour {
+            it.copy(pressureLevels = emptyList(), windSpeed10mKmh = 5.0, windGusts10mKmh = 8.0, precipitationMm = 0.0)
+        }
+        assertEquals(emptyList(), summarizeForecast(withoutLevels).days)
+
+        val rainy = withoutLevels.withEveryHour { it.copy(precipitationMm = 0.4) }
+        assertEquals(NoFlyingReason.RAIN, summarizeForecast(rainy).days.single().reason)
+    }
+
     @Test
     fun theStoredSummaryEqualsAFreshCalculation() = runTest {
         val store = InMemoryForecastCacheStore()
@@ -174,6 +186,41 @@ class ForecastSummaryFixtureTest {
         store.upsert(record(fetchedAtMillis = FETCHED_AT + 1))
         store.writeSummary(place.id, ForecastModel.ICON_SEAMLESS.apiName, FETCHED_AT, "{}")
         assertNull(store.read(place.id, ForecastModel.ICON_SEAMLESS.apiName)?.summaryJson)
+    }
+
+    @Test
+    fun aForecastSavedUnderTheFormerNameOfTheModelIsListedAsOutdated() = runTest {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val store = InMemoryForecastCacheStore()
+        // A favorite outside the area of AROME, answered by its fallback model.
+        val former = record(fetchedAtMillis = FETCHED_AT).copy(
+            requestedModelApiName = requireNotNull(model.formerApiName),
+            resolvedModelApiName = ForecastModel.METEOFRANCE_ARPEGE.apiName,
+        )
+        store.upsert(former)
+        val summaries = ForecastSummaryStore(store, json) { _, _ -> terrain }
+
+        val listed = summaries.saved(listOf(place), model).getValue(place.id)
+        assertEquals(summarizeForecast(forecast.copy(terrainHeightsM = terrain)), listed.summary)
+        assertEquals(ForecastModel.METEOFRANCE_ARPEGE, listed.resolvedModel)
+        assertTrue((0..3).all { dayIndex -> listed.isOutdated(FETCHED_AT + 1, dayIndex) })
+
+        store.upsert(former.copy(requestedModelApiName = model.apiName, fetchedAtMillis = FETCHED_AT + 1))
+        assertFalse(summaries.saved(listOf(place), model).getValue(place.id).isOutdated(FETCHED_AT + 1))
+    }
+
+    @Test
+    fun aForecastOfTheModelItselfUnderItsFormerNameIsNotListed() = runTest {
+        val model = ForecastModel.METEOFRANCE_AROME
+        val formerApiName = requireNotNull(model.formerApiName)
+        val store = InMemoryForecastCacheStore()
+        store.upsert(
+            record(fetchedAtMillis = FETCHED_AT)
+                .copy(requestedModelApiName = formerApiName, resolvedModelApiName = formerApiName),
+        )
+
+        // The list then offers to load a forecast.
+        assertEquals(emptyMap(), ForecastSummaryStore(store, json) { _, _ -> terrain }.saved(listOf(place), model))
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

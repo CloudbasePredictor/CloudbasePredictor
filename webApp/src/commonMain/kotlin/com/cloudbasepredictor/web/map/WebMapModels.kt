@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -9,10 +10,15 @@ import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.ui.panes.ForecastMapLoads
+import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.LocationAccess
 import com.cloudbasepredictor.ui.places.NearMeAction
 import com.cloudbasepredictor.ui.places.NearMeCard
+import com.cloudbasepredictor.ui.places.MapSearchStrings
+import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.web.WebRouteState
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
 import com.cloudbasepredictor.web.preview.WebPreviewData
@@ -36,6 +42,8 @@ class WebMapPlaces(
     val recent: RecentPlacesStore,
     val timeFormat: LocalTimeFormat,
     val nowMillis: () -> Long,
+    /** The search by name of the map; null leaves the search out. */
+    val placeSearch: PlaceSearch? = null,
 ) {
     private val device = MutableStateFlow<PlaceLocation?>(null)
 
@@ -72,6 +80,20 @@ data class WebMapRenderState(
     val nearMeStatus: String? = null,
     /** A sheet of places is open over the map: Escape is its own then. */
     val hasSheet: Boolean = false,
+    /** The search at the top of the map; null leaves it out. */
+    val search: WebMapSearchView? = null,
+)
+
+/** What the search of the map shows: its field and, while it is open, the results under it. */
+data class WebMapSearchView(
+    val text: String,
+    val isOpen: Boolean,
+    val rows: List<PlaceSheetRow>,
+    /** Instead of the rows while there are none: what the search looks through, that it searches, or found nothing. */
+    val message: String?,
+    /** Above the rows, when the towns could not be asked. */
+    val notice: String?,
+    val strings: MapSearchStrings,
 )
 
 /** The map in a window where the forecast can stand beside it: a tap opens the forecast at once. */
@@ -80,6 +102,8 @@ data class WebMapPane(
     val forecastPlace: PlaceLocation?,
     /** Whether the map can be closed: it cannot when it stands alone. */
     val canClose: Boolean,
+    /** [ForecastMapLoads.openings]: another number brings the map back to the place. */
+    val openings: Int = 0,
 )
 
 @Composable
@@ -91,8 +115,6 @@ internal expect fun WebMapDestination(
     launchSiteRepository: LaunchSiteRepository,
     onMapLayerSelected: (MapLayerPreference) -> Unit,
     onLocationConfirmed: (PlaceLocation) -> Unit,
-    /** The user moved the map to this center, with a forecast beside it that follows. */
-    onMapMoved: (PlaceLocation) -> Unit,
     onCameraChanged: (MapCameraPosition) -> Unit,
     onAddFavorite: (SavedPlace) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -101,6 +123,8 @@ internal expect fun WebMapDestination(
     modifier: Modifier = Modifier,
     pane: WebMapPane? = null,
     onClose: () -> Unit = {},
+    /** Loads the forecast beside the map once the user has moved it; also after the map closes. */
+    forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(),
 )
 
 /** What the DOM controls of the map tell about the sheets. */
@@ -109,6 +133,16 @@ class WebMapSheetCallbacks(
     /** [center] is the middle of the map, null before it has loaded. */
     val onLaunchSitesClick: (center: PlaceLocation?) -> Unit,
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit,
+    val search: WebMapSearchCallbacks = WebMapSearchCallbacks(),
+)
+
+/** What the search of the map does on what the user does in it. */
+class WebMapSearchCallbacks(
+    val onTextChanged: (String) -> Unit = {},
+    val onOpen: () -> Unit = {},
+    val onClose: () -> Unit = {},
+    val onClear: () -> Unit = {},
+    val onPick: (PlaceSheetRow) -> Unit = {},
 )
 
 /** What the Near me button and the "My location" card of the DOM tell. */
@@ -131,7 +165,6 @@ private fun WebMapModelsPreview() {
         launchSiteRepository = WebPreviewData.launchSiteRepository,
         onMapLayerSelected = {},
         onLocationConfirmed = {},
-        onMapMoved = {},
         onCameraChanged = {},
         onAddFavorite = {},
         onFavoritesClick = {},

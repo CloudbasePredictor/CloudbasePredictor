@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -35,7 +36,8 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * card, to these buttons and last to the rest of the attribution, which scrolls in what is left: in a
  * narrow pane at a large font scale its text would otherwise wrap so high that the buttons climb over
  * the ones at the top and the card has no room left. Only where not even its least height is left do
- * the buttons other than zoom climb over the top ones.
+ * the buttons other than zoom climb over the top ones. The timer takes no touches, so it needs no room of
+ * its own.
  */
 @Composable
 internal fun MapBottomLayout(
@@ -44,6 +46,7 @@ internal fun MapBottomLayout(
     zoomButtons: @Composable () -> Unit,
     lowerButtons: @Composable () -> Unit,
     card: @Composable () -> Unit,
+    timer: @Composable () -> Unit,
     attribution: @Composable () -> Unit,
     attributionMinHeight: Dp,
     modifier: Modifier = Modifier,
@@ -51,7 +54,7 @@ internal fun MapBottomLayout(
     cardFloor: Dp = CARD_SLOT_PADDING + selectionCardStackedMinHeight() + 1.dp,
 ) {
     Layout(
-        contents = listOf(upperButtons, zoomButtons, lowerButtons, card, attribution),
+        contents = listOf(upperButtons, zoomButtons, lowerButtons, card, attribution, { Box { timer() } }),
         modifier = modifier,
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -64,11 +67,8 @@ internal fun MapBottomLayout(
         val column = MapButtonColumn(upper = upper.height(), zoom = zoom.height(), lower = lower.height(), gap = gap)
         val columnWidth = maxOf(upper.width(), lower.width()) + edge
         val minAttribution = attributionMinHeight.roundToPx()
-        val cardRoom = mapCardRoom(
-            belowTop = height - top - minAttribution,
-            whole = height - minAttribution,
-            floor = cardFloor.roundToPx(),
-        )
+        val aboveCredits = height - minAttribution
+        val cardRoom = mapCardRoom(aboveCredits - top, whole = aboveCredits, floor = cardFloor.roundToPx())
         val cardPlaceables = measurables[BUTTON_SLOTS].map {
             it.measure(loose.copy(maxHeight = cardRoom.coerceAtLeast(0)))
         }
@@ -100,24 +100,19 @@ internal fun MapBottomLayout(
             ),
         )
 
+        val timerPlaceable = measurables.last().first().measure(loose)
+
         layout(width, height) {
-            fun placeColumn(placeables: List<Placeable>, right: Int, startY: Int): Int {
-                var y = startY
-                placeables.forEach { placeable ->
-                    placeable.place(right - placeable.width, y)
-                    y += placeable.height
-                }
-                return y + gap
-            }
             val right = width - edge
             placement.columnY?.let { columnY ->
-                val belowUpper = placeColumn(upper, right, columnY)
+                val belowUpper = placeColumn(upper, right, columnY, gap)
                 val hasZoomInColumn = placement.zoom == ZoomPlace.COLUMN
-                val lowerTop = if (hasZoomInColumn) placeColumn(zoom, right, belowUpper) else belowUpper
-                placeColumn(lower, right, lowerTop)
+                val lowerTop = if (hasZoomInColumn) placeColumn(zoom, right, belowUpper, gap) else belowUpper
+                placeColumn(lower, right, lowerTop, gap)
             }
-            placement.zoomBesideY?.let { placeColumn(zoom, right - (columnWidth - edge) - gap, it) }
+            placement.zoomBesideY?.let { placeColumn(zoom, right - (columnWidth - edge) - gap, it, gap) }
             cardPlaceables.forEach { it.place((width - it.width) / 2, placement.aboveAttribution - it.height) }
+            timerPlaceable.place(edge, timerTop(placement.aboveAttribution, cardHeight, timerPlaceable.height, top))
             attributionPlaceables.forEach { it.place((width - it.width) / 2, height - it.height) }
         }
     }
@@ -125,8 +120,27 @@ internal fun MapBottomLayout(
 
 private const val BUTTON_SLOTS = 3
 
+/**
+ * The timer stands on the attribution or on a card, and over the top of a card that leaves no room above it, but never
+ * over the buttons above [top]. A slot lower than any card holds none.
+ */
+private fun MeasureScope.timerTop(aboveAttribution: Int, cardHeight: Int, timerHeight: Int, top: Int): Int {
+    val shownCardHeight = if (cardHeight >= BUTTON_SIZE.roundToPx()) cardHeight else 0
+    return maxOf(aboveAttribution - shownCardHeight - BUTTON_GAP.roundToPx() - timerHeight, top)
+}
+
 /** The card slot's padding and message gap, above and below the card. */
 private val CARD_SLOT_PADDING = 24.dp
+
+/** One under the other, each ending at [right]; returns where the next group starts. */
+private fun Placeable.PlacementScope.placeColumn(placeables: List<Placeable>, right: Int, startY: Int, gap: Int): Int {
+    var y = startY
+    placeables.forEach { placeable ->
+        placeable.place(right - placeable.width, y)
+        y += placeable.height
+    }
+    return y + gap
+}
 
 private fun List<Placeable>.height() = sumOf { it.height }
 
@@ -221,6 +235,7 @@ private fun MapBottomLayoutPreview() {
             },
             lowerButtons = { PreviewDisc() },
             card = { Box(Modifier.fillMaxWidth().height(16.dp)) },
+            timer = { PreviewDisc() },
             attribution = { MapAttributionStrip(text = PreviewData.mapAttributionText) },
             attributionMinHeight = 20.dp,
         )

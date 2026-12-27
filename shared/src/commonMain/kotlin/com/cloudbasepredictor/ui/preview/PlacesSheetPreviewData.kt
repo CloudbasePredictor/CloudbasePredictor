@@ -11,9 +11,14 @@ import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteOrientation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.data.search.PlaceSearchResult
+import com.cloudbasepredictor.data.search.PlaceSearchResultKind
+import com.cloudbasepredictor.data.search.PlaceSearchState
+import com.cloudbasepredictor.data.search.TownSearchStatus
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.MapPlacesInputs
 import com.cloudbasepredictor.ui.places.MapPlacesSheetsState
+import com.cloudbasepredictor.ui.places.MapSearchStrings
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 import com.cloudbasepredictor.ui.places.launchSiteSheetRows
@@ -29,6 +34,7 @@ object PlacesSheetPreviewData {
         today = "today, %s",
         yesterday = "yesterday, %s",
         bestDirections = "best %s",
+        town = "Town",
     )
 
     val strings = PlacesSheetStrings(
@@ -48,6 +54,16 @@ object PlacesSheetPreviewData {
         addFavorite = "Add %s to favorites",
         isFavorite = "%s is a favorite",
         rows = rowTexts,
+        search = MapSearchStrings(
+            placeholder = "Search places",
+            hint = "Favorites, launch sites and towns. Town names are looked up at Open-Meteo.",
+            searching = "Searching…",
+            nothingFound = "Nothing found for “%s”",
+            townsOffline = "No connection: favorites and launch sites only",
+            townsFailed = "Towns could not be searched right now",
+            close = "Close search",
+            clear = "Clear search",
+        ),
     )
 
     val mapCenter = PlaceLocation(latitude = 47.6650, longitude = 11.5300)
@@ -123,6 +139,38 @@ object PlacesSheetPreviewData {
 
     /** The Launch sites sheet after its sites failed to load. */
     fun failedLaunchSitesState() = loadingLaunchSitesState().apply { sitesLoaded(mapCenter, null) }
+
+    /** What a pilot typed into the search in the previews. */
+    const val searchText = "brau"
+
+    /** The search for [searchText] from the middle of the map: a favorite, two launch sites and a town. */
+    val searchResults = PlaceSearchState(
+        query = searchText,
+        results = listOf(
+            PlaceSearchResult(PlaceSearchResultKind.FAVORITE, "brauneck", "Brauneck", null, 47.6634, 11.5233, 160.0),
+            PlaceSearchResult(
+                PlaceSearchResultKind.LAUNCH_SITE, "brauneck-sw", "Brauneck SW",
+                "de", 47.6650, 11.5180, 900.0,
+            ),
+            PlaceSearchResult(
+                PlaceSearchResultKind.LAUNCH_SITE, "brauneck-n", "Brauneck Nord",
+                "de", 47.6680, 11.5230, 350.0,
+            ),
+            PlaceSearchResult(
+                PlaceSearchResultKind.TOWN, "town:48.27,10.62", "Braunsried",
+                "Bavaria, Germany", 48.27, 10.62, 101_000.0,
+            ),
+        ),
+        towns = TownSearchStatus.READY,
+    )
+
+    /** The search open with the results for [searchText]. */
+    fun searchState() = MapPlacesSheetsState().apply {
+        inputs = this@PlacesSheetPreviewData.inputs
+        openSearch()
+        search.text = searchText
+        search.results = searchResults
+    }
 
     /** The Recent sheet open. */
     fun recentState() = MapPlacesSheetsState().apply {

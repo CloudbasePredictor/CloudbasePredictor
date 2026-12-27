@@ -20,7 +20,40 @@ class WebPaneNavigationTest {
     private val portrait = windowLayout(360f, 740f)
 
     private fun navigation(layout: WindowLayout = desktop) =
-        WebPaneNavigation(layout, panes, route, onNavigate = { route = it }, onMapMove = { route = it })
+        WebPaneNavigation(layout, panes, route, { route = it }, onMapMove = { route = it }) { openings++ }
+
+    private var openings = 0
+
+    @Test
+    fun aPlaceOpenedAgainIsToldWithoutANavigation() {
+        val before = route
+        navigation().openForecast(place)
+        assertEquals(1, openings)
+        assertEquals(before, route)
+
+        navigation().openForecast()
+        navigation().followMap(place.copy(latitude = 48.0))
+        assertEquals(1, openings, "the rail and the map open no place")
+    }
+
+    @Test
+    fun theHourOfALinkLastsUntilAPlaceIsOpenedAgain() {
+        route = route.copy(hour = 15)
+        navigation().openForecast(place, WebForecastDay(2, "2026-07-12"))
+        assertEquals(15, route.hour, "the forecast was open")
+
+        navigation().closeForecast()
+        navigation().openForecast()
+        assertEquals(15, route.hour, "the rail returns to the forecast of the link")
+
+        navigation().closeForecast()
+        navigation().openForecast(place)
+        assertEquals(null, route.hour)
+
+        route = route.copy(hour = 15)
+        navigation().followMap(place.copy(latitude = 48.0))
+        assertEquals(null, route.hour)
+    }
 
     @Test
     fun closedPanesComeBackFromTheRail() {

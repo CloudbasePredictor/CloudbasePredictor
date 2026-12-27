@@ -22,7 +22,7 @@ Web app: [cloudbasepredictor.github.io/CloudbasePredictor/](https://cloudbasepre
 
 Privacy policy: [cloudbasepredictor.github.io/CloudbasePredictor/privacy/](https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/)
 
-How accurate the thermal and foehn forecasts are, and what was not checked: [Forecast accuracy](docs/forecast-accuracy.md)
+How accurate the thermal, foehn, wind and rain forecasts are, and what was not checked: [Forecast accuracy](docs/forecast-accuracy.md)
 
 Feedback and discussion on Telegram: [English](https://t.me/cloudbasepredictor_en) · [Русский](https://t.me/cloudbasepredictor_ru)
 
@@ -37,17 +37,17 @@ Google Play releases go to a closed test first. To join it:
 ## Preview
 
 <p align="center">
-  <img src="docs/screenshots/thermic-light.png" width="180" alt="Light theme thermic forecast" />
-  <img src="docs/screenshots/wind-light.png" width="180" alt="Light theme wind forecast" />
-  <img src="docs/screenshots/stuve-light.png" width="180" alt="Light theme Stüve diagram" />
-  <img src="docs/screenshots/cloud-light.png" width="180" alt="Light theme cloud forecast" />
+  <img src="docs/store/images/phoneScreenshots/01-map.png" width="180" alt="Launch sites and favorites on the map around Lake Lucerne" />
+  <img src="docs/store/images/phoneScreenshots/02-favourites.png" width="180" alt="Favorite places side by side with the usable thermals of the coming days" />
+  <img src="docs/store/images/phoneScreenshots/03-thermic.png" width="180" alt="Thermic forecast of a day with cumulus at Saint-André" />
+  <img src="docs/store/images/phoneScreenshots/04-wind-foehn.png" width="180" alt="Wind by height at Gurschen with dangerous south foehn marked under the chart" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/thermic-dark.png" width="180" alt="Dark theme thermic forecast" />
-  <img src="docs/screenshots/wind-dark.png" width="180" alt="Dark theme wind forecast" />
-  <img src="docs/screenshots/stuve-point-dark.png" width="180" alt="Dark theme Stüve diagram with the values at a selected height" />
-  <img src="docs/screenshots/cloud-dark.png" width="180" alt="Dark theme cloud forecast" />
+  <img src="docs/store/images/phoneScreenshots/05-foehn-sheet.png" width="180" alt="Foehn sheet with the likelihood in ten days like this and the pressure curve" />
+  <img src="docs/store/images/phoneScreenshots/06-sounding.png" width="180" alt="Stüve diagram of the air over Saint-André at noon with the values at 2.1 km" />
+  <img src="docs/store/images/phoneScreenshots/07-clouds.png" width="180" alt="Sunshine, radiation, cloud layers and rain at Brauneck" />
+  <img src="docs/store/images/phoneScreenshots/08-dark.png" width="180" alt="Wind by height at Saint-André in the dark theme" />
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ Google Play releases go to a closed test first. To join it:
 
 - **Thermic forecast** — thermal strength, thermal top, and cloudbase estimates across the day
 - **Wind forecast** — wind speed and direction at every pressure level, colour-coded
-- **Stüve diagram** — classic atmospheric sounding plot with temperature and dew-point profiles
+- **Stüve diagram** — atmospheric sounding with temperature and dew-point profiles (strictly speaking a Skew-T log-P; many pilots call it Stüve)
 - **Cloud forecast** — cloud cover at low, mid, and high levels
 - **Multiple models** — ICON Seamless, ICON D2, GFS Seamless, and more via Open-Meteo
 - **Favourite places** — save your flying sites, switch between them instantly, and choose whether Favorites opens on startup

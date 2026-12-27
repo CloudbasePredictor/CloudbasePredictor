@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.model.ForecastModel
+
 /** Serialized durable forecast cache record shared by Android and web. */
 data class ForecastCacheRecord(
     val placeId: String,
@@ -62,4 +64,29 @@ interface ForecastCacheStore {
     suspend fun deleteOlderThan(cutoffMillis: Long): Int
 
     suspend fun deleteAll()
+}
+
+/**
+ * The saved forecast of [model], else the one saved under the former name of the model. That one is due for a
+ * download at once: it can lack what the model has under its new name.
+ */
+suspend fun ForecastCacheStore.readFor(placeId: String, model: ForecastModel): ForecastCacheRecord? =
+    read(placeId, model.apiName)
+        ?: model.formerApiName?.let { read(placeId, it) }?.copy(nextExpectedUpdateMillis = 0)
+
+/**
+ * [readFor] for each of [placeIds] without the hourly data; a place without a saved forecast is left out. So is a
+ * forecast that the model itself gave under its former name: it has no day for the list, which then offers to load one.
+ */
+suspend fun ForecastCacheStore.readSummariesFor(
+    placeIds: List<String>,
+    model: ForecastModel,
+): List<ForecastSummaryRecord> {
+    val saved = readSummaries(placeIds, model.apiName)
+    val formerApiName = model.formerApiName ?: return saved
+    val others = placeIds - saved.map(ForecastSummaryRecord::placeId).toSet()
+    // Without the run also the later days are due.
+    return saved + readSummaries(others, formerApiName)
+        .filter { it.resolvedModelApiName != formerApiName }
+        .map { it.copy(nextExpectedUpdateMillis = 0, modelRun = null) }
 }

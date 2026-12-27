@@ -65,17 +65,13 @@ class ThermalTerrainForecastTest {
     }
 
     @Test
-    fun withoutRadiationTheStrengthComesFromTheBuoyancyOfTheNewStart() {
-        fun ThermalForecastInput.withoutRadiation() = copy(
-            heatingInput = heatingInput.copy(shortwaveRadiationWm2 = null, previousShortwaveRadiationWm2 = null),
+    fun withoutRadiationTheHourIsNotCalculated() {
+        val withoutRadiation = valleyNoon.copy(
+            heatingInput = valleyNoon.heatingInput.copy(shortwaveRadiationWm2 = null),
         )
 
-        val flat = analyze(flatNoon.withoutRadiation(), FLAT)
-        assertTops(flat, lowM = 988.0f, nominalM = 1191.6f, highM = 1351.7f)
-        assertEquals(listOf(1.7f, 2.0f, 1.9f, 1.4f, 0.6f), flat.layers.map { it.updraftNominalMps }.distinct())
-        val valley = analyze(valleyNoon.withoutRadiation(), VALLEY)
-        assertTops(valley, lowM = 1416.7f, nominalM = 1544.7f, highM = 1949.0f)
-        assertUpdraft(valley, low = 1.9f, nominal = 2.1f, high = 2.3f)
+        assertNull(ThermalForecastEngine.analyze(withoutRadiation))
+        assertNull(ThermalForecastEngine.analyze(withoutRadiation.copy(terrain = VALLEY)))
     }
 
     @Test

@@ -33,7 +33,12 @@ data class WindForecastChartUiModel(
     val cclResults: List<CclHourlyResult> = emptyList(),
     /** The forecast wind 10 m above the terrain, one entry per hour of [hours]. */
     val surfaceWind: List<WindSurfaceSample> = emptyList(),
-)
+    /** The hours of [hours] without any wind above the 10 m wind. */
+    val missingHours: List<Int> = emptyList(),
+) {
+    /** True when the chart has no wind above the 10 m wind in any hour. */
+    val isDataMissing: Boolean get() = cells.isEmpty() || missingHours.size == hours.size
+}
 
 /** The forecast wind 10 m above the terrain at [hour]; null values when the model gives none. */
 data class WindSurfaceSample(

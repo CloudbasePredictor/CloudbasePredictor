@@ -3,32 +3,21 @@ package com.cloudbasepredictor.ui.screens.settings
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
-import com.cloudbasepredictor.data.foehn.FoehnDisplayRepository
-import com.cloudbasepredictor.data.foehn.SharedPrefsFoehnDisplayRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
-import com.cloudbasepredictor.data.launch.LaunchSiteDisplayRepository
-import com.cloudbasepredictor.data.map.MapStartupRepository
-import com.cloudbasepredictor.data.theme.ThemePreference
-import com.cloudbasepredictor.data.theme.ThemeRepository
-import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
-import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import com.cloudbasepredictor.testing.userPreferences
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsViewModelTest {
+    private val preferences = userPreferences(FakeSharedPreferences())
 
     @Test
     fun switchingDataSource_samePreference_noCacheClear() {
@@ -36,12 +25,8 @@ class SettingsViewModelTest {
         val forecastRepo = FakeForecastRepository()
         val vm = SettingsViewModel(
             dataSourceRepo,
-            FakeThemeRepository(),
-            FakeUnitSettingsRepository(),
-            FakeLaunchSiteDisplayRepository(),
-            FakeMapStartupRepository(),
+            preferences,
             forecastRepo,
-            FakeFoehnDisplayRepository(),
         )
 
         // Default is REAL; setting REAL again should not clear caches
@@ -75,16 +60,11 @@ class SettingsViewModelTest {
 
     @Test
     fun unitPreset_updatesWithoutClearingForecastCaches() {
-        val unitRepo = FakeUnitSettingsRepository()
         val forecastRepo = FakeForecastRepository()
         val vm = SettingsViewModel(
             InMemoryDataSourceRepository(),
-            FakeThemeRepository(),
-            unitRepo,
-            FakeLaunchSiteDisplayRepository(),
-            FakeMapStartupRepository(),
+            preferences,
             forecastRepo,
-            FakeFoehnDisplayRepository(),
         )
 
         vm.setUnitPreset(UnitPreset.IMPERIAL)
@@ -95,16 +75,11 @@ class SettingsViewModelTest {
 
     @Test
     fun showLaunchSites_updatesWithoutClearingForecastCaches() {
-        val launchSiteDisplayRepo = FakeLaunchSiteDisplayRepository()
         val forecastRepo = FakeForecastRepository()
         val vm = SettingsViewModel(
             InMemoryDataSourceRepository(),
-            FakeThemeRepository(),
-            FakeUnitSettingsRepository(),
-            launchSiteDisplayRepo,
-            FakeMapStartupRepository(),
+            preferences,
             forecastRepo,
-            FakeFoehnDisplayRepository(),
         )
 
         vm.setShowLaunchSites(false)
@@ -118,12 +93,8 @@ class SettingsViewModelTest {
         val forecastRepo = FakeForecastRepository()
         val vm = SettingsViewModel(
             InMemoryDataSourceRepository(),
-            FakeThemeRepository(),
-            FakeUnitSettingsRepository(),
-            FakeLaunchSiteDisplayRepository(),
-            FakeMapStartupRepository(),
+            preferences,
             forecastRepo,
-            SharedPrefsFoehnDisplayRepository(userPreferences(FakeSharedPreferences())),
         )
         assertEquals(true, vm.showFoehn.value)
 
@@ -135,16 +106,11 @@ class SettingsViewModelTest {
 
     @Test
     fun startWithFavorites_updatesWithoutClearingForecastCaches() {
-        val mapStartupRepo = FakeMapStartupRepository()
         val forecastRepo = FakeForecastRepository()
         val vm = SettingsViewModel(
             InMemoryDataSourceRepository(),
-            FakeThemeRepository(),
-            FakeUnitSettingsRepository(),
-            FakeLaunchSiteDisplayRepository(),
-            mapStartupRepo,
+            preferences,
             forecastRepo,
-            FakeFoehnDisplayRepository(),
         )
 
         vm.setStartWithFavorites(false)
@@ -176,57 +142,6 @@ class SettingsViewModelTest {
 
         override suspend fun clearAllCaches() {
             clearAllCachesCallCount++
-        }
-    }
-
-    private class FakeUnitSettingsRepository : UnitSettingsRepository {
-        private val mutableUnitPreset = MutableStateFlow(UnitPreset.METRIC_KMH)
-        private val mutableDisplayUnits = MutableStateFlow(
-            UnitPreset.METRIC_KMH.resolveDisplayUnits(),
-        )
-
-        override val unitPreset: StateFlow<UnitPreset> = mutableUnitPreset.asStateFlow()
-        override val displayUnits: StateFlow<DisplayUnits> = mutableDisplayUnits.asStateFlow()
-
-        override fun setUnitPreset(unitPreset: UnitPreset) {
-            mutableUnitPreset.value = unitPreset
-            mutableDisplayUnits.value = unitPreset.resolveDisplayUnits()
-        }
-    }
-
-    private class FakeLaunchSiteDisplayRepository : LaunchSiteDisplayRepository {
-        private val mutableShowLaunchSites = MutableStateFlow(true)
-
-        override val showLaunchSites: StateFlow<Boolean> = mutableShowLaunchSites.asStateFlow()
-
-        override fun setShowLaunchSites(showLaunchSites: Boolean) {
-            mutableShowLaunchSites.value = showLaunchSites
-        }
-    }
-
-    private class FakeFoehnDisplayRepository : FoehnDisplayRepository {
-        override val showFoehn: StateFlow<Boolean> = MutableStateFlow(true)
-
-        override fun setShowFoehn(showFoehn: Boolean) = Unit
-    }
-
-    private class FakeMapStartupRepository : MapStartupRepository {
-        private val mutableStartWithFavorites = MutableStateFlow(true)
-
-        override val startWithFavorites: StateFlow<Boolean> = mutableStartWithFavorites.asStateFlow()
-
-        override fun setStartWithFavorites(startWithFavorites: Boolean) {
-            mutableStartWithFavorites.value = startWithFavorites
-        }
-    }
-
-    private class FakeThemeRepository : ThemeRepository {
-        private val mutablePreference = MutableStateFlow(ThemePreference.AUTO)
-
-        override val preference: StateFlow<ThemePreference> = mutablePreference.asStateFlow()
-
-        override fun setPreference(preference: ThemePreference) {
-            mutablePreference.value = preference
         }
     }
 }

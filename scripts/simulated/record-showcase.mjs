@@ -82,15 +82,17 @@ function levelVariables(variables, levelsHpa) {
   return variables.flatMap((variable) => levelsHpa.map((level) => `${variable}_${level}hPa`));
 }
 
-/** Everything the app asked for on the day of the recording; today it asks for less (ForecastVariables.kt). */
+/**
+ * Everything the charts can show. The recording also asked for the relative humidity and the cloud cover of the
+ * levels, which the app no longer reads; they were taken out of the committed files afterwards.
+ */
 export const BRAUNECK_HOURLY = [
   "temperature_2m", "dew_point_2m", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high",
   "precipitation", "precipitation_probability", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m",
   "cape", "lifted_index", "convective_inhibition", "boundary_layer_height", "freezing_level_height",
   "surface_pressure", "shortwave_radiation", "sunshine_duration", "is_day",
   ...levelVariables(
-    ["temperature", "dew_point", "relative_humidity", "cloud_cover", "wind_speed", "wind_direction",
-      "geopotential_height"],
+    ["temperature", "dew_point", "wind_speed", "wind_direction", "geopotential_height"],
     [1000, 975, 950, 925, 900, 875, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250],
   ),
 ];
@@ -104,7 +106,7 @@ const OVERVIEW_HOURLY = [
   "temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m", "surface_pressure",
   "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation", "shortwave_radiation",
   ...levelVariables(
-    ["temperature", "dew_point", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"],
+    ["temperature", "dew_point", "wind_speed", "wind_direction", "geopotential_height"],
     [1000, 925, 850, 700, 600, 500, 400, 300],
   ),
   "wind_gusts_10m", "is_day",

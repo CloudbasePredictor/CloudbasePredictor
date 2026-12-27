@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.i18n
 
+import com.cloudbasepredictor.ui.places.MapSearchStrings
 import com.cloudbasepredictor.ui.places.PlaceRowTexts
 import com.cloudbasepredictor.ui.places.PlacesSheetStrings
 
@@ -36,6 +37,17 @@ internal fun englishPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             today = "today, %s",
             yesterday = "yesterday, %s",
             bestDirections = "best %s",
+            town = "Town",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Search places",
+            hint = "Favorites, launch sites and towns. Town names are looked up at Open-Meteo.",
+            searching = "Searching…",
+            nothingFound = "Nothing found for “%s”",
+            townsOffline = "No connection: favorites and launch sites only",
+            townsFailed = "Towns could not be searched right now",
+            close = "Close search",
+            clear = "Clear search",
         ),
     ),
 )
@@ -66,6 +78,17 @@ internal fun germanPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
             today = "heute, %s",
             yesterday = "gestern, %s",
             bestDirections = "am besten %s",
+            town = "Ort",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Orte suchen",
+            hint = "Favoriten, Startplätze und Orte. Ortsnamen werden bei Open-Meteo nachgeschlagen.",
+            searching = "Suche…",
+            nothingFound = "Nichts gefunden für „%s“",
+            townsOffline = "Keine Verbindung: nur Favoriten und Startplätze",
+            townsFailed = "Orte konnten gerade nicht gesucht werden",
+            close = "Suche schließen",
+            clear = "Suche leeren",
         ),
     ),
 )
@@ -96,6 +119,17 @@ internal fun spanishPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             today = "hoy, %s",
             yesterday = "ayer, %s",
             bestDirections = "mejor %s",
+            town = "Localidad",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Buscar lugares",
+            hint = "Favoritos, sitios de despegue y localidades. Las localidades se buscan en Open-Meteo.",
+            searching = "Buscando…",
+            nothingFound = "Nada encontrado para «%s»",
+            townsOffline = "Sin conexión: solo favoritos y sitios de despegue",
+            townsFailed = "Ahora no se pudieron buscar localidades",
+            close = "Cerrar búsqueda",
+            clear = "Borrar búsqueda",
         ),
     ),
 )
@@ -126,6 +160,17 @@ internal fun frenchPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
             today = "aujourd’hui, %s",
             yesterday = "hier, %s",
             bestDirections = "idéal %s",
+            town = "Localité",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Rechercher des lieux",
+            hint = "Favoris, sites de décollage et localités. Les localités sont cherchées chez Open-Meteo.",
+            searching = "Recherche…",
+            nothingFound = "Aucun résultat pour « %s »",
+            townsOffline = "Hors ligne : favoris et sites de décollage seulement",
+            townsFailed = "Les localités n’ont pas pu être cherchées",
+            close = "Fermer la recherche",
+            clear = "Effacer la recherche",
         ),
     ),
 )
@@ -156,6 +201,17 @@ internal fun portuguesePlacesSheetStrings(favorites: String) = WebPlacesSheetStr
             today = "hoje, %s",
             yesterday = "ontem, %s",
             bestDirections = "melhor %s",
+            town = "Localidade",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Procurar lugares",
+            hint = "Favoritos, locais de descolagem e localidades. As localidades são procuradas na Open-Meteo.",
+            searching = "A procurar…",
+            nothingFound = "Nada encontrado para «%s»",
+            townsOffline = "Sem ligação: só favoritos e locais de descolagem",
+            townsFailed = "Não foi possível procurar localidades agora",
+            close = "Fechar pesquisa",
+            clear = "Limpar pesquisa",
         ),
     ),
 )
@@ -186,6 +242,17 @@ internal fun russianPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             today = "сегодня, %s",
             yesterday = "вчера, %s",
             bestDirections = "лучше всего %s",
+            town = "Населённый пункт",
+        ),
+        search = MapSearchStrings(
+            placeholder = "Поиск мест",
+            hint = "Избранное, места старта и населённые пункты. Пункты ищутся в Open-Meteo.",
+            searching = "Поиск…",
+            nothingFound = "Ничего не найдено по запросу «%s»",
+            townsOffline = "Нет сети: только избранное и места старта",
+            townsFailed = "Сейчас не удалось найти населённые пункты",
+            close = "Закрыть поиск",
+            clear = "Очистить поиск",
         ),
     ),
 )
@@ -216,6 +283,17 @@ internal fun georgianPlacesSheetStrings(favorites: String) = WebPlacesSheetStrin
             today = "დღეს, %s",
             yesterday = "გუშინ, %s",
             bestDirections = "საუკეთესო %s",
+            town = "დასახლება",
+        ),
+        search = MapSearchStrings(
+            placeholder = "ადგილების ძებნა",
+            hint = "რჩეულები, ასაფრენი ადგილები და დასახლებები. დასახლებებს Open-Meteo-ში ვეძებთ.",
+            searching = "ძებნა…",
+            nothingFound = "„%s“ ვერ მოიძებნა",
+            townsOffline = "კავშირი არ არის: მხოლოდ რჩეულები და ასაფრენი ადგილები",
+            townsFailed = "დასახლებების ძებნა ახლა ვერ მოხერხდა",
+            close = "ძებნის დახურვა",
+            clear = "ძებნის გასუფთავება",
         ),
     ),
 )
@@ -246,6 +324,17 @@ internal fun thaiPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings(
             today = "วันนี้ %s",
             yesterday = "เมื่อวาน %s",
             bestDirections = "ดีที่สุด %s",
+            town = "เมือง",
+        ),
+        search = MapSearchStrings(
+            placeholder = "ค้นหาสถานที่",
+            hint = "รายการโปรด จุดบินขึ้น และเมือง ชื่อเมืองค้นหาที่ Open-Meteo",
+            searching = "กำลังค้นหา…",
+            nothingFound = "ไม่พบ “%s”",
+            townsOffline = "ไม่มีการเชื่อมต่อ: เฉพาะรายการโปรดและจุดบินขึ้น",
+            townsFailed = "ค้นหาเมืองไม่ได้ในขณะนี้",
+            close = "ปิดการค้นหา",
+            clear = "ล้างการค้นหา",
         ),
     ),
 )
@@ -276,6 +365,17 @@ internal fun chinesePlacesSheetStrings(favorites: String) = WebPlacesSheetString
             today = "今天 %s",
             yesterday = "昨天 %s",
             bestDirections = "最佳 %s",
+            town = "城镇",
+        ),
+        search = MapSearchStrings(
+            placeholder = "搜索地点",
+            hint = "收藏、起飞场和城镇。城镇在 Open-Meteo 上查找。",
+            searching = "正在搜索…",
+            nothingFound = "未找到“%s”",
+            townsOffline = "无网络：仅收藏和起飞场",
+            townsFailed = "暂时无法搜索城镇",
+            close = "关闭搜索",
+            clear = "清除搜索",
         ),
     ),
 )

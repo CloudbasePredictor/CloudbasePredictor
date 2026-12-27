@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,11 +17,20 @@ import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import androidx.compose.ui.tooling.preview.Preview
 
+/** [isOnHatching] puts the text on a plain background, over the lines of a chart without data. */
 @Composable
 fun ForecastInformationView(
     message: String,
     modifier: Modifier = Modifier,
+    isOnHatching: Boolean = false,
 ) {
+    val background = if (isOnHatching) {
+        Modifier
+            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
@@ -30,7 +40,7 @@ fun ForecastInformationView(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(32.dp),
+            modifier = Modifier.padding(32.dp).then(background),
         )
     }
 }

@@ -12,9 +12,9 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadController
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
-import com.cloudbasepredictor.data.forecast.ForecastModelRepository
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
+import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.forecast.expiresAtMillis
 import com.cloudbasepredictor.data.forecast.firstShownDateAt
 import com.cloudbasepredictor.data.forecast.forecastAge
@@ -24,15 +24,15 @@ import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
-import com.cloudbasepredictor.data.map.MapLayerRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.places.PlacesOverviewController
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewState
+import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.time.AppClock
-import com.cloudbasepredictor.data.units.UnitSettingsRepository
+import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
@@ -84,10 +84,9 @@ class ForecastViewModel(
     private val forecastRepository: ForecastRepository,
     private val placeRepository: PlaceRepository,
     private val forecastModeRepository: ForecastModeRepository,
-    private val forecastModelRepository: ForecastModelRepository,
+    private val userPreferences: UserPreferences,
     private val forecastViewportRepository: ForecastViewportRepository,
-    private val mapLayerRepository: MapLayerRepository,
-    private val unitSettingsRepository: UnitSettingsRepository,
+    private val stuveHours: StuveHourStore,
     foehnStates: FoehnStateSource,
     stringResources: AppStringResources,
     private val clock: AppClock,
@@ -104,7 +103,8 @@ class ForecastViewModel(
             visibleTopAltitudeKm = forecastViewportRepository.visibleTopAltitudeKm.value,
         ),
     )
-    private val stuveHour = savedState.getMutableStateFlow("stuve_hour", 12)
+    /** The hour chosen for the place on screen; [stuveHours] keeps it. */
+    private val stuveHour = MutableStateFlow(ForecastLink.DEFAULT_HOUR)
     private val mapPanelExpanded = savedState.getMutableStateFlow("map_panel_expanded", false)
 
     /** True when the user left the map below the charts open. */
@@ -161,7 +161,7 @@ class ForecastViewModel(
 
     private val forecastTarget = combine(
         forecastPlace,
-        forecastModelRepository.selectedModel,
+        userPreferences.forecastModel,
         forecastRepository.cacheGeneration,
     ) { place, model, generation ->
         ForecastLoadTarget(place = place, model = model, generation = generation)
@@ -237,9 +237,9 @@ class ForecastViewModel(
     }
 
     private val mapAndUnitPreferences = combine(
-        mapLayerRepository.selectedLayer,
-        unitSettingsRepository.unitPreset,
-        unitSettingsRepository.displayUnits,
+        userPreferences.mapLayer,
+        userPreferences.unitPreset,
+        userPreferences.displayUnits,
     ) { mapLayer, unitPreset, displayUnits ->
         MapAndUnitPreferences(
             mapLayer = mapLayer,
@@ -249,7 +249,7 @@ class ForecastViewModel(
     }
 
     /** The place id and model on screen now; a forecast or load state of another target is not shown. */
-    private val shownTarget = combine(forecastPlace, forecastModelRepository.selectedModel) { place, model ->
+    private val shownTarget = combine(forecastPlace, userPreferences.forecastModel) { place, model ->
         place?.id to model
     }
 
@@ -404,7 +404,7 @@ class ForecastViewModel(
         combine(
             combine(isPlacesListShown, isScreenStarted) { shown, started -> shown && started },
             combine(selectedPlace, favoritePlaces, ::Pair),
-            forecastModelRepository.selectedModel,
+            userPreferences.forecastModel,
             forecastRepository.cacheGeneration,
             shownForecast,
         ) { shown, (place, favorites), model, generation, _ ->
@@ -432,11 +432,12 @@ class ForecastViewModel(
 
     /** A tap on Load forecast in the list of places. */
     fun loadPlaceForecast(place: SavedPlace) {
-        val model = forecastModelRepository.selectedModel.value
+        val model = userPreferences.forecastModel.value
         viewModelScope.launch { placesOverviewController.load(place, model) }
     }
 
     fun setPlaceLocation(location: PlaceLocation) {
+        stuveHour.value = stuveHours.hourFor(location)
         placeLocation.value = location
     }
 
@@ -498,7 +499,9 @@ class ForecastViewModel(
     }
 
     fun updateStuveHour(hour: Int) {
-        stuveHour.value = hour.coerceIn(6, 22)
+        val location = placeLocation.value ?: return
+        stuveHours.choose(location, hour)
+        stuveHour.value = stuveHours.hourFor(location)
     }
 
     fun setMapPanelExpanded(isExpanded: Boolean) {
@@ -506,7 +509,7 @@ class ForecastViewModel(
     }
 
     fun selectModel(model: ForecastModel) {
-        forecastModelRepository.selectModel(model)
+        userPreferences.selectForecastModel(model)
     }
 
     /**
@@ -518,7 +521,7 @@ class ForecastViewModel(
         userRefresh.update { last ->
             UserRefresh(
                 placeId = placeLocation.value?.toSavedPlace()?.id,
-                model = forecastModelRepository.selectedModel.value,
+                model = userPreferences.forecastModel.value,
                 number = (last?.number ?: 0) + 1,
             )
         }

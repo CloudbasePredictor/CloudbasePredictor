@@ -5,6 +5,8 @@ import com.cloudbasepredictor.data.forecast.ForecastSummaryRecord
 import com.cloudbasepredictor.data.forecast.ModelRun
 import com.cloudbasepredictor.data.forecast.isForecastOutdated
 import com.cloudbasepredictor.data.forecast.nextExpectedRunMillis
+import com.cloudbasepredictor.data.forecast.readFor
+import com.cloudbasepredictor.data.forecast.readSummariesFor
 import com.cloudbasepredictor.data.forecast.toSavedForecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.model.ForecastModel
@@ -75,7 +77,7 @@ class ForecastSummaryStore(
         model: ForecastModel,
         inMemory: (SavedPlace) -> LoadedForecast? = { null },
     ): Map<String, PlaceForecastSummary> {
-        val records = store.readSummaries(places.map(SavedPlace::id).distinct(), model.apiName)
+        val records = store.readSummariesFor(places.map(SavedPlace::id).distinct(), model)
             .associateBy(ForecastSummaryRecord::placeId)
         // Asked here, on the caller's thread: the memory of the forecasts belongs to it.
         val decoded = places.filter { it.id in records }.associate { it.id to inMemory(it) }
@@ -128,7 +130,7 @@ class ForecastSummaryStore(
                 .toPlaceSummary(kept, record.nextExpectedUpdateMillis)
         }
         val forecast = inMemory?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
-            ?: store.read(place.id, model.apiName)
+            ?: store.readFor(place.id, model)
                 ?.takeIf { it.fetchedAtMillis == record.fetchedAtMillis }
                 ?.toSavedForecast(json)
                 ?.let { LoadedForecast(it.hourlyData, it.resolvedModel, it.fetchedAtMillis, it.modelRun) }

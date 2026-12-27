@@ -103,19 +103,25 @@ class ForecastRestoreInstrumentedTest {
     }
 
     @Test
-    fun anotherPlaceFromTheList_keepsDayHourAndMapPanel() {
+    fun anotherPlaceFromTheList_keepsDayAndMapPanelAndHasItsOwnHour() {
         leaveForecastChanged()
 
+        chooseFromTheList(OTHER_PLACE)
+        assertForecastIsAsLeft(OTHER_PLACE, hour = "12:00")
+
+        chooseFromTheList(PLACE)
+        assertForecastIsAsLeft()
+    }
+
+    private fun chooseFromTheList(place: SavedPlace) {
         composeRule.onNodeWithTag(ForecastTestTags.PLACE_NAME_BUTTON).performClick()
-        val other = hasText(OTHER_PLACE.name) and hasAnyAncestor(hasTestTag(ForecastTestTags.PLACES_LIST))
-        composeRule.waitUntil(TIMEOUT_MILLIS) { composeRule.onAllNodes(other).fetchSemanticsNodes().isNotEmpty() }
-        composeRule.onNode(other).performClick()
+        val row = hasText(place.name) and hasAnyAncestor(hasTestTag(ForecastTestTags.PLACES_LIST))
+        composeRule.waitUntil(TIMEOUT_MILLIS) { composeRule.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNode(row).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             composeRule.onAllNodes(hasTestTag(ForecastTestTags.PLACES_LIST)).fetchSemanticsNodes().isEmpty() &&
-                composeRule.onAllNodes(hasText(OTHER_PLACE.name)).fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodes(hasText(place.name)).fetchSemanticsNodes().isNotEmpty()
         }
-
-        assertForecastIsAsLeft(OTHER_PLACE)
     }
 
     private fun leaveForecastChanged() {
@@ -143,10 +149,10 @@ class ForecastRestoreInstrumentedTest {
         assertForecastIsAsLeft()
     }
 
-    private fun assertForecastIsAsLeft(place: SavedPlace = PLACE) {
+    private fun assertForecastIsAsLeft(place: SavedPlace = PLACE, hour: String = "15:00") {
         waitForTag(ForecastTestTags.STUVE_VIEW)
         composeRule.onNodeWithTag(DAY_CHIP).assertIsSelected()
-        composeRule.onNodeWithTag(ForecastTestTags.STUVE_SELECTED_HOUR).assertTextEquals("15:00")
+        composeRule.onNodeWithTag(ForecastTestTags.STUVE_SELECTED_HOUR).assertTextEquals(hour)
         composeRule.onNodeWithTag(ForecastTestTags.MAP_PANEL_SURFACE).assertHeightIsAtLeast(120.dp)
         composeRule.onNodeWithText(place.name).assertIsDisplayed()
     }

@@ -120,7 +120,8 @@ jobs:
   # The full instrumented suite on API 34 and on API 36 with 16 KB memory pages, live backend tests
   # (real Open-Meteo API), both screenshot sets (simulated data) kept as artifacts for review, and
   # the minified release APK started and walked through (scripts/ci/release-smoke.sh), which finds
-  # an R8 break that the debug build of the instrumented suites cannot show.
+  # an R8 break that the debug build of the instrumented suites cannot show, and then installed over
+  # earlier releases with saved data (scripts/ci/update-check.sh).
   emulator:
     name: ${{ matrix.name }}
     needs: plan
@@ -162,6 +163,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           TESTS: ${{ inputs.tests }}
+          # release-smoke asks the API for the earlier releases to update from.
+          GH_TOKEN: ${{ matrix.id == 'release-smoke' && github.token || '' }}
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
@@ -203,6 +206,12 @@ jobs:
           name: ${{ matrix.id }}-report
           path: ${{ runner.temp }}/screenshot-report/
           if-no-files-found: ignore
+
+      - name: List the failed tests
+        if: failure() && matrix.id != 'release-smoke'
+        run: >
+          node scripts/ci/failed-tests.mjs app/build/outputs/androidTest-results
+          >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test reports
         if: ${{ !cancelled() && (failure() || startsWith(matrix.id, 'instrumented') || matrix.id == 'release-smoke') }}
