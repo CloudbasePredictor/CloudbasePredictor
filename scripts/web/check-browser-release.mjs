@@ -5347,6 +5347,9 @@ async function checkForecastWaitsForMap(client, appUrl, apiMocks) {
   await checkClosedMapPaneKeepsTheWait(client, apiMocks);
   await openForecastToMove(client, appUrl, apiMocks, { width: 390, height: 844 });
   await checkClosedMapPanelKeepsTheWait(client, apiMocks);
+  await checkTurnKeepsTheWait(client, apiMocks, ".cloudbase-forecast-map", { width: 1280, height: 800 });
+  await waitForMap(client, "map pane of the wide window");
+  await checkTurnKeepsTheWait(client, apiMocks, ".cloudbase-map-root", { width: 390, height: 844 });
   apiMocks.location = MOCK_LOCATION;
 }
 
@@ -5425,14 +5428,15 @@ async function checkOpenedPlaceEndsTheWait(client, apiMocks) {
   const requests = apiMocks.forecastRequests;
   await dragMap(client, ".cloudbase-map-root", -47);
   await openPin("map back at the favorite that was shown all the time");
-  // Upwards: the card of the place below would swallow the release of the mouse.
-  await dragMap(client, ".cloudbase-map-root", -35);
+  // To the west of the pin, the first move went to the east. Upwards: the card of the place below would swallow the
+  // release of the mouse.
+  await dragMap(client, ".cloudbase-map-root", 35, -35);
   await waitForForecastRequest(apiMocks, requests);
-  // The next load comes a pause later, so the place of the first move would have been asked for before this one.
+  const { longitude } = apiMocks.forecastRequestParams.at(-1);
   check(
     "a tap on the pin of the shown place takes the waiting forecast back",
-    apiMocks.forecastRequests === requests + 1,
-    String(apiMocks.forecastRequests - requests),
+    apiMocks.forecastRequests === requests + 1 && Number(longitude) < MOCK_LOCATION.longitude,
+    JSON.stringify({ requests: apiMocks.forecastRequests - requests, longitude }),
   );
 }
 
@@ -5496,6 +5500,25 @@ async function checkClosedMapPanelKeepsTheWait(client, apiMocks) {
   );
 }
 
+/** The window gets the size of the other layout, as when a phone turns: the map panel and the map pane change places. */
+async function checkTurnKeepsTheWait(client, apiMocks, map, size) {
+  const requests = apiMocks.forecastRequests;
+  const place = await evaluate(client, "location.hash");
+  await dragMap(client, map, -43, -31);
+  await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
+  await waitForExpression(client, `document.querySelector("${map}") === null`,
+    config.browser.interactionTimeoutMillis, `map of the layout before ${size.width} px`);
+  const isEarly = apiMocks.forecastRequests !== requests;
+  await waitForForecastRequest(apiMocks, requests);
+  await waitForExpression(client, `location.hash !== ${JSON.stringify(place)}`,
+    config.browser.interactionTimeoutMillis, "forecast of the map before the turn");
+  check(
+    `a move of the map loads after the window turns to ${size.width} px too`,
+    !isEarly && apiMocks.forecastRequests === requests + 1,
+    JSON.stringify({ isEarly, requests: apiMocks.forecastRequests - requests }),
+  );
+}
+
 /** Moves the map to places that no other check asks for: a saved forecast would not count. */
 async function makeForecastPauseLong(client, apiMocks, map, distances) {
   for (const distance of distances) {
@@ -5512,10 +5535,10 @@ async function waitForForecastRequest(apiMocks, before) {
 }
 
 /** Drags from beside the middle, where the pins are. */
-async function dragMap(client, map, distance) {
+async function dragMap(client, map, distance, down = distance) {
   const { x, y, width, height } = await elementBounds(client, map);
   const from = { x: x + width / 2, y: y + height * 0.65 };
-  await dragMouse(client, from, { x: from.x + distance, y: from.y + distance });
+  await dragMouse(client, from, { x: from.x + distance, y: from.y + down });
 }
 
 function elementBounds(client, selector) {
