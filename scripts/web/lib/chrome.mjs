@@ -1,0 +1,108 @@
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
+import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
+import { CdpClient } from "./cdp-client.mjs";
+import { delay } from "./util.mjs";
+
+export async function launchChrome(extraArguments = []) {
+  const executable = findChrome();
+  const profile = mkdtempSync(join(tmpdir(), "cloudbase-web-gate-"));
+  const args = [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--no-first-run",
+    "--no-default-browser-check",
+    // This disposable test profile must not wait for an unavailable desktop keyring to open cookies.
+    "--password-store=basic",
+    "--enable-unsafe-swiftshader",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    ...extraArguments,
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "about:blank",
+  ];
+  const process = spawn(executable, args, { stdio: ["ignore", "ignore", "pipe"] });
+  const debuggerUrl = await new Promise((resolveUrl, reject) => {
+    const timeout = setTimeout(() => reject(new Error("Timed out waiting for Chromium DevTools")), 15_000);
+    let stderr = "";
+    process.stderr.setEncoding("utf8");
+    process.stderr.on("data", (chunk) => {
+      stderr += chunk;
+      const match = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/u);
+      if (match) {
+        clearTimeout(timeout);
+        resolveUrl(match[1]);
+      }
+    });
+    process.once("exit", (code) => {
+      clearTimeout(timeout);
+      reject(new Error(`Chromium exited before DevTools was ready (exit ${code})`));
+    });
+  });
+  return { process, debuggerUrl, profileDirectory: profile };
+}
+
+export async function stopChrome(chromeProcess) {
+  if (chromeProcess.exitCode !== null) return;
+  const exited = new Promise((resolveExit) => chromeProcess.once("exit", resolveExit));
+  chromeProcess.kill("SIGTERM");
+  await Promise.race([exited, delay(2000)]);
+  if (chromeProcess.exitCode === null) chromeProcess.kill("SIGKILL");
+}
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    process.env.CHROMIUM_PATH,
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter(Boolean);
+  const executable = candidates.find(existsSync);
+  if (!executable) {
+    throw new Error("Chromium was not found. Set CHROME_BIN to a Chrome or Chromium executable.");
+  }
+  return executable;
+}
+
+export async function createPage(debuggerUrl, url) {
+  const endpoint = new URL(debuggerUrl);
+  const response = await fetch(
+    `http://${endpoint.host}/json/new?${encodeURIComponent(url)}`,
+    { method: "PUT" },
+  );
+  if (!response.ok) throw new Error(`Could not create Chromium page: HTTP ${response.status}`);
+  return (await response.json()).webSocketDebuggerUrl;
+}
+
+/** Child processes of a stopped browser can still write there for a moment, which says nothing about the app. */
+export function removeProfile(directory) {
+  try {
+    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (error) {
+    console.warn(`Could not remove temporary Chromium profile: ${error}`);
+  }
+}
+
+/** A page of its own with the mocks, whose uncaught errors do not count as those of the journey above. */
+export async function openMockedPage(debuggerUrl) {
+  const client = await CdpClient.connect(await createPage(debuggerUrl, "about:blank"));
+  const mocks = installDeterministicApiMocks(client);
+  const errors = [];
+  client.on("Runtime.exceptionThrown", ({ exceptionDetails }) =>
+    errors.push(exceptionDetails?.exception?.description ?? exceptionDetails?.text));
+  await Promise.all([
+    client.send("Page.enable"),
+    client.send("Runtime.enable"),
+    client.send("DOM.enable"),
+    client.send("Accessibility.enable"),
+    client.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
+    client.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }),
+  ]);
+  return { client, mocks, errors };
+}
