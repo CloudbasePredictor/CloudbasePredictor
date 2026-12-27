@@ -2,6 +2,7 @@ import { GATE_CUT_WAIT_MILLIS, foehnGateClockOffsetMillis, setGateMockClock } fr
 import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { pageNow } from "../lib/page-clock.mjs";
 import {
   INTERACTIVE_ROLES,
   accessibilitySnapshot,
@@ -10,7 +11,6 @@ import {
   findAccessibleNode,
   pressKey,
   settledReading,
-  waitForExpression,
 } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
 
@@ -21,7 +21,7 @@ export async function exerciseFoehn(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const { stripNamePrefix, sheetChartNamePrefix, dayMarkNames, outsideLocation } = config.browser.foehn;
   // North of the ridge winter (November to February in Central Europe) shows "possible" at most.
-  const zurichMonth = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Zurich", month: "numeric" }).format(new Date()));
+  const zurichMonth = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Zurich", month: "numeric" }).format(new Date(pageNow())));
   const season = [11, 12, 1, 2].includes(zurichMonth) ? config.browser.foehn.winter : config.browser.foehn.summer;
   const { sheetTitle, expectedDayMarks, topLevelWord } = season;
   const size = { width: 390, height: 844 };
@@ -33,19 +33,6 @@ export async function exerciseFoehn(client, appUrl, apiMocks) {
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `foehn ${view} day ${day}`);
   };
 
-  // The recorded forecast has one day; the marks need the next days too. A saved forecast of one day
-  // would be shown instead, so the forecasts saved before are dropped, here and again at the end.
-  const clearSavedForecasts = async () => {
-    await client.send("Page.navigate", { url: "about:blank" });
-    await waitForExpression(client, `location.href === "about:blank"`, timeout, "leave app");
-    const { origin } = new URL(appUrl);
-    await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
-    // A page of the origin, whose storage the next opening prepares.
-    await client.send("Page.navigate", { url: `${appUrl}build-info.json` });
-    await waitForExpression(client, `location.origin === ${JSON.stringify(origin)}`, timeout, "origin");
-  };
-  await clearSavedForecasts();
-  apiMocks.repeatsDay = true;
   for (const view of ["thermic", "wind"]) {
     await open(MOCK_LOCATION, view, 0);
     await checkEventually(
@@ -112,18 +99,16 @@ export async function exerciseFoehn(client, appUrl, apiMocks) {
     `${apiMocks.foehnRequests.length - requestsBefore} requests`,
   );
   apiMocks.location = MOCK_LOCATION;
-  apiMocks.repeatsDay = false;
-  await clearSavedForecasts();
   return { foehnRequests: apiMocks.foehnRequests.length, hiddenTab };
 }
 
 // The foehn is asked for again when the next model run is due, three hours later, but not in a hidden tab, which
-// catches up when it is shown. The page runs with a clock that the check moves and with hours of waiting cut to a
+// catches up when it is shown. The page runs with a clock that the check moves further and with hours of waiting cut to a
 // second, the step in which the app waits for a wall-clock time; an answer that is not due yet is not asked for again,
 // however often the page looks. The clock starts half an hour after a model run: from the wall clock, a run due within
 // the last step would be waited for in real time.
 export async function exerciseFoehnInHiddenTab(client, apiMocks, open) {
-  const startOffsetMillis = foehnGateClockOffsetMillis(Date.now());
+  const startOffsetMillis = foehnGateClockOffsetMillis(pageNow());
   const page = await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `{
       const now = Date.now.bind(Date);

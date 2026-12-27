@@ -9,7 +9,6 @@ import { delay } from "../lib/util.mjs";
 export async function exerciseUnresponsiveDatabase(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
-  apiMocks.repeatsDay = true;
   await openWithFavorites(client, `${appUrl}build-info.json`, { width: 390, height: 844 });
   const openWithoutAnswers = async () => {
     await openWithScript(client, url, "IDBFactory.prototype.open = () => ({});");

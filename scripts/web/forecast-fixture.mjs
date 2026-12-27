@@ -109,6 +109,17 @@ export function foehnPressureBody(url, now = new Date()) {
   return JSON.stringify(latitudes.map((_, index) => point(index)));
 }
 
+const GATE_START_HOUR = 10;
+
+/** How far the clock of the gate's pages is from [wallMillis]: they start at ten on that day at the forecast location. */
+export function pageClockOffsetMillis(wallMillis, timeZone = "Europe/Berlin") {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
+  }).formatToParts(new Date(wallMillis));
+  const [hour, minute, second] = ["hour", "minute", "second"].map((type) => Number(parts.find((part) => part.type === type).value));
+  return ((GATE_START_HOUR - hour) * 3_600 - minute * 60 - second) * 1_000;
+}
+
 /**
  * The hidden-tab check of the browser gate cuts page waits of at least this to a second. The app waits for a wall-clock
  * time in steps of a minute, so with the cut it follows a page clock that the check moves; shorter waits run in real
@@ -130,16 +141,16 @@ export function foehnGateClockOffsetMillis(wallMillis) {
 }
 
 /**
- * Moves the clocks of the gate's API [mocks] [offsetMillis] ahead of the real clock, as for a page whose clock is set
- * ahead: the model run they answer and the date of their forecast and foehn answers.
+ * Moves the clocks of the gate's API [mocks] [offsetMillis] ahead of the page clock of the gate, as for a page whose
+ * clock is set further ahead: the model run they answer and the date of their forecast and foehn answers.
  */
 export function setGateMockClock(mocks, offsetMillis) {
   mocks.modelRunClockOffsetMillis = offsetMillis;
   mocks.pageClockOffsetMillis = offsetMillis;
 }
 
-/** The time by which the gate's API [mocks] date their forecast and foehn answers at the real time [wallMillis]. */
-export function gateAnswerDate(mocks, wallMillis = Date.now()) {
+/** The time by which the gate's API [mocks] date their forecast and foehn answers at the page time [wallMillis]. */
+export function gateAnswerDate(mocks, wallMillis) {
   return new Date(wallMillis + mocks.pageClockOffsetMillis);
 }
 

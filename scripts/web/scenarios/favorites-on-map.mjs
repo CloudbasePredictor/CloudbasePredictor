@@ -1,18 +1,18 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config, distDirectory } from "../lib/config.mjs";
+import { MOCK_LOCATION, config } from "../lib/config.mjs";
 import { accessibilitySnapshot, evaluate, findAccessibleControl, waitForExpression } from "../lib/page.mjs";
+import { LAUNCH_SITES_PATH } from "../lib/static-server.mjs";
 import { delay } from "../lib/util.mjs";
 
 // A favorite must open as itself: from the flag it shares with a launch site, and from its own pin
 // although another favorite within reach comes first in the list.
 export async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
-  const directory = join(distDirectory, "data", "launch-sites");
-  const [tile] = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8")).tiles;
-  const [site] = JSON.parse(readFileSync(join(directory, tile.path), "utf8")).features;
+  // From the server, which gives the page the same ones.
+  const readLaunchSites = async (path) => (await fetch(`${appUrl}${LAUNCH_SITES_PATH}/${path}`)).json();
+  const [tile] = (await readLaunchSites("manifest.json")).tiles;
+  const [site] = (await readLaunchSites(tile.path)).features;
   const [longitude, siteLatitude] = site.geometry.coordinates;
   const favorite = (name, metersNorth) => {
     const latitude = Number((siteLatitude + metersNorth / 111_195).toFixed(6));
@@ -38,6 +38,16 @@ export async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
       timeout,
       `${label}: selection`,
     );
+    // Beside a flag the card tells the launch site; a pin alone gives its name in place of the point of the address,
+    // which would open without a name.
+    if (!isShared) {
+      await waitForExpression(
+        client,
+        `document.querySelector(".cloudbase-map-selection-label")?.textContent.includes("My hill") === true`,
+        timeout,
+        `${label}: name on the card`,
+      );
+    }
     await delay(300);
     await evaluate(client, `document.querySelector(".cloudbase-map-confirm").click()`);
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `${label}: forecast`);

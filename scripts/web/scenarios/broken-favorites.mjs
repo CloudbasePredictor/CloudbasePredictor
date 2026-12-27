@@ -18,7 +18,6 @@ export async function exerciseBrokenFavorites(client, appUrl, apiMocks, debugger
   const timeout = config.browser.interactionTimeoutMillis;
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
-  apiMocks.repeatsDay = true;
   const good = { ...MOCK_FAVORITE, id: "place:good", name: "Good hill", latitude: 46.5 };
   await openWithFavorites(client, `${appUrl}#/forecast`, { width: 390, height: 844 }, [good, { id: "bad", latitude: "north" }]);
   await waitForAccessibility(client, (nodes) => hasText(nodes, "Favorites missing"), timeout, "notice of a bad favorite");
@@ -33,8 +32,7 @@ export async function exerciseBrokenFavorites(client, appUrl, apiMocks, debugger
   await clickControlWithMouse(client, "Close", timeout);
 
   // Each tab saves one; both must be in the storage and in the open list of the first tab.
-  const { client: otherTab, mocks: otherMocks } = await openMockedPage(debuggerUrl);
-  otherMocks.repeatsDay = true;
+  const { client: otherTab } = await openMockedPage(debuggerUrl);
   await otherTab.send("Page.navigate", { url: `${url}&name=${encodeURIComponent(MOCK_LOCATION.name)}` });
   await waitForForecastReady(otherTab, config.browser.forecastReadyTimeoutMillis, "second tab");
   await saveShownPlace(otherTab, timeout);

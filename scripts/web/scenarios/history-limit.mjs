@@ -15,7 +15,6 @@ export async function exerciseHistoryLimit(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
-  apiMocks.repeatsDay = true;
   await openWithFavorites(client, `${appUrl}build-info.json`, { width: 390, height: 844 });
   // The hour slider can reach this limit; the address catches up once it is over.
   await openWithScript(client, url, `(() => {

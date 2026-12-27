@@ -1,13 +1,15 @@
 // Runs one scenario for gate.mjs: a static server, a browser with a fresh profile, a page with the network mocks and
 // nothing stored. It sends the result to its parent, also when a wait ran out, with a picture of each failure.
 
+import { join } from "node:path";
 import { SCENARIOS } from "../scenarios/index.mjs";
-import { EXTERNAL_REQUESTS, installDeterministicApiMocks, waitOutMidnight } from "./api-mocks.mjs";
+import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
 import { createPage, launchChrome, removeProfile, stopChrome } from "./chrome.mjs";
 import { config, cpuThrottleRate } from "./config.mjs";
 import { parseGateArguments } from "./gate-runner.mjs";
+import { installPageClock } from "./page-clock.mjs";
 import { INTERACTIVE_ROLES, accessibilitySnapshot, evaluate, waitForExpression } from "./page.mjs";
 import {
   checks,
@@ -20,10 +22,10 @@ import {
   transfers,
 } from "./run-state.mjs";
 import { finishScreenshots, saveScreenshot, startScreenshots } from "./screenshots.mjs";
-import { normalizeBasePath, startStaticServer } from "./static-server.mjs";
+import { LAUNCH_SITES_PATH, normalizeBasePath, startStaticServer } from "./static-server.mjs";
 import { delay } from "./util.mjs";
 
-// Three times the longest scenario. A command that the browser never answers would otherwise hold up the job.
+// Several times the longest scenario. A command that the browser never answers would otherwise hold up the job.
 const SCENARIO_TIMEOUT_MILLIS = 180_000;
 
 const [name] = parseGateArguments(process.argv.slice(2)).only;
@@ -42,12 +44,17 @@ async function runScenario() {
   let diagnostics;
   startScreenshots(`${name}${attempt > 1 ? `-attempt-${attempt}` : ""}`);
   try {
-    await waitOutMidnight();
-    server = await startStaticServer({ gzipDirectory: sharedDirectory });
+    server = await startStaticServer({
+      gzipDirectory: sharedDirectory,
+      launchSitesDirectory: scenario.publishedLaunchSites ? undefined : join(sharedDirectory, LAUNCH_SITES_PATH),
+    });
     chrome = await launchChrome(scenario.chromeArguments);
-    page = await openScenarioPage(chrome.debuggerUrl, server.port);
+    const run = async () => {
+      page = await openScenarioPage(chrome.debuggerUrl, server.port);
+      return scenario.run(page);
+    };
     details = await Promise.race([
-      scenario.run(page),
+      run(),
       delay(SCENARIO_TIMEOUT_MILLIS).then(() => {
         throw new Error(`The scenario did not end within ${SCENARIO_TIMEOUT_MILLIS / 1_000} s`);
       }),
@@ -116,6 +123,7 @@ async function openScenarioPage(debuggerUrl, port) {
     client.send("Network.enable"),
     client.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
   ]);
+  await installPageClock(client);
   await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {
       globalThis.__cloudbaseCopiedText = null;

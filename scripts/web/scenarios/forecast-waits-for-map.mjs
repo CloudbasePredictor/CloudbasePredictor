@@ -19,28 +19,30 @@ import {
 } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
 
-/**
- * A stop of the map in the pause after a load waits for its turn under a timer and then loads by itself, a tap on the
- * pin of the shown place takes it back, and a closed map does not. Each window in a page of its own, which starts with a
- * pace of its own: five loads make the pause 5 seconds long, enough for a slow machine.
- */
-export async function checkForecastWaitsForMap(client, appUrl, apiMocks) {
+// A stop of the map in the pause after a load waits for its turn under a timer and then loads by itself, a tap on the
+// pin of the shown place takes it back, and a closed map does not. Each window in a page of its own, which starts with a
+// pace of its own: five loads make the pause 5 seconds long, enough for a slow machine.
+
+/** The forecast beside the map pane of a wide window. */
+export async function exerciseWaitBesideMapPane(client, appUrl, apiMocks) {
   await openForecastToMove(client, appUrl, apiMocks, { width: 1280, height: 800 });
   await waitForMap(client, "map that the forecast follows");
   await checkTimerOfWaitingForecast(client, apiMocks);
   await checkOpenedPlaceEndsTheWait(client, apiMocks);
   await checkClosedMapPaneKeepsTheWait(client, apiMocks);
+}
+
+/** The forecast over the map panel of a phone, and a window that turns to the other layout and back. */
+export async function exerciseWaitOverMapPanel(client, appUrl, apiMocks) {
   await openForecastToMove(client, appUrl, apiMocks, { width: 390, height: 844 });
   await checkClosedMapPanelKeepsTheWait(client, apiMocks);
   await checkTurnKeepsTheWait(client, apiMocks, ".cloudbase-forecast-map", { width: 1280, height: 800 });
   await waitForMap(client, "map pane of the wide window");
   await checkTurnKeepsTheWait(client, apiMocks, ".cloudbase-map-root", { width: 390, height: 844 });
-  apiMocks.location = MOCK_LOCATION;
 }
 
 /** The places that a moved map asks for differ from the mocked one. */
 async function openForecastToMove(client, appUrl, apiMocks, size) {
-  apiMocks.location = MOCK_LOCATION;
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), size);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast that follows its map");
   apiMocks.location = null;

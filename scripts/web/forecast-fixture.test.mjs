@@ -8,6 +8,7 @@ import {
   forecastFixtureForToday,
   gateAnswerDate,
   isFoehnPressureRequest,
+  pageClockOffsetMillis,
   setGateMockClock,
 } from "./forecast-fixture.mjs";
 
@@ -128,4 +129,17 @@ test("after 21 UTC the hidden-tab clock is the next day, and the answers dated b
   assert.equal(JSON.parse(forecastBody(page)).daily.time[0], "2026-12-27");
   const [south] = JSON.parse(foehnPressureBody(request, page));
   assert.equal(south.hourly.time[0], "2026-12-27T00:00");
+});
+
+test("the pages of the gate start at ten in the morning, whenever it runs", () => {
+  const berlin = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "medium" });
+  for (const [wall, page] of [
+    ["2026-12-26T09:00:00Z", "2026-12-26 10:00:00"],
+    ["2026-12-26T22:59:59Z", "2026-12-26 10:00:00"],
+    ["2026-12-26T23:00:00Z", "2026-12-27 10:00:00"],
+    ["2026-07-09T22:15:30Z", "2026-07-10 10:00:00"],
+  ]) {
+    const wallMillis = Date.parse(wall);
+    assert.equal(berlin.format(wallMillis + pageClockOffsetMillis(wallMillis)), page, wall);
+  }
 });

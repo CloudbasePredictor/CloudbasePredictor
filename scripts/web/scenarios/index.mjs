@@ -14,7 +14,7 @@ import { exerciseFirstMap } from "./first-map.mjs";
 import { exerciseFirstStart } from "./first-start.mjs";
 import { exerciseFoehn } from "./foehn.mjs";
 import { exerciseForecastModes, exerciseModelSheet } from "./forecast-views.mjs";
-import { checkForecastWaitsForMap } from "./forecast-waits-for-map.mjs";
+import { exerciseWaitBesideMapPane, exerciseWaitOverMapPanel } from "./forecast-waits-for-map.mjs";
 import { exerciseFullMap } from "./full-map.mjs";
 import { exerciseHistory } from "./history.mjs";
 import { exerciseHistoryLimit } from "./history-limit.mjs";
@@ -61,6 +61,8 @@ import { exerciseZoomButtons } from "./zoom-buttons.mjs";
  * - `seconds`: about how long it takes; the longest start first.
  * - `alone`: it measures time, so nothing else runs meanwhile.
  * - `throttled`: WEB_GATE_CPU_THROTTLE slows its page.
+ * - `publishedLaunchSites`: it sees the launch sites of the distribution, live data in a deployment, instead of the
+ *   fixture that every other scenario sees.
  * - `chromeArguments`: more arguments for its browser.
  * - `run`: gets the page: its DevTools `client`, the `origin` and the `appUrl` of the site, the `apiMocks`, and the
  *   `debuggerUrl` of the browser for more pages. What it returns goes to the report.
@@ -68,13 +70,13 @@ import { exerciseZoomButtons } from "./zoom-buttons.mjs";
 export const SCENARIOS = Object.freeze([
   {
     name: "first-start",
-    seconds: 10,
+    seconds: 2,
     alone: true,
     run: ({ client, appUrl, apiMocks }) => exerciseFirstStart(client, appUrl, apiMocks),
   },
   {
     name: "forecast-views",
-    seconds: 10,
+    seconds: 8,
     run: async ({ client, appUrl }) => {
       await openSharedForecast(client, appUrl);
       const forecastModes = await exerciseForecastModes(client);
@@ -84,78 +86,84 @@ export const SCENARIOS = Object.freeze([
   },
   {
     name: "first-map",
-    seconds: 10,
+    seconds: 9,
     run: ({ client, appUrl, apiMocks }) => exerciseFirstMap(client, appUrl, apiMocks),
   },
-  { name: "chart-controls", seconds: 10, run: ({ client, appUrl }) => exerciseChartControls(client, appUrl) },
+  { name: "chart-controls", seconds: 12, run: ({ client, appUrl }) => exerciseChartControls(client, appUrl) },
   { name: "favorite-editor", seconds: 10, run: ({ client, appUrl }) => exerciseFavoriteEditor(client, appUrl) },
-  { name: "map-panel", seconds: 10, run: ({ client, appUrl }) => exerciseForecastMapPanel(client, appUrl) },
-  { name: "saved-favorite", seconds: 10, run: ({ client, appUrl }) => exerciseSavedFavorite(client, appUrl) },
-  { name: "preferences", seconds: 10, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
-  { name: "launch-sites", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl) },
+  { name: "map-panel", seconds: 9, run: ({ client, appUrl }) => exerciseForecastMapPanel(client, appUrl) },
+  { name: "saved-favorite", seconds: 6, run: ({ client, appUrl }) => exerciseSavedFavorite(client, appUrl) },
+  { name: "preferences", seconds: 6, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
+  { name: "launch-sites", seconds: 5, run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl) },
+  {
+    name: "published-launch-sites",
+    seconds: 7,
+    publishedLaunchSites: true,
+    run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl),
+  },
   {
     name: "places-sheets",
-    seconds: 10,
+    seconds: 12,
     run: ({ client, appUrl, apiMocks }) => exercisePlacesSheets(client, appUrl, apiMocks),
   },
   {
     name: "about",
-    seconds: 10,
+    seconds: 6,
     run: async ({ client, appUrl }) => {
       await exerciseAboutScreen(client, appUrl);
       return { aboutLinks: await exerciseAboutLinks(client, appUrl) };
     },
   },
-  { name: "licenses", seconds: 10, run: ({ client, appUrl }) => exerciseLicenseDialog(client, appUrl) },
+  { name: "licenses", seconds: 3, run: ({ client, appUrl }) => exerciseLicenseDialog(client, appUrl) },
   {
     name: "offline",
-    seconds: 10,
+    seconds: 18,
     run: ({ client, origin, appUrl, apiMocks }) => exerciseOffline(client, origin, appUrl, apiMocks),
   },
-  { name: "language", seconds: 10, run: ({ client, appUrl }) => exerciseLanguage(client, appUrl) },
-  { name: "dialogs-over-map", seconds: 10, run: ({ client, appUrl }) => exerciseDialogsOverMap(client, appUrl) },
+  { name: "language", seconds: 5, run: ({ client, appUrl }) => exerciseLanguage(client, appUrl) },
+  { name: "dialogs-over-map", seconds: 21, run: ({ client, appUrl }) => exerciseDialogsOverMap(client, appUrl) },
   {
     name: "dialogs-accessibility",
-    seconds: 10,
+    seconds: 5,
     run: ({ client, appUrl, apiMocks }) => exerciseDialogsThroughAccessibility(client, appUrl, apiMocks),
   },
   {
     name: "dialogs-short-screen",
-    seconds: 10,
+    seconds: 9,
     run: ({ client, appUrl }) => exerciseDialogsOnShortScreen(client, appUrl),
   },
   {
     name: "narrow-screen",
-    seconds: 10,
+    seconds: 11,
     run: ({ client, appUrl, apiMocks }) => exerciseNarrowScreen(client, appUrl, apiMocks),
   },
-  { name: "storage-notice", seconds: 10, run: ({ client, appUrl }) => exerciseStorageNotice(client, appUrl) },
+  { name: "storage-notice", seconds: 33, run: ({ client, appUrl }) => exerciseStorageNotice(client, appUrl) },
   {
     name: "shared-favorites",
-    seconds: 10,
+    seconds: 9,
     run: ({ client, appUrl, apiMocks }) => exerciseSharedFavorites(client, appUrl, apiMocks),
   },
   {
     name: "phone-portrait",
-    seconds: 10,
+    seconds: 19,
     run: ({ client, appUrl, apiMocks }) => exercisePhonePortrait(client, appUrl, apiMocks),
   },
-  { name: "place-name", seconds: 10, run: ({ client, appUrl }) => exercisePlaceName(client, appUrl) },
-  { name: "map-tap", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseMapTap(client, appUrl, apiMocks) },
-  { name: "day-row", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseDayRow(client, appUrl, apiMocks) },
-  { name: "touch", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseTouch(client, appUrl, apiMocks) },
+  { name: "place-name", seconds: 11, run: ({ client, appUrl }) => exercisePlaceName(client, appUrl) },
+  { name: "map-tap", seconds: 5, run: ({ client, appUrl, apiMocks }) => exerciseMapTap(client, appUrl, apiMocks) },
+  { name: "day-row", seconds: 19, run: ({ client, appUrl, apiMocks }) => exerciseDayRow(client, appUrl, apiMocks) },
+  { name: "touch", seconds: 14, run: ({ client, appUrl, apiMocks }) => exerciseTouch(client, appUrl, apiMocks) },
   {
     name: "model-choice",
-    seconds: 10,
+    seconds: 8,
     run: ({ client, appUrl, apiMocks }) => exerciseModelChoice(client, appUrl, apiMocks),
   },
   {
     name: "terrain",
-    seconds: 10,
+    seconds: 8,
     run: ({ client, appUrl, apiMocks }) => exerciseTerrainRequests(client, appUrl, apiMocks),
   },
-  { name: "foehn", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
-  { name: "stuve-hour", seconds: 10, run: ({ client, appUrl }) => exerciseStuveHour(client, appUrl) },
+  { name: "foehn", seconds: 27, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
+  { name: "stuve-hour", seconds: 13, run: ({ client, appUrl }) => exerciseStuveHour(client, appUrl) },
   {
     name: "settings-on-forecast",
     seconds: 10,
@@ -163,61 +171,67 @@ export const SCENARIOS = Object.freeze([
   },
   {
     name: "history",
-    seconds: 10,
+    seconds: 11,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseHistory(client, appUrl, apiMocks),
   },
   {
     name: "place-actions",
-    seconds: 10,
+    seconds: 11,
     throttled: true,
     run: ({ client, appUrl }) => exercisePlaceActions(client, appUrl),
   },
   {
     name: "panes",
-    seconds: 10,
+    seconds: 32,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exercisePanes(client, appUrl, apiMocks),
   },
   {
-    name: "forecast-waits-for-map",
-    seconds: 10,
+    name: "map-pane-wait",
+    seconds: 30,
     throttled: true,
-    run: ({ client, appUrl, apiMocks }) => checkForecastWaitsForMap(client, appUrl, apiMocks),
+    run: ({ client, appUrl, apiMocks }) => exerciseWaitBesideMapPane(client, appUrl, apiMocks),
+  },
+  {
+    name: "map-panel-wait",
+    seconds: 33,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseWaitOverMapPanel(client, appUrl, apiMocks),
   },
   {
     name: "map-moves",
-    seconds: 10,
+    seconds: 27,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseMapMoves(client, appUrl, apiMocks),
   },
   {
     name: "map-layers",
-    seconds: 10,
+    seconds: 23,
     throttled: true,
     run: ({ client, appUrl }) => exerciseMapLayersMenu(client, appUrl),
   },
   {
     name: "phone-landscape",
-    seconds: 10,
+    seconds: 27,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exercisePhoneLandscape(client, appUrl, apiMocks),
   },
   {
     name: "wide-windows",
-    seconds: 10,
+    seconds: 24,
     throttled: true,
     run: ({ client, appUrl }) => exerciseWideWindows(client, appUrl),
   },
   {
     name: "keyboard-refresh",
-    seconds: 10,
+    seconds: 13,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseKeyboardRefresh(client, appUrl, apiMocks),
   },
   {
     name: "keyboard-focus",
-    seconds: 10,
+    seconds: 27,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseKeyboardFocus(client, appUrl, apiMocks),
   },
@@ -228,57 +242,57 @@ export const SCENARIOS = Object.freeze([
   },
   {
     name: "near-me",
-    seconds: 10,
+    seconds: 40,
     run: ({ client, origin, appUrl, apiMocks }) => exerciseNearMe(client, origin, appUrl, apiMocks),
   },
   {
     name: "favorites-on-map",
-    seconds: 10,
+    seconds: 6,
     run: ({ client, appUrl, apiMocks }) => exerciseFavoritesOnMap(client, appUrl, apiMocks),
   },
   {
     name: "sort-by-distance",
-    seconds: 10,
+    seconds: 7,
     run: ({ client, origin, appUrl }) =>
       exerciseSortByDistanceFromDevice(client, origin, mapUrlOf(appUrl), forecastUrl(appUrl, MOCK_LOCATION, "thermic")),
   },
-  { name: "map-chips", seconds: 10, run: ({ client, appUrl }) => exerciseMapChipsFit(client, mapUrlOf(appUrl)) },
-  { name: "zoom-buttons", seconds: 10, run: ({ client, appUrl }) => exerciseZoomButtons(client, mapUrlOf(appUrl)) },
+  { name: "map-chips", seconds: 3, run: ({ client, appUrl }) => exerciseMapChipsFit(client, mapUrlOf(appUrl)) },
+  { name: "zoom-buttons", seconds: 30, run: ({ client, appUrl }) => exerciseZoomButtons(client, mapUrlOf(appUrl)) },
   {
     name: "map-search-phone",
-    seconds: 10,
+    seconds: 8,
     run: ({ client, appUrl, apiMocks }) => exerciseMapSearch(client, mapUrlOf(appUrl), apiMocks, 390),
   },
   {
     name: "map-search-desktop",
-    seconds: 10,
+    seconds: 9,
     run: ({ client, appUrl, apiMocks }) => exerciseMapSearch(client, mapUrlOf(appUrl), apiMocks, 1440),
   },
   {
     name: "software-compositing",
-    seconds: 10,
+    seconds: 6,
     chromeArguments: ["--use-gl=swiftshader"],
     run: ({ client, appUrl, apiMocks }) => exerciseSoftwareCompositing(client, appUrl, apiMocks),
   },
-  { name: "startup-page", seconds: 10, run: ({ appUrl, debuggerUrl }) => exerciseStartup(debuggerUrl, appUrl) },
+  { name: "startup-page", seconds: 7, run: ({ appUrl, debuggerUrl }) => exerciseStartup(debuggerUrl, appUrl) },
   {
     name: "day-links",
-    seconds: 10,
+    seconds: 7,
     run: ({ client, appUrl, apiMocks }) => exerciseDayLinks(client, appUrl, apiMocks),
   },
   {
     name: "unresponsive-database",
-    seconds: 10,
+    seconds: 15,
     run: ({ client, appUrl, apiMocks }) => exerciseUnresponsiveDatabase(client, appUrl, apiMocks),
   },
   {
     name: "history-limit",
-    seconds: 10,
+    seconds: 4,
     run: ({ client, appUrl, apiMocks }) => exerciseHistoryLimit(client, appUrl, apiMocks),
   },
   {
     name: "broken-favorites",
-    seconds: 10,
+    seconds: 6,
     run: ({ client, appUrl, apiMocks, debuggerUrl }) =>
       exerciseBrokenFavorites(client, appUrl, apiMocks, debuggerUrl),
   },

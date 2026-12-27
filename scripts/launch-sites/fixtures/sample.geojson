@@ -78,7 +78,7 @@
     {
       "type": "Feature",
       "id": "geojson-8",
-      "geometry": { "type": "Point", "coordinates": [11.5217, 47.6631] },
+      "geometry": { "type": "Point", "coordinates": [11.5217, 47.6642] },
       "properties": {
         "name": "Brauneck Nordhang",
         "place": "Lenggries",

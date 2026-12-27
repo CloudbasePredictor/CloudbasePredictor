@@ -1,6 +1,7 @@
 import { forecastUrl, openWithTerrain, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { advancePageClock } from "../lib/page-clock.mjs";
 import {
   INTERACTIVE_ROLES,
   accessibilitySnapshot,
@@ -24,7 +25,7 @@ export async function exerciseKeyboardRefresh(client, appUrl, apiMocks) {
   check("Tab reaches Refresh", results.refreshTabs !== null);
   // A run that is newer than the forecast, and that a download now has for certain: Refresh downloads.
   // Refresh reads the runs again only once the ones it read last are a minute old.
-  const runsReadAgain = () => delay(Math.max(0, apiMocks.lastModelRunAtMillis + 61_000 - Date.now()));
+  const runsReadAgain = () => advancePageClock(client, 61_000);
   apiMocks.modelRunClockOffsetMillis = 15 * 60_000;
   await runsReadAgain();
   let answer;

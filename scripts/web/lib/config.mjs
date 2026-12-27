@@ -23,6 +23,8 @@ export const forecastFixturePath = resolve(
   repositoryRoot,
   "app/src/fixtures/simulated/brauneck_icon_seamless_20260418.json",
 );
+// Sites around the mock location; the nearest lies 120 m north of it, so it has a flag beside the pin of the favorite.
+export const launchSitesFixturePath = resolve(repositoryRoot, "scripts/launch-sites/fixtures/sample.geojson");
 export const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
   latitude: 47.6631,

@@ -30,7 +30,6 @@ export async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
   await enterSelects("a chart tab keeps the focus when the window narrows", () => hashParam("view"), "wind");
 
   // A turned phone: the controls go from the header into the column beside the chart. A week of days.
-  apiMocks.repeatsDay = true;
   const origin = new URL(appUrl).origin;
   await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
   await open("thermic", { width: 390, height: 844 });
@@ -52,7 +51,6 @@ export async function exerciseKeyboardFocus(client, appUrl, apiMocks) {
     },
     "the second day",
   );
-  apiMocks.repeatsDay = false;
 
   let answer;
   // A forecast that arrives while a chart tab has the focus.

@@ -10,7 +10,6 @@ export async function exerciseDayLinks(client, appUrl, apiMocks) {
   const url = forecastUrl(appUrl, MOCK_LOCATION, "thermic");
   const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
   const hasText = (nodes, text) => nodes.some((node) => node.name.includes(text));
-  apiMocks.repeatsDay = true;
   const links = {};
   // Each link is made from the date before the page opens, and [shown] also knows the first day on the page.
   for (const { link, shown, message } of [

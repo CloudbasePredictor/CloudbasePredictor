@@ -62,9 +62,6 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
     source: `{ const now = Date.now.bind(Date); Date.now = () => now() - ${3 * 3_600_000}; }`,
   });
   apiMocks.modelRunClockOffsetMillis = -3 * 3_600_000;
-  // A week, so that the saved forecast has a day after tomorrow; the refresh below answers a week too,
-  // or it would be refused for having fewer days than the saved one.
-  apiMocks.repeatsDay = true;
   await client.send("Page.navigate", { url: `${appUrl}${SHAREABLE_HASH}` });
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast to save");
   await client.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: earlierClock.identifier });
@@ -125,11 +122,5 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
     config.browser.forecastReadyTimeoutMillis,
     "refresh after the network is back",
   );
-  // The checks below expect the recorded day alone again, which a shorter download cannot replace.
-  apiMocks.repeatsDay = false;
-  await leaveApp();
-  await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
-  await client.send("Page.navigate", { url: `${appUrl}${SHAREABLE_HASH}` });
-  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the recorded day again");
   return offlineState;
 }

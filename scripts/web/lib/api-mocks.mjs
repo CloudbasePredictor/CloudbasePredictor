@@ -13,7 +13,7 @@ import {
   withDailyHigh,
 } from "../forecast-fixture.mjs";
 import { MOCK_LOCATION, forecastFixturePath, repositoryRoot } from "./config.mjs";
-import { delay } from "./util.mjs";
+import { pageNow } from "./page-clock.mjs";
 
 const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const GEOCODING_HOST = "geocoding-api.open-meteo.com";
@@ -25,19 +25,6 @@ const MAP_TILE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 // Open-Meteo's metadata file of one model, for example /data/dwd_icon_d2/static/meta.json.
 const MODEL_RUN_PATH = /^\/data\/([a-z0-9_]+)\/static\/meta\.json$/u;
-// Longer than a run of this gate, also on a slow machine.
-const LONGEST_RUN_MILLIS = 6 * 60_000;
-
-// At midnight at the forecast location the app drops the finished day and loads the forecast again. Checks
-// that count requests or choose a day by its place would fail, so a run that would meet midnight starts after it.
-export async function waitOutMidnight() {
-  const forecastBody = forecastFixtureForToday(forecastFixturePath);
-  const dateAt = (millis) => JSON.parse(forecastBody(new Date(millis))).daily.time[0];
-  const endDate = dateAt(Date.now() + LONGEST_RUN_MILLIS);
-  if (dateAt(Date.now()) === endDate) return;
-  console.log("Waiting for midnight at the forecast location");
-  while (dateAt(Date.now()) !== endDate) await delay(1_000);
-}
 
 export function installDeterministicApiMocks(client) {
   if (!existsSync(forecastFixturePath)) {
@@ -50,12 +37,10 @@ export function installDeterministicApiMocks(client) {
     // Requests for the metadata file of a model, which names its latest run, and their paths.
     modelRunRequests: 0,
     modelRunPaths: [],
-    // When the last of them was answered, by the real clock.
-    lastModelRunAtMillis: 0,
-    // The answered run is this much earlier than the real clock, as for a page whose clock is set back.
+    // The answered run is this much later than by the page clock, or earlier for a page whose clock is set back.
     modelRunClockOffsetMillis: 0,
-    // The forecast and the foehn answers are dated this much later than the real clock, for a page whose clock is set
-    // ahead.
+    // The forecast and the foehn answers are dated this much later than the page clock, for a page whose clock is set
+    // further ahead.
     pageClockOffsetMillis: 0,
     // The cell of each requested file of the terrain grid, such as "47/11".
     terrainRequests: [],
@@ -67,16 +52,14 @@ export function installDeterministicApiMocks(client) {
     // null while the forecast may be for any place, as after a tap on a launch site of the live dataset.
     location: MOCK_LOCATION,
     model: "icon_seamless",
-    // The number of days asked for, and answered when there is more than the recorded one.
+    // The number of days that a request must ask for.
     forecastDays: 7,
-    // True to repeat the recorded day also for 7 days.
-    repeatsDay: false,
-    // With several days: the index of one that is much warmer than the others.
+    // The index of a day that is much warmer than the others.
     warmDay: undefined,
     // The daily high in the answers for a model, to tell its forecast from the recorded one.
     dailyHighs: {},
-    // Today at the forecast location. The gate may run over midnight, so never keep this value.
-    get today() { return JSON.parse(forecastBody(gateAnswerDate(this))).daily.time[0]; },
+    // Today at the forecast location.
+    get today() { return JSON.parse(forecastBody(gateAnswerDate(this, pageNow()))).daily.time[0]; },
     // While this promise is pending the forecast gets no answer.
     forecastGate: undefined,
     // "ok", "style-down" or "tiles-down".
@@ -137,8 +120,7 @@ async function fulfillModelRunRequest(client, params, url, state) {
   }
   state.modelRunRequests++;
   state.modelRunPaths.push(metaPath);
-  state.lastModelRunAtMillis = Date.now();
-  const nowSeconds = Math.floor((Date.now() + state.modelRunClockOffsetMillis) / 1_000);
+  const nowSeconds = Math.floor((pageNow() + state.modelRunClockOffsetMillis) / 1_000);
   const availableAt = nowSeconds - 30 * 60;
   const metadata = {
     last_run_initialisation_time: availableAt - 90 * 60,
@@ -169,7 +151,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : foehnPressureBody(url, gateAnswerDate(state));
+    body = isPreflight ? "{}" : foehnPressureBody(url, gateAnswerDate(state, pageNow()));
   } else if (url.hostname === "api.open-meteo.com") {
     validateForecastMockRequest(url, method, state);
     if (!isPreflight) await state.forecastGate;
@@ -178,10 +160,10 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : forecastBody(gateAnswerDate(state));
-    if (!isPreflight && (state.forecastDays > 7 || state.repeatsDay)) {
-      body = repeatForecastDay(body, state.forecastDays, state.warmDay);
-    }
+    // The recorded day again for each day that the request asks for.
+    body = isPreflight ? "{}" : repeatForecastDay(
+      forecastBody(gateAnswerDate(state, pageNow())), Number(url.searchParams.get("forecast_days")), state.warmDay,
+    );
     const dailyHigh = state.dailyHighs[url.searchParams.get("models")];
     if (!isPreflight && dailyHigh !== undefined) body = withDailyHigh(body, dailyHigh);
   } else if (url.hostname === GEOCODING_HOST) {

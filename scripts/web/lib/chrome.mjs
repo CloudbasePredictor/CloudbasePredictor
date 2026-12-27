@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
+import { installPageClock } from "./page-clock.mjs";
 import { delay } from "./util.mjs";
 
 export async function launchChrome(extraArguments = []) {
@@ -112,6 +113,7 @@ export async function openMockedPage(debuggerUrl) {
   client.on("Runtime.exceptionThrown", ({ exceptionDetails }) =>
     errors.push(exceptionDetails?.exception?.description ?? exceptionDetails?.text));
   await Promise.all([
+    installPageClock(client),
     client.send("Page.enable"),
     client.send("Runtime.enable"),
     client.send("DOM.enable"),
