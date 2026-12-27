@@ -161,13 +161,6 @@ jobs:
         with:
           cache-disabled: true
 
-      - name: "TEMP: mark the restored Gradle cache"
-        run: |
-          du -sm ~/.gradle/caches ~/.gradle/wrapper || true
-          find ~/.gradle -type f -exec touch -a -d 2000-01-01 {} + || true
-          touch "$RUNNER_TEMP/gradle-mark"
-          sleep 2
-
       - name: Enable KVM group permissions
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -239,30 +232,6 @@ jobs:
             app/build/reports/release-smoke/
             app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: ignore
-
-      - name: "TEMP: report Gradle cache use"
-        if: always()
-        run: |
-          cd ~/.gradle || exit 0
-          mb() { awk '{s+=$1} END {printf "%d", s/1048576}'; }
-          {
-            echo "### Gradle user home (MB): total / read / written in this job"
-            echo '```text'
-            for d in caches/* caches/9.9.4/* caches/modules-2/files-2.1 caches/modules-2/metadata-* wrapper/* ; do
-              [ -e "$d" ] || continue
-              t=$(find "$d" -type f -printf '%s\n' | mb)
-              r=$(find "$d" -type f -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
-              w=$(find "$d" -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s\n' | mb)
-              echo "$d $t / $r / $w"
-            done
-            echo "-- largest groups written (files-2.1)"
-            find caches/modules-2/files-2.1 -type f -newer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
-              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
-            echo "-- largest groups not read (files-2.1)"
-            find caches/modules-2/files-2.1 -type f ! -anewer "$RUNNER_TEMP/gradle-mark" -printf '%s %P\n' \
-              | awk '{split($2,p,"/"); s[p[1]]+=$1} END {for (g in s) printf "%d %s\n", s[g]/1048576, g}' | sort -rn | head -15
-            echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   fdroid:
     name: F-Droid scanner
