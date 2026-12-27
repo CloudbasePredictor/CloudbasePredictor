@@ -112,8 +112,9 @@ fun CloudbaseWebApp(
         ThemePreference.DARK -> true
     }
     val overlayState = remember { WebOverlayState() }
-    var showFavorites by remember { mutableStateOf(false) }
-    var showShareFavorites by remember { mutableStateOf(false) }
+    // The dialogs belong to the page they opened over: another page in the address closes them.
+    var showFavorites by remember(routeState.destination) { mutableStateOf(false) }
+    var showShareFavorites by remember(routeState.destination) { mutableStateOf(false) }
     val incoming = remember { IncomingFavoritesState(environment.incomingFavorites) }
     // A link of favorites opened the page for its places, not for the list.
     var autoOpenHandled by remember { mutableStateOf(incoming.places != null) }

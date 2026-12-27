@@ -100,6 +100,8 @@ internal actual fun WebMapDestination(
     }
 
     val sheets = rememberWebMapSheets(launchSiteRepository, favoritePlaces, preferences, places)
+    // The map can stay beside a forecast that the address opens, but its sheet does not stay over that forecast.
+    LaunchedEffect(routeState.destination) { sheets.dismiss() }
     val nearMe = rememberNearMeState()
     NearMeEffects(nearMe)
     var mapCenter by remember { mutableStateOf(initialCamera.center()) }
