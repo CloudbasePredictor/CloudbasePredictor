@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class MapStartupRepositoryTest {
+class MapStartupSettingTest {
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -19,20 +19,20 @@ class MapStartupRepositoryTest {
 
     @Test
     fun defaultStartsWithFavorites() {
-        val repository = SharedPrefsMapStartupRepository(userPreferences(FakeSharedPreferences(), backupStore()))
+        val preferences = userPreferences(FakeSharedPreferences(), backupStore())
 
-        assertEquals(true, repository.startWithFavorites.value)
+        assertEquals(true, preferences.startWithFavorites.value)
     }
 
     @Test
     fun setStartWithFavorites_persistsToPreferencesAndBackup() {
         val prefs = FakeSharedPreferences()
         val backupStore = backupStore()
-        val repository = SharedPrefsMapStartupRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        repository.setStartWithFavorites(false)
+        preferences.setStartWithFavorites(false)
 
-        assertEquals(false, repository.startWithFavorites.value)
+        assertEquals(false, preferences.startWithFavorites.value)
         assertEquals(false, prefs.getBoolean("start_with_favorites", true))
         assertEquals(false, backupStore.readStartWithFavorites())
     }
@@ -43,9 +43,9 @@ class MapStartupRepositoryTest {
             edit().putBoolean("start_with_favorites", false).apply()
         }
 
-        val repository = SharedPrefsMapStartupRepository(userPreferences(prefs, backupStore()))
+        val preferences = userPreferences(prefs, backupStore())
 
-        assertEquals(false, repository.startWithFavorites.value)
+        assertEquals(false, preferences.startWithFavorites.value)
     }
 
     @Test
@@ -53,9 +53,9 @@ class MapStartupRepositoryTest {
         val prefs = FakeSharedPreferences()
         val backupStore = backupStore().apply { saveStartWithFavorites(false) }
 
-        val repository = SharedPrefsMapStartupRepository(userPreferences(prefs, backupStore))
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(false, repository.startWithFavorites.value)
+        assertEquals(false, preferences.startWithFavorites.value)
         assertEquals(false, prefs.getBoolean("start_with_favorites", true))
     }
 
@@ -75,13 +75,8 @@ class MapStartupRepositoryTest {
                 .apply()
         }
 
-        val repository = SharedPrefsMapStartupRepository(
-            userPreferences(
-                FakeSharedPreferences(),
-                backupStore(backupPrefs),
-            ),
-        )
+        val preferences = userPreferences(FakeSharedPreferences(), backupStore(backupPrefs))
 
-        assertEquals(true, repository.startWithFavorites.value)
+        assertEquals(true, preferences.startWithFavorites.value)
     }
 }

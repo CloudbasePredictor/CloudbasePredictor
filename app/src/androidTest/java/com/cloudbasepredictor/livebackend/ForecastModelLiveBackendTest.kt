@@ -56,7 +56,7 @@ class ForecastModelLiveBackendTest {
     @Before
     fun setUp() {
         val appGraph = (composeRule.activity.application as CloudbasePredictorApplication).appGraph
-        appGraph.forecastModelRepository.selectModel(startingModel)
+        appGraph.userPreferences.selectForecastModel(startingModel)
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,

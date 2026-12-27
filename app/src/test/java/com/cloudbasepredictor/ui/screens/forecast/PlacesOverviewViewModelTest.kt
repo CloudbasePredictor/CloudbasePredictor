@@ -169,7 +169,6 @@ class PlacesOverviewViewModelTest {
             return ForecastViewModelFixtures.forecastViewModel(
                 repository = repository,
                 clock = clock,
-                models = ForecastViewModelFixtures.SelectedModel(MODEL),
                 favorites = listOf(CURRENT, NEAR, FAR),
                 placesOverviewSource = AppPlacesOverviewSource(
                     forecastRepository = repository,

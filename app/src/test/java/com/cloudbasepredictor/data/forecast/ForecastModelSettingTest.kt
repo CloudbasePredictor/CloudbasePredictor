@@ -6,28 +6,28 @@ import com.cloudbasepredictor.testing.userPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ForecastModelRepositoryTest {
+class ForecastModelSettingTest {
 
     @Test
     fun selectedModel_defaultsToIconSeamless() {
         val prefs = FakeSharedPreferences()
-        val repo = InMemoryForecastModelRepository(userPreferences(prefs))
-        assertEquals(ForecastModel.ICON_SEAMLESS, repo.selectedModel.value)
+        val preferences = userPreferences(prefs)
+        assertEquals(ForecastModel.ICON_SEAMLESS, preferences.forecastModel.value)
     }
 
     @Test
     fun selectModel_updatesFlow() {
         val prefs = FakeSharedPreferences()
-        val repo = InMemoryForecastModelRepository(userPreferences(prefs))
-        repo.selectModel(ForecastModel.ICON_D2)
-        assertEquals(ForecastModel.ICON_D2, repo.selectedModel.value)
+        val preferences = userPreferences(prefs)
+        preferences.selectForecastModel(ForecastModel.ICON_D2)
+        assertEquals(ForecastModel.ICON_D2, preferences.forecastModel.value)
     }
 
     @Test
     fun selectModel_persistsToPrefs() {
         val prefs = FakeSharedPreferences()
-        val repo = InMemoryForecastModelRepository(userPreferences(prefs))
-        repo.selectModel(ForecastModel.ECMWF_IFS)
+        val preferences = userPreferences(prefs)
+        preferences.selectForecastModel(ForecastModel.ECMWF_IFS)
         assertEquals("ecmwf_ifs025", prefs.getString("selected_forecast_model", null))
     }
 
@@ -35,15 +35,15 @@ class ForecastModelRepositoryTest {
     fun loadFromPrefs_restoresSavedModel() {
         val prefs = FakeSharedPreferences()
         prefs.edit().putString("selected_forecast_model", "icon_d2").apply()
-        val repo = InMemoryForecastModelRepository(userPreferences(prefs))
-        assertEquals(ForecastModel.ICON_D2, repo.selectedModel.value)
+        val preferences = userPreferences(prefs)
+        assertEquals(ForecastModel.ICON_D2, preferences.forecastModel.value)
     }
 
     @Test
     fun loadFromPrefs_unknownApiName_fallsToDefaultModel() {
         val prefs = FakeSharedPreferences()
         prefs.edit().putString("selected_forecast_model", "unknown_model").apply()
-        val repo = InMemoryForecastModelRepository(userPreferences(prefs))
-        assertEquals(ForecastModel.ICON_SEAMLESS, repo.selectedModel.value)
+        val preferences = userPreferences(prefs)
+        assertEquals(ForecastModel.ICON_SEAMLESS, preferences.forecastModel.value)
     }
 }

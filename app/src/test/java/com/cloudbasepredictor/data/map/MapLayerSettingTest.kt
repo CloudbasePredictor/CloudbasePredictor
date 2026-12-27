@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class MapLayerRepositoryTest {
+class MapLayerSettingTest {
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -35,11 +35,9 @@ class MapLayerRepositoryTest {
             saveMapLayer(MapLayerPreference.NASA_GIBS)
         }
 
-        val repo = SharedPrefsMapLayerRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(MapLayerPreference.OPENFREEMAP, repo.selectedLayer.value)
+        assertEquals(MapLayerPreference.OPENFREEMAP, preferences.mapLayer.value)
     }
 
     @Test
@@ -49,11 +47,9 @@ class MapLayerRepositoryTest {
             saveMapLayer(MapLayerPreference.NASA_GIBS)
         }
 
-        val repo = SharedPrefsMapLayerRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(MapLayerPreference.NASA_GIBS, repo.selectedLayer.value)
+        assertEquals(MapLayerPreference.NASA_GIBS, preferences.mapLayer.value)
         assertEquals("NASA_GIBS", prefs.getString("map_layer", null))
     }
 
@@ -73,24 +69,20 @@ class MapLayerRepositoryTest {
                 .apply()
         }
 
-        val repo = SharedPrefsMapLayerRepository(
-            preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json)),
-        )
+        val preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json))
 
-        assertEquals(MapLayerPreference.OPENFREEMAP, repo.selectedLayer.value)
+        assertEquals(MapLayerPreference.OPENFREEMAP, preferences.mapLayer.value)
     }
 
     @Test
     fun setMapLayerPersistsToLocalPrefsAndBackup() {
         val prefs = FakeSharedPreferences()
         val backupStore = FavoritePlacesBackupStore(FakeSharedPreferences(), json)
-        val repo = SharedPrefsMapLayerRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        repo.selectLayer(MapLayerPreference.ESRI_WORLD_IMAGERY)
+        preferences.selectMapLayer(MapLayerPreference.ESRI_WORLD_IMAGERY)
 
-        assertEquals(MapLayerPreference.ESRI_WORLD_IMAGERY, repo.selectedLayer.value)
+        assertEquals(MapLayerPreference.ESRI_WORLD_IMAGERY, preferences.mapLayer.value)
         assertEquals("ESRI_WORLD_IMAGERY", prefs.getString("map_layer", null))
         assertEquals(MapLayerPreference.ESRI_WORLD_IMAGERY, backupStore.readMapLayer())
     }

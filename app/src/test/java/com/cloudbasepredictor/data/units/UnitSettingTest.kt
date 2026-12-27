@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class UnitSettingsRepositoryTest {
+class UnitSettingTest {
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -23,12 +23,10 @@ class UnitSettingsRepositoryTest {
             saveUnitPreset(UnitPreset.IMPERIAL)
         }
 
-        val repo = SharedPrefsUnitSettingsRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(UnitPreset.METRIC_MPS, repo.unitPreset.value)
-        assertEquals(WindSpeedUnit.MPS, repo.displayUnits.value.windSpeed)
+        assertEquals(UnitPreset.METRIC_MPS, preferences.unitPreset.value)
+        assertEquals(WindSpeedUnit.MPS, preferences.displayUnits.value.windSpeed)
     }
 
     @Test
@@ -38,11 +36,9 @@ class UnitSettingsRepositoryTest {
             saveUnitPreset(UnitPreset.AVIATION)
         }
 
-        val repo = SharedPrefsUnitSettingsRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        assertEquals(UnitPreset.AVIATION, repo.unitPreset.value)
+        assertEquals(UnitPreset.AVIATION, preferences.unitPreset.value)
         assertEquals("AVIATION", prefs.getString("unit_preset", null))
     }
 
@@ -62,25 +58,21 @@ class UnitSettingsRepositoryTest {
                 .apply()
         }
 
-        val repo = SharedPrefsUnitSettingsRepository(
-            preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json)),
-        )
+        val preferences = userPreferences(FakeSharedPreferences(), FavoritePlacesBackupStore(backupPrefs, json))
 
-        assertEquals(UnitPreset.METRIC_KMH, repo.unitPreset.value)
-        assertEquals(WindSpeedUnit.KMH, repo.displayUnits.value.windSpeed)
+        assertEquals(UnitPreset.METRIC_KMH, preferences.unitPreset.value)
+        assertEquals(WindSpeedUnit.KMH, preferences.displayUnits.value.windSpeed)
     }
 
     @Test
     fun setUnitPresetPersistsToLocalPrefsAndBackup() {
         val prefs = FakeSharedPreferences()
         val backupStore = FavoritePlacesBackupStore(FakeSharedPreferences(), json)
-        val repo = SharedPrefsUnitSettingsRepository(
-            preferences = userPreferences(prefs, backupStore),
-        )
+        val preferences = userPreferences(prefs, backupStore)
 
-        repo.setUnitPreset(UnitPreset.IMPERIAL)
+        preferences.selectUnitPreset(UnitPreset.IMPERIAL)
 
-        assertEquals(UnitPreset.IMPERIAL, repo.unitPreset.value)
+        assertEquals(UnitPreset.IMPERIAL, preferences.unitPreset.value)
         assertEquals("IMPERIAL", prefs.getString("unit_preset", null))
         assertEquals(UnitPreset.IMPERIAL, backupStore.readUnitPreset())
     }
