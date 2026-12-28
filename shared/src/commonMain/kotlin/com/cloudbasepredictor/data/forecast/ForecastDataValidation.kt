@@ -110,5 +110,5 @@ private fun HourlyPoint.hasRenderableWindInputs(): Boolean {
     return hasSurfaceWind || hasPressureLevelWind
 }
 
-private const val FIRST_FORECAST_HOUR = 6
-private const val LAST_FORECAST_HOUR = 22
+internal const val FIRST_FORECAST_HOUR = 6
+internal const val LAST_FORECAST_HOUR = 22

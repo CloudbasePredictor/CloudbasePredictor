@@ -16,11 +16,13 @@
 //
 // It also watches the age of the launch-site dataset the site serves. A deploy reuses the published
 // dataset when ParaglidingEarth is unavailable (restore-deployed-snapshot.mjs), which keeps deploys
-// working but would otherwise let the dataset age forever without anyone noticing.
+// working but would otherwise let the dataset age forever without anyone noticing. While ParaglidingEarth
+// itself does not answer, an old dataset is the best there is and passes.
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
+import { isSourceAnswering } from "../launch-sites/build-snapshot.mjs";
 import { snapshotAgeDays } from "../launch-sites/restore-deployed-snapshot.mjs";
 
 const siteUrl = (process.env.SITE_URL ?? "https://cloudbasepredictor.github.io/CloudbasePredictor")
@@ -115,7 +117,8 @@ async function findSiteProblem() {
 
 /**
  * Returns the lines of a failure message when the launch-site dataset on the live site is missing,
- * unreadable or older than the limit; otherwise logs its age and returns null.
+ * unreadable, or older than the limit although ParaglidingEarth answers; otherwise logs its age and
+ * returns null.
  */
 async function findSnapshotProblem() {
   let response;
@@ -144,13 +147,21 @@ async function findSnapshotProblem() {
     console.log("\nPASS  The live launch-site dataset is within the age limit.");
     return null;
   }
+  if (!(await isSourceAnswering())) {
+    console.log(
+      `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but ParaglidingEarth does not answer: ` +
+        "the site keeps its last good copy.",
+    );
+    return null;
+  }
   return [
     `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`,
     `It was generated ${manifest.generatedAt}; the weekly refresh has not produced a newer one since.`,
-    "Deploys keep working because they reuse the published dataset, so nothing else turns red.",
+    "ParaglidingEarth answers now. Deploys reuse the published dataset, so nothing else turns red.",
     "",
     "Check the latest 'Refresh launch-site snapshot' and 'Deploy Web to GitHub Pages' runs:",
-    "ParaglidingEarth may be unavailable, or the scheduled refresh workflow may be disabled.",
+    "a deploy may not have run since ParaglidingEarth came back, its answer may have changed, or the",
+    "scheduled refresh workflow may be disabled.",
   ];
 }
 

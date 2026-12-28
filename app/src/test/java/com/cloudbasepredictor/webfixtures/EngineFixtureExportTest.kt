@@ -1,16 +1,11 @@
 package com.cloudbasepredictor.webfixtures
 
+import com.cloudbasepredictor.data.forecast.thermalsOfDay
 import com.cloudbasepredictor.data.remote.HourlyForecastData
-import com.cloudbasepredictor.data.remote.HourlyPoint
 import com.cloudbasepredictor.data.remote.OpenMeteoHourlyForecastResponse
 import com.cloudbasepredictor.data.remote.toHourlyForecastData
-import com.cloudbasepredictor.domain.forecast.ProfileLevel
-import com.cloudbasepredictor.domain.forecast.SurfaceHeatingInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
-import com.cloudbasepredictor.domain.forecast.ThermalForecastInput
 import com.cloudbasepredictor.domain.forecast.ThermalForecastResult
-import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
-import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -22,7 +17,7 @@ import java.io.File
 /**
  * Exports the golden fixture that locks the Kotlin forecast pipeline (the
  * conversion plus the engine). The canonical copy lives in
- * `engine/src/commonTest/resources/` and backs the `:engine` golden tests on
+ * `shared/src/commonTest/resources/` and backs the `:shared` golden test on
  * every target.
  *
  * The exported JSON contains:
@@ -76,112 +71,16 @@ class EngineFixtureExportTest {
         val expected = outFile.readText()
         assertEquals(
             "Engine golden fixture is out of date. Delete ${outFile.path} or run with " +
-                "-DupdateEngineFixtures=true to regenerate, then rerun the :engine golden tests.",
+                "-DupdateEngineFixtures=true to regenerate, then rerun the :shared golden test.",
             expected.trim(),
             actualJson.trim(),
         )
     }
 
-    // ── Pipeline drivers: mirror ForecastChartBuilders.buildThermicChartFromData ──
-
-    private fun buildThermalForecasts(hourlyData: HourlyForecastData): List<ThermalForecastEntry> {
-        val entries = mutableListOf<ThermalForecastEntry>()
-        forEachDaytimeHour(hourlyData) {
-            hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput ->
-            val forecast = ThermalForecastEngine.analyze(
-                ThermalForecastInput(
-                    profile = profile,
-                    surfaceTemperatureC = surfaceTemp,
-                    surfaceDewPointC = surfaceDew,
-                    surfacePressureHpa = surfacePressure,
-                    elevationKm = elevationKm,
-                    heatingInput = heatingInput,
-                    modelCapeJKg = hp.capeJKg?.toFloat(),
-                    modelCinJKg = hp.convectiveInhibitionJKg?.toFloat(),
-                    liftedIndexC = hp.liftedIndexC?.toFloat(),
-                    boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
-                ),
-            ) ?: return@forEachDaytimeHour
-            entries += ThermalForecastEntry(hp.date, hp.hour, forecast.toDto())
+    private fun buildThermalForecasts(hourlyData: HourlyForecastData): List<ThermalForecastEntry> =
+        hourlyData.pointsByDate().keys.indices.flatMap(hourlyData::thermalsOfDay).mapNotNull { hour ->
+            hour.result?.let { ThermalForecastEntry(hour.point.date, hour.point.hour, it.toDto()) }
         }
-        return entries
-    }
-
-    private inline fun forEachDaytimeHour(
-        hourlyData: HourlyForecastData,
-        block: (
-            hp: HourlyPoint,
-            profile: List<ProfileLevel>,
-            surfaceTemp: Float,
-            surfaceDew: Float,
-            surfacePressure: Float,
-            elevationKm: Float,
-            heatingInput: SurfaceHeatingInput,
-        ) -> Unit,
-    ) {
-        val pointsByDate = hourlyData.pointsByDate()
-        val dates = pointsByDate.keys.sorted()
-        val elevation = hourlyData.elevation ?: 0.0
-        val elevationKm = elevation.toFloat() / 1000f
-
-        dates.forEach { dateKey ->
-            val dayPoints = pointsByDate[dateKey] ?: return@forEach
-            val dayPointsByHour = dayPoints.associateBy { it.hour }
-            val daytimePoints = dayPoints.filter { it.hour in 6..22 }
-
-            daytimePoints.forEach dayLoop@{ hp ->
-                val surfaceTemp = hp.temperature2mC?.toFloat() ?: return@dayLoop
-                val surfaceDew = hp.dewPoint2mC?.toFloat() ?: return@dayLoop
-                val surfacePressure = hp.surfacePressureHpa?.toFloat()
-                    ?: estimateSurfacePressure(elevation)
-
-                val pressureProfile = hp.pressureLevels
-                    .filter { it.geopotentialHeightM != null }
-                    .map { pl ->
-                        ProfileLevel(
-                            pressureHpa = pl.pressureHpa.toFloat(),
-                            temperatureC = pl.temperatureC.toFloat(),
-                            dewPointC = pl.dewPointC?.toFloat(),
-                            heightKm = (pl.geopotentialHeightM!! / 1000.0).toFloat(),
-                            windSpeedKmh = pl.windSpeedKmh?.toFloat(),
-                            isSynthetic = pl.isSynthetic,
-                        )
-                    }
-                    .sortedByDescending { it.pressureHpa }
-
-                val profile = buildList {
-                    add(
-                        ProfileLevel(
-                            pressureHpa = surfacePressure,
-                            temperatureC = surfaceTemp,
-                            dewPointC = surfaceDew,
-                            heightKm = elevationKm,
-                            windSpeedKmh = hp.windSpeed10mKmh?.toFloat(),
-                            isSynthetic = false,
-                        ),
-                    )
-                    addAll(pressureProfile)
-                }.sortedByDescending { it.pressureHpa }
-
-                if (profile.size < 2) return@dayLoop
-
-                val heatingInput = SurfaceHeatingInput(
-                    solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
-                    shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
-                    previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
-                        ?.shortwaveRadiationWm2
-                        ?.toFloat(),
-                    cloudCoverLowPercent = hp.cloudCoverLowPercent?.toFloat(),
-                    cloudCoverMidPercent = hp.cloudCoverMidPercent?.toFloat(),
-                    cloudCoverHighPercent = hp.cloudCoverHighPercent?.toFloat(),
-                    precipitationMm = hp.precipitationMm?.toFloat(),
-                    isDay = hp.isDay?.let { it > 0.5 },
-                )
-
-                block(hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput)
-            }
-        }
-    }
 
     private fun resolveAssetFile(assetName: String): File {
         val candidates = listOf(
@@ -192,12 +91,12 @@ class EngineFixtureExportTest {
             ?: error("Could not locate the recorded fixture $assetName from ${File(".").absolutePath}")
     }
 
-    /** The engine commonTest resource is the canonical output. */
+    /** The commonTest resource of :shared is the canonical output. */
     private fun resolveFixtureOutputFile(): File {
         val repoRoot = generateSequence(File(".").absoluteFile) { it.parentFile }
-            .firstOrNull { File(it, "engine/src/commonTest").exists() }
-            ?: error("Could not locate the engine/ module from ${File(".").absolutePath}")
-        return File(repoRoot, "engine/src/commonTest/resources/brauneck_icon_seamless.json")
+            .firstOrNull { File(it, "shared/src/commonTest").exists() }
+            ?: error("Could not locate the shared/ module from ${File(".").absolutePath}")
+        return File(repoRoot, "shared/src/commonTest/resources/brauneck_icon_seamless.json")
     }
 }
 

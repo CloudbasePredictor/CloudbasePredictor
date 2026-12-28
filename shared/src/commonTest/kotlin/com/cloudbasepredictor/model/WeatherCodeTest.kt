@@ -14,6 +14,20 @@ class WeatherCodeTest {
     }
 
     @Test
+    fun condition_tellsClearPartlyCloudyAndOvercastSkiesApart() {
+        assertEquals(
+            listOf(
+                WeatherCondition.CLEAR_SKY,
+                WeatherCondition.PARTLY_CLOUDY,
+                WeatherCondition.PARTLY_CLOUDY,
+                WeatherCondition.OVERCAST,
+            ),
+            (0..3).map(WeatherCode::condition),
+        )
+        assertEquals("Overcast", WeatherCode.present(3).label)
+    }
+
+    @Test
     fun present_returnsCloudyForGroupedCloudCodes() {
         val presentation = WeatherCode.present(2)
 

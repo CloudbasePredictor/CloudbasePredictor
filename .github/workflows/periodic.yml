@@ -235,22 +235,9 @@ jobs:
     name: F-Droid scanner
     needs: plan
     if: contains(needs.plan.outputs.checks, ' fdroid ')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      # The hash-pinned fdroidserver lock files are resolved for CPython 3.12 and 3.13.
-      - name: Set up Python 3.13
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - name: Scan the source as F-Droid would
-        run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
+    permissions:
+      contents: read
+    uses: ./.github/workflows/fdroid-scan.yml
 
   # F-Droid's own build of the newest recipe entry for one ABI, pointed at this commit, in F-Droid's
   # buildserver image: OpenJDK 21 only, no toolchain auto-provisioning, prebuild and source scanner.

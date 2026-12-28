@@ -10,9 +10,10 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
-| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests, engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`: the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
+| `F-Droid scanner` | `fdroid-scan.yml`: F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), which refuses non-free dependencies, bundled binaries and archives. It downloads fdroidserver from PyPI and the current signatures from GitLab Pages (three attempts); when a download fails the job fails without a scan, so re-run it. F-Droid's build is not part of it: see `fdroid` below |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
 
@@ -36,13 +37,13 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 
 | Check id | What it runs |
 |---|---|
-| `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator. `LargeScreenLayoutTest` renders the real app shell in the windows of phones on their side, foldables, tablets and a split screen (`testutil/LargeWindow.kt`) with `DeviceConfigurationOverride.WindowSize`, the emulator turned to the window's orientation, and checks the layout the window asks for: the rail, the panes, the controls inside their pane, the chart height, the place name and the system bars |
+| `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator. `LargeScreenLayoutTest` renders the real app shell in the windows of phones on their side, foldables, tablets and a split screen (`testutil/LargeWindow.kt`) with `DeviceConfigurationOverride.WindowSize`, the device turned to the window's orientation, and checks the layout the window asks for: the rail, the panes, the controls inside their pane, the chart height, the place name and the system bars |
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The one image with the real map, `map_selected_point.png`, is shown but not compared, since its tiles arrive at different times. The report never fails the job |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact, with the same report as `design-screenshots-report` |
 | `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
-| `fdroid` | F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
+| `fdroid` | the F-Droid scanner of every pull request (`fdroid-scan.yml`) again, with the signatures of the day, and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
 The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that an update keeps saved data:
@@ -71,7 +72,7 @@ checks and, optionally, a test filter for the emulator checks (the runner's `cla
 
 ```bash
 gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
-  -f tests="com.cloudbasepredictor.ui.screens.map.MapScreenTest"
+  -f tests="com.cloudbasepredictor.ui.screens.map.MapGesturesTest"
 gh workflow run periodic.yml --ref <branch> -f checks="screenshots" \
   -f tests="com.cloudbasepredictor.screenshot.ScreenshotCaptureTest#captureStuveForecast"
 gh workflow run periodic.yml --ref <branch>            # every check except live-backend
@@ -133,8 +134,25 @@ gh workflow run open-meteo-check.yml -f request=icon_seamless
 ## Release (`.github/workflows/release.yml`)
 
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
-version files and runs the F-Droid scanner. Only then does the `build-release` job, in the
+version files and runs the F-Droid scanner (`fdroid-scan.yml`). Only then does the `build-release` job, in the
 `release` environment, build and sign the artifacts without any Gradle cache. See `RELEASE.md`.
+
+## Screen tests on the host
+
+The tests in `app/src/sharedTest` run twice: with the unit tests on the JVM (Robolectric, in every pull
+request) and with the instrumented suite on the emulator. `app/src/test/resources/robolectric.properties`
+sets the Android version and the screen, a small phone.
+
+A new test of a single screen or view goes there, with `@RunWith(AndroidJUnit4::class)`. `app/src/androidTest`
+is for what needs a device: the real map, permissions, system bars, the keyboard, system gestures, the
+database and the whole app. A class that needs both is split. On the host:
+
+- There is no native map: wrap the content in `LocalInspectionMode provides true`, which leaves the map out.
+- Nothing is drawn until the test takes an image (`captureToImage()`).
+- `requestedOrientation` does nothing; `turnHost` (`testutil`) turns the host and the device alike.
+- A text longer than the small screen needs `performScrollTo()` before `assertIsDisplayed()`.
+
+Run them alone with `./gradlew :app:testDebugUnitTest --tests '*ScreenLayoutTest'`.
 
 ## Dependency downloads
 
@@ -188,7 +206,7 @@ bash scripts/android/check-16kb.sh app/build/outputs/apk/release/*.apk app/build
 bash scripts/android/check-permissions.sh app/build/outputs/apk/release/*.apk
 
 # With an emulator running:
-TESTS=com.cloudbasepredictor.ui.screens.map.MapScreenTest bash scripts/ci/emulator-check.sh instrumented
+TESTS=com.cloudbasepredictor.ui.screens.map.MapGesturesTest bash scripts/ci/emulator-check.sh instrumented
 bash scripts/ci/emulator-check.sh release-smoke   # needs python3; output in app/build/reports/release-smoke/
 
 # Needs CPython 3.12 or 3.13 (PYTHON=python3.13 to choose one):

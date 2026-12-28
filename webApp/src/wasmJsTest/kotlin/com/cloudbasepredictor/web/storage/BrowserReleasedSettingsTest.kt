@@ -3,14 +3,14 @@
 package com.cloudbasepredictor.web.storage
 
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
+import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
+import com.cloudbasepredictor.data.forecast.MIN_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MIN_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.web.i18n.WebLanguages
 import kotlin.test.Test
 import kotlin.test.assertEquals

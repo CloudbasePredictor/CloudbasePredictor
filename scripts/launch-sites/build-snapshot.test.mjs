@@ -4,6 +4,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
+import { execFile } from "node:child_process";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
 import { buildSnapshot, writeSnapshot } from "./build-snapshot.mjs";
@@ -160,3 +162,32 @@ test("verifySnapshot reports ok:false with a missing-file error when a tile file
     `expected a missing-file error, got: ${JSON.stringify(result.errors)}`,
   );
 });
+
+for (const { name, status, output } of [
+  { name: "an outage of the source is told apart", status: 503, output: "source=unavailable\n" },
+  { name: "an unusable answer of the source is no outage", status: 200, output: "" },
+  { name: "a refused request is no outage", status: 404, output: "" },
+]) {
+  test(name, async (t) => {
+    const dir = await makeTempDir();
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const outputFile = path.join(dir, "outputs");
+    await writeFile(outputFile, "");
+    const server = createServer((_, response) => response.writeHead(status).end("<html></html>"));
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+
+    const exitCode = await new Promise((resolve) => {
+      execFile(process.execPath, [path.join(__dirname, "build-snapshot.mjs"), "--output", path.join(dir, "snapshot")], {
+        env: {
+          PATH: process.env.PATH,
+          GITHUB_OUTPUT: outputFile,
+          PARAGLIDING_EARTH_SNAPSHOT_URL: `http://127.0.0.1:${server.address().port}/`,
+        },
+      }, (error) => resolve(error?.code ?? 0));
+    });
+
+    assert.equal(exitCode, 1);
+    assert.equal(await readFile(outputFile, "utf8"), output);
+  });
+}

@@ -165,6 +165,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">ท้องฟ้าแจ่มใส</string>
     <string name="weather_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="weather_overcast">มีเมฆเต็มท้องฟ้า</string>
     <string name="weather_fog">หมอก</string>
     <string name="weather_drizzle">ฝนละออง</string>
     <string name="weather_rain">ฝน</string>

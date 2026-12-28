@@ -2,6 +2,7 @@
 
 package com.cloudbasepredictor.web.forecast
 
+import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.web.map.rememberWebRestingMapLoader
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,6 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
-import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastErrorUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastLoadingUiState

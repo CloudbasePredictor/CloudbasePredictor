@@ -9,6 +9,7 @@
 // bundles and loads at runtime.
 
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { appendFileSync } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import process from "node:process";
@@ -22,6 +23,7 @@ const USER_AGENT =
   "CloudbasePredictor/launch-sites-snapshot (+https://github.com/CloudbasePredictor/CloudbasePredictor)";
 const MAX_RESPONSE_BYTES = 100 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 90_000;
+const PROBE_TIMEOUT_MS = 30_000;
 const MAX_FETCH_ATTEMPTS = 3;
 const TILE_SIZE_DEGREES = 2;
 const DATASET_ID_LENGTH = 32;
@@ -280,14 +282,17 @@ async function fetchLiveFeatureCollection() {
   const url = process.env.PARAGLIDING_EARTH_SNAPSHOT_URL || LIVE_URL;
 
   let lastError;
+  let isUnavailable = false;
   for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt += 1) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    isUnavailable = true;
     try {
       const response = await fetch(url, {
         signal: controller.signal,
         headers: { "User-Agent": USER_AGENT },
       });
+      isUnavailable = isOutage(response.status);
       if (!response.ok) {
         throw new Error(`ParaglidingEarth request failed with HTTP ${response.status} ${response.statusText}`);
       }
@@ -311,7 +316,31 @@ async function fetchLiveFeatureCollection() {
     `Failed to fetch ParaglidingEarth launch sites after ${MAX_FETCH_ATTEMPTS} attempts: ${
       lastError?.message ?? lastError
     }`,
+    { cause: { isUnavailable } },
   );
+}
+
+/** Whether an HTTP status says that the service is down or busy, not that the request is wrong. */
+function isOutage(status) {
+  return status >= 500 || status === 429;
+}
+
+/** Asks for the sites of a small area: false when ParaglidingEarth gives no answer or an outage status. */
+export async function isSourceAnswering() {
+  const url = new URL(process.env.PARAGLIDING_EARTH_SNAPSHOT_URL || LIVE_URL);
+  for (const [side, degrees] of Object.entries({ north: 47.7, south: 47.6, west: 11.4, east: 11.6 })) {
+    url.searchParams.set(side, String(degrees));
+  }
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+      headers: { "User-Agent": USER_AGENT },
+    });
+    await response.body?.cancel();
+    return !isOutage(response.status);
+  } catch {
+    return false;
+  }
 }
 
 function parseArgs(argv) {
@@ -353,6 +382,10 @@ const isMainModule = process.argv[1] !== undefined && import.meta.url === pathTo
 if (isMainModule) {
   main().catch((error) => {
     console.error(error?.stack || error?.message || String(error));
+    // web-verify.yml: an outage of the source is no defect of the build.
+    if (error?.cause?.isUnavailable && process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, "source=unavailable\n");
+    }
     process.exitCode = 1;
   });
 }

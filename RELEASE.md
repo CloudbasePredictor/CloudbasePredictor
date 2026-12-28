@@ -300,8 +300,8 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
 
 1. Checks that the tag matches `cloudbaseVersionName` and that the version code,
    changelog and F-Droid metadata agree with it
-2. Runs the Android gates of every pull request (`android-verify.yml`) and the
-   F-Droid scanner on the tagged commit
+2. Runs the Android gates (`android-verify.yml`) and the F-Droid scanner
+   (`fdroid-scan.yml`) of every pull request on the tagged commit
 3. In the `release` environment, without any build cache, builds signed ABI
    APKs and AAB, and verifies that all of them are signed by one certificate
    (the expected one, when `RELEASE_CERT_SHA256` is set)
