@@ -17,7 +17,7 @@ import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import androidx.compose.ui.tooling.preview.Preview
 
-/** [isOnHatching] puts the text on a plain background, over the lines of a chart without data. */
+/** [isOnHatching] puts the text on a plain background, over the lines of a chart without data or over a map. */
 @Composable
 fun ForecastInformationView(
     message: String,

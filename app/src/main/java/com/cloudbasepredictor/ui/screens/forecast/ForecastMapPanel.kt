@@ -355,8 +355,9 @@ fun ForecastMapPanel(
                         when {
                             mapLoadError != null -> ForecastInformationView(
                                 message = mapUnavailableMessage,
+                                isOnHatching = true,
                             )
-                            loader.isTooClose -> ForecastInformationView(message = tooCloseMessage)
+                            loader.isTooClose -> ForecastInformationView(message = tooCloseMessage, isOnHatching = true)
                         }
                     }
                 }
