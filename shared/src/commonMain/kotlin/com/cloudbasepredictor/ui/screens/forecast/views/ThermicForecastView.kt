@@ -449,8 +449,6 @@ private fun ThermicForecastGrid(
                     )
                 }
 
-            val thermalTopColor = Color(0xFFE07020)
-
             displayChart.timeSlots.forEachIndexed { index, minute ->
                 val diag = diagnosticsBySlot[minute] ?: return@forEachIndexed
                 val columnLeft = plotLeft + (index * columnWidth)
@@ -462,14 +460,7 @@ private fun ThermicForecastGrid(
                 if (rangeHighKm > rangeLowKm + ALTITUDE_EPSILON) {
                     val rangeTopY = altitudeToY(rangeHighKm, elevationKm, effectiveTopAltitudeKm, plotTop, plotBottom)
                     val rangeBottomY = altitudeToY(rangeLowKm, elevationKm, effectiveTopAltitudeKm, plotTop, plotBottom)
-                    drawHatchedVerticalBand(
-                        left = bandLeft,
-                        top = rangeTopY,
-                        right = bandRight,
-                        bottom = rangeBottomY,
-                        fillColor = thermalTopColor.copy(alpha = 0.12f),
-                        hatchColor = thermalTopColor.copy(alpha = 0.30f),
-                    )
+                    drawThermalTopRange(left = bandLeft, top = rangeTopY, right = bandRight, bottom = rangeBottomY)
                 }
             }
 
@@ -587,7 +578,7 @@ private fun ThermicForecastGrid(
                 val halfMark = Offset(columnWidth / 4f, 0f)
                 val line = points.singleOrNull()?.let { listOf(it - halfMark, it + halfMark) } ?: points
                 line.zipWithNext { start, end ->
-                    drawLine(color = thermalTopColor, start = start, end = end, strokeWidth = topLineWidth)
+                    drawLine(color = THERMAL_TOP_COLOR, start = start, end = end, strokeWidth = topLineWidth)
                 }
             }
 
@@ -1050,6 +1041,20 @@ private fun yToAltitude(
     val normalizedAltitude = (plotBottom - y) / (plotBottom - plotTop)
     return minAltitudeKm + normalizedAltitude * (maxAltitudeKm - minAltitudeKm)
 }
+
+/** The line of the expected thermal top and the hatch of its range. */
+internal val THERMAL_TOP_COLOR = Color(0xFFE07020)
+
+/** The range in which the thermal top of a column may lie; the help shows a sample of it. */
+internal fun DrawScope.drawThermalTopRange(left: Float, top: Float, right: Float, bottom: Float) =
+    drawHatchedVerticalBand(
+        left = left,
+        top = top,
+        right = right,
+        bottom = bottom,
+        fillColor = THERMAL_TOP_COLOR.copy(alpha = 0.12f),
+        hatchColor = THERMAL_TOP_COLOR.copy(alpha = 0.30f),
+    )
 
 private fun DrawScope.drawHatchedVerticalBand(
     left: Float,

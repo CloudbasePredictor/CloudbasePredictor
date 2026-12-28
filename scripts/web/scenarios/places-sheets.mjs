@@ -22,6 +22,8 @@ import { delay } from "../lib/util.mjs";
 // its card, and Clear empties it.
 export async function exercisePlacesSheets(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
+  // A British browser: English with a 24-hour clock.
+  await client.send("Emulation.setLocaleOverride", { locale: "en-GB" });
   // Best Effort as the model of new places, chosen in the settings: the forecast of a site below must ask for it.
   await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), PHONE_SIZE);
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast before the settings");
@@ -144,6 +146,11 @@ export async function exercisePlacesSheets(client, appUrl, apiMocks) {
     "Recent lists the place whose forecast was opened first",
     newestName?.startsWith(`${recentName} `) === true,
     `${recentName}: ${newestName}`,
+  );
+  check(
+    "a British browser shows the time in Recent by the 24-hour clock",
+    /\b\d{2}:\d{2}\b/u.test(newestName ?? "") && !/[AP]M/iu.test(newestName.slice(recentName.length)),
+    newestName,
   );
   await clickAccessibleControl(client, "Clear", timeout);
   await waitForAccessibility(

@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cloudbasepredictor.ui.screens.forecast.rememberStuveAltitudeZoom
 import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
 import com.cloudbasepredictor.model.ForecastMapLocation
@@ -56,6 +57,7 @@ import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.forecast.WebPlaceListActions
+import com.cloudbasepredictor.web.forecast.LocalWebTimeFormat
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
@@ -153,6 +155,7 @@ fun CloudbaseWebApp(
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
+            LocalWebTimeFormat provides mapPlaces.timeFormat,
             LocalWebOverlayState provides overlayState,
         ) {
         Surface(modifier = modifier.fillMaxSize()) {
@@ -392,7 +395,7 @@ private fun DestinationContent(content: WebAppContent) {
             onStartWithFavoritesChanged = environment.preferences::setStartWithFavorites,
             onForecastModelSelected = { model ->
                 environment.preferences.selectForecastModel(model)
-                navigation.onNavigate(route.copy(model = model, dayIndex = 0, selectedDate = null))
+                navigation.onNavigate(route.copy(model = model))
             },
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
             onShowFoehnChanged = environment.preferences::setShowFoehn,
@@ -448,6 +451,10 @@ private fun WebPanes(content: WebAppContent) {
                 onFavoriteLocationsClick = content.onFavoritesClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                stuveZoom = rememberStuveAltitudeZoom(
+                    environment.chartViewportStore::readStuveTopAltitudeKm,
+                    environment.chartViewportStore::writeStuveTopAltitudeKm,
+                ),
                 stuveHours = environment.stuveHours,
                 terrainMessages = environment.terrainMessages,
                 onOpenMap = navigation::openMap,

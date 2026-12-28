@@ -1,9 +1,11 @@
-import { openSharedForecast } from "../lib/app.mjs";
-import { check } from "../lib/checks.mjs";
-import { config } from "../lib/config.mjs";
+import { findChart, openSharedForecast } from "../lib/app.mjs";
+import { check, checkEventually } from "../lib/checks.mjs";
+import { SHAREABLE_HASH, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
   clickAccessibleControl,
+  clickControlWithMouse,
+  evaluate,
   findAccessibleControl,
   reloadCurrentPage,
   waitForAccessibility,
@@ -41,5 +43,21 @@ export async function exerciseLanguage(client, appUrl) {
     "German interface after reload",
   ));
   check("interface language survives reload", languageState.germanAfterReload);
+
+  // The help writes the model run by the clock of the app: German has no AM and PM, even in an American browser.
+  await evaluate(client, `location.hash = ${JSON.stringify(SHAREABLE_HASH)}`);
+  await waitForAccessibility(
+    client,
+    (nodes) => findChart(nodes, "Das Thermikprofil ist für den gewählten Höhenbereich bereit.") !== undefined,
+    config.browser.forecastReadyTimeoutMillis,
+    "German forecast",
+  );
+  await clickControlWithMouse(client, "Vorhersagehilfe öffnen", config.browser.interactionTimeoutMillis);
+  await checkEventually(
+    "the German help writes the model run by the 24-hour clock",
+    async () => (await accessibilitySnapshot(client)).map(({ name }) => name.trim())
+      .find((name) => name.startsWith("Modelllauf - ")),
+    (row) => /^Modelllauf - \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} \(ICON D2\)$/u.test(row ?? ""),
+  );
   return languageState;
 }

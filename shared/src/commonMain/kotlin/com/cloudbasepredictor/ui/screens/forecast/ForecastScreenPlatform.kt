@@ -15,7 +15,9 @@ import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandl
 interface ForecastScreenPlatform {
     val overlayBackHandler: ForecastOverlayBackHandler
 
-    fun formatDateTime(timestampMillis: Long): String
+    /** Writes a moment as the local date and the time of day in the clock format that the app has elsewhere. */
+    @Composable
+    fun rememberDateTimeFormat(): (Long) -> String
 
     /** The content scrolls by itself when it is too tall. A dialog without a [title] has its heading there. */
     @Composable

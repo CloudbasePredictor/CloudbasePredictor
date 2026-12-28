@@ -2,8 +2,10 @@ package com.cloudbasepredictor.data.foehn
 
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
+import com.cloudbasepredictor.data.remote.OpenMeteoCallBudget
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.remote.UnaskedLoad
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.domain.foehn.FoehnSector
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.FoehnZone
@@ -14,6 +16,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -36,17 +40,19 @@ class FoehnRepositoryTest {
     private var difference = 2.5
     private var humidity = 30.0
     private var failure: Exception? = null
+    private var answerDelayMillis = 0L
 
-    private fun TestScope.repository() = FoehnRepository(
+    private fun TestScope.repository(nowMillis: () -> Long = { now }) = FoehnRepository(
         store = store,
         fetch = { sector ->
             requests += sector
             unasked += currentCoroutineContext()[UnaskedLoad] != null
+            delay(answerDelayMillis)
             failure?.let { throw it }
             series(sector, difference)
         },
         enabled = enabled,
-        nowMillis = { now },
+        nowMillis = nowMillis,
         timeSource = testTimeSource,
     )
 
@@ -367,16 +373,119 @@ class FoehnRepositoryTest {
     }
 
     @Test
+    fun theUserCanAskAgainAfterAFailureButNotForACurrentAnswer() = runTest {
+        failure = IOException("offline")
+        val repository = repository()
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        // After a long outage the next try by itself is 5 minutes away.
+        advanceTimeBy(20 * 60_000)
+        runCurrent()
+        val failed = requests.size
+
+        failure = null
+        repository.retryFailed()
+        runCurrent()
+        assertIs<FoehnState.Ready>(states.last())
+        assertEquals(failed + 1, requests.size)
+
+        repository.retryFailed()
+        advanceTimeBy(60_000)
+        assertEquals(failed + 1, requests.size)
+    }
+
+    @Test
+    fun askingAgainWhileARequestRunsSendsNoOther() = runTest {
+        val repository = repository()
+        answerDelayMillis = 5_000
+        failure = IOException("offline")
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        repeat(3) { repository.retryFailed() }
+        advanceTimeBy(20_000)
+
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun theUserMayRenewAnAnswerThatCanStillBeShown() = runTest {
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        now += 6 * HOUR_MILLIS
+        failure = IOException("offline")
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        repository.retryFailed()
+        runCurrent()
+
+        assertEquals(listOf(false, true, false), unasked)
+    }
+
+    @Test
     fun aWaitTheServiceNamesIsKept() = runTest {
         failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
-        backgroundScope.launch { repository().observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
         advanceTimeBy(HOUR_MILLIS - 1)
+        runCurrent()
+        // Not even the user can ask earlier.
+        repository.retryFailed()
         runCurrent()
         assertEquals(1, requests.size)
 
         advanceTimeBy(2)
         runCurrent()
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun theUserCanAskOnceTheNamedWaitIsOverInTheMiddleOfTheBackoff() = runTest {
+        failure = RemoteApiException(503, "Unavailable", retryAfterMillis = 2_000)
+        val repository = repository(nowMillis = { DECEMBER_24_10_H + testScheduler.currentTime })
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        // Failures at 0, 30, 90, 210 and 450 seconds; the next try by itself is 5 minutes away.
+        advanceTimeBy(451_000)
+        assertEquals(5, requests.size)
+
+        repository.retryFailed()
+        advanceTimeBy(9_000)
+        assertEquals(5, requests.size, "a tap within the named wait sends nothing, then or later")
+
+        repository.retryFailed()
+        advanceTimeBy(60_000)
+        assertEquals(6, requests.size)
+    }
+
+    @Test
+    fun theUserCanAskOnceTheBudgetNoLongerHoldsARefusal() = runTest {
+        val clock = { DECEMBER_24_10_H + testScheduler.currentTime }
+        val budget = OpenMeteoCallBudget(InMemoryKeyValueStorage(), clock, StandardTestDispatcher(testScheduler))
+        var sent = 0
+        val repository = FoehnRepository(
+            store = store,
+            fetch = {
+                budget.take(1.0, unasked = false)
+                sent++
+                // A refusal without a header: the budget keeps a minute of its own.
+                budget.onRateLimited(null)
+                throw RemoteApiException(429, "Too many requests")
+            },
+            enabled = enabled,
+            nowMillis = clock,
+            timeSource = testTimeSource,
+        )
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        // The try after 30 seconds meets the wait of the budget; the next one by itself comes after 90.
+        advanceTimeBy(40_000)
+        repository.retryFailed()
+        advanceTimeBy(25_000)
+        assertEquals(1, sent)
+
+        repository.retryFailed()
+        advanceTimeBy(1_000)
+        assertEquals(2, sent)
     }
 
     @Test

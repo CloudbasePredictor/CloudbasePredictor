@@ -271,7 +271,8 @@
     <string name="help_thermic_cursor_info">点击单元格可查看时间、高度、升力范围、云层、置信度和模型诊断。</string>
     <string name="help_thermic_typical_deviation">与探空和飞行数据相比，热气流顶部通常相差 {typical}。在山顶上空大多偏高 {summit}。在谷底上空可能偏高也可能偏低。在平原地区，11月和12月大多偏低 {winter}。</string>
     <string name="help_thermic_dashed_lines_title">线条、色带与诊断：</string>
-    <string name="help_thermic_dry_top_line">橙色斜线 — 热气流顶部的不确定性</string>
+    <string name="help_thermic_dry_top_line">橙色线 — 预计的热气流顶部</string>
+    <string name="help_thermic_top_uncertainty">橙色斜线 — 热气流顶部的不确定性</string>
     <string name="help_thermic_cumulus">灰色云 — 积云，从云底到云顶，按应用的热气流计算</string>
     <string name="help_thermic_cumulus_possible">虚线云 — 自此高度起可能有积云；云底不确定，所画高度并非预报</string>
     <string name="help_thermic_pressure_levels_line">灰色虚线 — 原始气压层</string>

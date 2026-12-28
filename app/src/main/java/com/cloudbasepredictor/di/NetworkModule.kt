@@ -226,10 +226,13 @@ object NetworkModule {
             nowMillis = clock::nowMillis,
             json = json,
         )
-        return FoehnStateSource { latitude, longitude ->
-            isReal.flatMapLatest { real ->
+        return object : FoehnStateSource {
+            override fun observe(latitude: Double, longitude: Double) = isReal.flatMapLatest { real ->
                 (if (real) foehnRepository else simulated).observe(latitude, longitude)
             }
+
+            // The built-in series never fails.
+            override fun retryFailed() = foehnRepository.retryFailed()
         }
     }
 }

@@ -109,6 +109,7 @@ fun ForecastRoute(
         onDateSelected = viewModel::selectDay,
         onForecastModeSelected = viewModel::selectForecastMode,
         onForecastViewportTopChanged = viewModel::updateChartTopAltitude,
+        stuveZoom = rememberStuveAltitudeZoom(viewModel::savedStuveTopAltitude, viewModel::saveStuveTopAltitude),
         onStuveHourChanged = viewModel::updateStuveHour,
         onSaveFavorite = viewModel::saveFavorite,
         onDeleteFavorite = viewModel::deleteFavorite,
@@ -171,6 +172,7 @@ fun ForecastScreen(
     onDateSelected: (String) -> Unit,
     onForecastModeSelected: (ForecastMode) -> Unit = {},
     onForecastViewportTopChanged: (Float) -> Unit = {},
+    stuveZoom: StuveAltitudeZoom = rememberStuveAltitudeZoom(),
     onStuveHourChanged: (Int) -> Unit = {},
     onSaveFavorite: (String) -> Unit = {},
     onDeleteFavorite: () -> Unit = {},
@@ -226,6 +228,7 @@ fun ForecastScreen(
                 showTerrainMessage = showTerrainMessage,
             ),
             platform = AndroidForecastScreenPlatform,
+            stuveZoom = stuveZoom,
             // Beside the rail the map is a pane of its own.
             mapPanel = if (layout.hasNavigationRail) {
                 null

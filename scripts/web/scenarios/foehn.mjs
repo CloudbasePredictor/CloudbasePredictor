@@ -1,7 +1,7 @@
 import { GATE_CUT_WAIT_MILLIS, foehnGateClockOffsetMillis, setGateMockClock } from "../forecast-fixture.mjs";
 import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { DAY_CHIP, FORECAST_LOAD_ERROR, MOCK_LOCATION, config } from "../lib/config.mjs";
 import { pageNow } from "../lib/page-clock.mjs";
 import {
   INTERACTIVE_ROLES,
@@ -11,8 +11,11 @@ import {
   findAccessibleNode,
   pressKey,
   settledReading,
+  waitForAccessibility,
 } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
+
+const UNSAVED_LOCATION = { name: "Algodonales", latitude: 36.8806, longitude: -5.4053 };
 
 // Foehn near the Alps: the strip above the time axis on a day with a level, Thermic and Wind alike, the sheet
 // behind it, the marks of the days, no strip on a day without foehn, and nothing at all at a place outside the
@@ -78,6 +81,21 @@ export async function exerciseFoehn(client, appUrl, apiMocks) {
     (marks) => marks.length === expectedDayMarks.length,
   );
   check("a day without foehn has no strip", stripOf(await accessibilitySnapshot(client)) === undefined);
+
+  // Another place that fails to load keeps the days on the screen, but not the marks of the place before.
+  apiMocks.offline = true;
+  apiMocks.location = UNSAVED_LOCATION;
+  await evaluate(client, `location.hash = ${JSON.stringify(new URL(forecastUrl(appUrl, UNSAVED_LOCATION, "thermic")).hash)}`);
+  const failed = await waitForAccessibility(
+    client,
+    (nodes) => nodes.some(({ name }) => name.trim() === FORECAST_LOAD_ERROR),
+    config.browser.forecastReadyTimeoutMillis,
+    "load error of a place without a forecast",
+  );
+  check("the days stay while another place fails", failed.some(({ name }) => DAY_CHIP.test(name.trim())));
+  check("the foehn marks of the place before do not", marksOf(failed).length === 0, JSON.stringify(marksOf(failed)));
+  apiMocks.offline = false;
+  apiMocks.location = MOCK_LOCATION;
 
   const hiddenTab = await exerciseFoehnInHiddenTab(client, apiMocks, () => open(MOCK_LOCATION, "thermic", 0));
 

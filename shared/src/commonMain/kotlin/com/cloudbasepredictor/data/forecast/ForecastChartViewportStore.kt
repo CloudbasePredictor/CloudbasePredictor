@@ -30,7 +30,18 @@ class ForecastChartViewportStore(
         if (storage.contains(LEGACY_WEB_TOP_ALTITUDE_KEY)) storage.remove(LEGACY_WEB_TOP_ALTITUDE_KEY)
     }
 
+    /** The last zoom by hand in the Stüve diagram, km above sea level, or `null`; the other charts do not use it. */
+    fun readStuveTopAltitudeKm(): Float? = storage.getFloat(STUVE_TOP_ALTITUDE_KEY)
+        ?.takeIf(Float::isFinite)?.coerceIn(MIN_TOP_ALTITUDE_KM, MAX_TOP_ALTITUDE_KM)
+
+    fun writeStuveTopAltitudeKm(value: Float) {
+        if (value.isFinite()) {
+            storage.putFloat(STUVE_TOP_ALTITUDE_KEY, value.coerceIn(MIN_TOP_ALTITUDE_KM, MAX_TOP_ALTITUDE_KM))
+        }
+    }
+
     private companion object {
+        const val STUVE_TOP_ALTITUDE_KEY = "forecast_stuve_top_altitude_km"
         const val TOP_ALTITUDE_KEY = "forecast_visible_top_altitude_km"
         const val LEGACY_WEB_TOP_ALTITUDE_KEY = "chart_top_altitude_km"
     }

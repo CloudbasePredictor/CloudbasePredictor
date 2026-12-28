@@ -467,6 +467,10 @@ private class FakeForecastViewportRepository : ForecastViewportRepository {
     override fun setVisibleTopAltitudeKm(value: Float) {
         mutableVisibleTopAltitudeKm.value = value
     }
+
+    override fun readStuveTopAltitudeKm(): Float? = null
+
+    override fun saveStuveTopAltitudeKm(value: Float) = Unit
 }
 
 private class FakeAppStringResources : AppStringResources {

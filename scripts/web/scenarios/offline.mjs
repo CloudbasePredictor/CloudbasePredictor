@@ -49,6 +49,14 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
   const recoveredNodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after Retry");
   offlineState.recovered = !recoveredNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR);
   check("Retry loads the forecast once the network is back", offlineState.recovered);
+  // Without the Retry the foehn waits half a minute for its next try.
+  await waitForAccessibility(
+    client,
+    (nodes) => nodes.some(({ name }) =>
+      name.trim().startsWith(config.browser.foehn.stripNamePrefix) && !name.includes("no data")),
+    config.browser.interactionTimeoutMillis,
+    "foehn strip after Retry",
+  );
 
   // A forecast saved three hours ago is due for a refresh. Without a network the page must still
   // show it with its age, marked as outdated, and say so when the user refreshes in vain.

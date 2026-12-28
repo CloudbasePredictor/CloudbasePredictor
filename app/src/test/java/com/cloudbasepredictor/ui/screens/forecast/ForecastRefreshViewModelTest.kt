@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.data.foehn.FoehnState
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
@@ -12,8 +14,11 @@ import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.time.AppClock
+import com.cloudbasepredictor.domain.foehn.FoehnRegion
+import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
+import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.HOUR
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.LOCATION
@@ -24,6 +29,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snap
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
@@ -37,6 +43,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -101,6 +108,61 @@ class ForecastRefreshViewModelTest {
         advanceTimeBy(120_000)
         runCurrent()
         assertEquals("Success should restore the future model deadline", 2, repository.forceRefreshRequests.size)
+    }
+
+    @Test
+    fun aForecastFromMemoryNeverShowsTheFoehnOfThePlaceBefore() = runTest {
+        val innsbruck = PlaceLocation(47.2692, 11.4041, "Innsbruck")
+        val altdorf = PlaceLocation(46.8804, 8.6444, "Altdorf")
+        val viewModel = createViewModel(
+            RefreshRepository(),
+            foehnStates = { latitude, longitude ->
+                flow {
+                    // The foehn of the second place comes late.
+                    if (latitude == altdorf.latitude) delay(5_000)
+                    emit(FoehnState.Unavailable(requireNotNull(FoehnRegion.locate(latitude, longitude))))
+                }
+            },
+        )
+        val states = mutableListOf<ForecastReadyUiState>()
+        backgroundScope.launch { viewModel.uiState.collect { if (it is ForecastReadyUiState) states += it } }
+        viewModel.setPlaceLocation(innsbruck)
+        runCurrent()
+        viewModel.selectForecastMode(ForecastMode.WIND)
+        runCurrent()
+        assertTrue("the same place keeps its foehn", states.size > 1 && states.all { it.foehn != null })
+
+        states.clear()
+        viewModel.setPlaceLocation(altdorf)
+        advanceTimeBy(4_000)
+        val early = states.filter { it.selectedPlace?.id == altdorf.toSavedPlace().id }
+        assertTrue("the forecast does not wait for the foehn", early.isNotEmpty())
+        assertTrue(early.all { state -> state.foehn == null && state.dayChips.all { it.foehnMark == null } })
+
+        advanceTimeBy(2_000)
+        assertNotNull(states.last().foehn)
+    }
+
+    @Test
+    fun aRefreshTheUserAsksForAlsoAsksForAFoehnThatFailed() = runTest {
+        var foehnRetries = 0
+        val viewModel = createViewModel(
+            RefreshRepository(),
+            foehnStates = object : FoehnStateSource {
+                override fun observe(latitude: Double, longitude: Double) = flowOf(null)
+                override fun retryFailed() {
+                    foehnRetries++
+                }
+            },
+        )
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        assertEquals(0, foehnRetries)
+
+        viewModel.retryLoad()
+
+        assertEquals(1, foehnRetries)
     }
 
     @Test
@@ -464,11 +526,13 @@ class ForecastRefreshViewModelTest {
         favoriteWritesSucceed: Boolean = true,
         clock: AppClock = clock(),
         savedState: SavedStateHandle = SavedStateHandle(),
+        foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     ): ForecastViewModel = forecastViewModel(
         repository = repository,
         clock = clock,
         savedState = savedState,
         favoriteWritesSucceed = favoriteWritesSucceed,
+        foehnStates = foehnStates,
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {

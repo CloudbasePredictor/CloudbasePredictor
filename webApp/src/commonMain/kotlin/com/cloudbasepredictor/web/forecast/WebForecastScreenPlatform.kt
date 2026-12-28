@@ -18,12 +18,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenPlatform
 import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandler
 import com.cloudbasepredictor.ui.screens.forecast.views.ignoreForecastOverlayBack
@@ -38,7 +41,11 @@ import com.cloudbasepredictor.web.preview.WebPreviewData
 internal object WebForecastScreenPlatform : ForecastScreenPlatform {
     override val overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack
 
-    override fun formatDateTime(timestampMillis: Long): String = formatLocalDateTime(timestampMillis)
+    @Composable
+    override fun rememberDateTimeFormat(): (Long) -> String {
+        val timeFormat = LocalWebTimeFormat.current
+        return { millis -> "${formatLocalDate(millis)} ${timeFormat.timeOfDay(millis)}" }
+    }
 
     @Composable
     override fun Dialog(
@@ -126,8 +133,11 @@ internal object WebForecastScreenPlatform : ForecastScreenPlatform {
     }
 }
 
-/** Date and time in the browser's time zone, in the format of Android's help dialog. */
-internal expect fun formatLocalDateTime(timestampMillis: Long): String
+/** The date in the browser's time zone, in the format of Android's help dialog. */
+internal expect fun formatLocalDate(timestampMillis: Long): String
+
+/** The days and times in the language of the app, by the clock of the browser. */
+internal val LocalWebTimeFormat = staticCompositionLocalOf<LocalTimeFormat> { PlacesSheetPreviewData.timeFormat }
 
 private val LocalOverlayIsTopmost = compositionLocalOf { true }
 private val SheetMaxWidth = 560.dp

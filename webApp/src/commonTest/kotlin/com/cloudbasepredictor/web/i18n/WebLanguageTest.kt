@@ -332,6 +332,7 @@ private fun ForecastHelpStrings.allTexts(): List<String> = listOf(
     thermicTypicalDeviation,
     thermicDashedLinesTitle,
     thermicDryTopLine,
+    thermicTopUncertainty,
     thermicCumulusLegend,
     thermicCumulusPossibleLegend,
     thermicPressureLevelsLine,

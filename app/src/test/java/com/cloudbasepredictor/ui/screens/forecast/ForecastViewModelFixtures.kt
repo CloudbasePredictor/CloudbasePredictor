@@ -60,6 +60,7 @@ internal object ForecastViewModelFixtures {
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState: DeviceLocationState = DeviceLocationState(),
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
+        foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -74,9 +75,13 @@ internal object ForecastViewModelFixtures {
             override fun setVisibleTopAltitudeKm(value: Float) {
                 visibleTopAltitudeKm.value = value
             }
+
+            override fun readStuveTopAltitudeKm(): Float? = null
+
+            override fun saveStuveTopAltitudeKm(value: Float) = Unit
         },
         stuveHours = stuveHours,
-        foehnStates = FoehnStateSource { _, _ -> flowOf(null) },
+        foehnStates = foehnStates,
         stringResources = object : AppStringResources {
             override fun getString(resId: Int) = "res:$resId"
             override fun getString(resId: Int, vararg formatArgs: Any) = "res:$resId ${formatArgs.joinToString()}"
