@@ -42,7 +42,9 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudKind
+import com.cloudbasepredictor.ui.screens.forecast.views.THERMAL_TOP_COLOR
 import com.cloudbasepredictor.ui.screens.forecast.views.ThermicCloudLegendIcon
+import com.cloudbasepredictor.ui.screens.forecast.views.drawThermalTopRange
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /** Title of the help dialog for the selected chart. */
@@ -328,11 +330,12 @@ private fun ThermicDiagnosticLineLegend(strings: ForecastHelpStrings) {
             fontWeight = FontWeight.SemiBold,
         )
         ForecastLineLegendRow(
-            color = Color(0xFFE07020),
+            color = THERMAL_TOP_COLOR,
             dashOnDp = 0f,
             dashOffDp = 0f,
             label = strings.thermicDryTopLine,
         )
+        ThermicTopUncertaintyLegendRow(strings.thermicTopUncertainty)
         ThermicCloudLegendRow(kind = ThermicCloudKind.CUMULUS, label = strings.thermicCumulusLegend)
         ThermicCloudLegendRow(kind = ThermicCloudKind.POSSIBLE, label = strings.thermicCumulusPossibleLegend)
         ForecastLineLegendRow(
@@ -340,6 +343,23 @@ private fun ThermicDiagnosticLineLegend(strings: ForecastHelpStrings) {
             dashOnDp = 2f,
             dashOffDp = 6f,
             label = strings.thermicPressureLevelsLine,
+        )
+    }
+}
+
+@Composable
+private fun ThermicTopUncertaintyLegendRow(label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Canvas(modifier = Modifier.width(36.dp).height(16.dp)) {
+            drawThermalTopRange(left = 0f, top = 0f, right = size.width, bottom = size.height)
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

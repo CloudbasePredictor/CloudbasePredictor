@@ -110,6 +110,7 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     thermicTypicalDeviation = getString(R.string.help_thermic_typical_deviation),
     thermicDashedLinesTitle = getString(R.string.help_thermic_dashed_lines_title),
     thermicDryTopLine = getString(R.string.help_thermic_dry_top_line),
+    thermicTopUncertainty = getString(R.string.help_thermic_top_uncertainty),
     thermicCumulusLegend = getString(R.string.help_thermic_cumulus),
     thermicCumulusPossibleLegend = getString(R.string.help_thermic_cumulus_possible),
     thermicPressureLevelsLine = getString(R.string.help_thermic_pressure_levels_line),

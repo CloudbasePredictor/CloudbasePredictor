@@ -18,6 +18,7 @@ class ForecastHelpStrings(
     val thermicTypicalDeviation: String,
     val thermicDashedLinesTitle: String,
     val thermicDryTopLine: String,
+    val thermicTopUncertainty: String,
     val thermicCumulusLegend: String,
     val thermicCumulusPossibleLegend: String,
     val thermicPressureLevelsLine: String,
