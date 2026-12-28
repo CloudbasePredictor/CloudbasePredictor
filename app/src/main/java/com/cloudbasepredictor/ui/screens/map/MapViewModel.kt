@@ -219,12 +219,20 @@ class MapViewModel @Inject constructor(
         selectedLaunchSiteDraft.value = site
     }
 
-    /** Selects the place of a forecast: its launch site if that is selected already, else its favorite or the point. */
+    /**
+     * Selects the place of a forecast: its launch site if the map shows that as selected already, else its favorite
+     * or the point.
+     */
     fun selectForecastPlace(place: PlaceLocation) {
-        if (selectedLaunchSiteDraft.value?.let { place.isSameSite(it.latitude, it.longitude) } == true) return
+        val isSelectedSite = selectedLaunchSiteDraft.value?.let { place.isSameSite(it.latitude, it.longitude) } == true
+        if (isSelectedSite && userPreferences.showLaunchSites.value) return
+        // The state has no favorites yet when the app comes back on the forecast: the place shows at once, and its
+        // favorite takes its place once loaded, unless another selection came first.
+        val shown = place.resolveForecastPlace(uiState.value.favoritePlaces)
+        selectFavoritePlace(shown)
         viewModelScope.launch {
-            // Not from the state, which has no favorites yet when the app comes back on the forecast.
-            selectFavoritePlace(place.resolveForecastPlace(placeRepository.observeFavoritePlaces().first()))
+            val loaded = place.resolveForecastPlace(placeRepository.observeFavoritePlaces().first())
+            selectedPlaceDraft.compareAndSet(shown, loaded)
         }
     }
 
