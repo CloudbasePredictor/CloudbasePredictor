@@ -7,7 +7,8 @@
 // succeed, including deploys of unrelated fixes. The site itself is the durable copy of the last
 // good dataset: every deploy publishes the snapshot under data/launch-sites/. This tool downloads
 // that published snapshot, checks every tile against the manifest (size and SHA-256), and writes it
-// where the web build expects it. The manifest keeps its original `generatedAt`, so the age of the
+// where the web build expects it. The manifest keeps its original `generatedAt`, but for the second
+// that a repair adds (below), so the age of the
 // dataset stays visible and check-deployed-freshness.mjs can report a dataset that is not refreshed.
 // The name index is rebuilt from the verified tiles (name-index.mjs), so a snapshot published before the
 // index existed, or with an older index format, still yields a complete snapshot. Texts in a broken encoding are
