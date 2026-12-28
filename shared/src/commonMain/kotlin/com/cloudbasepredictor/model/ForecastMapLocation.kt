@@ -17,10 +17,18 @@ const val FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS = 200.0
 fun forecastMapDistanceMeters(
     first: ForecastMapLocation,
     second: ForecastMapLocation,
+): Double = flatDistanceMeters(first.latitude, first.longitude, second.latitude, second.longitude)
+
+/** [forecastMapDistanceMeters] of bare coordinates; the short way round over the 180th meridian. */
+internal fun flatDistanceMeters(
+    latitude1: Double,
+    longitude1: Double,
+    latitude2: Double,
+    longitude2: Double,
 ): Double {
-    val deltaLatitude = (first.latitude - second.latitude).toRadians()
-    val midpointLatitude = ((first.latitude + second.latitude) / 2.0).toRadians()
-    val deltaLongitude = (first.longitude - second.longitude).toRadians() * cos(midpointLatitude)
+    val deltaLatitude = (latitude1 - latitude2).toRadians()
+    val midpointLatitude = ((latitude1 + latitude2) / 2.0).toRadians()
+    val deltaLongitude = normalizedLongitude(longitude1 - longitude2).toRadians() * cos(midpointLatitude)
     return sqrt(deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude) * EARTH_RADIUS_METERS
 }
 

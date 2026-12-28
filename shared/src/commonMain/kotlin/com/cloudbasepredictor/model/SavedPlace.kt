@@ -1,9 +1,6 @@
 package com.cloudbasepredictor.model
 
 import com.cloudbasepredictor.util.toFixedDecimalString
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sqrt
 
 data class SavedPlace(
     val id: String,
@@ -19,15 +16,10 @@ data class SavedPlace(
     fun isNearby(lat: Double, lon: Double, thresholdMeters: Double = 200.0): Boolean =
         distanceMetersTo(lat, lon) <= thresholdMeters
 
-    internal fun distanceMetersTo(lat: Double, lon: Double): Double {
-        val dLat = (latitude - lat).toRadians()
-        val dLon = (longitude - lon).toRadians() * cos(((latitude + lat) / 2.0).toRadians())
-        return sqrt(dLat * dLat + dLon * dLon) * EARTH_RADIUS_M
-    }
+    internal fun distanceMetersTo(lat: Double, lon: Double): Double =
+        flatDistanceMeters(latitude, longitude, lat, lon)
 
     companion object {
-        private const val EARTH_RADIUS_M = 6_371_000.0
-
         fun fromCoordinates(
             latitude: Double,
             longitude: Double,
@@ -51,7 +43,3 @@ data class SavedPlace(
 /** The place closest to the given coordinates among those within ~200 m of them. */
 fun List<SavedPlace>.nearestWithinReach(latitude: Double, longitude: Double): SavedPlace? =
     filter { it.isNearby(latitude, longitude) }.minByOrNull { it.distanceMetersTo(latitude, longitude) }
-
-private fun Double.toRadians(): Double = this * PI / HALF_ROTATION_DEGREES
-
-private const val HALF_ROTATION_DEGREES = 180.0

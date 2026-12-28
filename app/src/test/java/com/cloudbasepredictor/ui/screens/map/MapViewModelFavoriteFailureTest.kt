@@ -29,7 +29,7 @@ import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -46,6 +46,7 @@ import org.junit.Test
 class MapViewModelFavoriteFailureTest {
     private val viewModelStore = ViewModelStore()
     private val inbox = SharedFavoritesInbox()
+    private val preferences = userPreferences(FakeSharedPreferences()).apply { setStartWithFavorites(false) }
     private val recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L }
 
     @Before
@@ -326,6 +327,51 @@ class MapViewModelFavoriteFailureTest {
         assertEquals(null, viewModel.uiState.value.selectedLaunchSite)
     }
 
+    @Test
+    fun forecastPlace_atASelectedLaunchSiteThatTheMapHides_isSelectedAsAPoint() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true)
+        preferences.setShowLaunchSites(false)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+        viewModel.selectLaunchSite(LAUNCH_SITE)
+
+        viewModel.selectForecastPlace(LAUNCH_SITE.toPlaceLocation())
+        runCurrent()
+
+        assertEquals(LAUNCH_SITE.name, viewModel.uiState.value.selectedPlace?.name)
+    }
+
+    @Test
+    fun forecastPlace_becomesItsFavoriteOnceLoaded() = runTest {
+        val loaded = CompletableDeferred<Unit>()
+        val favorite = PLACE.copy(isFavorite = true)
+        val viewModel = createViewModel(saveSucceeds = true, favorites = listOf(favorite), favoritesLoaded = loaded)
+
+        viewModel.selectForecastPlace(PlaceLocation(PLACE.latitude, PLACE.longitude))
+        runCurrent()
+        loaded.complete(Unit)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+
+        assertEquals(favorite, viewModel.uiState.value.selectedPlace)
+    }
+
+    @Test
+    fun forecastPlace_whoseFavoritesLoadAfterANewerSelection_leavesThatSelection() = runTest {
+        val loaded = CompletableDeferred<Unit>()
+        val viewModel = createViewModel(saveSucceeds = true, favoritesLoaded = loaded)
+
+        viewModel.selectForecastPlace(PlaceLocation(46.0, 10.0))
+        runCurrent()
+        viewModel.selectLaunchSite(LAUNCH_SITE)
+        loaded.complete(Unit)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+
+        assertEquals(LAUNCH_SITE, viewModel.uiState.value.selectedLaunchSite)
+        assertEquals(null, viewModel.uiState.value.selectedPlace)
+    }
+
     /** A launch site of the search, which carries only its id and point. */
     private fun searchedSiteRow() = recentRow(LAUNCH_SITE.toPlaceLocation()).copy(
         key = "search-launch-${LAUNCH_SITE.id}",
@@ -351,16 +397,17 @@ class MapViewModelFavoriteFailureTest {
         favorites: List<SavedPlace> = emptyList(),
         loadLaunchSites: suspend () -> List<ParaglidingLaunchSite> = { emptyList() },
         savedPlaces: MutableList<SavedPlace> = mutableListOf(),
+        favoritesLoaded: CompletableDeferred<Unit> = CompletableDeferred(Unit),
     ) = MapViewModel(
         placeRepository = object : PlaceRepository {
-            override fun observeFavoritePlaces() = flowOf(favorites)
+            override fun observeFavoritePlaces() = flow { favoritesLoaded.await(); emit(favorites) }
             override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
                 if (saveSucceeds) savedPlaces += place
                 return saveSucceeds
             }
             override suspend fun deleteFavorite(placeId: String) = saveSucceeds
         },
-        userPreferences = userPreferences(FakeSharedPreferences()).apply { setStartWithFavorites(false) },
+        userPreferences = preferences,
         launchSiteRepository = object : LaunchSiteRepository {
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites()
         },

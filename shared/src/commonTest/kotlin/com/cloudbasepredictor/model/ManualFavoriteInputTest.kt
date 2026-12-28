@@ -109,6 +109,60 @@ class ManualFavoriteInputTest {
         assertEquals(true, place.isFavorite)
     }
 
+    /** Both apps call this parser, so the table holds for the dialog on Android and for the form on the web. */
+    @Test
+    fun parseManualFavoriteInput_readsACommaBesideADecimalPointAsASeparator() = assertReads(
+        mapOf(
+            "47,8.5" to (47.0 to 8.5),
+            "46,7.9" to (46.0 to 7.9),
+            "47.5,11" to (47.5 to 11.0),
+            "-33,18.4" to (-33.0 to 18.4),
+            "47,-8.5" to (47.0 to -8.5),
+            "(47,8.5)" to (47.0 to 8.5),
+            "[ 47 , 8.5 ]" to (47.0 to 8.5),
+            "47.5,11.5" to (47.5 to 11.5),
+            // Without a decimal point the comma stays a decimal comma.
+            "47,5 11,5" to (47.5 to 11.5),
+            "47,5; 11,5" to (47.5 to 11.5),
+            "47,5, 11,5" to (47.5 to 11.5),
+            "47,5,11,5" to (47.5 to 11.5),
+            "47, 8,5" to (47.0 to 8.5),
+            "47,-8,5" to (47.0 to -8.5),
+            "47, 8" to (47.0 to 8.0),
+            // So it does beside letters.
+            "47,5 N 11.5 E" to (47.5 to 11.5),
+            "N47.5/W11.5" to (47.5 to -11.5),
+            "47,38 N 8,54 E, 1.200 m" to (47.38 to 8.54),
+        ),
+    )
+
+    @Test
+    fun parseManualFavoriteInput_readsTheMinusSign() = assertReads(
+        mapOf(
+            "\u221233.92, \u221218.42" to (-33.92 to -18.42),
+            "\u221233,18.4" to (-33.0 to 18.4),
+            "\u221233,92; 18,42" to (-33.92 to 18.42),
+            "lat=\u221233.92 lon=18.42" to (-33.92 to 18.42),
+        ),
+    )
+
+    @Test
+    fun parseManualFavoriteInput_rejectsThreeGroupsBetweenCommas() {
+        val texts = listOf("47,8,5", "-47,8,5", "\u221247,8,5", "(47,8,5)")
+
+        assertEquals(
+            texts.associateWith { ManualFavoriteInputError.COORDINATES_FORMAT },
+            texts.associateWith { invalidInput(name = "Place", coordinates = it) },
+        )
+    }
+
+    private fun assertReads(expected: Map<String, Pair<Double, Double>>) = assertEquals(
+        expected,
+        expected.mapValues { (text, _) ->
+            validInput(name = "Place", coordinates = text).let { it.latitude to it.longitude }
+        },
+    )
+
     private fun validInput(name: String, coordinates: String): ManualFavoriteInput {
         val result = parseManualFavoriteInput(name = name, coordinates = coordinates)
         return (result as ManualFavoriteInputResult.Valid).input

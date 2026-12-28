@@ -1,9 +1,5 @@
 package com.cloudbasepredictor.model
 
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sqrt
-
 /** A favorite ([SavedPlace.isFavorite]) that sits on top of a launch site (within the colocation threshold). */
 data class FavoriteLaunchSite(
     val favorite: SavedPlace,
@@ -72,7 +68,7 @@ private fun colocationCandidate(
     launchSite: ParaglidingLaunchSite,
     thresholdMeters: Double,
 ): ColocationCandidate? {
-    val distanceMeters = colocationDistanceMeters(
+    val distanceMeters = flatDistanceMeters(
         latitude1 = favorite.latitude,
         longitude1 = favorite.longitude,
         latitude2 = launchSite.latitude,
@@ -87,21 +83,3 @@ private fun colocationComparator(): Comparator<ColocationCandidate> {
         .thenBy { candidate -> candidate.favorite.id }
         .thenBy { candidate -> candidate.launchSite.id }
 }
-
-/** Fast equirectangular approximation, matching the Android colocation math exactly. */
-private fun colocationDistanceMeters(
-    latitude1: Double,
-    longitude1: Double,
-    latitude2: Double,
-    longitude2: Double,
-): Double {
-    val deltaLatitude = (latitude1 - latitude2).toRadians()
-    val midpointLatitude = ((latitude1 + latitude2) / 2.0).toRadians()
-    val deltaLongitude = (longitude1 - longitude2).toRadians() * cos(midpointLatitude)
-    return sqrt(deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude) * EARTH_RADIUS_METERS
-}
-
-private fun Double.toRadians(): Double = this * PI / HALF_CIRCLE_DEGREES
-
-private const val HALF_CIRCLE_DEGREES = 180.0
-private const val EARTH_RADIUS_METERS = 6_371_000.0

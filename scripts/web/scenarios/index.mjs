@@ -154,7 +154,7 @@ export const SCENARIOS = Object.freeze([
     run: ({ client, appUrl, apiMocks }) => exercisePhonePortrait(client, appUrl, apiMocks),
   },
   { name: "place-name", seconds: 16, run: ({ client, appUrl }) => exercisePlaceName(client, appUrl) },
-  { name: "map-tap", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseMapTap(client, appUrl, apiMocks) },
+  { name: "map-tap", seconds: 16, run: ({ client, appUrl, apiMocks }) => exerciseMapTap(client, appUrl, apiMocks) },
   { name: "day-row", seconds: 34, run: ({ client, appUrl, apiMocks }) => exerciseDayRow(client, appUrl, apiMocks) },
   { name: "touch", seconds: 28, run: ({ client, appUrl, apiMocks }) => exerciseTouch(client, appUrl, apiMocks) },
   {

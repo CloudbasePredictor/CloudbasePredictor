@@ -95,4 +95,16 @@ class FavoriteLaunchSiteColocationTest {
             ),
         )
     }
+
+    @Test
+    fun favoriteAndLaunchSiteOnBothSidesOfTheDateLineMerge() {
+        // About 21 m apart.
+        val favorite = launchSiteFavorite.copy(latitude = -16.8, longitude = -179.9999)
+        val site = launchSite.copy(latitude = -16.8, longitude = 179.9999)
+
+        assertEquals(
+            listOf(FavoriteLaunchSite(favorite, site)),
+            mergeColocatedFavoriteLaunchSites(favorites = listOf(favorite), launchSites = listOf(site)),
+        )
+    }
 }

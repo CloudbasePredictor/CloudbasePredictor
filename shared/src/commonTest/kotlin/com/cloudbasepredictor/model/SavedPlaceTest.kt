@@ -43,6 +43,14 @@ class SavedPlaceTest {
     }
 
     @Test
+    fun isNearby_reachesOverThe180thMeridian() {
+        val place = SavedPlace.fromCoordinates(latitude = -16.8, longitude = 179.9995)
+
+        assertTrue(place.isNearby(-16.8, -179.9995))
+        assertFalse(place.isNearby(-16.8, -179.9))
+    }
+
+    @Test
     fun isNearby_returnsTrueWithin200m() {
         val innsbruck = SavedPlace(
             id = "innsbruck",

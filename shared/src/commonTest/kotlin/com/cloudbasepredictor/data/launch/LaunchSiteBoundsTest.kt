@@ -72,6 +72,28 @@ class LaunchSiteBoundsTest {
     }
 
     @Test
+    fun normalizedForMap_overThe180thMeridian_holdsBothSides() {
+        // Both ways to count: from the west over 180, and from the east over -180.
+        for ((west, east) in listOf(179.6 to 180.6, -180.4 to -179.4)) {
+            val bounds = LaunchSiteBounds.normalizedForMap(
+                north = -16.6,
+                south = -17.1,
+                west = west,
+                east = east,
+                zoom = 10.0,
+            )
+
+            requireNotNull(bounds)
+            assertTrue(bounds.contains(latitude = -17.0, longitude = 179.9), "west of the line")
+            assertTrue(bounds.contains(latitude = -17.0, longitude = -179.9), "east of the line")
+            assertFalse(bounds.contains(latitude = -17.0, longitude = -179.0))
+            assertTrue(bounds.intersects(LaunchSiteBounds(north = -16.0, south = -18.0, west = 178.0, east = 180.0)))
+            assertTrue(bounds.intersects(LaunchSiteBounds(north = -16.0, south = -18.0, west = -180.0, east = -178.0)))
+            assertFalse(bounds.intersects(LaunchSiteBounds(north = -16.0, south = -18.0, west = -178.0, east = -176.0)))
+        }
+    }
+
+    @Test
     fun contains_reflectsPointMembership() {
         val bounds = LaunchSiteBounds(north = 47.0, south = 46.0, west = 7.0, east = 8.0)
 
