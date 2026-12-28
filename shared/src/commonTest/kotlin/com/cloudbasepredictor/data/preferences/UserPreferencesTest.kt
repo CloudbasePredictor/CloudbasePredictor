@@ -93,6 +93,30 @@ class UserPreferencesTest {
     }
 
     @Test
+    fun changesShowAtOnce() {
+        val preferences = UserPreferences(InMemoryKeyValueStorage()).apply {
+            selectUnitPreset(UnitPreset.AVIATION)
+            selectTheme(ThemePreference.DARK)
+            selectMapLayer(MapLayerPreference.NASA_GIBS)
+            setStartWithFavorites(false)
+            selectForecastModel(ForecastModel.ICON_D2)
+            setShowLaunchSites(false)
+            setShowFoehn(false)
+            selectLanguage(AppLanguage.GERMAN)
+        }
+
+        assertEquals(UnitPreset.AVIATION, preferences.unitPreset.value)
+        assertEquals(WindSpeedUnit.KT, preferences.displayUnits.value.windSpeed)
+        assertEquals(ThemePreference.DARK, preferences.themePreference.value)
+        assertEquals(MapLayerPreference.NASA_GIBS, preferences.mapLayer.value)
+        assertFalse(preferences.startWithFavorites.value)
+        assertEquals(ForecastModel.ICON_D2, preferences.forecastModel.value)
+        assertFalse(preferences.showLaunchSites.value)
+        assertFalse(preferences.showFoehn.value)
+        assertEquals(AppLanguage.GERMAN, preferences.language.value)
+    }
+
+    @Test
     fun valuesThatAreNoLongerKnownFallBackToTheDefaults() {
         val storage = InMemoryKeyValueStorage().apply {
             putString("unit_preset", "FURLONGS")
@@ -147,13 +171,22 @@ class UserPreferencesTest {
     fun storedSettingsComeBeforeTheBackup() {
         val storage = InMemoryKeyValueStorage().apply {
             putString("unit_preset", "IMPERIAL")
+            putString("theme_preference", "LIGHT")
+            putString("map_layer", "OPENFREEMAP")
             putBoolean("start_with_favorites", true)
         }
-        val backup = FakeBackup(unitPreset = UnitPreset.AVIATION, startWithFavorites = false)
+        val backup = FakeBackup(
+            unitPreset = UnitPreset.AVIATION,
+            themePreference = ThemePreference.DARK,
+            mapLayer = MapLayerPreference.NASA_GIBS,
+            startWithFavorites = false,
+        )
 
         val preferences = UserPreferences(storage, backup)
 
         assertEquals(UnitPreset.IMPERIAL, preferences.unitPreset.value)
+        assertEquals(ThemePreference.LIGHT, preferences.themePreference.value)
+        assertEquals(MapLayerPreference.OPENFREEMAP, preferences.mapLayer.value)
         assertTrue(preferences.startWithFavorites.value)
     }
 

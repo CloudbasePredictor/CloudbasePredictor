@@ -82,13 +82,14 @@ internal object ForecastViewModelFixtures {
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
         recentPlaces: RecentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
         foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
-    ): ForecastViewModel = ForecastViewModel(
-        forecastRepository = repository,
-        placeRepository = object : PlaceRepository {
+        placeRepository: PlaceRepository = object : PlaceRepository {
             override fun observeFavoritePlaces() = flowOf(favorites)
             override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
             override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
         },
+    ): ForecastViewModel = ForecastViewModel(
+        forecastRepository = repository,
+        placeRepository = placeRepository,
         forecastModeRepository = InMemoryForecastModeRepository(),
         userPreferences = preferences,
         forecastViewportRepository = object : ForecastViewportRepository {
