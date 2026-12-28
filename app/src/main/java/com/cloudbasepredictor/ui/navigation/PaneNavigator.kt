@@ -174,9 +174,9 @@ internal fun rememberPaneNavigator(
     val forecastEntry = remember(top) { navController.entryOf(TopLevelDestination.Forecast) }
     val place = forecastEntry?.forecastLocation()
     val isOpenedOnce = forecastEntry?.isOpenedOnce() == true
-    var lastRoute by rememberSaveable { mutableStateOf<ArrayList<String?>?>(null) }
+    var lastRoute by rememberSaveable { mutableStateOf<List<String?>?>(null) }
     LaunchedEffect(place, isOpenedOnce) {
-        if (place != null && !isOpenedOnce) lastRoute = arrayListOf(place.toRouteValue(), place.name)
+        if (place != null && !isOpenedOnce) lastRoute = listOf(place.toRouteValue(), place.name)
     }
     val context = LocalContext.current
     val currentOnPlaceOpened by rememberUpdatedState(onPlaceOpened)

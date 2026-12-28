@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favoritos</string>
-    <string name="favorites_empty_message">Aún no hay favoritos. Toca la estrella en la pantalla del pronóstico para guardar un lugar.</string>
     <string name="dialog_title_add_manual_favorite">Añadir favorito manualmente</string>
     <string name="label_coordinates">Coordenadas</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>

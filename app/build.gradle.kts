@@ -176,6 +176,8 @@ android {
 
     lint {
         baseline = file("lint-baseline.xml")
+        // Notices of newer versions: Dependabot proposes the updates.
+        disable += listOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
         // Start lenient: block on errors only, keep warnings non-fatal so the
         // gate begins green. Tighten (warningsAsErrors = true) in a follow-up.
         warningsAsErrors = false

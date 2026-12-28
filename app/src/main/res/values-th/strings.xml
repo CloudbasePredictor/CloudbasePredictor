@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">รายการโปรด</string>
-    <string name="favorites_empty_message">ยังไม่มีรายการโปรด แตะที่ดาวบนหน้าจอพยากรณ์เพื่อบันทึกสถานที่</string>
     <string name="dialog_title_add_manual_favorite">เพิ่มรายการโปรดด้วยตนเอง</string>
     <string name="label_coordinates">พิกัด</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>
