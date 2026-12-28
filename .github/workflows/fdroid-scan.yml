@@ -1,0 +1,32 @@
+name: F-Droid scan
+
+# F-Droid's source scanner: a non-free dependency, a bundled binary or an archive in the source makes
+# F-Droid's build fail. The single definition of the scan: ci.yml runs it for every pull request,
+# periodic.yml in its `fdroid` check and release.yml for every tag.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The hash-pinned fdroidserver lock files are resolved for CPython 3.12 and 3.13.
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Scan the source as F-Droid would
+        run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
