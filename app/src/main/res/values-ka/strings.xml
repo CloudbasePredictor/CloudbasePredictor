@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">რჩეულები</string>
-    <string name="favorites_empty_message">რჩეულები ჯერ არ არის. შესანახად შეეხეთ ვარსკვლავს პროგნოზის ეკრანზე.</string>
     <string name="dialog_title_add_manual_favorite">რჩეულის ხელით დამატება</string>
     <string name="label_coordinates">კოორდინატები</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>

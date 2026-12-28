@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Favorites</string>
-    <string name="favorites_empty_message">No favorites yet. Tap the star on the forecast screen to save a place.</string>
     <string name="dialog_title_add_manual_favorite">Add Favorite Manually</string>
     <string name="label_coordinates">Coordinates</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>
