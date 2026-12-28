@@ -92,6 +92,8 @@ The browser gate verifies:
   forecast without saving it, and Back brings the list with the same ticks; `Add selected`
   then adds only the ticked places, first in the list and in the order of the link, and a
   reload does not ask again; a link cut short says so and offers nothing to add;
+- `Copy link` of one favorite and of all of them says `Link copied` only when the browser took
+  the link, and tells when it refused;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
   drawing region, nonblank screenshot pixels across the chart, and a visual fingerprint distinct

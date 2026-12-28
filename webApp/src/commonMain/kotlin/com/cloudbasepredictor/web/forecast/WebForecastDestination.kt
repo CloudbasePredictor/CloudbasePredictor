@@ -60,6 +60,7 @@ import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.movedTo
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.showLatest
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.foehn.FoehnState
@@ -596,14 +597,6 @@ private fun clockFor(result: WebForecastResult, readClock: () -> Long): Flow<Lon
             isForecastTooOld(result.fetchedAtMillis, now),
         )
     }
-
-private suspend fun SnackbarHostState.showLatest(
-    message: String,
-    duration: SnackbarDuration = SnackbarDuration.Short,
-) {
-    currentSnackbarData?.dismiss()
-    showSnackbar(message, duration = duration)
-}
 
 private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
     if (error == ForecastLoadError.Offline) couldNotRefreshOffline else couldNotRefresh

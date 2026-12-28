@@ -1,9 +1,10 @@
 package com.cloudbasepredictor.web
 
-expect fun copyWebShareUrl(routeState: WebRouteState)
+/** Puts the link to [routeState] on the clipboard, see [copyWebText]. */
+expect fun copyWebShareUrl(routeState: WebRouteState, onResult: (isCopied: Boolean) -> Unit)
 
-/** Puts [value] on the clipboard of the browser. */
-expect fun copyWebText(value: String)
+/** Puts [value] on the clipboard of the browser; [onResult] hears whether the browser accepted it. */
+expect fun copyWebText(value: String, onResult: (isCopied: Boolean) -> Unit)
 
 /** Whether the browser has a share menu of its own, as on phones. */
 expect fun canShareWebLink(): Boolean

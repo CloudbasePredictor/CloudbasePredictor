@@ -48,7 +48,9 @@ internal fun WebShareFavoritesDialog(
         platform = WebForecastScreenPlatform,
         link = link,
         onShareLink = { shareWebLink(strings.share.shareFavorites, link) }.takeIf { canShare },
-        copyAction = LinkCopyAction(strings.copyLink, strings.linkCopied) { copyWebText(link) },
+        copyAction = LinkCopyAction(strings.copyLink, strings.linkCopied, strings.linkNotCopied) { onResult ->
+            copyWebText(link, onResult)
+        },
         onDismiss = onDismiss,
     )
 }

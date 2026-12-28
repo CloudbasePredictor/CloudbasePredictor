@@ -17,7 +17,7 @@ import com.cloudbasepredictor.web.htmlViewCutoutPath
 import org.w3c.dom.HTMLElement
 
 /**
- * What an HTML map must know about the Compose dialogs open over it. [cards] and [mapBounds] are
+ * What an HTML map must know about the Compose dialogs and messages over it. [cards] and [mapBounds] are
  * places in the app root, in CSS pixels; [modifier] measures the map and belongs on its view.
  */
 internal data class WebMapOverlay(
@@ -38,7 +38,7 @@ internal fun rememberWebMapOverlay(): WebMapOverlay {
     return WebMapOverlay(
         coverCount = state.open.size,
         isPassive = state.isPaneBorderDragged,
-        cards = state.open.mapNotNull { it.cardBounds },
+        cards = state.open.mapNotNull { it.cardBounds } + listOfNotNull(state.messageBounds),
         mapBounds = mapBounds,
         modifier = Modifier.onGloballyPositioned { coordinates ->
             val bounds = coordinates.boundsInRoot()
@@ -49,24 +49,26 @@ internal fun rememberWebMapOverlay(): WebMapOverlay {
 
 /**
  * Makes an HTML map step back behind an open Compose dialog: the map is dimmed like the rest of the
- * page, cut out where the dialog cards are, and passes every pointer event to the canvas below. The
- * pointer events, also those of Compose's wrapper around the map, are in styles.css.
+ * page, cut out where the dialog cards are, and passes every pointer event to the canvas below. A
+ * message alone only cuts its place out. The pointer events, also those of Compose's wrapper around the
+ * map, are in styles.css.
  */
 internal fun WebMapOverlay.applyTo(host: HTMLElement) {
     host.classList.toggle(PASSIVE_CLASS, isPassive)
     if (coverCount == 0) {
         host.classList.remove(BEHIND_OVERLAY_CLASS)
         host.removeAttribute("inert")
-        host.style.removeProperty("clip-path")
         host.style.removeProperty("filter")
-        return
+    } else {
+        host.classList.add(BEHIND_OVERLAY_CLASS)
+        host.setAttribute("inert", "")
+        host.style.setProperty("filter", "brightness(${brightnessBehindOverlays(coverCount)})")
     }
-    host.classList.add(BEHIND_OVERLAY_CLASS)
-    host.setAttribute("inert", "")
-    host.style.setProperty("filter", "brightness(${brightnessBehindOverlays(coverCount)})")
     if (cards.isNotEmpty() && mapBounds != null) {
         val path = htmlViewCutoutPath(mapBounds, cards, WebOverlayCornerRadius.value)
         host.style.setProperty("clip-path", "path(evenodd, \"$path\")")
+    } else if (coverCount == 0) {
+        host.style.removeProperty("clip-path")
     }
 }
 

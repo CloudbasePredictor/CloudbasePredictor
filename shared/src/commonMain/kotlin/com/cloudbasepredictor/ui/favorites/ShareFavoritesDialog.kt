@@ -67,7 +67,8 @@ fun ShareFavoritesDialog(
     initiallyShowsQrCode: Boolean = false,
 ) {
     var showsQrCode by rememberSaveable { mutableStateOf(initiallyShowsQrCode) }
-    var isCopied by remember(link) { mutableStateOf(false) }
+    // Whether the last tap on Copy put the link on the clipboard; null before the answer.
+    var isCopied by remember(link) { mutableStateOf<Boolean?>(null) }
     // Read outside the dialog, whose own window on Android is only as large as the dialog.
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     platform.Dialog(
@@ -76,8 +77,7 @@ fun ShareFavoritesDialog(
         confirmActions = {
             if (copyAction != null) {
                 val copy = {
-                    copyAction.onCopy()
-                    isCopied = true
+                    copyAction.onCopy { isCopied = it }
                 }
                 if (onShareLink == null) {
                     FilledAction(copyAction.label, Icons.Outlined.ContentCopy, copy)
@@ -94,7 +94,8 @@ fun ShareFavoritesDialog(
             strings = strings,
             showsQrCode = showsQrCode,
             onToggleQrCode = { showsQrCode = !showsQrCode },
-            copiedMessage = copyAction?.copiedMessage?.takeIf { isCopied },
+            copyResult = isCopied,
+            copyAction = copyAction,
             windowHeight = windowHeight,
         )
     }
@@ -107,7 +108,8 @@ private fun ShareFavoritesContent(
     strings: FavoritesShareStrings,
     showsQrCode: Boolean,
     onToggleQrCode: () -> Unit,
-    copiedMessage: String?,
+    copyResult: Boolean?,
+    copyAction: LinkCopyAction?,
     windowHeight: Dp,
 ) {
     val showsCode = showsQrCode && FavoritesShareLink.fitsQrCode(link)
@@ -118,10 +120,10 @@ private fun ShareFavoritesContent(
     }
     val notes = @Composable {
         Text(text = strings.shareNote, style = MaterialTheme.typography.bodyMedium)
-        if (copiedMessage != null) {
+        if (copyResult != null && copyAction != null) {
             Text(
-                text = copiedMessage,
-                color = MaterialTheme.colorScheme.primary,
+                text = if (copyResult) copyAction.copiedMessage else copyAction.failedMessage,
+                color = if (copyResult) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
