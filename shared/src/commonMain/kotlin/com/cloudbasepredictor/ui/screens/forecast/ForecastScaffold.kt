@@ -89,12 +89,18 @@ fun ForecastScaffold(
 
     // Keep the day picker on screen across loading transitions (e.g. when moving
     // the map panel or switching day) so its row doesn't disappear and shift the
-    // whole layout. Reuse the last known day chips until fresh ones arrive.
+    // whole layout. Reuse the last known day chips until fresh ones arrive; at
+    // another place only their days, as the foehn belongs to the place before.
     var lastDayChips by remember { mutableStateOf<List<ForecastDayChipUiModel>>(emptyList()) }
+    var lastDayChipsPlaceId by remember { mutableStateOf<String?>(null) }
     if (uiState is ForecastReadyUiState) {
         lastDayChips = uiState.dayChips
+        lastDayChipsPlaceId = uiState.selectedPlace?.id
         // Not in the chart, which a turned phone may compose anew.
         TerrainMessage(uiState, actions.terrainMessages, actions.showTerrainMessage)
+    } else if (uiState.selectedPlace?.id != lastDayChipsPlaceId) {
+        lastDayChips = lastDayChips.map { it.copy(foehnMark = null, foehnTenths = null) }
+        lastDayChipsPlaceId = uiState.selectedPlace?.id
     }
 
     Surface(

@@ -9,12 +9,16 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.FOEHN_DAY_MARK_PREFIX
@@ -94,6 +98,31 @@ class ForecastFoehnInstrumentedTest {
 
         assertEquals(0, count(FOEHN_STRIP))
         assertEquals(listOf(0, 1, 4), markedDays())
+    }
+
+    @Test
+    fun whileAnotherPlaceLoadsOrFails_theDaysStayWithoutTheMarksOfThePlaceBefore() {
+        val ready = ForecastFoehnPreviewData.readyState(ForecastMode.THERMIC)
+        val otherPlace = SavedPlace.fromCoordinates(latitude = 45.9, longitude = 13.6)
+        show()
+
+        // The same place with another model keeps them: the foehn does not depend on the model.
+        uiState = ForecastLoadingUiState(
+            selectedPlace = ready.selectedPlace,
+            selectedModel = ForecastModel.GFS_SEAMLESS,
+        )
+        composeRule.waitForIdle()
+        assertEquals(listOf(0, 1, 4), markedDays())
+
+        listOf(
+            ForecastLoadingUiState(selectedPlace = otherPlace),
+            ForecastErrorUiState(error = ForecastLoadError.Offline, selectedPlace = otherPlace),
+        ).forEach { state ->
+            uiState = state
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(ready.dayChips.first().title).assertIsDisplayed()
+            assertEquals(emptyList<Int>(), markedDays())
+        }
     }
 
     @Test

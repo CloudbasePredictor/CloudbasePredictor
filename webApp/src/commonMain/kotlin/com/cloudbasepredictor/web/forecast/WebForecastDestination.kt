@@ -160,7 +160,8 @@ fun WebForecastDestination(
     val controller = rememberForecastController(
         point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
-    val loadState by controller.state.collectAsState()
+    // The keys drop the forecast and the foehn of the place before at once, not one composition later.
+    val loadState by key(controller) { controller.state.collectAsState() }
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
@@ -172,8 +173,9 @@ fun WebForecastDestination(
         onTopAltitudeChanged(it)
     }
     // Like the refresh of the forecast, it stops in a hidden tab.
-    val foehn by remember(point, foehnStates) { foehnStates.observe(point.latitude, point.longitude) }
-        .collectAsStateWithLifecycle(null)
+    val foehn by key(point, foehnStates) {
+        remember { foehnStates.observe(point.latitude, point.longitude) }.collectAsStateWithLifecycle(null)
+    }
     val shown = remember(loadState.value, routeState.model) { loadState.value?.toWebForecastResult(routeState.model) }
     val readyState = shown?.let { loaded ->
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
@@ -315,10 +317,7 @@ fun WebForecastDestination(
     }
 }
 
-/**
- * Tells the maps that the forecast is there. From [controller] itself: its collected state is that of the place before
- * for a moment.
- */
+/** Tells the maps that the forecast is there. */
 @Composable
 private fun ReportLoaded(
     controller: ForecastLoadController<ForecastSnapshot>,
