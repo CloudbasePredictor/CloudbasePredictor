@@ -79,17 +79,6 @@
     </issue>
 
     <issue
-        id="MutableCollectionMutableState"
-        message="Creating a MutableState object with a mutable collection type"
-        errorLine1="    var lastRoute by rememberSaveable { mutableStateOf&lt;ArrayList&lt;String?>?>(null) }"
-        errorLine2="                                        ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/cloudbasepredictor/ui/navigation/PaneNavigator.kt"
-            line="177"
-            column="41"/>
-    </issue>
-
-    <issue
         id="ChromeOsAbiSupport"
         message="Missing x86_64 ABI support for ChromeOS"
         errorLine1="            include(*activeAbiVersionCodeOffsets.keys.toTypedArray())"
@@ -98,17 +87,6 @@
             file="build.gradle.kts"
             line="155"
             column="22"/>
-    </issue>
-
-    <issue
-        id="AutoboxingStateCreation"
-        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
-        errorLine1="    internal var seenSharedLink by mutableStateOf(seenSharedLink)"
-        errorLine2="                                   ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/cloudbasepredictor/ui/screens/map/FavoritesDialogsState.kt"
-            line="33"
-            column="36"/>
     </issue>
 
     <issue
