@@ -592,7 +592,7 @@ private fun ForecastHelpContentPreview() {
         ForecastHelpContent(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
             strings = ForecastPreviewData.helpStrings,
-            formatDateTime = { "12.07.2025 9:00AM" },
+            formatDateTime = { "12.07.2025 09:00" },
         )
     }
 }
@@ -604,7 +604,7 @@ private fun ForecastHelpContentWithoutTerrainPreview() {
         ForecastHelpContent(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC).copy(isTerrainMissing = true),
             strings = ForecastPreviewData.helpStrings,
-            formatDateTime = { "12.07.2025 9:00AM" },
+            formatDateTime = { "12.07.2025 09:00" },
         )
     }
 }
@@ -616,7 +616,7 @@ private fun ForecastHelpContentFoehnPreview() {
         ForecastHelpContent(
             uiState = ForecastFoehnPreviewData.readyState(ForecastMode.WIND),
             strings = ForecastPreviewData.helpStrings,
-            formatDateTime = { "12.07.2025 9:00AM" },
+            formatDateTime = { "12.07.2025 09:00" },
             foehnStrings = englishForecastFoehnStrings,
         )
     }

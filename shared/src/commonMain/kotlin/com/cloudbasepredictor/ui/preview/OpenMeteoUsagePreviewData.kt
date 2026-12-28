@@ -13,7 +13,7 @@ object OpenMeteoUsagePreviewData {
         lastStop = OpenMeteoStop(1_783_756_800_000, OpenMeteoStopReason.MINUTE, limit = 300),
         refusedAtMillis = 1_783_670_400_000,
     )
-    internal const val TIME = "11.07.2026 10:00AM"
+    internal const val TIME = "11.07.2026 10:00"
     internal val strings = OpenMeteoUsageStrings(
         dayCalls = "Requests in the last 24 hours: %s of %s",
         stoppedMinute = "Last request stopped by the app: %s (limit: %s per minute)",

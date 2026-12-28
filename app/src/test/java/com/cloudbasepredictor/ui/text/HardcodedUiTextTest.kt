@@ -90,7 +90,7 @@ class HardcodedUiTextTest {
         /** Settled abbreviations, formats, data keys and the chart states that screen readers speak in English. */
         val NOT_TRANSLATED = setOf(
             "CCL", "CAPE", "CIN", "PBL", "hPa", "- hPa",
-            "EEE", "dMMM", "UTC", "dd.MM.yyyy h:mma",
+            "EEE", "dMMM", "UTC", "dd.MM.yyyy",
             "name", "placeId", "launchSiteId", "debug", "release", "package",
             "cursor", "idle", "pinned", "tracking", "tnum",
             "Legacy forecast route restored without placeLocation",

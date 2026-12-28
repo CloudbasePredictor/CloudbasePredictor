@@ -56,6 +56,7 @@ import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.forecast.resolveWebForecastPlace
 import com.cloudbasepredictor.web.forecast.WebForecastDestination
 import com.cloudbasepredictor.web.forecast.WebPlaceListActions
+import com.cloudbasepredictor.web.forecast.LocalWebTimeFormat
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.resolve
 import com.cloudbasepredictor.web.i18n.webStringsFor
@@ -153,6 +154,7 @@ fun CloudbaseWebApp(
     CloudbasePredictorTheme(darkTheme = darkTheme) {
         CompositionLocalProvider(
             LocalWebStrings provides strings,
+            LocalWebTimeFormat provides mapPlaces.timeFormat,
             LocalWebOverlayState provides overlayState,
         ) {
         Surface(modifier = modifier.fillMaxSize()) {
