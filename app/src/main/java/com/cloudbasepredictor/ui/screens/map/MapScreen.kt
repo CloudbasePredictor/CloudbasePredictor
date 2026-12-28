@@ -613,7 +613,7 @@ private const val SHEET_PLACE_MIN_ZOOM = 12.0
 
 /**
  * The zoom range of maplibre-compose's map, which [MapContent] keeps: the buttons turn off where pinches stop.
- * MapScreenTest zooms to both ends with the buttons, so a change of the library's range shows there.
+ * MapGesturesTest zooms to both ends with the buttons, so a change of the library's range shows there.
  */
 internal val MAP_ZOOM_LIMITS = MapZoomLimits(min = 0.0, max = 20.0)
 
