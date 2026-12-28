@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.preferences
 
+import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -7,7 +8,6 @@ import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import com.cloudbasepredictor.testing.forecastChartViewportStore
 import com.cloudbasepredictor.testing.userPreferences
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
