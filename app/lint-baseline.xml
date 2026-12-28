@@ -24,17 +24,6 @@
     </issue>
 
     <issue
-        id="AppBundleLocaleChanges"
-        message="Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration"
-        errorLine1="        val configuration = Configuration().apply { setLocales(LocaleList.forLanguageTags(languageTags)) }"
-        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/cloudbasepredictor/ui/text/AppStringResources.kt"
-            line="75"
-            column="53"/>
-    </issue>
-
-    <issue
         id="ModifierParameter"
         message="Modifier parameter should be the first optional parameter"
         errorLine1="    modifier: Modifier = Modifier,"
@@ -107,7 +96,7 @@
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="build.gradle.kts"
-            line="151"
+            line="155"
             column="22"/>
     </issue>
 
@@ -120,17 +109,6 @@
             file="src/main/java/com/cloudbasepredictor/ui/screens/map/FavoritesDialogsState.kt"
             line="33"
             column="36"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.favorites_empty_message` appears to be unused"
-        errorLine1="    &lt;string name=&quot;favorites_empty_message&quot;>No favorites yet. Tap the star on the forecast screen to save a place.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="51"
-            column="13"/>
     </issue>
 
     <issue

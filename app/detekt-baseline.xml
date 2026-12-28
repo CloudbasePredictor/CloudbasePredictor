@@ -39,7 +39,6 @@
     <ID>ReturnCount:MapContent.kt:private fun View.findMapView: MapView?</ID>
     <ID>ReturnCount:MapMarkerLayerData.kt:private fun favoritePlacesWithSelected: List&lt;SavedPlace&gt;</ID>
     <ID>ReturnCount:MapMarkerLayerData.kt:private fun launchSitesWithSelected: List&lt;ParaglidingLaunchSite&gt;</ID>
-    <ID>ReturnCount:MapScreenTest.kt:private fun View.findMapView: MapView?</ID>
     <ID>ReturnCount:MapViewModel.kt:MapViewModel$fun loadLaunchSitesForVisibleBounds</ID>
     <ID>TooGenericExceptionCaught:MapViewModel.kt:MapViewModel$throwable: Exception</ID>
     <ID>TooManyFunctions:FavoritePlacesBackupStore.kt:FavoritePlacesBackupStore : UserPreferencesBackup</ID>
