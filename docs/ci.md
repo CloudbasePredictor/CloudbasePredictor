@@ -172,10 +172,13 @@ request) and with the instrumented suite on the emulator. `app/src/test/resource
 sets the Android version and the screen, a small phone.
 
 A new test of a single screen or view goes there, with `@RunWith(AndroidJUnit4::class)`. `app/src/androidTest`
-is for what needs a device: the real map, permissions, system bars, the keyboard, system gestures, the
-database and the whole app. A class that needs both is split. On the host:
+is for what needs a device: the real map, permissions, system bars, the keyboard, system gestures, database
+files (migrations, damage, the size limit of a row) and the whole app. Room in memory works on the host. A class
+that needs both is split. On the host:
 
 - There is no native map: wrap the content in `LocalInspectionMode provides true`, which leaves the map out.
+- The test is the main thread: a `waitUntil` that only reads a view model never lets a load finish. Call
+  `waitForIdle()` in its condition, or look at the screen there (`ForecastRouteInstrumentedTest`).
 - Nothing is drawn until the test takes an image (`captureToImage()`).
 - `requestedOrientation` does nothing; `turnHost` (`testutil`) turns the host and the device alike.
 - A text longer than the small screen needs `performScrollTo()` before `assertIsDisplayed()`.
