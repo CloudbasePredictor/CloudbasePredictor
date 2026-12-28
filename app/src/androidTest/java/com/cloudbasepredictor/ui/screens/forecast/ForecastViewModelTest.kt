@@ -460,8 +460,6 @@ private class FakeForecastModeRepository : ForecastModeRepository {
     override fun selectMode(mode: ForecastMode) {
         mutableSelectedMode.value = mode
     }
-
-    override fun restoreMode(mode: ForecastMode) = selectMode(mode)
 }
 
 private class FakeForecastViewportRepository : ForecastViewportRepository {

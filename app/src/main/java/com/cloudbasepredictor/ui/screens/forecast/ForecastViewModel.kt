@@ -102,8 +102,6 @@ class ForecastViewModel(
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
-    /** The name of the chart on screen; [forecastModeRepository] keeps the chart while the process lives. */
-    private val savedMode = savedState.getMutableStateFlow<String?>("selected_mode", null)
     private val chartViewport = MutableStateFlow(
         ForecastChartViewport(
             visibleTopAltitudeKm = forecastViewportRepository.visibleTopAltitudeKm.value,
@@ -350,8 +348,6 @@ class ForecastViewModel(
     )
 
     init {
-        ForecastMode.entries.find { it.name == savedMode.value }?.let(forecastModeRepository::restoreMode)
-        viewModelScope.launch { forecastModeRepository.selectedMode.collect { savedMode.value = it.name } }
         viewModelScope.launch { runPlacesOverview() }
         viewModelScope.launch {
             var previousGeneration: ForecastCacheGeneration? = null

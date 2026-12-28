@@ -12,9 +12,6 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.cloudbasepredictor.data.datasource.DataSourcePreference
-import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
-import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -30,8 +27,6 @@ import com.cloudbasepredictor.data.search.PlaceSearchState
 import com.cloudbasepredictor.data.search.SearchOrigin
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.FavoritesShareLink
-import com.cloudbasepredictor.model.ForecastModel
-import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -41,8 +36,8 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastRoute
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.LOCATION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.NOW
+import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.ReadyForecasts
 import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.forecastViewModel
-import com.cloudbasepredictor.ui.screens.forecast.ForecastViewModelFixtures.snapshot
 import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsRoute
 import com.cloudbasepredictor.ui.screens.map.FavoritesDialogsState
 import com.cloudbasepredictor.ui.screens.map.FavoritesPlacesViewModel
@@ -50,7 +45,6 @@ import com.cloudbasepredictor.ui.screens.map.MapViewModel
 import com.cloudbasepredictor.ui.screens.map.SharedPlaceNavigation
 import com.cloudbasepredictor.ui.text.AndroidStringResources
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -171,22 +165,6 @@ class RecentPlacesRouteTest {
         override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
         override suspend fun saveFavoritePlace(place: SavedPlace) = true
         override suspend fun deleteFavorite(placeId: String) = true
-    }
-
-    private object ReadyForecasts : ForecastRepository {
-        override val cacheGeneration = flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
-
-        override suspend fun loadForecast(
-            place: SavedPlace,
-            forceRefresh: Boolean,
-            model: ForecastModel,
-            forecastDays: Int,
-        ): ForecastSnapshot = snapshot(LocalDate.of(2026, 7, 11), NOW, model, forecastDays)
-
-        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
-        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
-        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot) = flowOf(snapshot)
-        override suspend fun clearAllCaches() = Unit
     }
 
     private companion object {
