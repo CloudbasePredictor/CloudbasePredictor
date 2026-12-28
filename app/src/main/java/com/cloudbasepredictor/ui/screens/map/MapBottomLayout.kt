@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.components.MapAttributionStrip
-import com.cloudbasepredictor.ui.components.ReadableContentMaxWidth
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
@@ -79,7 +78,7 @@ internal fun MapBottomLayout(
             it.measure(loose.copy(maxWidth = cardEnd.coerceAtLeast(0), maxHeight = cardRoom.coerceAtLeast(0)))
         }
         val cardHeight = cardPlaceables.maxOfOrNull { it.height } ?: 0
-        val cardWidth = minOf(width, ReadableContentMaxWidth.roundToPx())
+        val cardWidth = cardPlaceables.maxOfOrNull { it.width } ?: width
         val isBesideCard = (width - cardWidth) / 2 >= columnWidth
         val belowTop = height - top
         // The column with zoom only takes room from the attribution's rest where it fits with the least of it.
