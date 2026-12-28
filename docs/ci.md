@@ -165,8 +165,8 @@ nothing, and one that changes a build file starts empty, as there is no fallback
 jobs only restore: `static-analysis` the entry of `release-rehearsal`, which resolves lint as well (it
 adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
 `unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml` and
-`open-meteo-check.yml` that of `tests`, which lacks only the Binaryen archive (about 100 MB) for `build`;
-an entry of its own would take another GB.
+`open-meteo-check.yml` that of `tests`, which adds the Binaryen archive for `build` before it saves; an
+entry of its own for `build` would take another GB.
 The signed release build restores nothing. A push to `master` runs `web-verify.yml` twice
 (`ci.yml` and `web-deploy.yml`); after a build file change the second one to finish cannot save the
 same key and logs a warning that can be ignored.

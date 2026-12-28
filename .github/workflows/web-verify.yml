@@ -108,7 +108,7 @@ jobs:
           esac
           echo "container=$container" >> "$GITHUB_OUTPUT"
 
-      # Read only: the entry of the job `tests` holds all but the Binaryen archive (docs/ci.md, "Gradle cache").
+      # Read only: the entry of the job `tests` serves this one too (docs/ci.md, "Gradle cache").
       - name: Restore the Gradle cache
         uses: actions/cache/restore@v6
         with:
@@ -271,6 +271,13 @@ jobs:
             webApp/build/reports/detekt/
           if-no-files-found: ignore
           retention-days: 14
+
+      # Only `build` needs Binaryen, but it takes it from the entry saved here instead of from GitHub Releases.
+      - name: Add Binaryen to the Gradle cache
+        if: >-
+          success() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && github.ref == 'refs/heads/master'
+        run: ./gradlew :webApp:kotlinWasmBinaryenSetup
 
       - name: Save the Gradle cache
         if: >-

@@ -36,7 +36,7 @@ jobs:
       min-sites: 8000
       deployed-snapshot-url: https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites
       dist-artifact: pages-web-production
-      dist-retention-days: 1
+      dist-retention-days: 3
       reports-artifact: pages-web-verification-reports
 
   publish:
