@@ -13,9 +13,9 @@ name: Verify deployed site is current
 # skipped deploy, a broken cron, a Pages outage — so it also catches whatever the next unforeseen
 # failure mode turns out to be.
 #
-# It also fails when the launch-site dataset on the site has not been refreshed for too long. A
-# deploy reuses the published dataset while ParaglidingEarth is unavailable, so without this check
-# an outage of the weekly refresh would be invisible.
+# It also fails when the launch-site dataset on the site is old and the weekly refresh no longer runs.
+# Every other deploy reuses the published dataset, so without this check a stopped refresh would be
+# invisible. ParaglidingEarth itself is not asked.
 #
 # Each condition has its own tracking issue, closed only when that condition passes.
 #
@@ -41,6 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
       issues: write
 
@@ -59,6 +60,8 @@ jobs:
 
       - name: Compare the deployed commit and dataset age with the default branch
         id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/web/check-deployed-freshness.mjs
 
       - name: Open or close the deployed site alert
@@ -75,4 +78,4 @@ jobs:
         with:
           title: Deployed launch-site dataset is stale
           status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
-          details: The launch-site dataset on the live site is older than 45 days although ParaglidingEarth answers, or its manifest is missing or unreadable. See the run log for details.
+          details: The launch-site dataset on the live site is older than 45 days and the weekly refresh had no successful run in the last 14 days (or its runs could not be read), or the dataset manifest is missing or unreadable. See the run log for details.

@@ -15,7 +15,9 @@ on:
   workflow_call:
     inputs:
       snapshot:
-        description: 'Launch-site snapshot to build: "fixture" (committed sample) or "live" (ParaglidingEarth).'
+        description: >
+          Launch-site snapshot to build: "fixture" (committed sample), "deployed" (the one the live site
+          serves) or "live" (ParaglidingEarth, for the weekly refresh only).
         type: string
         default: fixture
       min-sites:
@@ -26,9 +28,9 @@ on:
         default: 1
       deployed-snapshot-url:
         description: >
-          Base URL of the launch-site snapshot the live site serves. Used only with snapshot "live":
-          when ParaglidingEarth is unreachable or returns a degraded dataset, the published snapshot
-          is reused instead of failing the deploy. Leave empty to fail in that case.
+          Base URL of the launch-site snapshot the live site serves. Required with snapshot "deployed".
+          With "live" it is the fallback when ParaglidingEarth is unreachable or returns a degraded
+          dataset; leave it empty to fail in that case.
         type: string
         default: ""
       dist-artifact:
@@ -54,8 +56,8 @@ on:
     outputs:
       live-snapshot-outcome:
         description: >
-          Outcome of building and validating the live launch-site snapshot, or "unavailable" when
-          ParaglidingEarth did not answer.
+          Outcome of building and validating the live launch-site snapshot, "unavailable" when
+          ParaglidingEarth did not answer, or "skipped" when it was not asked.
         value: ${{ jobs.build.outputs.live-snapshot-outcome }}
 
 # The threads of wasm-opt. The build script cannot set them: the Kotlin plugin does not pass the environment
@@ -127,7 +129,7 @@ jobs:
 
       # The snapshot is gitignored, so it must be generated before the distribution or the browser
       # release gate fails on the missing dataset. CI uses the committed fixture so the gates stay
-      # deterministic and offline; only the deploy fetches the live ParaglidingEarth dataset. Whatever
+      # deterministic and offline; only the weekly refresh fetches the live ParaglidingEarth dataset. Whatever
       # the source, --min-sites has the last word below — before any artifact is published — so a
       # near-empty map can never be deployed.
       - name: Build fixture launch-site snapshot
@@ -152,13 +154,12 @@ jobs:
             webApp/src/wasmJsMain/resources/data/launch-sites \
             --min-sites "$MIN_SITES"
 
-      # ParaglidingEarth is run by volunteers and has been down for weeks at a time. A deploy must not
-      # wait for it: the site already publishes the last good dataset, so that copy is carried
-      # forward. The step leaves a warning on the run, and check-deployed-freshness.mjs fails when the
-      # dataset stays old although ParaglidingEarth answers.
+      # The site publishes the last good dataset, and that copy is carried forward: by every ordinary
+      # deploy, and by a refresh that got no usable data, which then leaves a warning on the run.
       - name: Reuse the deployed launch-site snapshot
-        if: inputs.snapshot == 'live' && steps.live_snapshot.outcome == 'failure'
+        if: inputs.snapshot == 'deployed' || steps.live_snapshot.outcome == 'failure'
         env:
+          REFRESH_FAILED: ${{ steps.live_snapshot.outcome == 'failure' }}
           DEPLOYED_SNAPSHOT_URL: ${{ inputs.deployed-snapshot-url }}
         run: >
           node scripts/launch-sites/restore-deployed-snapshot.mjs

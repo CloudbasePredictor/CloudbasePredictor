@@ -12,9 +12,15 @@ const SCRIPT = fileURLToPath(new URL("./check-deployed-freshness.mjs", import.me
 const HEAD = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
 const DIFFERENT_COMMIT = "0".repeat(40);
 const DAY_MILLIS = 24 * 60 * 60 * 1000;
+const REFRESH_RUNS = "/repos/owner/repo/actions/workflows/web-snapshot-refresh.yml/runs?status=success";
+
+/** GitHub's answer when the newest successful weekly refresh is `days` old. */
+function refreshed(days) {
+  return { body: { workflow_runs: [{ created_at: new Date(Date.now() - days * DAY_MILLIS).toISOString() }] } };
+}
 
 /** Runs the real CLI against a local site and reads the statuses consumed by the workflow. */
-async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0, source } = {}) {
+async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0, refresh = refreshed(3) } = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "web-freshness-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const outputPath = path.join(dir, "outputs");
@@ -27,7 +33,7 @@ async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0, sour
   ]);
   const server = createServer((request, response) => {
     requests.push(request.url);
-    const route = request.url.startsWith("/source?") ? source : routes.get(request.url);
+    const route = request.url.startsWith(REFRESH_RUNS) ? refresh : routes.get(request.url);
     if (route?.disconnect) {
       request.socket.destroy();
       return;
@@ -52,7 +58,8 @@ async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0, sour
         SITE_URL: `http://127.0.0.1:${server.address().port}`,
         GRACE_MINUTES: String(graceMinutes),
         FETCH_TIMEOUT_MILLIS: "1000",
-        PARAGLIDING_EARTH_SNAPSHOT_URL: `http://127.0.0.1:${server.address().port}/source?north=90`,
+        GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
+        GITHUB_REPOSITORY: "owner/repo",
         GITHUB_OUTPUT: outputPath,
       },
     }, (error, stdout, stderr) => resolve({ exitCode: error?.code ?? 0, stdout, stderr }));
@@ -68,21 +75,28 @@ const cases = [
     options: { build: { body: { commit: DIFFERENT_COMMIT } } } },
   { name: "a site behind inside the grace window passes", site: "success", dataset: "success",
     options: { build: { body: { commit: DIFFERENT_COMMIT } }, graceMinutes: 1_000_000_000 } },
-  { name: "only the dataset is stale", site: "success", dataset: "failure", options: { ageDays: 46 } },
-  { name: "an old dataset passes while the source is down", site: "success", dataset: "success",
-    options: { ageDays: 46, source: { status: 503 } } },
-  { name: "an old dataset passes while the source gives no answer", site: "success", dataset: "success",
-    options: { ageDays: 46, source: { disconnect: true } } },
-  { name: "an old dataset fails when the source refuses the request", site: "success", dataset: "failure",
-    options: { ageDays: 46, source: { status: 404 } } },
-  { name: "a missing manifest fails also while the source is down", site: "success", dataset: "failure",
-    options: { dataset: { status: 404 }, source: { status: 503 } } },
+  { name: "an old dataset passes while the weekly refresh runs", site: "success", dataset: "success",
+    options: { ageDays: 46, refresh: refreshed(13) } },
+  { name: "an old dataset fails when the last refresh is too long ago", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: refreshed(15) }, message: /no successful run in the last 14 days/u },
+  { name: "an old dataset fails when no refresh ever succeeded", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { body: { workflow_runs: [] } } }, message: /last success: none/u },
+  { name: "an old dataset fails when GitHub refuses the request", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { status: 403 } }, message: /Cannot tell .* HTTP 403/u },
+  { name: "an old dataset fails when GitHub gives no answer", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { disconnect: true } }, message: /Cannot tell/u },
+  { name: "an old dataset fails when GitHub's answer is not JSON", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { body: "not JSON" } }, message: /Cannot tell/u },
+  { name: "an old dataset fails when GitHub's answer has no runs", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { body: {} } }, message: /Cannot tell .* no list of runs/u },
+  { name: "an old dataset fails when the run has no date", site: "success", dataset: "failure",
+    options: { ageDays: 46, refresh: { body: { workflow_runs: [{}] } } }, message: /Cannot tell .* without a date/u },
   { name: "metadata fetch failure still evaluates the dataset", site: "failure", dataset: "success",
     options: { build: { disconnect: true } } },
   { name: "metadata fetch failure still reports a stale dataset", site: "failure", dataset: "failure",
-    options: { build: { disconnect: true }, ageDays: 46 } },
+    options: { build: { disconnect: true }, ageDays: 46, refresh: refreshed(15) } },
   { name: "both checks fail", site: "failure", dataset: "failure",
-    options: { build: { body: { commit: DIFFERENT_COMMIT } }, ageDays: 46 } },
+    options: { build: { body: { commit: DIFFERENT_COMMIT } }, ageDays: 46, refresh: refreshed(15) } },
   { name: "missing build metadata fails only the site check", site: "failure", dataset: "success",
     options: { build: { status: 404 } } },
   { name: "a metadata server error fails only the site check", site: "failure", dataset: "success",
@@ -111,8 +125,9 @@ for (const scenario of cases) {
     assert.ok(result.requests.includes("/build-info.json"), "must evaluate the deployed commit");
     assert.ok(result.requests.includes("/data/launch-sites/manifest.json"), "must evaluate the dataset");
     if (scenario.options.ageDays >= 46 && scenario.dataset === "failure") assert.match(result.stderr, /dataset on the live site is 46 days old/u);
-    assert.equal(result.requests.some((url) => url.startsWith("/source?")), scenario.options.ageDays >= 46,
-      "must ask the source only about an old dataset");
+    if (scenario.message) assert.match(result.stderr, scenario.message);
+    assert.equal(result.requests.some((url) => url.startsWith(REFRESH_RUNS)), scenario.options.ageDays >= 46,
+      "must ask GitHub about the refresh only for an old dataset");
     if (scenario.options.graceMinutes > 0) assert.match(result.stdout, /a deploy is plausibly still in flight/u);
   });
 }
