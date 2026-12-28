@@ -9,7 +9,7 @@ name: Verify web distribution
 # because release.yml only runs on tags.
 #
 # NOTE: `env` from a calling workflow does NOT propagate into a reusable workflow, so BINARYEN_CORES
-# must be set here. Without it wasm-opt segfaults on multi-core runners.
+# must be set here.
 
 on:
   workflow_call:
@@ -58,8 +58,11 @@ on:
           ParaglidingEarth did not answer.
         value: ${{ jobs.build.outputs.live-snapshot-outcome }}
 
+# The threads of wasm-opt. The build script cannot set them: the Kotlin plugin does not pass the environment
+# of its task on. More than one needs Binaryen 130 or newer, whose Linux binaries give a thread a stack of
+# 8 MB; the 128 KB of older ones overflowed on this app (SIGSEGV, WebAssembly/binaryen#8594).
 env:
-  BINARYEN_CORES: 1
+  BINARYEN_CORES: 4
 
 permissions:
   contents: read
