@@ -24,10 +24,6 @@ internal fun ForecastUiState.toForecastLink(): ForecastLink? {
     )
 }
 
-/** Another place of the list of places, in the model and view on screen, from its first day. */
-internal fun ForecastUiState.toForecastLink(place: SavedPlace): ForecastLink =
-    place.toForecastLink(selectedModel, selectedForecastMode)
-
 /** A favorite of a list, in the chosen [model] and view, from its first day. */
 internal fun SavedPlace.toForecastLink(model: ForecastModel, mode: ForecastMode): ForecastLink = ForecastLink(
     location = PlaceLocation(latitude = latitude, longitude = longitude, name = name),

@@ -115,7 +115,10 @@ fun ForecastRoute(
         onDeleteFavorite = viewModel::deleteFavorite,
         onRenameFavorite = viewModel::renameFavorite,
         onDeleteFavoritePlace = viewModel::deleteFavorite,
-        onSharePlaceLink = { place -> context.startActivity(uiState.toForecastLink(place).toShareIntent()) },
+        onSharePlaceLink = { place ->
+            val link = place.toForecastLink(uiState.selectedModel, uiState.selectedForecastMode)
+            context.startActivity(link.toShareIntent())
+        },
         onFavoriteSelected = { place ->
             viewModel.recordOpened(place)
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))

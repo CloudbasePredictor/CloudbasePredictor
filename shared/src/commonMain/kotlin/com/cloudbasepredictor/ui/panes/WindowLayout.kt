@@ -5,7 +5,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastControls
 /**
  * How a window is divided. [hasNavigationRail]: the favorites, the map, the forecast and the settings
  * stand in a rail; without it the forecast and the map fill the window in turn. [isShort]: a phone on
- * its side has too little height for bars above and below the chart. [isLow]: neither has a phone in a split
+ * its side has too little height for bars above and below the chart. [isLowAndNarrow]: neither has a phone in a split
  * screen, which is also too narrow for a rail. [arrangement] is null where the forecast and the map do not fit
  * together.
  */
@@ -13,7 +13,7 @@ data class WindowLayout(
     val hasNavigationRail: Boolean,
     val isShort: Boolean,
     val arrangement: PaneArrangement?,
-    val isLow: Boolean = false,
+    val isLowAndNarrow: Boolean = false,
 )
 
 /**
@@ -52,7 +52,7 @@ enum class PaneArrangement(
 fun windowLayout(width: Float, height: Float): WindowLayout {
     val isShort = height < SHORT_WINDOW_MAX_HEIGHT_DP && width in SHORT_WINDOW_MIN_WIDTH_DP..SHORT_WINDOW_MAX_WIDTH_DP
     // An upright phone can be as low in a browser with its bars, but it is much narrower then.
-    val isLow = height < SHORT_WINDOW_MAX_HEIGHT_DP && width < SHORT_WINDOW_MIN_WIDTH_DP &&
+    val isLowAndNarrow = height < SHORT_WINDOW_MAX_HEIGHT_DP && width < SHORT_WINDOW_MIN_WIDTH_DP &&
         height < width * LOW_WINDOW_MAX_ASPECT
     val hasNavigationRail = isShort || width >= NAVIGATION_RAIL_MIN_WIDTH_DP
     val paneWidth = width - NAVIGATION_RAIL_WIDTH_DP
@@ -63,7 +63,8 @@ fun windowLayout(width: Float, height: Float): WindowLayout {
         width >= height -> listOf(PaneArrangement.BESIDE, PaneArrangement.STACKED)
         else -> listOf(PaneArrangement.STACKED, PaneArrangement.BESIDE)
     }
-    return WindowLayout(hasNavigationRail, isShort, candidates.firstOrNull { it.fits(paneWidth, height) }, isLow)
+    val arrangement = candidates.firstOrNull { it.fits(paneWidth, height) }
+    return WindowLayout(hasNavigationRail, isShort, arrangement, isLowAndNarrow)
 }
 
 /** Which panes are on the screen; one always is. */
@@ -94,7 +95,7 @@ fun WindowLayout.visiblePanes(isForecastOpen: Boolean, isMapOpen: Boolean, hasPl
 }
 
 fun WindowLayout.forecastControls(visible: VisiblePanes): ForecastControls = when {
-    isLow -> ForecastControls.ONE_ROW
+    isLowAndNarrow -> ForecastControls.ONE_ROW
     !isShort -> ForecastControls.AROUND_CHART
     visible.areBoth -> ForecastControls.ONE_ROW
     else -> ForecastControls.BESIDE_CHART
