@@ -475,7 +475,8 @@ predicted. It allows a grace window (default 90 minutes) so an in-flight deploy 
 not reported as a stale site.
 
 The same check reads `data/launch-sites/manifest.json` from the live site and
-fails when the dataset is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45), or its
+fails when the dataset is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) although
+ParaglidingEarth answers (one small request, only for an old dataset), or its
 manifest is missing or unreadable. Both conditions are evaluated independently,
 including when build metadata cannot be fetched, and either failure makes the
 job fail. See the next section for why a deploy can publish an old dataset.
@@ -493,11 +494,12 @@ fewer sites than `min-sites`, `web-verify.yml` runs
 publishes, checks every tile against the manifest (size and SHA-256), and hands
 it to the build. The site is its own last-known-good copy: each deploy carries
 the dataset forward until a fresh one can be fetched. The step leaves a warning
-on the run and the deploy opens or updates the
-`Fresh launch-site snapshot could not be built` issue. The deploy closes that issue
-after publishing a fresh snapshot. The restored manifest keeps its original
-`generatedAt` so the freshness check can still report when the published dataset
-exceeds 45 days.
+on the run. An outage opens no issue: the site works with its last good copy. The
+deploy opens `Fresh launch-site snapshot could not be built` only when
+ParaglidingEarth answered and its data could not be used, and closes it with the
+next deploy that publishes a fresh snapshot or meets an outage. The restored
+manifest keeps its original `generatedAt`, so the freshness check reports a dataset
+over 45 days once ParaglidingEarth answers again.
 
 ```bash
 node scripts/launch-sites/restore-deployed-snapshot.mjs \
@@ -534,8 +536,8 @@ The freshness check tracks two fixed issue titles independently:
 
 - `Deployed web site is behind the default branch`: the live commit differs
   beyond the grace window, or build metadata is unavailable or unreadable.
-- `Deployed launch-site dataset is stale`: the dataset is older than 45 days,
-  or its manifest is missing or unreadable.
+- `Deployed launch-site dataset is stale`: the dataset is older than 45 days
+  although ParaglidingEarth answers, or its manifest is missing or unreadable.
 
 When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
 the verified files under its own artifact name.

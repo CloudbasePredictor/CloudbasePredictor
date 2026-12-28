@@ -105,6 +105,13 @@ jobs:
       dist-artifact: web-production
       reports-artifact: web-release-gate-reports
 
+  # The scan only; F-Droid's own build runs in periodic.yml and before a release.
+  fdroid-scan:
+    name: F-Droid scanner
+    permissions:
+      contents: read
+    uses: ./.github/workflows/fdroid-scan.yml
+
   # Fails when the pull request adds a dependency with a known vulnerability (GitHub advisory
   # database) of moderate or higher severity.
   dependency-review:
@@ -128,6 +135,7 @@ jobs:
       - repository
       - android
       - web
+      - fdroid-scan
       - dependency-review
     runs-on: ubuntu-latest
     timeout-minutes: 5

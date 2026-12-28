@@ -23,13 +23,17 @@ Instrumentation tests (require running emulator/device):
 Compile-check instrumentation tests without running:
 - `./gradlew :app:compileDebugAndroidTestKotlin`
 
+Where a UI test belongs (details in `docs/ci.md`, "Screen tests on the host"):
+- `app/src/sharedTest`: a new test of a single screen or view. It runs with the unit tests and again in the instrumented suite.
+- `app/src/androidTest`: only what needs a device: the real map, permissions, system bars, the keyboard, system gestures, the database, the whole app.
+
 Recommended regular order:
 - unit tests
-- `compileDebugAndroidTestKotlin` when Android test sources changed or need a compile-only check
+- `compileDebugAndroidTestKotlin` when Android or shared test sources changed or need a compile-only check
 - instrumentation tests
 
 CI checks for a branch (details in `docs/ci.md`):
-- Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, web tests and gates. Emulator suites do not run there.
+- Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, F-Droid scanner, web tests and gates. Emulator suites do not run there.
 - Extended checks run every four hours on `master` when it has a new commit and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `release-smoke`, `fdroid`, `codeql-kotlin`; `live-backend` only when named.
 - While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies, build or R8 rules: `fdroid`, `instrumented-16kb`, `release-smoke`; a release pull request: `release-smoke`, `instrumented` and `fdroid` on its head commit (RELEASE.md):
   `gh workflow run periodic.yml --ref <branch> -f checks="instrumented screenshots"`

@@ -165,6 +165,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">晴</string>
     <string name="weather_partly_cloudy">多云</string>
+    <string name="weather_overcast">阴</string>
     <string name="weather_fog">雾</string>
     <string name="weather_drizzle">毛毛雨</string>
     <string name="weather_rain">雨</string>

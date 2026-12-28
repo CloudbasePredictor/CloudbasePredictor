@@ -70,23 +70,9 @@ jobs:
   # build fail after the release is already public.
   verify-fdroid:
     name: F-Droid scanner
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      # The hash-pinned fdroidserver lock files are resolved for CPython 3.12 and 3.13.
-      - name: Set up Python 3.13
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - name: Scan the source as F-Droid would
-        run: bash scripts/ci/fdroid-scan.sh "$RUNNER_TEMP/fdroid"
+    permissions:
+      contents: read
+    uses: ./.github/workflows/fdroid-scan.yml
 
   build-release:
     name: Build signed release

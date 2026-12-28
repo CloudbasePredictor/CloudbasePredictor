@@ -27,8 +27,16 @@ git -C "$ROOT" archive HEAD | tar -x -C "$scan/build/$app"
 printf '{}\n' > "$scan/metadata/$app.yml"
 cd "$scan"
 export XDG_CACHE_HOME="$scan/cache"
-# Refresh separately, so a failed signature download fails the scan.
-"$venv/fdroid" scanner --refresh
+# Refresh separately, so a failed signature download fails the scan. It is one file from GitLab Pages,
+# fetched without a timeout or retry of its own.
+for wait in 10 30 0; do
+  if timeout 60 "$venv/fdroid" scanner --refresh; then break; fi
+  if [ "$wait" = 0 ]; then
+    echo "fdroid-scan.sh: F-Droid's scanner signatures could not be downloaded; the source was not scanned" >&2
+    exit 1
+  fi
+  sleep "$wait"
+done
 status=0
 "$venv/fdroid" scanner "$app" 2>&1 | tee "$work/scan.log" || status=$?
 # fdroidserver 2.4.6 exits 0 after a source scan, also when it found problems or logged a scan exception.

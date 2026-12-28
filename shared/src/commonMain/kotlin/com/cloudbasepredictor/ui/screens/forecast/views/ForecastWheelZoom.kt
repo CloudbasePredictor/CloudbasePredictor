@@ -8,7 +8,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.pointerInput
-import com.cloudbasepredictor.ui.screens.forecast.MIN_TOP_ALTITUDE_KM
+import com.cloudbasepredictor.data.forecast.MIN_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.sanitizeTopAltitudeKm
 import kotlin.math.abs
 import kotlin.math.pow

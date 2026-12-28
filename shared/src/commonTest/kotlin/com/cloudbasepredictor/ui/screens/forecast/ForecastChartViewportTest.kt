@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
+import com.cloudbasepredictor.data.forecast.MIN_TOP_ALTITUDE_KM
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

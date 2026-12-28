@@ -167,6 +167,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Ciel dégagé</string>
     <string name="weather_partly_cloudy">Partiellement nuageux</string>
+    <string name="weather_overcast">Couvert</string>
     <string name="weather_fog">Brouillard</string>
     <string name="weather_drizzle">Bruine</string>
     <string name="weather_rain">Pluie</string>
