@@ -307,7 +307,7 @@
     <string name="help_cloud_legend_sun">ชั่วโมงแสงแดด – แสงแดดโดยตรงที่ส่องถึงพื้นดิน</string>
     <string name="help_cloud_legend_radiation">W/m² – พลังงานแสงอาทิตย์ที่พื้นดิน ตัวกระตุ้นกระแสอากาศร้อนหลัก</string>
     <string name="help_cloud_legend_layers" formatted="false">สูง / กลาง / ต่ำ – การปกคลุมท้องฟ้าตามชั้น ไม่ใช่ความหนาของเมฆ</string>
-    <string name="help_cloud_legend_rain" formatted="false">ฝน – ความน่าจะเป็นและปริมาณ</string>
+    <string name="help_cloud_legend_rain" formatted="false">ฝน – ความน่าจะเป็น (%) และปริมาณ (mm)</string>
     <string name="help_thermic_scale_start">ยกตัวอ่อน</string>
     <string name="help_wind_scale_start">ลมสงบ</string>
     <string name="help_scale_maximum">ค่าสูงสุดของสเกล</string>

@@ -307,7 +307,7 @@
     <string name="help_cloud_legend_sun">日照小时 — 到达地面的直接日照。</string>
     <string name="help_cloud_legend_radiation">W/m² — 地面太阳能；主要的热气流触发因素。</string>
     <string name="help_cloud_legend_layers" formatted="false">高 / 中 / 低 — 按层划分的天空覆盖，而非云的厚度。</string>
-    <string name="help_cloud_legend_rain" formatted="false">雨 — 概率和降水量。</string>
+    <string name="help_cloud_legend_rain" formatted="false">雨 — 概率（%）和降水量（mm）。</string>
     <string name="help_thermic_scale_start">弱上升</string>
     <string name="help_wind_scale_start">无风</string>
     <string name="help_scale_maximum">色阶最大值</string>

@@ -311,7 +311,7 @@
     <string name="help_cloud_legend_sun">Heures de soleil – ensoleillement direct atteignant le sol.</string>
     <string name="help_cloud_legend_radiation">W/m² – énergie solaire au sol ; le principal déclencheur thermique.</string>
     <string name="help_cloud_legend_layers" formatted="false">Haut / Moyen / Bas – couverture du ciel par couche, pas l\'épaisseur des nuages.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Pluie – probabilité et quantité.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Pluie – probabilité (%) et quantité (mm).</string>
     <string name="help_thermic_scale_start">ascendance faible</string>
     <string name="help_wind_scale_start">calme</string>
     <string name="help_scale_maximum">maximum de l’échelle</string>

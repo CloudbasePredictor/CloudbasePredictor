@@ -149,6 +149,8 @@ class WebLanguageTest {
             val layers = "${chart.cloudHigh} / ${chart.cloudMid} / ${chart.cloudLow}"
             assertTrue(strings.forecastHelp.cloudLegendLayers.startsWith(layers), language.name)
             assertTrue(strings.forecastHelp.cloudLegendRain.startsWith(chart.rain), language.name)
+            // The chart shows the amount as a bare number.
+            assertTrue("mm" in strings.forecastHelp.cloudLegendRain, language.name)
         }
     }
 

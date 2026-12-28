@@ -309,7 +309,7 @@
     <string name="help_cloud_legend_sun">Sonnenstunden – direkte Sonneneinstrahlung, die den Boden erreicht.</string>
     <string name="help_cloud_legend_radiation">W/m² – Sonnenenergie am Boden; der wichtigste Thermikauslöser.</string>
     <string name="help_cloud_legend_layers" formatted="false">Hoch / Mittel / Tief – Himmelsbedeckung nach Schicht, nicht Wolkendicke.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Regen – Wahrscheinlichkeit und Menge.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Regen – Wahrscheinlichkeit (%) und Menge (mm).</string>
     <string name="help_thermic_scale_start">schwaches Steigen</string>
     <string name="help_wind_scale_start">Windstille</string>
     <string name="help_scale_maximum">Skalenmaximum</string>

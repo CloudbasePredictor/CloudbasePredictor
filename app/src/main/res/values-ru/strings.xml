@@ -313,7 +313,7 @@
     <string name="help_cloud_legend_sun">Часы солнца — прямой солнечный свет, достигающий земли.</string>
     <string name="help_cloud_legend_radiation">W/m² — солнечная энергия у земли; основной триггер термиков.</string>
     <string name="help_cloud_legend_layers" formatted="false">Верхн. / Средн. / Нижн. — покрытие неба по слоям, а не толщина облаков.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Дождь — вероятность и количество.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Дождь — вероятность (%) и количество (mm).</string>
     <string name="help_thermic_scale_start">слабый подъём</string>
     <string name="help_wind_scale_start">штиль</string>
     <string name="help_scale_maximum">максимум шкалы</string>
