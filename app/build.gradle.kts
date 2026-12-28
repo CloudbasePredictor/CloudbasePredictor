@@ -99,11 +99,11 @@ android {
 
     // Room's exported schemas, read by the database migration test.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
-    // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
-    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/src/fixtures")
     // Screen tests that run both on the host (Robolectric) and on a device.
     listOf("test", "androidTest").forEach { name ->
         sourceSets.getByName(name).kotlin.directories.add("$projectDir/src/sharedTest/java")
+        // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
+        sourceSets.getByName(name).resources.directories.add("$projectDir/src/fixtures")
     }
     // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
     sourceSets.getByName("test").kotlin.directories.add(
@@ -373,6 +373,8 @@ dependencies {
     testImplementation(libs.robolectric)
     robolectricAndroid(libs.robolectric.android)
 
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -6,8 +6,8 @@ The answer of the Open-Meteo forecast API for one run, ICON Seamless, Brauneck S
 1523 m ASL), 18 April 2026. The simulated data source showed it before the showcase days
 (`app/src/main/assets/simulated/`); it stays frozen here so that the tests that pin numbers to it (the engine golden
 fixture, the Stüve parcel, the list of places, the forecast cache and the web release gates) keep them. It is not
-part of the app: Gradle adds this folder to the assets of the instrumentation test APK only, and the JVM tests and
-web gates read the file directly.
+part of the app: Gradle adds this folder to the Java resources of the unit tests and of the instrumentation test APK
+(`RecordedDayFixture`), and some JVM tests and the web gates read the file directly.
 
 | Block         | Entries | Interval | Description                                      |
 |---------------|---------|----------|--------------------------------------------------|
