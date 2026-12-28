@@ -18,6 +18,7 @@ class AndroidForecastTexts(private val resources: AppStringResources) : Forecast
         when (condition) {
             WeatherCondition.CLEAR_SKY -> R.string.weather_clear_sky
             WeatherCondition.PARTLY_CLOUDY -> R.string.weather_partly_cloudy
+            WeatherCondition.OVERCAST -> R.string.weather_overcast
             WeatherCondition.FOG -> R.string.weather_fog
             WeatherCondition.DRIZZLE -> R.string.weather_drizzle
             WeatherCondition.RAIN -> R.string.weather_rain

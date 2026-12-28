@@ -168,6 +168,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Ясное небо</string>
     <string name="weather_partly_cloudy">Переменная облачность</string>
+    <string name="weather_overcast">Пасмурно</string>
     <string name="weather_fog">Туман</string>
     <string name="weather_drizzle">Морось</string>
     <string name="weather_rain">Дождь</string>
