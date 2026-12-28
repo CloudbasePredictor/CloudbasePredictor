@@ -24,11 +24,13 @@ import { exerciseKeyboardRefresh } from "./keyboard-refresh.mjs";
 import { exerciseLanguage } from "./language.mjs";
 import { exerciseLaunchSites } from "./launch-sites.mjs";
 import { exerciseLicenseDialog } from "./licenses.mjs";
+import { exerciseLowMapPanes } from "./low-map-panes.mjs";
 import { exerciseMapChipsFit } from "./map-chips.mjs";
 import { exerciseMapLayersMenu } from "./map-layers.mjs";
 import { exerciseMapMoves } from "./map-moves.mjs";
 import { exerciseForecastMapPanel } from "./map-panel.mjs";
 import { exerciseMapSearch } from "./map-search.mjs";
+import { exerciseMapSheetsAndAddress } from "./map-sheets-address.mjs";
 import { exerciseMapTap } from "./map-tap.mjs";
 import { exerciseModelChoice } from "./model-choice.mjs";
 import { exerciseNarrowScreen } from "./narrow-screen.mjs";
@@ -49,7 +51,7 @@ import { exerciseSortByDistanceFromDevice } from "./sort-by-distance.mjs";
 import { exerciseStartup } from "./startup-page.mjs";
 import { exerciseStorageNotice } from "./storage-notice.mjs";
 import { exerciseStuveHour } from "./stuve-hour.mjs";
-import { exerciseTerrainRequests } from "./terrain.mjs";
+import { exerciseMissingTerrain, exerciseTerrainRequests } from "./terrain.mjs";
 import { exerciseTouch } from "./touch.mjs";
 import { exerciseUnresponsiveDatabase } from "./unresponsive-database.mjs";
 import { exerciseWideWindows } from "./wide-windows.mjs";
@@ -164,6 +166,11 @@ export const SCENARIOS = Object.freeze([
     seconds: 8,
     run: ({ client, appUrl, apiMocks }) => exerciseTerrainRequests(client, appUrl, apiMocks),
   },
+  {
+    name: "missing-terrain",
+    seconds: 20,
+    run: ({ client, appUrl, apiMocks }) => exerciseMissingTerrain(client, appUrl, apiMocks),
+  },
   { name: "foehn", seconds: 27, run: ({ client, appUrl, apiMocks }) => exerciseFoehn(client, appUrl, apiMocks) },
   { name: "stuve-hour", seconds: 16, run: ({ client, appUrl, apiMocks }) => exerciseStuveHour(client, appUrl, apiMocks) },
   {
@@ -212,6 +219,24 @@ export const SCENARIOS = Object.freeze([
     seconds: 23,
     throttled: true,
     run: ({ client, appUrl }) => exerciseMapLayersMenu(client, appUrl),
+  },
+  {
+    name: "low-map-panes",
+    seconds: 60,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 16),
+  },
+  {
+    // At 1.3 times the default font.
+    name: "low-map-panes-large-font",
+    seconds: 60,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 21),
+  },
+  {
+    name: "map-sheets-address",
+    seconds: 28,
+    run: ({ client, appUrl, apiMocks }) => exerciseMapSheetsAndAddress(client, appUrl, apiMocks),
   },
   {
     name: "phone-landscape",

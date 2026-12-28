@@ -45,6 +45,8 @@ export function installDeterministicApiMocks(client) {
     pageClockOffsetMillis: 0,
     // The cell of each requested file of the terrain grid, such as "47/11".
     terrainRequests: [],
+    // While true the files of the terrain grid cannot be loaded.
+    terrainDown: false,
     // The points of each foehn pressure request: [[latitude, longitude], ...].
     foehnRequests: [],
     failures: [],
@@ -188,7 +190,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   } else if (TERRAIN_CELL_URL.test(url.href)) {
     const [, south, west] = url.href.match(TERRAIN_CELL_URL);
     if (!isPreflight) state.terrainRequests.push(`${south}/${west}`);
-    if (state.offline) {
+    if (state.offline || state.terrainDown) {
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }

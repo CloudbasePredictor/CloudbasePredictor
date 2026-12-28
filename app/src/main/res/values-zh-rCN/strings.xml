@@ -261,6 +261,8 @@
     <string name="chart_cloud_base">云底</string>
     <string name="chart_cumulus_possible_from">积云可能始于</string>
     <string name="chart_diagnostics">诊断</string>
+    <string name="chart_without_terrain">未计 地形</string>
+    <string name="chart_calculated_without_terrain">热气流计算未计入周边地形</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">热气流预报帮助</string>
@@ -316,6 +318,8 @@
     <string name="help_model_label">天气模型</string>
     <string name="help_data_downloaded_label">数据已下载</string>
     <string name="help_model_run_label">模型起报时间</string>
+    <string name="help_terrain_label">周边地形</string>
+    <string name="help_terrain_not_loaded">尚未加载</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">数据库错误</string>

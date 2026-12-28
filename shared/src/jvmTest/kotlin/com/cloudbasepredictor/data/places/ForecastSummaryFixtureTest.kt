@@ -232,6 +232,7 @@ class ForecastSummaryFixtureTest {
             fetch = { _, _ -> terrain },
             favoritePlaces = { emptyList() },
             scope = backgroundScope,
+            nowMillis = { FETCHED_AT },
         )
         val repository = DefaultForecastRepository(
             source = MutableStateFlow(DataSourcePreference.REAL),

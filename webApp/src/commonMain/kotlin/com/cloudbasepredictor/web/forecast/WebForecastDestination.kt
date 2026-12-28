@@ -82,6 +82,8 @@ import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
+import com.cloudbasepredictor.data.terrain.withTerrain
+import com.cloudbasepredictor.ui.screens.forecast.TerrainMessages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -117,6 +119,7 @@ fun WebForecastDestination(
     onTopAltitudeChanged: (Float) -> Unit,
     /** The hour of the Stüve chart where the address names none; the slider stores it. */
     stuveHours: StuveHourStore,
+    terrainMessages: TerrainMessages,
     onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
     /** Closes the forecast; null where it is the page or the only pane. */
@@ -208,6 +211,7 @@ fun WebForecastDestination(
         favoritePlaces = favoritePlaces,
         model = routeState.model,
         shownForecastAtMillis = loadState.value?.updatedAtUtcMillis,
+        isTerrainMissing = readyState?.isTerrainMissing == true,
         nowMillis = nowMillis,
         deviceLocation = deviceLocation,
     )
@@ -246,6 +250,8 @@ fun WebForecastDestination(
                 },
                 onRefresh = {
                     scope.launch {
+                        // From another server than the forecast, which may be loading or have asked for a wait.
+                        terrainHeightsRepository.askWithForecast(location.latitude, location.longitude)
                         val error = controller.refresh()
                         // Without a forecast the screen itself names the error.
                         if (error != null && controller.state.value.value != null) {
@@ -269,6 +275,14 @@ fun WebForecastDestination(
                 onRenameFavorite = placeListActions.onRename,
                 onDeleteFavoritePlace = placeListActions.onDelete,
                 onSharePlaceLink = placeListActions.onShareLink,
+                terrainMessages = terrainMessages,
+                showTerrainMessage = {
+                    // Cancelling the call takes the message away.
+                    snackbarHostState.showSnackbar(
+                        strings.forecastChart.calculatedWithoutTerrain,
+                        duration = SnackbarDuration.Long,
+                    )
+                },
             ),
             platform = WebForecastScreenPlatform,
             mapPanel = if (layout.hasNavigationRail) {
@@ -331,7 +345,7 @@ private class WebPlacesOverview(
 
 /**
  * While the list of places is open it reads the saved forecasts again when the places, the model or the forecast
- * on screen change, and every few minutes, so that the near places that got out of date load.
+ * on screen change or get their terrain, and every few minutes, so that the near places that got out of date load.
  */
 @Composable
 private fun rememberPlacesOverview(
@@ -341,6 +355,7 @@ private fun rememberPlacesOverview(
     favoritePlaces: List<SavedPlace>,
     model: ForecastModel,
     shownForecastAtMillis: Long?,
+    isTerrainMissing: Boolean,
     nowMillis: () -> Long,
     deviceLocation: StateFlow<PlaceLocation?>,
 ): WebPlacesOverview {
@@ -348,7 +363,9 @@ private fun rememberPlacesOverview(
     var isShown by remember { mutableStateOf(false) }
     val isVisible by isPageVisible.collectAsState()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(controller, isShown, isVisible, current, favoritePlaces, model, shownForecastAtMillis) {
+    LaunchedEffect(
+        controller, isShown, isVisible, current, favoritePlaces, model, shownForecastAtMillis, isTerrainMissing,
+    ) {
         if (!isShown || !isVisible) return@LaunchedEffect
         while (true) {
             controller.show(current, favoritePlaces, model)
@@ -405,19 +422,22 @@ private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, ho
     if (!shownData.hasRequiredForecastInputs(selectedDay, hour)) throw IncompleteForecastDataException()
 }
 
-/** [result] with the terrain heights around [point]; the first ones of a new place follow a moment later. */
+/**
+ * [result] with the terrain around [point]; the heights of a new place follow a moment later. A hidden tab does not
+ * ask for them.
+ */
 @Composable
 private fun rememberWithTerrain(
     result: WebForecastResult,
     point: PlaceLocation,
     repository: TerrainHeightsRepository,
 ): WebForecastResult {
-    // The key drops the heights of the place before at once, not one composition later.
-    val heights = key(result, point, repository) {
+    // The key drops the terrain of the place before at once, not one composition later.
+    val terrain = key(result, point, repository) {
         remember { repository.observe(point.latitude, point.longitude) }
-            .collectAsState(repository.saved(point.latitude, point.longitude)).value
+            .collectAsStateWithLifecycle(repository.current(point.latitude, point.longitude)).value
     }
-    return remember(result, heights) { result.copy(hourlyData = result.hourlyData.copy(terrainHeightsM = heights)) }
+    return remember(result, terrain) { result.copy(hourlyData = result.hourlyData.withTerrain(terrain)) }
 }
 
 /** What the screen shows of [result] now, or null when it has a gap or is too old. */

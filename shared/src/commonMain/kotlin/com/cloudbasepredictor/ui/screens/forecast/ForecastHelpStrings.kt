@@ -51,6 +51,8 @@ class ForecastHelpStrings(
     val modelLabel: String,
     val dataDownloadedLabel: String,
     val modelRunLabel: String,
+    val terrainLabel: String,
+    val terrainNotLoaded: String,
     val thermicScaleStart: String,
     val windScaleStart: String,
     val scaleMaximum: String,

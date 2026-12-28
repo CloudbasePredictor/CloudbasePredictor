@@ -38,6 +38,7 @@ fun main() {
             mutableStateOf(started)
         }
 
+        var addressOpens by remember { mutableStateOf(0) }
         // The page that its Back button is leaving, until the browser has gone back.
         var leftRoute by remember { mutableStateOf<WebRouteState?>(null) }
 
@@ -49,6 +50,7 @@ fun main() {
                     val left = leftRoute
                     leftRoute = null
                     routeState = if (left == null) opened else opened.reenteredFrom(left)
+                    addressOpens++
                     if (refused != null || routeState != opened) history.replace(routeState)
                 }
             }
@@ -69,6 +71,7 @@ fun main() {
         CloudbaseWebApp(
             environment = environment,
             routeState = routeState,
+            addressOpens = addressOpens,
             onNavigate = { navigate(it, false) },
             onMapMove = { navigate(it, true) },
             onBack = { parent ->

@@ -193,6 +193,13 @@ private fun ForecastHelpModelInfo(
                 value = formatDateTime(downloadedAtMillis),
             )
         }
+        if (uiState.selectedForecastMode == ForecastMode.THERMIC && uiState.lacksTerrainInThermals) {
+            ForecastHelpInfoRow(
+                label = strings.terrainLabel,
+                value = strings.terrainNotLoaded,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 
@@ -206,9 +213,11 @@ fun forecastHelpModelRunText(run: ModelRun, shownModel: ForecastModel, formatDat
 private fun ForecastHelpInfoRow(
     label: String,
     value: String,
+    color: Color = Color.Unspecified,
 ) {
     Text(
         text = "$label - $value",
+        color = color,
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.Medium,
     )
@@ -562,6 +571,18 @@ private fun ForecastHelpContentPreview() {
     CloudbasePredictorTheme {
         ForecastHelpContent(
             uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC),
+            strings = ForecastPreviewData.helpStrings,
+            formatDateTime = { "12.07.2025 9:00AM" },
+        )
+    }
+}
+
+@Preview(name = "Forecast help content without terrain", showBackground = true, widthDp = 360, heightDp = 240)
+@Composable
+private fun ForecastHelpContentWithoutTerrainPreview() {
+    CloudbasePredictorTheme {
+        ForecastHelpContent(
+            uiState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC).copy(isTerrainMissing = true),
             strings = ForecastPreviewData.helpStrings,
             formatDateTime = { "12.07.2025 9:00AM" },
         )

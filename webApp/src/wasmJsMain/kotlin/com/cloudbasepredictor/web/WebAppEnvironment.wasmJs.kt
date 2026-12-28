@@ -84,6 +84,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         fetch = TerrainGrid(KtorTerrainCellSource(httpClient), terrainScope)::heightsAround,
         favoritePlaces = favoritePlaceStore::readAll,
         scope = terrainScope,
+        nowMillis = ::browserCurrentTimeMillis,
     )
     val forecastRepository =
         webForecastRepository(httpClient, remoteDataSource, cacheStore, json, terrainHeightsRepository)

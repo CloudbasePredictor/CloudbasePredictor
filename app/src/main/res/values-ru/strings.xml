@@ -267,6 +267,8 @@
     <string name="chart_cloud_base">База облаков</string>
     <string name="chart_cumulus_possible_from">Возможны кучевые от</string>
     <string name="chart_diagnostics">Диагн.</string>
+    <string name="chart_without_terrain">без рельефа</string>
+    <string name="chart_calculated_without_terrain">Термики рассчитаны без учёта рельефа</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Справка по прогнозу термичности</string>
@@ -322,6 +324,8 @@
     <string name="help_model_label">Метеомодель</string>
     <string name="help_data_downloaded_label">Данные загружены</string>
     <string name="help_model_run_label">Расчёт модели</string>
+    <string name="help_terrain_label">Рельеф вокруг</string>
+    <string name="help_terrain_not_loaded">ещё не загружен</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Ошибка базы данных</string>

@@ -265,6 +265,8 @@
     <string name="chart_cloud_base">Base de nubes</string>
     <string name="chart_cumulus_possible_from">Cúmulos posibles desde</string>
     <string name="chart_diagnostics">Diagn.</string>
+    <string name="chart_without_terrain">sin relieve</string>
+    <string name="chart_calculated_without_terrain">Térmicas calculadas sin el relieve de alrededor</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Ayuda del pronóstico térmico</string>
@@ -320,6 +322,8 @@
     <string name="help_model_label">Modelo meteorológico</string>
     <string name="help_data_downloaded_label">Datos descargados</string>
     <string name="help_model_run_label">Ejecución del modelo</string>
+    <string name="help_terrain_label">Relieve de alrededor</string>
+    <string name="help_terrain_not_loaded">aún no cargado</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Error de base de datos</string>

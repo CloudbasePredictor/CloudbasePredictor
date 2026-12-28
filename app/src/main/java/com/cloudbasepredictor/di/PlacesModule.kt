@@ -3,6 +3,7 @@ package com.cloudbasepredictor.di
 import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.storage.KeyValueStorage
+import com.cloudbasepredictor.ui.screens.forecast.TerrainMessages
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -19,4 +20,8 @@ object PlacesModule {
     @Provides
     @SingleIn(AppScope::class)
     fun provideStuveHourStore(storage: KeyValueStorage): StuveHourStore = StuveHourStore(storage)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideTerrainMessages(): TerrainMessages = TerrainMessages()
 }

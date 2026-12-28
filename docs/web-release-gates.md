@@ -153,6 +153,9 @@ The browser gate verifies:
 - the terrain heights: two places in one cell of the terrain grid share the request
   for its file, a place does not ask again after a reload, and flat land takes no
   request;
+- a terrain file that does not load: the thermic chart has its mark and the message comes once,
+  neither over a loading forecast, a click on the mark opens the help that names the missing terrain, a hidden tab does not ask
+  again, and with the file the chart changes and mark and message go;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite
@@ -188,6 +191,15 @@ The browser gate verifies:
   forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
   controls apart and offer every layer in the menu of the layer button among the map
   buttons at the bottom right, which stays on the map;
+- the lowest and the narrowest map pane, 200 px high under the forecast and 214 px wide beside
+  it, at the default font size of the browser and at 1.3 times that: no other control touches the close
+  button of the map, also on a turned map and with the card of a launch site, the map
+  buttons are whole on the map, the card's own close button is free, and a click on the close
+  button closes it; there and in phone windows on their side every layer of the menu is whole on
+  the map and can be chosen;
+- an address of a forecast, edited or by Back, at 390x844 and 1280x800: it closes the Favorites,
+  Recent and Launch sites sheets and the share dialog of the map, which stay closed on the
+  next map; at 1280x800 also from one forecast to another;
 - desktop and cramped windows, 1920x1080, 841x701 (the narrowest with the panes side
   by side) and 1001x479 (the lowest that is not short): the four rail items within
   80 px, the chart and then a map of at least 280 px apart, the forecast's controls

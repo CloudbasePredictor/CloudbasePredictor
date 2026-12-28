@@ -125,6 +125,8 @@ internal expect fun WebMapDestination(
     onClose: () -> Unit = {},
     /** Loads the forecast beside the map once the user has moved it; also after the map closes. */
     forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(),
+    /** The pages opened by the address; another number closes the sheets. */
+    addressOpens: Int = 0,
 )
 
 /** What the DOM controls of the map tell about the sheets. */

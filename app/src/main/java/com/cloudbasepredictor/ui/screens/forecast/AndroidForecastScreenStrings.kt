@@ -143,6 +143,8 @@ private fun Resources.forecastHelpStrings(): ForecastHelpStrings = ForecastHelpS
     modelLabel = getString(R.string.help_model_label),
     dataDownloadedLabel = getString(R.string.help_data_downloaded_label),
     modelRunLabel = getString(R.string.help_model_run_label),
+    terrainLabel = getString(R.string.help_terrain_label),
+    terrainNotLoaded = getString(R.string.help_terrain_not_loaded),
     thermicScaleStart = getString(R.string.help_thermic_scale_start),
     windScaleStart = getString(R.string.help_wind_scale_start),
     scaleMaximum = getString(R.string.help_scale_maximum),
@@ -182,6 +184,8 @@ private fun Resources.forecastChartStrings(): ForecastChartStrings = ForecastCha
     cloudBase = getString(R.string.chart_cloud_base),
     cumulusPossibleFrom = getString(R.string.chart_cumulus_possible_from),
     diagnostics = getString(R.string.chart_diagnostics),
+    withoutTerrain = getString(R.string.chart_without_terrain),
+    calculatedWithoutTerrain = getString(R.string.chart_calculated_without_terrain),
 )
 
 private fun Resources.forecastFoehnStrings(): ForecastFoehnStrings = ForecastFoehnStrings(

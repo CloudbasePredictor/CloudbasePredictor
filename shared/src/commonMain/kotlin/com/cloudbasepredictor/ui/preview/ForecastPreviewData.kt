@@ -203,6 +203,8 @@ object ForecastPreviewData {
         modelLabel = "Weather model",
         dataDownloadedLabel = "Data downloaded",
         modelRunLabel = "Model run",
+        terrainLabel = "Surrounding terrain",
+        terrainNotLoaded = "not loaded yet",
         thermicScaleStart = "weak air lift",
         windScaleStart = "calm",
         scaleMaximum = "scale maximum",
@@ -242,6 +244,8 @@ object ForecastPreviewData {
         cloudBase = "Cloud base",
         cumulusPossibleFrom = "Cumulus possible from",
         diagnostics = "Diag",
+        withoutTerrain = "without terrain",
+        calculatedWithoutTerrain = "Thermals calculated without surrounding terrain",
     )
 
     /**

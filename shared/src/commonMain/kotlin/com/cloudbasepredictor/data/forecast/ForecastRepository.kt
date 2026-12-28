@@ -36,6 +36,9 @@ interface ForecastRepository {
     /** [snapshot] with the terrain heights around [place], again when they arrive. */
     fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot): Flow<ForecastSnapshot>
 
+    /** Asks at once for the terrain heights around [place], unless they are there; does not wait for them. */
+    suspend fun askForTerrain(place: SavedPlace) = Unit
+
     /** Clear all forecast caches (in-memory and DB). */
     suspend fun clearAllCaches()
 }

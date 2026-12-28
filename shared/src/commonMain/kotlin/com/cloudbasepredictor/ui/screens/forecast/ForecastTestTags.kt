@@ -66,6 +66,7 @@ object ForecastTestTags {
     const val CLOUD_RAIN_ROW = "forecast_cloud_rain"
     const val CLOUD_LAYERS_ROW = "forecast_cloud_layers"
     const val CLOUD_TIME_AXIS_ROW = "forecast_cloud_time_axis"
+    const val TERRAIN_MARK = "forecast_terrain_mark"
     const val FOEHN_STRIP = "forecast_foehn_strip"
     const val FOEHN_DAY_MARK_PREFIX = "forecast_foehn_day_mark_"
     const val FOEHN_SHEET = "forecast_foehn_sheet"

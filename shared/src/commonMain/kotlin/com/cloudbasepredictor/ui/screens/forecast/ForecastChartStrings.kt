@@ -44,4 +44,8 @@ class ForecastChartStrings(
     // Followed by a height: cumulus are possible from there; no cloud base is drawn for the hour.
     val cumulusPossibleFrom: String,
     val diagnostics: String,
+    // In the corner under the altitude axis while the terrain heights are missing: two short words, one a line.
+    val withoutTerrain: String,
+    // The same as a sentence: the message on the screen and the name of the mark for screen readers.
+    val calculatedWithoutTerrain: String,
 )

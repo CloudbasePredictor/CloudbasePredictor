@@ -164,8 +164,13 @@ the place use them. The last 8 files stay in memory; Android also keeps up to 20
 (`CachingTerrainCellSource`).
 
 The file is asked for together with the forecast, which never waits for it. Places in one cell share one request. When
-the file comes after the forecast, the chart starts with the older formula and changes once. After a failure the next
-download or refresh of the forecast asks again.
+the file comes after the forecast, the chart starts with the older formula and changes once.
+
+After a failed download the thermic chart says that it lacks the terrain: a mark under the altitude axis for as long as
+the heights are missing, a row in the help, and once for a place a short message. While the forecast is seen the file is
+asked for again after 30 seconds, then 1, 2, 4 and every 5 minutes; places in one cell share that wait. A download or
+refresh of the forecast asks at once. When the heights come, the open chart is calculated again and the mark goes. Flat
+land, places outside the grid and a first request still on its way have no mark.
 
 ### Missing model values
 
