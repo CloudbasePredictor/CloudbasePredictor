@@ -23,6 +23,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.asSavedIn
+import com.cloudbasepredictor.model.nearestColocatedLaunchSite
 import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.model.resolveForecastPlace
@@ -197,6 +198,22 @@ class MapViewModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            var known = emptyList<SavedPlace>()
+            placeRepository.observeFavoritePlaces().collect { favorites ->
+                val deleted = known.filter { place -> favorites.none { it.id == place.id } }
+                known = favorites
+                selectLaunchSiteOfDeleted(deleted)
+            }
+        }
+    }
+
+    /** A selected favorite that is deleted leaves the launch site it stood on selected, if that is loaded. */
+    private fun selectLaunchSiteOfDeleted(deleted: List<SavedPlace>) {
+        val favorite = deleted.firstOrNull { it.id == selectedPlaceDraft.value?.id } ?: return
+        if (!userPreferences.showLaunchSites.value) return
+        val known = visibleLaunchSites.value + sheetLaunchSitesCache
+        nearestColocatedLaunchSite(favorite, known)?.let { selectLaunchSite(it.launchSite) }
     }
 
     fun selectPoint(

@@ -42,6 +42,7 @@ import org.junit.Test
 class MapViewModelSelectedFavoriteTest {
     private val viewModelStore = ViewModelStore()
     private val repository = StoredFavorites(FAVORITE, OTHER)
+    private var launchSites = emptyList<ParaglidingLaunchSite>()
 
     @Before
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -96,6 +97,25 @@ class MapViewModelSelectedFavoriteTest {
         assertEquals(RecentPlaceKind.FAVORITE, viewModel.recentPlaces.value.single().kind)
     }
 
+    @Test
+    fun deletedFavoriteOnALaunchSite_leavesTheLaunchSiteSelected() = runTest {
+        launchSites = listOf(SITE)
+        val viewModel = viewModelWithSelectedFavorite()
+        viewModel.loadLaunchSitesForVisibleBounds(north = 47.7, south = 47.6, west = 11.4, east = 11.6, zoom = 12.0)
+        runCurrent()
+        assertEquals(listOf(SITE), viewModel.uiState.value.launchSites)
+
+        viewModel.deleteFavorite(FAVORITE)
+        runCurrent()
+
+        assertNull(viewModel.uiState.value.selectedPlace)
+        assertEquals(SITE, viewModel.uiState.value.selectedLaunchSite)
+        assertEquals(SITE, buildMapMarkerLayerData(viewModel.uiState.value).selectedLaunchSite)
+        viewModel.openSelectedForecast()
+        val recent = viewModel.recentPlaces.value.single()
+        assertEquals(SITE.name to RecentPlaceKind.LAUNCH_SITE, recent.name to recent.kind)
+    }
+
     private fun assertPlainPoint(viewModel: MapViewModel) {
         val selected = requireNotNull(viewModel.uiState.value.selectedPlace)
         assertEquals("47.6600, 11.5200", selected.name)
@@ -121,7 +141,7 @@ class MapViewModelSelectedFavoriteTest {
         placeRepository = repository,
         userPreferences = userPreferences(FakeSharedPreferences()).apply { setStartWithFavorites(false) },
         launchSiteRepository = object : LaunchSiteRepository {
-            override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = emptyList<ParaglidingLaunchSite>()
+            override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = launchSites
         },
         mapCameraStore = object : MapCameraStore {
             override fun read(): MapCameraPosition? = null
@@ -154,5 +174,12 @@ class MapViewModelSelectedFavoriteTest {
             .copy(name = "Brauneck", isFavorite = true)
         val OTHER = SavedPlace.fromCoordinates(latitude = 47.42, longitude = 10.985)
             .copy(name = "Zugspitze", isFavorite = true)
+        val SITE = ParaglidingLaunchSite(
+            id = "brauneck-sued",
+            name = "Brauneck Süd",
+            // About 10 m from the favorite.
+            latitude = 47.6601,
+            longitude = 11.52,
+        )
     }
 }
