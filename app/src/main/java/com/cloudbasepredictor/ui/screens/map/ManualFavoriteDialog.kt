@@ -1,10 +1,10 @@
 package com.cloudbasepredictor.ui.screens.map
 
+import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -34,9 +35,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
@@ -59,19 +61,17 @@ internal fun ManualFavoriteDialog(
     var coordinates by rememberSaveable { mutableStateOf(initialCoordinates) }
     var inputError by rememberSaveable { mutableStateOf<ManualFavoriteInputError?>(null) }
 
-    // Above the keyboard the texts scroll and the buttons stay in sight. A phone on its side has no room for that:
-    // there the system moves the window to the field.
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val endsAboveKeyboard = windowHeight >= MIN_HEIGHT_ABOVE_KEYBOARD
+    // Read out here: inside the dialog it is the size of the dialog.
+    val screenHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     AlertDialog(
-        modifier = if (endsAboveKeyboard) modifier.safeDrawingPadding() else modifier,
-        properties = DialogProperties(decorFitsSystemWindows = !endsAboveKeyboard),
+        modifier = modifier,
         onDismissRequest = onDismiss,
         title = {
             Text(text = stringResource(R.string.dialog_title_add_manual_favorite))
         },
         text = {
+            MakeRoomForKeyboard(screenHeight)
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -145,6 +145,23 @@ internal fun ManualFavoriteDialog(
     )
 }
 
+/**
+ * Upright the window of the dialog shrinks above the keyboard: the texts scroll and the buttons stay in sight. A phone
+ * on its side has no room for that: there the system moves the window to the field.
+ */
+@Composable
+private fun MakeRoomForKeyboard(screenHeight: Dp) {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    val mode = if (screenHeight >= MIN_HEIGHT_TO_SHRINK) {
+        @Suppress("DEPRECATION") // Its replacement, insets, reaches a window that wraps its content in steps.
+        WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+    } else {
+        WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
+    }
+    // After Compose, which leaves the choice to the system.
+    LaunchedEffect(window, mode) { window.setSoftInputMode(mode) }
+}
+
 /** The point read from the typed text. Its line stays free without one, so that the buttons do not move. */
 @Composable
 private fun UnderstoodCoordinates(coordinates: String) {
@@ -185,7 +202,7 @@ private fun ManualFavoriteInputError.message(): String {
     }
 }
 
-private val MIN_HEIGHT_ABOVE_KEYBOARD = 480.dp
+private val MIN_HEIGHT_TO_SHRINK = 480.dp
 
 @Preview(showBackground = true)
 @Composable
