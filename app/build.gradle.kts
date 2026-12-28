@@ -153,6 +153,14 @@ android {
         }
     }
 
+    // The app has a language setting of its own. Split by language, a Play install would have only the
+    // languages of the device and show any other choice in English.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
