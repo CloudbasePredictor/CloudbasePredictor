@@ -222,7 +222,7 @@
     <string name="map_location_permission_denied">Die App darf den Standort nicht verwenden. Erlaube ihn in den Einstellungen, um zu sehen, wo du bist.</string>
     <string name="map_launch_site_source">ParaglidingEarth-Startplatz</string>
     <string name="map_launch_site_original_name_format">Originalname: %1$s</string>
-    <string name="map_launch_site_altitude_format">Höhe %1$d m</string>
+    <string name="map_launch_site_altitude_format">Höhe %1$s</string>
     <string name="map_launch_site_wind_format">Wind: %1$s</string>
     <string name="map_launch_site_wind_best_possible">am besten %1$s; möglich %2$s</string>
     <string name="map_launch_site_activity_format">Geeignet für: %1$s</string>
@@ -363,12 +363,12 @@
     <string name="forecast_foehn_help_strip">Der Streifen über der Zeitachse markiert die Föhnstunden: Punkte für möglich, Schraffur für wahrscheinlich, voll für gefährlichen Föhn. Seine Beschriftung nennt die Stufe des Tages und an wie vielen von 10 solchen Tagen Föhn kam. Tippe darauf für die Details und die Druckkurve.</string>
     <string name="forecast_foehn_help_thermals">Bei wahrscheinlichem und gefährlichem Föhn ist auch die Thermik schraffiert: Der Föhn kann sie zerreißen.</string>
     <string name="forecast_foehn_help_days">Die Marke an einem Tag zeigt seine Stufe zwischen 06 und 18 UTC: ein leerer Punkt für möglich, ein voller Punkt für wahrscheinlich, ein Punkt im Ring für gefährlichen Föhn; 6/10 sagt, an wie vielen von 10 solchen Tagen Föhn ins Tal kam. Ein Fragezeichen heißt, dass Werte fehlen.</string>
-    <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON; südlich des Kamms prüft sie auch, ob die Luft in {south} trocken ist. Nördlich des Kamms in Tirol senkt ein Kaltluftsee im Tal die Stufe. Die Zahlen zählen, an wie vielen von 10 solchen Tagen 2024 bis 2026 Föhn, und gefährlicher Föhn mit Böen ab 40 km/h, an den Talstationen der Zone ankam. Der letzte Tag ist unsicherer, und keine Markierung heißt nicht, dass es sicher ist.</string>
+    <string name="forecast_foehn_help_rule">Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON; südlich des Kamms prüft sie auch, ob die Luft in {south} trocken ist. Nördlich des Kamms in Tirol senkt ein Kaltluftsee im Tal die Stufe. Die Zahlen zählen, an wie vielen von 10 solchen Tagen 2024 bis 2026 Föhn, und gefährlicher Föhn mit Böen ab {gust}, an den Talstationen der Zone ankam. Der letzte Tag ist unsicherer, und keine Markierung heißt nicht, dass es sicher ist.</string>
     <string name="forecast_foehn_help_aloft">In der Höhe ist der Föhnwind stärker als im Tal: Die Ratgeber raten nördlich des Kamms ab etwa 4 hPa vom Fliegen ab.</string>
     <string name="forecast_foehn_tenths">{n} von 10</string>
     <string name="forecast_foehn_valley_line">Föhn im Tal: an etwa {n} von 10 solchen Tagen</string>
-    <string name="forecast_foehn_danger_line">Gefährlich bei der Landung: an etwa {n} von 10 (Böen ab 40 km/h)</string>
-    <string name="forecast_foehn_danger_half_line">Gefährlich bei der Landung: an etwa der Hälfte solcher Tage (Böen ab 40 km/h)</string>
+    <string name="forecast_foehn_danger_line">Gefährlich bei der Landung: an etwa {n} von 10 (Böen ab {gust})</string>
+    <string name="forecast_foehn_danger_half_line">Gefährlich bei der Landung: an etwa der Hälfte solcher Tage (Böen ab {gust})</string>
     <string name="forecast_foehn_small_print">Gezählt an den Talstationen dieser Zone, 2024 bis 2026. Täler unterscheiden sich stark; das ist keine Vorhersage für deinen Landeplatz. In Starthöhe ist der Föhnwind stärker und beginnt früher.</string>
 
     <!-- The list of places -->

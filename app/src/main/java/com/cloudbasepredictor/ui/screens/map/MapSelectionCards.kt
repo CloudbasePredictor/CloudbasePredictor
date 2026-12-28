@@ -34,10 +34,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.readableContentWidth
+import com.cloudbasepredictor.ui.places.formatSiteAltitude
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.util.Locale
@@ -51,6 +53,7 @@ internal fun MapSelectionCards(
     onOpenForecast: (() -> Unit)?,
     onDismissSelection: () -> Unit,
     modifier: Modifier = Modifier,
+    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     /** Stands above the card, or in its place without a selection. */
     message: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -66,6 +69,7 @@ internal fun MapSelectionCards(
             selectedFavoriteLaunchSite != null -> {
                 LaunchSiteCard(
                     launchSite = selectedFavoriteLaunchSite.launchSite,
+                    altitudeUnit = altitudeUnit,
                     favoritePlace = selectedFavoriteLaunchSite.favoritePlace,
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
@@ -75,6 +79,7 @@ internal fun MapSelectionCards(
             selectedLaunchSite != null -> {
                 LaunchSiteCard(
                     launchSite = selectedLaunchSite,
+                    altitudeUnit = altitudeUnit,
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
                     modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
@@ -99,6 +104,7 @@ internal fun LaunchSiteCard(
     onOpenForecast: (() -> Unit)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
 ) {
     val cardDisplay = launchSiteCardDisplay(
         launchSite = launchSite,
@@ -133,7 +139,10 @@ internal fun LaunchSiteCard(
 
             launchSite.altitudeMeters?.let { altitudeMeters ->
                 Text(
-                    text = stringResource(R.string.map_launch_site_altitude_format, altitudeMeters),
+                    text = stringResource(
+                        R.string.map_launch_site_altitude_format,
+                        formatSiteAltitude(altitudeMeters, altitudeUnit),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

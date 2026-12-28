@@ -126,7 +126,7 @@ fun ForecastHelpContent(
             uiState.selectedForecastMode == ForecastMode.WIND
         if (foehn != null && foehnStrings != null && hasFoehnStrip) {
             HorizontalDivider()
-            ForecastFoehnHelp(foehn = foehn, strings = foehnStrings)
+            ForecastFoehnHelp(foehn = foehn, displayUnits = uiState.displayUnits, strings = foehnStrings)
         }
 
         if (uiState.selectedPlace == null) {

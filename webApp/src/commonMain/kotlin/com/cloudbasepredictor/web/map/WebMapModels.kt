@@ -11,6 +11,7 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.data.search.PlaceSearch
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
@@ -69,6 +70,7 @@ data class WebMapRenderState(
     val layer: MapLayerPreference,
     val markers: List<WebMapMarker>,
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
+    val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     val showLaunchSites: Boolean = false,
     /** The map leads to the favorites and the settings itself, for screens without the navigation rail. */
     val showsNavigation: Boolean = false,

@@ -561,6 +561,7 @@ fun MapScreen(
                             selectedFavoriteLaunchSite = shownFavoriteLaunchSite,
                             onOpenForecast = onOpenForecast.takeIf { pane == null },
                             onDismissSelection = onDismissSelection,
+                            altitudeUnit = places.altitudeUnit,
                         )
                     }
                 }

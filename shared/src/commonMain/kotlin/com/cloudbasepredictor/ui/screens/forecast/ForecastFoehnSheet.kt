@@ -42,6 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cloudbasepredictor.data.units.DisplayUnits
+import com.cloudbasepredictor.data.units.formatWholeDistance
 import com.cloudbasepredictor.domain.foehn.FoehnProbability
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
@@ -75,6 +77,7 @@ internal fun ForecastFoehnDialog(
         ForecastFoehnSheet(
             foehn = foehn,
             dayTitle = uiState.dayChips.getOrNull(uiState.selectedDayIndex)?.title,
+            displayUnits = uiState.displayUnits,
             strings = strings,
         )
     }
@@ -91,6 +94,7 @@ private const val FOEHN_SOURCE = "ICON · open-meteo.com"
 internal fun ForecastFoehnSheet(
     foehn: ForecastFoehnUiModel,
     dayTitle: String?,
+    displayUnits: DisplayUnits,
     strings: ForecastFoehnStrings,
     modifier: Modifier = Modifier,
 ) {
@@ -145,7 +149,7 @@ internal fun ForecastFoehnSheet(
                 }
             }
         }
-        foehn.selectedDayProbability?.let { FoehnProbabilityBars(it, mark, strings, colors) }
+        foehn.selectedDayProbability?.let { FoehnProbabilityBars(it, mark, displayUnits, strings, colors) }
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = strings.pressureDifference,
@@ -167,7 +171,7 @@ internal fun ForecastFoehnSheet(
             colors = colors,
         )
         FoehnFact(strings.sideLabel, if (foehn.side == RidgeSide.NORTH) strings.sideNorth else strings.sideSouth)
-        FoehnFact(strings.distanceLabel, "${foehn.distanceKm} km")
+        FoehnFact(strings.distanceLabel, formatWholeDistance(foehn.distanceKm, displayUnits))
         FoehnFact(strings.sourceLabel, FOEHN_SOURCE)
         if (foehn.isStale) FoehnNote(strings.staleNote)
         if (foehn.oftenMissesValley) FoehnNote(strings.valleyNote)
@@ -200,6 +204,7 @@ private fun FoehnFact(label: String, value: String) {
 private fun FoehnProbabilityBars(
     probability: FoehnProbability,
     mark: FoehnSignal?,
+    displayUnits: DisplayUnits,
     strings: ForecastFoehnStrings,
     colors: FoehnColors,
 ) {
@@ -214,7 +219,7 @@ private fun FoehnProbabilityBars(
             outline = colors.outline,
         )
         FoehnTenthsBar(
-            text = strings.dangerText(probability.dangerTenths, probability.dangerAboutHalf),
+            text = strings.dangerText(probability.dangerTenths, probability.dangerAboutHalf, displayUnits),
             tenths = if (probability.dangerAboutHalf) HALF_OF_TEN else probability.dangerTenths,
             color = colors.strong,
             outline = colors.outline,
@@ -644,6 +649,7 @@ private const val NO_DATA_SHORT = "?"
 @Composable
 internal fun ForecastFoehnHelp(
     foehn: ForecastFoehnUiModel,
+    displayUnits: DisplayUnits,
     strings: ForecastFoehnStrings,
     modifier: Modifier = Modifier,
 ) {
@@ -653,9 +659,7 @@ internal fun ForecastFoehnHelp(
         Text(text = strings.helpThermals, style = MaterialTheme.typography.bodyMedium)
         Text(text = strings.helpDays, style = MaterialTheme.typography.bodyMedium)
         Text(
-            text = strings.helpRule
-                .replace(FOEHN_SOUTH_POINT_PLACEHOLDER, foehn.southPointName)
-                .replace(FOEHN_NORTH_POINT_PLACEHOLDER, foehn.northPointName),
+            text = strings.ruleText(foehn.southPointName, foehn.northPointName, displayUnits),
             style = MaterialTheme.typography.bodyMedium,
         )
         if (foehn.side == RidgeSide.NORTH) Text(text = strings.helpAloft, style = MaterialTheme.typography.bodyMedium)
@@ -670,6 +674,7 @@ private fun ForecastFoehnSheetUnavailablePreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.unavailable,
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
             strings = englishForecastFoehnStrings,
         )
     }
@@ -682,6 +687,7 @@ private fun ForecastFoehnSheetPreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.foehn,
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
             strings = englishForecastFoehnStrings,
         )
     }
@@ -694,6 +700,7 @@ private fun ForecastFoehnSheetDarkPreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.foehn,
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
             strings = englishForecastFoehnStrings,
         )
     }
@@ -706,6 +713,7 @@ private fun ForecastFoehnSheetSouthTyrolPreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.southTyrolFoehn,
             dayTitle = ForecastFoehnPreviewData.dayChips[ForecastFoehnPreviewData.NORTH_FOEHN_DAY].title,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
             strings = englishForecastFoehnStrings,
         )
     }
@@ -718,6 +726,7 @@ private fun ForecastFoehnSheetFarNorthPreview() {
         ForecastFoehnSheet(
             foehn = ForecastFoehnPreviewData.farNorthFoehn,
             dayTitle = ForecastFoehnPreviewData.dayChips.first().title,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
             strings = englishForecastFoehnStrings,
         )
     }
@@ -727,7 +736,11 @@ private fun ForecastFoehnSheetFarNorthPreview() {
 @Composable
 private fun ForecastFoehnHelpSouthTyrolPreview() {
     CloudbasePredictorTheme {
-        ForecastFoehnHelp(foehn = ForecastFoehnPreviewData.southTyrolFoehn, strings = englishForecastFoehnStrings)
+        ForecastFoehnHelp(
+            foehn = ForecastFoehnPreviewData.southTyrolFoehn,
+            displayUnits = ForecastFoehnPreviewData.displayUnits,
+            strings = englishForecastFoehnStrings,
+        )
     }
 }
 
@@ -735,6 +748,10 @@ private fun ForecastFoehnHelpSouthTyrolPreview() {
 @Composable
 private fun ForecastFoehnHelpPreview() {
     CloudbasePredictorTheme {
-        ForecastFoehnHelp(foehn = ForecastFoehnPreviewData.foehn, strings = englishForecastFoehnStrings)
+        ForecastFoehnHelp(
+            foehn = ForecastFoehnPreviewData.foehn,
+            displayUnits = ForecastFoehnPreviewData.aviationUnits,
+            strings = englishForecastFoehnStrings,
+        )
     }
 }

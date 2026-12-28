@@ -224,7 +224,7 @@
     <string name="map_location_permission_denied">L\'application ne peut pas utiliser la localisation. Autorisez-la dans les paramètres pour voir où vous êtes.</string>
     <string name="map_launch_site_source">Décollage ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">Nom d\'origine : %1$s</string>
-    <string name="map_launch_site_altitude_format">Altitude %1$d m</string>
+    <string name="map_launch_site_altitude_format">Altitude %1$s</string>
     <string name="map_launch_site_wind_format">Vent : %1$s</string>
     <string name="map_launch_site_wind_best_possible">idéal %1$s ; possible %2$s</string>
     <string name="map_launch_site_activity_format">Adapté à : %1$s</string>
@@ -365,12 +365,12 @@
     <string name="forecast_foehn_help_strip">La bande au-dessus de l\'axe du temps marque les heures de foehn : points pour possible, hachures pour probable, plein pour foehn dangereux. Son libellé donne le niveau du jour et sur combien de 10 jours semblables le foehn est venu. Touchez-la pour les détails et la courbe de pression.</string>
     <string name="forecast_foehn_help_thermals">Avec un foehn probable ou dangereux, les thermiques sont hachurés aussi : le foehn peut les déchirer.</string>
     <string name="forecast_foehn_help_days">La marque d\'un jour montre son niveau entre 06 et 18 UTC : un point creux pour possible, un point plein pour probable, un point dans un anneau pour foehn dangereux ; 6/10 dit sur combien de 10 jours semblables le foehn est descendu dans la vallée. Un point d\'interrogation signifie que des valeurs manquent.</string>
-    <string name="forecast_foehn_help_rule">L\'application compare la pression au niveau de la mer de {south} et {north} selon ICON ; au sud de la crête, elle vérifie aussi si l\'air à {south} est sec. Au nord de la crête dans le Tyrol, un lac d\'air froid dans la vallée abaisse le niveau. Les nombres comptent sur combien de 10 jours semblables le foehn, et le foehn dangereux avec des rafales de 40 km/h ou plus, est arrivé aux stations de vallée de la zone de 2024 à 2026. Le dernier jour est moins sûr, et l\'absence de marque ne veut pas dire que c\'est sûr.</string>
+    <string name="forecast_foehn_help_rule">L\'application compare la pression au niveau de la mer de {south} et {north} selon ICON ; au sud de la crête, elle vérifie aussi si l\'air à {south} est sec. Au nord de la crête dans le Tyrol, un lac d\'air froid dans la vallée abaisse le niveau. Les nombres comptent sur combien de 10 jours semblables le foehn, et le foehn dangereux avec des rafales de {gust} ou plus, est arrivé aux stations de vallée de la zone de 2024 à 2026. Le dernier jour est moins sûr, et l\'absence de marque ne veut pas dire que c\'est sûr.</string>
     <string name="forecast_foehn_help_aloft">En altitude, le vent de foehn est plus fort que dans la vallée : les guides déconseillent de voler au nord de la crête à partir d\'environ 4 hPa.</string>
     <string name="forecast_foehn_tenths">{n} sur 10</string>
     <string name="forecast_foehn_valley_line">Foehn dans la vallée : environ {n} jours sur 10 comme celui-ci</string>
-    <string name="forecast_foehn_danger_line">Dangereux à l\'atterrissage : environ {n} sur 10 (rafales de 40 km/h ou plus)</string>
-    <string name="forecast_foehn_danger_half_line">Dangereux à l\'atterrissage : environ la moitié des jours comme celui-ci (rafales de 40 km/h ou plus)</string>
+    <string name="forecast_foehn_danger_line">Dangereux à l\'atterrissage : environ {n} sur 10 (rafales de {gust} ou plus)</string>
+    <string name="forecast_foehn_danger_half_line">Dangereux à l\'atterrissage : environ la moitié des jours comme celui-ci (rafales de {gust} ou plus)</string>
     <string name="forecast_foehn_small_print">Compté aux stations de vallée de cette zone, 2024 à 2026. Les vallées diffèrent beaucoup ; ce n\'est pas une prévision pour votre atterrissage. À l\'altitude du décollage, le vent de foehn est plus fort et commence plus tôt.</string>
 
     <!-- The list of places -->

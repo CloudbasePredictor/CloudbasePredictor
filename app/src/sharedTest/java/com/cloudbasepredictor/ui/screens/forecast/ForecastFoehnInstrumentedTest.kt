@@ -14,6 +14,8 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
@@ -28,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 /** The foehn on the forecast screen: the strip of a day with foehn, the marks of the days and the sheet. */
 @RunWith(AndroidJUnit4::class)
@@ -150,6 +153,40 @@ class ForecastFoehnInstrumentedTest {
         helpState = ForecastPreviewData.stateForMode(ForecastMode.THERMIC)
         composeRule.waitForIdle()
         assertEquals(0, countText(englishForecastFoehnStrings.helpStrip))
+    }
+
+    @Test
+    fun theSheetAndTheHelpAreInTheUnitsOfTheSettings() {
+        val aviation = UnitPreset.AVIATION.resolveDisplayUnits()
+        val state = ForecastFoehnPreviewData.readyState(ForecastMode.WIND).copy(displayUnits = aviation)
+        uiState = state
+        var isHelp by mutableStateOf(false)
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                if (isHelp) {
+                    ForecastHelpContent(
+                        uiState = state,
+                        strings = ForecastPreviewData.helpStrings,
+                        formatDateTime = { "" },
+                        foehnStrings = englishForecastFoehnStrings,
+                    )
+                } else {
+                    ForecastScreen(uiState = uiState, onDateSelected = {}, onOpenMap = {})
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag(FOEHN_STRIP).performClick()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { count(FOEHN_SHEET) == 1 }
+        val miles = (ForecastFoehnPreviewData.foehn.distanceKm * 0.621371).roundToInt()
+        assertEquals("the distance to the ridge", 1, countText("$miles mi"))
+        assertEquals("the gusts of dangerous foehn", 1, countText("gusts of 22 kt or more", substring = true))
+        assertEquals(0, countText("km", substring = true))
+
+        isHelp = true
+        composeRule.waitForIdle()
+        assertEquals("the rule of the help", 1, countText("gusts of 22 kt or more", substring = true))
+        assertEquals(0, countText("km/h", substring = true))
     }
 
     private fun countText(text: String, substring: Boolean = false): Int =
