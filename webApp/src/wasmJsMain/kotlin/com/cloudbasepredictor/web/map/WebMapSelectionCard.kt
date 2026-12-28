@@ -1,8 +1,10 @@
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteDisplay
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.places.NearMeCard
+import com.cloudbasepredictor.ui.places.formatSiteAltitude
 import com.cloudbasepredictor.web.i18n.WebStrings
 import kotlinx.browser.document
 import org.w3c.dom.HTMLButtonElement
@@ -56,7 +58,7 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         }
         label?.textContent = launchSite?.name ?: selectedMarker?.title.orEmpty()
         detail?.removeAttribute("role")
-        if (launchSite == null) clearLaunchDetail() else showLaunchDetail(launchSite)
+        if (launchSite == null) clearLaunchDetail() else showLaunchDetail(launchSite, state.altitudeUnit)
         confirm?.apply {
             textContent = strings.showForecast
             disabled = selectedMarker == null
@@ -106,9 +108,9 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         }
     }
 
-    private fun showLaunchDetail(site: ParaglidingLaunchSite) {
+    private fun showLaunchDetail(site: ParaglidingLaunchSite, altitudeUnit: AltitudeUnit) {
         detail?.apply {
-            textContent = launchDetailText(site)
+            textContent = launchDetailText(site, altitudeUnit)
             style.display = "block"
         }
         val source = source ?: return
@@ -119,9 +121,11 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         source.style.display = "block"
     }
 
-    private fun launchDetailText(site: ParaglidingLaunchSite): String {
+    private fun launchDetailText(site: ParaglidingLaunchSite, altitudeUnit: AltitudeUnit): String {
         return buildList {
-            site.altitudeMeters?.let { add(strings.launchDetailAltitude.replace("%s", it.toString())) }
+            site.altitudeMeters?.let {
+                add(strings.launchDetailAltitude.replace("%s", formatSiteAltitude(it, altitudeUnit)))
+            }
             LaunchSiteDisplay.windDirectionsSummary(site)?.let { add(strings.launchDetailWind.replace("%s", it)) }
             LaunchSiteDisplay.activitiesSummary(site)?.let { add(strings.launchDetailActivities.replace("%s", it)) }
             site.landingName?.let { add(strings.launchDetailLanding.replace("%s", it)) }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -17,8 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Info
@@ -37,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
@@ -48,8 +53,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -62,6 +70,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
 import com.cloudbasepredictor.data.forecast.ForecastAge
@@ -89,8 +98,13 @@ internal fun ForecastModelBlock(
     modifier: Modifier = Modifier,
     captionScales: Boolean = true,
 ) {
-    val fullName = modelLabel(selectedModel, resolvedModel, ForecastModelLabel.FULL)
-    val shownName = modelLabel(selectedModel, resolvedModel, label)
+    val names = modelNames(selectedModel, resolvedModel, label)
+    val shownName = names.first()
+    val fullName = if (names.size > 1 && resolvedModel != null) {
+        "${selectedModel.displayName}. ${strings.fellBackTo(resolvedModel.displayName)}"
+    } else {
+        modelNames(selectedModel, resolvedModel, ForecastModelLabel.FULL).first()
+    }
     // The short code is spoken in full, and not read again after that name; the platform may name the button.
     val screenReaderName = strings.modelButtonName(fullName) ?: fullName.takeIf { it != shownName }
     val shownNameSemantics = if (screenReaderName != null) Modifier.clearAndSetSemantics {} else Modifier
@@ -106,42 +120,7 @@ internal fun ForecastModelBlock(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MODEL_BUTTON_HEIGHT)
-                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-                .padding(start = MODEL_BUTTON_START_PADDING, end = MODEL_BUTTON_END_PADDING),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            if (label == ForecastModelLabel.FULL) {
-                Icon(
-                    imageVector = Icons.Outlined.Tune,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(MODEL_ICON_SIZE),
-                )
-                Spacer(modifier = Modifier.width(MODEL_ICON_GAP))
-            }
-            val style = modelButtonTextStyle()
-            Text(
-                text = shownName,
-                style = style,
-                color = contentColor,
-                maxLines = 1,
-                // On the narrowest screens with the largest fonts the code shrinks rather than being cut.
-                autoSize = TextAutoSize.StepBased(minFontSize = MIN_MODEL_FONT_SIZE, maxFontSize = style.fontSize),
-                modifier = Modifier.weight(1f, fill = false).then(shownNameSemantics),
-            )
-            Icon(
-                imageVector = Icons.Outlined.ArrowDropDown,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(MODEL_ICON_SIZE),
-            )
-        }
+        ModelButtonFace(names, label, shownNameSemantics)
         ForecastCaption(
             strings = strings,
             showsBy = showsBy,
@@ -152,17 +131,119 @@ internal fun ForecastModelBlock(
     }
 }
 
-/** The text of the model button: the selected model, and the one Best Effort chose, as [label] allows. */
-internal fun modelLabel(
+/** What the model button shows: [names] as [label] allows, one model or the chosen and the answering one. */
+@Composable
+private fun ModelButtonFace(names: List<String>, label: ForecastModelLabel, nameSemantics: Modifier) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MODEL_BUTTON_HEIGHT)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+            .padding(start = MODEL_BUTTON_START_PADDING, end = MODEL_BUTTON_END_PADDING),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        if (label == ForecastModelLabel.FULL) {
+            Icon(
+                imageVector = Icons.Outlined.Tune,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(MODEL_ICON_SIZE),
+            )
+            Spacer(modifier = Modifier.width(MODEL_ICON_GAP))
+        }
+        val style = modelButtonTextStyle()
+        if (names.size > 1) {
+            TwoModelNames(names, label, contentColor, Modifier.weight(1f, fill = false))
+        } else {
+            Text(
+                text = names.first(),
+                style = style,
+                color = contentColor,
+                maxLines = 1,
+                // On the narrowest screens with the largest fonts the code shrinks rather than being cut.
+                autoSize = TextAutoSize.StepBased(minFontSize = MIN_MODEL_FONT_SIZE, maxFontSize = style.fontSize),
+                modifier = Modifier.weight(1f, fill = false).then(nameSemantics),
+            )
+        }
+        Icon(
+            imageVector = Icons.Outlined.ArrowDropDown,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(MODEL_ICON_SIZE),
+        )
+    }
+}
+
+/**
+ * The chosen model and the one that answered in its place, with an arrow between them: an icon, for the font of the
+ * web has no arrow. They shrink rather than being cut where the largest fonts leave them no room.
+ */
+@Composable
+private fun TwoModelNames(names: List<String>, label: ForecastModelLabel, color: Color, modifier: Modifier = Modifier) {
+    val style = twoModelsTextStyle(label, modelButtonTextStyle())
+    Text(
+        text = buildAnnotatedString {
+            append(names.first())
+            if (label == ForecastModelLabel.STACKED) append("\n")
+            appendInlineContent(ARROW_ID)
+            append(names.last())
+        },
+        style = style,
+        color = color,
+        textAlign = TextAlign.Center,
+        softWrap = false,
+        maxLines = if (label == ForecastModelLabel.STACKED) 2 else 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = (MIN_MODEL_FONT_SIZE.value / LocalDensity.current.fontScale).sp,
+            maxFontSize = style.fontSize,
+        ),
+        inlineContent = mapOf(
+            ARROW_ID to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.fillMaxSize(), color)
+            },
+        ),
+        modifier = modifier.clearAndSetSemantics { testTag = ForecastTestTags.MODEL_NAMES },
+    )
+}
+
+/**
+ * The text of the model button as [label] allows: the selected model, with the one that Best Effort chose. When
+ * another model answered than the chosen one, for example outside its area, the codes of both.
+ */
+internal fun modelNames(
     selectedModel: ForecastModel,
     resolvedModel: ForecastModel?,
     label: ForecastModelLabel,
-): String = when {
-    label == ForecastModelLabel.SHORT -> selectedModel.shortName
+): List<String> = when {
+    selectedModel != ForecastModel.BEST_MATCH && resolvedModel != null && resolvedModel != selectedModel ->
+        listOf(selectedModel.shortName, resolvedModel.shortName)
+    label != ForecastModelLabel.FULL -> listOf(selectedModel.shortName)
     selectedModel == ForecastModel.BEST_MATCH && resolvedModel != null && resolvedModel != ForecastModel.BEST_MATCH ->
-        "${selectedModel.displayName} (${resolvedModel.displayName})"
-    else -> selectedModel.displayName
+        listOf("${selectedModel.displayName} (${resolvedModel.displayName})")
+    else -> listOf(selectedModel.displayName)
 }
+
+/** The width of [names] on the button, the second one after an arrow [arrow] wide. */
+internal fun modelNamesWidth(
+    names: List<String>,
+    label: ForecastModelLabel,
+    arrow: Float,
+    width: (String) -> Float,
+): Float {
+    val first = width(names.first())
+    val second = names.getOrNull(1)?.let { arrow + width(it) } ?: 0f
+    return if (label == ForecastModelLabel.STACKED) maxOf(first, second) else first + second
+}
+
+/** Two lines of names are a little smaller, so that the button stays as low as with one. */
+internal fun twoModelsTextStyle(label: ForecastModelLabel, buttonStyle: TextStyle): TextStyle =
+    if (label == ForecastModelLabel.STACKED) {
+        buttonStyle.copy(fontSize = STACKED_MODEL_FONT_SIZE, lineHeight = STACKED_MODEL_LINE_HEIGHT)
+    } else {
+        buttonStyle
+    }
 
 /** The width in dp of the model button around a name [textWidth] wide. */
 internal fun modelButtonWidth(label: ForecastModelLabel, textWidth: Float): Float =
@@ -270,6 +351,9 @@ private val MODEL_BUTTON_END_PADDING = 6.dp
 private val MODEL_ICON_SIZE = 18.dp
 private val MODEL_ICON_GAP = 6.dp
 private val MIN_MODEL_FONT_SIZE = 9.sp
+private const val ARROW_ID = "->"
+private val STACKED_MODEL_FONT_SIZE = 11.sp
+private val STACKED_MODEL_LINE_HEIGHT = 1.2.em
 private val CAPTION_FONT_SIZE = 10.sp
 private const val CAPTION_LINE_HEIGHT_FACTOR = 1.3f
 
@@ -424,6 +508,28 @@ private fun ForecastModelBlockOutdatedPreview() {
             onClick = {},
             width = 80.dp,
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ForecastModelBlockFallbackPreview() {
+    CloudbasePredictorTheme {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ForecastModelLabel.entries.forEach { label ->
+                ForecastModelBlock(
+                    strings = PreviewForecastScreenStrings,
+                    selectedModel = ForecastPreviewData.fallbackState.selectedModel,
+                    resolvedModel = ForecastPreviewData.fallbackState.resolvedModel,
+                    label = label,
+                    showsBy = false,
+                    age = ForecastPreviewData.fallbackState.age,
+                    isOutdated = false,
+                    onClick = {},
+                    width = if (label == ForecastModelLabel.STACKED) 100.dp else 180.dp,
+                )
+            }
+        }
     }
 }
 

@@ -17,7 +17,21 @@ internal class BrowserRouteHistory {
     private var ownHashChanges = 0
 
     /** False for a page opened by a link: the entry before it can be another site. */
-    val hasPageBefore: Boolean get() = currentMark() != null
+    val hasPageBefore: Boolean get() = currentMark().let { it == OPENED_BY_APP || it == OPENED_BY_MAP_MOVE }
+
+    /**
+     * True the first time for an entry that a link, a bookmark or an address typed in has opened. A reload, a
+     * restored session, Back and Forward find the mark that this leaves on the entry.
+     */
+    fun isFirstOpenedByAddress(): Boolean {
+        if (currentMark() != null) return false
+        try {
+            window.history.replaceState(OPENED_BY_ADDRESS.toJsString(), "", window.location.href)
+        } catch (_: Throwable) {
+            // Safari's limit: a reload then takes the entry for a new one.
+        }
+        return true
+    }
 
     /**
      * Real navigations (destination/location changes) add a history entry; transient view-state changes
@@ -105,6 +119,9 @@ internal class BrowserRouteHistory {
 
         /** The same for a place that the user reached by moving the map. */
         const val OPENED_BY_MAP_MOVE = "map-move"
+
+        /** An entry without a page of this app before it, which has been seen before. */
+        const val OPENED_BY_ADDRESS = "address"
         const val RETRY_MILLIS = 1_000
     }
 }

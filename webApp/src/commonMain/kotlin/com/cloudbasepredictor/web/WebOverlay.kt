@@ -67,6 +67,9 @@ internal class WebOverlayState {
     /** The border between the map and the forecast is being moved; the map must not take the pointer. */
     var isPaneBorderDragged by mutableStateOf(false)
 
+    /** The [WebMessageHost] shows a message here, over the maps but without stopping them; in CSS pixels. */
+    var messageBounds: Rect? by mutableStateOf(null)
+
     val top: WebOverlayEntry?
         get() = entries.lastOrNull()
 

@@ -1,4 +1,4 @@
-import { forecastUrl, mapBounds, openWithFavorites, waitForForecastReady, waitForMap } from "../lib/app.mjs";
+import { forecastUrl, mapBounds, openWithFavorites, recentLatitudes, waitForForecastReady, waitForMap } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
 import { clickPoint, dragMouse, evaluate, waitForExpression } from "../lib/page.mjs";
@@ -34,6 +34,8 @@ export async function exerciseMapMoves(client, appUrl, apiMocks) {
     moves.every(({ index }) => index === beforeMoves.index + 1) && new Set(moves.map(({ url }) => url)).size === 3,
     JSON.stringify({ beforeMoves, moves }),
   );
+  const recent = await recentLatitudes(client);
+  check("moves of the map leave the recent places alone", recent.join() === `${MOCK_LOCATION.latitude}`, recent.join());
   await delay(500);
   const root = await mapBounds(client);
   await clickPoint(client, { x: root.x + root.width / 4, y: root.y + root.height * 0.7 });

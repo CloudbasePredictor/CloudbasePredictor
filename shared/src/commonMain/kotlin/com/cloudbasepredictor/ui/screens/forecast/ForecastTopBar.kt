@@ -273,7 +273,11 @@ internal fun rememberForecastHeaderWidths(
                 ForecastViewLabels.NONE to viewSegmentWidth(ForecastViewLabels.NONE, 0f),
             ),
             modelButton = ForecastModelLabel.entries.associateWith { label ->
-                modelButtonWidth(label, width(modelLabel(selectedModel, resolvedModel, label), modelStyle))
+                val names = modelNames(selectedModel, resolvedModel, label)
+                val style = if (names.size > 1) twoModelsTextStyle(label, modelStyle) else modelStyle
+                val arrow = with(density) { style.fontSize.toDp().value }
+                val slack = if (names.size > 1) 1f else 0f
+                modelButtonWidth(label, modelNamesWidth(names, label, arrow) { width(it, style) } + slack)
             },
             caption = width(OPEN_METEO_SITE, captionStyle) + CAPTION_MARGIN_DP,
             captionWithBy = width(strings.dataAttribution, captionStyle) + CAPTION_MARGIN_DP,

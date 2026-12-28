@@ -46,12 +46,12 @@ val germanForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "Die App vergleicht den Luftdruck auf Meereshöhe von {south} und {north} aus ICON; südlich des Kamms " +
         "prüft sie auch, ob die Luft in {south} trocken ist. Nördlich des Kamms in Tirol senkt ein Kaltluftsee im " +
         "Tal die Stufe. Die Zahlen zählen, an wie vielen von 10 solchen Tagen 2024 bis 2026 Föhn, und gefährlicher " +
-        "Föhn mit Böen ab 40 km/h, an den Talstationen der Zone ankam. Der letzte Tag ist unsicherer, und keine " +
+        "Föhn mit Böen ab {gust}, an den Talstationen der Zone ankam. Der letzte Tag ist unsicherer, und keine " +
         "Markierung heißt nicht, dass es sicher ist.",
     tenths = "{n} von 10",
     valleyLine = "Föhn im Tal: an etwa {n} von 10 solchen Tagen",
-    dangerLine = "Gefährlich bei der Landung: an etwa {n} von 10 (Böen ab 40 km/h)",
-    dangerHalfLine = "Gefährlich bei der Landung: an etwa der Hälfte solcher Tage (Böen ab 40 km/h)",
+    dangerLine = "Gefährlich bei der Landung: an etwa {n} von 10 (Böen ab {gust})",
+    dangerHalfLine = "Gefährlich bei der Landung: an etwa der Hälfte solcher Tage (Böen ab {gust})",
     smallPrint = "Gezählt an den Talstationen dieser Zone, 2024 bis 2026. Täler unterscheiden sich stark; das ist " +
         "keine Vorhersage für deinen Landeplatz. In Starthöhe ist der Föhnwind stärker und beginnt früher.",
     helpAloft = "In der Höhe ist der Föhnwind stärker als im Tal: Die Ratgeber raten nördlich des Kamms ab etwa 4 " +
@@ -99,12 +99,12 @@ val spanishForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "La app compara la presión a nivel del mar de {south} y {north} según ICON; al sur de la cresta " +
         "también comprueba si el aire en {south} es seco. Al norte de la cresta en el Tirol, un lago de aire frío en " +
         "el valle baja el nivel. Los números cuentan en cuántos de 10 días así el foehn, y el foehn peligroso con " +
-        "rachas de 40 km/h o más, llegó a las estaciones de valle de la zona en 2024 a 2026. El último día es menos " +
+        "rachas de {gust} o más, llegó a las estaciones de valle de la zona en 2024 a 2026. El último día es menos " +
         "seguro, y sin marca no significa que sea seguro.",
     tenths = "{n} de 10",
     valleyLine = "Foehn en el valle: en unos {n} de 10 días así",
-    dangerLine = "Peligroso en el aterrizaje: en unos {n} de 10 (rachas de 40 km/h o más)",
-    dangerHalfLine = "Peligroso en el aterrizaje: en cerca de la mitad de los días así (rachas de 40 km/h o más)",
+    dangerLine = "Peligroso en el aterrizaje: en unos {n} de 10 (rachas de {gust} o más)",
+    dangerHalfLine = "Peligroso en el aterrizaje: en cerca de la mitad de los días así (rachas de {gust} o más)",
     smallPrint = "Contado en las estaciones de valle de esta zona, 2024 a 2026. Los valles difieren mucho; no es un " +
         "pronóstico para tu aterrizaje. A la altura del despegue el viento de foehn es más fuerte y empieza antes.",
     helpAloft = "En altura el viento de foehn es más fuerte que en el valle: las guías desaconsejan volar al norte " +
@@ -154,12 +154,12 @@ val frenchForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "L'application compare la pression au niveau de la mer de {south} et {north} selon ICON ; au sud de " +
         "la crête, elle vérifie aussi si l'air à {south} est sec. Au nord de la crête dans le Tyrol, un lac d'air " +
         "froid dans la vallée abaisse le niveau. Les nombres comptent sur combien de 10 jours semblables le foehn, " +
-        "et le foehn dangereux avec des rafales de 40 km/h ou plus, est arrivé aux stations de vallée de la zone de " +
+        "et le foehn dangereux avec des rafales de {gust} ou plus, est arrivé aux stations de vallée de la zone de " +
         "2024 à 2026. Le dernier jour est moins sûr, et l'absence de marque ne veut pas dire que c'est sûr.",
     tenths = "{n} sur 10",
     valleyLine = "Foehn dans la vallée : environ {n} jours sur 10 comme celui-ci",
-    dangerLine = "Dangereux à l'atterrissage : environ {n} sur 10 (rafales de 40 km/h ou plus)",
-    dangerHalfLine = "Dangereux à l'atterrissage : environ la moitié des jours comme celui-ci (rafales de 40 km/h ou " +
+    dangerLine = "Dangereux à l'atterrissage : environ {n} sur 10 (rafales de {gust} ou plus)",
+    dangerHalfLine = "Dangereux à l'atterrissage : environ la moitié des jours comme celui-ci (rafales de {gust} ou " +
         "plus)",
     smallPrint = "Compté aux stations de vallée de cette zone, 2024 à 2026. Les vallées diffèrent beaucoup ; ce " +
         "n'est pas une prévision pour votre atterrissage. À l'altitude du décollage, le vent de foehn est plus fort " +
@@ -208,13 +208,13 @@ val portugueseForecastFoehnStrings = ForecastFoehnStrings(
         "assim o foehn chegou ao vale. Um ponto de interrogação indica que faltam valores.",
     helpRule = "A app compara a pressão ao nível do mar de {south} e {north} segundo o ICON; a sul da crista " +
         "verifica também se o ar em {south} está seco. A norte da crista no Tirol, um lago de ar frio no vale baixa " +
-        "o nível. Os números contam em quantos de 10 dias assim o foehn, e o foehn perigoso com rajadas de 40 km/h " +
+        "o nível. Os números contam em quantos de 10 dias assim o foehn, e o foehn perigoso com rajadas de {gust} " +
         "ou mais, chegou às estações de vale da zona em 2024 a 2026. O último dia é menos certo, e sem marca não " +
         "significa que seja seguro.",
     tenths = "{n} de 10",
     valleyLine = "Foehn no vale: em cerca de {n} de 10 dias assim",
-    dangerLine = "Perigoso na aterragem: em cerca de {n} de 10 (rajadas de 40 km/h ou mais)",
-    dangerHalfLine = "Perigoso na aterragem: em cerca de metade dos dias assim (rajadas de 40 km/h ou mais)",
+    dangerLine = "Perigoso na aterragem: em cerca de {n} de 10 (rajadas de {gust} ou mais)",
+    dangerHalfLine = "Perigoso na aterragem: em cerca de metade dos dias assim (rajadas de {gust} ou mais)",
     smallPrint = "Contado nas estações de vale desta zona, 2024 a 2026. Os vales diferem muito; não é uma previsão " +
         "para a tua aterragem. À altura da descolagem o vento de foehn é mais forte e começa mais cedo.",
     helpAloft = "Em altitude o vento de foehn é mais forte do que no vale: os guias desaconselham voar a norte da " +
@@ -262,12 +262,12 @@ val russianForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "Приложение сравнивает давление на уровне моря в {south} и {north} по ICON; к югу от хребта оно также " +
         "проверяет, сухой ли воздух в {south}. К северу от хребта в Тироле застой холодного воздуха в долине " +
         "понижает уровень. Числа показывают, в скольких из 10 таких дней в 2024–2026 годах фён, и опасный фён с " +
-        "порывами от 40 км/ч, доходил до долинных станций зоны. Последний день менее надёжен, а отсутствие отметки " +
+        "порывами от {gust}, доходил до долинных станций зоны. Последний день менее надёжен, а отсутствие отметки " +
         "не значит, что безопасно.",
     tenths = "{n} из 10",
     valleyLine = "Фён в долине: примерно в {n} из 10 таких дней",
-    dangerLine = "Опасно на посадке: примерно в {n} из 10 (порывы от 40 км/ч)",
-    dangerHalfLine = "Опасно на посадке: примерно в половине таких дней (порывы от 40 км/ч)",
+    dangerLine = "Опасно на посадке: примерно в {n} из 10 (порывы от {gust})",
+    dangerHalfLine = "Опасно на посадке: примерно в половине таких дней (порывы от {gust})",
     smallPrint = "Подсчитано на долинных станциях этой зоны, 2024–2026. Долины сильно различаются; это не прогноз " +
         "для вашей посадочной площадки. На высоте старта фёновый ветер сильнее и начинается раньше.",
     helpAloft = "Наверху фёновый ветер сильнее, чем в долине: руководства не советуют летать к северу от хребта " +
@@ -315,12 +315,12 @@ val georgianForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "აპი ადარებს ზღვის დონის წნევას {south}-სა და {north}-ში ICON-ის მიხედვით; ქედის სამხრეთით ის ასევე " +
         "ამოწმებს, მშრალია თუ არა ჰაერი {south}-ში. ტიროლში, ქედის ჩრდილოეთით, ხეობაში ჩამდგარი ცივი ჰაერი ამცირებს " +
         "დონეს. რიცხვები აჩვენებს, 10 ასეთი დღიდან რამდენში მიაღწია 2024–2026 წლებში ზონის ხეობის სადგურებს ფიონმა " +
-        "და საშიშმა ფიონმა 40 კმ/სთ ან მეტი ბიძგებით. ბოლო დღე ნაკლებად სანდოა, ნიშნის არარსებობა კი არ ნიშნავს, რომ " +
+        "და საშიშმა ფიონმა {gust} ან მეტი ბიძგებით. ბოლო დღე ნაკლებად სანდოა, ნიშნის არარსებობა კი არ ნიშნავს, რომ " +
         "უსაფრთხოა.",
     tenths = "{n} 10-დან",
     valleyLine = "ფიონი ხეობაში: ასეთი დღეების დაახლოებით {n} 10-დან",
-    dangerLine = "საშიშია დაშვებისას: დაახლოებით {n} 10-დან (ბიძგები 40 კმ/სთ ან მეტი)",
-    dangerHalfLine = "საშიშია დაშვებისას: ასეთი დღეების დაახლოებით ნახევარში (ბიძგები 40 კმ/სთ ან მეტი)",
+    dangerLine = "საშიშია დაშვებისას: დაახლოებით {n} 10-დან (ბიძგები {gust} ან მეტი)",
+    dangerHalfLine = "საშიშია დაშვებისას: ასეთი დღეების დაახლოებით ნახევარში (ბიძგები {gust} ან მეტი)",
     smallPrint = "დათვლილია ამ ზონის ხეობის სადგურებზე, 2024–2026. ხეობები ძალიან განსხვავდება; ეს არ არის პროგნოზი " +
         "თქვენი დასაშვები მოედნისთვის. სტარტის სიმაღლეზე ფიონის ქარი უფრო ძლიერია და ადრე იწყება.",
     helpAloft = "სიმაღლეზე ფიონის ქარი ხეობაზე ძლიერია: სახელმძღვანელოები ქედის ჩრდილოეთით დაახლოებით 4 ჰპა-დან " +
@@ -367,12 +367,12 @@ val thaiForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON " +
         "และทางใต้ของสันเขายังตรวจว่าอากาศที่ {south} แห้งหรือไม่ ทางเหนือของสันเขาในทีโรล " +
         "แอ่งอากาศเย็นในหุบเขาจะลดระดับลง ตัวเลขนับว่าใน 10 วันแบบนี้ ช่วงปี 2024 ถึง 2026 มีลมเฟิน " +
-        "และลมเฟินอันตรายที่มีลมกระโชก 40 กม./ชม. ขึ้นไป มาถึงสถานีในหุบเขาของโซนนี้กี่วัน วันสุดท้ายแน่นอนน้อยกว่า " +
+        "และลมเฟินอันตรายที่มีลมกระโชก {gust} ขึ้นไป มาถึงสถานีในหุบเขาของโซนนี้กี่วัน วันสุดท้ายแน่นอนน้อยกว่า " +
         "และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย",
     tenths = "{n} ใน 10",
     valleyLine = "ลมเฟินในหุบเขา: ประมาณ {n} ใน 10 วันแบบนี้",
-    dangerLine = "อันตรายตอนลงจอด: ประมาณ {n} ใน 10 (ลมกระโชก 40 กม./ชม. ขึ้นไป)",
-    dangerHalfLine = "อันตรายตอนลงจอด: ประมาณครึ่งหนึ่งของวันแบบนี้ (ลมกระโชก 40 กม./ชม. ขึ้นไป)",
+    dangerLine = "อันตรายตอนลงจอด: ประมาณ {n} ใน 10 (ลมกระโชก {gust} ขึ้นไป)",
+    dangerHalfLine = "อันตรายตอนลงจอด: ประมาณครึ่งหนึ่งของวันแบบนี้ (ลมกระโชก {gust} ขึ้นไป)",
     smallPrint = "นับจากสถานีในหุบเขาของโซนนี้ ปี 2024 ถึง 2026 หุบเขาแต่ละแห่งต่างกันมาก " +
         "นี่ไม่ใช่พยากรณ์สำหรับจุดลงจอดของคุณ ที่ความสูงจุดขึ้นบิน ลมเฟินแรงกว่าและเริ่มเร็วกว่า",
     helpAloft = "ที่ระดับสูง ลมเฟินแรงกว่าในหุบเขา คู่มือแนะนำไม่ให้บินทางเหนือของสันเขาเมื่อความต่างความกดประมาณ 4 " +
@@ -413,11 +413,11 @@ val chineseForecastFoehnStrings = ForecastFoehnStrings(
     helpThermals = "焚风较可能或危险时，热气流也会画上斜线：焚风可能把热气流吹散。",
     helpDays = "日期上的标记表示当天 06 至 18 UTC 之间的等级：空心圆点表示可能，实心圆点表示较可能，带圆环的圆点表示危险焚风；6/10 表示 10 个类似日子中有几天焚风下到山谷。问号表示缺少数值。",
     helpRule = "应用比较 ICON 给出的 {south} 与 {north} 的海平面气压；在山脊以南还会检查 {south} 的空气是否干燥。在蒂罗尔的山脊以北，谷中的冷空气湖会降低等级。数字统计 2024 至 " +
-        "2026 年间，10 个类似日子中有几天焚风以及阵风达 40 公里/小时以上的危险焚风到达本区的山谷站。最后一天的把握较低；没有标记并不意味着安全。",
+        "2026 年间，10 个类似日子中有几天焚风以及阵风达 {gust}以上的危险焚风到达本区的山谷站。最后一天的把握较低；没有标记并不意味着安全。",
     tenths = "10 天中 {n} 天",
     valleyLine = "山谷中的焚风：类似日子中约 10 天有 {n} 天",
-    dangerLine = "降落时危险：约 10 天有 {n} 天（阵风 40 公里/小时以上）",
-    dangerHalfLine = "降落时危险：类似日子中约有一半（阵风 40 公里/小时以上）",
+    dangerLine = "降落时危险：约 10 天有 {n} 天（阵风 {gust}以上）",
+    dangerHalfLine = "降落时危险：类似日子中约有一半（阵风 {gust}以上）",
     smallPrint = "按本区山谷站统计，2024 至 2026 年。各山谷差别很大；这不是你着陆场的预报。在起飞高度，焚风更强，开始得也更早。",
     helpAloft = "高空的焚风比山谷里更强：指南建议在山脊以北气压差约 4 hPa 起不要飞行。",
 )

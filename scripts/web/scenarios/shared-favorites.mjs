@@ -1,4 +1,4 @@
-import { openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
+import { openWithFavorites, recentLatitudes, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
@@ -23,7 +23,27 @@ export async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   const size = { width: 390, height: 844 };
   await openWithFavorites(client, `${appUrl}#/map`, size);
   await clickAccessibleControl(client, "Favorites", timeout);
+  // The browser refuses the clipboard: the page must not say that it has the link.
+  const refusedText = "Could not copy the link.";
+  await setClipboardRefused(client, true);
+  await clickAccessibleControl(client, `Actions for ${MOCK_LOCATION.name}`, timeout);
+  await clickAccessibleControl(client, "Copy link", timeout);
+  const onePlaceRefused = await copyMessage(client, timeout);
+  check("Copy link of one place says that the browser refused it", onePlaceRefused === refusedText, onePlaceRefused);
+  await setClipboardRefused(client, false);
+  await clickAccessibleControl(client, `Actions for ${MOCK_LOCATION.name}`, timeout);
+  await clickAccessibleControl(client, "Copy link", timeout);
+  const onePlaceCopied = await copyMessage(client, timeout, refusedText);
+  check("Copy link of one place says that the link is copied", onePlaceCopied === "Link copied", onePlaceCopied);
+  await waitForAccessibility(
+    client, (nodes) => findAccessibleNode(nodes, "Link copied") === undefined, timeout, "message of one place gone",
+  );
   await clickAccessibleControl(client, "Share all", timeout);
+  await setClipboardRefused(client, true);
+  await clickAccessibleControl(client, "Copy link", timeout);
+  const allRefused = await copyMessage(client, timeout);
+  check("Copy link of all favorites says that the browser refused it", allRefused === refusedText, allRefused);
+  await setClipboardRefused(client, false);
   // Through the accessibility tree, as a screen reader clicks: the dialog must stay open.
   await evaluate(client, "globalThis.__cloudbaseCopiedText = null");
   await clickAccessibleControl(client, "Copy link", timeout);
@@ -32,6 +52,8 @@ export async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   const expectedLink = "https://cloudbasepredictor.github.io/CloudbasePredictor/favorites/" +
     `#1~${MOCK_FAVORITE.latitude},${MOCK_FAVORITE.longitude},Brauneck%2C+Bavaria%2C+Germany~n1`;
   check("Copy link writes the link of the favorites", copiedLink === expectedLink, copiedLink);
+  const allCopied = await copyMessage(client, timeout, refusedText);
+  check("Copy link of all favorites says that the link is copied", allCopied === "Link copied", allCopied);
   await clickAccessibleControl(client, "Show QR code", timeout);
   const qrCode = await waitForAccessibility(
     client,
@@ -84,12 +106,14 @@ export async function exerciseSharedFavorites(client, appUrl, apiMocks) {
     stored: await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length`),
     listShown: findAccessibleControl(forecastNodes, "Add selected (2)") !== undefined,
     savable: findAccessibleControl(forecastNodes, "Save favorite") !== undefined,
+    recent: await recentLatitudes(client),
   };
   check(
     "a place of a link opens its forecast",
     openedOnce.hash.startsWith("#/forecast") && openedOnce.hash.includes(`${stanserhorn.latitude}`) && !openedOnce.listShown,
     JSON.stringify(openedOnce),
   );
+  check("a place of a link opened once is recent", openedOnce.recent[0] === stanserhorn.latitude, JSON.stringify(openedOnce));
   check("a place of a link opened once is not saved", openedOnce.stored === 1 && openedOnce.savable, JSON.stringify(openedOnce));
   await evaluate(client, "history.back()");
   const backNodes = await waitForAccessibility(
@@ -143,6 +167,23 @@ export async function exerciseSharedFavorites(client, appUrl, apiMocks) {
   check("a link cut short says so and offers nothing to add", cutShort);
   await clickControlWithMouse(client, "Close", timeout);
   return { copiedLink, qrCode, asked, openedOnce, back, names, cutShort };
+}
+
+async function setClipboardRefused(client, isRefused) {
+  await evaluate(client, `(() => {
+    globalThis.__cloudbaseClipboardWrite ??= navigator.clipboard.writeText;
+    navigator.clipboard.writeText = ${isRefused}
+      ? () => Promise.reject(new DOMException("Write permission denied.", "NotAllowedError"))
+      : globalThis.__cloudbaseClipboardWrite;
+  })()`);
+}
+
+// What the page says after "Copy link", once it is no longer the text of the copy before.
+async function copyMessage(client, timeoutMillis, previous) {
+  const shown = (nodes) => ["Link copied", "Could not copy the link."]
+    .find((text) => text !== previous && findAccessibleNode(nodes, text) !== undefined);
+  return waitForAccessibility(client, (nodes) => shown(nodes) !== undefined, timeoutMillis, "message about the copied link")
+    .then(shown, () => "no message");
 }
 
 // The name of a place in the list of a link: a control that opens its forecast, named by the place and

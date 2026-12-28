@@ -7,6 +7,8 @@ data class WebFavoritesShareStrings(
     val share: FavoritesShareStrings,
     val copyLink: String,
     val linkCopied: String,
+    /** The browser refused to put the link on the clipboard. */
+    val linkNotCopied: String,
     val openInAndroidApp: String,
 )
 
@@ -34,6 +36,7 @@ internal val englishFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Copy link",
     linkCopied = "Link copied",
+    linkNotCopied = "Could not copy the link.",
     openInAndroidApp = "Open in the Android app",
 )
 
@@ -62,6 +65,7 @@ internal val germanFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Link kopieren",
     linkCopied = "Link kopiert",
+    linkNotCopied = "Link konnte nicht kopiert werden.",
     openInAndroidApp = "In der Android-App öffnen",
 )
 
@@ -89,6 +93,7 @@ internal val spanishFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Copiar enlace",
     linkCopied = "Enlace copiado",
+    linkNotCopied = "No se pudo copiar el enlace.",
     openInAndroidApp = "Abrir en la app de Android",
 )
 
@@ -116,6 +121,7 @@ internal val frenchFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Copier le lien",
     linkCopied = "Lien copié",
+    linkNotCopied = "Impossible de copier le lien.",
     openInAndroidApp = "Ouvrir dans l'app Android",
 )
 
@@ -143,6 +149,7 @@ internal val georgianFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "ბმულის კოპირება",
     linkCopied = "ბმული დაკოპირდა",
+    linkNotCopied = "ბმული ვერ დაკოპირდა.",
     openInAndroidApp = "Android აპში გახსნა",
 )
 
@@ -170,6 +177,7 @@ internal val portugueseFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Copiar ligação",
     linkCopied = "Ligação copiada",
+    linkNotCopied = "Não foi possível copiar a ligação.",
     openInAndroidApp = "Abrir na app Android",
 )
 
@@ -197,6 +205,7 @@ internal val russianFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "Копировать ссылку",
     linkCopied = "Ссылка скопирована",
+    linkNotCopied = "Не удалось скопировать ссылку.",
     openInAndroidApp = "Открыть в приложении Android",
 )
 
@@ -223,6 +232,7 @@ internal val thaiFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "คัดลอกลิงก์",
     linkCopied = "คัดลอกลิงก์แล้ว",
+    linkNotCopied = "ไม่สามารถคัดลอกลิงก์ได้",
     openInAndroidApp = "เปิดในแอป Android",
 )
 
@@ -249,5 +259,6 @@ internal val chineseFavoritesShareStrings = WebFavoritesShareStrings(
     ),
     copyLink = "复制链接",
     linkCopied = "链接已复制",
+    linkNotCopied = "无法复制链接。",
     openInAndroidApp = "在 Android 应用中打开",
 )

@@ -92,6 +92,8 @@ The browser gate verifies:
   forecast without saving it, and Back brings the list with the same ticks; `Add selected`
   then adds only the ticked places, first in the list and in the order of the link, and a
   reload does not ask again; a link cut short says so and offers nothing to add;
+- `Copy link` of one favorite and of all of them says `Link copied` only when the browser took
+  the link, and tells when it refused;
 - all four Thermic, Stüve, Wind, and Cloud controls, including their selected
   accessibility state and route state, plus each expected renderer's accessible
   drawing region, nonblank screenshot pixels across the chart, and a visual fingerprint distinct
@@ -132,6 +134,8 @@ The browser gate verifies:
   card; Escape closes the results, then empties the field; a text that matches
   nothing says so, and without a network or with a failing geocoder the favorites
   stay with a note about the towns;
+- the recent places: the place of a link and one opened from the list of places are recorded,
+  while a move of the map, going back and a reload leave them alone;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and

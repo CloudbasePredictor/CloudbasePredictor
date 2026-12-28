@@ -2,12 +2,15 @@ package com.cloudbasepredictor.ui.screens.forecast
 
 import androidx.lifecycle.SavedStateHandle
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
+import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -45,6 +48,23 @@ internal object ForecastViewModelFixtures {
         override val timeSource get() = scope.testTimeSource
     }
 
+    /** Every forecast is there at once. */
+    object ReadyForecasts : ForecastRepository {
+        override val cacheGeneration = flowOf(ForecastCacheGeneration(DataSourcePreference.REAL, 0))
+
+        override suspend fun loadForecast(
+            place: SavedPlace,
+            forceRefresh: Boolean,
+            model: ForecastModel,
+            forecastDays: Int,
+        ): ForecastSnapshot = snapshot(LocalDate.of(2026, 7, 11), NOW, model, forecastDays)
+
+        override fun peek(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+        override suspend fun savedForecast(place: SavedPlace, model: ForecastModel): ForecastSnapshot? = null
+        override fun withTerrain(place: SavedPlace, snapshot: ForecastSnapshot) = flowOf(snapshot)
+        override suspend fun clearAllCaches() = Unit
+    }
+
     /** The settings of a fresh install with [model] chosen. */
     fun preferencesWithModel(model: ForecastModel): UserPreferences =
         userPreferences(FakeSharedPreferences()).apply { selectForecastModel(model) }
@@ -60,6 +80,7 @@ internal object ForecastViewModelFixtures {
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState: DeviceLocationState = DeviceLocationState(),
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
+        recentPlaces: RecentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
         foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
@@ -93,6 +114,7 @@ internal object ForecastViewModelFixtures {
         placesOverviewSource = placesOverviewSource,
         deviceLocationState = deviceLocationState,
         terrainMessages = TerrainMessages(),
+        recentPlaces = recentPlaces,
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

@@ -37,9 +37,13 @@ data class FavoritesShareStrings(
     val notSelectedState: String = "",
 )
 
-/** Copies the link where the platform has no share menu of its own: [label] on the button, then [copiedMessage]. */
+/**
+ * Copies the link where the platform has no share menu of its own: [label] on the button, then [copiedMessage] once
+ * the clipboard has the link, or [failedMessage] when it refused it, as [onCopy] reports.
+ */
 class LinkCopyAction(
     val label: String,
     val copiedMessage: String,
-    val onCopy: () -> Unit,
+    val failedMessage: String,
+    val onCopy: (onResult: (isCopied: Boolean) -> Unit) -> Unit,
 )

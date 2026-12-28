@@ -29,6 +29,7 @@ import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
 import com.cloudbasepredictor.ui.places.recentPlaceKind
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.places.selection
 import com.cloudbasepredictor.ui.places.toNewFavorite
 import dev.zacsweers.metro.AppScope
@@ -282,6 +283,10 @@ class MapViewModel @Inject constructor(
     fun recordFavoriteOpened(place: SavedPlace) {
         recentPlacesStore.record(PlaceLocation.fromSavedPlace(place), RecentPlaceKind.FAVORITE)
     }
+
+    /** The forecast of a place of a received link, which opens without the map. */
+    fun recordLinkedPlaceOpened(location: PlaceLocation) =
+        recentPlacesStore.recordOpened(location, uiState.value.favoritePlaces)
 
     fun clearRecentPlaces() = recentPlacesStore.clear()
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.ui.screens.forecast.rememberStuveAltitudeZoom
 import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
@@ -29,6 +31,7 @@ import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.placesSheetDays
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.places.rememberFavoritesPlacesState
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.place.RecentPlaceKind
@@ -150,6 +153,8 @@ fun CloudbaseWebApp(
 
     val language = preferences.language.resolve(environment.systemLanguageTag)
     val strings = webStringsFor(language)
+    val messages = remember { SnackbarHostState() }
+    val copyLink = linkCopy(scope, messages, strings)
     val mapPlaces = rememberMapPlaces(environment, language)
     val mapLoads = rememberForecastMapLoads(environment, routeState.model)
     CloudbasePredictorTheme(darkTheme = darkTheme) {
@@ -173,6 +178,7 @@ fun CloudbaseWebApp(
                         navigation = navigation,
                         onBack = onBack,
                         onFavoritesClick = { showFavorites = true },
+                        onCopyLink = copyLink,
                         onForecastClosed = { autoOpenHandled = true },
                         onSaveFavorite = { location, name ->
                             // Near a favorite this renames it instead of adding a second one beside it.
@@ -209,6 +215,7 @@ fun CloudbaseWebApp(
                             // Once, without saving it: Back to this page brings the list back.
                             onOpenPlace = { place ->
                                 incoming.openPlace(routeState)
+                                environment.recentPlaces.recordOpened(place, favoritePlaces)
                                 navigation.openForecast(place)
                             },
                         )
@@ -238,14 +245,13 @@ fun CloudbaseWebApp(
                                 onDelete = deleteFavorite,
                                 onShareLink = { place ->
                                     val location = PlaceLocation(place.latitude, place.longitude, place.name)
-                                    copyWebShareUrl(
-                                        routeState.movedTo(location).copy(dayIndex = 0, selectedDate = null),
-                                    )
+                                    copyLink(routeState.movedTo(location).copy(dayIndex = 0, selectedDate = null))
                                 },
                             ),
                         )
                     }
                     WebOverlayHost(overlayState)
+                    WebMessageHost(messages, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
@@ -328,6 +334,8 @@ private class WebAppContent(
     val navigation: WebPaneNavigation,
     val onBack: (parent: WebRouteState) -> Unit,
     val onFavoritesClick: () -> Unit,
+    /** Copies the link to a page of the app and tells how it went. */
+    val onCopyLink: (WebRouteState) -> Unit,
     /** The map that stays is not the start of the app, so the favorites do not open over it. */
     val onForecastClosed: () -> Unit,
     val onSaveFavorite: (PlaceLocation, String) -> Unit,
@@ -447,7 +455,7 @@ private fun WebPanes(content: WebAppContent) {
                 onForecastModelSelected = environment.preferences::selectForecastModel,
                 onSaveFavorite = content.onSaveFavorite,
                 onDeleteFavorite = content.onDeleteFavorite,
-                onShareRequested = { date, hour -> copyWebShareUrl(route.copy(selectedDate = date, hour = hour)) },
+                onShareRequested = { date, hour -> content.onCopyLink(route.copy(selectedDate = date, hour = hour)) },
                 onFavoriteLocationsClick = content.onFavoritesClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
@@ -465,11 +473,14 @@ private fun WebPanes(content: WebAppContent) {
                 isBesideMap = visible.areBoth,
                 foehnStates = environment.foehnRepository,
                 placeListActions = WebPlaceListActions(
+                    onOpened = { place ->
+                        environment.recentPlaces.recordOpened(place.toLocation(), content.favoritePlaces)
+                    },
                     onRename = { place, name -> content.onAddFavorite(place.copy(name = name, isFavorite = true)) },
                     onDelete = content.onDeleteFavoritePlace,
                     onShareLink = { place ->
                         val other = PlaceLocation(place.latitude, place.longitude, place.name)
-                        copyWebShareUrl(route.movedTo(other).copy(dayIndex = 0, selectedDate = null))
+                        content.onCopyLink(route.movedTo(other).copy(dayIndex = 0, selectedDate = null))
                     },
                 ),
                 mapLoader = mapLoader,

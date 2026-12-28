@@ -61,6 +61,23 @@ class BrowserRouteHistoryTest {
         assertNull(history.refusedRoute())
     }
 
+    @Test
+    fun anEntryOpenedByItsAddressIsNewOnlyOnce() {
+        openByLink()
+        assertTrue(history.isFirstOpenedByAddress())
+        assertFalse(history.isFirstOpenedByAddress())
+        // Another page load, as after a reload; the entry before may still be another site.
+        val reloaded = BrowserRouteHistory()
+        assertFalse(reloaded.isFirstOpenedByAddress())
+        assertFalse(reloaded.hasPageBefore)
+
+        reloaded.replace(start.copy(mode = ForecastMode.WIND))
+        assertFalse(reloaded.isFirstOpenedByAddress())
+        reloaded.write(start, moves[0], isMapMove = false)
+        assertFalse(reloaded.isFirstOpenedByAddress(), "opened in the app")
+        assertTrue(reloaded.hasPageBefore)
+    }
+
     private fun openByLink() {
         window.history.pushState(null, "", WebRouteStateCodec.encodeFragment(start))
         assertFalse(history.hasPageBefore)

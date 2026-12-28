@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.units.DisplayUnits
+import com.cloudbasepredictor.data.units.formatWindLimit
 import com.cloudbasepredictor.domain.foehn.FoehnSignal
 import com.cloudbasepredictor.domain.foehn.RidgeSide
 
@@ -9,6 +11,15 @@ const val FOEHN_NORTH_POINT_PLACEHOLDER = "{north}"
 
 /** Stands for the number of days of 10 in the texts of the probability. */
 const val FOEHN_TENTHS_PLACEHOLDER = "{n}"
+
+/**
+ * Stands in [ForecastFoehnStrings.helpRule] and in the lines of the dangerous foehn for its gusts, with their unit:
+ * [FOEHN_DANGEROUS_GUST_KMH] in the unit of the user.
+ */
+const val FOEHN_GUST_PLACEHOLDER = "{gust}"
+
+/** Foehn counts as dangerous from gusts of this speed at the valley stations. */
+private const val FOEHN_DANGEROUS_GUST_KMH = 40
 
 /** Texts of the foehn strip, the day marks, the sheet and the help, supplied by the platform's own localization. */
 @Suppress("LongParameterList")
@@ -62,9 +73,9 @@ class ForecastFoehnStrings(
     val tenths: String,
     /** The first bar of the sheet, with [FOEHN_TENTHS_PLACEHOLDER]. */
     val valleyLine: String,
-    /** The second bar of the sheet, with [FOEHN_TENTHS_PLACEHOLDER]. */
+    /** The second bar of the sheet, with [FOEHN_TENTHS_PLACEHOLDER] and [FOEHN_GUST_PLACEHOLDER]. */
     val dangerLine: String,
-    /** The second bar of the sheet at the top level, where the tables say about half. */
+    /** The second bar at the top level, where the tables say about half, with [FOEHN_GUST_PLACEHOLDER]. */
     val dangerHalfLine: String,
     /** Under the bars: where the numbers were counted and what they do not say. */
     val smallPrint: String,
@@ -78,8 +89,17 @@ class ForecastFoehnStrings(
     fun valleyText(tenths: Int): String = valleyLine.replacePlaceholder(tenths)
 
     /** The text of the danger bar: [tenths] of 10, or about half. */
-    fun dangerText(tenths: Int, aboutHalf: Boolean): String =
-        if (aboutHalf) dangerHalfLine else dangerLine.replacePlaceholder(tenths)
+    fun dangerText(tenths: Int, aboutHalf: Boolean, units: DisplayUnits): String =
+        (if (aboutHalf) dangerHalfLine else dangerLine.replacePlaceholder(tenths)).withDangerousGust(units)
+
+    /** The rule of the help between the points [south] and [north]. */
+    fun ruleText(south: String, north: String, units: DisplayUnits): String = helpRule
+        .replace(FOEHN_SOUTH_POINT_PLACEHOLDER, south)
+        .replace(FOEHN_NORTH_POINT_PLACEHOLDER, north)
+        .withDangerousGust(units)
+
+    private fun String.withDangerousGust(units: DisplayUnits): String =
+        replace(FOEHN_GUST_PLACEHOLDER, formatWindLimit(FOEHN_DANGEROUS_GUST_KMH, units))
 
     private fun String.replacePlaceholder(tenths: Int): String = replace(FOEHN_TENTHS_PLACEHOLDER, tenths.toString())
 

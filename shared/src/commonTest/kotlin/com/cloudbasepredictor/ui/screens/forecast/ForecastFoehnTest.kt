@@ -8,6 +8,8 @@ import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
 import com.cloudbasepredictor.data.forecast.isoDateOfEpochDay
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.domain.foehn.FOEHN_FORECAST_DAYS
 import com.cloudbasepredictor.domain.foehn.FoehnProbability
 import com.cloudbasepredictor.domain.foehn.FoehnPointValues
@@ -180,14 +182,35 @@ class ForecastFoehnTest {
         assertEquals("Foehn in the valley: on about 6 of 10 days like this", strings.valleyText(6))
         assertEquals(
             "Dangerous at the landing: on about 3 of 10 (gusts of 40 km/h or more)",
-            strings.dangerText(3, aboutHalf = false),
+            strings.dangerText(3, aboutHalf = false, UnitPreset.METRIC_KMH.resolveDisplayUnits()),
         )
-        assertTrue(strings.dangerText(7, aboutHalf = true).contains("about half"))
+        val aboutHalf = strings.dangerText(7, aboutHalf = true, UnitPreset.METRIC_KMH.resolveDisplayUnits())
+        assertTrue("about half" in aboutHalf, aboutHalf)
         listOf(
             englishForecastFoehnStrings.tenths,
             englishForecastFoehnStrings.valleyLine,
             englishForecastFoehnStrings.dangerLine,
         ).forEach { assertTrue(FOEHN_TENTHS_PLACEHOLDER in it && "%" !in it, it) }
+    }
+
+    @Test
+    fun theDangerousGustsAreInTheChosenUnit() {
+        val strings = englishForecastFoehnStrings
+        val gusts = mapOf(
+            UnitPreset.METRIC_KMH to "gusts of 40 km/h or more",
+            UnitPreset.METRIC_MPS to "gusts of 11 m/s or more",
+            UnitPreset.IMPERIAL to "gusts of 25 mph or more",
+            UnitPreset.AVIATION to "gusts of 22 kt or more",
+        )
+
+        gusts.forEach { (preset, expected) ->
+            val units = preset.resolveDisplayUnits()
+            listOf(
+                strings.dangerText(3, aboutHalf = false, units),
+                strings.dangerText(5, aboutHalf = true, units),
+                strings.ruleText("Bolzano", "Innsbruck", units),
+            ).forEach { text -> assertTrue(expected in text && "{" !in text, "$preset: $text") }
+        }
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.cloudbasepredictor.ui.places
 
 import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.place.RecentPlacesStore
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.preview.PlacesSheetPreviewData
@@ -59,6 +61,27 @@ class SheetPlaceSelectionTest {
         val saved = siteLocation.toNewFavorite()
         assertEquals(site.name, saved.name)
         assertTrue(saved.isFavorite)
+    }
+
+    @Test
+    fun aPlaceOpenedWithoutTheMap_isRecent_andAKnownLaunchSiteStaysOne() {
+        val recent = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L }
+        recent.record(siteLocation, RecentPlaceKind.LAUNCH_SITE)
+        val point = PlaceLocation(46.0, 10.0)
+
+        recent.recordOpened(point, listOf(favorite))
+        recent.recordOpened(PlaceLocation.fromSavedPlace(favorite), listOf(favorite))
+        recent.recordOpened(siteLocation, listOf(favorite))
+
+        assertEquals(
+            listOf(
+                site.name to RecentPlaceKind.LAUNCH_SITE,
+                // The name of a favorite is read from the favorite.
+                null to RecentPlaceKind.FAVORITE,
+                null to RecentPlaceKind.POINT,
+            ),
+            recent.places.value.map { it.name to it.kind },
+        )
     }
 
     @Test

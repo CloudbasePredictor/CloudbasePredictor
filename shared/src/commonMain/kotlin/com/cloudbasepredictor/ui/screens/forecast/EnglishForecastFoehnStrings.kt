@@ -42,12 +42,12 @@ val englishForecastFoehnStrings = ForecastFoehnStrings(
     helpRule = "The app compares the sea-level pressure of {south} and {north} from ICON; south of the ridge it also " +
         "checks whether the air at {south} is dry. North of the ridge in Tyrol, a pool of cold air in the valley " +
         "lowers the level. The numbers count on how many of 10 days like this foehn, and dangerous foehn with gusts " +
-        "of 40 km/h or more, came to the valley stations of the zone in 2024 to 2026. The last day is less certain, " +
+        "of {gust} or more, came to the valley stations of the zone in 2024 to 2026. The last day is less certain, " +
         "and no mark does not mean that it is safe.",
     tenths = "{n} of 10",
     valleyLine = "Foehn in the valley: on about {n} of 10 days like this",
-    dangerLine = "Dangerous at the landing: on about {n} of 10 (gusts of 40 km/h or more)",
-    dangerHalfLine = "Dangerous at the landing: on about half of the days like this (gusts of 40 km/h or more)",
+    dangerLine = "Dangerous at the landing: on about {n} of 10 (gusts of {gust} or more)",
+    dangerHalfLine = "Dangerous at the landing: on about half of the days like this (gusts of {gust} or more)",
     smallPrint = "Counted at the valley stations of this zone, 2024 to 2026. Valleys differ a lot; this is not a " +
         "forecast for your landing field. At launch height the foehn wind is stronger and starts earlier.",
     helpAloft = "Aloft the foehn wind is stronger than in the valley: the guides advise against flying north of the " +

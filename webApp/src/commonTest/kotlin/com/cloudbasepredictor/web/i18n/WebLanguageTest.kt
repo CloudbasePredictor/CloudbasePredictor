@@ -192,6 +192,21 @@ class WebLanguageTest {
     }
 
     @Test
+    fun foehnAndLaunchSitesNameTheChosenUnitInEveryLanguage() {
+        val units = UnitPreset.AVIATION.resolveDisplayUnits()
+        AppLanguage.entries.forEach { language ->
+            val strings = webStringsFor(language)
+            val foehn = strings.forecastFoehn
+            listOf(
+                foehn.dangerText(3, aboutHalf = false, units),
+                foehn.dangerText(5, aboutHalf = true, units),
+                foehn.ruleText("Bolzano", "Innsbruck", units),
+            ).forEach { text -> assertTrue("22 kt" in text && '{' !in text && "40" !in text, "$language: $text") }
+            assertTrue(strings.launchDetailAltitude.endsWith("%s"), "$language: ${strings.launchDetailAltitude}")
+        }
+    }
+
+    @Test
     fun favoritesStorageNoticeIsTranslated() {
         val notices = AppLanguage.entries.filterNot { it == AppLanguage.SYSTEM }
             .map { webStringsFor(it).favoritesStorage }

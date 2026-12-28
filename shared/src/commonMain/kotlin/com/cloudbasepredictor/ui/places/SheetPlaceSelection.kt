@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.places
 
 import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.model.COLOCATED_MARKER_THRESHOLD_METERS
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
@@ -40,6 +41,16 @@ fun PlaceSheetRow.selection(knownSites: List<ParaglidingLaunchSite>): SheetPlace
 fun PlaceLocation.toNewFavorite(): SavedPlace {
     val point = SavedPlace.fromCoordinates(latitude, longitude)
     return point.copy(name = name ?: point.name, isFavorite = true)
+}
+
+/**
+ * Records a place whose forecast opens without the map, from the list of places or by a link. Nothing there tells a
+ * launch site from a point, so a place that is known as a launch site stays one.
+ */
+fun RecentPlacesStore.recordOpened(location: PlaceLocation, favorites: List<SavedPlace>) {
+    val id = SavedPlace.fromCoordinates(location.latitude, location.longitude).id
+    val isLaunchSite = places.value.any { it.id == id && it.kind == RecentPlaceKind.LAUNCH_SITE }
+    record(location, recentPlaceKind(location, isLaunchSite, favorites))
 }
 
 /**

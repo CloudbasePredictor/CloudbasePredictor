@@ -220,7 +220,7 @@
     <string name="map_location_permission_denied">แอปไม่ได้รับอนุญาตให้ใช้ตำแหน่ง อนุญาตในการตั้งค่าเพื่อดูว่าคุณอยู่ที่ไหน</string>
     <string name="map_launch_site_source">จุดบินขึ้น ParaglidingEarth</string>
     <string name="map_launch_site_original_name_format">ชื่อเดิม: %1$s</string>
-    <string name="map_launch_site_altitude_format">ระดับความสูง %1$d ม.</string>
+    <string name="map_launch_site_altitude_format">ระดับความสูง %1$s</string>
     <string name="map_launch_site_wind_format">ลม: %1$s</string>
     <string name="map_launch_site_wind_best_possible">ดีที่สุด %1$s; เป็นไปได้ %2$s</string>
     <string name="map_launch_site_activity_format">เหมาะสำหรับ: %1$s</string>
@@ -362,12 +362,12 @@
     <string name="forecast_foehn_help_strip">แถบเหนือแกนเวลาแสดงชั่วโมงที่มีลมเฟิน: จุดคืออาจเกิด ลายเส้นคือน่าจะเกิด สีทึบคือลมเฟินอันตราย ป้ายของแถบบอกระดับของวันและจำนวนวันจาก 10 วันแบบนี้ที่มีลมเฟิน แตะที่แถบเพื่อดูรายละเอียดและกราฟความกดอากาศ</string>
     <string name="forecast_foehn_help_thermals">เมื่อลมเฟินน่าจะเกิดหรืออันตราย เทอร์มอลจะมีลายเส้นด้วย เพราะลมเฟินอาจทำให้เทอร์มอลแตกกระจาย</string>
     <string name="forecast_foehn_help_days">เครื่องหมายบนวันแสดงระดับของวันนั้นระหว่าง 06 ถึง 18 UTC: จุดกลวงคืออาจเกิด จุดทึบคือน่าจะเกิด จุดในวงแหวนคือลมเฟินอันตราย และ 6/10 บอกว่าใน 10 วันแบบนี้มีลมเฟินลงถึงหุบเขากี่วัน เครื่องหมายคำถามหมายถึงข้อมูลขาดหาย</string>
-    <string name="forecast_foehn_help_rule">แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON และทางใต้ของสันเขายังตรวจว่าอากาศที่ {south} แห้งหรือไม่ ทางเหนือของสันเขาในทีโรล แอ่งอากาศเย็นในหุบเขาจะลดระดับลง ตัวเลขนับว่าใน 10 วันแบบนี้ ช่วงปี 2024 ถึง 2026 มีลมเฟิน และลมเฟินอันตรายที่มีลมกระโชก 40 กม./ชม. ขึ้นไป มาถึงสถานีในหุบเขาของโซนนี้กี่วัน วันสุดท้ายแน่นอนน้อยกว่า และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย</string>
+    <string name="forecast_foehn_help_rule">แอปเปรียบเทียบความกดอากาศระดับน้ำทะเลของ {south} และ {north} จาก ICON และทางใต้ของสันเขายังตรวจว่าอากาศที่ {south} แห้งหรือไม่ ทางเหนือของสันเขาในทีโรล แอ่งอากาศเย็นในหุบเขาจะลดระดับลง ตัวเลขนับว่าใน 10 วันแบบนี้ ช่วงปี 2024 ถึง 2026 มีลมเฟิน และลมเฟินอันตรายที่มีลมกระโชก {gust} ขึ้นไป มาถึงสถานีในหุบเขาของโซนนี้กี่วัน วันสุดท้ายแน่นอนน้อยกว่า และการไม่มีเครื่องหมายไม่ได้แปลว่าปลอดภัย</string>
     <string name="forecast_foehn_help_aloft">ที่ระดับสูง ลมเฟินแรงกว่าในหุบเขา คู่มือแนะนำไม่ให้บินทางเหนือของสันเขาเมื่อความต่างความกดประมาณ 4 hPa ขึ้นไป</string>
     <string name="forecast_foehn_tenths">{n} ใน 10</string>
     <string name="forecast_foehn_valley_line">ลมเฟินในหุบเขา: ประมาณ {n} ใน 10 วันแบบนี้</string>
-    <string name="forecast_foehn_danger_line">อันตรายตอนลงจอด: ประมาณ {n} ใน 10 (ลมกระโชก 40 กม./ชม. ขึ้นไป)</string>
-    <string name="forecast_foehn_danger_half_line">อันตรายตอนลงจอด: ประมาณครึ่งหนึ่งของวันแบบนี้ (ลมกระโชก 40 กม./ชม. ขึ้นไป)</string>
+    <string name="forecast_foehn_danger_line">อันตรายตอนลงจอด: ประมาณ {n} ใน 10 (ลมกระโชก {gust} ขึ้นไป)</string>
+    <string name="forecast_foehn_danger_half_line">อันตรายตอนลงจอด: ประมาณครึ่งหนึ่งของวันแบบนี้ (ลมกระโชก {gust} ขึ้นไป)</string>
     <string name="forecast_foehn_small_print">นับจากสถานีในหุบเขาของโซนนี้ ปี 2024 ถึง 2026 หุบเขาแต่ละแห่งต่างกันมาก นี่ไม่ใช่พยากรณ์สำหรับจุดลงจอดของคุณ ที่ความสูงจุดขึ้นบิน ลมเฟินแรงกว่าและเริ่มเร็วกว่า</string>
 
     <!-- The list of places -->

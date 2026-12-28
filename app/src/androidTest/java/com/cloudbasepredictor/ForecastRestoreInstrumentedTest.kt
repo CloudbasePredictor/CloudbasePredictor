@@ -77,16 +77,30 @@ class ForecastRestoreInstrumentedTest {
     }
 
     @Test
-    fun dayHourAndMapPanel_surviveTheEndOfTheProcess() {
+    fun chartDayHourAndMapPanel_surviveTheEndOfTheProcess() {
         leaveForecastChanged()
 
         restartFromSavedState()
 
-        // The app starts with the thermic chart.
-        waitForTag(ForecastTestTags.THERMIC_VIEW)
-        composeRule.onNodeWithTag(ForecastTestTags.STUVE_MODE_TAB).performClick()
         assertForecastIsAsLeft()
         assertMapWaitsForTheUser()
+    }
+
+    /** Back to the map ends the forecast and what it saved; the chart holds for the next one all the same. */
+    @Test
+    fun chart_survivesTheEndOfTheProcessOnTheMap() {
+        openFromTheMap(PLACE)
+        waitForTag(ForecastTestTags.THERMIC_VIEW)
+        composeRule.onNodeWithTag(ForecastTestTags.STUVE_MODE_TAB).performClick()
+        waitForTag(ForecastTestTags.STUVE_VIEW)
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForTag(MapTestTags.FAVORITES_CHIP)
+
+        restartFromSavedState()
+
+        waitForTag(MapTestTags.FAVORITES_CHIP)
+        openFromTheMap(OTHER_PLACE)
+        waitForTag(ForecastTestTags.STUVE_VIEW)
     }
 
     @Test
@@ -124,14 +138,18 @@ class ForecastRestoreInstrumentedTest {
         }
     }
 
-    private fun leaveForecastChanged() {
-        val favorite = hasText(PLACE.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
+    private fun openFromTheMap(place: SavedPlace) {
+        val favorite = hasText(place.name) and hasAnyAncestor(hasTestTag(MapTestTags.FAVORITES_DIALOG))
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             composeRule.onAllNodes(favorite).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(favorite).performClick()
         waitForTag(DAY_CHIP)
+    }
+
+    private fun leaveForecastChanged() {
+        openFromTheMap(PLACE)
 
         composeRule.onNodeWithTag(DAY_CHIP).performClick()
         composeRule.onNodeWithTag(ForecastTestTags.STUVE_MODE_TAB).performClick()

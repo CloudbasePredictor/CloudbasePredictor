@@ -1,4 +1,4 @@
-import { forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
+import { forecastUrl, openWithFavorites, recentLatitudes, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
@@ -8,10 +8,12 @@ import {
   clickRestingControlWithMouse,
   evaluate,
   findAccessibleControl,
+  reloadCurrentPage,
   waitForAccessibility,
   waitForAccessibleControl,
   waitForExpression,
 } from "../lib/page.mjs";
+import { delay } from "../lib/util.mjs";
 
 // Back of the browser and the Back buttons of the pages must agree.
 export async function exerciseHistory(client, appUrl, apiMocks) {
@@ -26,6 +28,10 @@ export async function exerciseHistory(client, appUrl, apiMocks) {
   const name = `Places: ${MOCK_LOCATION.name}`;
   const roles = nodes.filter((node) => node.name.trim() === name).map(({ role }) => role).sort();
   check("the place name is a heading and a button", roles.join() === "button,heading", roles.join());
+  const checkRecent = (label, latitudes) => checkEventually(
+    label, () => recentLatitudes(client), (recent) => recent.join() === latitudes.join(),
+  );
+  await checkRecent("the place of a link is recent", [MOCK_LOCATION.latitude]);
   // The place name opens the list of places. The second favorite has no saved forecast: the list offers to
   // load it, then a tap on one of its days opens that place on that day.
   await clickControlWithMouse(client, name, timeout);
@@ -40,6 +46,7 @@ export async function exerciseHistory(client, appUrl, apiMocks) {
   check("a forecast loaded in the list of places shows its days", secondDay);
   await clickControlWithMouse(client, "Second,", timeout);
   await waitForAccessibleControl(client, "Places: Second", timeout, "second favorite");
+  await checkRecent("a place of the list of places is recent", [second.latitude, MOCK_LOCATION.latitude]);
   await clickControlWithMouse(client, "Edit favorite", timeout);
   await waitForAccessibleControl(client, "Cancel", timeout, "editor of the second favorite");
   apiMocks.location = MOCK_LOCATION;
@@ -49,6 +56,16 @@ export async function exerciseHistory(client, appUrl, apiMocks) {
     "going back closes the editor of the other place",
     async () => findAccessibleControl(await accessibilitySnapshot(client), "Cancel") === undefined,
     (isClosed) => isClosed,
+  );
+
+  await reloadCurrentPage(client);
+  await waitForAccessibleControl(client, name, config.browser.forecastReadyTimeoutMillis, "first favorite after a reload");
+  await delay(500);
+  const recentAfterReload = await recentLatitudes(client);
+  check(
+    "going back and a reload leave the order of the recent places",
+    recentAfterReload.join() === [second.latitude, MOCK_LOCATION.latitude].join(),
+    recentAfterReload.join(),
   );
 
   // With one favorite, so that the map does not open the list of them by itself.

@@ -38,6 +38,7 @@ import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.RoomForecastCacheStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.GeoPoint
@@ -188,6 +189,7 @@ class ForecastViewModelTest {
                     placesOverviewSource = NoPlacesOverviewSource,
                     deviceLocationState = DeviceLocationState(),
                     terrainMessages = TerrainMessages(),
+                    recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage(), System::currentTimeMillis),
                 ) as T
             }
         }
@@ -309,6 +311,7 @@ class ForecastRouteInstrumentedTest {
         placesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState = DeviceLocationState(),
         terrainMessages = TerrainMessages(),
+        recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage(), System::currentTimeMillis),
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */

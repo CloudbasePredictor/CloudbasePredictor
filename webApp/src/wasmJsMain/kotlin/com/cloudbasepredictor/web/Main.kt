@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -12,6 +13,7 @@ import androidx.compose.ui.window.ComposeViewport
 import com.cloudbasepredictor.ui.panes.windowLayout
 import kotlinx.browser.document
 import kotlinx.browser.window
+import kotlinx.coroutines.launch
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.events.Event
@@ -23,18 +25,10 @@ fun main() {
     val environment = createWebAppEnvironment()
     val history = BrowserRouteHistory()
     ComposeViewport(findWebAppRoot()) {
+        val scope = rememberCoroutineScope()
         var routeState by remember {
-            val opened = environment.addressedRoute()
-            val started = startRoute(
-                route = opened,
-                fragment = window.location.hash,
-                layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
-                panes = environment.panePreferences,
-            )
-            // A link of favorites is read once: Back or a reload must not offer its places again.
-            if (started != opened || SharedFavoritesRoute.isIn(window.location.hash)) {
-                history.replace(started)
-            }
+            val started = environment.startedRoute(history)
+            if (history.isFirstOpenedByAddress()) scope.launch { environment.recordAddressed(started) }
             mutableStateOf(started)
         }
 
@@ -52,6 +46,7 @@ fun main() {
                     routeState = if (left == null) opened else opened.reenteredFrom(left)
                     addressOpens++
                     if (refused != null || routeState != opened) history.replace(routeState)
+                    if (history.isFirstOpenedByAddress()) scope.launch { environment.recordAddressed(opened) }
                 }
             }
             window.addEventListener("hashchange", listener)
@@ -86,6 +81,19 @@ fun main() {
             },
         )
     }
+}
+
+private fun WebAppEnvironment.startedRoute(history: BrowserRouteHistory): WebRouteState {
+    val opened = addressedRoute()
+    val started = startRoute(
+        route = opened,
+        fragment = window.location.hash,
+        layout = windowLayout(window.innerWidth.toFloat(), window.innerHeight.toFloat()),
+        panes = panePreferences,
+    )
+    // A link of favorites is read once: Back or a reload must not offer its places again.
+    if (started != opened || SharedFavoritesRoute.isIn(window.location.hash)) history.replace(started)
+    return started
 }
 
 private fun WebAppEnvironment.addressedRoute(): WebRouteState =
