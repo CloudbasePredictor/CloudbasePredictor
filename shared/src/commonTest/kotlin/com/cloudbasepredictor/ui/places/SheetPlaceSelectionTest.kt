@@ -85,9 +85,10 @@ class SheetPlaceSelectionTest {
     }
 
     @Test
-    fun recentKind_isTheFavoriteWithinReach_elseTheSiteOrThePoint() {
+    fun recentKind_isTheLaunchSite_elseTheFavoriteWithinReachOrThePoint() {
         val nearFavorite = PlaceLocation(favorite.latitude + 0.0005, favorite.longitude)
-        assertEquals(RecentPlaceKind.FAVORITE, recentPlaceKind(nearFavorite, isLaunchSite = true, listOf(favorite)))
+        assertEquals(RecentPlaceKind.LAUNCH_SITE, recentPlaceKind(nearFavorite, isLaunchSite = true, listOf(favorite)))
+        assertEquals(RecentPlaceKind.FAVORITE, recentPlaceKind(nearFavorite, isLaunchSite = false, listOf(favorite)))
         assertEquals(RecentPlaceKind.LAUNCH_SITE, recentPlaceKind(siteLocation, isLaunchSite = true, listOf(favorite)))
         assertEquals(RecentPlaceKind.POINT, recentPlaceKind(siteLocation, isLaunchSite = false, emptyList()))
     }

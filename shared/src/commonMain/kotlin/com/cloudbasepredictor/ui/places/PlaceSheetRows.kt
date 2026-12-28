@@ -119,9 +119,9 @@ fun recentSheetRows(
     return places.map { (place, favorite) ->
         val coordinates = coordinatesLabel(place.latitude, place.longitude)
         val what = when {
+            favorite != null -> texts.favorite
             place.kind == RecentPlaceKind.LAUNCH_SITE -> texts.launchSite
-            // One that was deleted since is a point again.
-            place.kind == RecentPlaceKind.FAVORITE && favorite != null -> texts.favorite
+            // Also a favorite that was deleted since.
             else -> "${texts.point} $coordinates"
         }
         PlaceSheetRow(

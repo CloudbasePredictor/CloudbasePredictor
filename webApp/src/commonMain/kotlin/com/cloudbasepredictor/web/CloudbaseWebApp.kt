@@ -34,7 +34,6 @@ import com.cloudbasepredictor.ui.places.placesSheetDays
 import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.places.rememberFavoritesPlacesState
 import com.cloudbasepredictor.data.language.AppLanguage
-import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.PlaceLocation
@@ -303,7 +302,7 @@ private fun FavoritesList(
         placesSheetDays(environment.nowMillis(), timeFormat, forecastTexts)
     }
     val openForecast: (SavedPlace, WebForecastDay?) -> Unit = { place, day ->
-        environment.recentPlaces.record(place.toLocation(), RecentPlaceKind.FAVORITE)
+        environment.recentPlaces.recordOpened(place.toLocation(), listOf(place))
         onPlaceSelected(place, day)
     }
     WebFavoritesDialog(

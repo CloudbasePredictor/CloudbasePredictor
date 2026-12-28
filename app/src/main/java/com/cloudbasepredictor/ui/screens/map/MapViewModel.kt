@@ -12,7 +12,6 @@ import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlace
-import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -283,7 +282,7 @@ class MapViewModel @Inject constructor(
 
     /** A favorite of the list opens its forecast directly. */
     fun recordFavoriteOpened(place: SavedPlace) {
-        recentPlacesStore.record(PlaceLocation.fromSavedPlace(place), RecentPlaceKind.FAVORITE)
+        recentPlacesStore.recordOpened(PlaceLocation.fromSavedPlace(place), listOf(place))
     }
 
     /** The forecast of a place of a received link, which opens without the map. */

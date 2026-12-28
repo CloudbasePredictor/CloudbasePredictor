@@ -106,6 +106,18 @@ class PlaceSheetRowsTest {
     }
 
     @Test
+    fun recentLaunchSite_isAFavoriteOnlyWhileOneIsSavedThere() {
+        val now = PlacesSheetPreviewData.NOW_MILLIS
+        val recent = listOf(RecentPlace("Brauneck", 47.6634, 11.5233, RecentPlaceKind.LAUNCH_SITE, now - HOUR))
+        val favorite = SavedPlace("fav", "Home", 47.6631, 11.5217, isFavorite = true)
+        fun row(favorites: List<SavedPlace>) =
+            recentSheetRows(recent, favorites, now, PlacesSheetPreviewData.timeFormat, texts).single()
+
+        assertEquals("Home" to "Favorite · today, 17:00", row(listOf(favorite)).let { it.title to it.detail })
+        assertEquals("Brauneck" to "Launch site · today, 17:00", row(emptyList()).let { it.title to it.detail })
+    }
+
+    @Test
     fun openedAt_namesTheWeekdayWithinAWeekAndTheDateBefore() {
         val now = PlacesSheetPreviewData.NOW_MILLIS
         val format = PlacesSheetPreviewData.timeFormat
