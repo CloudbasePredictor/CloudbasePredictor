@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.findMapView
 import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
@@ -40,6 +42,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 
 /** The forecast follows the real map of the panel, at a clock that only the test moves. */
 @RunWith(AndroidJUnit4::class)
@@ -110,11 +113,10 @@ class ForecastFollowsMapTest {
 
         dragPanel(down = false)
         awaitThat { panelHeight() > OPEN_HEIGHT }
-        // The next move of the same length starts at the place of the forecast.
-        swipeMap()
+        assertNear(loaded[1], startOfSwipe())
         passTime(LONG_MILLIS)
         awaitThat { loaded.size == 3 }
-        assertSameStep(loaded[0] to loaded[1], loaded[1] to loaded[2])
+        assertNear(checkNotNull(composeRule.activity.mapCenter()), loaded[2])
     }
 
     @Test
@@ -122,17 +124,18 @@ class ForecastFollowsMapTest {
         showOpenPanel()
         loadFirstPlace()
         openShownPlace()
+        // Each to another place: a stop where the map was before the opening would not wait at all.
         repeat(2) {
-            swipeMap()
+            swipeMap(down = SWIPE / 4 * (it + 1))
             openShownPlace()
         }
         passTime(LONG_MILLIS)
         assertEquals("a stop loaded after the place was opened again", 1, loaded.size)
 
-        swipeMap()
+        assertNear(home, startOfSwipe())
         passTime(LONG_MILLIS)
         awaitThat { loaded.size == 2 }
-        assertSameStep(home to loaded[0], home to loaded[1])
+        assertNear(checkNotNull(composeRule.activity.mapCenter()), loaded[1])
     }
 
     /** The user opens it, for example in the list of places; the map then flies there. */
@@ -145,12 +148,29 @@ class ForecastFollowsMapTest {
         assertEquals(null, timerText())
     }
 
-    private fun assertSameStep(
-        first: Pair<ForecastMapLocation, ForecastMapLocation>,
-        second: Pair<ForecastMapLocation, ForecastMapLocation>,
-    ) {
-        val expected = forecastMapDistanceMeters(first.first, first.second)
-        assertEquals(expected, forecastMapDistanceMeters(second.first, second.second), expected / 4)
+    /** Swipes the map and returns where it stood when the finger came down: its own listeners tell that later. */
+    private fun startOfSwipe(): ForecastMapLocation {
+        awaitThat { composeRule.activity.mapCenter() != null }
+        val start = AtomicReference<ForecastMapLocation>()
+        composeRule.runOnUiThread {
+            val view = checkNotNull(composeRule.activity.findMapView())
+            view.getMapAsync { map ->
+                view.setOnTouchListener { _, event ->
+                    val center = map.cameraPosition.target
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN && center != null) {
+                        start.compareAndSet(null, ForecastMapLocation(center.latitude, center.longitude))
+                    }
+                    false
+                }
+            }
+        }
+        swipeMap()
+        return checkNotNull(start.get()) { "no finger came down on the map" }
+    }
+
+    private fun assertNear(expected: ForecastMapLocation, actual: ForecastMapLocation) {
+        val distance = forecastMapDistanceMeters(expected, actual)
+        assertTrue("$actual is $distance m from $expected", distance < LANDED_METERS)
     }
 
     /** Drags the handle of the panel as far as it goes. */
@@ -234,11 +254,11 @@ class ForecastFollowsMapTest {
     }
 
     /** Moves the map until it tells a new place: it takes no input before its style is there. */
-    private fun swipeMap() {
+    private fun swipeMap(down: Dp = 0.dp) {
         val before = stops.get()
         val end = System.currentTimeMillis() + TIMEOUT_MILLIS
         while (stops.get() == before && System.currentTimeMillis() < end) {
-            swipe(ForecastTestTags.MAP_PANEL_SURFACE, fromX = 0.7f, fromY = 0.6f, right = -SWIPE)
+            swipe(ForecastTestTags.MAP_PANEL_SURFACE, fromX = 0.7f, fromY = 0.6f, right = -SWIPE, down = down)
             val next = System.currentTimeMillis() + RETRY_MILLIS
             awaitThat { stops.get() > before || System.currentTimeMillis() > next }
         }
@@ -261,7 +281,7 @@ class ForecastFollowsMapTest {
         val x = (node.positionOnScreen.x + node.size.width * fromX).toInt()
         val y = (node.positionOnScreen.y + node.size.height * fromY).toInt()
         with(composeRule.density) {
-            ShellInput.swipe(composeRule.activity, x, y, x + right.roundToPx(), y + down.roundToPx())
+            ShellInput.steadySwipe(composeRule.activity, x, y, x + right.roundToPx(), y + down.roundToPx())
         }
     }
 
