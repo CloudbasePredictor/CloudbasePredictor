@@ -161,7 +161,7 @@ fun WebForecastDestination(
     val controller = rememberForecastController(
         point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
-    val loadState by controller.state.collectAsState()
+    val loadState = controller.currentState()
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
@@ -416,6 +416,14 @@ private fun rememberForecastController(
     }
     return controller
 }
+
+/**
+ * What this controller holds, already when it replaces another one: collectAsState alone would show the forecast of
+ * the model or place before for one more frame.
+ */
+@Composable
+internal fun <T : Any> ForecastLoadController<T>.currentState(): ForecastLoadController.State<T> =
+    key(this) { state.collectAsState() }.value
 
 /** Throws when the day of [route] and the [hour] cannot be drawn from [snapshot]. */
 private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, hour: Int, now: Long) {
