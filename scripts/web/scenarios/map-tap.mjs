@@ -1,7 +1,10 @@
 import { openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_LOCATION, config } from "../lib/config.mjs";
-import { clickControlWithMouse, clickPoint, evaluate, waitForExpression } from "../lib/page.mjs";
+import { clickControlWithMouse, clickPoint, elementCenter, evaluate, reloadCurrentPage, waitForExpression } from "../lib/page.mjs";
+
+const MAP_IS_LOADED = `document.querySelector(".cloudbase-map-canvas canvas") !== null &&
+  document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText === ""`;
 
 // An empty place on the map of a phone: the pin moves from the middle of the map to the point that was
 // clicked, the card names the coordinates, and "Show forecast" asks for exactly those.
@@ -25,8 +28,7 @@ export async function exerciseMapTap(client, appUrl, apiMocks) {
   })()`);
   await waitForExpression(
     client,
-    `document.querySelector(".cloudbase-map-canvas canvas") !== null &&
-      document.querySelector(".cloudbase-map-root .cloudbase-map-status")?.innerText === ""`,
+    MAP_IS_LOADED,
     config.browser.mapMountTimeoutMillis,
     "loaded map before the click",
   );
@@ -60,5 +62,54 @@ export async function exerciseMapTap(client, appUrl, apiMocks) {
   );
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast of the clicked place");
   apiMocks.location = MOCK_LOCATION;
-  return { before, after };
+  return { before, after, overTheLine: await clickOverTheDateLine(client, appUrl, apiMocks) };
+}
+
+// With two favorites the app would start with their list over the map.
+const NO_LIST_AT_START = { schemaVersion: 1, booleans: { start_with_favorites: false } };
+
+// MapLibre counts on over the 180th meridian (180.01 for -179.99), where no forecast and no link would take it. The
+// map of Taveuni, right before that line: a favorite on each side shows, and a click behind the line gives a place
+// that its forecast and a reload keep.
+async function clickOverTheDateLine(client, appUrl, apiMocks) {
+  const favorite = (name, longitude) => ({ id: `place:${name}`, name, latitude: -16.8, longitude, isFavorite: true });
+  const places = [favorite("Before the line", 179.92), favorite("Behind the line", -179.97)];
+  const query = new URLSearchParams({ lat: -16.8, lon: 179.95 });
+  await openWithFavorites(client, `${appUrl}#/map?${query}`, { width: 360, height: 740 }, places, NO_LIST_AT_START);
+  await waitForExpression(client, MAP_IS_LOADED, config.browser.mapMountTimeoutMillis, "loaded map at the date line");
+  const pins = await evaluate(client, `[...document.querySelectorAll(".cloudbase-favorite-marker")].map((element) => {
+    const { x, width } = element.getBoundingClientRect();
+    return { name: element.title, x: x + width / 2 };
+  }).sort((a, b) => a.x - b.x)`);
+  check(
+    "the favorites on both sides of the 180th meridian are on the map",
+    pins.map((pin) => pin.name).join() === "Before the line,Behind the line" && pins[0].x > 0 && pins[1].x < 360,
+    JSON.stringify(pins),
+  );
+
+  const map = await elementCenter(client, ".cloudbase-map-canvas canvas");
+  // At the zoom of a link 90 px are about 0.06 degrees.
+  await clickPoint(client, { x: map.x + 90, y: map.y - 110 });
+  const label = `document.querySelector(".cloudbase-map-selection-label")?.textContent`;
+  await checkEventually(
+    "a click behind the 180th meridian names the western longitude",
+    () => evaluate(client, label),
+    (name) => /^-16\.\d{4}, -179\.9\d{3}$/u.test(name ?? ""),
+  );
+  const longitudeOfCard = Number((await evaluate(client, label)).split(", ")[1]);
+  apiMocks.location = null;
+  const earlierRequests = apiMocks.forecastRequestParams.length;
+  await clickControlWithMouse(client, "Show forecast", config.browser.interactionTimeoutMillis);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast behind the date line");
+  await reloadCurrentPage(client);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "reloaded forecast behind the date line");
+  const longitudes = apiMocks.forecastRequestParams.slice(earlierRequests).map((request) => Number(request.longitude));
+  const inAddress = await evaluate(client, `Number(new URLSearchParams(location.hash.split("?")[1]).get("lon"))`);
+  check(
+    "the forecast behind the 180th meridian and its reload stay at the clicked place",
+    longitudes.length > 0 && [...longitudes, inAddress].every((longitude) => Math.abs(longitude - longitudeOfCard) <= 0.0001),
+    JSON.stringify({ longitudeOfCard, longitudes, inAddress }),
+  );
+  apiMocks.location = MOCK_LOCATION;
+  return { pins, longitudeOfCard, longitudes, inAddress };
 }

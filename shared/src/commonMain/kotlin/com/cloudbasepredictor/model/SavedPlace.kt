@@ -21,7 +21,7 @@ data class SavedPlace(
 
     internal fun distanceMetersTo(lat: Double, lon: Double): Double {
         val dLat = (latitude - lat).toRadians()
-        val dLon = (longitude - lon).toRadians() * cos(((latitude + lat) / 2.0).toRadians())
+        val dLon = normalizedLongitude(longitude - lon).toRadians() * cos(((latitude + lat) / 2.0).toRadians())
         return sqrt(dLat * dLat + dLon * dLon) * EARTH_RADIUS_M
     }
 

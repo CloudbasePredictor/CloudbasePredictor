@@ -219,7 +219,9 @@ The browser gate verifies:
   card are whole on screen at 320x568, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
-  request for exactly the coordinates that the card names;
+  request for exactly the coordinates that the card names; near the 180th meridian a favorite
+  on each side of it, and a click behind it whose western longitude the card, the forecast and
+  a reload keep;
 - the map panel under the chart follows a finger, sent as real touch events in small steps, and opens again when
   the drag is interrupted;
 - real touch events at 360x740: two fingers on Thermic change the stored altitude range both

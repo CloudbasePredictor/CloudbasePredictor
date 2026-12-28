@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.remote.ParaglidingEarthFeature
 import com.cloudbasepredictor.data.remote.toDomainModel
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.normalizedLongitude
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -172,6 +173,6 @@ private class TileSites(val sites: List<ParaglidingLaunchSite>, val failed: Bool
 
 private fun LaunchSiteBounds.squaredDistanceToCenter(site: ParaglidingLaunchSite): Double {
     val deltaLatitude = site.latitude - (north + south) / 2.0
-    val deltaLongitude = site.longitude - (west + east) / 2.0
+    val deltaLongitude = normalizedLongitude(site.longitude - (west + east) / 2.0)
     return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
 }

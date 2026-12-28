@@ -20,7 +20,7 @@ fun forecastMapDistanceMeters(
 ): Double {
     val deltaLatitude = (first.latitude - second.latitude).toRadians()
     val midpointLatitude = ((first.latitude + second.latitude) / 2.0).toRadians()
-    val deltaLongitude = (first.longitude - second.longitude).toRadians() * cos(midpointLatitude)
+    val deltaLongitude = normalizedLongitude(first.longitude - second.longitude).toRadians() * cos(midpointLatitude)
     return sqrt(deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude) * EARTH_RADIUS_METERS
 }
 

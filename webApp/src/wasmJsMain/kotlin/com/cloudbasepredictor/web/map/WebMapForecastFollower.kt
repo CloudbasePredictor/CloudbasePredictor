@@ -179,7 +179,7 @@ internal fun PlaceLocation.isSamePoint(other: PlaceLocation?): Boolean =
     other != null && latitude == other.latitude && longitude == other.longitude
 
 private fun MapLibreMap.centerLocation(): ForecastMapLocation =
-    getCenter().let { ForecastMapLocation(it.lat, it.lng) }
+    getCenter().let { ForecastMapLocation(it.lat, it.longitude) }
 
 private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
 
