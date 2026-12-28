@@ -3,6 +3,8 @@ package com.cloudbasepredictor.testutil
 import android.app.Activity
 import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.TimeoutException
@@ -20,6 +22,7 @@ object ShellInput {
     private const val SYSTEM_IDLE_MILLIS = 300L
     private const val SYSTEM_IDLE_TIMEOUT_MILLIS = 5_000L
     private const val SWIPE_DURATION_MILLIS = 500
+    private const val SWIPE_STEPS = 20
     private const val WAIT_BUTTON_ID = "android:id/aerr_wait"
     private val focusLine = Regex("mCurrentFocus|mFocusedApp")
     private val notRespondingTitle = Regex("mCurrentFocus=.*Application Not Responding: ([\\w.:]+)")
@@ -28,6 +31,30 @@ object ShellInput {
     fun swipe(activity: Activity, startX: Int, startY: Int, endX: Int, endY: Int) {
         awaitWindowReady(activity)
         shell("input swipe $startX $startY $endX $endY $SWIPE_DURATION_MILLIS")
+    }
+
+    /**
+     * Like [swipe], but the app handles each step before the next one. `input swipe` does not wait: a slow app misses
+     * parts of the way, so its length differs from swipe to swipe.
+     */
+    fun steadySwipe(activity: Activity, startX: Int, startY: Int, endX: Int, endY: Int) {
+        awaitWindowReady(activity)
+        val downTime = SystemClock.uptimeMillis()
+        fun send(action: Int, step: Int) {
+            val x = startX + (endX - startX) * step / SWIPE_STEPS.toFloat()
+            val y = startY + (endY - startY) * step / SWIPE_STEPS.toFloat()
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            val isHandled = InstrumentationRegistry.getInstrumentation().uiAutomation.injectInputEvent(event, true)
+            event.recycle()
+            if (!isHandled) throw AssertionError("The touch was not handled; ${logWindows("touch not handled")}")
+        }
+        send(MotionEvent.ACTION_DOWN, 0)
+        for (step in 1..SWIPE_STEPS) {
+            SystemClock.sleep(SWIPE_DURATION_MILLIS.toLong() / SWIPE_STEPS)
+            send(MotionEvent.ACTION_MOVE, step)
+        }
+        send(MotionEvent.ACTION_UP, SWIPE_STEPS)
     }
 
     /** Logs the focused window and app under [TAG], and returns them for a failure message. */
