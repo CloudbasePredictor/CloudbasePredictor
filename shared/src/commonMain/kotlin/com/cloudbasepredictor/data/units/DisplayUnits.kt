@@ -58,6 +58,16 @@ fun formatWindSpeed(
     return if (withUnit) "$value ${units.windSpeed.label}" else value
 }
 
+/** A limit that is defined in km/h, such as "gusts of 22 kt or more": a whole number in every unit. */
+fun formatWindLimit(speedKmh: Int, units: DisplayUnits): String =
+    "${convertWindSpeedKmh(speedKmh.toFloat(), units.windSpeed).roundToInt()} ${units.windSpeed.label}"
+
+/** A distance known to the kilometre, in whole miles where heights are in feet, as in the lists of places. */
+fun formatWholeDistance(distanceKm: Int, units: DisplayUnits): String = when (units.altitude) {
+    AltitudeUnit.METERS -> "$distanceKm km"
+    AltitudeUnit.FEET -> "${(distanceKm * MILES_PER_KILOMETER).roundToInt()} mi"
+}
+
 fun formatAltitudeKm(
     altitudeKm: Float,
     units: DisplayUnits,

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.R
+import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -66,6 +67,25 @@ class MapScreenTest {
         }
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).assertIsDisplayed()
+    }
+
+    @Test
+    fun launchSiteCard_showsTheAltitudeInTheUnitOfTheSettings() {
+        composeRule.setContent {
+            CloudbasePredictorThemeWithoutMap {
+                MapScreen(
+                    uiState = MapUiState(selectedLaunchSite = PreviewData.paraglidingLaunchSite),
+                    onMapTapped = { _, _ -> },
+                    onFavoriteTapped = {},
+                    onLaunchSiteTapped = {},
+                    onOpenForecast = {},
+                    onSaveCameraPosition = { _, _, _ -> },
+                    places = MapPlacesState(altitudeUnit = AltitudeUnit.FEET),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Altitude 2972 ft").assertExists()
     }
 
     @Test

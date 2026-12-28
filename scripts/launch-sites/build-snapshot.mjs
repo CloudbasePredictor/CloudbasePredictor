@@ -24,7 +24,6 @@ const USER_AGENT =
   "CloudbasePredictor/launch-sites-snapshot (+https://github.com/CloudbasePredictor/CloudbasePredictor)";
 const MAX_RESPONSE_BYTES = 100 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 90_000;
-const PROBE_TIMEOUT_MS = 30_000;
 const MAX_FETCH_ATTEMPTS = 3;
 const TILE_SIZE_DEGREES = 2;
 const DATASET_ID_LENGTH = 32;
@@ -347,24 +346,6 @@ async function fetchLiveFeatureCollection() {
 /** Whether an HTTP status says that the service is down or busy, not that the request is wrong. */
 function isOutage(status) {
   return status >= 500 || status === 429;
-}
-
-/** Asks for the sites of a small area: false when ParaglidingEarth gives no answer or an outage status. */
-export async function isSourceAnswering() {
-  const url = new URL(process.env.PARAGLIDING_EARTH_SNAPSHOT_URL || LIVE_URL);
-  for (const [side, degrees] of Object.entries({ north: 47.7, south: 47.6, west: 11.4, east: 11.6 })) {
-    url.searchParams.set(side, String(degrees));
-  }
-  try {
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-      headers: { "User-Agent": USER_AGENT },
-    });
-    await response.body?.cancel();
-    return !isOutage(response.status);
-  } catch {
-    return false;
-  }
 }
 
 function parseArgs(argv) {

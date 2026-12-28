@@ -36,6 +36,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.data.place.RecentPlaceKind
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -130,6 +131,7 @@ internal actual fun WebMapDestination(
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
+        altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
         showLaunchSites = showLaunchSites,
         showsNavigation = !LocalWindowLayout.current.hasNavigationRail,
         pane = pane,

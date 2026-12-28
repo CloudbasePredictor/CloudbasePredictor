@@ -37,7 +37,12 @@ object FavoritesSharePreviewData {
         cancel = "Cancel",
     )
 
-    val copyAction = LinkCopyAction(label = "Copy link", copiedMessage = "Link copied", onCopy = {})
+    val copyAction = LinkCopyAction(
+        label = "Copy link",
+        copiedMessage = "Link copied",
+        failedMessage = "Could not copy the link.",
+        onCopy = { onResult -> onResult(true) },
+    )
 
     val link: String = FavoritesShareLink.toUrl(ForecastPreviewData.favoritePlaces)
 

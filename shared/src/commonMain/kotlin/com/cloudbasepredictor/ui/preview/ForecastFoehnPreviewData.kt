@@ -10,6 +10,8 @@ import com.cloudbasepredictor.data.foehn.FoehnPointHour
 import com.cloudbasepredictor.data.foehn.FoehnState
 import com.cloudbasepredictor.data.foehn.simulatedFoehnPressureSeries
 import com.cloudbasepredictor.data.forecast.epochDayOfIsoDate
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.domain.foehn.FoehnPlace
 import com.cloudbasepredictor.domain.foehn.FoehnPointValues
 import com.cloudbasepredictor.domain.foehn.FoehnRegion
@@ -28,6 +30,9 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * gets the levels without numbers: its data are too thin for them.
  */
 object ForecastFoehnPreviewData {
+    val displayUnits = UnitPreset.METRIC_KMH.resolveDisplayUnits()
+    val aviationUnits = UnitPreset.AVIATION.resolveDisplayUnits()
+
     private val place = requireNotNull(
         FoehnRegion.locate(ForecastPreviewData.savedPlace.latitude, ForecastPreviewData.savedPlace.longitude),
     )

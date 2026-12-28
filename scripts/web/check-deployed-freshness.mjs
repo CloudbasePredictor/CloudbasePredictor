@@ -14,15 +14,14 @@
 //
 // Requires the deployed build to expose build-info.json (emitted by :webApp generateWebBuildInfo).
 //
-// It also watches the age of the launch-site dataset the site serves. A deploy reuses the published
-// dataset when ParaglidingEarth is unavailable (restore-deployed-snapshot.mjs), which keeps deploys
-// working but would otherwise let the dataset age forever without anyone noticing. While ParaglidingEarth
-// itself does not answer, an old dataset is the best there is and passes.
+// It also watches the age of the launch-site dataset the site serves. Only the weekly refresh renews it;
+// every other deploy reuses the published one (restore-deployed-snapshot.mjs), so a refresh that no
+// longer runs would let it age unnoticed. While the refresh runs, an old dataset is the best there is
+// and passes: ParaglidingEarth is down, or its unusable data has an alert of its own (web-deploy.yml).
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
-import { isSourceAnswering } from "../launch-sites/build-snapshot.mjs";
 import { snapshotAgeDays } from "../launch-sites/restore-deployed-snapshot.mjs";
 
 const siteUrl = (process.env.SITE_URL ?? "https://cloudbasepredictor.github.io/CloudbasePredictor")
@@ -34,6 +33,11 @@ const fetchTimeoutMillis = Number(process.env.FETCH_TIMEOUT_MILLIS ?? 20000);
 const snapshotManifestUrl = `${siteUrl}/data/launch-sites/manifest.json`;
 // The dataset is refreshed weekly. Six missed refreshes in a row is an outage worth a look.
 const maxSnapshotAgeDays = Number(process.env.MAX_SNAPSHOT_AGE_DAYS ?? 45);
+const maxRefreshAgeDays = 14;
+const refreshRunsUrl =
+  `${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/` +
+  `${process.env.GITHUB_REPOSITORY ?? "CloudbasePredictor/CloudbasePredictor"}` +
+  "/actions/workflows/web-snapshot-refresh.yml/runs?status=success&per_page=1";
 
 const expectedCommit = git("rev-parse", "HEAD");
 const expectedShort = expectedCommit.slice(0, 8);
@@ -117,8 +121,8 @@ async function findSiteProblem() {
 
 /**
  * Returns the lines of a failure message when the launch-site dataset on the live site is missing,
- * unreadable, or older than the limit although ParaglidingEarth answers; otherwise logs its age and
- * returns null.
+ * unreadable, or older than the limit while the weekly refresh does not run; otherwise logs its age
+ * and returns null.
  */
 async function findSnapshotProblem() {
   let response;
@@ -147,22 +151,46 @@ async function findSnapshotProblem() {
     console.log("\nPASS  The live launch-site dataset is within the age limit.");
     return null;
   }
-  if (!(await isSourceAnswering())) {
+  const tooOld = `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`;
+  let lastRefresh;
+  try {
+    lastRefresh = await fetchLastRefresh();
+  } catch (error) {
+    return [tooOld, `Cannot tell whether the weekly refresh still runs: ${error.message}`];
+  }
+  if (lastRefresh !== null && Date.now() - Date.parse(lastRefresh) <= maxRefreshAgeDays * 24 * 60 * 60 * 1000) {
     console.log(
-      `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but ParaglidingEarth does not answer: ` +
-        "the site keeps its last good copy.",
+      `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but the weekly refresh runs (last ` +
+        `success ${lastRefresh}): ParaglidingEarth is down, or its unusable data has an alert of its own.`,
     );
     return null;
   }
   return [
-    `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`,
-    `It was generated ${manifest.generatedAt}; the weekly refresh has not produced a newer one since.`,
-    "ParaglidingEarth answers now. Deploys reuse the published dataset, so nothing else turns red.",
+    tooOld,
+    `The weekly refresh had no successful run in the last ${maxRefreshAgeDays} days (last success: ${lastRefresh ?? "none"}).`,
+    "Other deploys reuse the published dataset, so nothing else turns red.",
     "",
-    "Check the latest 'Refresh launch-site snapshot' and 'Deploy Web to GitHub Pages' runs:",
-    "a deploy may not have run since ParaglidingEarth came back, its answer may have changed, or the",
-    "scheduled refresh workflow may be disabled.",
+    "Check the 'Refresh launch-site snapshot' workflow: it may be disabled or failing.",
   ];
+}
+
+/**
+ * Returns when the newest successful run of the weekly refresh was created, or null without one.
+ * Throws when GitHub gives no readable answer.
+ */
+async function fetchLastRefresh() {
+  const token = process.env.GH_TOKEN;
+  const response = await fetch(refreshRunsUrl, {
+    headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    signal: AbortSignal.timeout(fetchTimeoutMillis),
+  });
+  if (!response.ok) throw new Error(`${refreshRunsUrl} returned HTTP ${response.status}`);
+  const runs = (await response.json())?.workflow_runs;
+  if (!Array.isArray(runs)) throw new Error(`${refreshRunsUrl} returned no list of runs`);
+  if (runs.length === 0) return null;
+  const createdAt = runs[0]?.created_at;
+  if (Number.isNaN(Date.parse(createdAt))) throw new Error(`${refreshRunsUrl} returned a run without a date`);
+  return createdAt;
 }
 
 async function fetchBuildInfo() {

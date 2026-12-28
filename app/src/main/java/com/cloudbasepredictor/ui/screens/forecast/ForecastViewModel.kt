@@ -26,6 +26,7 @@ import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.PlacesOverviewController
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewState
@@ -40,6 +41,7 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.places.ForecastPlacesOverview
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.text.AndroidForecastTexts
 import com.cloudbasepredictor.ui.text.AppStringResources
 import dev.zacsweers.metro.AppScope
@@ -96,6 +98,7 @@ class ForecastViewModel(
     /** Where the map last saw the device, for the distances of the list of places. */
     deviceLocationState: DeviceLocationState,
     val terrainMessages: TerrainMessages,
+    private val recentPlaces: RecentPlacesStore,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -470,6 +473,12 @@ class ForecastViewModel(
             currentViewport.withVisibleTopAltitudeKm(topAltitudeKm)
         }
         forecastViewportRepository.setVisibleTopAltitudeKm(topAltitudeKm)
+    }
+
+    /** The list of places opens the forecast of [place]; moving the small map records nothing. */
+    fun recordOpened(place: SavedPlace) {
+        val favorites = favoritePlaces.value + listOfNotNull(place.takeIf { it.isFavorite })
+        recentPlaces.recordOpened(PlaceLocation.fromSavedPlace(place), favorites)
     }
 
     fun savedStuveTopAltitude(): Float? = forecastViewportRepository.readStuveTopAltitudeKm()

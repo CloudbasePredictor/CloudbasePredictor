@@ -40,6 +40,8 @@ object ForecastTestTags {
     const val MODEL_LIST_HELP = "forecast_model_list_help"
 
     const val MODEL_SELECTOR_BUTTON = "forecast_model_selector_button"
+    /** Both names on the model button when another model answered than the chosen one. */
+    const val MODEL_NAMES = "forecast_model_names"
     const val FORECAST_CAPTION = "forecast_caption"
     const val FORECAST_CAPTION_LINK = "forecast_caption_link"
     const val MODEL_OPTION_PREFIX = "forecast_model_option_"

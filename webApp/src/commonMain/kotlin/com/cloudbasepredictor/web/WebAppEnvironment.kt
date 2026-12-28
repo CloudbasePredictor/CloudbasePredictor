@@ -17,6 +17,7 @@ import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.panes.ForecastMapPace
 import com.cloudbasepredictor.ui.panes.PanePreferences
 import com.cloudbasepredictor.web.favorites.FavoritesStorageNotice
@@ -62,6 +63,12 @@ class WebAppEnvironment(
     val forecastMapPace: ForecastMapPace = ForecastMapPace(),
 ) {
     fun close() = closeAction()
+
+    /** The forecast of a link, a bookmark or an address typed in: its place counts as recent. */
+    suspend fun recordAddressed(route: WebRouteState) {
+        val location = route.location?.takeIf { route.destination == WebDestination.Forecast } ?: return
+        recentPlaces.recordOpened(location, favoritePlaceStore.readAll())
+    }
 }
 
 expect fun createWebAppEnvironment(): WebAppEnvironment

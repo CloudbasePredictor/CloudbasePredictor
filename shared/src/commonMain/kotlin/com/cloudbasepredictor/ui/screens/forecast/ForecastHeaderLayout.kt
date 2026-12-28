@@ -3,8 +3,11 @@ package com.cloudbasepredictor.ui.screens.forecast
 /** How the views show their names: beside the icon, under it, smaller under it, or not at all. */
 internal enum class ForecastViewLabels { BESIDE, UNDER, UNDER_SMALL, NONE }
 
-/** The model button names the model in full, or by its short code where the row is tight. */
-internal enum class ForecastModelLabel { FULL, SHORT }
+/**
+ * The model button names the model in full, or by its short code where the row is tight. A forecast of another
+ * model than the chosen one names both by their codes: with the icon, without it, or [STACKED] in two lines.
+ */
+internal enum class ForecastModelLabel { FULL, SHORT, STACKED }
 
 /**
  * Widths in dp that the header needs, measured with the fonts of the screen.
@@ -50,11 +53,12 @@ internal data class ForecastHeaderArrangement(
 
 /**
  * Chooses the arrangement for [widths]. The header gives way in this order: view names move under the
- * icons, the model gets its short code, help moves into the model list, the single row becomes two (and
- * the first two steps start again for the second row, with help back in the place row), view names get
- * smaller, the views show icons only, the source line stops growing with the font. In two rows the name
- * gets its own line whenever it does not fit beside the buttons at its smallest size. "by" is decided
- * last, from the width left over, so it never causes any of these steps.
+ * icons, the model gets its short code (the codes of two models stand in two lines), help moves into the
+ * model list, the single row becomes two (and the first two steps start again for the second row, with
+ * help back in the place row), view names get smaller, the views show icons only, the source line stops
+ * growing with the font. In two rows the name gets its own line whenever it does not fit beside the
+ * buttons at its smallest size. "by" is decided last, from the width left over, so it never causes any
+ * of these steps.
  */
 internal fun forecastHeaderArrangement(widths: ForecastHeaderWidths): ForecastHeaderArrangement = with(widths) {
     val nameInRow = maxOf(MIN_NAME_WIDTH_IN_ROW_DP, nameMin)
@@ -100,7 +104,7 @@ private fun ForecastHeaderWidths.twoRows(): ForecastHeaderArrangement {
         )
     }
     val labels = ForecastViewLabels.NONE
-    val model = ForecastModelLabel.SHORT
+    val model = smallestModelLabel()
     val fixedBlock = maxOf(modelButton.getValue(model), fixedCaption, age)
     val leftover = available - views(labels) - HEADER_GAP_DP - fixedBlock
     return ForecastHeaderArrangement(
@@ -119,7 +123,8 @@ private fun ForecastHeaderWidths.twoRows(): ForecastHeaderArrangement {
  * where it fits, with "by" where that fits too.
  */
 internal fun ForecastHeaderWidths.modelBlockArrangement(room: Float): ForecastHeaderArrangement {
-    val label = if (block(ForecastModelLabel.FULL) <= room) ForecastModelLabel.FULL else ForecastModelLabel.SHORT
+    val label = listOf(ForecastModelLabel.FULL, ForecastModelLabel.SHORT).firstOrNull { block(it) <= room }
+        ?: smallestModelLabel()
     return ForecastHeaderArrangement(
         isOneRow = true,
         isNameOnOwnLine = false,
@@ -155,6 +160,10 @@ internal fun ForecastHeaderWidths.blockWidth(
 private fun ForecastHeaderWidths.block(model: ForecastModelLabel): Float =
     maxOf(modelButton.getValue(model), caption, age)
 
+/** Two lines save width only where two models are named. */
+private fun ForecastHeaderWidths.smallestModelLabel(): ForecastModelLabel =
+    listOf(ForecastModelLabel.SHORT, ForecastModelLabel.STACKED).minBy(modelButton::getValue)
+
 /** What "by" adds to the width of the model block. */
 private fun ForecastHeaderWidths.byWidth(model: ForecastModelLabel): Float =
     maxOf(modelButton.getValue(model), captionWithBy, age) - block(model)
@@ -168,15 +177,20 @@ private val ONE_ROW_STEPS = listOf(
     OneRowStep(ForecastViewLabels.BESIDE, ForecastModelLabel.FULL, help = true),
     OneRowStep(ForecastViewLabels.UNDER, ForecastModelLabel.FULL, help = true),
     OneRowStep(ForecastViewLabels.UNDER, ForecastModelLabel.SHORT, help = true),
+    OneRowStep(ForecastViewLabels.UNDER, ForecastModelLabel.STACKED, help = true),
     OneRowStep(ForecastViewLabels.UNDER, ForecastModelLabel.SHORT, help = false),
+    OneRowStep(ForecastViewLabels.UNDER, ForecastModelLabel.STACKED, help = false),
 )
 
 private val TWO_ROW_STEPS = listOf(
     ForecastViewLabels.BESIDE to ForecastModelLabel.FULL,
     ForecastViewLabels.UNDER to ForecastModelLabel.FULL,
     ForecastViewLabels.UNDER to ForecastModelLabel.SHORT,
+    ForecastViewLabels.UNDER to ForecastModelLabel.STACKED,
     ForecastViewLabels.UNDER_SMALL to ForecastModelLabel.SHORT,
+    ForecastViewLabels.UNDER_SMALL to ForecastModelLabel.STACKED,
     ForecastViewLabels.NONE to ForecastModelLabel.SHORT,
+    ForecastViewLabels.NONE to ForecastModelLabel.STACKED,
 )
 
 /** A button of the header, and the width under which a view shows its icon only. */

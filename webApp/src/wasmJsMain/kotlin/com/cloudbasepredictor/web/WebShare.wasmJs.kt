@@ -6,13 +6,13 @@ package com.cloudbasepredictor.web
 
 import kotlinx.browser.window
 
-actual fun copyWebShareUrl(routeState: WebRouteState) {
+actual fun copyWebShareUrl(routeState: WebRouteState, onResult: (isCopied: Boolean) -> Unit) {
     val fragment = WebRouteStateCodec.encodeFragment(routeState)
     val url = window.location.href.substringBefore('#') + fragment
-    copyBrowserText(url)
+    copyBrowserText(url, onResult)
 }
 
-actual fun copyWebText(value: String) = copyBrowserText(value)
+actual fun copyWebText(value: String, onResult: (isCopied: Boolean) -> Unit) = copyBrowserText(value, onResult)
 
 actual fun canShareWebLink(): Boolean = hasBrowserShare()
 
@@ -29,6 +29,15 @@ private fun shareBrowserLink(title: String, url: String): Unit = js(
     "void globalThis.navigator.share({ title: title, url: url }).catch(() => {})",
 )
 
-private fun copyBrowserText(value: String): Unit = js(
-    "void globalThis.navigator?.clipboard?.writeText(value)",
+// Asked within the click, as Safari wants it. A page without https has no clipboard at all.
+private fun copyBrowserText(value: String, onResult: (Boolean) -> Unit): Unit = js(
+    """{
+        let written;
+        try {
+            written = Promise.resolve(globalThis.navigator.clipboard.writeText(value));
+        } catch (error) {
+            written = Promise.reject(error);
+        }
+        written.then(() => onResult(true), () => onResult(false));
+    }""",
 )

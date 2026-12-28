@@ -63,6 +63,7 @@ import com.cloudbasepredictor.web.presentation.LocalWindowLayout
 import com.cloudbasepredictor.web.favorites.WebShareFavoritesDialog
 import com.cloudbasepredictor.web.movedTo
 import com.cloudbasepredictor.web.preview.WebPreviewData
+import com.cloudbasepredictor.web.showLatest
 import com.cloudbasepredictor.web.unavailableDay
 import com.cloudbasepredictor.web.withSelectedDate
 import com.cloudbasepredictor.data.foehn.FoehnState
@@ -164,8 +165,7 @@ fun WebForecastDestination(
     val controller = rememberForecastController(
         point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
-    // The keys drop the forecast and the foehn of the place before at once, not one composition later.
-    val loadState by key(controller) { controller.state.collectAsState() }
+    val loadState = controller.currentState()
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
     val snackbarHostState = remember(controller) { SnackbarHostState() }
@@ -176,7 +176,8 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
-    // Like the refresh of the forecast, it stops in a hidden tab.
+    // Like the refresh of the forecast, it stops in a hidden tab. The key drops the foehn of the place before at
+    // once, not one composition later.
     val foehn by key(point, foehnStates) {
         remember { foehnStates.observe(point.latitude, point.longitude) }.collectAsStateWithLifecycle(null)
     }
@@ -247,6 +248,7 @@ fun WebForecastDestination(
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onFavoriteSelected = { place ->
                     mapLoader.loads.placeOpened()
+                    placeListActions.onOpened(place)
                     onRouteChanged(routeState.movedTo(PlaceLocation(place.latitude, place.longitude, place.name)))
                 },
                 onShareLink = {
@@ -275,6 +277,7 @@ fun WebForecastDestination(
                 onPlacesShown = placesOverview.onShown,
                 onPlaceDaySelected = { place, date ->
                     mapLoader.loads.placeOpened()
+                    placeListActions.onOpened(place)
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
                     onRouteChanged(routeForDate(other, date) ?: routeState.movedTo(other))
                 },
@@ -351,8 +354,9 @@ private fun ReportLoaded(
     mapLoads.forecastLoaded(ForecastMapLocation(point.latitude, point.longitude))
 }
 
-/** What the list of places does to a favorite that is not on screen: rename it, delete it, share its link. */
+/** What the list of places does with a place that is not on screen: open, rename and delete it, share its link. */
 class WebPlaceListActions(
+    val onOpened: (SavedPlace) -> Unit = {},
     val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
     val onDelete: (SavedPlace) -> Unit = {},
     val onShareLink: (SavedPlace) -> Unit = {},
@@ -434,6 +438,14 @@ private fun rememberForecastController(
     }
     return controller
 }
+
+/**
+ * What this controller holds, already when it replaces another one: collectAsState alone would show the forecast of
+ * the model or place before for one more frame.
+ */
+@Composable
+internal fun <T : Any> ForecastLoadController<T>.currentState(): ForecastLoadController.State<T> =
+    key(this) { state.collectAsState() }.value
 
 /** Throws when the day of [route] and the [hour] cannot be drawn from [snapshot]. */
 private fun requireShowable(snapshot: ForecastSnapshot, route: WebRouteState, hour: Int, now: Long) {
@@ -618,14 +630,6 @@ private fun clockFor(result: WebForecastResult, readClock: () -> Long): Flow<Lon
             isForecastTooOld(result.fetchedAtMillis, now),
         )
     }
-
-private suspend fun SnackbarHostState.showLatest(
-    message: String,
-    duration: SnackbarDuration = SnackbarDuration.Short,
-) {
-    currentSnackbarData?.dismiss()
-    showSnackbar(message, duration = duration)
-}
 
 private fun WebStrings.refreshMessageFor(error: ForecastLoadError): String =
     if (error == ForecastLoadError.Offline) couldNotRefreshOffline else couldNotRefresh

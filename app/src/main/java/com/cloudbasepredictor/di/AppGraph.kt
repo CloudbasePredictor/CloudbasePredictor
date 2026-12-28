@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
+import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -39,6 +40,7 @@ interface AppGraph : ViewModelGraph {
     val dataSourceRepository: DataSourceRepository
     val databaseErrorManager: DatabaseErrorManager
     val forecastMapLoads: ForecastMapLoads
+    val forecastModeRepository: ForecastModeRepository
     val legacyDatabaseCleanup: LegacyDatabaseCleanup
     val openMeteoRemoteDataSource: OpenMeteoRemoteDataSource
     val panePreferences: PanePreferences
