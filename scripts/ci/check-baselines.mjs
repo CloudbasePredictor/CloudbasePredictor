@@ -1,71 +1,58 @@
-// Fails when a detekt or lint baseline has more entries than on the base branch, unless a commit
-// of the branch says so (docs/ci.md, "Static analysis baselines"):
+// Fails when a detekt or lint baseline has an entry that the base branch does not have, unless a
+// commit message of the branch accepts exactly that many (docs/ci.md, "Static analysis baselines"):
 //
-//   Baseline-growth: <baseline file> <reason>
+//   Baseline-growth: <baseline file> <number of new entries> <reason>
 //
 // usage: check-baselines.mjs BASE
 //
-// Compares the committed files of HEAD with the commit where it left BASE. A baseline without an
-// older version is compared with the removed ones, so a moved file is no growth and a new one is.
+// Compares the committed files of HEAD with the commit where it left BASE.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? '';
 
-/** The entries of a baseline, each as one line of text; null when the file is no baseline. */
+/** The entries of a baseline, each as one line of text; null when the text is not a whole baseline. */
 export function entries(xml) {
-  if (/<SmellBaseline\b/.test(xml)) {
-    return [...xml.matchAll(/<ID>([\s\S]*?)<\/ID>/g)].map(([, id]) => id.replace(/\s+/g, ' ').trim());
+  let found;
+  if (/<SmellBaseline\b[\s\S]*<\/SmellBaseline>/.test(xml)) {
+    found = [...xml.matchAll(/<ID>([\s\S]*?)<\/ID>/g)].map(([, id]) => id);
+  } else if (/<issues\b[^>]*\stype="baseline"[\s\S]*<\/issues>/.test(xml)) {
+    found = [...xml.matchAll(/<issue\s[\s\S]*?<\/issue>/g)].map(([issue]) => (
+      `${attribute(issue, 'id')}: ${attribute(issue, 'message')} (${attribute(issue, 'file')})`));
+  } else {
+    return null;
   }
-  if (/<issues\b[^>]*\stype="baseline"/.test(xml)) {
-    return [...xml.matchAll(/<issue\s[\s\S]*?<\/issue>/g)].map(([issue]) => (
-      `${attribute(issue, 'id')}: ${attribute(issue, 'message')} (${attribute(issue, 'file')})`.replace(/\s+/g, ' ')));
-  }
-  return null;
+  return found.map((entry) => entry.replace(/\s+/g, ' ').trim());
 }
 
-/** The entries of `after` that `before` does not have; an entry counts as often as it occurs. */
-function added(before, after) {
-  const left = new Map();
-  for (const entry of before) left.set(entry, (left.get(entry) ?? 0) + 1);
+/** The entries of `after` that `before` does not have; an equal entry counts as often as it occurs. */
+export function added(before, after) {
+  const left = [...before];
   return after.filter((entry) => {
-    const count = left.get(entry) ?? 0;
-    left.set(entry, count - 1);
-    return count <= 0;
+    const index = left.indexOf(entry);
+    if (index >= 0) left.splice(index, 1);
+    return index < 0;
   });
 }
 
-/**
- * The baselines of HEAD, each `{ file, before, after, added, allowed }`. `base` and `head` map file
- * names to entries; `messages` is the text of the commit messages of the branch.
- */
-export function compare(base, head, messages) {
-  const removed = Object.keys(base).filter((file) => !(file in head)).flatMap((file) => base[file]);
-  const reasons = new Set([...messages.matchAll(/^Baseline-growth:[ \t]+(\S+)[ \t]+\S/gm)].map(([, file]) => file));
-  return Object.keys(head).sort().map((file) => {
-    const fresh = added(base[file] ?? removed, head[file]);
-    const after = head[file].length;
-    return {
-      file,
-      before: file in base ? base[file].length : after - fresh.length,
-      after,
-      added: fresh,
-      allowed: reasons.has(file),
-    };
-  });
+/** Whether the commit messages accept `count` new entries of `file`, with a reason. */
+export function accepts(messages, file, count) {
+  return [...messages.matchAll(/^Baseline-growth:[ \t]+(\S+)[ \t]+(\d+)[ \t]+\S/gm)]
+    .some(([, name, number]) => name === file && Number(number) === count);
 }
 
 function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 }
 
+/** The baselines of a commit by file name; null for a file that has the name of one and is none. */
 function baselines(commit) {
   const result = {};
   for (const file of git('ls-tree', '-r', '-z', '--name-only', commit).split('\0')) {
     if (!file.endsWith('.xml')) continue;
     const found = entries(git('show', `${commit}:${file}`));
-    if (found) result[file] = found;
+    if (found || file.endsWith('-baseline.xml')) result[file] = found;
   }
   return result;
 }
@@ -76,18 +63,31 @@ function main(ref) {
     throw new Error('the clone is shallow; fetch the whole history (git fetch --unshallow)');
   }
   const base = git('merge-base', ref, 'HEAD').trim();
-  const results = compare(baselines(base), baselines('HEAD'), git('log', '--format=%B', `${base}..HEAD`));
+  const messages = git('log', '--format=%B', `${base}..HEAD`);
+  const old = baselines(base);
+  const current = baselines('HEAD');
+  if (!Object.keys(current).length) throw new Error('found no baseline');
+
   let failed = false;
-  for (const { file, before, after, added: fresh, allowed } of results) {
-    console.log(`${file}: ${before} -> ${after}`);
+  const fail = (file, text) => {
+    failed = true;
+    console.log(`::error file=${file}::${text}`);
+  };
+  for (const file of Object.keys(old)) {
+    if (!(file in current)) console.log(`${file}: deleted`);
+  }
+  for (const [file, found] of Object.entries(current)) {
+    if (!found) {
+      fail(file, 'not a readable detekt or lint baseline');
+      continue;
+    }
+    const before = old[file] ?? [];
+    const fresh = added(before, found);
+    console.log(`${file}: ${before.length} -> ${found.length}, ${fresh.length} new`);
     for (const entry of fresh) console.log(`  new: ${entry}`);
-    if (after <= before) continue;
-    if (allowed) {
-      console.log(`::notice file=${file}::${after - before} more entries, accepted by a commit message`);
-    } else {
-      failed = true;
-      console.log(`::error file=${file}::${after - before} more entries than on the base branch. Fix the finding, or `
-        + `accept it with the line "Baseline-growth: ${file} <reason>" in a commit message (docs/ci.md)`);
+    if (fresh.length && !accepts(messages, file, fresh.length)) {
+      fail(file, `${fresh.length} new entries. Fix the findings, or accept them with the line `
+        + `"Baseline-growth: ${file} ${fresh.length} <reason>" in a commit message (docs/ci.md)`);
     }
   }
   return failed ? 1 : 0;

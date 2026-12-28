@@ -47,7 +47,7 @@ jobs:
         run: bash scripts/ci/check-repo.sh
 
       # HEAD is the merge of the pull request into the base branch, so its first parent is the base.
-      - name: Check that no detekt or lint baseline grew
+      - name: Check for new detekt or lint baseline entries
         if: github.event_name == 'pull_request'
         run: node scripts/ci/check-baselines.mjs HEAD^1
 

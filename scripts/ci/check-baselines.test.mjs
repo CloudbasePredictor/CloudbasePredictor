@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compare, entries } from './check-baselines.mjs';
+import { accepts, added, entries } from './check-baselines.mjs';
 
 const SCRIPT = fileURLToPath(new URL('./check-baselines.mjs', import.meta.url));
 const APP = 'app/detekt-baseline.xml';
@@ -41,29 +41,25 @@ test('reads the entries of detekt and lint baselines and of nothing else', () =>
   assert.deepEqual(entries(LINT), ['UseKtx: Use the KTX function &quot;x&quot; (src/main/java/A.kt)']);
   assert.equal(entries('<resources><string name="issue">x</string></resources>'), null);
   assert.equal(entries(LINT.replace(' type="baseline"', '')), null);
+  assert.equal(entries(detekt('a').replace('</SmellBaseline>', '')), null);
+  assert.equal(entries(LINT.replace('</issues>', '')), null);
 });
 
-test('compares each baseline on its own and names the new entries', () => {
-  const results = compare({ app: ['a', 'b'], engine: ['c', 'c'] }, { app: ['a'], engine: ['c', 'c', 'c'] }, '');
-  assert.deepEqual(results, [
-    { file: 'app', before: 2, after: 1, added: [], allowed: false },
-    { file: 'engine', before: 2, after: 3, added: ['c'], allowed: false },
-  ]);
+test('names every entry the base does not have, whatever left', () => {
+  assert.deepEqual(added(['x', 'y'], ['x', 'z']), ['z']);
+  assert.deepEqual(added(['x', 'y'], ['y']), []);
+  assert.deepEqual(added(['x', 'x'], ['x', 'x', 'x']), ['x']);
 });
 
-test('takes a moved baseline as the old one and every entry of a new one as growth', () => {
-  const [moved] = compare({ old: ['a', 'b'] }, { moved: ['a', 'b'] }, '');
-  assert.deepEqual([moved.before, moved.after, moved.added], [2, 2, []]);
-  const [, fresh] = compare({ app: ['a'] }, { app: ['a'], fresh: ['a'] }, '');
-  assert.deepEqual([fresh.before, fresh.after, fresh.added], [0, 1, ['a']]);
-});
-
-test('accepts growth only for the named file and with a reason', () => {
-  const allowed = (message) => compare({ app: [] }, { app: ['a'] }, message)[0].allowed;
-  assert.equal(allowed('Subject\n\nBaseline-growth: app easier to read in one function\n'), true);
-  assert.equal(allowed('Subject\n\nBaseline-growth: app\n\nNext commit\n'), false);
-  assert.equal(allowed('Subject\n\nBaseline-growth: engine a reason\n'), false);
-  assert.equal(allowed('See "Baseline-growth: app a reason"\n'), false);
+test('accepts only the named file, the exact number and a reason', () => {
+  const line = (text) => accepts(`Subject\n\n${text}\n\nNext commit\n`, 'app', 2);
+  assert.equal(line('Baseline-growth: app 2 easier to read'), true);
+  assert.equal(line('Baseline-growth: app 1 easier to read'), false);
+  assert.equal(line('Baseline-growth: app 3 easier to read'), false);
+  assert.equal(line('Baseline-growth: app 2'), false);
+  assert.equal(line('Baseline-growth: app easier to read'), false);
+  assert.equal(line('Baseline-growth: engine 2 easier to read'), false);
+  assert.equal(line('See "Baseline-growth: app 2 easier to read"'), false);
 });
 
 test('checks the merge commit of a pull request against its first parent', (t) => {
@@ -92,6 +88,11 @@ test('checks the merge commit of a pull request against its first parent', (t) =
     git('checkout', '-q', '--detach', 'master');
     git('merge', '--no-ff', '-m', 'Merge', 'change');
   };
+  const change = (message, files) => {
+    git('checkout', '-q', 'change');
+    commit(message, files);
+    merge();
+  };
   const check = (cwd = repo) => spawnSync(process.execPath, [SCRIPT, 'HEAD^1'], { cwd, env, encoding: 'utf8' });
 
   execFileSync('git', ['init', '-q', '-b', 'master', repo], { env });
@@ -100,24 +101,43 @@ test('checks the merge commit of a pull request against its first parent', (t) =
   commit('Change code', { 'code.kt': 'x' });
   // The base branch goes on and accepts a finding of its own: nothing the pull request has to explain.
   git('checkout', '-q', 'master');
-  commit(`Accept\n\nBaseline-growth: ${APP} a reason`, { [APP]: detekt('a', 'b', 'c') });
+  commit(`Accept\n\nBaseline-growth: ${APP} 1 a reason`, { [APP]: detekt('a', 'b', 'c') });
   merge();
   assert.equal(check().status, 0, check().stderr);
 
   git('checkout', '-q', 'change');
   git('merge', '-m', 'Take the base branch', 'master');
-  commit('Accept quietly', { [APP]: detekt('a', 'b', 'c', 'd') });
+  commit('Swap one quietly', { [APP]: detekt('a', 'b', 'd') });
   merge();
-  const grown = check();
-  assert.equal(grown.status, 1, grown.stderr);
-  assert.match(grown.stdout, /app\/detekt-baseline\.xml: 3 -> 4\n {2}new: d\n::error file=app\/detekt-baseline\.xml::1 more/);
+  const swapped = check();
+  assert.equal(swapped.status, 1, swapped.stderr);
+  assert.match(swapped.stdout, /app\/detekt-baseline\.xml: 3 -> 3, 1 new\n {2}new: d\n::error file=app\/detekt-baseline\.xml::1 new/);
+
+  change(`Say so\n\nBaseline-growth: ${APP} 1 a reason`);
+  assert.equal(check().status, 0);
+
+  change('One more', { [APP]: detekt('a', 'b', 'd', 'e') });
+  assert.equal(check().status, 1);
+
+  // A move: the old file is named, the entries count as new in the other one.
+  git('checkout', '-q', 'change');
+  git('rm', '-q', APP);
+  change('Move', { 'engine/detekt-baseline.xml': detekt('a') });
+  const moved = check();
+  assert.equal(moved.status, 1);
+  assert.match(moved.stdout, /^app\/detekt-baseline\.xml: deleted\nengine\/detekt-baseline\.xml: 0 -> 1, 1 new\n/);
+
+  change('Break', { 'engine/detekt-baseline.xml': '<SmellBaseline>' });
+  const broken = check();
+  assert.equal(broken.status, 1);
+  assert.match(broken.stdout, /::error file=engine\/detekt-baseline\.xml::not a readable/);
 
   git('checkout', '-q', 'change');
-  commit(`Say so\n\nBaseline-growth: ${APP} a reason`);
-  merge();
-  const accepted = check();
-  assert.equal(accepted.status, 0, accepted.stderr);
-  assert.match(accepted.stdout, /::notice file=app\/detekt-baseline\.xml::1 more/);
+  git('rm', '-q', 'engine/detekt-baseline.xml');
+  change('Drop the last one');
+  const none = check();
+  assert.equal(none.status, 2);
+  assert.match(none.stderr, /found no baseline/);
 
   const shallow = path.join(directory, 'shallow');
   execFileSync('git', ['clone', '-q', '--depth', '2', `file://${repo}`, shallow], { env, stdio: 'pipe' });

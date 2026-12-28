@@ -31,28 +31,29 @@ weekly. Its results go to the Security tab; it is not part of `Required checks`.
 ## Static analysis baselines
 
 A `detekt-baseline.xml` of a module and `app/lint-baseline.xml` hold the findings that somebody accepted.
-In a pull request the `Repository` job (`scripts/ci/check-baselines.mjs`) lists the new entries and fails
-when a baseline has more entries than on the base branch. Fix the finding; to accept it, write a line of
-its own with the file and the reason in the message of any commit of the branch (an empty commit will do):
+In a pull request the `Repository` job (`scripts/ci/check-baselines.mjs`) fails when a baseline has an entry
+that the base branch does not have, also when another entry left. Fix the finding; to accept it, write a line
+of its own in the message of any commit of the branch (an empty commit will do), with the file, the number of
+its new entries and the reason:
 
 ```text
-Baseline-growth: app/detekt-baseline.xml the parser reads better in one function
+Baseline-growth: app/detekt-baseline.xml 2 the parser reads better in one function
 ```
 
-- Each file is counted on its own: code that moves to another module takes its entries along, which needs
-  the line for the baseline of the new module.
-- A moved baseline is compared with the removed one. Every entry of a new baseline counts as growth.
+- The number must be the one the job reports for the whole branch, so a line does not cover later entries.
+- A function that was renamed, code that moved to another module and a baseline that moved count as new.
 - Pushes to `master` are not checked: the pull request was.
 
-After a fix or a change of the rules, generate the baselines again with everything committed. Deleting
-them first leaves nothing of the old ones behind:
+After a fix or a change of the rules, generate the baselines again. Deleting them first leaves nothing of the
+old ones behind. The check reads committed files only:
 
 ```bash
 rm app/detekt-baseline.xml app/lint-baseline.xml engine/detekt-baseline.xml \
   shared/detekt-baseline.xml webApp/detekt-baseline.xml
 ./gradlew :app:detektBaseline :engine:detektBaseline :shared:detektBaseline :webApp:detektBaseline
 ./gradlew :app:updateLintBaseline
-node scripts/ci/check-baselines.mjs origin/master   # compares the committed files
+git commit -am "Generate the baselines again"
+node scripts/ci/check-baselines.mjs origin/master
 ```
 
 ## Periodic checks (`.github/workflows/periodic.yml`)
