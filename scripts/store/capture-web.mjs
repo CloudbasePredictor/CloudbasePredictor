@@ -11,13 +11,12 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gunzipSync } from "node:zlib";
 
 import { chromium } from "playwright";
 import { recordedAnswer } from "../ci/open-meteo-stand-in.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const recordingPath = join(repositoryRoot, "scripts/store/recorded-days/saint-andre-2025-06-17.json.gz");
+const recordingPath = join(repositoryRoot, "scripts/store/recorded-days/saint-andre-2025-06-17.json");
 const rawDirectory = join(repositoryRoot, "build/store/raw");
 const address = process.argv[2] ?? "https://cloudbasepredictor.github.io/CloudbasePredictor/";
 const NOW = "2025-06-17T10:30:00+02:00";
@@ -27,7 +26,7 @@ const DAYS = "5";
 // The minus button of the map: one step shows more launch sites around the place.
 const ZOOM_OUT = { x: 1166, y: 612 };
 
-const recordings = [JSON.parse(gunzipSync(readFileSync(recordingPath)))];
+const recordings = [JSON.parse(readFileSync(recordingPath, "utf8"))];
 
 // What was not recorded, such as the time of the model run, is not found, as in the captures of the phone.
 function answer(url) {
