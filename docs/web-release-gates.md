@@ -8,7 +8,7 @@ gates from `config/web-release-gates.json`.
 Run the checks after creating a production distribution:
 
 ```bash
-BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
+BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
 CHROME_BIN=/path/to/chrome node scripts/web/check-browser-release.mjs
 npm ci
@@ -16,9 +16,10 @@ npx playwright install webkit
 npm run check:web:webkit-input
 ```
 
-The single Binaryen worker keeps peak production-optimization behavior stable
-across local machines and GitHub-hosted runners; it does not change the emitted
-optimization level or release artifact.
+`BINARYEN_CORES` is the number of `wasm-opt` threads, the same as in CI; without it
+`wasm-opt` takes every core. It does not change the emitted artifact. On macOS use 1:
+a thread has a stack of only 512 KB there, which a large module can overflow
+(WebAssembly/binaryen#9158).
 
 `check-browser-release.mjs` needs Node.js 24. Without arguments it is the full gate: all
 scenarios of `scripts/web/scenarios/index.mjs`, in about 3 minutes on four
@@ -600,5 +601,4 @@ floor of 1, so a truncated ParaglidingEarth response would otherwise publish a
 near-empty map with every gate green; the live dataset carries ~11.5k sites.
 
 Note that `env` does **not** propagate from a calling workflow into a reusable
-one, so `BINARYEN_CORES` is set inside `web-verify.yml`. Without it `wasm-opt`
-segfaults on multi-core runners.
+one, so `BINARYEN_CORES` is set inside `web-verify.yml`.
