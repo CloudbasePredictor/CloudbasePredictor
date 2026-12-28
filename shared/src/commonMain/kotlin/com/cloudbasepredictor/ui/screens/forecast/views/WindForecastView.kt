@@ -110,6 +110,7 @@ fun WindForecastView(
     onOpenFoehn: () -> Unit = {},
 ) {
     val foehnHours = uiState.foehn?.selectedDayHours
+    val timeAxisHeight = with(LocalDensity.current) { windTimeAxisHeight().toDp() }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -140,7 +141,7 @@ fun WindForecastView(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     // Half the extra touch height reaches over the speed legend, the other half over the time axis.
-                    .padding(bottom = WIND_TIME_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA / 2),
+                    .padding(bottom = timeAxisHeight - FOEHN_STRIP_TOUCH_EXTRA / 2),
                 labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
                 labelLevel = uiState.foehn?.selectedDayMark,
                 labelHours = uiState.foehn?.selectedDayLevelHours,
@@ -154,7 +155,7 @@ fun WindForecastView(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(WIND_TIME_AXIS_HEIGHT)
+                .height(timeAxisHeight)
                 .testTag(WIND_TIME_AXIS),
         )
     }
@@ -235,7 +236,7 @@ private fun WindChartCanvas(
     val timeLabelStyle = remember(axisLabelColor) {
         TextStyle(
             color = axisLabelColor,
-            fontSize = 11.sp,
+            fontSize = WIND_TIME_LABEL_FONT_SIZE,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
         )
@@ -317,7 +318,8 @@ private fun WindChartCanvas(
         )
 
         val axisWidth = with(density) { WIND_AXIS_WIDTH.toPx() }
-        val bottomAxisHeight = with(density) { WIND_BOTTOM_AXIS_HEIGHT.toPx() }
+        val legendLabelFirstBaseline = textMeasurer.measureCanvasText("0", legendLabelStyle).firstBaseline
+        val bottomAxisHeight = with(density) { windBottomAxisLayout(legendLabelFirstBaseline).height }
         val arrowSizePx = with(density) { 48.dp.toPx() }
         // The row keeps its dp height at the default font size and grows with a larger font scale.
         val surfaceRowHeight = if (chart.surfaceWind.isEmpty()) {
@@ -699,11 +701,10 @@ private fun WindChartCanvas(
 
         // Wind speed color legend and time axis at bottom.
         val legendSteps = listOf(0f, 5f, 10f, 15f, 20f, 30f, 40f, 50f, 60f)
-        val legendY = gustSlotBottom + 4.dp.toPx()
-        val swatchH = 6.dp.toPx()
+        val legendY = gustSlotBottom + WIND_LEGEND_TOP_GAP.toPx()
+        val swatchH = WIND_LEGEND_SWATCH_HEIGHT.toPx()
         val legendItemWidth = (plotWidth) / legendSteps.size
-        val legendBaseline = legendY + swatchH + 1.dp.toPx() +
-            textMeasurer.measureCanvasText("0", legendLabelStyle).firstBaseline
+        val legendBaseline = legendY + swatchH + WIND_LEGEND_LABEL_GAP.toPx() + legendLabelFirstBaseline
         legendSteps.forEachIndexed { index, speedKmh ->
             val lx = plotLeft + index * legendItemWidth
             val swatchW = legendItemWidth * 0.6f
@@ -731,7 +732,7 @@ private fun WindChartCanvas(
             anchor = CanvasTextAnchor.END,
         )
 
-        val timeBaseline = size.height - 4.dp.toPx()
+        val timeBaseline = size.height - WIND_TIME_LABEL_BOTTOM.toPx()
         val labelStepHours = timeLabelStepMinutes(
             baseMinutes = 3 * MINUTES_IN_HOUR,
             widthPerMinute = columnWidth / MINUTES_IN_HOUR,
@@ -1292,8 +1293,6 @@ private const val WIND_MIN_VISIBLE_ALTITUDE_RANGE_KM = 0.75f
 private val WIND_AXIS_WIDTH = 60.dp
 private val SNOWFLAKE_RADIUS = 4.5.sp
 private const val SNOWFLAKE_ARM_COUNT = 6
-private val WIND_BOTTOM_AXIS_HEIGHT = 48.dp
-private val WIND_TIME_AXIS_HEIGHT = 16.dp
 private val WIND_SURFACE_ROW_HEIGHT = 14.dp
 private val WIND_SURFACE_ARROW_LENGTH = 10.dp
 
