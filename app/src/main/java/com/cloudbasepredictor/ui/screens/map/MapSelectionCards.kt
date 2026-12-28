@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -216,19 +218,67 @@ internal fun launchSiteCardDisplay(
     )
 }
 
+/**
+ * The message of a map that cannot be loaded, in the place of the card of a selection, so that the map buttons
+ * keep clear of it; above the [card] where there is one. A low map has room for only one of them.
+ */
 @Composable
-internal fun MapUnavailableCard(
+internal fun MapUnavailableCards(
+    onRetry: () -> Unit,
+    /** Whether a low map shows the [card], which the user can close, rather than the message. */
+    isCardFirst: Boolean,
+    /** The card of a selection or of Near me, with the padding of the slot; null without one. */
+    card: (@Composable () -> Unit)?,
+) {
+    val messageFloor = selectionCardStackedMinHeight()
+    // At a larger font the two buttons of the other card may stand one under the other.
+    val cardFloor = messageFloor + if (LocalDensity.current.fontScale > 1f) SELECTION_CARD_BUTTON_ROW else 0.dp
+    BoxWithConstraints {
+        val messageMaxHeight = maxHeight - cardFloor - CARD_MARGIN * 3
+        val isLow = messageMaxHeight < messageFloor
+        val besideButtons = maxWidth - (EDGE_MARGIN + BUTTON_SIZE) * 2
+        when {
+            card == null || isLow && !isCardFirst -> MapUnavailableCard(
+                onRetry = onRetry,
+                modifier = Modifier
+                    // On a phone on its side the map buttons, which have no room above the card, stand beside it.
+                    .widthIn(max = if (isLow && besideButtons >= SLOT_BESIDE_BUTTONS) besideButtons else maxWidth)
+                    .readableContentWidth()
+                    .padding(horizontal = 16.dp, vertical = CARD_MARGIN),
+            )
+            !isLow -> Column {
+                MapUnavailableCard(
+                    onRetry = onRetry,
+                    modifier = Modifier
+                        .readableContentWidth()
+                        .padding(start = 16.dp, top = CARD_MARGIN, end = 16.dp)
+                        .heightIn(max = messageMaxHeight),
+                )
+                card()
+            }
+            else -> card()
+        }
+    }
+}
+
+private val CARD_MARGIN = 8.dp
+
+/** From this width of the slot the message fits on a phone on its side in every language. */
+private val SLOT_BESIDE_BUTTONS = 520.dp
+
+/** From this width of its content the message has Retry beside its text. */
+private val WIDE_MESSAGE = 380.dp
+
+/** The text scrolls on a short screen or at a large font scale; Retry stays visible. */
+@Composable
+private fun MapUnavailableCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
-    ) {
+    val texts = @Composable { textModifier: Modifier ->
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = textModifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = stringResource(R.string.map_unavailable_title),
@@ -239,8 +289,36 @@ internal fun MapUnavailableCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onRetry) {
-                Text(text = stringResource(R.string.action_retry))
+        }
+    }
+    val retry = @Composable {
+        Button(onClick = onRetry) {
+            Text(text = stringResource(R.string.action_retry))
+        }
+    }
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
+    ) {
+        BoxWithConstraints(modifier = Modifier.padding(horizontal = 16.dp)) {
+            if (maxWidth >= WIDE_MESSAGE) {
+                Row(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    texts(Modifier.weight(1f))
+                    retry()
+                }
+            } else {
+                Column(
+                    modifier = Modifier.padding(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    texts(Modifier.weight(1f, fill = false))
+                    retry()
+                }
             }
         }
     }
@@ -492,5 +570,34 @@ private fun MapSelectionCardsPreview() {
             onOpenForecast = {},
             onDismissSelection = {},
         )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun MapUnavailableCardsPreview() {
+    CloudbasePredictorTheme {
+        MapUnavailableCards(
+            onRetry = {},
+            isCardFirst = false,
+            card = {
+                MapSelectionCards(
+                    selectedPlace = PreviewData.savedPlace,
+                    selectedLaunchSite = null,
+                    selectedFavoriteLaunchSite = null,
+                    onOpenForecast = {},
+                    onDismissSelection = {},
+                )
+            },
+        )
+    }
+}
+
+/** On a phone on its side Retry stands beside the text. */
+@Preview(showBackground = true, widthDp = 720, heightDp = 170)
+@Composable
+private fun MapUnavailableOnItsSidePreview() {
+    CloudbasePredictorTheme {
+        MapUnavailableCards(onRetry = {}, isCardFirst = false, card = null)
     }
 }
