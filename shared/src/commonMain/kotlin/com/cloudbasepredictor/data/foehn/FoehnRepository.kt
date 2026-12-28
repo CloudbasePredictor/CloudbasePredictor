@@ -186,12 +186,14 @@ class FoehnRepository(
             if (result.error != null) {
                 val retryMillis = ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
                 val wait = RetryWait(retryMillis, nowMillis, timeSource)
+                val serverWait = result.error.retryAfterMillis?.let { RetryWait(it, nowMillis, timeSource) }
                 isAsked = merge(
                     flow {
                         delayUntil(nowMillis) { now -> now + wait.remainingMillis }
                         emit(false)
                     },
-                    userRetries.map { true }.filter { result.error?.retryAfterMillis == null },
+                    // The wait that the service named holds for the user too; the rest of the backoff does not.
+                    userRetries.map { true }.filter { (serverWait?.remainingMillis ?: 0) <= 0 },
                 ).first()
             } else {
                 val checkAtMillis = maxOf(result.checkAtMillis, nowMillis() + MIN_CHECK_MILLIS)
