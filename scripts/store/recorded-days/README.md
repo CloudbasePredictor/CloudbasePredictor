@@ -6,9 +6,11 @@ model `icon_seamless` (DWD ICON), which the store pictures show (`docs/store/REA
 
 | File | Place asked for | Days | Shown |
 |---|---|---|---|
-| `saint-andre-2025-06-17.json.gz` | Saint-André-les-Alpes, 43.975, 6.52 | 17–23 June 2025 | thermic, wind and sounding of 17 June; thermic in the web picture |
-| `gurschen-2025-10-21.json.gz` | Gurschen, 46.6169, 8.59688 | 21–27 October 2025 | wind and south foehn of 23 October |
-| `lugano-zurich-2025-10-21.json.gz` | 46.0, 8.96 and 47.48, 8.54 | 21–27 October 2025 | pressure curve of the foehn sheet |
+| `saint-andre-2025-06-17.json` | Saint-André-les-Alpes, 43.975, 6.52 | 17–23 June 2025 | thermic, wind and sounding of 17 June; thermic in the web picture |
+| `gurschen-2025-10-21.json` | Gurschen, 46.6169, 8.59688 | 21–27 October 2025 | wind and south foehn of 23 October |
+| `lugano-zurich-2025-10-21.json` | 46.0, 8.96 and 47.48, 8.54 | 21–27 October 2025 | pressure curve of the foehn sheet |
+
+The files are not compressed: F-Droid's scanner refuses archives in the source.
 
 The recorded values are unchanged. The answers are cut to seven days, `generationtime_ms` is dropped, and the UTC
 offset is that of the recorded days (the archive gives the offset of the moment it is asked). `convective_inhibition` is

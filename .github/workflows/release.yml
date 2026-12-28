@@ -6,7 +6,6 @@ on:
       - "v*"
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   BINARYEN_CORES: 1
 
 # Only the job that publishes the GitHub Release may write to the repository.
@@ -229,7 +228,7 @@ jobs:
         run: mv artifacts/mapping/mapping.txt "artifacts/mapping/CloudbasePredictor_${GITHUB_REF_NAME}_mapping.txt"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: true
@@ -310,7 +309,7 @@ jobs:
       - name: Authenticate to Google Cloud
         id: auth
         if: steps.gate.outputs.enabled == 'true'
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ env.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.PLAY_SERVICE_ACCOUNT }}

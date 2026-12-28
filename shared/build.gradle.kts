@@ -28,6 +28,7 @@ kotlin {
         compileSdk = 37
         minSdk = 25
         androidResources.enable = true
+        withHostTest {}
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -91,7 +92,7 @@ kotlin {
 
 // The index of the terrain grid, the published file of its version, goes into the code: the apps read it without a
 // request and without waiting.
-val generateTerrainGridIndex by tasks.registering {
+val generateTerrainGridIndex = tasks.register("generateTerrainGridIndex") {
     val index = layout.projectDirectory.file("terrain-grid/index.json").asFile
     val outputDir = layout.buildDirectory.dir("generated/terrainGridIndex/commonMain")
     inputs.file(index).withPathSensitivity(PathSensitivity.NONE)
@@ -112,6 +113,16 @@ val generateTerrainGridIndex by tasks.registering {
 
 kotlin.sourceSets.named("commonMain") {
     kotlin.srcDir(generateTerrainGridIndex)
+}
+
+// The common tests also run on the Android host, against the code of androidMain. Three of them hold what the browser
+// does: a failed fetch there is an Error, which Android reports as a defect (FatalErrors.android.kt).
+tasks.withType<Test>().named { it == "testAndroidHostTest" }.configureEach {
+    filter {
+        excludeTestsMatching("*.ForecastLoadControllerTest.fetchFailingWithAnErrorEndsInARetryableLoadError")
+        excludeTestsMatching("*.KtorRemoteApiTest.lostConnectionIsOfflineEvenWhenTheEngineThrowsAPlainError")
+        excludeTestsMatching("*.ThirdPartyLicensesTest.aFailedFileIsAResultAndNotAnException")
+    }
 }
 
 // Sends one real request to Open-Meteo, so no other task may depend on it (docs/ci.md, "Open-Meteo answers").

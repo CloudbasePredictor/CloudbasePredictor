@@ -113,16 +113,17 @@ jobs:
           title: Fresh launch-site snapshot could not be built
           status: >-
             ${{ needs.verify.outputs.live-snapshot-outcome == 'failure' && 'failure' ||
-                (needs.verify.outputs.live-snapshot-outcome == 'success' && needs.publish.result == 'success' && 'success') || 'skip' }}
-          details: Building or validating fresh ParaglidingEarth data failed. The deploy can reuse the last published snapshot. This alert closes once a fresh snapshot is published.
+                (contains(fromJSON('["success", "unavailable"]'), needs.verify.outputs.live-snapshot-outcome) &&
+                 needs.publish.result == 'success' && 'success') || 'skip' }}
+          details: ParaglidingEarth answered, but building or validating its data failed. The deploy can reuse the last published snapshot. This alert closes once a deploy publishes a fresh snapshot, or the old one while ParaglidingEarth is down.
 
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
   # the default branch is such activity, so this is the moment to switch the dataset refresh, the
   # freshness watchdog, the periodic checks, WebKit on macOS and CodeQL back on; otherwise they would
-  # stay off until someone remembered them.
+  # stay off until someone remembered them. The same permission deletes superseded Gradle caches.
   # Enabling an enabled workflow is a no-op. A failure here must not mark the deploy as failed.
   enable-scheduled-workflows:
-    name: Re-enable scheduled workflows
+    name: Re-enable scheduled workflows and prune Gradle caches
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -142,3 +143,26 @@ jobs:
               echo "::warning title=Scheduled workflow may be disabled::Could not enable ${workflow}; enable it on the Actions tab."
             fi
           done
+
+      # Each Gradle job keeps only its newest entry on master (docs/ci.md, "Gradle cache"). The entry
+      # of build files that changed in this push is saved later by CI, so the one before it stays
+      # until the next push. The setup-java-* entries are those of the former shared cache.
+      - name: Delete superseded Gradle caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/master&per_page=100" \
+            --jq '.actions_caches[] | {id, key, created_at}' \
+            | jq -rs '
+                map(select(.key | startswith("setup-java-Linux-x64-gradle-")))
+                + (map(select(.key | test("^gradle-.+-[0-9a-f]{64}$")))
+                   | group_by(.key | sub("-[0-9a-f]{64}$"; ""))
+                   | map(sort_by(.created_at) | .[:-1]) | add // [])
+                | .[] | "\(.id) \(.key)"' \
+            | while read -r id key; do
+                if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" --silent; then
+                  echo "Deleted ${key}"
+                else
+                  echo "::warning title=Gradle cache not deleted::Could not delete ${key}"
+                fi
+              done

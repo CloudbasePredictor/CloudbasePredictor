@@ -28,6 +28,7 @@ kotlin {
         namespace = "com.cloudbasepredictor.engine"
         compileSdk = 36
         minSdk = 25
+        withHostTest {}
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }

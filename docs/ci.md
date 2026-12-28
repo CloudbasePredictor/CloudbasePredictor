@@ -10,14 +10,19 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; `npm test`; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
-| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit and engine tests (the screen tests of `app/src/sharedTest` among them), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
-| `Web` | `web-verify.yml`: shared and web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
+| `Repository` | forbidden files, the 1 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Web` | `web-verify.yml`: the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
 
 To add a gate, add its job to `ci.yml` and to the `needs` of `Required checks`. The ruleset needs no
 change.
+
+The common tests of `engine` and `shared` run on every target: the JVM, the Android host
+(`withHostTest {}`, against the code of `androidMain`) and Wasm. Three tests of `shared` hold what the
+browser does, where a failed fetch is an `Error`; Android reports every `Error` as a defect
+(`FatalErrors.android.kt`), so `shared/build.gradle.kts` leaves them out on the Android host.
 
 `CodeQL` (`codeql.yml`) analyses the workflows and the JavaScript tooling for every pull request and
 weekly. Its results go to the Security tab; it is not part of `Required checks`.
@@ -162,6 +167,27 @@ transient repository error (HTTP 408, 429, 5xx, timeouts) up to four attempts in
 from the Plugin Portal alone, so Maven Central and the mirror are never asked for them: an error there
 (such as HTTP 429) on a lookup that can only return 404 would otherwise fail the plugin's resolution,
 and Gradle rechecks such misses once its 24-hour cache of them expires, even with a restored Gradle cache.
+
+## Gradle cache
+
+The jobs `unit-tests` and `release-rehearsal` of `android-verify.yml` and `verify-web` of
+`web-verify.yml` each restore a Gradle user home of their own (`~/.gradle/caches` and
+`~/.gradle/wrapper`, `actions/cache`) under the key `gradle-<job>-<hash>`, where the hash covers the
+build files (`*.gradle*`, `gradle-wrapper.properties`, the version catalog). `setup-gradle` runs with
+its cache off. Only successful jobs on `master` save an entry, once per key: a failed run would pin an
+incomplete one until the build files change. A pull request restores the entry of its base and saves
+nothing, and one that changes a build file starts empty, as there is no fallback key. The other Gradle
+jobs only restore: `static-analysis` the entry of `release-rehearsal`, which resolves lint as well (it
+adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
+`unit-tests`, `release-smoke` that of `release-rehearsal`, and `open-meteo-check.yml` that of
+`verify-web`. The signed release build restores nothing. A push to `master` runs `verify-web` twice
+(`ci.yml` and `web-deploy.yml`); after a build file change the second one to finish cannot save the
+same key and logs a warning that can be ignored.
+
+With one key for all jobs, the first job to finish saved what it had used and the others downloaded
+the rest in every run. Every push to `master` deletes, in `web-deploy.yml`, all but the newest entry
+of each job, so that the entries of old build files do not fill the 10 GB that GitHub keeps for the
+repository.
 
 ## Local commands
 
