@@ -84,6 +84,9 @@ object ForecastPreviewData {
         favoritePlaces = favoritePlaces,
     )
 
+    /** Outside the area of ICON D2: ICON EU answered in its place. */
+    val fallbackState = readyState.copy(resolvedModel = ForecastModel.ICON_EU)
+
     val outdatedState = readyState.copy(isStale = true, age = ForecastAge(12, ForecastAgeUnit.HOURS))
 
     /** The English names of the views, as they stand under the icons. */

@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.model.ForecastModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,7 +24,12 @@ class ForecastHeaderLayoutTest {
             ForecastViewLabels.UNDER_SMALL to 50f * labelScale,
             ForecastViewLabels.NONE to 48f,
         ),
-        modelButton = mapOf(ForecastModelLabel.FULL to 134f, ForecastModelLabel.SHORT to 66f),
+        // Of one model, whose code stands in one line whatever the label.
+        modelButton = mapOf(
+            ForecastModelLabel.FULL to 134f,
+            ForecastModelLabel.SHORT to 66f,
+            ForecastModelLabel.STACKED to 66f,
+        ),
         caption = 76f,
         captionWithBy = 89f,
         age = age,
@@ -51,6 +57,50 @@ class ForecastHeaderLayoutTest {
 
         val foldable = forecastHeaderArrangement(widths(442f))
         assertEquals(ForecastModelLabel.FULL, foldable.modelLabel)
+    }
+
+    @Test
+    fun theButtonNamesBothModelsWhenAnotherOneAnswered() {
+        ForecastModelLabel.entries.forEach { label ->
+            assertEquals(
+                listOf("AROME", "ARPEGE"),
+                modelNames(ForecastModel.METEOFRANCE_AROME, ForecastModel.METEOFRANCE_ARPEGE, label),
+            )
+            assertEquals(listOf("ICON-D2", "ICON-EU"), modelNames(ForecastModel.ICON_D2, ForecastModel.ICON_EU, label))
+        }
+        // The chosen model itself, also before a forecast is there, and Best Effort, which always chooses another.
+        listOf(ForecastModel.ICON_D2, null).forEach { resolved ->
+            assertEquals(listOf("ICON D2"), modelNames(ForecastModel.ICON_D2, resolved, ForecastModelLabel.FULL))
+            assertEquals(listOf("ICON-D2"), modelNames(ForecastModel.ICON_D2, resolved, ForecastModelLabel.STACKED))
+        }
+        val bestEffort = { label: ForecastModelLabel ->
+            modelNames(ForecastModel.BEST_MATCH, ForecastModel.ICON_EU, label)
+        }
+        assertEquals(listOf("Best Effort (ICON EU)"), bestEffort(ForecastModelLabel.FULL))
+        assertEquals(listOf("Auto"), bestEffort(ForecastModelLabel.SHORT))
+        assertEquals(listOf("Auto"), bestEffort(ForecastModelLabel.STACKED))
+    }
+
+    @Test
+    fun twoModelsStandInTwoLinesOnANarrowPhone() {
+        fun twoModels(available: Float) = widths(available).copy(
+            modelButton = mapOf(
+                ForecastModelLabel.FULL to 172f,
+                ForecastModelLabel.SHORT to 148f,
+                ForecastModelLabel.STACKED to 98f,
+            ),
+        )
+        listOf(320f, 360f).forEach { width ->
+            val arrangement = forecastHeaderArrangement(twoModels(width))
+            assertEquals(ForecastModelLabel.STACKED, arrangement.modelLabel, "$width dp")
+            assertTrue(twoModels(width).blockWidth(arrangement) >= 98f, "$width dp")
+        }
+        assertEquals(ForecastModelLabel.FULL, forecastHeaderArrangement(twoModels(412f)).modelLabel)
+
+        // The bar of a phone on its side and the column beside its chart.
+        assertEquals(ForecastModelLabel.STACKED, twoModels(400f).modelBlockArrangement(room = 120f).modelLabel)
+        assertEquals(ForecastModelLabel.SHORT, twoModels(400f).modelBlockArrangement(room = 156f).modelLabel)
+        assertEquals(ForecastModelLabel.STACKED, twoModels(400f).modelBlockArrangement(room = 0f).modelLabel)
     }
 
     @Test
