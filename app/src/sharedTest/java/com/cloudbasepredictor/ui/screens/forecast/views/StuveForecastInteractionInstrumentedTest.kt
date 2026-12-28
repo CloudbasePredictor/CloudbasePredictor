@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
+import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
@@ -26,6 +28,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.StuveActiveThetaKKey
+import com.cloudbasepredictor.ui.screens.forecast.StuveAltitudeZoom
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,6 +93,41 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.onNodeWithTag(WIND_VIEW).performTouchInput { pinchOut() }
         composeRule.waitForIdle()
         assertTrue("a pinch on the wind chart zooms them", reported.last() < DEFAULT_TOP_ALTITUDE_KM)
+    }
+
+    @Test
+    fun forecastScreen_savesAZoomByHandOfStuveAndNeverItsFit() {
+        val saved = mutableListOf<Float>()
+        var zoom by mutableStateOf(StuveAltitudeZoom(onSave = { saved += it }))
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                key(zoom) {
+                    ForecastScreen(
+                        uiState = SimulatedTestData.forecastUiState(composeRule.activity, mode = ForecastMode.STUVE),
+                        onDateSelected = {},
+                        onOpenMap = {},
+                        stuveZoom = zoom,
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val fit = zoom.topAltitudeKm
+        assertTrue("the diagram opens fitted", fit > DEFAULT_TOP_ALTITUDE_KM)
+        assertEquals("the fit is not saved", emptyList<Float>(), saved)
+
+        composeRule.onNodeWithTag(STUVE_CHART_CANVAS).performTouchInput { pinchOut() }
+        composeRule.waitForIdle()
+        assertTrue("a pinch zooms in", saved.last() < fit)
+        assertEquals(zoom.topAltitudeKm, saved.last())
+
+        // A zoom above the fit comes back; one below it opens at least fitted.
+        zoom = StuveAltitudeZoom(savedTopAltitudeKm = MAX_TOP_ALTITUDE_KM)
+        composeRule.waitForIdle()
+        assertEquals(MAX_TOP_ALTITUDE_KM, zoom.topAltitudeKm)
+        zoom = StuveAltitudeZoom(savedTopAltitudeKm = saved.last())
+        composeRule.waitForIdle()
+        assertEquals(fit, zoom.topAltitudeKm)
     }
 
     private fun TouchInjectionScope.pinchOut() = pinch(

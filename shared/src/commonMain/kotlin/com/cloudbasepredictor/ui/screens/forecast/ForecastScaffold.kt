@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +54,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
  * [controls] says where the header and the days stand. [mapPanel] is left out where the map has its own
  * pane; otherwise it fills the chart area and reports in pixels how much of its bottom it covers.
  * [altitudeChartModifier] goes to the charts with an altitude axis; the Stüve diagram is zoomed by
- * [stuveTopAltitudeKm] instead of the zoom in the state. [dayRowModifier] goes to the row
+ * [stuveZoom] instead of the zoom in the state. [dayRowModifier] goes to the row
  * of days, which [dayRowScrollState] scrolls. [messages] stand at the bottom of the chart for a moment.
  */
 @Suppress("LongMethod")
@@ -69,7 +68,7 @@ fun ForecastScaffold(
     modifier: Modifier = Modifier,
     controls: ForecastControls = ForecastControls.AROUND_CHART,
     altitudeChartModifier: Modifier = Modifier,
-    stuveTopAltitudeKm: MutableFloatState = rememberStuveTopAltitudeKm(),
+    stuveZoom: StuveAltitudeZoom = rememberStuveAltitudeZoom(),
     dayRowScrollState: ScrollState = rememberScrollState(),
     dayRowModifier: Modifier = Modifier,
     /** The list of places that the place name opens; without it the name opens the place dialog. */
@@ -158,7 +157,7 @@ fun ForecastScaffold(
                         mapPanel = mapPanel,
                         messages = messages,
                         altitudeChartModifier = altitudeChartModifier,
-                        stuveTopAltitudeKm = stuveTopAltitudeKm,
+                        stuveZoom = stuveZoom,
                         onOpenFoehn = { openDialog = ForecastDialog.FOEHN },
                         onOpenHelp = { openDialog = ForecastDialog.HELP },
                         // Beside the controls nothing above the chart keeps it from under the status bar.
@@ -297,7 +296,7 @@ private fun ForecastChartArea(
     mapPanel: ForecastMapPanelSlot?,
     messages: @Composable () -> Unit,
     altitudeChartModifier: Modifier,
-    stuveTopAltitudeKm: MutableFloatState,
+    stuveZoom: StuveAltitudeZoom,
     onOpenFoehn: () -> Unit,
     onOpenHelp: () -> Unit,
     /** What the system draws over the top of the chart area; the chart starts below it. */
@@ -329,7 +328,7 @@ private fun ForecastChartArea(
                     overlayBackHandler = chartOverlayBackHandler,
                     actions = actions,
                     altitudeChartModifier = altitudeChartModifier,
-                    stuveTopAltitudeKm = stuveTopAltitudeKm,
+                    stuveZoom = stuveZoom,
                     onOpenFoehn = onOpenFoehn,
                     onOpenHelp = onOpenHelp,
                 )

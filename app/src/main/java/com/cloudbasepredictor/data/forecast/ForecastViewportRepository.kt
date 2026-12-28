@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 interface ForecastViewportRepository {
     val visibleTopAltitudeKm: StateFlow<Float>
     fun setVisibleTopAltitudeKm(value: Float)
+
+    /** The last zoom by hand in the Stüve diagram, which has its own, or null. */
+    fun readStuveTopAltitudeKm(): Float?
+    fun saveStuveTopAltitudeKm(value: Float)
 }
 
 @SingleIn(AppScope::class)
@@ -32,4 +36,8 @@ class SharedPrefsForecastViewportRepository @Inject constructor(
         mutableAltitude.value = height
         store.writeTopAltitudeKm(height)
     }
+
+    override fun readStuveTopAltitudeKm(): Float? = store.readStuveTopAltitudeKm()
+
+    override fun saveStuveTopAltitudeKm(value: Float) = store.writeStuveTopAltitudeKm(value)
 }

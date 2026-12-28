@@ -47,6 +47,17 @@ class ForecastViewportRepositoryTest {
     }
 
     @Test
+    fun zoomOfStuve_survivesARestartAndLeavesTheOtherChartsAlone() {
+        val prefs = FakeSharedPreferences()
+        val repo = SharedPrefsForecastViewportRepository(SharedPreferencesKeyValueStorage(prefs))
+        assertEquals(null, repo.readStuveTopAltitudeKm())
+        repo.saveStuveTopAltitudeKm(9.5f)
+        val restarted = SharedPrefsForecastViewportRepository(SharedPreferencesKeyValueStorage(prefs))
+        assertEquals(9.5f, restarted.readStuveTopAltitudeKm())
+        assertEquals(DEFAULT_TOP_ALTITUDE_KM, restarted.visibleTopAltitudeKm.value)
+    }
+
+    @Test
     fun setVisibleTopAltitudeKm_clampsAboveMax() {
         val prefs = FakeSharedPreferences()
         val repo = SharedPrefsForecastViewportRepository(SharedPreferencesKeyValueStorage(prefs))

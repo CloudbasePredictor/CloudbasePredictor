@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.stuveChartKey
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
@@ -42,15 +43,13 @@ fun StuveForecastView(
     modifier: Modifier = Modifier,
     description: String = STUVE_RENDERER_DESCRIPTION,
     onVisibleTopAltitudeChange: (Float) -> Unit = {},
+    /** The automatic fit, which is no zoom by hand. */
+    onTopAltitudeFitted: (Float) -> Unit = onVisibleTopAltitudeChange,
     onStuveHourChanged: (Int) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
     val stuveChart = uiState.stuveChart
-    val chartSessionKey = Triple(
-        uiState.selectedPlace?.id,
-        uiState.selectedDayIndex,
-        uiState.resolvedModel ?: uiState.selectedModel,
-    )
+    val chartSessionKey = uiState.stuveChartKey()
     val autoFitTopAltitudeKm = remember(stuveChart.temperatureProfile, stuveChart.windBarbs) {
         recommendedStuveTopAltitudeKm(stuveChart)
     }
@@ -73,7 +72,7 @@ fun StuveForecastView(
         )
         effectiveTopAltitudeKm = fittedTopAltitudeKm
         if (abs(uiState.chartViewport.visibleTopAltitudeKm - fittedTopAltitudeKm) > 0.01f) {
-            onVisibleTopAltitudeChange(fittedTopAltitudeKm)
+            onTopAltitudeFitted(fittedTopAltitudeKm)
         }
     }
 

@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.cloudbasepredictor.ui.screens.forecast.rememberStuveAltitudeZoom
 import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
 import com.cloudbasepredictor.model.ForecastMapLocation
@@ -450,6 +451,10 @@ private fun WebPanes(content: WebAppContent) {
                 onFavoriteLocationsClick = content.onFavoritesClick,
                 initialTopAltitudeKm = environment.chartViewportStore.readTopAltitudeKm(),
                 onTopAltitudeChanged = environment.chartViewportStore::writeTopAltitudeKm,
+                stuveZoom = rememberStuveAltitudeZoom(
+                    environment.chartViewportStore::readStuveTopAltitudeKm,
+                    environment.chartViewportStore::writeStuveTopAltitudeKm,
+                ),
                 stuveHours = environment.stuveHours,
                 terrainMessages = environment.terrainMessages,
                 onOpenMap = navigation::openMap,

@@ -469,6 +469,10 @@ class ForecastViewModel(
         forecastViewportRepository.setVisibleTopAltitudeKm(topAltitudeKm)
     }
 
+    fun savedStuveTopAltitude(): Float? = forecastViewportRepository.readStuveTopAltitudeKm()
+
+    fun saveStuveTopAltitude(topAltitudeKm: Float) = forecastViewportRepository.saveStuveTopAltitudeKm(topAltitudeKm)
+
     fun selectFavoritePlace(place: SavedPlace) {
         setPlaceLocation(PlaceLocation.fromSavedPlace(place))
     }

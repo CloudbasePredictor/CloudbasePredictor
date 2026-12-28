@@ -1,12 +1,13 @@
 import { chartBounds, findChart, forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check, checkEventually } from "../lib/checks.mjs";
-import { MOCK_LOCATION, MODEL_RUN_ROW, PHONE_SIZE, TOP_ALTITUDE_EXPRESSION, config } from "../lib/config.mjs";
+import { MOCK_LOCATION, MODEL_RUN_ROW, PHONE_SIZE, STUVE_TOP_ALTITUDE_EXPRESSION, TOP_ALTITUDE_EXPRESSION, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
   clickAccessibleControl,
   clickControlWithMouse,
   evaluate,
   findAccessibleNode,
+  reloadCurrentPage,
   settledReading,
   waitForAccessibility,
   waitForBrowserPaint,
@@ -60,9 +61,19 @@ export async function exerciseChartControls(client, appUrl) {
     client, (nodes) => findChart(nodes, stuve.rendererName) !== undefined, timeout, "Stüve view before the wheel",
   );
   const fitted = await settledReading(client, () => captureChart(client, stuve.rendererName));
-  await wheelOverRenderer(client, stuve, -1);
+  check("the fit of the Stüve diagram is not saved", await evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION) === 0);
+  await wheelOverRenderer(client, stuve, 1);
+  await waitForExpression(client, `${STUVE_TOP_ALTITUDE_EXPRESSION} > 0`, timeout, "stored zoom of the Stüve diagram");
   await checkEventually(
     "the wheel zooms the Stüve diagram", () => captureChart(client, stuve.rendererName), (chart) => chart !== fitted,
+  );
+  const zoomed = await evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION);
+  await reloadCurrentPage(client);
+  await wheelOverRenderer(client, stuve, 1);
+  await checkEventually(
+    "a reload starts the Stüve diagram from the zoom made by hand",
+    () => evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION),
+    (top) => Math.abs(top - Math.min(zoomed * 1.15, 12.5)) < 0.01 && top > zoomed,
   );
   const sharedRange = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
   check("the Stüve diagram leaves the altitude range of the other charts alone", sharedRange === 0, String(sharedRange));

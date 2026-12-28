@@ -75,6 +75,10 @@ internal object ForecastViewModelFixtures {
             override fun setVisibleTopAltitudeKm(value: Float) {
                 visibleTopAltitudeKm.value = value
             }
+
+            override fun readStuveTopAltitudeKm(): Float? = null
+
+            override fun saveStuveTopAltitudeKm(value: Float) = Unit
         },
         stuveHours = stuveHours,
         foehnStates = foehnStates,
