@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +13,7 @@ import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
@@ -45,7 +45,7 @@ class StuveForecastInteractionInstrumentedTest {
 
     @Test
     fun stuveView_autoFitsTopAltitude_whenOpened() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -54,9 +54,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -64,7 +63,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.waitForIdle()
 
         composeRule.runOnIdle {
-            assertTrue(visibleTopAltitudeKm > DEFAULT_TOP_ALTITUDE_KM + 0.4f)
+            assertTrue(zoom.topAltitudeKm > DEFAULT_TOP_ALTITUDE_KM + 0.4f)
         }
     }
 
@@ -130,6 +129,42 @@ class StuveForecastInteractionInstrumentedTest {
         assertEquals(fit, zoom.topAltitudeKm)
     }
 
+    @Test
+    fun forecastScreen_everyNotchOfTheWheelMovesAReopenedStuve() {
+        var zoom by mutableStateOf(StuveAltitudeZoom())
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                key(zoom) {
+                    ForecastScreen(
+                        uiState = SimulatedTestData.forecastUiState(composeRule.activity, mode = ForecastMode.STUVE),
+                        onDateSelected = {},
+                        onOpenMap = {},
+                        stuveZoom = zoom,
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val firstNotchKm = zoom.topAltitudeKm / 1.15f
+
+        // Opened again after one notch in: fitted, and the same notch gives the very height that is saved.
+        zoom = StuveAltitudeZoom(savedTopAltitudeKm = firstNotchKm)
+        composeRule.waitForIdle()
+        val pictures = mutableListOf(diagram())
+        repeat(2) {
+            composeRule.runOnIdle { zoom.zoomByHand(zoom.topAltitudeKm / 1.15f) }
+            composeRule.waitForIdle()
+            pictures += diagram()
+        }
+        assertFalse("the first notch moves the diagram", pictures[0].contentEquals(pictures[1]))
+        assertFalse("the second notch moves it on", pictures[1].contentEquals(pictures[2]))
+    }
+
+    private fun diagram(): IntArray {
+        val image = composeRule.onNodeWithTag(STUVE_CHART_CANVAS).captureToImage()
+        return IntArray(image.width * image.height).also { image.readPixels(it) }
+    }
+
     private fun TouchInjectionScope.pinchOut() = pinch(
         start0 = Offset(width * 0.4f, centerY),
         end0 = Offset(width * 0.2f, centerY),
@@ -140,7 +175,7 @@ class StuveForecastInteractionInstrumentedTest {
 
     @Test
     fun stuveView_tapPinsCursorReadout() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -149,9 +184,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -172,7 +206,7 @@ class StuveForecastInteractionInstrumentedTest {
 
     @Test
     fun stuveView_backDismissesPinnedOverlayBeforeNavigating() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -181,9 +215,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                     overlayBackHandler = { enabled, onBack ->
                         BackHandler(enabled = enabled, onBack = onBack)
                     },
@@ -211,7 +244,7 @@ class StuveForecastInteractionInstrumentedTest {
 
     @Test
     fun stuveView_tapSetsActiveThetaK() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -220,9 +253,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -247,7 +279,7 @@ class StuveForecastInteractionInstrumentedTest {
      *  vertical position must produce different active parcel guide theta-K values. */
     @Test
     fun stuveView_tapAtDifferentXSamePressure_producesDifferentParcelGuides() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -256,9 +288,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -294,7 +325,7 @@ class StuveForecastInteractionInstrumentedTest {
     /** Dragging inside the plot area must update the cursor (theta-K changes with X). */
     @Test
     fun stuveView_dragInsideChart_updatesParcelGuide() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -303,9 +334,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -331,7 +361,7 @@ class StuveForecastInteractionInstrumentedTest {
     /** Dragging the bottom handle changes the heating-delta which updates theta-K. */
     @Test
     fun stuveView_bottomHeatingHandleDrag_changesParcelGuide() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -340,9 +370,8 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
@@ -382,7 +411,7 @@ class StuveForecastInteractionInstrumentedTest {
 
     @Test
     fun stuveView_twoFingerPinchZoom_changesTopAltitude() {
-        var visibleTopAltitudeKm by mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM)
+        val zoom = StuveAltitudeZoom()
 
         composeRule.setContent {
             CloudbasePredictorTheme {
@@ -391,15 +420,14 @@ class StuveForecastInteractionInstrumentedTest {
                     uiState = SimulatedTestData.forecastUiState(
                         composeRule.activity,
                         mode = ForecastMode.STUVE,
-                        topAltitudeKm = visibleTopAltitudeKm,
                     ),
-                    onVisibleTopAltitudeChange = { visibleTopAltitudeKm = it },
+                    zoom = zoom,
                 )
             }
         }
 
         composeRule.waitForIdle()
-        val autoFitTopAltitudeKm = composeRule.runOnIdle { visibleTopAltitudeKm }
+        val autoFitTopAltitudeKm = composeRule.runOnIdle { zoom.topAltitudeKm }
 
         composeRule.onNodeWithTag(STUVE_CHART_CANVAS).performTouchInput {
             val centerX = width / 2f
@@ -419,7 +447,7 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.waitForIdle()
 
         composeRule.runOnIdle {
-            assertTrue(visibleTopAltitudeKm < autoFitTopAltitudeKm - 0.6f)
+            assertTrue(zoom.topAltitudeKm < autoFitTopAltitudeKm - 0.6f)
         }
     }
 }

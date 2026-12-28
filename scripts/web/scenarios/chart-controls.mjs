@@ -62,12 +62,28 @@ export async function exerciseChartControls(client, appUrl) {
   );
   const fitted = await settledReading(client, () => captureChart(client, stuve.rendererName));
   check("the fit of the Stüve diagram is not saved", await evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION) === 0);
-  await wheelOverRenderer(client, stuve, 1);
+  // Opened again after a notch in it is fitted; the same notch, which gives the saved height, still moves it.
+  await wheelOverRenderer(client, stuve, -1);
   await waitForExpression(client, `${STUVE_TOP_ALTITUDE_EXPRESSION} > 0`, timeout, "stored zoom of the Stüve diagram");
+  await reloadCurrentPage(client);
+  await waitForAccessibility(
+    client, (nodes) => findChart(nodes, stuve.rendererName) !== undefined, timeout, "Stüve view after the reload",
+  );
+  let shown = await settledReading(client, () => captureChart(client, stuve.rendererName));
+  for (const notch of ["first", "second"]) {
+    await wheelOverRenderer(client, stuve, -1);
+    await checkEventually(
+      `the ${notch} notch in moves the Stüve diagram opened again`,
+      () => captureChart(client, stuve.rendererName), (chart) => chart !== shown,
+    );
+    shown = await settledReading(client, () => captureChart(client, stuve.rendererName));
+  }
+  // Two notches back to the fit and one above it, which a reload keeps.
+  for (let notch = 0; notch < 3; notch++) await wheelOverRenderer(client, stuve, 1);
   await checkEventually(
     "the wheel zooms the Stüve diagram", () => captureChart(client, stuve.rendererName), (chart) => chart !== fitted,
   );
-  const zoomed = await evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION);
+  const zoomed = await settledReading(client, () => evaluate(client, STUVE_TOP_ALTITUDE_EXPRESSION));
   await reloadCurrentPage(client);
   await wheelOverRenderer(client, stuve, 1);
   await checkEventually(

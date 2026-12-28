@@ -74,13 +74,10 @@ internal fun ForecastChart(
                 )
             }
             ForecastMode.STUVE -> StuveForecastView(
-                uiState = uiState.copy(
-                    chartViewport = ForecastChartViewport(stuveZoom.topAltitudeKmOf(uiState.stuveChartKey())),
-                ),
+                uiState = uiState,
                 strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.STUVE_RENDERER_DESCRIPTION,
-                onVisibleTopAltitudeChange = stuveZoom::zoomByHand,
-                onTopAltitudeFitted = { stuveZoom.fit(uiState.stuveChartKey(), it) },
+                zoom = stuveZoom,
                 onStuveHourChanged = actions.onStuveHourChanged,
                 overlayBackHandler = overlayBackHandler,
                 modifier = altitudeModifier,

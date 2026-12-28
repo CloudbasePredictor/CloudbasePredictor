@@ -27,8 +27,12 @@ class StuveAltitudeZoom(
     fun topAltitudeKmOf(chart: Any): Float =
         shown?.takeIf { it.chart == chart }?.topAltitudeKm ?: startTopAltitudeKm
 
-    fun fit(chart: Any, topAltitudeKm: Float) {
-        shown = Shown(chart, topAltitudeKm)
+    /** The top that [chart] opens with: at least [fitTopAltitudeKm], which shows its whole sounding. */
+    fun fittedTopAltitudeKm(chart: Any, fitTopAltitudeKm: Float): Float =
+        maxOf(topAltitudeKmOf(chart), fitTopAltitudeKm)
+
+    fun fit(chart: Any, fitTopAltitudeKm: Float) {
+        shown = Shown(chart, fittedTopAltitudeKm(chart, fitTopAltitudeKm))
     }
 
     fun zoomByHand(topAltitudeKm: Float) {
