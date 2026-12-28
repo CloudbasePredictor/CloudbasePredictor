@@ -5,8 +5,9 @@
 // The app reads launch sites from the snapshot the web app publishes; the bundled copy covers a first
 // launch without network. This tool downloads the published snapshot (verified against its manifest
 // by restore-deployed-snapshot.mjs), drops the properties the app never reads, minifies every tile and
-// writes the result to the app's assets. The manifest is kept as published: its sha256 values name the
-// published tiles, so the app can tell whether a bundled tile is still current without downloading it.
+// writes the result to the app's assets. The manifest is kept as published, or as the next deploy publishes
+// it when the restore had texts to repair: its sha256 values name the published tiles, so the app can tell
+// whether a bundled tile is still current without downloading it.
 // The name index is rebuilt from the published tiles (name-index.mjs), which gives the bytes the site
 // publishes for them, so its manifest entry names the published index as well.
 //

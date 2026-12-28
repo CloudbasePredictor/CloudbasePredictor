@@ -525,6 +525,11 @@ so the file keeps its attribution on its own. The index is derived from the tile
 export all rebuild it, so a restored snapshot published before the index existed
 still gets one, and `verify-snapshot.mjs` rebuilds it to check the published file.
 
+ParaglidingEarth holds some names and descriptions in a broken encoding ("Ã–tztal"
+for "Ötztal"). The build and the restore repair them (`repair-encoding.mjs`), and
+`verify-snapshot.mjs` refuses a snapshot that still has one. A restore that repairs
+gives new hashes to the changed tiles, and keeps `generatedAt`.
+
 `verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
 was produced, so a near-empty map cannot be published either way.
 

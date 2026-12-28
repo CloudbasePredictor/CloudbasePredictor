@@ -2,7 +2,8 @@
 
 // Verifies the integrity of a launch-sites snapshot produced by
 // build-snapshot.mjs: manifest shape, tile file hashes/sizes, dedup and
-// bounding-box consistency, and the name index (name-index.mjs): present, matching its manifest entry,
+// bounding-box consistency, no text in a broken encoding (repair-encoding.mjs),
+// and the name index (name-index.mjs): present, matching its manifest entry,
 // carrying the manifest's attribution and equal to the index rebuilt from the tiles.
 
 import { readdir, readFile } from "node:fs/promises";
@@ -13,6 +14,7 @@ import { pathToFileURL } from "node:url";
 
 import { compactTileJson } from "./export-android-snapshot.mjs";
 import { buildNameIndex, NAME_INDEX_PATH, NAME_INDEX_VERSION, parseNameIndex } from "./name-index.mjs";
+import { repairTexts } from "./repair-encoding.mjs";
 
 const DEFAULT_MIN_SITES = 1;
 const DEFAULT_MAX_TILE_BYTES = 5_000_000;
@@ -163,6 +165,10 @@ export async function verifySnapshot(dir, options = {}) {
     }
 
     for (const feature of features) {
+      if (JSON.stringify(repairTexts(feature)) !== JSON.stringify(feature)) {
+        errors.push(`Tile ${tileMeta.path} holds text in a broken encoding: site ${stableIdFor(feature ?? {})}`);
+      }
+
       const coordinates = feature?.geometry?.coordinates;
       const lon = coordinates?.[0];
       const lat = coordinates?.[1];

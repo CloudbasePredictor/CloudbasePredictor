@@ -1,0 +1,129 @@
+{
+  "broken": [
+    {
+      "why": "one level",
+      "texts": [
+        { "broken": "Gamskogl Ã–tztal", "repaired": "Gamskogl Ötztal" },
+        { "broken": "Ã–tz Mittelstation", "repaired": "Ötz Mittelstation" },
+        { "broken": "ÅŸimÅŸit kÃ¶yÃ¼", "repaired": "şimşit köyü" },
+        { "broken": "Janowiec - Å‚Ä…ka 1", "repaired": "Janowiec - łąka 1" },
+        { "broken": "DziÄ™kuje", "repaired": "Dziękuje" },
+        { "broken": "Ã˜vre Eiker- Ruud gÃ¥rd nÃ¦r Krekling (M)", "repaired": "Øvre Eiker- Ruud gård nær Krekling (M)" },
+        { "broken": "Ã…l- skianlegget", "repaired": "Ål- skianlegget" },
+        { "broken": "UMÄ°T TEPE", "repaired": "UMİT TEPE" },
+        { "broken": "ELVANKÃ–Y - ETÄ°MESGUT", "repaired": "ELVANKÖY - ETİMESGUT" },
+        { "broken": "CVLC-ALVÃ”CO", "repaired": "CVLC-ALVÔCO" },
+        { "broken": "ÄŒiÄ\u008dmany", "repaired": "Čičmany" },
+        { "broken": "FertÅ‘rÃ¡kos", "repaired": "Fertőrákos" },
+        { "broken": "Î§Ï\u0081Ï…ÏƒÎ® Î†Î¼Î¼Î¿Ï‚ Î†Î½Î´Ï\u0081Î¿Ï‚", "repaired": "Χρυσή Άμμος Άνδρος" },
+        { "broken": "Î\u00a0Ï\u0081.Î—Î»Î¯Î±Ï‚ Î£Ï„Î±Ï…Ï\u0081Î¿Ï\u008dÏ€Î¿Î»Î·Ï‚", "repaired": "Πρ.Ηλίας Σταυρούπολης" },
+        { "broken": "Ð¡Ñ‚Ð°Ñ€Ñ‚ Ð»Ñ‘Ð³ÐºÐ¸Ð¹, Ð½Ð¾ Ñ\u0081 Ð±Ð¾Ð»ÑŒÑˆÐ¸Ð¼", "repaired": "Старт лёгкий, но с большим" },
+        { "broken": "×‘×™×ª ×’×•×\u00a0×Ÿ", "repaired": "בית גונן" },
+        { "broken": "Ú©ÙˆÙ‡ Ø®Ù„ÛŒÙ„ Ø§Ø±ÙˆÙ…ÛŒÙ‡", "repaired": "کوه خلیل ارومیه" },
+        { "broken": "à¸”à¸\u00adà¸¢à¸ªà¸¸à¹€à¸—à¸ž", "repaired": "ดอยสุเทพ" },
+        { "broken": "ì‚°46 ì´ˆë¶€ë¦¬", "repaired": "산46 초부리" },
+        { "broken": "å²©å±‹å±± ãƒ†ã‚¤ã‚¯ã‚ªãƒ•", "repaired": "岩屋山 テイクオフ" },
+        { "broken": "43Â°24'50.13'S, 14 mÂ²", "repaired": "43°24'50.13'S, 14 m²" },
+        { "broken": "Donâ€™t fly â€“ â€œCanal 1â€\u009d radioâ€¦ 10â‚¬", "repaired": "Don’t fly – “Canal 1” radio… 10€" },
+        { "broken": "StraÃŸe Ã¼ber GrÃ¶ÃŸe", "repaired": "Straße über Größe" }
+      ]
+    },
+    {
+      "why": "read as Latin-1",
+      "texts": [
+        { "broken": "Gamskogl Ã\u0096tztal", "repaired": "Gamskogl Ötztal" },
+        { "broken": "â\u0080\u009cCanal 1â\u0080\u009d â\u0080\u0093 â\u0082¬10", "repaired": "“Canal 1” – €10" },
+        { "broken": "Ä\u008ceÄ\u008de", "repaired": "Čeče" }
+      ]
+    },
+    {
+      "why": "more than one level",
+      "texts": [
+        { "broken": "HohenpÃƒÆ’Ã‚Â¶lz", "repaired": "Hohenpölz" },
+        { "broken": "WeremieÃ…â€ž", "repaired": "Weremień" },
+        { "broken": "ConcepciÃƒÂ³n", "repaired": "Concepción" },
+        { "broken": "SpieÃƒÅ¸horn - Krunkelbach", "repaired": "Spießhorn - Krunkelbach" },
+        { "broken": "LÃƒâ€œPEZ", "repaired": "LÓPEZ" }
+      ]
+    },
+    {
+      "why": "only a part",
+      "texts": [
+        { "broken": "Dojdeš na KÃ¶ln a Čeče", "repaired": "Dojdeš na Köln a Čeče" },
+        { "broken": "ZÃªzere.\n(©clube)", "repaired": "Zêzere.\n(©clube)" },
+        { "broken": "MadÃ–tzing", "repaired": "MadÖtzing" },
+        { "broken": "Île dâ€™Å“uvre", "repaired": "Île d’œuvre" },
+        { "broken": "SØ–V, gÃ¥rd", "repaired": "SØ–V, gård" },
+        { "broken": "“IRMÃ” nÃ£o", "repaired": "“IRMÃ” não" }
+      ]
+    },
+    {
+      "why": "no-break space of the text lost",
+      "texts": [
+        { "broken": "zone Ã  activer", "repaired": "zone à activer" },
+        { "broken": "PossibilitÃ  di volare", "repaired": "Possibilità di volare" },
+        { "broken": "Espada-Ã -Cinta", "repaired": "Espada-à-Cinta" },
+        { "broken": "Mount ScanapÃ", "repaired": "Mount Scanapà" },
+        { "broken": "Î Î»Î±Ï„Î±Î¹Î\u00adÏ‚", "repaired": "Πλαταιές" }
+      ]
+    },
+    {
+      "why": "some characters lost before",
+      "texts": [
+        { "broken": "Mrï¿½?gowo, GÃ³ra", "repaired": "Mr\ufffd?gowo, Góra" },
+        { "broken": "LÃƒÂºÃ„?ky", "repaired": "LúÄ?ky" },
+        { "broken": "ChÃƒ Vermoil", "repaired": "ChÃ Vermoil" }
+      ]
+    }
+  ],
+  "sound": [
+    "",
+    "Brauneck",
+    "Ötztal",
+    "Çığlık / Katran Mountain",
+    "İskenderun Bitişik Yaylası",
+    "Łąka, Bartążek, Weremień",
+    "Øvre Eiker - Ål - Åsa",
+    "Ærøskøbing SØ–V",
+    "SØ–Ø, NØ–Ø",
+    "fra SØ via S til SV",
+    "Å",
+    "«Å»",
+    "Χρυσή Άμμος",
+    "Гора Клементьева – старт",
+    "Ґ, Ї, Є",
+    "ดอยสุเทพ",
+    "岩屋山 テイクオフ",
+    "초부리",
+    "გუდაური",
+    "בית גונן",
+    "کوه خلیل",
+    "São João, Conceição, Irmã Dulce",
+    "IRMÃ DULCE",
+    "PONTA PORÃ",
+    "MARANHÃO",
+    "IRMÃ”",
+    "“IRMÃ”",
+    "«IRMÃ»",
+    "IRMÃ–MARIA",
+    "ANGRA DOS CAMARÃES",
+    "ÂNCORA",
+    "PARANÂ’",
+    "Ângulo, Tâmega",
+    "„Großer Spaß“",
+    "SPAß–BERG",
+    "CAFÉ»",
+    "«CAFÉ»",
+    "«Il est arrivé…»",
+    "l’été…",
+    "NESTLÉ®",
+    "¡OLÉ¡",
+    "ESPAÑA",
+    "À Coruña – Ñ",
+    "43° 24' N, 30º, 1ª, 14 m²",
+    "5 £, 10 €, ½",
+    "Tiếng Việt: Đà Nẵng",
+    "Mr\ufffdgowo",
+    "Â Nice house"
+  ]
+}
