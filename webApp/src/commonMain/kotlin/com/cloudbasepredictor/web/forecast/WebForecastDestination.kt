@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +32,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.ForecastMapLocation
@@ -48,6 +50,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
 import com.cloudbasepredictor.ui.screens.forecast.LocalForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.formatForecastDayMonth
+import com.cloudbasepredictor.ui.screens.forecast.rememberStuveTopAltitudeKm
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebRouteState
@@ -172,6 +175,7 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
+    val stuveTopAltitudeKm = rememberStuveTopAltitudeKm()
     // Like the refresh of the forecast, it stops in a hidden tab.
     val foehn by key(point, foehnStates) {
         remember { foehnStates.observe(point.latitude, point.longitude) }.collectAsStateWithLifecycle(null)
@@ -305,7 +309,10 @@ fun WebForecastDestination(
                 }
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-            altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
+            altitudeChartModifier = Modifier.wheelZoomOf(
+                routeState.mode, stuveTopAltitudeKm, { visibleTopAltitudeKm }, showTopAltitude,
+            ),
+            stuveTopAltitudeKm = stuveTopAltitudeKm,
             dayRowScrollState = dayRowScrollState,
             dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
             messages = { SnackbarHost(snackbarHostState) },
@@ -316,6 +323,21 @@ fun WebForecastDestination(
             },
         )
     }
+}
+
+/** The wheel zooms the Stüve diagram by its own top, the other charts by the one they share. */
+@Composable
+private fun Modifier.wheelZoomOf(
+    mode: ForecastMode,
+    stuveTopAltitudeKm: MutableFloatState,
+    sharedTopAltitudeKm: () -> Float,
+    onSharedTopAltitudeChanged: (Float) -> Unit,
+): Modifier {
+    val isStuve = mode == ForecastMode.STUVE
+    return forecastWheelZoom(
+        { if (isStuve) stuveTopAltitudeKm.floatValue else sharedTopAltitudeKm() },
+        { if (isStuve) stuveTopAltitudeKm.floatValue = it else onSharedTopAltitudeChanged(it) },
+    )
 }
 
 /** Tells the maps that the forecast is there. */

@@ -1,5 +1,5 @@
 import { chartBounds, findChart, forecastUrl, openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
-import { check } from "../lib/checks.mjs";
+import { check, checkEventually } from "../lib/checks.mjs";
 import { MOCK_LOCATION, MODEL_RUN_ROW, PHONE_SIZE, TOP_ALTITUDE_EXPRESSION, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
@@ -7,10 +7,12 @@ import {
   clickControlWithMouse,
   evaluate,
   findAccessibleNode,
+  settledReading,
   waitForAccessibility,
   waitForBrowserPaint,
   waitForExpression,
 } from "../lib/page.mjs";
+import { captureChart } from "../lib/pixels.mjs";
 import { delay } from "../lib/util.mjs";
 
 // Help of every view, and mouse-wheel zoom of the altitude range. The help title is absent until the
@@ -50,6 +52,20 @@ export async function exerciseChartControls(client, appUrl) {
       `${mode.controlName} help closes`,
     );
   }
+
+  // The Stüve diagram has a zoom of its own: it opens fitted to the sounding, and the wheel moves only that.
+  const stuve = config.browser.forecastModes.find((mode) => mode.routeValue === "stuve");
+  await clickAccessibleControl(client, stuve.controlName, timeout);
+  await waitForAccessibility(
+    client, (nodes) => findChart(nodes, stuve.rendererName) !== undefined, timeout, "Stüve view before the wheel",
+  );
+  const fitted = await settledReading(client, () => captureChart(client, stuve.rendererName));
+  await wheelOverRenderer(client, stuve, -1);
+  await checkEventually(
+    "the wheel zooms the Stüve diagram", () => captureChart(client, stuve.rendererName), (chart) => chart !== fitted,
+  );
+  const sharedRange = await evaluate(client, TOP_ALTITUDE_EXPRESSION);
+  check("the Stüve diagram leaves the altitude range of the other charts alone", sharedRange === 0, String(sharedRange));
 
   // The last mode is Cloud: it has no altitude axis, so the wheel must not touch the stored range.
   // One notch on Thermic afterwards must account for the whole change.

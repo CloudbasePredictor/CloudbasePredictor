@@ -4,10 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,9 +22,12 @@ import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
+import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
+import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.StuveActiveThetaKKey
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -59,6 +64,41 @@ class StuveForecastInteractionInstrumentedTest {
             assertTrue(visibleTopAltitudeKm > DEFAULT_TOP_ALTITUDE_KM + 0.4f)
         }
     }
+
+    @Test
+    fun forecastScreen_zoomOfStuve_leavesTheOtherChartsAlone() {
+        val reported = mutableListOf<Float>()
+        var mode by mutableStateOf(ForecastMode.STUVE)
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                ForecastScreen(
+                    uiState = SimulatedTestData.forecastUiState(composeRule.activity, mode = mode),
+                    onDateSelected = {},
+                    onOpenMap = {},
+                    onForecastViewportTopChanged = { reported += it },
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        // Neither the automatic fit nor a pinch in the diagram changes the zoom that the other charts share.
+        composeRule.onNodeWithTag(STUVE_CHART_CANVAS).performTouchInput { pinchOut() }
+        composeRule.waitForIdle()
+        assertEquals(emptyList<Float>(), reported)
+
+        mode = ForecastMode.WIND
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(WIND_VIEW).performTouchInput { pinchOut() }
+        composeRule.waitForIdle()
+        assertTrue("a pinch on the wind chart zooms them", reported.last() < DEFAULT_TOP_ALTITUDE_KM)
+    }
+
+    private fun TouchInjectionScope.pinchOut() = pinch(
+        start0 = Offset(width * 0.4f, centerY),
+        end0 = Offset(width * 0.2f, centerY),
+        start1 = Offset(width * 0.6f, centerY),
+        end1 = Offset(width * 0.8f, centerY),
+        durationMillis = 250,
+    )
 
     @Test
     fun stuveView_tapPinsCursorReadout() {

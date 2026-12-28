@@ -13,13 +13,17 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
@@ -41,6 +45,7 @@ internal fun ForecastChart(
     overlayBackHandler: ForecastOverlayBackHandler,
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
+    stuveTopAltitudeKm: MutableFloatState = rememberStuveTopAltitudeKm(),
     onOpenFoehn: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
 ) {
@@ -73,10 +78,10 @@ internal fun ForecastChart(
                 )
             }
             ForecastMode.STUVE -> StuveForecastView(
-                uiState = uiState,
+                uiState = uiState.copy(chartViewport = ForecastChartViewport(stuveTopAltitudeKm.floatValue)),
                 strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.STUVE_RENDERER_DESCRIPTION,
-                onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                onVisibleTopAltitudeChange = { stuveTopAltitudeKm.floatValue = it },
                 onStuveHourChanged = actions.onStuveHourChanged,
                 overlayBackHandler = overlayBackHandler,
                 modifier = altitudeModifier,
@@ -101,6 +106,14 @@ internal fun ForecastChart(
         }
     }
 }
+
+/**
+ * The altitude zoom of the Stüve diagram, its own: it counts from the sea level and starts fitted to the sounding,
+ * while the other charts share a zoom that counts from the ground at the place.
+ */
+@Composable
+fun rememberStuveTopAltitudeKm(): MutableFloatState =
+    rememberSaveable { mutableFloatStateOf(DEFAULT_TOP_ALTITUDE_KM) }
 
 private fun AnimatedContentTransitionScope<ForecastMode>.modeTransition(): ContentTransform {
     val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
