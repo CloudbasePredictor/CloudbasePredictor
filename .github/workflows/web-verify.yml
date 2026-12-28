@@ -51,7 +51,9 @@ on:
         default: ubuntu-latest
     outputs:
       live-snapshot-outcome:
-        description: Outcome of building and validating the live launch-site snapshot.
+        description: >
+          Outcome of building and validating the live launch-site snapshot, or "unavailable" when
+          ParaglidingEarth did not answer.
         value: ${{ jobs.verify-web.outputs.live-snapshot-outcome }}
 
 env:
@@ -66,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      live-snapshot-outcome: ${{ steps.live_snapshot.outcome }}
+      live-snapshot-outcome: ${{ steps.live_snapshot.outputs.source || steps.live_snapshot.outcome }}
       webkit-container: ${{ steps.webkit.outputs.container }}
 
     steps:
@@ -175,8 +177,8 @@ jobs:
 
       # ParaglidingEarth is run by volunteers and has been down for weeks at a time. A deploy must not
       # wait for it: the site already publishes the last good dataset, so that copy is carried
-      # forward. The step leaves a warning on the run, and check-deployed-freshness.mjs fails once the
-      # dataset has not been refreshed for too long.
+      # forward. The step leaves a warning on the run, and check-deployed-freshness.mjs fails when the
+      # dataset stays old although ParaglidingEarth answers.
       - name: Reuse the deployed launch-site snapshot
         if: inputs.snapshot == 'live' && steps.live_snapshot.outcome == 'failure'
         env:

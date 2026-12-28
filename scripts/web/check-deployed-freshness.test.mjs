@@ -14,7 +14,7 @@ const DIFFERENT_COMMIT = "0".repeat(40);
 const DAY_MILLIS = 24 * 60 * 60 * 1000;
 
 /** Runs the real CLI against a local site and reads the statuses consumed by the workflow. */
-async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0 } = {}) {
+async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0, source } = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "web-freshness-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const outputPath = path.join(dir, "outputs");
@@ -27,7 +27,7 @@ async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0 } = {
   ]);
   const server = createServer((request, response) => {
     requests.push(request.url);
-    const route = routes.get(request.url);
+    const route = request.url.startsWith("/source?") ? source : routes.get(request.url);
     if (route?.disconnect) {
       request.socket.destroy();
       return;
@@ -52,6 +52,7 @@ async function runCheck(t, { build, dataset, ageDays = 1, graceMinutes = 0 } = {
         SITE_URL: `http://127.0.0.1:${server.address().port}`,
         GRACE_MINUTES: String(graceMinutes),
         FETCH_TIMEOUT_MILLIS: "1000",
+        PARAGLIDING_EARTH_SNAPSHOT_URL: `http://127.0.0.1:${server.address().port}/source?north=90`,
         GITHUB_OUTPUT: outputPath,
       },
     }, (error, stdout, stderr) => resolve({ exitCode: error?.code ?? 0, stdout, stderr }));
@@ -68,6 +69,14 @@ const cases = [
   { name: "a site behind inside the grace window passes", site: "success", dataset: "success",
     options: { build: { body: { commit: DIFFERENT_COMMIT } }, graceMinutes: 1_000_000_000 } },
   { name: "only the dataset is stale", site: "success", dataset: "failure", options: { ageDays: 46 } },
+  { name: "an old dataset passes while the source is down", site: "success", dataset: "success",
+    options: { ageDays: 46, source: { status: 503 } } },
+  { name: "an old dataset passes while the source gives no answer", site: "success", dataset: "success",
+    options: { ageDays: 46, source: { disconnect: true } } },
+  { name: "an old dataset fails when the source refuses the request", site: "success", dataset: "failure",
+    options: { ageDays: 46, source: { status: 404 } } },
+  { name: "a missing manifest fails also while the source is down", site: "success", dataset: "failure",
+    options: { dataset: { status: 404 }, source: { status: 503 } } },
   { name: "metadata fetch failure still evaluates the dataset", site: "failure", dataset: "success",
     options: { build: { disconnect: true } } },
   { name: "metadata fetch failure still reports a stale dataset", site: "failure", dataset: "failure",
@@ -101,7 +110,9 @@ for (const scenario of cases) {
     assert.deepEqual(result.outputs, { site_status: scenario.site, dataset_status: scenario.dataset });
     assert.ok(result.requests.includes("/build-info.json"), "must evaluate the deployed commit");
     assert.ok(result.requests.includes("/data/launch-sites/manifest.json"), "must evaluate the dataset");
-    if (scenario.options.ageDays >= 46) assert.match(result.stderr, /dataset on the live site is 46 days old/u);
+    if (scenario.options.ageDays >= 46 && scenario.dataset === "failure") assert.match(result.stderr, /dataset on the live site is 46 days old/u);
+    assert.equal(result.requests.some((url) => url.startsWith("/source?")), scenario.options.ageDays >= 46,
+      "must ask the source only about an old dataset");
     if (scenario.options.graceMinutes > 0) assert.match(result.stdout, /a deploy is plausibly still in flight/u);
   });
 }
