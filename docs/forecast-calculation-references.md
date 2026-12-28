@@ -267,11 +267,12 @@ engine adds a mark, `ThermalForecastResult.cumulusPossibleKm`:
 The chart draws the mark as the dashed outline of a small cloud of fixed height, because the top of such a cloud is not
 known. It can lie inside the thermal cells.
 
-The mark changes nothing else. Test J1 (`GoldenFixtureTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`)
-runs every hour of the golden fixture without terrain and with the terrain of a flat place, a valley floor and a crest,
-with and without the mark: base, cells, top and hours are identical, and the mark comes only in hours with thermals
-and without a drawn base. `ThermalTerrainForecastTest` checks the 300 m rule on a made-up sounding against the
-condensation height of the 2 m air by Espy's rule of 125 m per degree of dew point spread.
+The mark changes nothing else. Test J1
+(`ThermalTerrainForecastTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`) runs made-up hours in dry to
+moist air without terrain and with the terrain of a flat place, valley floors and crests, with and without the mark:
+base, cells, top and hours are identical, and the mark comes only in hours with thermals and without a drawn base.
+`ThermalTerrainForecastTest` also checks the 300 m rule on a made-up sounding against the condensation height of
+the 2 m air by Espy's rule of 125 m per degree of dew point spread.
 
 ## Foehn in the Alps
 

@@ -3,12 +3,10 @@ package com.cloudbasepredictor.data.forecast
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
 import com.cloudbasepredictor.domain.forecast.ThermalForecastResult
-import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -54,44 +52,11 @@ class GoldenFixtureTest {
         }
     }
 
-    /**
-     * J1: the mark "cumulus possible" changes nothing else. Base, cells, top and hours of every hour of the fixture,
-     * also with the terrain of a flat place, a valley floor and a crest, are identical with and without the mark.
-     */
-    @Test
-    fun j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre() {
-        val terrains = listOf(
-            null,
-            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f),
-            ThermalTerrain(valleyDepthM = 1200f, crestHeightM = -700f),
-            ThermalTerrain(valleyDepthM = 0f, crestHeightM = 700f),
-        )
-        var markedHours = 0
-        terrains.forEach { terrain ->
-            daytimeHours().forEach { hour ->
-                val placeInput = hour.input?.copy(terrain = terrain) ?: return@forEach
-                val withMark = ThermalForecastEngine.analyze(placeInput)
-                val withoutMark = ThermalForecastEngine.analyzeWithoutCumulusMark(placeInput)
-                val label = "${hour.point.date}@${hour.point.hour} terrain=$terrain"
-
-                assertEquals(withoutMark, withMark?.copy(cumulusPossibleKm = null), label)
-                val markKm = withMark?.cumulusPossibleKm ?: return@forEach
-                markedHours++
-                assertNull(withMark.cloudBaseKm, "$label: a drawn base and the mark exclude each other")
-                assertTrue(withMark.layers.isNotEmpty(), "$label: the mark needs thermals")
-                assertTrue(markKm >= withMark.elevationKm, "$label: the mark is not below the place")
-            }
-        }
-        assertTrue(markedHours > 0, "The fixture must mark some hours, or J1 proves nothing")
-    }
-
-    private fun runPipeline(): List<ThermalForecastEntry> = daytimeHours().mapNotNull { hour ->
-        hour.result?.let { ThermalForecastEntry(hour.point.date, hour.point.hour, it.toDto()) }
-    }
-
-    private fun daytimeHours(): List<HourlyThermals> {
+    private fun runPipeline(): List<ThermalForecastEntry> {
         val data = fixture.hourlyForecastData
-        return data.pointsByDate().keys.indices.flatMap(data::thermalsOfDay)
+        return data.pointsByDate().keys.indices.flatMap(data::thermalsOfDay).mapNotNull { hour ->
+            hour.result?.let { ThermalForecastEntry(hour.point.date, hour.point.hour, it.toDto()) }
+        }
     }
 }
 

@@ -33,8 +33,8 @@ class HourlyThermals(
 }
 
 /**
- * The thermals of the hours the charts show, with the terrain heights when they are known. The only way from a
- * forecast to the engine: the thermic chart and the list of places both use it, so they cannot contradict each other.
+ * The thermals of the hours the charts show, with the terrain heights when they are known. The only way to
+ * [ThermalForecastEngine]: the thermic chart and the list of places both use it, so they cannot contradict each other.
  */
 fun HourlyForecastData.thermalsOfDay(dayIndex: Int): List<HourlyThermals> {
     val dayPoints = pointsOfDay(dayIndex)

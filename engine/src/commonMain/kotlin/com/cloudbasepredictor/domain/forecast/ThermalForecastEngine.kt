@@ -137,10 +137,7 @@ object ThermalForecastEngine {
     /** Null when the hour lacks the levels or the radiation for the calculation. */
     fun analyze(input: ThermalForecastInput): ThermalForecastResult? = analyze(input, markCumulusPossible = true)
 
-    /** [analyze] without [ThermalForecastResult.cumulusPossibleKm], for the test that the mark changes nothing else. */
-    fun analyzeWithoutCumulusMark(input: ThermalForecastInput): ThermalForecastResult? =
-        analyze(input, markCumulusPossible = false)
-
+    /** [markCumulusPossible] false leaves out [ThermalForecastResult.cumulusPossibleKm], to compare the rest. */
     internal fun analyze(input: ThermalForecastInput, markCumulusPossible: Boolean): ThermalForecastResult? {
         val validatedProfile = buildValidatedProfileWithSurface(input)
         val profile = validatedProfile.levels
