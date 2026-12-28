@@ -27,6 +27,33 @@ browser does, where a failed fetch is an `Error`; Android reports every `Error` 
 `CodeQL` (`codeql.yml`) analyses the workflows and the JavaScript tooling for every pull request and
 weekly. Its results go to the Security tab; it is not part of `Required checks`.
 
+## Static analysis baselines
+
+A `detekt-baseline.xml` of a module and `app/lint-baseline.xml` hold the findings that somebody accepted.
+In a pull request the `Repository` job (`scripts/ci/check-baselines.mjs`) lists the new entries and fails
+when a baseline has more entries than on the base branch. Fix the finding; to accept it, write a line of
+its own with the file and the reason in the message of any commit of the branch (an empty commit will do):
+
+```text
+Baseline-growth: app/detekt-baseline.xml the parser reads better in one function
+```
+
+- Each file is counted on its own: code that moves to another module takes its entries along, which needs
+  the line for the baseline of the new module.
+- A moved baseline is compared with the removed one. Every entry of a new baseline counts as growth.
+- Pushes to `master` are not checked: the pull request was.
+
+After a fix or a change of the rules, generate the baselines again with everything committed. Deleting
+them first leaves nothing of the old ones behind:
+
+```bash
+rm app/detekt-baseline.xml app/lint-baseline.xml engine/detekt-baseline.xml \
+  shared/detekt-baseline.xml webApp/detekt-baseline.xml
+./gradlew :app:detektBaseline :engine:detektBaseline :shared:detektBaseline :webApp:detektBaseline
+./gradlew :app:updateLintBaseline
+node scripts/ci/check-baselines.mjs origin/master   # compares the committed files
+```
+
 ## Periodic checks (`.github/workflows/periodic.yml`)
 
 Runs on `master` every four hours and is skipped when the head commit already passed a scheduled
