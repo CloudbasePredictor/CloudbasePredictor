@@ -611,7 +611,7 @@ private fun ThermicForecastGrid(
             fun tickLabelSpan(altitudeKm: Float) = tickLabelSample.verticalSpanAt(tickLabelBaseline(altitudeKm))
             itemsWithoutOverlap(
                 ticksClearOfSpan(majorAltitudeTicks, unitLabelSpan, gap = 2.dp.toPx(), labelSpan = ::tickLabelSpan),
-                verticalSpan = ::tickLabelSpan,
+                span = ::tickLabelSpan,
             ).forEach { altitudeKm ->
                 drawCanvasText(
                     textMeasurer = textMeasurer,

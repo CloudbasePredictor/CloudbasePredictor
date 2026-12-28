@@ -651,14 +651,16 @@ internal fun StuveDiagramCanvas(
             .coerceAtMost(size.width - with(density) { 4.dp.toPx() })
         // A label the heating handle would cover gives way to it.
         val handleClearance = STUVE_HANDLE_RADIUS.toPx() + 1.dp.toPx()
-        temperatureAxisLabels.forEach { tempLabel ->
-            val x = temperatureToX(tempLabel, chartBottomPressure)
-            if (x in plotLeft..plotRight) {
-                val layout = textMeasurer.measureCanvasText("${tempLabel.toInt()}°", tempLabelStyle)
-                if (abs(x - handleX) < layout.size.width / 2f + handleClearance) return@forEach
-                drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER)
-            }
+        val temperatureLabels = temperatureAxisLabels.map { tempLabel ->
+            val layout = textMeasurer.measureCanvasText("${tempLabel.toInt()}°", tempLabelStyle)
+            temperatureToX(tempLabel, chartBottomPressure) to layout
+        }.filter { (x, layout) ->
+            x in plotLeft..plotRight && abs(x - handleX) >= layout.size.width / 2f + handleClearance
         }
+        // In a narrow plot with a large font the labels are wider than their distance.
+        itemsWithoutOverlap(temperatureLabels.sortedByDescending { (x, _) -> x }) { (x, layout) ->
+            x - layout.size.width / 2f..x + layout.size.width / 2f
+        }.forEach { (x, layout) -> drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER) }
 
         // Mixing ratio labels above the plot; one that would touch the label before it is left out.
         var mixingRatioLabelEnd = Float.NEGATIVE_INFINITY

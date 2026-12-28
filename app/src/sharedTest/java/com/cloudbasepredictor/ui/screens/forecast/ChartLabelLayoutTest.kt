@@ -124,8 +124,12 @@ class ChartLabelLayoutTest {
     @Test
     fun stuveLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.STUVE, withFoehn = false)
 
-    private fun assertLabelsFitInALowWindow(mode: ForecastMode, withFoehn: Boolean) =
-        assertLabelsFit(mode, fontScale = 1f, withFoehn = withFoehn, size = LOW_CHART_SIZE, units = UnitPreset.AVIATION)
+    @Test
+    fun stuveLabels_fitInALowWindowAtALargerFont() =
+        assertLabelsFitInALowWindow(ForecastMode.STUVE, withFoehn = false, fontScale = LARGER_FONT)
+
+    private fun assertLabelsFitInALowWindow(mode: ForecastMode, withFoehn: Boolean, fontScale: Float = 1f) =
+        assertLabelsFit(mode, fontScale, withFoehn = withFoehn, size = LOW_CHART_SIZE, units = UnitPreset.AVIATION)
 
     private fun assertLabelsFit(
         mode: ForecastMode,
