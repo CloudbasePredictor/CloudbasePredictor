@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.screens.forecast.views
 
+import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
@@ -18,11 +19,15 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.model.ForecastMode
+import com.cloudbasepredictor.testutil.ChartTexts
 import com.cloudbasepredictor.testutil.SimulatedTestData
+import com.cloudbasepredictor.testutil.isNearColor
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastScreen
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_CHART_CANVAS
@@ -33,6 +38,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +48,9 @@ import org.junit.runner.RunWith
 class StuveForecastInteractionInstrumentedTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @get:Rule
+    val chartTexts = ChartTexts()
 
     @Test
     fun stuveView_autoFitsTopAltitude_whenOpened() {
@@ -322,91 +331,96 @@ class StuveForecastInteractionInstrumentedTest {
         )
     }
 
-    /** Dragging inside the plot area must update the cursor (theta-K changes with X). */
+    /** While the finger moves, the read-out follows it; lifting it takes the read-out away. */
     @Test
-    fun stuveView_dragInsideChart_updatesParcelGuide() {
-        val zoom = StuveAltitudeZoom()
+    fun stuveView_dragInsideChart_readsUnderTheFingerUntilItLifts() {
+        showStuve()
+        val canvas = composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
 
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                StuveForecastView(
-                    strings = ForecastPreviewData.chartStrings,
-                    uiState = SimulatedTestData.forecastUiState(
-                        composeRule.activity,
-                        mode = ForecastMode.STUVE,
-                    ),
-                    zoom = zoom,
-                )
-            }
-        }
-
-        composeRule.waitForIdle()
-
-        // Swipe horizontally across the chart to exercise the X update.
-        composeRule.onNodeWithTag(STUVE_CHART_CANVAS).performTouchInput {
-            swipe(
-                start = Offset(width * 0.25f, height * 0.50f),
-                end = Offset(width * 0.75f, height * 0.50f),
-                durationMillis = 250,
-            )
+        canvas.performTouchInput {
+            down(Offset(width * 0.25f, height * 0.50f))
+            moveTo(Offset(width * 0.40f, height * 0.50f))
         }
         composeRule.waitForIdle()
+        canvas.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "tracking"))
+        val leftThetaK = requireNotNull(activeThetaK())
 
-        // After the drag the cursor is dismissed (drag => not pinned => null on release).
-        // The important part is that state transitions happened without crash.
+        canvas.performTouchInput { moveTo(Offset(width * 0.75f, height * 0.50f)) }
+        composeRule.waitForIdle()
+        val rightThetaK = requireNotNull(activeThetaK())
+        assertTrue("warmer to the right: $leftThetaK, $rightThetaK", rightThetaK > leftThetaK + 1f)
+        val pressureBelow = pressureReadout()
+
+        canvas.performTouchInput { moveTo(Offset(width * 0.75f, height * 0.30f)) }
+        composeRule.waitForIdle()
+        val pressureAbove = pressureReadout()
+        assertTrue("less pressure further up: $pressureBelow, $pressureAbove hPa", pressureAbove < pressureBelow)
+
+        canvas.performTouchInput { up() }
+        composeRule.waitForIdle()
+        canvas.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "idle"))
+        assertNull(activeThetaK())
+        assertTrue(chartTexts.of(canvas).none { it.endsWith(" hPa") })
+    }
+
+    /** The handle under the plot sets the temperature at which the parcel starts: warmer to the right. */
+    @Test
+    fun stuveView_heatingHandleDrag_changesTheStartOfTheParcel() {
+        showStuve()
+        assertNull("no heating before the drag", activeThetaK())
+        val handle = heatingHandle()
+
+        // To the left: on this warm day the handle stands near the right end of the scale.
+        dragHeatingHandle(by = (-48).dp)
+        val colder = requireNotNull(activeThetaK()) { "the drag at $handle missed the handle" }
+        val moved = with(composeRule.density) { (heatingHandle().x - handle.x).toDp() }
+        assertEquals("the handle stays under the finger", -48f, moved.value, 2f)
+
+        dragHeatingHandle(by = 24.dp)
+        val warmer = requireNotNull(activeThetaK())
+        assertTrue("warmer to the right: $colder, $warmer", warmer > colder + 1f)
         composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "idle"))
     }
 
-    /** Dragging the bottom handle changes the heating-delta which updates theta-K. */
-    @Test
-    fun stuveView_bottomHeatingHandleDrag_changesParcelGuide() {
-        val zoom = StuveAltitudeZoom()
-
+    private fun showStuve() {
         composeRule.setContent {
             CloudbasePredictorTheme {
                 StuveForecastView(
                     strings = ForecastPreviewData.chartStrings,
-                    uiState = SimulatedTestData.forecastUiState(
-                        composeRule.activity,
-                        mode = ForecastMode.STUVE,
-                    ),
-                    zoom = zoom,
+                    uiState = SimulatedTestData.forecastUiState(composeRule.activity, mode = ForecastMode.STUVE),
                 )
             }
         }
-
         composeRule.waitForIdle()
+    }
 
-        // The heating handle sits at the bottom edge of the plot area.
-        // We perform a drag starting at the bottom-center of the canvas (where the handle is)
-        // and moving rightward by ~20% of the chart width.
+    private fun activeThetaK(): Float? = composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
+        .fetchSemanticsNode()
+        .config.getOrElseNullable(StuveActiveThetaKKey) { null }
+
+    /** The pressure in the badge at the cursor. */
+    private fun pressureReadout(): Int = chartTexts.of(composeRule.onNodeWithTag(STUVE_CHART_CANVAS))
+        .single { it.endsWith(" hPa") }.removeSuffix(" hPa").toInt()
+
+    private fun dragHeatingHandle(by: Dp) {
+        val handle = heatingHandle()
         composeRule.onNodeWithTag(STUVE_CHART_CANVAS).performTouchInput {
-            // The handle is at the very bottom of the canvas (plotBottom ≈ canvas height - 34dp).
-            // Using 92% down and centre X as a safe approximation that lands within the touch target.
-            val handleApproxY = height * 0.92f
-            val handleApproxX = width * 0.50f
-            swipe(
-                start = Offset(handleApproxX, handleApproxY),
-                end = Offset(handleApproxX + width * 0.18f, handleApproxY),
-                durationMillis = 300,
-            )
+            swipe(start = handle, end = handle + Offset(by.toPx(), 0f), durationMillis = 200)
         }
         composeRule.waitForIdle()
+    }
 
-        // After the drag the StuveActiveThetaKKey should be set (heatingDeltaC != 0).
-        val thetaK = composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
-            .fetchSemanticsNode()
-            .config.getOrElseNullable(StuveActiveThetaKKey) { null }
-        // Note: whether the handle hit detection succeeded depends on exact pixel layout;
-        // if heatingDeltaC stayed 0 the key will be null.  We assert that the state is at
-        // least idle (no crash) and note the limitation in comments.
-        composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "idle"))
-        // Best-effort assertion: if the swipe did hit the handle the key is set.
-        if (thetaK != null) {
-            assertTrue("Heating-handle drag theta-K must be positive", thetaK > 0f)
-        }
+    /** The middle of the green handle where the chart draws it. */
+    private fun heatingHandle(): Offset {
+        val image = composeRule.onNodeWithTag(STUVE_CHART_CANVAS).captureToImage()
+        val pixels = IntArray(image.width * image.height).also { image.readPixels(it) }
+        val green = pixels.indices.filter { isNearColor(pixels[it], HANDLE_GREEN, tolerance = 2) }
+        assertTrue("the chart shows its handle", green.isNotEmpty())
+        return Offset(
+            x = green.map { it % image.width }.average().toFloat(),
+            y = green.map { it / image.width }.average().toFloat(),
+        )
     }
 
     @Test
@@ -449,5 +463,9 @@ class StuveForecastInteractionInstrumentedTest {
         composeRule.runOnIdle {
             assertTrue(zoom.topAltitudeKm < autoFitTopAltitudeKm - 0.6f)
         }
+    }
+
+    private companion object {
+        val HANDLE_GREEN = Color.rgb(0x59, 0xA3, 0x6A)
     }
 }

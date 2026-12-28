@@ -3,8 +3,10 @@ package com.cloudbasepredictor.data.place
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.WindSpeedUnit
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -355,6 +357,26 @@ class FavoritePlacesBackupStoreTest {
         assertEquals(ThemePreference.DARK, store.readThemePreference())
         assertEquals(false, store.readStartWithFavorites())
         assertEquals("Interlaken", store.readFavoritePlaces().single().name)
+    }
+
+    /** Versions 1 to 3 of the backup came before the units, the map layer and the start with the favorites. */
+    @Test
+    fun backupOfAnEarlierVersion_keepsTheDefaultsOfTheSettingsItLacks() {
+        (1..3).forEach { version ->
+            prefs.edit().putString("payload", """{ "schemaVersion": $version, "places": [] }""").apply()
+
+            assertEquals(null, store.readUnitPreset())
+            assertEquals(null, store.readThemePreference())
+            assertEquals(null, store.readMapLayer())
+            assertEquals(null, store.readStartWithFavorites())
+            with(userPreferences(FakeSharedPreferences(), store)) {
+                assertEquals(UnitPreset.METRIC_KMH, unitPreset.value)
+                assertEquals(WindSpeedUnit.KMH, displayUnits.value.windSpeed)
+                assertEquals(ThemePreference.AUTO, themePreference.value)
+                assertEquals(MapLayerPreference.OPENFREEMAP, mapLayer.value)
+                assertEquals(true, startWithFavorites.value)
+            }
+        }
     }
 
     @Test

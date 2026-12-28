@@ -58,7 +58,6 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_TIME_SL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_CURSOR_PANEL
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.THERMIC_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_TIME_AXIS
-import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_VIEW
 import com.cloudbasepredictor.ui.screens.forecast.views.CloudForecastView
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import org.junit.Assert.assertEquals
@@ -288,22 +287,6 @@ class ForecastScreenTest {
     }
 
     @Test
-    fun forecastScreen_windModeShowsWindView() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                ForecastScreen(
-                    uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.WIND),
-                    onDateSelected = {},
-                    onOpenMap = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(WIND_VIEW).assertIsDisplayed()
-    }
-
-    @Test
     fun forecastScreen_stuveModeShowsSelectedHour() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
@@ -320,22 +303,6 @@ class ForecastScreenTest {
         composeRule.onNodeWithTag(STUVE_SELECTED_HOUR)
             .assertIsDisplayed()
             .assertTextEquals("12:00")
-    }
-
-    @Test
-    fun forecastScreen_thermicModeShowsThermicView() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                ForecastScreen(
-                    uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.THERMIC),
-                    onDateSelected = {},
-                    onOpenMap = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(THERMIC_VIEW).assertIsDisplayed()
     }
 
     @Test
@@ -419,22 +386,6 @@ class ForecastScreenTest {
     }
 
     @Test
-    fun forecastScreen_windModeShowsChartArea() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.setContent {
-            CloudbasePredictorTheme {
-                ForecastScreen(
-                    uiState = SimulatedTestData.forecastUiState(context, mode = ForecastMode.WIND),
-                    onDateSelected = {},
-                    onOpenMap = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithTag(FORECAST_CHART_AREA).assertIsDisplayed()
-    }
-
-    @Test
     fun forecastScreen_windModeKeepsTimeAxisVisibleAboveMapPanel() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.setContent {
@@ -473,15 +424,16 @@ class ForecastScreenTest {
             }
         }
 
-        val chartBounds = composeRule.onNodeWithTag(FORECAST_CHART_AREA)
-            .fetchSemanticsNode().boundsInRoot
         val thermicBounds = composeRule.onNodeWithTag(THERMIC_VIEW)
+            .assertIsDisplayed()
+            .fetchSemanticsNode().boundsInRoot
+        val mapSurfaceBounds = composeRule.onNodeWithTag(MAP_PANEL_SURFACE)
+            .assertIsDisplayed()
             .fetchSemanticsNode().boundsInRoot
 
-        // The thermic view should be within the chart area
         assertTrue(
-            "Thermic view exceeds chart area",
-            thermicBounds.bottom <= chartBounds.bottom + 1f,
+            "Thermic view should end above the collapsed map panel",
+            thermicBounds.bottom <= mapSurfaceBounds.top + 1f,
         )
     }
 

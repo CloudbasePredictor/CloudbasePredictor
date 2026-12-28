@@ -26,20 +26,6 @@ class AppLaunchInstrumentedTest {
     }
 
     @Test
-    fun applicationGraph_resolvesCoreBindings() {
-        val application = composeRule.activity.application as CloudbasePredictorApplication
-
-        assertSame(
-            application.appGraph.metroViewModelFactory,
-            application.appGraph.metroViewModelFactory,
-        )
-        assertSame(
-            application.appGraph.openMeteoRemoteDataSource,
-            application.appGraph.openMeteoRemoteDataSource,
-        )
-    }
-
-    @Test
     fun turningTheDevice_keepsTheActivity_theMap_andTheDarkSystemBars() {
         val activity = composeRule.activity
         val preferences = (activity.application as CloudbasePredictorApplication).appGraph.userPreferences
