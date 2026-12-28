@@ -75,4 +75,4 @@ jobs:
         with:
           title: Deployed launch-site dataset is stale
           status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
-          details: The launch-site dataset on the live site is older than 45 days, or its manifest is missing or unreadable. See the run log for details.
+          details: The launch-site dataset on the live site is older than 45 days although ParaglidingEarth answers, or its manifest is missing or unreadable. See the run log for details.

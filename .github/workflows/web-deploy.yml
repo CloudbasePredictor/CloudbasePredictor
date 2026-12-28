@@ -113,8 +113,9 @@ jobs:
           title: Fresh launch-site snapshot could not be built
           status: >-
             ${{ needs.verify.outputs.live-snapshot-outcome == 'failure' && 'failure' ||
-                (needs.verify.outputs.live-snapshot-outcome == 'success' && needs.publish.result == 'success' && 'success') || 'skip' }}
-          details: Building or validating fresh ParaglidingEarth data failed. The deploy can reuse the last published snapshot. This alert closes once a fresh snapshot is published.
+                (contains(fromJSON('["success", "unavailable"]'), needs.verify.outputs.live-snapshot-outcome) &&
+                 needs.publish.result == 'success' && 'success') || 'skip' }}
+          details: ParaglidingEarth answered, but building or validating its data failed. The deploy can reuse the last published snapshot. This alert closes once a deploy publishes a fresh snapshot, or the old one while ParaglidingEarth is down.
 
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
   # the default branch is such activity, so this is the moment to switch the dataset refresh, the
