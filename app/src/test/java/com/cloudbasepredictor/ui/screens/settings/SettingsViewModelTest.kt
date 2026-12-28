@@ -1,127 +1,120 @@
 package com.cloudbasepredictor.ui.screens.settings
 
-import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
+import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
+import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastModel
-import com.cloudbasepredictor.testing.FakeSharedPreferences
-import com.cloudbasepredictor.testing.userPreferences
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.testing.FakeSharedPreferences
+import com.cloudbasepredictor.testing.userPreferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
-    private val preferences = userPreferences(FakeSharedPreferences())
+    private val viewModelStore = ViewModelStore()
+    private val dataSources = InMemoryDataSourceRepository()
+    private val forecasts = ClearedForecasts()
 
-    @Test
-    fun switchingDataSource_samePreference_noCacheClear() {
-        val dataSourceRepo = InMemoryDataSourceRepository()
-        val forecastRepo = FakeForecastRepository()
-        val vm = SettingsViewModel(
-            dataSourceRepo,
-            preferences,
-            forecastRepo,
-        )
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
 
-        // Default is REAL; setting REAL again should not clear caches
-        vm.setDataSource(DataSourcePreference.REAL)
-
-        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+    @After
+    fun tearDown() {
+        viewModelStore.clear()
+        Dispatchers.resetMain()
     }
 
     @Test
-    fun dataSourcePreference_updates_viaRepository() {
-        val dataSourceRepo = InMemoryDataSourceRepository()
+    fun anotherDataSource_clearsTheForecastsOfTheOldOne() = runTest {
+        val viewModel = viewModel()
 
-        dataSourceRepo.setPreference(DataSourcePreference.FAKE)
-        assertEquals(DataSourcePreference.FAKE, dataSourceRepo.preference.value)
+        viewModel.setDataSource(DataSourcePreference.FAKE)
+        runCurrent()
 
-        dataSourceRepo.setPreference(DataSourcePreference.SIMULATED)
-        assertEquals(DataSourcePreference.SIMULATED, dataSourceRepo.preference.value)
+        assertEquals(DataSourcePreference.FAKE, viewModel.dataSourcePreference.value)
+        // Once, and with the new source in place, so that nothing is loaded from the old one again.
+        assertEquals(listOf(DataSourcePreference.FAKE), forecasts.sourceAtEachClear)
     }
 
     @Test
-    fun forecastCacheClear_doesNotTouchMapTileCache() {
-        // ForecastRepository.clearAllCaches() only clears in-memory forecast snapshots
-        // and DB-cached forecasts. Map tile caching is handled by MapLibre internally
-        // (file-based SQLite) and is never touched by ForecastRepository.
-        val forecastRepo = FakeForecastRepository()
-        assertTrue(
-            "clearAllCaches should only clear forecast data, not map tiles",
-            !forecastRepo.mapTileCacheCleared,
-        )
+    fun theSameDataSource_keepsTheForecasts() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.setDataSource(DataSourcePreference.REAL)
+
+        assertForecastsKept()
     }
 
     @Test
-    fun unitPreset_updatesWithoutClearingForecastCaches() {
-        val forecastRepo = FakeForecastRepository()
-        val vm = SettingsViewModel(
-            InMemoryDataSourceRepository(),
-            preferences,
-            forecastRepo,
-        )
+    fun units_changeAndKeepTheForecasts() = runTest {
+        val viewModel = viewModel()
 
-        vm.setUnitPreset(UnitPreset.IMPERIAL)
+        viewModel.setUnitPreset(UnitPreset.IMPERIAL)
 
-        assertEquals(UnitPreset.IMPERIAL, vm.unitPreset.value)
-        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+        assertEquals(UnitPreset.IMPERIAL, viewModel.unitPreset.value)
+        assertForecastsKept()
     }
 
     @Test
-    fun showLaunchSites_updatesWithoutClearingForecastCaches() {
-        val forecastRepo = FakeForecastRepository()
-        val vm = SettingsViewModel(
-            InMemoryDataSourceRepository(),
-            preferences,
-            forecastRepo,
-        )
+    fun launchSites_areHiddenAndKeepTheForecasts() = runTest {
+        val viewModel = viewModel()
 
-        vm.setShowLaunchSites(false)
+        viewModel.setShowLaunchSites(false)
 
-        assertEquals(false, vm.showLaunchSites.value)
-        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+        assertEquals(false, viewModel.showLaunchSites.value)
+        assertForecastsKept()
     }
 
     @Test
-    fun showFoehn_isOnByDefaultAndUpdatesWithoutClearingForecastCaches() {
-        val forecastRepo = FakeForecastRepository()
-        val vm = SettingsViewModel(
-            InMemoryDataSourceRepository(),
-            preferences,
-            forecastRepo,
-        )
-        assertEquals(true, vm.showFoehn.value)
+    fun foehn_isOnByDefaultAndTurningItOffKeepsTheForecasts() = runTest {
+        val viewModel = viewModel()
+        assertEquals(true, viewModel.showFoehn.value)
 
-        vm.setShowFoehn(false)
+        viewModel.setShowFoehn(false)
 
-        assertEquals(false, vm.showFoehn.value)
-        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+        assertEquals(false, viewModel.showFoehn.value)
+        assertForecastsKept()
     }
 
     @Test
-    fun startWithFavorites_updatesWithoutClearingForecastCaches() {
-        val forecastRepo = FakeForecastRepository()
-        val vm = SettingsViewModel(
-            InMemoryDataSourceRepository(),
-            preferences,
-            forecastRepo,
-        )
+    fun startWithFavorites_changesAndKeepsTheForecasts() = runTest {
+        val viewModel = viewModel()
 
-        vm.setStartWithFavorites(false)
+        viewModel.setStartWithFavorites(false)
 
-        assertEquals(false, vm.startWithFavorites.value)
-        assertEquals(0, forecastRepo.clearAllCachesCallCount)
+        assertEquals(false, viewModel.startWithFavorites.value)
+        assertForecastsKept()
     }
 
-    private class FakeForecastRepository : ForecastRepository {
-        var clearAllCachesCallCount = 0
-        var mapTileCacheCleared = false // Always false: map tiles are external
+    private fun viewModel() = SettingsViewModel(dataSources, userPreferences(FakeSharedPreferences()), forecasts)
+        .also { viewModelStore.put("settings", it) }
+
+    private fun TestScope.assertForecastsKept() {
+        runCurrent()
+        assertEquals(emptyList<DataSourcePreference>(), forecasts.sourceAtEachClear)
+    }
+
+    private inner class ClearedForecasts : ForecastRepository {
+        val sourceAtEachClear = mutableListOf<DataSourcePreference>()
 
         override suspend fun loadForecast(
             place: SavedPlace,
@@ -141,7 +134,7 @@ class SettingsViewModelTest {
             flowOf(snapshot)
 
         override suspend fun clearAllCaches() {
-            clearAllCachesCallCount++
+            sourceAtEachClear += dataSources.preference.value
         }
     }
 }
