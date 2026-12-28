@@ -23,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The point that the dialog understood stands under the coordinates before it is saved. */
+/** The point that the dialog understood stands in the place of the help before it is saved. */
 @RunWith(AndroidJUnit4::class)
 class ManualFavoriteDialogTest {
     @get:Rule
@@ -51,14 +51,14 @@ class ManualFavoriteDialogTest {
     fun theUnderstoodPoint_needsNoName_andDoesNotMoveTheButtons() {
         setDialog()
         val saveTop = saveTop()
-        assertShowsNothing()
+        assertShowsTheHelp()
 
         type(R.string.label_coordinates, "47.3769, 8.5417")
         assertShows("47.3769° N, 8.5417° E")
         assertEquals(saveTop, saveTop())
 
         type(R.string.label_coordinates, "47.3769, 8.5417, 1200")
-        assertShowsNothing()
+        assertShowsTheHelp()
         assertEquals(saveTop, saveTop())
     }
 
@@ -72,6 +72,7 @@ class ManualFavoriteDialogTest {
         composeRule.onNode(hasText(text(label)) and hasSetTextAction()).performTextReplacement(value)
 
     private fun assertShows(point: String) {
+        help().assertDoesNotExist()
         line().assertIsDisplayed().assertTextEquals(point, includeEditableText = false)
         assertEquals(
             listOf("${text(R.string.label_coordinates)}: $point"),
@@ -79,11 +80,14 @@ class ManualFavoriteDialogTest {
         )
     }
 
-    private fun assertShowsNothing() {
+    private fun assertShowsTheHelp() {
+        help().assertIsDisplayed()
         val semantics = line().fetchSemanticsNode().config
         assertNull(semantics.getOrNull(SemanticsProperties.Text))
         assertNull(semantics.getOrNull(SemanticsProperties.ContentDescription))
     }
+
+    private fun help() = composeRule.onNodeWithText(text(R.string.manual_favorite_coordinates_help))
 
     private fun line() = composeRule.onNodeWithTag(MapTestTags.MANUAL_FAVORITE_UNDERSTOOD)
 
