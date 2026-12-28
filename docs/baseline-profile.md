@@ -11,7 +11,10 @@ background after the first starts.
   generator.
 - The profile keeps only the app's own classes and `kotlinx.*` (the `filter` in
   `app/build.gradle.kts`): AndroidX and Compose ship their own profiles, which AGP merges into the
-  app's, and the filter holds the committed file under the repository's 1 MiB file limit.
+  app's, and the filter holds the committed file under the repository's 1.5 MiB file limit.
+- The text file is only the build's input. The APK ships `assets/dexopt/baseline.prof`, a compressed
+  binary of class and method indices in the minified dex, about 13 KB; ART uses it while it is
+  under 1.5 MB.
 - `baselineprofile/` is the generator: a `com.android.test` module with the
   `androidx.baselineprofile` plugin and one journey, `BaselineProfileGenerator`, that starts the
   app, switches to the bundled simulated forecast, opens the Launch sites and Recent sheets from

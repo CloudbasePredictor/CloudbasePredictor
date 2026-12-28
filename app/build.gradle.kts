@@ -174,7 +174,7 @@ baselineProfile {
     mergeIntoMain = true
     automaticGenerationDuringBuild = false
     // AndroidX and Compose ship their own profiles, which AGP merges; keeping only these packages
-    // holds the committed file under the repository's 1 MiB file limit.
+    // holds the committed file under the repository's 1.5 MiB file limit.
     filter {
         include("com.cloudbasepredictor.**")
         include("kotlinx.**")
