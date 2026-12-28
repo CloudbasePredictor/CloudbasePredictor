@@ -133,6 +133,13 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
     "manual-favorite inputs are focusable",
     manualNameInput?.backendDOMNodeId !== undefined && manualCoordinatesInput?.backendDOMNodeId !== undefined,
   );
+  // The point understood shows under the field before it is saved.
+  const understoodLine = () => evaluate(client, `(() => {
+    const line = document.querySelector("[data-testid=manual-favorite-understood]");
+    const save = document.querySelector(".cloudbase-map-manual-save");
+    return { text: line.textContent, saveY: save.getBoundingClientRect().y };
+  })()`);
+  const lineBefore = await understoodLine();
   await exerciseTextInput(client, manualNameInput.backendDOMNodeId, MOCK_LOCATION.name);
   await exerciseTextInput(
     client,
@@ -149,6 +156,15 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
     manualInputValues.name === MOCK_LOCATION.name &&
       manualInputValues.coordinates === `${MOCK_LOCATION.latitude}, ${MOCK_LOCATION.longitude}`,
     JSON.stringify(manualInputValues),
+  );
+  const lineAfter = await understoodLine();
+  check(
+    "manual-favorite form shows the understood point and keeps Save in its place",
+    lineBefore.text === "" &&
+      lineAfter.text ===
+        `${MOCK_LOCATION.latitude.toFixed(4)}° N, ${MOCK_LOCATION.longitude.toFixed(4)}° E` &&
+      lineAfter.saveY === lineBefore.saveY,
+    JSON.stringify({ lineBefore, lineAfter }),
   );
 
   await clickAccessibleControl(client, "Save", config.browser.interactionTimeoutMillis);
