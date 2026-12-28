@@ -6,6 +6,7 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
+import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
@@ -82,6 +83,7 @@ internal object ForecastViewModelFixtures {
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
         recentPlaces: RecentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
         foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
+        forecastModes: ForecastModeRepository = InMemoryForecastModeRepository(),
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -89,7 +91,7 @@ internal object ForecastViewModelFixtures {
             override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
             override suspend fun deleteFavorite(placeId: String) = favoriteWritesSucceed
         },
-        forecastModeRepository = InMemoryForecastModeRepository(),
+        forecastModeRepository = forecastModes,
         userPreferences = preferences,
         forecastViewportRepository = object : ForecastViewportRepository {
             override val visibleTopAltitudeKm = MutableStateFlow(4f)

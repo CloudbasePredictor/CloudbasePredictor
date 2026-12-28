@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -133,6 +134,7 @@ class RecentPlacesRouteTest {
             placesOverviewSource = NoPlacesOverviewSource,
             clock = { NOW },
             userPreferences = preferences,
+            forecastModeRepository = InMemoryForecastModeRepository(),
             stringResources = AndroidStringResources(ApplicationProvider.getApplicationContext()),
         ).also { viewModels.put("places", it) }
         val opened = mutableListOf<String?>()
