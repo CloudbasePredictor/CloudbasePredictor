@@ -528,7 +528,8 @@ still gets one, and `verify-snapshot.mjs` rebuilds it to check the published fil
 ParaglidingEarth holds some names and descriptions in a broken encoding ("Ã–tztal"
 for "Ötztal"). The build and the restore repair them (`repair-encoding.mjs`), and
 `verify-snapshot.mjs` refuses a snapshot that still has one. A restore that repairs
-gives new hashes to the changed tiles, and keeps `generatedAt`.
+gives new hashes to the changed tiles and moves `generatedAt` on by a second, because
+the Android app uses a stored name index only when it is newer than its own.
 
 `verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
 was produced, so a near-empty map cannot be published either way.

@@ -11,7 +11,7 @@
 // dataset stays visible and check-deployed-freshness.mjs can report a dataset that is not refreshed.
 // The name index is rebuilt from the verified tiles (name-index.mjs), so a snapshot published before the
 // index existed, or with an older index format, still yields a complete snapshot. Texts in a broken encoding are
-// repaired as in a new build (repair-encoding.mjs), with new hashes for their tiles.
+// repaired as in a new build (repair-encoding.mjs), with new hashes for their tiles and `generatedAt` a second later.
 //
 // Nothing is written unless the whole snapshot was downloaded and verified.
 

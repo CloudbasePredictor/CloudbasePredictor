@@ -115,7 +115,9 @@ function datasetIdOf(tiles) {
 
 /**
  * Repairs the texts of a published snapshot `{ manifest, tiles }`, as `buildSnapshot` does with new data. The
- * manifest then names the repaired tiles and keeps its `generatedAt`. A sound snapshot is returned as it is.
+ * manifest then names the repaired tiles, and its `generatedAt` moves on by a second: the Android app uses a
+ * stored name index only when it is newer than the one of the APK, and the age of the data stays true. A sound
+ * snapshot is returned as it is.
  */
 export function repairSnapshot(snapshot) {
   const tiles = snapshot.tiles.map((tile) => {
@@ -129,7 +131,9 @@ export function repairSnapshot(snapshot) {
     if (json === snapshot.tiles[index].json) return entry;
     return { ...entry, bytes: Buffer.byteLength(json, "utf8"), sha256: sha256(json) };
   });
-  return { ...snapshot, manifest: { ...snapshot.manifest, datasetId: datasetIdOf(tiles), tiles: manifestTiles }, tiles };
+  const generatedAt = new Date(Date.parse(snapshot.manifest.generatedAt) + 1000).toISOString();
+  const manifest = { ...snapshot.manifest, datasetId: datasetIdOf(tiles), generatedAt, tiles: manifestTiles };
+  return { ...snapshot, manifest, tiles };
 }
 
 /**

@@ -11,7 +11,9 @@ import { withNameIndex } from "./name-index.mjs";
 import { repairText, repairTexts } from "./repair-encoding.mjs";
 import { verifySnapshot } from "./verify-snapshot.mjs";
 
-const CASES_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "encoding-repair-cases.json");
+const DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const CASES_PATH = path.join(DIRECTORY, "fixtures", "encoding-repair-cases.json");
+const NAMES_PATH = path.join(DIRECTORY, "../../app/src/main/assets/launch-sites/names.tsv");
 const cases = JSON.parse(await readFile(CASES_PATH, "utf8"));
 
 function siteCollection(name) {
@@ -28,6 +30,27 @@ for (const { why, texts } of cases.broken) {
 test("a sound text stays as it is, also what a repair gave", () => {
   const repaired = cases.broken.flatMap(({ texts }) => texts.map((text) => text.repaired));
   for (const text of [...cases.sound, ...repaired]) assert.equal(repairText(text), text);
+});
+
+test("a capital before a letter of Windows-1252 stays in every word", () => {
+  for (let code = 0xc0; code < 0xe0; code += 1) {
+    for (const letter of "ŠŽŒŸšžœƒ") {
+      const pair = String.fromCharCode(code) + letter;
+      for (const text of [`KA${pair}NA`, `KA${pair}`, `KA${pair} 500 m`]) assert.equal(repairText(text), text);
+      // No word begins with "Ã".
+      if (pair[0] !== "Ã") assert.equal(repairText(`${pair}NA`), `${pair}NA`);
+    }
+  }
+});
+
+test("the names of the bundled snapshot stay as they are, also in capitals", async () => {
+  const names = await readFile(NAMES_PATH, "utf8");
+  const rows = names.split("\n").filter((line) => line !== "" && !line.startsWith("#"));
+  assert.ok(rows.length > 10_000);
+  for (const row of rows) {
+    const name = row.split("\t")[4];
+    for (const text of [name, name.toUpperCase()]) assert.equal(repairText(text), text);
+  }
 });
 
 test("only texts change in a nested value", () => {
@@ -54,7 +77,11 @@ test("a published snapshot with broken texts becomes the one a new build gives",
 
   const repaired = withNameIndex(repairSnapshot(broken));
 
-  assert.deepEqual(repaired.manifest, sound.manifest);
+  const { generatedAt } = sound.manifest;
+  assert.deepEqual({ ...repaired.manifest, generatedAt }, sound.manifest);
+  // Later as a text too: the app compares the texts.
+  assert.ok(repaired.manifest.generatedAt > generatedAt);
+  assert.equal(Date.parse(repaired.manifest.generatedAt) - Date.parse(generatedAt), 1000);
   assert.equal(repaired.tiles[0].json, tile.json);
   assert.equal(repairSnapshot(repaired), repaired);
 
