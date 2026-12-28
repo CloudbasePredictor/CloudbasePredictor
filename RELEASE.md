@@ -259,7 +259,7 @@ node scripts/launch-sites/build-snapshot.mjs \
 node scripts/launch-sites/verify-snapshot.mjs \
   webApp/src/wasmJsMain/resources/data/launch-sites \
   --min-sites 1
-BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
+BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
 # The full gate, 3 to 6 minutes; add --only <name> to repeat one scenario (docs/web-release-gates.md)
 CHROME_BIN=/path/to/chrome node scripts/web/check-browser-release.mjs

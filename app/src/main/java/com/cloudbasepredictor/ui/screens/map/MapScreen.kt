@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -216,12 +217,14 @@ fun MapScreen(
     places: MapPlacesState = MapPlacesState(),
     modifier: Modifier = Modifier,
     nearMe: NearMeState = rememberNearMeState(),
+    /** Why the map could not be loaded; null while it loads and once it shows. */
+    mapLoadErrorState: MutableState<String?> = rememberSaveable { mutableStateOf(null) },
 ) {
     val context = LocalContext.current
     val unavailableMessage = stringResource(R.string.map_unavailable_message)
     val scope = rememberCoroutineScope()
     var mapRetryKey by rememberSaveable { mutableIntStateOf(0) }
-    var mapLoadError by rememberSaveable { mutableStateOf<String?>(null) }
+    var mapLoadError by mapLoadErrorState
     var hasLocationPermission by remember { mutableStateOf(context.hasAnyLocationPermission()) }
 
     LaunchedEffect(mapLoadError) {
@@ -517,18 +520,6 @@ fun MapScreen(
             }
         }
 
-        if (mapLoadError != null) {
-            MapUnavailableCard(
-                onRetry = {
-                    mapLoadError = null
-                    mapRetryKey++
-                },
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(16.dp),
-            )
-        }
-
         if (pane?.isFollowedByForecast == true) MapCrosshair(modifier = Modifier.align(Alignment.Center))
 
         // System bars draw theme-coloured icons over the map; the scrims keep them visible.
@@ -575,19 +566,38 @@ fun MapScreen(
             timer = { if (pane != null) ForecastMapTimer(pane.loader.timer, pane.loader.loads.nowMillis) },
             card = {
                 val nearMeCard = nearMe.card(nearMeTexts)
-                if (nearMeCard != null) {
-                    MapNearMeCard(card = nearMeCard, onAction = ::onNearMeAction, onDismiss = nearMe::dismiss)
+                val shownPlace = uiState.selectedPlace.takeIf { pane == null }
+                // In a pane the place of the forecast is always selected; only a tap shows its launch site.
+                val shownFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
+                    pane == null || pane.isAtForecast(uiState.selectedPlace) || selection.selectedLaunchSite != null
+                }
+                val card = @Composable {
+                    if (nearMeCard != null) {
+                        MapNearMeCard(card = nearMeCard, onAction = ::onNearMeAction, onDismiss = nearMe::dismiss)
+                    } else {
+                        MapSelectionCards(
+                            selectedPlace = shownPlace,
+                            selectedLaunchSite = selection.selectedLaunchSite,
+                            selectedFavoriteLaunchSite = shownFavoriteLaunchSite,
+                            onOpenForecast = onOpenForecast.takeIf { pane == null },
+                            onDismissSelection = onDismissSelection,
+                        )
+                    }
+                }
+                if (mapLoadError == null) {
+                    card()
                 } else {
-                    MapSelectionCards(
-                        selectedPlace = uiState.selectedPlace.takeIf { pane == null },
-                        selectedLaunchSite = selection.selectedLaunchSite,
-                        // In a pane the place of the forecast is always selected; only a tap shows its launch site.
-                        selectedFavoriteLaunchSite = markerLayerData.selectedFavoriteLaunchSite.takeIf {
-                            pane == null || pane.isAtForecast(uiState.selectedPlace) ||
-                                selection.selectedLaunchSite != null
+                    MapUnavailableCards(
+                        onRetry = {
+                            mapLoadError = null
+                            mapRetryKey++
                         },
-                        onOpenForecast = onOpenForecast.takeIf { pane == null },
-                        onDismissSelection = onDismissSelection,
+                        // In a pane the card of a selection only describes the place of the open forecast.
+                        isCardFirst = nearMeCard != null || pane == null,
+                        card = card.takeIf {
+                            nearMeCard != null || shownPlace != null || selection.selectedLaunchSite != null ||
+                                shownFavoriteLaunchSite != null
+                        },
                     )
                 }
             },
