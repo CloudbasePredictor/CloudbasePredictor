@@ -157,6 +157,14 @@ android {
         }
     }
 
+    // The app has a language setting of its own. Split by language, a Play install would have only the
+    // languages of the device and show any other choice in English.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -182,7 +190,7 @@ baselineProfile {
     mergeIntoMain = true
     automaticGenerationDuringBuild = false
     // AndroidX and Compose ship their own profiles, which AGP merges; keeping only these packages
-    // holds the committed file under the repository's 1 MiB file limit.
+    // holds the committed file under the repository's 1.5 MiB file limit.
     filter {
         include("com.cloudbasepredictor.**")
         include("kotlinx.**")

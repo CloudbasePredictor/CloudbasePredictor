@@ -166,6 +166,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Clear sky</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
     <string name="weather_fog">Fog</string>
     <string name="weather_drizzle">Drizzle</string>
     <string name="weather_rain">Rain</string>

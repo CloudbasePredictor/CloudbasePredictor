@@ -167,6 +167,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Cielo despejado</string>
     <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="weather_overcast">Cubierto</string>
     <string name="weather_fog">Niebla</string>
     <string name="weather_drizzle">Llovizna</string>
     <string name="weather_rain">Lluvia</string>
