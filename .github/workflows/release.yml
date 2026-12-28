@@ -63,7 +63,7 @@ jobs:
     with:
       snapshot: fixture
       dist-artifact: release-web-production
-      dist-retention-days: 1
+      dist-retention-days: 7
       reports-artifact: release-web-gate-reports
 
   # F-Droid builds the app from this tag; a non-free dependency or a bundled binary would make that

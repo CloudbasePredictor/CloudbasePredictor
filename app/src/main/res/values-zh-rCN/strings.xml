@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">收藏</string>
-    <string name="favorites_empty_message">还没有收藏。点击预报界面上的星标即可保存地点。</string>
     <string name="dialog_title_add_manual_favorite">手动添加收藏</string>
     <string name="label_coordinates">坐标</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>

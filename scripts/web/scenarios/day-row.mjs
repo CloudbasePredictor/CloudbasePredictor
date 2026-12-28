@@ -50,8 +50,16 @@ export async function exerciseDayRow(client, appUrl, apiMocks) {
   const lateNodes = await openDay(9, { width: 360, height: 740 });
   const lateDays = findDays(lateNodes);
   check("every day is in the accessibility tree", lateDays.length === 14, `${lateDays.length} days`);
-  const late = await nodeBounds(client, lateDays[9].backendDOMNodeId, "border");
-  check("360x740 link to a late day shows its chip", isWhole(late, 360), JSON.stringify(late));
+  // The row starts at today and glides to the day of the link once the forecast is there.
+  let late;
+  await checkEventually(
+    "360x740 link to a late day shows its chip",
+    async () => {
+      late = await requiredBounds(client, "day of the link", (nodes) => findDays(nodes)[9], "border");
+      return late;
+    },
+    (bounds) => isWhole(bounds, 360),
+  );
   const [, lateDate] = lateDays[9].name.match(/(\d+ \w+)$/u);
   const chartName = findChart(lateNodes, rendererName)?.name;
   check("the chart tells a screen reader the shown day", chartName?.startsWith(`${lateDate} in `), chartName);

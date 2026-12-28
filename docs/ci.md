@@ -12,7 +12,7 @@ pull request cancels its unfinished run.
 |---|---|
 | `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
-| `Web` | `web-verify.yml`: the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis, the production bundle, browser release gates and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
+| `Web` | `web-verify.yml`, side by side: `tests` (the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis) and `build` (the production bundle); after `build`, on its artifact, the browser release gate in two shards and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `F-Droid scanner` | `fdroid-scan.yml`: F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), which refuses non-free dependencies, bundled binaries and archives. It downloads fdroidserver from PyPI and the current signatures from GitLab Pages (three attempts); when a download fails the job fails without a scan, so re-run it. F-Droid's build is not part of it: see `fdroid` below |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
 | `Required checks` | passes only when every job above passed (`Dependency review` may be skipped outside pull requests); the only status check the `master` ruleset requires |
@@ -28,6 +28,34 @@ browser does, where a failed fetch is an `Error`; Android reports every `Error` 
 `CodeQL` (`codeql.yml`) analyses the workflows and the JavaScript tooling for every pull request and
 weekly. Its results go to the Security tab; it is not part of `Required checks`.
 
+## Static analysis baselines
+
+A `detekt-baseline.xml` of a module and `app/lint-baseline.xml` hold the findings that somebody accepted.
+In a pull request the `Repository` job (`scripts/ci/check-baselines.mjs`) fails when a baseline has an entry
+that the base branch does not have, also when another entry left. Fix the finding; to accept it, write a line
+of its own in the message of any commit of the branch (an empty commit will do), with the file, the number of
+its new entries and the reason:
+
+```text
+Baseline-growth: app/detekt-baseline.xml 2 the parser reads better in one function
+```
+
+- The number must be the one the job reports for the whole branch, so a line does not cover later entries.
+- A function that was renamed, code that moved to another module and a baseline that moved count as new.
+- Pushes to `master` are not checked: the pull request was.
+
+After a fix or a change of the rules, generate the baselines again. Deleting them first leaves nothing of the
+old ones behind. The check reads committed files only:
+
+```bash
+rm app/detekt-baseline.xml app/lint-baseline.xml engine/detekt-baseline.xml \
+  shared/detekt-baseline.xml webApp/detekt-baseline.xml
+./gradlew :app:detektBaseline :engine:detektBaseline :shared:detektBaseline :webApp:detektBaseline
+./gradlew :app:updateLintBaseline
+git commit -am "Generate the baselines again"
+node scripts/ci/check-baselines.mjs origin/master
+```
+
 ## Periodic checks (`.github/workflows/periodic.yml`)
 
 Runs on `master` every four hours and is skipped when the head commit already passed a scheduled
@@ -40,7 +68,7 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `instrumented` | the instrumented suite (`:app:connectedInstrumentationTest`) on an API 34 emulator. `LargeScreenLayoutTest` renders the real app shell in the windows of phones on their side, foldables, tablets and a split screen (`testutil/LargeWindow.kt`) with `DeviceConfigurationOverride.WindowSize`, the device turned to the window's orientation, and checks the layout the window asks for: the rail, the panes, the controls inside their pane, the chart height, the place name and the system bars |
 | `instrumented-16kb` | the same suite on an API 36 emulator with 16 KB memory pages |
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
-| `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The images with the real map are shown but not compared, since its tiles arrive at different times. The report never fails the job |
+| `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The one image with the real map, `map_selected_point.png`, is shown but not compared, since its tiles arrive at different times. The report never fails the job |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact, with the same report as `design-screenshots-report` |
 | `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `fdroid` | the F-Droid scanner of every pull request (`fdroid-scan.yml`) again, with the signatures of the day, and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
@@ -171,17 +199,20 @@ and Gradle rechecks such misses once its 24-hour cache of them expires, even wit
 
 ## Gradle cache
 
-The jobs `unit-tests` and `release-rehearsal` of `android-verify.yml` and `verify-web` of
+The jobs `unit-tests` and `release-rehearsal` of `android-verify.yml` and `tests` of
 `web-verify.yml` each restore a Gradle user home of their own (`~/.gradle/caches` and
-`~/.gradle/wrapper`, `actions/cache`) under the key `gradle-<job>-<hash>`, where the hash covers the
-build files (`*.gradle*`, `gradle-wrapper.properties`, the version catalog). `setup-gradle` runs with
+`~/.gradle/wrapper`, `actions/cache`) under the key `gradle-<job>-<hash>` (`gradle-verify-web-<hash>`
+for `tests`), where the hash covers the build files (`*.gradle*`, `gradle-wrapper.properties`, the
+version catalog). `setup-gradle` runs with
 its cache off. Only successful jobs on `master` save an entry, once per key: a failed run would pin an
 incomplete one until the build files change. A pull request restores the entry of its base and saves
 nothing, and one that changes a build file starts empty, as there is no fallback key. The other Gradle
 jobs only restore: `static-analysis` the entry of `release-rehearsal`, which resolves lint as well (it
 adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
-`unit-tests`, `release-smoke` that of `release-rehearsal`, and `open-meteo-check.yml` that of
-`verify-web`. The signed release build restores nothing. A push to `master` runs `verify-web` twice
+`unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml` and
+`open-meteo-check.yml` that of `tests`, which adds the Binaryen archive for `build` before it saves; an
+entry of its own for `build` would take another GB.
+The signed release build restores nothing. A push to `master` runs `web-verify.yml` twice
 (`ci.yml` and `web-deploy.yml`); after a build file change the second one to finish cannot save the
 same key and logs a warning that can be ignored.
 

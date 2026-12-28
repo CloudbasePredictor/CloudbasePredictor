@@ -5,6 +5,7 @@
 //   --only NAME[,NAME...]  these scenarios alone
 //   --list                 the names of the scenarios
 //   --jobs N               so many at a time (also WEB_GATE_JOBS)
+//   --shard I/N            the I-th of N parts that take about equally long; together they are the full gate
 
 import { parseGateArguments } from "./lib/gate-runner.mjs";
 

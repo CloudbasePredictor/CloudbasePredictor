@@ -7,6 +7,8 @@
 # - zizmor auditor pass, restricted to secrets-outside-env: a secret may be read only by a job
 #   that names an environment (the signing secrets live in the `release` environment).
 #   Ignore comments do not apply to this pass.
+# - no job of a called workflow has an `if` or `continue-on-error`: the caller counts a skipped job, or a
+#   failed one that may fail, as passed.
 # - shellcheck over every tracked or new *.sh file.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -31,6 +33,13 @@ jq -e -r '[.[] | select(.ident == "secrets-outside-env") | .locations[]
     | select(.symbolic.kind == "Primary")
     | "::error file=\(.symbolic.key.Local.given_path // .symbolic.key.Local.verbatim_path // "?"),line=\(.concrete.location.start_point.row + 1)::secret used outside an environment"]
   | if length == 0 then empty else .[] end' <<<"$findings" && status=1
+
+echo "== jobs of called workflows"
+mapfile -t called < <(grep -l '^  workflow_call:' .github/workflows/*.yml)
+if grep -nHE '^    (if|continue-on-error):' "${called[@]}"; then
+  printf '::error::a job of a called workflow has an if or continue-on-error; skipped or failed it would count as passed\n'
+  status=1
+fi
 
 echo "== shellcheck"
 mapfile -d '' scripts < <(git ls-files -z --cached --others --exclude-standard -- '*.sh')

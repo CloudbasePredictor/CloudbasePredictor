@@ -48,7 +48,6 @@
 
     <!-- FavoritesSheet -->
     <string name="dialog_title_favorites">Избранное</string>
-    <string name="favorites_empty_message">Пока нет избранного. Нажмите на звёздочку на экране прогноза, чтобы сохранить место.</string>
     <string name="dialog_title_add_manual_favorite">Добавить избранное вручную</string>
     <string name="label_coordinates">Координаты</string>
     <string name="manual_favorite_coordinates_placeholder">47.3769, 8.5417</string>

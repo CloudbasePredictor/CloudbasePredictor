@@ -439,18 +439,32 @@ export async function clickBackendNode(client, backendDOMNodeId) {
   }
 }
 
+/**
+ * The bounds of the control once it has a size: one that slides in from outside the page is known before, as an empty
+ * box in the corner of the page, where a click would hit something else.
+ */
+async function shownBounds(client, name, timeoutMillis) {
+  const deadline = performance.now() + timeoutMillis;
+  do {
+    const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), { timeoutMillis });
+    if (bounds?.width > 0 && bounds.height > 0) return bounds;
+    await delay(50);
+  } while (performance.now() < deadline);
+  throw new Error(`${name} control did not show within ${timeoutMillis} ms`);
+}
+
 /** Clicks what is on top at the control's place, unlike clickAccessibleControl, which calls click(). */
 export async function clickControlWithMouse(client, name, timeoutMillis) {
   await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
   await waitForBrowserPaint(client);
-  const bounds = await findBounds(client, (nodes) => findAccessibleControl(nodes, name), { timeoutMillis });
-  if (bounds === null) throw new Error(`${name} control did not complete within ${timeoutMillis} ms`);
+  const bounds = await shownBounds(client, name, timeoutMillis);
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
 }
 
-/** The same in a list that has just opened: a click while it still moves in can miss it and close it. */
+/** The same in a list or a chart that has just opened: a click while it still moves in can miss it or close the list. */
 export async function clickRestingControlWithMouse(client, name, timeoutMillis) {
   await waitForAccessibleControl(client, name, timeoutMillis, `${name} control`);
+  await shownBounds(client, name, timeoutMillis);
   const bounds = await settledReading(client, () => requiredBounds(client, name));
   await clickPoint(client, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
 }

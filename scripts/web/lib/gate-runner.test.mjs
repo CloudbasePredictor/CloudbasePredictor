@@ -9,6 +9,7 @@ import {
   parseJobs,
   runScenarios,
   selectScenarios,
+  selectShard,
   summarizeForJob,
 } from "./gate-runner.mjs";
 
@@ -16,18 +17,19 @@ const PASSED = Object.freeze({ passed: true, failures: [] });
 const failedWith = (...failures) => ({ passed: false, failures });
 
 test("without arguments the gate runs everything", () => {
-  assert.deepEqual(parseGateArguments([]), { configPath: undefined, only: [], list: false, jobs: undefined });
+  assert.deepEqual(parseGateArguments([]), { configPath: undefined, only: [], list: false, jobs: undefined, shard: undefined });
 });
 
 test("the arguments name a configuration, scenarios and the number at a time", () => {
   assert.deepEqual(
-    parseGateArguments(["other.json", "--only", "touch, foehn", "--only", "panes", "--jobs", "2", "--list"]),
-    { configPath: "other.json", only: ["touch", "foehn", "panes"], list: true, jobs: 2 },
+    parseGateArguments(["other.json", "--only", "touch, foehn", "--only", "panes", "--jobs", "2", "--list", "--shard", "2/3"]),
+    { configPath: "other.json", only: ["touch", "foehn", "panes"], list: true, jobs: 2, shard: { index: 2, count: 3 } },
   );
 });
 
 test("a mistake in the arguments is an error, not a full run", () => {
-  for (const argv of [["--onyl", "touch"], ["--only"], ["--only", "--list"], ["--only", ","], ["--jobs", "0"], ["a", "b"]]) {
+  for (const argv of [["--onyl", "touch"], ["--only"], ["--only", "--list"], ["--only", ","], ["--jobs", "0"], ["a", "b"],
+    ["--shard", "0/2"], ["--shard", "3/2"], ["--shard", "1"], ["--shard", "1/0"]]) {
     assert.throws(() => parseGateArguments(argv), argv.join(" "));
   }
   assert.throws(() => parseJobs("two", "WEB_GATE_JOBS"), /WEB_GATE_JOBS/);
@@ -38,6 +40,22 @@ test("scenarios are chosen by name, and an unknown name lists the known ones", (
   assert.deepEqual(selectScenarios(all, []), all);
   assert.deepEqual(selectScenarios(all, ["c", "a"]), [{ name: "a" }, { name: "c" }]);
   assert.throws(() => selectScenarios(all, ["a", "d"]), /Unknown scenario: d\.[\s\S]*a\nb\nc/);
+});
+
+test("the shards of the gate run every scenario exactly once and take about equally long", () => {
+  const longest = Math.max(...SCENARIOS.map(({ seconds }) => seconds));
+  for (const count of [1, 2, 3]) {
+    const shards = Array.from({ length: count }, (_, at) => selectShard(SCENARIOS, { index: at + 1, count }));
+    assert.deepEqual(shards.flat().map(({ name }) => name).sort(), SCENARIOS.map(({ name }) => name).sort());
+    const totals = shards.map((shard) => shard.reduce((sum, { seconds }) => sum + seconds, 0));
+    assert.ok(Math.max(...totals) - Math.min(...totals) <= longest / 4, totals.join(", "));
+  }
+});
+
+test("a shard keeps the order, and a scenario of unknown length counts as an average one", () => {
+  const all = [{ name: "new" }, { name: "short", seconds: 5 }, { name: "long", seconds: 60 }, { name: "middle", seconds: 30 }];
+  const names = (index) => selectShard(all, { index, count: 2 }).map(({ name }) => name);
+  assert.deepEqual([names(1), names(2)], [["long"], ["new", "short", "middle"]]);
 });
 
 test("the scenarios of the gate have names of their own", () => {

@@ -5,7 +5,7 @@ import { MOCK_LOCATION, TERRAIN_STORAGE_KEY, config } from "../lib/config.mjs";
 import { advancePageClock } from "../lib/page-clock.mjs";
 import {
   accessibilitySnapshot,
-  clickControlWithMouse,
+  clickRestingControlWithMouse,
   evaluate,
   findAccessibleControl,
   findAccessibleNode,
@@ -109,7 +109,8 @@ export async function exerciseMissingTerrain(client, appUrl, apiMocks) {
   await delay(500);
   check("the message is not repeated", !(await readings()).message);
 
-  await clickControlWithMouse(client, WITHOUT_TERRAIN, timeout);
+  // The mark slides in with its chart.
+  await clickRestingControlWithMouse(client, WITHOUT_TERRAIN, timeout);
   await checkEventually(
     "a click on the mark opens the help that names the missing terrain",
     async () => findAccessibleNode(await accessibilitySnapshot(client), TERRAIN_ROW) !== undefined,

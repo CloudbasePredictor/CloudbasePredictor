@@ -2,17 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:BrowserLocalStorageKeyValueStorage.kt:BrowserLocalStorageKeyValueStorage$private fun migrateLegacySettingsIfNeeded</ID>
-    <ID>FunctionNaming:WebMapDestination.wasmJs.kt:@Composable internal actual fun WebMapDestination</ID>
-    <ID>FunctionNaming:WebMapDestination.wasmJs.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable private fun WebMapSurface</ID>
-    <ID>FunctionNaming:WebMapDestination.wasmJs.kt:@Preview @Composable private fun WebMapDestinationPreview</ID>
-    <ID>FunctionNaming:WebMapModels.kt:@Composable internal expect fun WebMapDestination</ID>
-    <ID>FunctionNaming:WebMapModels.kt:@Preview @Composable private fun WebMapModelsPreview</ID>
     <ID>LongMethod:WebForecastDestination.kt:@Composable fun WebForecastDestination</ID>
     <ID>MatchingDeclarationName:WebForecastPresentation.kt:WebForecastPresentationInput</ID>
     <ID>MatchingDeclarationName:WebMapStyles.kt:WebMapStyle</ID>
     <ID>ThrowsCount:BrowserLocalStorageKeyValueStorage.kt:DurableLocalStorageKeyValueStorage$private fun writeState</ID>
-    <ID>ThrowsCount:BrowserLocalStorageKeyValueStorage.kt:private fun decodeUserState: UserState</ID>
     <ID>TooManyFunctions:MapLibreInterop.kt:com.cloudbasepredictor.web.map.MapLibreInterop.kt</ID>
     <ID>TooManyFunctions:WebMapDestination.wasmJs.kt:MapLibreBinding</ID>
   </CurrentIssues>

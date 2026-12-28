@@ -3,6 +3,7 @@ package com.cloudbasepredictor.ui.screens.map
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
@@ -30,7 +31,7 @@ class FavoritesDialogsState internal constructor(
     internal var sharedPlaceOpenedFrom by mutableStateOf(sharedPlaceOpenedFrom)
 
     /** The number of the last received link that the list has seen; a newer one is asked at once. */
-    internal var seenSharedLink by mutableStateOf(seenSharedLink)
+    internal var seenSharedLink by mutableIntStateOf(seenSharedLink)
 
     /** The list opens by itself only at the start of the app, never in the middle of the user's work. */
     internal var isStartOver by mutableStateOf(isStartOver)
