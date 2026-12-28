@@ -169,7 +169,7 @@ async function renderPictures() {
       const rawPath = join(workDirectory, `picture-${fileName}.png`);
       await page.screenshot({ path: rawPath });
       const outputPath = join(screenshotsDirectory, `${fileName}.png`);
-      // The best lossless compression keeps the map picture below the repository's 1 MiB file limit.
+      // The best lossless compression keeps the map picture below the repository's 1.5 MiB file limit.
       const compression = ["-define", "png:compression-level=9", "-define", "png:compression-filter=2"];
       magick([rawPath, "-alpha", "off", "-strip", ...compression, `PNG24:${outputPath}`]);
       copyFileSync(outputPath, join(fdroidDirectory, `${fileName}.png`));
