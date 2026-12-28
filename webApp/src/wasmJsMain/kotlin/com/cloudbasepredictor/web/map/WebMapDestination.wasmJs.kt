@@ -47,6 +47,7 @@ import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.mergeColocatedFavoriteLaunchSites
 import com.cloudbasepredictor.model.parseManualFavoriteInput
 import com.cloudbasepredictor.web.WebRouteState
+import com.cloudbasepredictor.web.forecast.withFavoriteName
 import com.cloudbasepredictor.web.i18n.LocalWebStrings
 import com.cloudbasepredictor.web.i18n.WebStrings
 import com.cloudbasepredictor.web.preferences.WebPreferencesState
@@ -88,6 +89,10 @@ internal actual fun WebMapDestination(
 ) {
     val strings = LocalWebStrings.current
     var selectedLocation by remember(routeState.location) { mutableStateOf(routeState.location) }
+    // A favorite that is renamed while it is selected takes its new name along.
+    LaunchedEffect(selectedLocation, favoritePlaces) {
+        selectedLocation = selectedLocation?.withFavoriteName(favoritePlaces)
+    }
     var selectedLaunchSite by remember { mutableStateOf<ParaglidingLaunchSite?>(null) }
     var launchSiteLocation by remember { mutableStateOf<PlaceLocation?>(null) }
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }

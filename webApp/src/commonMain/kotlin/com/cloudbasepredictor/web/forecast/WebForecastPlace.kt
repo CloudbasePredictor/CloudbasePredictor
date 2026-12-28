@@ -15,3 +15,9 @@ internal fun PlaceLocation.resolveWebForecastPlace(favoritePlaces: List<SavedPla
     val placeId = toSavedPlace().id
     return resolveForecastPlace(favoritePlaces.filter { it.id == placeId || it.name == ownName })
 }
+
+/** This location under the name of the favorite saved there, which may have been renamed since it was selected. */
+internal fun PlaceLocation.withFavoriteName(favoritePlaces: List<SavedPlace>): PlaceLocation {
+    val placeId = toSavedPlace().id
+    return favoritePlaces.firstOrNull { it.id == placeId }?.let { copy(name = it.name) } ?: this
+}

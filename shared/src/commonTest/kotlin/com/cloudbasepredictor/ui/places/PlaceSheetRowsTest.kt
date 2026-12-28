@@ -100,6 +100,8 @@ class PlaceSheetRowsTest {
         assertEquals(favorite, row.favorite)
         // Without the favorite they are two places again, and so they are with a favorite of their own each.
         assertEquals(listOf("Brauneck", "Brauneck, Bavaria"), rows(emptyList()).map { it.title })
+        // Neither is called a favorite any more.
+        assertEquals("Point 47.6631, 11.5217 · today, 16:00", rows(emptyList()).last().detail)
         assertEquals(listOf(neighbour, favorite), rows(listOf(favorite, neighbour)).map { it.favorite })
     }
 

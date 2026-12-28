@@ -4,6 +4,8 @@ import com.cloudbasepredictor.data.search.PlaceSearch
 import com.cloudbasepredictor.data.search.PlaceSearchState
 import com.cloudbasepredictor.data.search.SearchOrigin
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.PlaceSheetRowKind
@@ -400,9 +402,13 @@ class MapViewModelFavoriteFailureTest {
         favoritesLoaded: CompletableDeferred<Unit> = CompletableDeferred(Unit),
     ) = MapViewModel(
         placeRepository = object : PlaceRepository {
-            override fun observeFavoritePlaces() = flow { favoritesLoaded.await(); emit(favorites) }
+            private val stored = MutableStateFlow(favorites)
+            override fun observeFavoritePlaces() = flow { favoritesLoaded.await(); emitAll(stored) }
             override suspend fun saveFavoritePlace(place: SavedPlace): Boolean {
-                if (saveSucceeds) savedPlaces += place
+                if (saveSucceeds) {
+                    savedPlaces += place
+                    stored.value += place
+                }
                 return saveSucceeds
             }
             override suspend fun deleteFavorite(placeId: String) = saveSucceeds
