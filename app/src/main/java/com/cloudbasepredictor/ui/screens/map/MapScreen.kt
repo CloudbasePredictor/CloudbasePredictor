@@ -58,10 +58,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -113,6 +115,9 @@ fun MapRoute(
     onFavoritesClick: () -> Unit,
     hasNavigationRail: Boolean = false,
     pane: MapPane? = null,
+    /** The place of a forecast to go to and select, until [onPlaceShown]. */
+    placeToShow: PlaceLocation? = null,
+    onPlaceShown: () -> Unit = {},
     viewModel: MapViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -153,6 +158,11 @@ fun MapRoute(
         hasNavigationRail = hasNavigationRail,
         pane = pane,
         lastCamera = viewModel.lastCamera,
+        placeToShow = placeToShow,
+        onPlaceShown = { place ->
+            viewModel.selectForecastPlace(place)
+            onPlaceShown()
+        },
         places = MapPlacesState(
             recentPlaces = recentPlaces,
             altitudeUnit = displayUnits.altitude,
@@ -198,6 +208,9 @@ fun MapScreen(
     onVisibleBoundsChanged: (north: Double, south: Double, west: Double, east: Double, zoom: Double) -> Unit = { _, _, _, _, _ -> },
     hasNavigationRail: Boolean = false,
     pane: MapPane? = null,
+    /** The place of a forecast to go to, until [onPlaceShown], which selects it. */
+    placeToShow: PlaceLocation? = null,
+    onPlaceShown: (PlaceLocation) -> Unit = {},
     /** Where a map that comes back to the screen was. */
     lastCamera: MapCameraData? = null,
     places: MapPlacesState = MapPlacesState(),
@@ -393,12 +406,19 @@ fun MapScreen(
     // A row closed its sheet; the map flies to the place.
     LaunchedEffect(sheets.flyTarget) {
         val target = sheets.flyTarget ?: return@LaunchedEffect
-        cameraState.animateTo(
-            cameraState.position.copy(
-                target = Position(longitude = target.location.longitude, latitude = target.location.latitude),
-                zoom = cameraState.position.zoom.coerceAtLeast(SHEET_PLACE_MIN_ZOOM),
-            ),
-        )
+        cameraState.animateTo(cameraState.position.atPlace(target.location))
+    }
+
+    val windowSize = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
+    LaunchedEffect(placeToShow) {
+        val place = placeToShow ?: return@LaunchedEffect
+        val isSelected = uiState.isSelected(place)
+        if (!isSelected) sheets.forgetBehindCard()
+        // The map is new on the screen, so it starts there without a flight.
+        if (!isSelected || !cameraState.position.shows(place, windowSize)) {
+            cameraState.position = cameraState.position.atPlace(place)
+        }
+        onPlaceShown(place)
     }
 
     /** The one entry point of Near me: today the location button, later maybe a chip. */
@@ -609,8 +629,6 @@ fun MapScreen(
     }
 }
 
-private const val SHEET_PLACE_MIN_ZOOM = 12.0
-
 /**
  * The zoom range of maplibre-compose's map, which [MapContent] keeps: the buttons turn off where pinches stop.
  * MapGesturesTest zooms to both ends with the buttons, so a change of the library's range shows there.
@@ -626,7 +644,7 @@ internal fun mapZoomLimits(height: Dp): MapZoomLimits {
     return MAP_ZOOM_LIMITS.copy(min = maxOf(MAP_ZOOM_LIMITS.min, worldFloor))
 }
 
-private const val MAP_WORLD_HEIGHT_AT_ZOOM_0_DP = 512.0
+internal const val MAP_WORLD_HEIGHT_AT_ZOOM_0_DP = 512.0
 
 /**
  * The + and − of the map: a step to the next whole level around the middle of the map, each button off at

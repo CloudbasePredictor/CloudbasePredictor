@@ -83,12 +83,15 @@ internal class PaneNavigator(
     /** Whether [pane] has a close button, for [hasPanes]. */
     fun canClose(pane: MainNavigationItem): Boolean = visiblePanes.canClose(pane, hasPlace = place != null)
 
+    /** The map with the place of the open forecast; unlike Back, which leaves the map as it was. */
     fun openMap() {
         if (hasPanes) {
             leaveSettings()
             panes.showMap(layout, isForecastShown = visiblePanes.forecast)
         } else {
             navController.openMapDestination()
+            // The panes mark the place of the forecast by themselves.
+            if (place != null) navController.entryOf(TopLevelDestination.Map)?.showPlaceOnMap(place)
         }
     }
 
@@ -188,7 +191,9 @@ internal fun rememberPaneNavigator(
     }
     LaunchedEffect(navigator) {
         // The window became too small for both, and the forecast was closed: the map stays on the screen.
-        if (!navigator.hasPanes && navigator.isForecastOnTop && !panes.isForecastOpen) navigator.openMap()
+        if (!navigator.hasPanes && navigator.isForecastOnTop && !panes.isForecastOpen) {
+            navController.openMapDestination()
+        }
     }
     return navigator
 }
