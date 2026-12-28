@@ -269,7 +269,7 @@ class ForecastViewModel(
         fun ForecastLoadTarget.isShown() = (this.place?.id to model) == shown
         if (!flags.target.isShown() || !dated.forecast.target.isShown()) return@combine null
         // The model label comes with the inputs: a later model switch must not label these charts.
-        shown.second to ForecastUiInputs(
+        shown to ForecastUiInputs(
             place = place,
             snapshot = dated.forecast.snapshot,
             chartContext = currentChartContext,
@@ -284,12 +284,13 @@ class ForecastViewModel(
         .onStart { isObserved.value = true }
         .onCompletion { isObserved.value = false }
 
-    /** Foehn at the point of the forecast; nothing is asked for outside the region. */
+    /** Foehn at the point of the forecast, with the id of its place; nothing is asked for outside the region. */
     private val foehn = placeLocation
-        .map { location -> location?.let { it.latitude to it.longitude } }
-        .distinctUntilChanged()
-        .flatMapLatest { point ->
-            point?.let { (latitude, longitude) -> foehnStates.observe(latitude, longitude) } ?: flowOf(null)
+        .map { location -> location?.toSavedPlace() }
+        .distinctUntilChangedBy { it?.latitude to it?.longitude }
+        .flatMapLatest { place ->
+            val states = place?.let { foehnStates.observe(it.latitude, it.longitude) } ?: flowOf(null)
+            states.map { state -> place?.id to state }
         }
 
     private val reducedUiState = combine(
@@ -298,9 +299,11 @@ class ForecastViewModel(
         mapAndUnitPreferences,
         textLocales,
         foehn,
-    ) { (currentModel, inputs), favorites, preferences, _, foehnState ->
+    ) { (shown, inputs), favorites, preferences, _, (foehnPlaceId, foehnState) ->
+        val (shownPlaceId, currentModel) = shown
         reduceForecastUiState(
-            inputs = inputs.copy(foehn = foehnState),
+            // Until the foehn of a new place comes, there is none: that of the place before must not show.
+            inputs = inputs.copy(foehn = foehnState.takeIf { foehnPlaceId == shownPlaceId }),
             selectedModel = currentModel,
             favoritePlaces = favorites,
             preferences = preferences,
