@@ -1,4 +1,5 @@
 import {
+  findChart,
   forecastUrl,
   isPlacesListOpen,
   mapUrlOf,
@@ -47,6 +48,18 @@ export async function exerciseMapSheetsAndAddress(client, appUrl, apiMocks) {
     await waitForExpression(client, `location.hash.startsWith("#/${slug}")`, timeout, `${slug} page`);
   };
   const setHash = (url) => `location.hash = ${JSON.stringify(new URL(url).hash)}`;
+  // The address changes at once, but the app hears of it later and then closes what is open: only the pages tell that it
+  // has. Until then the map of the page before is still there in the wide window, and so is the chart.
+  const goToMap = async (label) => {
+    await goTo(setHash(mapUrlOf(appUrl)), "map");
+    await waitForAccessibility(
+      client,
+      (nodes) => config.browser.forecastModes.every(({ rendererName }) => findChart(nodes, rendererName) === undefined),
+      timeout,
+      `${label} without the forecast`,
+    );
+    await waitForMap(client, label);
+  };
   for (const { label, size } of [
     { label: "phone", size: { width: 390, height: 844 } },
     { label: "wide window", size: { width: 1280, height: 800 } },
@@ -55,9 +68,7 @@ export async function exerciseMapSheetsAndAddress(client, appUrl, apiMocks) {
     await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `forecast before the map, ${label}`);
     for (const { name, clicks, isOpen } of SHEETS) {
       for (const [way, action] of [["an edited address", setHash(forecast)], ["Back", "history.back()"]]) {
-        await goTo(setHash(mapUrlOf(appUrl)), "map");
-        await waitForMap(client, `map for ${name}, ${label}`);
-        await delay(500);
+        await goToMap(`map for ${name}, ${label}`);
         for (const control of clicks) await clickAccessibleControl(client, control, timeout);
         await waitForAccessibility(client, isOpen, timeout, `${name} over the map, ${label}`);
         await goTo(action, "forecast");
@@ -68,11 +79,11 @@ export async function exerciseMapSheetsAndAddress(client, appUrl, apiMocks) {
         );
         await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `forecast after ${name}, ${label}`);
       }
-      await goTo(setHash(mapUrlOf(appUrl)), "map");
-      await waitForMap(client, `map after ${name}, ${label}`);
+      await goToMap(`map after ${name}, ${label}`);
       await delay(500);
       check(`${label}: ${name} stays closed on the next map`, !isOpen(await accessibilitySnapshot(client)));
       await goTo("history.back()", "forecast");
+      await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, `forecast before the next, ${label}`);
     }
   }
 
