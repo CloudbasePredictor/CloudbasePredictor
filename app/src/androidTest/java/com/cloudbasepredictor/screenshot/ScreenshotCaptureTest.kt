@@ -16,10 +16,12 @@ import com.cloudbasepredictor.ui.panes.MainNavigationRail
 import com.cloudbasepredictor.ui.panes.WindowLayout
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.WIND_CHART_CANVAS
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -368,6 +370,7 @@ class ScreenshotCaptureTest {
         }
     }
 
+    /** The only picture with the real map: it shows as much of it as has come from the network. */
     @Test
     fun captureMapSelectedPoint() {
         captureScreen("map_selected_point") {
@@ -388,7 +391,7 @@ class ScreenshotCaptureTest {
 
     @Test
     fun captureThermicForecastWithMap() {
-        captureScreen("forecast_thermic_map") {
+        captureScreenWithMapPanel("forecast_thermic_map") {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.THERMIC),
@@ -402,7 +405,7 @@ class ScreenshotCaptureTest {
 
     @Test
     fun captureWindForecastWithMap() {
-        captureScreen("forecast_wind_map") {
+        captureScreenWithMapPanel("forecast_wind_map") {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.WIND),
@@ -416,7 +419,7 @@ class ScreenshotCaptureTest {
 
     @Test
     fun captureCloudForecastWithMap() {
-        captureScreen("forecast_cloud_map") {
+        captureScreenWithMapPanel("forecast_cloud_map") {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.CLOUD),
@@ -430,7 +433,7 @@ class ScreenshotCaptureTest {
 
     @Test
     fun captureStuveForecastWithMap() {
-        captureScreen("forecast_stuve_map") {
+        captureScreenWithMapPanel("forecast_stuve_map") {
             CloudbasePredictorTheme {
                 ForecastScreen(
                     uiState = simulatedState(ForecastMode.STUVE),
@@ -630,6 +633,16 @@ class ScreenshotCaptureTest {
         composeRule.setContent(content)
         composeRule.waitForIdle()
         captureCurrentContent(name)
+    }
+
+    /**
+     * The map is a plain panel here (inspection mode). A real one fills up as its style and tiles come from
+     * the network, so its picture would depend on the moment of the capture.
+     */
+    private fun captureScreenWithMapPanel(name: String, content: @Composable () -> Unit) {
+        captureScreen(name) {
+            CompositionLocalProvider(LocalInspectionMode provides true, content = content)
+        }
     }
 
     private fun captureCurrentContent(name: String) {

@@ -55,6 +55,7 @@ import com.cloudbasepredictor.ui.components.MapCrosshair
 import com.cloudbasepredictor.ui.components.rememberRestingMapLoader
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.screens.map.FavoriteLabelsLayer
+import com.cloudbasepredictor.ui.map.MapDisplayOptions
 import com.cloudbasepredictor.ui.map.MapRasterBaseLayer
 import com.cloudbasepredictor.ui.map.mapBaseStyle
 import com.cloudbasepredictor.ui.map.mapLayerAttributionDetailRes
@@ -68,9 +69,7 @@ import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.CircleLayer
-import org.maplibre.compose.map.MapOptions
 import org.maplibre.compose.map.MaplibreMap
-import org.maplibre.compose.map.OrnamentOptions
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.util.ClickResult
@@ -293,9 +292,7 @@ fun ForecastMapPanel(
                                     .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)),
                                 baseStyle = mapBaseStyle(mapLayer),
                                 cameraState = cameraState,
-                                options = MapOptions(
-                                    ornamentOptions = OrnamentOptions.AllDisabled,
-                                ),
+                                options = MapDisplayOptions,
                                 onMapLoadFailed = { reason ->
                                     mapLoadError = reason?.takeIf { it.isNotBlank() } ?: mapUnavailableMessage
                                 },
