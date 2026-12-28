@@ -30,7 +30,7 @@ jobs:
     with:
       snapshot: fixture
       dist-artifact: webkit-macos-production
-      dist-retention-days: 1
+      dist-retention-days: 3
       reports-artifact: webkit-macos-reports
       webkit-runner: macos-latest
 

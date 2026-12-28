@@ -16,13 +16,13 @@ import {
   repositoryRoot,
   screenshotDirectory,
 } from "./config.mjs";
-import { describeResults, parseJobs, runScenarios, selectScenarios, summarizeForJob } from "./gate-runner.mjs";
+import { describeResults, parseJobs, runScenarios, selectScenarios, selectShard, summarizeForJob } from "./gate-runner.mjs";
 import { LAUNCH_SITES_PATH } from "./static-server.mjs";
 import { formatBytes, toPosix } from "./util.mjs";
 
 // As on a runner of GitHub. More pages at a time than processors only make each one slower.
 const DEFAULT_MAXIMUM_JOBS = 4;
-// With the 10 minutes before it in the job on GitHub, well within the 30 of that job: a job that is cut off has no report.
+// Well within the 20 of its job on GitHub: a job that is cut off has no report.
 const LIMIT_MINUTES = 12;
 const EXIT_CODES = Object.freeze({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 });
 const WORKER = fileURLToPath(new URL("scenario-worker.mjs", import.meta.url));
@@ -33,6 +33,8 @@ export async function runGate(options) {
   let jobs;
   try {
     scenarios = selectScenarios(SCENARIOS, options.only);
+    if (options.shard) scenarios = selectShard(scenarios, options.shard);
+    if (scenarios.length === 0) throw new Error("This shard has no scenario: there are more shards than scenarios.");
     jobs = options.jobs ?? (process.env.WEB_GATE_JOBS
       ? parseJobs(process.env.WEB_GATE_JOBS, "WEB_GATE_JOBS")
       : Math.min(availableParallelism(), DEFAULT_MAXIMUM_JOBS));
@@ -86,6 +88,7 @@ export async function runGate(options) {
   writeFileSync(reportPath, `${JSON.stringify({
     schemaVersion: 2,
     config: toPosix(relative(repositoryRoot, configPath)),
+    shard: options.shard,
     jobs,
     millis,
     passed,
@@ -101,7 +104,8 @@ export async function runGate(options) {
   else console.error(description);
   const summary = summarizeForJob(results);
   if (summary && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
-  console.log(`Browser release gate ${passed ? "passed" : "failed"} in ${(millis / 1_000).toFixed(1)} s, ${jobs} at a time.`);
+  const part = options.shard ? `, shard ${options.shard.index}/${options.shard.count}` : "";
+  console.log(`Browser release gate${part} ${passed ? "passed" : "failed"} in ${(millis / 1_000).toFixed(1)} s, ${jobs} at a time.`);
   for (const signal of Object.keys(EXIT_CODES)) process.off(signal, onSignal);
   if (stoppedBy) return EXIT_CODES[stoppedBy];
   return passed ? 0 : 1;
