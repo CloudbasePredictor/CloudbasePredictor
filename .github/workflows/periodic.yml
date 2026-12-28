@@ -191,7 +191,7 @@ jobs:
 
       # A report for review, never a gate: the differences to the newest master run that has the
       # same artifact, and a contact sheet grouped by window. The real map draws its tiles when they
-      # arrive, so the images with one are shown but not compared.
+      # arrive, so the one image with it is shown but not compared.
       - name: Compare the screenshots with master
         if: endsWith(matrix.id, 'screenshots') && !cancelled()
         continue-on-error: true
@@ -202,9 +202,7 @@ jobs:
         run: |
           bash scripts/ci/screenshot-baseline.sh "$NAME" "$RUNNER_TEMP/baseline" >> "$GITHUB_STEP_SUMMARY"
           node scripts/ci/compare-screenshots.mjs "$RUNNER_TEMP/baseline" app/screenshots \
-            "$RUNNER_TEMP/screenshot-report" \
-            --skip map_selected_point.png --skip forecast_thermic_map.png --skip forecast_wind_map.png \
-            --skip forecast_cloud_map.png --skip forecast_stuve_map.png >> "$GITHUB_STEP_SUMMARY"
+            "$RUNNER_TEMP/screenshot-report" --skip map_selected_point.png >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the screenshot report
         if: endsWith(matrix.id, 'screenshots') && !cancelled()
