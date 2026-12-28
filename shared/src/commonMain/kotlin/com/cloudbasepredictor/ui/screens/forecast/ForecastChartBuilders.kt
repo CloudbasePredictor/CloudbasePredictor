@@ -3,22 +3,19 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
+import com.cloudbasepredictor.data.forecast.daytime
+import com.cloudbasepredictor.data.forecast.pointsOfDay
+import com.cloudbasepredictor.data.forecast.thermalsOfDay
 import com.cloudbasepredictor.data.remote.HourlyForecastData
 import com.cloudbasepredictor.data.remote.HourlyPoint
-import com.cloudbasepredictor.data.terrain.FLAT_TERRAIN_HEIGHTS
 import com.cloudbasepredictor.domain.forecast.CclHourlyInput
 import com.cloudbasepredictor.domain.forecast.CclHourlyResult
 import com.cloudbasepredictor.domain.forecast.CclPressureLevel
 import com.cloudbasepredictor.domain.forecast.ProfileLevel
 import com.cloudbasepredictor.domain.forecast.SurfaceHeatingInput
-import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
-import com.cloudbasepredictor.domain.forecast.ThermalForecastInput
-import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import com.cloudbasepredictor.domain.forecast.analyzeCclHourly
 import com.cloudbasepredictor.domain.forecast.estimateSurfaceHeating
 import com.cloudbasepredictor.domain.forecast.estimateSurfacePressure
-import com.cloudbasepredictor.domain.forecast.estimateThermalHeatingEstimate
-import com.cloudbasepredictor.domain.forecast.isInHeatingWindow
 import com.cloudbasepredictor.domain.forecast.primaryCclResult
 import com.cloudbasepredictor.domain.forecast.solarHourOfDay
 import com.cloudbasepredictor.util.toFixedDecimalString
@@ -27,19 +24,6 @@ import com.cloudbasepredictor.util.toFixedDecimalString
  * Builds chart UI models from real [HourlyForecastData] returned by the backend.
  * Throws [IncompleteForecastDataException] when the hourly data the chart needs is missing.
  */
-
-private const val THERMIC_MIN_DISPLAY_STRENGTH_MPS = 0.2f
-
-/** The points of one date; a date in the map always has some. */
-private fun HourlyForecastData.pointsOfDay(dayIndex: Int): List<HourlyPoint> {
-    val pointsByDate = pointsByDate()
-    val date = pointsByDate.keys.sorted().getOrNull(dayIndex) ?: throw IncompleteForecastDataException()
-    return pointsByDate.getValue(date)
-}
-
-/** The hours the charts show, 6:00–22:00. */
-private fun List<HourlyPoint>.daytime(): List<HourlyPoint> =
-    filter { it.hour in 6..22 }.ifEmpty { throw IncompleteForecastDataException() }
 
 // --- Stüve chart from real data ---
 
@@ -197,117 +181,27 @@ fun buildStuveChartFromData(
 
 // --- Thermic chart from real data ---
 
-private fun HourlyPoint.surfaceHeatingInput(
-    hourlyData: HourlyForecastData,
-    dayPointsByHour: Map<Int, HourlyPoint>,
-) = SurfaceHeatingInput(
-    solarHour = solarHourOfDay(hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
-    shortwaveRadiationWm2 = shortwaveRadiationWm2?.toFloat(),
-    previousShortwaveRadiationWm2 = dayPointsByHour[hour - 1]?.shortwaveRadiationWm2?.toFloat(),
-    cloudCoverLowPercent = cloudCoverLowPercent?.toFloat(),
-    cloudCoverMidPercent = cloudCoverMidPercent?.toFloat(),
-    cloudCoverHighPercent = cloudCoverHighPercent?.toFloat(),
-    precipitationMm = precipitationMm?.toFloat(),
-    isDay = isDay?.let { it > 0.5 },
-)
-
-/** The terrain around the place; null when it is unknown, which is not the same to the engine as flat land. */
-private fun HourlyForecastData.thermalTerrain(): ThermalTerrain? = terrainHeightsM?.let { heights ->
-    if (heights == FLAT_TERRAIN_HEIGHTS) {
-        ThermalTerrain(valleyDepthM = 0f, crestHeightM = 0f)
-    } else {
-        ThermalTerrain.fromHeights(
-            pointHeightM = (elevation ?: heights.first()).toFloat(),
-            heightsM = heights.map(Double::toFloat),
-        )
-    }
-}
-
 fun buildThermicChartFromData(
     hourlyData: HourlyForecastData,
     dayIndex: Int,
 ): ThermicForecastChartUiModel {
-    val dayPoints = hourlyData.pointsOfDay(dayIndex)
-
-    val daytimePoints = dayPoints.daytime()
-
-    val timeSlots = daytimePoints.map { it.hour * 60 }
-
-    val elevation = hourlyData.elevation ?: 0.0
-    val elevationKm = elevation.toFloat() / 1000f
-
+    val thermals = hourlyData.thermalsOfDay(dayIndex)
     val cells = mutableListOf<ThermicForecastCellUiModel>()
     val cloudMarkers = mutableListOf<ThermicForecastCloudMarkerUiModel>()
     val diagnostics = mutableListOf<ThermicSlotDiagnostics>()
     val pressureLevelAltitudesKm = mutableSetOf<Float>()
-    val dayPointsByHour = dayPoints.associateBy { it.hour }
 
-    val terrain = hourlyData.thermalTerrain()
-    val dayMaxTriggerExcessC = dayPoints.mapNotNull { hp ->
-        estimateThermalHeatingEstimate(hp.surfaceHeatingInput(hourlyData, dayPointsByHour))?.triggerExcessC
-    }.maxOrNull()
+    thermals.forEach { hour ->
+        val startMinute = hour.point.hour * 60
+        val input = hour.input ?: return@forEach
+        hour.point.pressureLevels
+            .filterNot { it.isSynthetic }
+            .mapNotNull { level -> level.geopotentialHeightM?.let { (it / 1000.0).toFloat() } }
+            .filterTo(pressureLevelAltitudesKm) { it >= input.elevationKm - 0.01f }
 
-    daytimePoints.forEach { hp ->
-        val startMinute = hp.hour * 60
-        val surfaceTemp = hp.temperature2mC?.toFloat() ?: return@forEach
-        val surfaceDew = hp.dewPoint2mC?.toFloat() ?: return@forEach
+        val forecast = hour.result ?: return@forEach
 
-        // Surface pressure: prefer model value, fall back to ISA estimate
-        val surfacePressure = hp.surfacePressureHpa?.toFloat()
-            ?: estimateSurfacePressure(elevation)
-
-        // Build the thermic profile from model pressure levels plus an explicit local surface anchor.
-        val pressureProfile = hp.pressureLevels
-            .filter { it.geopotentialHeightM != null }
-            .map { pl ->
-                ProfileLevel(
-                    pressureHpa = pl.pressureHpa.toFloat(),
-                    temperatureC = pl.temperatureC.toFloat(),
-                    dewPointC = pl.dewPointC?.toFloat(),
-                    heightKm = (pl.geopotentialHeightM!! / 1000.0).toFloat(),
-                    windSpeedKmh = pl.windSpeedKmh?.toFloat(),
-                    isSynthetic = pl.isSynthetic,
-                )
-            }
-            .sortedByDescending { it.pressureHpa }
-
-        val profile = buildList {
-            add(
-                ProfileLevel(
-                    pressureHpa = surfacePressure,
-                    temperatureC = surfaceTemp,
-                    dewPointC = surfaceDew,
-                    heightKm = elevationKm,
-                    windSpeedKmh = hp.windSpeed10mKmh?.toFloat(),
-                    isSynthetic = false,
-                ),
-            )
-            addAll(pressureProfile)
-        }.sortedByDescending { it.pressureHpa }
-
-        if (profile.size < 2) return@forEach
-        pressureProfile
-            .filter { it.heightKm >= elevationKm - 0.01f && !it.isSynthetic }
-            .forEach { pressureLevelAltitudesKm += it.heightKm }
-
-        val forecast = ThermalForecastEngine.analyze(
-            ThermalForecastInput(
-                profile = profile,
-                surfaceTemperatureC = surfaceTemp,
-                surfaceDewPointC = surfaceDew,
-                surfacePressureHpa = surfacePressure,
-                elevationKm = elevationKm,
-                heatingInput = hp.surfaceHeatingInput(hourlyData, dayPointsByHour),
-                modelCapeJKg = hp.capeJKg?.toFloat(),
-                modelCinJKg = hp.convectiveInhibitionJKg?.toFloat(),
-                liftedIndexC = hp.liftedIndexC?.toFloat(),
-                boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
-                terrain = terrain,
-                dayMaxTriggerExcessC = dayMaxTriggerExcessC,
-            ),
-        ) ?: return@forEach
-
-        forecast.layers.forEach { layer ->
+        hour.layers.forEach { layer ->
             val confidence = if (forecast.confidence.ordinal >= layer.confidence.ordinal) {
                 forecast.confidence
             } else {
@@ -368,22 +262,15 @@ fun buildThermicChartFromData(
         )
     }
 
-    // Drop negligible thermals (rounding artefacts)
-    cells.removeAll { it.strengthMps < THERMIC_MIN_DISPLAY_STRENGTH_MPS }
-
-    // Every hour that could be calculated has diagnostics, also one without thermals.
-    val missingTimeSlots = timeSlots - diagnostics.map { it.startMinuteOfDayLocal }.toSet()
-
     return ThermicForecastChartUiModel(
-        timeSlots = timeSlots,
+        timeSlots = thermals.map { it.point.hour * 60 },
         cells = cells,
         cloudMarkers = cloudMarkers,
         slotDiagnostics = diagnostics,
         pressureLevelAltitudesKm = pressureLevelAltitudesKm.toList().sorted(),
-        missingTimeSlots = missingTimeSlots,
-        missingHeatingSlots = missingTimeSlots.filter { minute ->
-            dayPointsByHour.getValue(minute / 60).surfaceHeatingInput(hourlyData, dayPointsByHour).isInHeatingWindow()
-        },
+        // Every hour that could be calculated has diagnostics, also one without thermals.
+        missingTimeSlots = thermals.filter { it.result == null }.map { it.point.hour * 60 },
+        missingHeatingSlots = thermals.filter { it.isUnknown }.map { it.point.hour * 60 },
     )
 }
 

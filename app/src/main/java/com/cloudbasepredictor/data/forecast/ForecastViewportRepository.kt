@@ -1,9 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.storage.KeyValueStorage
-import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MIN_TOP_ALTITUDE_KM
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

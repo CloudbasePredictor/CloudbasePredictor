@@ -1,0 +1,7 @@
+New in 1.12.0:
+
+- The thermic chart says when it was calculated without the surrounding terrain, and loads the terrain again by itself.
+- The Stüve chart remembers the chosen hour for each place.
+- The map's close button stays free in small map panes.
+- Hour labels of the wind chart stay readable with large text.
+- Installs from Google Play have every language of the app.

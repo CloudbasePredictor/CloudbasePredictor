@@ -1,3 +1,4 @@
+import com.cloudbasepredictor.buildlogic.registerEmbeddedJson
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -113,6 +114,18 @@ val generateTerrainGridIndex = tasks.register("generateTerrainGridIndex") {
 
 kotlin.sourceSets.named("commonMain") {
     kotlin.srcDir(generateTerrainGridIndex)
+}
+
+// The recorded day and the engine results for it, for GoldenFixtureTest.
+val generateGoldenFixtureSource = registerEmbeddedJson(
+    taskName = "generateGoldenFixtureSource",
+    resource = "brauneck_icon_seamless.json",
+    packageName = "com.cloudbasepredictor.data.forecast",
+    valName = "goldenFixtureJson",
+)
+
+kotlin.sourceSets.commonTest {
+    kotlin.srcDir(generateGoldenFixtureSource)
 }
 
 // The common tests also run on the Android host, against the code of androidMain. Three of them hold what the browser

@@ -179,6 +179,32 @@ class ThermalTerrainForecastTest {
         assertNull(moist.cumulusPossibleKm)
     }
 
+    /**
+     * J1: the mark "cumulus possible" changes nothing else. Base, cells, top and hours are identical with and without
+     * the mark, for dry to moist air and with every terrain.
+     */
+    @Test
+    fun j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre() {
+        var markedHours = 0
+        for (hour in listOf(flatNoon, valleyNoon, crestNoon, valleyMorning, flatEvening)) {
+            for (terrain in listOf(null, FLAT, VALLEY, HALF_VALLEY, CREST, LOW_CREST)) {
+                for (spreadC in 1..20) {
+                    val input = hour.copy(terrain = terrain, surfaceDewPointC = hour.surfaceTemperatureC - spreadC)
+                    val withMark = assertNotNull(ThermalForecastEngine.analyze(input, markCumulusPossible = true))
+                    val withoutMark = ThermalForecastEngine.analyze(input, markCumulusPossible = false)
+
+                    assertEquals(withoutMark, withMark.copy(cumulusPossibleKm = null))
+                    val markKm = withMark.cumulusPossibleKm ?: continue
+                    markedHours++
+                    assertNull(withMark.cloudBaseKm, "a drawn base and the mark exclude each other")
+                    assertTrue(withMark.layers.isNotEmpty(), "the mark needs thermals")
+                    assertTrue(markKm >= withMark.elevationKm, "the mark is not below the place")
+                }
+            }
+        }
+        assertTrue(markedHours > 0, "Some hours must have the mark, or J1 proves nothing")
+    }
+
     private fun analyze(input: ThermalForecastInput, terrain: ThermalTerrain?): ThermalForecastResult =
         assertNotNull(ThermalForecastEngine.analyze(input.copy(terrain = terrain)))
 
