@@ -311,7 +311,7 @@
     <string name="help_cloud_legend_sun">Horas de sol: luz solar directa que llega al suelo.</string>
     <string name="help_cloud_legend_radiation">W/m²: energía solar en el suelo; el principal desencadenante térmico.</string>
     <string name="help_cloud_legend_layers" formatted="false">Altas / Medias / Bajas: cobertura del cielo por capa, no el grosor de las nubes.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Lluvia: probabilidad y cantidad.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Lluvia: probabilidad (%) y cantidad (mm).</string>
     <string name="help_thermic_scale_start">ascenso débil</string>
     <string name="help_wind_scale_start">calma</string>
     <string name="help_scale_maximum">máximo de la escala</string>

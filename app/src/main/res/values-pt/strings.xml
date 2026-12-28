@@ -311,7 +311,7 @@
     <string name="help_cloud_legend_sun">Horas de sol – luz solar direta que chega ao solo.</string>
     <string name="help_cloud_legend_radiation">W/m² – energia solar no solo; o principal desencadeador térmico.</string>
     <string name="help_cloud_legend_layers" formatted="false">Altas / Médias / Baixas – cobertura do céu por camada, não a espessura das nuvens.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Chuva – probabilidade e quantidade.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Chuva – probabilidade (%) e quantidade (mm).</string>
     <string name="help_thermic_scale_start">ascendente fraca</string>
     <string name="help_wind_scale_start">calmo</string>
     <string name="help_scale_maximum">máximo da escala</string>

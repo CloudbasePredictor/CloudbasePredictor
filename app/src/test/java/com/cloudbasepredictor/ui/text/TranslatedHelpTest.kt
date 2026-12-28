@@ -36,7 +36,10 @@ class TranslatedHelpTest {
             val layers = listOf("high", "mid", "low").joinToString(" / ") { file.string("chart_cloud_$it") }
             val message = file.parentFile?.name
             assertTrue(message, file.string("help_cloud_legend_layers").startsWith(layers))
-            assertTrue(message, file.string("help_cloud_legend_rain").startsWith(file.string("chart_rain")))
+            val rain = file.string("help_cloud_legend_rain")
+            assertTrue(message, rain.startsWith(file.string("chart_rain")))
+            // The chart shows the amount as a bare number.
+            assertTrue("$message: $rain", "mm" in rain)
         }
     }
 

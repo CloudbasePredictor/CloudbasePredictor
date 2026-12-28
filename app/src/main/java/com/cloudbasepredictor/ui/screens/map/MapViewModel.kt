@@ -12,7 +12,6 @@ import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlace
-import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -23,6 +22,8 @@ import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
+import com.cloudbasepredictor.model.asSavedIn
+import com.cloudbasepredictor.model.nearestColocatedLaunchSite
 import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.planFavoritesImport
 import com.cloudbasepredictor.model.resolveForecastPlace
@@ -87,6 +88,7 @@ class MapViewModel @Inject constructor(
     /** The search by name of the map: favorites, launch sites and towns. */
     val placeSearch: PlaceSearch,
 ) : ViewModel() {
+    /** What was selected; its name and star are those of the saved favorites, see [asSavedIn]. */
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)
     private val selectedLaunchSiteDraft = MutableStateFlow<ParaglidingLaunchSite?>(null)
     private val visibleLaunchSites = MutableStateFlow<List<ParaglidingLaunchSite>>(emptyList())
@@ -136,7 +138,7 @@ class MapViewModel @Inject constructor(
         mapPreferences,
     ) { selectedPlace, selectedLaunchSite, favorites, launchSites, preferences ->
         MapUiState(
-            selectedPlace = selectedPlace,
+            selectedPlace = selectedPlace?.asSavedIn(favorites),
             selectedLaunchSite = selectedLaunchSite.takeIf { preferences.showLaunchSites },
             favoritePlaces = favorites,
             launchSites = launchSites.takeIf { preferences.showLaunchSites }.orEmpty(),
@@ -196,6 +198,22 @@ class MapViewModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            var known = emptyList<SavedPlace>()
+            placeRepository.observeFavoritePlaces().collect { favorites ->
+                val deleted = known.filter { place -> favorites.none { it.id == place.id } }
+                known = favorites
+                selectLaunchSiteOfDeleted(deleted)
+            }
+        }
+    }
+
+    /** A selected favorite that is deleted leaves the launch site it stood on selected, if that is loaded. */
+    private fun selectLaunchSiteOfDeleted(deleted: List<SavedPlace>) {
+        val favorite = deleted.firstOrNull { it.id == selectedPlaceDraft.value?.id } ?: return
+        if (!userPreferences.showLaunchSites.value) return
+        val known = visibleLaunchSites.value + sheetLaunchSitesCache
+        nearestColocatedLaunchSite(favorite, known)?.let { selectLaunchSite(it.launchSite) }
     }
 
     fun selectPoint(
@@ -243,12 +261,13 @@ class MapViewModel @Inject constructor(
     }
 
     fun openSelectedForecast() {
-        val selectedPlace = selectedPlaceDraft.value
+        val favorites = uiState.value.favoritePlaces
+        val selectedPlace = selectedPlaceDraft.value?.asSavedIn(favorites)
         val launchSite = selectedLaunchSiteDraft.value
             ?: selectedPlace?.matchingLaunchSite(visibleLaunchSites.value)
         if (launchSite != null) {
             val location = launchSite.toPlaceLocation()
-            val kind = recentPlaceKind(location, isLaunchSite = true, uiState.value.favoritePlaces)
+            val kind = recentPlaceKind(location, isLaunchSite = true, favorites)
             recentPlacesStore.record(location, kind)
             viewModelScope.launch {
                 mutableEvents.emit(MapEvent.OpenForecast(location))
@@ -258,7 +277,6 @@ class MapViewModel @Inject constructor(
 
         val place = selectedPlace ?: return
         val location = PlaceLocation.fromSavedPlace(place)
-        val favorites = uiState.value.favoritePlaces + listOfNotNull(place.takeIf { it.isFavorite })
         recentPlacesStore.record(location, recentPlaceKind(location, isLaunchSite = false, favorites))
 
         viewModelScope.launch {
@@ -281,7 +299,7 @@ class MapViewModel @Inject constructor(
 
     /** A favorite of the list opens its forecast directly. */
     fun recordFavoriteOpened(place: SavedPlace) {
-        recentPlacesStore.record(PlaceLocation.fromSavedPlace(place), RecentPlaceKind.FAVORITE)
+        recentPlacesStore.recordOpened(PlaceLocation.fromSavedPlace(place), listOf(place))
     }
 
     /** The forecast of a place of a received link, which opens without the map. */

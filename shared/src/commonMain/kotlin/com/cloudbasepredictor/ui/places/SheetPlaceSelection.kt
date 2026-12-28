@@ -54,15 +54,15 @@ fun RecentPlacesStore.recordOpened(location: PlaceLocation, favorites: List<Save
 }
 
 /**
- * How a place whose forecast opens is remembered as recent: as a favorite where one is within reach
- * (about 200 m, as a tap on the map selects it), else as a launch site or a point.
+ * How a place whose forecast opens is remembered as recent: as a launch site, which it stays when its favorite is
+ * deleted, else as a favorite where one is within reach (about 200 m, as a tap on the map selects it), else as a point.
  */
 fun recentPlaceKind(
     location: PlaceLocation,
     isLaunchSite: Boolean,
     favorites: List<SavedPlace>,
 ): RecentPlaceKind = when {
-    favorites.nearestWithinReach(location.latitude, location.longitude) != null -> RecentPlaceKind.FAVORITE
     isLaunchSite -> RecentPlaceKind.LAUNCH_SITE
+    favorites.nearestWithinReach(location.latitude, location.longitude) != null -> RecentPlaceKind.FAVORITE
     else -> RecentPlaceKind.POINT
 }

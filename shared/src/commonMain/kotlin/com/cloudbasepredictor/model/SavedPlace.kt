@@ -40,6 +40,14 @@ data class SavedPlace(
     }
 }
 
+/**
+ * This place as [favorites] know it now: the favorite under its current name, and a favorite that was deleted
+ * meanwhile as the plain point.
+ */
+fun SavedPlace.asSavedIn(favorites: List<SavedPlace>): SavedPlace =
+    favorites.firstOrNull { it.id == id }
+        ?: if (isFavorite) SavedPlace.fromCoordinates(latitude, longitude) else this
+
 /** The place closest to the given coordinates among those within ~200 m of them. */
 fun List<SavedPlace>.nearestWithinReach(latitude: Double, longitude: Double): SavedPlace? =
     filter { it.isNearby(latitude, longitude) }.minByOrNull { it.distanceMetersTo(latitude, longitude) }

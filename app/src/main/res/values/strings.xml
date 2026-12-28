@@ -309,7 +309,7 @@
     <string name="help_cloud_legend_sun">Sun h - direct sunshine reaching the ground.</string>
     <string name="help_cloud_legend_radiation">W/m² - solar energy at the ground; the main thermal trigger.</string>
     <string name="help_cloud_legend_layers" formatted="false">High / Mid / Low - sky coverage by layer, not cloud thickness.</string>
-    <string name="help_cloud_legend_rain" formatted="false">Rain - probability and amount.</string>
+    <string name="help_cloud_legend_rain" formatted="false">Rain - probability (%) and amount (mm).</string>
     <string name="help_thermic_scale_start">weak air lift</string>
     <string name="help_wind_scale_start">calm</string>
     <string name="help_scale_maximum">scale maximum</string>

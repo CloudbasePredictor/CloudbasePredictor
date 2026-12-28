@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.cloudbasepredictor.data.units.UnitPreset
+import com.cloudbasepredictor.data.units.resolveDisplayUnits
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.ui.preview.ForecastFoehnPreviewData
@@ -36,7 +38,8 @@ import org.junit.runner.RunWith
 
 /**
  * The labels of the four charts on a 360 dp phone: each inside its canvas and none over another, at the
- * default font size and at 1.3 times it. Thermic and Wind also with the foehn strip of a day with every level.
+ * default font size and at 1.3 times it. Thermic and Wind also with the foehn strip of a day with every level, and
+ * the charts with heights also in the low window of a split screen.
  */
 @OptIn(ChartTextProbeApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -106,16 +109,41 @@ class ChartLabelLayoutTest {
     fun windFoehnLabels_fitInGermanAtALargerFont() =
         assertLabelsFit(ForecastMode.WIND, LARGER_FONT, GERMAN, withFoehn = true)
 
+    @Test
+    fun thermicLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.THERMIC, withFoehn = false)
+
+    @Test
+    fun thermicFoehnLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.THERMIC, withFoehn = true)
+
+    @Test
+    fun windLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.WIND, withFoehn = false)
+
+    @Test
+    fun windFoehnLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.WIND, withFoehn = true)
+
+    @Test
+    fun stuveLabels_fitInALowWindow() = assertLabelsFitInALowWindow(ForecastMode.STUVE, withFoehn = false)
+
+    @Test
+    fun stuveLabels_fitInALowWindowAtALargerFont() =
+        assertLabelsFitInALowWindow(ForecastMode.STUVE, withFoehn = false, fontScale = LARGER_FONT)
+
+    private fun assertLabelsFitInALowWindow(mode: ForecastMode, withFoehn: Boolean, fontScale: Float = 1f) =
+        assertLabelsFit(mode, fontScale, withFoehn = withFoehn, size = LOW_CHART_SIZE, units = UnitPreset.AVIATION)
+
     private fun assertLabelsFit(
         mode: ForecastMode,
         fontScale: Float,
         language: String = "en",
         withFoehn: Boolean = false,
+        size: DpSize = CHART_SIZE,
+        units: UnitPreset = UnitPreset.METRIC_KMH,
     ) {
         val recorder = Recorder()
         chartTextProbe = recorder
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val simulated = SimulatedTestData.forecastUiState(context, mode)
+            .copy(displayUnits = units.resolveDisplayUnits())
         // The first day of the preview foehn: none, possible, likely and strong, with the label of the day.
         val uiState = if (withFoehn) {
             val foehn = ForecastFoehnPreviewData.presentation(0)
@@ -125,7 +153,7 @@ class ChartLabelLayoutTest {
         }
         composeRule.setContent {
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(CHART_SIZE) then
+                DeviceConfigurationOverride.ForcedSize(size) then
                     DeviceConfigurationOverride.FontScale(fontScale) then
                     DeviceConfigurationOverride.Locales(LocaleList(language)),
             ) {
@@ -209,6 +237,10 @@ class ChartLabelLayoutTest {
 
         // The chart pane of a 360 x 740 dp phone, under the header and above the navigation bar.
         val CHART_SIZE = DpSize(360.dp, 560.dp)
+
+        // The least that a split screen leaves the chart, on a phone of 320 x 568 dp: its half less the status bar,
+        // the row of controls and the handle of the map.
+        val LOW_CHART_SIZE = DpSize(248.dp, 180.dp)
 
         // Text boxes include the line's padding above and below the glyphs; a pixel of it may touch.
         const val TOLERANCE_PX = 1f

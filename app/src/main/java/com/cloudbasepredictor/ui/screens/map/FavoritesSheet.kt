@@ -24,10 +24,7 @@ import com.cloudbasepredictor.ui.places.FavoritesPlacesState
 import com.cloudbasepredictor.ui.places.AddManually
 import com.cloudbasepredictor.ui.screens.forecast.AndroidForecastScreenPlatform
 import com.cloudbasepredictor.ui.screens.forecast.PlaceListCallbacks
-import com.cloudbasepredictor.ui.screens.forecast.toShareIntent
-import com.cloudbasepredictor.model.ForecastLink
 import com.cloudbasepredictor.model.PlaceLocation
-import androidx.compose.ui.platform.LocalContext
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.forecastScreenStrings
@@ -85,10 +82,11 @@ internal fun FavoritesSheet(
     }
 }
 
-/** Renaming and deleting a favorite of the sheet; its link is shared by the system. */
+/** What the actions of a favorite of the sheet do. */
 internal class FavoriteEdits(
     val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
     val onDelete: (SavedPlace) -> Unit = {},
+    val onShareLink: (SavedPlace) -> Unit = {},
 )
 
 @Composable
@@ -108,7 +106,6 @@ private fun FavoritesSheetContent(
     edits: FavoriteEdits = FavoriteEdits(),
     deviceLocation: PlaceLocation? = null,
 ) {
-    val context = LocalContext.current
     FavoritesPlacesSheetBody(
         state = state,
         favorites = favorites,
@@ -121,10 +118,7 @@ private fun FavoritesSheetContent(
         callbacks = PlaceListCallbacks(
             onOpen = onPlaceClick,
             onRename = edits.onRename,
-            onShareLink = { place ->
-                val link = ForecastLink(location = PlaceLocation.fromSavedPlace(place), model = model)
-                context.startActivity(link.toShareIntent())
-            },
+            onShareLink = edits.onShareLink,
             onDelete = edits.onDelete,
         ),
         onDaySelected = onPlaceDayClick,

@@ -754,17 +754,18 @@ private fun WindChartCanvas(
 
         // Compact right-edge markers point to representative heights where the profile contains
         // direct model data. Every value between these markers uses interpolation. Above the 10 m row
-        // the lowest marker stays whole inside the plot.
+        // the lowest marker stays whole inside the plot; a plot too low for one has none.
         val lowestMarkerY = plotBottom - 1.dp.toPx() -
             if (surfaceRowHeight > 0f) MODEL_LEVEL_MARKER_HALF_HEIGHT.toPx() else 0f
-        visibleModelLevels.forEach { altitudeKm ->
+        val highestMarkerY = plotTop + 1.dp.toPx()
+        visibleModelLevels.filter { highestMarkerY <= lowestMarkerY }.forEach { altitudeKm ->
             val y = altitudeToY(
                 altitudeKm,
                 minAltitudeKm,
                 effectiveTopAltitudeKm,
                 plotTop,
                 plotBottom,
-            ).coerceIn(plotTop + 1.dp.toPx(), lowestMarkerY)
+            ).coerceIn(highestMarkerY, lowestMarkerY)
             drawModelLevelMarker(
                 rightEdgeX = plotRight - 1.dp.toPx(),
                 centerY = y,

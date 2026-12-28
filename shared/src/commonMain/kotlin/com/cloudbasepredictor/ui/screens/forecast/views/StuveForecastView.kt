@@ -46,6 +46,8 @@ fun StuveForecastView(
     zoom: StuveAltitudeZoom = remember { StuveAltitudeZoom(uiState.chartViewport.visibleTopAltitudeKm) },
     onStuveHourChanged: (Int) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
+    /** Leaves out the wind barbs that would overlap, for a low screen. */
+    spacesWindBarbs: Boolean = false,
 ) {
     val stuveChart = uiState.stuveChart
     val chartSessionKey = uiState.stuveChartKey()
@@ -82,6 +84,7 @@ fun StuveForecastView(
                 onVisibleTopAltitudeChange = zoom::zoomByHand,
                 overlayBackHandler = overlayBackHandler,
                 description = description,
+                spacesWindBarbs = spacesWindBarbs,
                 modifier = Modifier.fillMaxSize(),
             )
             if (stuveChart.isDataMissing) {

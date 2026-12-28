@@ -180,7 +180,8 @@ internal fun DrawScope.drawCursorInlineLabels(
         val windBadgeY = if (preferredWindBadgeY >= windBadgeTopLimit) {
             preferredWindBadgeY
         } else {
-            (cursorY + windBadgeOffset).coerceIn(windBadgeTopLimit, windBadgeBottomLimit)
+            // In a plot lower than both margins the upper limit counts.
+            (cursorY + windBadgeOffset).coerceAtMost(windBadgeBottomLimit).coerceAtLeast(windBadgeTopLimit)
         }
         drawBadgeLabel(
             textMeasurer = textMeasurer,

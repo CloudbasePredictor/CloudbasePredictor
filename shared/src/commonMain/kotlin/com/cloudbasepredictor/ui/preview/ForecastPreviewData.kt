@@ -202,7 +202,7 @@ object ForecastPreviewData {
         cloudLegendSun = "Sun h - direct sunshine reaching the ground.",
         cloudLegendRadiation = "W/m² - solar energy at the ground; the main thermal trigger.",
         cloudLegendLayers = "High / Mid / Low - sky coverage by layer, not cloud thickness.",
-        cloudLegendRain = "Rain - probability and amount.",
+        cloudLegendRain = "Rain - probability (%) and amount (mm).",
         statusNoPlace = "No place is selected yet. Open a point from the map to load forecast context for this screen.",
         modelLabel = "Weather model",
         dataDownloadedLabel = "Data downloaded",

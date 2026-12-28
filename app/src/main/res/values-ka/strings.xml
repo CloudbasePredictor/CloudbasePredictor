@@ -309,7 +309,7 @@
     <string name="help_cloud_legend_sun">მზის საათები – პირდაპირი მზის შუქი, რომელიც აღწევს მიწამდე.</string>
     <string name="help_cloud_legend_radiation">W/m² – მზის ენერგია მიწაზე; თერმიკის მთავარი გამშვები.</string>
     <string name="help_cloud_legend_layers" formatted="false">მაღალი / საშუალო / დაბალი – ცის საფარი შრეების მიხედვით, არა ღრუბლის სისქე.</string>
-    <string name="help_cloud_legend_rain" formatted="false">წვიმა – ალბათობა და რაოდენობა.</string>
+    <string name="help_cloud_legend_rain" formatted="false">წვიმა – ალბათობა (%) და რაოდენობა (mm).</string>
     <string name="help_thermic_scale_start">სუსტი აწევა</string>
     <string name="help_wind_scale_start">უქარო</string>
     <string name="help_scale_maximum">სკალის მაქსიმუმი</string>

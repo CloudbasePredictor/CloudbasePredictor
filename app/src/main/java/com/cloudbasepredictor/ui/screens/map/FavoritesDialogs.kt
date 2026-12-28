@@ -26,6 +26,7 @@ import com.cloudbasepredictor.ui.places.FavoritesPlacesEffects
 import com.cloudbasepredictor.ui.places.FavoritesPlacesState
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
+import com.cloudbasepredictor.ui.screens.forecast.toShareIntent
 import com.cloudbasepredictor.model.FavoritesImportPlan
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -56,6 +57,7 @@ internal fun FavoritesDialogsRoute(
     val deviceLocation by viewModel.deviceLocation.collectAsStateWithLifecycle()
     val model by placesViewModel.model.collectAsStateWithLifecycle()
     val timeFormat = rememberLocalTimeFormat()
+    val context = LocalContext.current
     val isStarted = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
     ReportFavoriteFailures(viewModel)
     if (state.isListOpen) {
@@ -71,7 +73,11 @@ internal fun FavoritesDialogsRoute(
             units = displayUnits,
             nowMillis = placesViewModel.nowMillis(),
             onLoad = placesViewModel::load,
-            edits = FavoriteEdits(onRename = viewModel::renameFavorite, onDelete = viewModel::deleteFavorite),
+            edits = FavoriteEdits(
+                onRename = viewModel::renameFavorite,
+                onDelete = viewModel::deleteFavorite,
+                onShareLink = { place -> context.startActivity(placesViewModel.linkTo(place).toShareIntent()) },
+            ),
             deviceLocation = deviceLocation,
         ),
         opensAtStart = uiState.startWithFavorites,

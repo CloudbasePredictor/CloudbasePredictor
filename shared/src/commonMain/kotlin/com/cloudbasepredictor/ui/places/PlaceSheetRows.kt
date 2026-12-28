@@ -118,10 +118,11 @@ fun recentSheetRows(
         .distinctBy { (place, favorite) -> favorite?.id ?: place.id }
     return places.map { (place, favorite) ->
         val coordinates = coordinatesLabel(place.latitude, place.longitude)
-        val what = when (place.kind) {
-            RecentPlaceKind.LAUNCH_SITE -> texts.launchSite
-            RecentPlaceKind.FAVORITE -> texts.favorite
-            RecentPlaceKind.POINT -> "${texts.point} $coordinates"
+        val what = when {
+            favorite != null -> texts.favorite
+            place.kind == RecentPlaceKind.LAUNCH_SITE -> texts.launchSite
+            // Also a favorite that was deleted since.
+            else -> "${texts.point} $coordinates"
         }
         PlaceSheetRow(
             key = "recent-${place.id}",

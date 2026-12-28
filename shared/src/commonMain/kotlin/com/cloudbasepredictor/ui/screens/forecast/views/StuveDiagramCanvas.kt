@@ -73,6 +73,7 @@ internal fun StuveDiagramCanvas(
     description: String,
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
+    spacesWindBarbs: Boolean = false,
 ) {
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -606,19 +607,24 @@ internal fun StuveDiagramCanvas(
             strokeWidth = 2.dp.toPx(),
         )
 
-        chart.windBarbs.forEach { barb ->
-            val y = pressureToY(barb.pressureHpa)
-            if (y in plotTop..plotBottom) {
-                drawWindBarb(
-                    centerX = plotRight + rightAltitudeWidth + WIND_BARB_CENTER_X.toPx(),
-                    centerY = y,
-                    speedKmh = barb.speedKmh,
-                    directionDeg = barb.directionDeg,
-                    barbSize = WIND_BARB_SIZE.toPx(),
-                    color = onSurfaceColor,
-                )
-            }
+        val visibleBarbs = chart.windBarbs.filter { pressureToY(it.pressureHpa) in plotTop..plotBottom }.map { barb ->
+            barb to buildWindBarbGeometry(
+                centerX = plotRight + rightAltitudeWidth + WIND_BARB_CENTER_X.toPx(),
+                centerY = pressureToY(barb.pressureHpa),
+                speedKmh = barb.speedKmh,
+                directionDeg = barb.directionDeg,
+                barbSize = WIND_BARB_SIZE.toPx(),
+            )
         }
+        val shownBarbs = if (spacesWindBarbs) {
+            itemsWithoutOverlap(
+                visibleBarbs.sortedByDescending { (barb, _) -> barb.pressureHpa },
+                gap = 1.dp.toPx(),
+            ) { (_, geometry) -> geometry.verticalSpan }
+        } else {
+            visibleBarbs
+        }
+        shownBarbs.forEach { (_, geometry) -> drawWindBarb(geometry, color = onSurfaceColor) }
 
         // Pressure and altitude labels share one line; where the lines are closer than the text, the round
         // hundreds keep theirs.
@@ -645,14 +651,16 @@ internal fun StuveDiagramCanvas(
             .coerceAtMost(size.width - with(density) { 4.dp.toPx() })
         // A label the heating handle would cover gives way to it.
         val handleClearance = STUVE_HANDLE_RADIUS.toPx() + 1.dp.toPx()
-        temperatureAxisLabels.forEach { tempLabel ->
-            val x = temperatureToX(tempLabel, chartBottomPressure)
-            if (x in plotLeft..plotRight) {
-                val layout = textMeasurer.measureCanvasText("${tempLabel.toInt()}°", tempLabelStyle)
-                if (abs(x - handleX) < layout.size.width / 2f + handleClearance) return@forEach
-                drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER)
-            }
+        val temperatureLabels = temperatureAxisLabels.map { tempLabel ->
+            val layout = textMeasurer.measureCanvasText("${tempLabel.toInt()}°", tempLabelStyle)
+            temperatureToX(tempLabel, chartBottomPressure) to layout
+        }.filter { (x, layout) ->
+            x in plotLeft..plotRight && abs(x - handleX) >= layout.size.width / 2f + handleClearance
         }
+        // In a narrow plot with a large font the labels are wider than their distance.
+        itemsWithoutOverlap(temperatureLabels.sortedByDescending { (x, _) -> x }) { (x, layout) ->
+            x - layout.size.width / 2f..x + layout.size.width / 2f
+        }.forEach { (x, layout) -> drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER) }
 
         // Mixing ratio labels above the plot; one that would touch the label before it is left out.
         var mixingRatioLabelEnd = Float.NEGATIVE_INFINITY
@@ -686,9 +694,9 @@ internal fun StuveDiagramCanvas(
 
         drawWindSpeedLabels(
             textMeasurer = textMeasurer,
-            labels = chart.windBarbs.map { barb ->
+            labels = shownBarbs.map { (barb, _) ->
                 pressureToY(barb.pressureHpa) to formatWindSpeed(barb.speedKmh, displayUnits, withUnit = false)
-            }.filter { (y, _) -> y in plotTop..plotBottom },
+            },
             left = plotRight + rightAltitudeWidth + WIND_SPEED_LABEL_X.toPx(),
             maxWidth = rightWindWidth - WIND_SPEED_LABEL_X.toPx(),
             style = windLabelStyle,
