@@ -392,7 +392,7 @@ private fun DestinationContent(content: WebAppContent) {
             onStartWithFavoritesChanged = environment.preferences::setStartWithFavorites,
             onForecastModelSelected = { model ->
                 environment.preferences.selectForecastModel(model)
-                navigation.onNavigate(route.copy(model = model, dayIndex = 0, selectedDate = null))
+                navigation.onNavigate(route.copy(model = model))
             },
             onShowLaunchSitesChanged = environment.preferences::setShowLaunchSites,
             onShowFoehnChanged = environment.preferences::setShowFoehn,

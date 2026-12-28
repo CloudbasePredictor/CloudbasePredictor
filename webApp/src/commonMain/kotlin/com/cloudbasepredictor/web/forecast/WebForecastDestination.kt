@@ -263,7 +263,7 @@ fun WebForecastDestination(
                 },
                 onModelSelected = { model ->
                     onForecastModelSelected(model)
-                    onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
+                    onRouteChanged(routeState.copy(model = model))
                 },
                 onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
                 onClose = onClose,
