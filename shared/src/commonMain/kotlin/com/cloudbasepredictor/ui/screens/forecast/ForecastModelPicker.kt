@@ -6,10 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.ArrowDropDown
@@ -54,11 +56,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
@@ -179,55 +182,30 @@ private fun ModelButtonFace(names: List<String>, label: ForecastModelLabel, name
  */
 @Composable
 private fun TwoModelNames(names: List<String>, label: ForecastModelLabel, color: Color, modifier: Modifier = Modifier) {
-    val fullStyle = twoModelsTextStyle(label, modelButtonTextStyle())
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    BoxWithConstraints(
+    val style = twoModelsTextStyle(label, modelButtonTextStyle())
+    Text(
+        text = buildAnnotatedString {
+            append(names.first())
+            if (label == ForecastModelLabel.STACKED) append("\n")
+            appendInlineContent(ARROW_ID)
+            append(names.last())
+        },
+        style = style,
+        color = color,
+        textAlign = TextAlign.Center,
+        softWrap = false,
+        maxLines = if (label == ForecastModelLabel.STACKED) 2 else 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = (MIN_MODEL_FONT_SIZE.value / LocalDensity.current.fontScale).sp,
+            maxFontSize = style.fontSize,
+        ),
+        inlineContent = mapOf(
+            ARROW_ID to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.fillMaxSize(), color)
+            },
+        ),
         modifier = modifier.clearAndSetSemantics { testTag = ForecastTestTags.MODEL_NAMES },
-        contentAlignment = Alignment.Center,
-    ) {
-        val room = constraints.maxWidth
-        val fontSize = remember(measurer, density, names, label, fullStyle, room) {
-            fittingFontSize(
-                maxSize = fullStyle.fontSize.value,
-                minSize = MIN_MODEL_FONT_SIZE.value / density.fontScale,
-                step = MODEL_FONT_SIZE_STEP / density.fontScale,
-            ) { size ->
-                val style = fullStyle.copy(fontSize = size.sp)
-                val arrow = with(density) { size.sp.toDp().roundToPx() }.toFloat()
-                modelNamesWidth(names, label, arrow) {
-                    measurer.measure(it, style, softWrap = false, maxLines = 1).size.width.toFloat()
-                } <= room
-            }.sp
-        }
-        val style = fullStyle.copy(fontSize = fontSize)
-        val arrow = @Composable {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(with(density) { fontSize.toDp() }),
-            )
-        }
-        val name = @Composable { text: String ->
-            Text(text = text, style = style, color = color, softWrap = false, maxLines = 1)
-        }
-        if (label == ForecastModelLabel.STACKED) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                name(names.first())
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    arrow()
-                    name(names.last())
-                }
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                name(names.first())
-                arrow()
-                name(names.last())
-            }
-        }
-    }
+    )
 }
 
 /**
@@ -373,7 +351,7 @@ private val MODEL_BUTTON_END_PADDING = 6.dp
 private val MODEL_ICON_SIZE = 18.dp
 private val MODEL_ICON_GAP = 6.dp
 private val MIN_MODEL_FONT_SIZE = 9.sp
-private const val MODEL_FONT_SIZE_STEP = 0.5f
+private const val ARROW_ID = "->"
 private val STACKED_MODEL_FONT_SIZE = 11.sp
 private val STACKED_MODEL_LINE_HEIGHT = 1.2.em
 private val CAPTION_FONT_SIZE = 10.sp
