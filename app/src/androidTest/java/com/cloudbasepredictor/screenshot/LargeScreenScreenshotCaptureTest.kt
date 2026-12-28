@@ -1,16 +1,20 @@
 package com.cloudbasepredictor.screenshot
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.AppShell
+import com.cloudbasepredictor.testutil.LAYOUT_SCREEN_TAG
 import com.cloudbasepredictor.testutil.LargeWindow
 import com.cloudbasepredictor.testutil.ShellCase
 import com.cloudbasepredictor.testutil.ShellPage
 import com.cloudbasepredictor.testutil.ShownPanes
 import com.cloudbasepredictor.testutil.SimulatedTestData
 import com.cloudbasepredictor.testutil.largeWindow
+import com.cloudbasepredictor.testutil.saveScreenshot
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.map.MapUiState
@@ -41,11 +45,13 @@ class LargeScreenScreenshotCaptureTest {
         val shell = AppShell(composeRule, isLandscape) { mode ->
             fixtures.getOrPut(mode) { SimulatedTestData.forecastUiState(context, mode = mode) }
         }
+        // The case without the system bars.
+        val content = composeRule.onNodeWithTag(LAYOUT_SCREEN_TAG)
         val problems = shell.onTurnedHost {
             WINDOWS.filter { it.isLandscape == isLandscape }.flatMap { window -> screens(window) }
                 .mapNotNull { (name, case) ->
                     val problem = shell.show(case)
-                    if (problem == null) shell.capture("${name}__${case.window}")
+                    if (problem == null) saveScreenshot("${name}__${case.window}", content.captureToImage())
                     problem?.let { "$name, ${case.window}: $it" }
                 }
         }

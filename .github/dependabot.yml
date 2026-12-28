@@ -42,6 +42,8 @@ updates:
       # Versions after 0.12.x need a dedicated migration of the Android map screen.
       - dependency-name: "org.maplibre.compose:maplibre-compose"
         versions: [">= 0.13"]
+      # Has to match both Robolectric and its `sdk`: raised by hand together with them.
+      - dependency-name: "org.robolectric:android-all-instrumented"
   - package-ecosystem: npm
     directory: /
     schedule:
