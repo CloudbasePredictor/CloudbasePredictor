@@ -2,8 +2,6 @@ package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.storage.SharedPreferencesKeyValueStorage
 import com.cloudbasepredictor.testing.FakeSharedPreferences
-import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

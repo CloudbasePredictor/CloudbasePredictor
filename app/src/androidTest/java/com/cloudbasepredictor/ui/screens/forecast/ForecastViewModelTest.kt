@@ -25,6 +25,7 @@ import com.cloudbasepredictor.data.datasource.DataSourcePreference
 import com.cloudbasepredictor.data.datasource.InMemoryDataSourceRepository
 import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.foehn.FoehnStateSource
+import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
 import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository

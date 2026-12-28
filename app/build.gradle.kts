@@ -59,9 +59,9 @@ android {
         applicationId = "com.cloudbasepredictor"
         minSdk = 25
         targetSdk = 36
-        versionCode = 24
+        versionCode = 25
         // A plain string: F-Droid finds new versions by reading this line, without running Gradle.
-        versionName = "1.11.0"
+        versionName = "1.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -101,6 +101,10 @@ android {
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
     // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/src/fixtures")
+    // Screen tests that run both on the host (Robolectric) and on a device.
+    listOf("test", "androidTest").forEach { name ->
+        sourceSets.getByName(name).kotlin.directories.add("$projectDir/src/sharedTest/java")
+    }
     // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
     sourceSets.getByName("test").kotlin.directories.add(
         "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre"
@@ -166,6 +170,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         baseline = file("lint-baseline.xml")
         // Start lenient: block on errors only, keep warnings non-fatal so the
@@ -194,7 +202,7 @@ detekt {
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     baseline = file("detekt-baseline.xml")
     // Analyze the Android main + test sources. The KMP engine configures its own sources.
-    source.setFrom(files("src/main/java", "src/test/java", "src/androidTest/java"))
+    source.setFrom(files("src/main/java", "src/test/java", "src/androidTest/java", "src/sharedTest/java"))
 }
 
 androidComponents {
@@ -297,9 +305,20 @@ afterEvaluate {
     }
 }
 
-// Some unit tests read the translations themselves.
+// Robolectric would download its Android itself while the tests run; Gradle caches it and retries.
+val robolectricAndroid = configurations.create("robolectricAndroid") { isTransitive = false }
+
 tasks.withType<Test>().configureEach {
+    // Some unit tests read the translations themselves.
     inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
+    val androidJar: FileCollection = files(robolectricAndroid)
+    inputs.files(androidJar).withNormalizer(ClasspathNormalizer::class)
+    jvmArgumentProviders.add {
+        listOf(
+            "-Drobolectric.offline=true",
+            "-Drobolectric.dependency.dir=${androidJar.singleFile.parent}",
+        )
+    }
 }
 
 ksp {
@@ -345,6 +364,12 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.test.runner)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    robolectricAndroid(libs.robolectric.android)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)

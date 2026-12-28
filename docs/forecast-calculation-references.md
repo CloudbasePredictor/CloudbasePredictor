@@ -267,11 +267,12 @@ engine adds a mark, `ThermalForecastResult.cumulusPossibleKm`:
 The chart draws the mark as the dashed outline of a small cloud of fixed height, because the top of such a cloud is not
 known. It can lie inside the thermal cells.
 
-The mark changes nothing else. Test J1 (`GoldenFixtureTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`)
-runs every hour of the golden fixture without terrain and with the terrain of a flat place, a valley floor and a crest,
-with and without the mark: base, cells, top and hours are identical, and the mark comes only in hours with thermals
-and without a drawn base. `ThermalTerrainForecastTest` checks the 300 m rule on a made-up sounding against the
-condensation height of the 2 m air by Espy's rule of 125 m per degree of dew point spread.
+The mark changes nothing else. Test J1
+(`ThermalTerrainForecastTest.j1CumulusPossibleMarkLeavesBaseCellsTopAndHoursAsTheyAre`) runs made-up hours in dry to
+moist air without terrain and with the terrain of a flat place, valley floors and crests, with and without the mark:
+base, cells, top and hours are identical, and the mark comes only in hours with thermals and without a drawn base.
+`ThermalTerrainForecastTest` also checks the 300 m rule on a made-up sounding against the condensation height of
+the 2 m air by Espy's rule of 125 m per degree of dew point spread.
 
 ## Foehn in the Alps
 
@@ -467,8 +468,8 @@ Consulted on 2026-12-24 and 2026-12-26.
 ## List of places
 
 The list of places (`summarizeForecast` in `shared/.../data/places/ForecastDaySummary.kt`) sums each
-day up from the same thermic chart the forecast screen draws (`buildThermicChartFromData`, with the
-terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
+day up from the same thermals the thermic chart draws (`thermalsOfDay` in
+`shared/.../data/forecast/HourlyThermals.kt`, with the terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
 hold:
 
 - the thermal height above the place, the lower of the thermal top and the cloud base less its

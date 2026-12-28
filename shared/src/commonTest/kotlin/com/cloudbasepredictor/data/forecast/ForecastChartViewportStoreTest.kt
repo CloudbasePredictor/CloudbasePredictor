@@ -1,8 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MIN_TOP_ALTITUDE_KM
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
