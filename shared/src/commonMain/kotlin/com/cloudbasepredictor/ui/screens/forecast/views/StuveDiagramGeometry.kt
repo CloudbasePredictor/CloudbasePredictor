@@ -2,11 +2,11 @@
 
 package com.cloudbasepredictor.ui.screens.forecast.views
 
+import com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.domain.forecast.ProfileLevel
 import com.cloudbasepredictor.domain.forecast.dryAdiabatTempC
 import com.cloudbasepredictor.domain.forecast.moistAdiabatTempFromPointC
 import com.cloudbasepredictor.domain.forecast.potentialTemperatureK
-import com.cloudbasepredictor.ui.screens.forecast.DEFAULT_TOP_ALTITUDE_KM
 import com.cloudbasepredictor.ui.screens.forecast.StuveForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.StuveProfilePoint
 import com.cloudbasepredictor.ui.screens.forecast.buildParcelAscentPath

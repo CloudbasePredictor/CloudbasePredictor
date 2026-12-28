@@ -467,8 +467,8 @@ Consulted on 2026-12-24 and 2026-12-26.
 ## List of places
 
 The list of places (`summarizeForecast` in `shared/.../data/places/ForecastDaySummary.kt`) sums each
-day up from the same thermic chart the forecast screen draws (`buildThermicChartFromData`, with the
-terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
+day up from the same thermals the thermic chart draws (`thermalsOfDay` in
+`shared/.../data/forecast/HourlyThermals.kt`, with the terrain heights when they are known). An hour from 8 to 20 h local time is usable when all of these
 hold:
 
 - the thermal height above the place, the lower of the thermal top and the cloud base less its

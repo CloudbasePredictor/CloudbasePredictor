@@ -1,3 +1,4 @@
+import com.cloudbasepredictor.buildlogic.registerEmbeddedJson
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -112,6 +113,18 @@ val generateTerrainGridIndex by tasks.registering {
 
 kotlin.sourceSets.named("commonMain") {
     kotlin.srcDir(generateTerrainGridIndex)
+}
+
+// The recorded day and the engine results for it, for GoldenFixtureTest.
+val generateGoldenFixtureSource = registerEmbeddedJson(
+    taskName = "generateGoldenFixtureSource",
+    resource = "brauneck_icon_seamless.json",
+    packageName = "com.cloudbasepredictor.data.forecast",
+    valName = "goldenFixtureJson",
+)
+
+kotlin.sourceSets.commonTest {
+    kotlin.srcDir(generateGoldenFixtureSource)
 }
 
 // Sends one real request to Open-Meteo, so no other task may depend on it (docs/ci.md, "Open-Meteo answers").

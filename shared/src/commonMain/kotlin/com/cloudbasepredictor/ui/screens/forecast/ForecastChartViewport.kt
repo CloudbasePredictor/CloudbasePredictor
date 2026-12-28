@@ -1,5 +1,8 @@
 package com.cloudbasepredictor.ui.screens.forecast
 
+import com.cloudbasepredictor.data.forecast.MAX_TOP_ALTITUDE_KM
+import com.cloudbasepredictor.data.forecast.MIN_TOP_ALTITUDE_KM
+
 data class ForecastChartViewport(
     val visibleTopAltitudeKm: Float = DEFAULT_TOP_ALTITUDE_KM,
     val maxTopAltitudeKm: Float = MAX_TOP_ALTITUDE_KM,
@@ -51,7 +54,6 @@ fun sanitizeTopAltitudeKm(
     return topAltitudeKm.coerceIn(minTopAltitudeKm, maxTopAltitudeKm)
 }
 
-const val DEFAULT_TOP_ALTITUDE_KM = 4.5f
-const val MIN_TOP_ALTITUDE_KM = 1.5f
-const val MAX_TOP_ALTITUDE_KM = 12.5f
+/** The name the instrumentation tests use. */
+const val DEFAULT_TOP_ALTITUDE_KM = com.cloudbasepredictor.data.forecast.DEFAULT_TOP_ALTITUDE_KM
 private const val ZOOM_AMPLIFICATION_FACTOR = 2.5f

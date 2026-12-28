@@ -1,5 +1,9 @@
-package com.cloudbasepredictor.domain.forecast
+package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.data.remote.HourlyForecastData
+import com.cloudbasepredictor.domain.forecast.ThermalForecastEngine
+import com.cloudbasepredictor.domain.forecast.ThermalForecastResult
+import com.cloudbasepredictor.domain.forecast.ThermalTerrain
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -17,8 +21,8 @@ import kotlin.test.assertTrue
  * [ThermalForecastEngine.analyze] output for every daytime hour, serialized
  * with full double precision.
  *
- * This test drives the engine from the fixture's converted data exactly like
- * the production chart builders and asserts every output field at
+ * This test drives the engine from the fixture's converted data through
+ * [thermalsOfDay], as the apps do, and asserts every output field at
  * **tolerance 0** (exact data-class equality of the widened doubles). Wasm
  * `f32` arithmetic is spec-deterministic, so the wasmJs run must match the
  * JVM run bit for bit; a mismatch on any target means the engine's float
@@ -64,14 +68,14 @@ class GoldenFixtureTest {
         )
         var markedHours = 0
         terrains.forEach { terrain ->
-            forEachDaytimeInput { date, hour, input ->
-                val placeInput = input.copy(terrain = terrain)
-                val withMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = true)
-                val withoutMark = ThermalForecastEngine.analyze(placeInput, markCumulusPossible = false)
-                val label = "$date@$hour terrain=$terrain"
+            daytimeHours().forEach { hour ->
+                val placeInput = hour.input?.copy(terrain = terrain) ?: return@forEach
+                val withMark = ThermalForecastEngine.analyze(placeInput)
+                val withoutMark = ThermalForecastEngine.analyzeWithoutCumulusMark(placeInput)
+                val label = "${hour.point.date}@${hour.point.hour} terrain=$terrain"
 
                 assertEquals(withoutMark, withMark?.copy(cumulusPossibleKm = null), label)
-                val markKm = withMark?.cumulusPossibleKm ?: return@forEachDaytimeInput
+                val markKm = withMark?.cumulusPossibleKm ?: return@forEach
                 markedHours++
                 assertNull(withMark.cloudBaseKm, "$label: a drawn base and the mark exclude each other")
                 assertTrue(withMark.layers.isNotEmpty(), "$label: the mark needs thermals")
@@ -81,169 +85,23 @@ class GoldenFixtureTest {
         assertTrue(markedHours > 0, "The fixture must mark some hours, or J1 proves nothing")
     }
 
-    // ── Pipeline driver: mirrors the app-side EngineFixtureExportTest /
-    // ForecastChartBuilders.buildThermicChartFromData mapping ──
-
-    private fun runPipeline(): List<ThermalForecastEntry> {
-        val thermalForecasts = mutableListOf<ThermalForecastEntry>()
-
-        forEachDaytimeInput { date, hour, input ->
-            ThermalForecastEngine.analyze(input)?.let { forecast ->
-                thermalForecasts += ThermalForecastEntry(date, hour, forecast.toDto())
-            }
-        }
-
-        return thermalForecasts
+    private fun runPipeline(): List<ThermalForecastEntry> = daytimeHours().mapNotNull { hour ->
+        hour.result?.let { ThermalForecastEntry(hour.point.date, hour.point.hour, it.toDto()) }
     }
 
-    private fun forEachDaytimeInput(block: (date: String, hour: Int, input: ThermalForecastInput) -> Unit) {
-        forEachDaytimeHour(fixture.hourlyForecastData) {
-            hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput ->
-            block(
-                hp.date,
-                hp.hour,
-                ThermalForecastInput(
-                    profile = profile,
-                    surfaceTemperatureC = surfaceTemp,
-                    surfaceDewPointC = surfaceDew,
-                    surfacePressureHpa = surfacePressure,
-                    elevationKm = elevationKm,
-                    heatingInput = heatingInput,
-                    modelCapeJKg = hp.capeJKg?.toFloat(),
-                    modelCinJKg = hp.convectiveInhibitionJKg?.toFloat(),
-                    liftedIndexC = hp.liftedIndexC?.toFloat(),
-                    boundaryLayerHeightM = hp.boundaryLayerHeightM?.toFloat(),
-                ),
-            )
-        }
-    }
-
-    private inline fun forEachDaytimeHour(
-        hourlyData: FixtureHourlyForecastData,
-        block: (
-            hp: FixtureHourlyPoint,
-            profile: List<ProfileLevel>,
-            surfaceTemp: Float,
-            surfaceDew: Float,
-            surfacePressure: Float,
-            elevationKm: Float,
-            heatingInput: SurfaceHeatingInput,
-        ) -> Unit,
-    ) {
-        val pointsByDate = hourlyData.hourlyPoints.groupBy { it.date }
-        val dates = pointsByDate.keys.sorted()
-        val elevation = hourlyData.elevation ?: 0.0
-        val elevationKm = elevation.toFloat() / 1000f
-
-        dates.forEach { dateKey ->
-            val dayPoints = pointsByDate[dateKey] ?: return@forEach
-            val dayPointsByHour = dayPoints.associateBy { it.hour }
-            val daytimePoints = dayPoints.filter { it.hour in 6..22 }
-
-            daytimePoints.forEach dayLoop@{ hp ->
-                val surfaceTemp = hp.temperature2mC?.toFloat() ?: return@dayLoop
-                val surfaceDew = hp.dewPoint2mC?.toFloat() ?: return@dayLoop
-                val surfacePressure = hp.surfacePressureHpa?.toFloat()
-                    ?: estimateSurfacePressure(elevation)
-
-                val pressureProfile = hp.pressureLevels
-                    .filter { it.geopotentialHeightM != null }
-                    .map { pl ->
-                        ProfileLevel(
-                            pressureHpa = pl.pressureHpa.toFloat(),
-                            temperatureC = pl.temperatureC.toFloat(),
-                            dewPointC = pl.dewPointC?.toFloat(),
-                            heightKm = (pl.geopotentialHeightM!! / 1000.0).toFloat(),
-                            windSpeedKmh = pl.windSpeedKmh?.toFloat(),
-                            isSynthetic = pl.isSynthetic,
-                        )
-                    }
-                    .sortedByDescending { it.pressureHpa }
-
-                val profile = buildList {
-                    add(
-                        ProfileLevel(
-                            pressureHpa = surfacePressure,
-                            temperatureC = surfaceTemp,
-                            dewPointC = surfaceDew,
-                            heightKm = elevationKm,
-                            windSpeedKmh = hp.windSpeed10mKmh?.toFloat(),
-                            isSynthetic = false,
-                        ),
-                    )
-                    addAll(pressureProfile)
-                }.sortedByDescending { it.pressureHpa }
-
-                if (profile.size < 2) return@dayLoop
-
-                val heatingInput = SurfaceHeatingInput(
-                    solarHour = solarHourOfDay(hp.hour, hourlyData.longitude, hourlyData.utcOffsetSeconds),
-                    shortwaveRadiationWm2 = hp.shortwaveRadiationWm2?.toFloat(),
-                    previousShortwaveRadiationWm2 = dayPointsByHour[hp.hour - 1]
-                        ?.shortwaveRadiationWm2
-                        ?.toFloat(),
-                    cloudCoverLowPercent = hp.cloudCoverLowPercent?.toFloat(),
-                    cloudCoverMidPercent = hp.cloudCoverMidPercent?.toFloat(),
-                    cloudCoverHighPercent = hp.cloudCoverHighPercent?.toFloat(),
-                    precipitationMm = hp.precipitationMm?.toFloat(),
-                    isDay = hp.isDay?.let { it > 0.5 },
-                )
-
-                block(hp, profile, surfaceTemp, surfaceDew, surfacePressure, elevationKm, heatingInput)
-            }
-        }
+    private fun daytimeHours(): List<HourlyThermals> {
+        val data = fixture.hourlyForecastData
+        return data.pointsByDate().keys.indices.flatMap(data::thermalsOfDay)
     }
 }
 
 private val fixtureJsonFormat = Json { ignoreUnknownKeys = true }
 
-// ── Fixture input mirror (subset of the app's HourlyForecastData needed to
-// drive the engine; unknown JSON keys are ignored) ──
-
 @Serializable
 private data class GoldenFixture(
     val inputAsset: String,
-    val hourlyForecastData: FixtureHourlyForecastData,
+    val hourlyForecastData: HourlyForecastData,
     val thermalForecasts: List<ThermalForecastEntry>,
-)
-
-@Serializable
-private data class FixtureHourlyForecastData(
-    val longitude: Double,
-    val utcOffsetSeconds: Int,
-    val elevation: Double?,
-    val hourlyPoints: List<FixtureHourlyPoint>,
-)
-
-@Serializable
-private data class FixtureHourlyPoint(
-    val date: String,
-    val hour: Int,
-    val temperature2mC: Double?,
-    val dewPoint2mC: Double?,
-    val cloudCoverLowPercent: Double?,
-    val cloudCoverMidPercent: Double?,
-    val cloudCoverHighPercent: Double?,
-    val precipitationMm: Double?,
-    val windSpeed10mKmh: Double?,
-    val capeJKg: Double?,
-    val surfacePressureHpa: Double? = null,
-    val shortwaveRadiationWm2: Double? = null,
-    val isDay: Double? = null,
-    val pressureLevels: List<FixturePressureLevelPoint>,
-    val liftedIndexC: Double? = null,
-    val convectiveInhibitionJKg: Double? = null,
-    val boundaryLayerHeightM: Double? = null,
-)
-
-@Serializable
-private data class FixturePressureLevelPoint(
-    val pressureHpa: Int,
-    val temperatureC: Double,
-    val dewPointC: Double?,
-    val windSpeedKmh: Double?,
-    val geopotentialHeightM: Double?,
-    val isSynthetic: Boolean = false,
 )
 
 // ── Output DTOs: identical shape to the app-side exporter so the JSON
