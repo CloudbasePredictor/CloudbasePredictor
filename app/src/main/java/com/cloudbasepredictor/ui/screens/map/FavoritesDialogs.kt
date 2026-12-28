@@ -78,7 +78,10 @@ internal fun FavoritesDialogsRoute(
         sharedFavoritesImport = sharedFavoritesImport,
         sharedFavoritesSelection = sharedFavoritesSelection,
         receivedSharedLinks = receivedSharedLinks,
-        sharedPlaceNavigation = navigation,
+        sharedPlaceNavigation = SharedPlaceNavigation(navigation.isMapOnTop, navigation.topEntryId) { place ->
+            viewModel.recordLinkedPlaceOpened(place)
+            navigation.onOpenOnce(place)
+        },
         onSharedFavoritesSelectionChange = viewModel::selectSharedFavorites,
         onAddSharedFavorites = viewModel::addSharedFavorites,
         onDismissSharedFavorites = viewModel::dismissSharedFavorites,

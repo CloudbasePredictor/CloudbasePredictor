@@ -30,6 +30,7 @@ import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.ui.preview.PlacesOverviewPreviewData
 import com.cloudbasepredictor.ui.places.LocalTimeFormat
 import com.cloudbasepredictor.ui.places.placesSheetDays
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.places.rememberFavoritesPlacesState
 import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.place.RecentPlaceKind
@@ -211,6 +212,7 @@ fun CloudbaseWebApp(
                             // Once, without saving it: Back to this page brings the list back.
                             onOpenPlace = { place ->
                                 incoming.openPlace(routeState)
+                                environment.recentPlaces.recordOpened(place, favoritePlaces)
                                 navigation.openForecast(place)
                             },
                         )
@@ -464,6 +466,9 @@ private fun WebPanes(content: WebAppContent) {
                 isBesideMap = visible.areBoth,
                 foehnStates = environment.foehnRepository,
                 placeListActions = WebPlaceListActions(
+                    onOpened = { place ->
+                        environment.recentPlaces.recordOpened(place.toLocation(), content.favoritePlaces)
+                    },
                     onRename = { place, name -> content.onAddFavorite(place.copy(name = name, isFavorite = true)) },
                     onDelete = content.onDeleteFavoritePlace,
                     onShareLink = { place ->

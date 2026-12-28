@@ -8,6 +8,7 @@ import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
+import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.NoPlacesOverviewSource
 import com.cloudbasepredictor.data.places.PlacesOverviewSource
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -60,6 +61,7 @@ internal object ForecastViewModelFixtures {
         placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
         deviceLocationState: DeviceLocationState = DeviceLocationState(),
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
+        recentPlaces: RecentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
     ): ForecastViewModel = ForecastViewModel(
         forecastRepository = repository,
         placeRepository = object : PlaceRepository {
@@ -88,6 +90,7 @@ internal object ForecastViewModelFixtures {
         placesOverviewSource = placesOverviewSource,
         deviceLocationState = deviceLocationState,
         terrainMessages = TerrainMessages(),
+        recentPlaces = recentPlaces,
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

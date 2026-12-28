@@ -242,6 +242,7 @@ fun WebForecastDestination(
                 onDeleteFavorite = { onDeleteFavorite(location) },
                 onFavoriteSelected = { place ->
                     mapLoader.loads.placeOpened()
+                    placeListActions.onOpened(place)
                     onRouteChanged(routeState.movedTo(PlaceLocation(place.latitude, place.longitude, place.name)))
                 },
                 onShareLink = {
@@ -269,6 +270,7 @@ fun WebForecastDestination(
                 onPlacesShown = placesOverview.onShown,
                 onPlaceDaySelected = { place, date ->
                     mapLoader.loads.placeOpened()
+                    placeListActions.onOpened(place)
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
                     onRouteChanged(routeForDate(other, date) ?: routeState.movedTo(other))
                 },
@@ -330,8 +332,9 @@ private fun ReportLoaded(
     mapLoads.forecastLoaded(ForecastMapLocation(point.latitude, point.longitude))
 }
 
-/** What the list of places does to a favorite that is not on screen: rename it, delete it, share its link. */
+/** What the list of places does with a place that is not on screen: open, rename and delete it, share its link. */
 class WebPlaceListActions(
+    val onOpened: (SavedPlace) -> Unit = {},
     val onRename: (SavedPlace, String) -> Unit = { _, _ -> },
     val onDelete: (SavedPlace) -> Unit = {},
     val onShareLink: (SavedPlace) -> Unit = {},

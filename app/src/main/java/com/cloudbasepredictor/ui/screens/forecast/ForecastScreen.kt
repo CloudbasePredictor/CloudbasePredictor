@@ -116,6 +116,7 @@ fun ForecastRoute(
         onDeleteFavoritePlace = viewModel::deleteFavorite,
         onSharePlaceLink = { place -> context.startActivity(uiState.toForecastLink(place).toShareIntent()) },
         onFavoriteSelected = { place ->
+            viewModel.recordOpened(place)
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
         },
         onShareLink = { uiState.toForecastLink()?.let { context.startActivity(it.toShareIntent()) } },
@@ -131,6 +132,7 @@ fun ForecastRoute(
         placesOverview = placesOverview,
         onPlacesShown = viewModel::setPlacesListShown,
         onPlaceDaySelected = { place, date ->
+            viewModel.recordOpened(place)
             viewModel.selectDay(date)
             onPlaceLocationChanged(PlaceLocation.fromSavedPlace(place))
         },

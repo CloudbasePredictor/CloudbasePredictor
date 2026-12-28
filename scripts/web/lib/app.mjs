@@ -73,6 +73,14 @@ export async function openWithFavorites(client, url, size, places = [MOCK_FAVORI
   await client.send("Page.navigate", { url });
 }
 
+/** The latitudes of the recent places as they are stored, newest first. */
+export async function recentLatitudes(client) {
+  return evaluate(client, `(() => {
+    const strings = JSON.parse(localStorage.getItem("cbp.kmp.recent-places") ?? "{}").strings ?? {};
+    return JSON.parse(strings.recent_places ?? "[]").map((place) => place.latitude);
+  })()`);
+}
+
 export async function waitForForecastReady(client, timeoutMillis, label) {
   return waitForAccessibility(
     client,

@@ -134,6 +134,8 @@ The browser gate verifies:
   card; Escape closes the results, then empties the field; a text that matches
   nothing says so, and without a network or with a failing geocoder the favorites
   stay with a note about the towns;
+- the recent places: the place of a link and one opened from the list of places are recorded,
+  while a move of the map, going back and a reload leave them alone;
 - the actions of the list of places: the "⋮" of a row opens open, rename, copy link and
   delete by mouse, by an accessibility click and by Enter once Tab has reached the
   button; renaming keeps one favorite under the new name, deleting asks first and

@@ -1,4 +1,4 @@
-import { openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
+import { openWithFavorites, recentLatitudes, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
@@ -106,12 +106,14 @@ export async function exerciseSharedFavorites(client, appUrl, apiMocks) {
     stored: await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.length`),
     listShown: findAccessibleControl(forecastNodes, "Add selected (2)") !== undefined,
     savable: findAccessibleControl(forecastNodes, "Save favorite") !== undefined,
+    recent: await recentLatitudes(client),
   };
   check(
     "a place of a link opens its forecast",
     openedOnce.hash.startsWith("#/forecast") && openedOnce.hash.includes(`${stanserhorn.latitude}`) && !openedOnce.listShown,
     JSON.stringify(openedOnce),
   );
+  check("a place of a link opened once is recent", openedOnce.recent[0] === stanserhorn.latitude, JSON.stringify(openedOnce));
   check("a place of a link opened once is not saved", openedOnce.stored === 1 && openedOnce.savable, JSON.stringify(openedOnce));
   await evaluate(client, "history.back()");
   const backNodes = await waitForAccessibility(
