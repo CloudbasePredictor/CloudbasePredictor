@@ -55,7 +55,6 @@ on:
         value: ${{ jobs.verify-web.outputs.live-snapshot-outcome }}
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   BINARYEN_CORES: 1
 
 permissions:
@@ -87,6 +86,11 @@ jobs:
         with:
           node-version: "24"
 
+      # The tests of the repository scripts (scripts/**/*.test.mjs, node:test). Pure Node, no npm ci,
+      # so a broken script fails here in seconds, before the Gradle builds.
+      - name: Test repository scripts
+        run: npm test
+
       # The official image already holds WebKit and its system packages. Installing them on the runner
       # took from 20 seconds to over 15 minutes, depending on the Ubuntu mirror. The tag follows
       # package-lock.json, because each Playwright release starts only its own browser build.
@@ -107,12 +111,22 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v2
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-verify-web-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
-      - name: Run shared tests (JVM and browser Wasm)
+      - name: Run shared tests (JVM, Android host and browser Wasm)
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: ./gradlew :shared:allTests
@@ -131,11 +145,6 @@ jobs:
 
       - name: Run shared and web static analysis
         run: ./gradlew :shared:detekt :webApp:detekt
-
-      # Unit-tests the launch-site snapshot tooling (build-snapshot / verify-snapshot) with node:test.
-      # Pure Node, no external deps, so it runs without npm ci and fails fast before the snapshot build.
-      - name: Test launch-site snapshot tooling
-        run: npm test
 
       # The snapshot is gitignored, so it must be generated before the distribution or the browser
       # release gate fails on the missing dataset. CI uses the committed fixture so the gates stay
@@ -220,6 +229,17 @@ jobs:
           path: webApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: ${{ inputs.dist-retention-days }}
+
+      - name: Save the Gradle cache
+        if: >-
+          success() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   verify-webkit-input:
     name: Verify mobile WebKit input

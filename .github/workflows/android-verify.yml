@@ -7,9 +7,6 @@ name: Verify Android
 on:
   workflow_call:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 permissions:
   contents: read
 
@@ -31,13 +28,24 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # Read only: the release rehearsal resolves lint as well (lintVital), and this job adds only a
+      # few MB of its own (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-rehearsal-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: Run detekt
-        run: ./gradlew :app:detekt :engine:detekt :shared:detekt :baselineprofile:detekt
+        run: ./gradlew :app:detekt :engine:detekt :baselineprofile:detekt
 
       # lintRelease covers the variant that ships (minified, release manifest and resources).
       - name: Run Android Lint
@@ -51,7 +59,6 @@ jobs:
           path: |
             app/build/reports/detekt/
             engine/build/reports/detekt/
-            shared/build/reports/detekt/
             app/build/reports/lint-results-*.html
             app/build/reports/lint-results-*.xml
           if-no-files-found: ignore
@@ -73,15 +80,25 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-unit-tests-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
 
-      - name: Run engine tests (JVM and Wasm)
+      - name: Run engine tests (JVM, Android host and Wasm)
         run: ./gradlew :engine:allTests
 
       - name: Compile androidTest sources
@@ -102,6 +119,17 @@ jobs:
             app/build/reports/tests/
             engine/build/reports/tests/
           if-no-files-found: ignore
+
+      - name: Save the Gradle cache
+        if: >-
+          success() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   # Builds what a tag would publish, for every pull request. Until now the minified release
   # variant was built only after a tag was pushed, so an R8 or resource-shrinking break, a missing
@@ -125,10 +153,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle cache
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-rehearsal-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
 
       - name: Create a throwaway signing key
         run: |
@@ -182,3 +220,14 @@ jobs:
             app/build/outputs/mapping/release/
             app/build/reports/
           if-no-files-found: ignore
+
+      - name: Save the Gradle cache
+        if: >-
+          success() && steps.gradle-cache.outputs.cache-hit != 'true'
+          && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
