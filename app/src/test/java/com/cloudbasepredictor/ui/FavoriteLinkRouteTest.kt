@@ -67,7 +67,6 @@ class FavoriteLinkRouteTest {
 
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val preferences = preferencesWithModel(ForecastModel.ICON_D2)
-    private val modes = InMemoryForecastModeRepository().apply { selectMode(ForecastMode.CLOUD) }
     private val viewModels = ViewModelStore()
 
     @After
@@ -80,14 +79,13 @@ class FavoriteLinkRouteTest {
             clock = { NOW },
             preferences = preferences,
             favorites = listOf(ZURICH),
-            forecastModes = modes,
-        ).also { viewModels.put("forecast", it) }
+        ).apply { selectForecastMode(ForecastMode.CLOUD) }.also { viewModels.put("forecast", it) }
         val map = mapViewModel()
         val places = FavoritesPlacesViewModel(
             placesOverviewSource = NoPlacesOverviewSource,
             clock = { NOW },
             userPreferences = preferences,
-            forecastModeRepository = modes,
+            forecastModeRepository = InMemoryForecastModeRepository().apply { selectMode(ForecastMode.CLOUD) },
             stringResources = AndroidStringResources(application),
         ).also { viewModels.put("places", it) }
         var isMap by mutableStateOf(false)

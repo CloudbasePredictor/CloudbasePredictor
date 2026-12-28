@@ -19,6 +19,7 @@ object MapTestTags {
     const val LAYER_BUTTON = "map_layer_button"
     const val MAP_CONTENT = "map_content"
     const val MANUAL_FAVORITE_DIALOG = "manual_favorite_dialog"
+    const val MANUAL_FAVORITE_UNDERSTOOD = "manual_favorite_understood"
     const val NEAR_ME_ACTION_BUTTON = "map_near_me_action_button"
     const val NORTH_BUTTON = "map_north_button"
     const val RECENT_CHIP = "map_recent_chip"

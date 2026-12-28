@@ -1,231 +1,160 @@
 package com.cloudbasepredictor.data.local
 
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.KeyModel
 import com.cloudbasepredictor.data.forecast.ModelRun
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
 
+/** The saved forecasts in the real database, in memory. `ForecastCacheRowSizeTest` covers the limit of rows. */
+@RunWith(AndroidJUnit4::class)
 class RoomForecastCacheStoreTest {
+    private val database =
+        Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
+    private val dao = database.forecastCacheDao()
+    private val store = RoomForecastCacheStore(dao)
+
+    @After
+    fun tearDown() = database.close()
+
     @Test
-    fun read_mapsEveryRoomColumnAndUsesRequestedModelKey() = runBlocking {
-        val dao = FakeForecastCacheDao().apply {
-            entities += entity(
-                placeId = "brauneck",
-                modelApiName = "icon_seamless",
-                fetchedAtMillis = 1_725_000_000_000,
-            )
-        }
+    fun aRowOfTheDatabaseIsReadWithEveryColumn() = runBlocking {
+        dao.upsertForecast(ROW)
 
-        val record = RoomForecastCacheStore(dao).read("brauneck", "icon_seamless")
-
-        assertEquals("brauneck" to "icon_seamless", dao.lastReadKey)
-        assertEquals(
-            ForecastCacheRecord(
-                placeId = "brauneck",
-                requestedModelApiName = "icon_seamless",
-                resolvedModelApiName = "icon_global",
-                forecastDays = 7,
-                hourlyDataJson = "{\"temperature_2m\":[12.5]}",
-                fetchedAtMillis = 1_725_000_000_000,
-                nextExpectedUpdateMillis = 1_725_003_600_000,
-            ),
-            record,
-        )
+        assertEquals(RECORD, store.read("brauneck", "best_match"))
     }
 
     @Test
-    fun summaries_areReadForManyPlacesAndKeptOnlyWithTheirDownload() = runBlocking {
-        val dao = FakeForecastCacheDao().apply {
-            entities += entity("brauneck", "icon_seamless", fetchedAtMillis = 1_725_000_000_000)
-            entities += entity("wallberg", "icon_seamless", fetchedAtMillis = 1_725_000_100_000)
-        }
-        val store = RoomForecastCacheStore(dao)
+    fun aForecastIsWrittenWithEveryColumn() = runBlocking {
+        store.upsert(RECORD)
 
-        store.writeSummary("brauneck", "icon_seamless", 1_725_000_000_000, summaryJson = "{\"days\":[]}")
-        // Written for an older download of Wallberg: not kept with the newer one.
-        store.writeSummary("wallberg", "icon_seamless", fetchedAtMillis = 1_724_000_000_000, summaryJson = "{}")
+        assertEquals(ROW, dao.getCachedForecast("brauneck", "best_match"))
+    }
 
-        val summaries = store.readSummaries(listOf("brauneck", "wallberg", "missing"), "icon_seamless")
+    @Test
+    fun aForecastIsFoundOnlyForItsPlaceAndRequestedModel() = runBlocking {
+        store.upsert(RECORD)
+        store.upsert(RECORD.copy(requestedModelApiName = "icon_d2", hourlyDataJson = "{\"d2\":[]}"))
+
+        assertEquals("{\"d2\":[]}", store.read("brauneck", "icon_d2")?.hourlyDataJson)
+        assertEquals(RECORD, store.read("brauneck", "best_match"))
+        assertNull(store.read("brauneck", RECORD.resolvedModelApiName))
+        assertNull(store.read("wallberg", "best_match"))
+    }
+
+    @Test
+    fun aNewDownloadReplacesTheSavedOneAndItsSummary() = runBlocking {
+        store.upsert(RECORD)
+        val newer = RECORD.copy(hourlyDataJson = "{\"newer\":[]}", fetchedAtMillis = FETCHED_AT + 1, summaryJson = null)
+
+        store.upsert(newer)
+
+        assertEquals(newer, store.read("brauneck", "best_match"))
+        assertEquals(1, dao.count())
+    }
+
+    @Test
+    fun theRunOfAModelThatThisVersionDoesNotKnowIsLeftOut() = runBlocking {
+        dao.upsertForecast(ROW.copy(modelRunModel = "a_future_model"))
+
+        assertEquals(RECORD.copy(modelRun = null), store.read("brauneck", "best_match"))
+    }
+
+    @Test
+    fun summariesAreReadForManyPlacesAndKeptOnlyWithTheirDownload() = runBlocking {
+        val withoutSummary = RECORD.copy(summaryJson = null)
+        store.upsert(withoutSummary)
+        store.upsert(withoutSummary.copy(requestedModelApiName = "icon_d2"))
+        store.upsert(withoutSummary.copy(placeId = "wallberg", fetchedAtMillis = FETCHED_AT + 1))
+        store.upsert(withoutSummary.copy(placeId = "not asked for"))
+
+        store.writeSummary("brauneck", "best_match", FETCHED_AT, summaryJson = "{\"days\":[]}")
+        // Calculated from an older download of Wallberg: not kept with the newer one.
+        store.writeSummary("wallberg", "best_match", FETCHED_AT, summaryJson = "{\"old\":[]}")
+
+        val summaries = store.readSummaries(listOf("brauneck", "wallberg", "missing"), "best_match")
             .associateBy { it.placeId }
         assertEquals(setOf("brauneck", "wallberg"), summaries.keys)
-        assertEquals("{\"days\":[]}", summaries.getValue("brauneck").summaryJson)
-        assertEquals("icon_global", summaries.getValue("brauneck").resolvedModelApiName)
+        with(summaries.getValue("brauneck")) {
+            assertEquals("{\"days\":[]}", summaryJson)
+            assertEquals("best_match", requestedModelApiName)
+            assertEquals(RECORD.resolvedModelApiName, resolvedModelApiName)
+            assertEquals(RECORD.fetchedAtMillis, fetchedAtMillis)
+            assertEquals(RECORD.nextExpectedUpdateMillis, nextExpectedUpdateMillis)
+            assertEquals(RECORD.modelRun, modelRun)
+        }
         assertNull(summaries.getValue("wallberg").summaryJson)
+        assertNull(store.readSummaries(listOf("brauneck"), "icon_d2").single().summaryJson)
     }
 
     @Test
-    fun read_returnsNullWhenDaoHasNoMatchingRecord() = runBlocking {
-        assertNull(RoomForecastCacheStore(FakeForecastCacheDao()).read("missing", "icon_d2"))
+    fun deleteOlderThan_keepsTheForecastFromExactlyThatTime() = runBlocking {
+        store.upsert(RECORD.copy(placeId = "old", fetchedAtMillis = 99))
+        store.upsert(RECORD.copy(placeId = "boundary", fetchedAtMillis = 100))
+        store.upsert(RECORD.copy(placeId = "new", fetchedAtMillis = 101))
+
+        assertEquals(1, store.deleteOlderThan(100))
+
+        assertNull(store.read("old", "best_match"))
+        assertNotNull(store.read("boundary", "best_match"))
+        assertNotNull(store.read("new", "best_match"))
     }
 
     @Test
-    fun upsert_mapsRequestedModelToTheRoomPrimaryKey() = runBlocking {
-        val dao = FakeForecastCacheDao()
-        val record = record(
-            placeId = "stuve",
+    fun deleteAll_leavesNoForecastButTheFavorites() = runBlocking {
+        val favorite = SavedPlaceEntity("brauneck", "Brauneck", 47.66, 11.52, isFavorite = true)
+        database.savedPlaceDao().upsert(favorite)
+        store.upsert(RECORD)
+        store.upsert(RECORD.copy(placeId = "wallberg"))
+
+        store.deleteAll()
+
+        assertEquals(0, dao.count())
+        assertEquals(listOf(favorite), database.savedPlaceDao().getFavoritePlaces())
+    }
+
+    private companion object {
+        const val FETCHED_AT = 1_725_000_000_000L
+
+        val RECORD = ForecastCacheRecord(
+            placeId = "brauneck",
             requestedModelApiName = "best_match",
-            fetchedAtMillis = 500,
-        )
-
-        RoomForecastCacheStore(dao).upsert(record)
-
-        assertEquals(
-            CachedForecastEntity(
-                placeId = "stuve",
-                modelApiName = "best_match",
-                resolvedModelApiName = "icon_seamless",
-                forecastDays = 7,
-                hourlyDataJson = "{\"temperature_2m\":[12.5]}",
-                fetchedAtMillis = 500,
-                nextExpectedUpdateMillis = 3_600_500,
+            resolvedModelApiName = "icon_seamless",
+            forecastDays = 7,
+            hourlyDataJson = "{\"temperature_2m\":[12.5]}",
+            fetchedAtMillis = FETCHED_AT,
+            nextExpectedUpdateMillis = FETCHED_AT + 3_600_000,
+            modelRun = ModelRun(
+                KeyModel.ICON_EU,
+                initialisedAtMillis = 10,
+                availableAtMillis = 20,
+                updateIntervalMillis = 3,
             ),
-            dao.upserted,
+            summaryJson = "{\"days\":[1]}",
+        )
+
+        /** [RECORD] as it stands in the database. */
+        val ROW = CachedForecastEntity(
+            placeId = "brauneck",
+            modelApiName = "best_match",
+            resolvedModelApiName = "icon_seamless",
+            forecastDays = 7,
+            hourlyDataJson = "{\"temperature_2m\":[12.5]}",
+            fetchedAtMillis = FETCHED_AT,
+            nextExpectedUpdateMillis = FETCHED_AT + 3_600_000,
+            modelRunModel = KeyModel.ICON_EU.metaPath,
+            modelRunInitialisedAtMillis = 10,
+            modelRunAvailableAtMillis = 20,
+            modelRunUpdateIntervalMillis = 3,
+            summaryJson = "{\"days\":[1]}",
         )
     }
-
-    @Test
-    fun theModelRunSurvivesTheRoundTripAndAnUnknownModelDropsIt() = runBlocking {
-        val dao = FakeForecastCacheDao()
-        val store = RoomForecastCacheStore(dao)
-        val run = ModelRun(KeyModel.ICON_EU, initialisedAtMillis = 10, availableAtMillis = 20, updateIntervalMillis = 3)
-        val record = record(placeId = "stuve", requestedModelApiName = "best_match", fetchedAtMillis = 500)
-            .copy(modelRun = run)
-
-        store.upsert(record)
-        dao.entities += requireNotNull(dao.upserted)
-        assertEquals(run, store.read("stuve", "best_match")?.modelRun)
-
-        dao.entities[0] = dao.entities[0].copy(modelRunModel = "a_future_model")
-        assertNull(store.read("stuve", "best_match")?.modelRun)
-    }
-
-    @Test
-    fun deleteOlderThan_keepsRecordsExactlyAtTheCutoff() = runBlocking {
-        val dao = FakeForecastCacheDao().apply {
-            entities += entity("old", "icon_d2", fetchedAtMillis = 99)
-            entities += entity("boundary", "icon_d2", fetchedAtMillis = 100)
-            entities += entity("new", "icon_d2", fetchedAtMillis = 101)
-        }
-
-        val deleted = RoomForecastCacheStore(dao).deleteOlderThan(100)
-
-        assertEquals(100L, dao.lastCleanupCutoff)
-        assertEquals(1, deleted)
-        assertEquals(listOf("boundary", "new"), dao.entities.map(CachedForecastEntity::placeId))
-    }
-
-    @Test
-    fun deleteAll_delegatesToDao() = runBlocking {
-        val dao = FakeForecastCacheDao().apply {
-            entities += entity("brauneck", "icon_seamless", fetchedAtMillis = 100)
-        }
-
-        RoomForecastCacheStore(dao).deleteAll()
-
-        assertEquals(1, dao.deleteAllCalls)
-        assertEquals(emptyList<CachedForecastEntity>(), dao.entities)
-    }
-
-    private fun record(
-        placeId: String,
-        requestedModelApiName: String,
-        fetchedAtMillis: Long,
-    ): ForecastCacheRecord = ForecastCacheRecord(
-        placeId = placeId,
-        requestedModelApiName = requestedModelApiName,
-        resolvedModelApiName = "icon_seamless",
-        forecastDays = 7,
-        hourlyDataJson = "{\"temperature_2m\":[12.5]}",
-        fetchedAtMillis = fetchedAtMillis,
-        nextExpectedUpdateMillis = fetchedAtMillis + 3_600_000,
-    )
 }
-
-private class FakeForecastCacheDao : ForecastCacheDao {
-    val entities = mutableListOf<CachedForecastEntity>()
-    var lastReadKey: Pair<String, String>? = null
-    var upserted: CachedForecastEntity? = null
-    var lastCleanupCutoff: Long? = null
-    var deleteAllCalls: Int = 0
-
-    override suspend fun getCachedForecast(
-        placeId: String,
-        modelApiName: String,
-    ): CachedForecastEntity? {
-        lastReadKey = placeId to modelApiName
-        return entities.find { entity ->
-            entity.placeId == placeId && entity.modelApiName == modelApiName
-        }
-    }
-
-    override suspend fun upsertForecast(entity: CachedForecastEntity) {
-        upserted = entity
-    }
-
-    override suspend fun count(): Int = entities.size
-
-    override suspend fun deleteBeyond(
-        maxRows: Int,
-        writtenPlaceId: String,
-        writtenModelApiName: String,
-        latestMillis: Long,
-    ): Int = error("Not needed below the limit")
-
-    override suspend fun deleteOlderThan(cutoffMillis: Long): Int {
-        lastCleanupCutoff = cutoffMillis
-        val oldRecords = entities.filter { entity -> entity.fetchedAtMillis < cutoffMillis }
-        entities.removeAll(oldRecords)
-        return oldRecords.size
-    }
-
-    override suspend fun deleteAll() {
-        deleteAllCalls += 1
-        entities.clear()
-    }
-
-    override suspend fun getSummaries(placeIds: List<String>, modelApiName: String): List<CachedForecastSummary> =
-        entities.filter { it.placeId in placeIds && it.modelApiName == modelApiName }.map { row ->
-            CachedForecastSummary(
-                placeId = row.placeId,
-                modelApiName = row.modelApiName,
-                resolvedModelApiName = row.resolvedModelApiName,
-                fetchedAtMillis = row.fetchedAtMillis,
-                nextExpectedUpdateMillis = row.nextExpectedUpdateMillis,
-                modelRunModel = row.modelRunModel,
-                modelRunInitialisedAtMillis = row.modelRunInitialisedAtMillis,
-                modelRunAvailableAtMillis = row.modelRunAvailableAtMillis,
-                modelRunUpdateIntervalMillis = row.modelRunUpdateIntervalMillis,
-                summaryJson = row.summaryJson,
-            )
-        }
-
-    override suspend fun updateSummary(
-        placeId: String,
-        modelApiName: String,
-        fetchedAtMillis: Long,
-        summaryJson: String,
-    ) {
-        entities.replaceAll { row ->
-            val matches = row.placeId == placeId && row.modelApiName == modelApiName &&
-                row.fetchedAtMillis == fetchedAtMillis
-            if (matches) row.copy(summaryJson = summaryJson) else row
-        }
-    }
-}
-
-private fun entity(
-    placeId: String,
-    modelApiName: String,
-    fetchedAtMillis: Long,
-): CachedForecastEntity = CachedForecastEntity(
-    placeId = placeId,
-    modelApiName = modelApiName,
-    resolvedModelApiName = "icon_global",
-    forecastDays = 7,
-    hourlyDataJson = "{\"temperature_2m\":[12.5]}",
-    fetchedAtMillis = fetchedAtMillis,
-    nextExpectedUpdateMillis = fetchedAtMillis + 3_600_000,
-)

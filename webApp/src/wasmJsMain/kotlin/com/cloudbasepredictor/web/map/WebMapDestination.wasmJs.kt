@@ -498,6 +498,7 @@ private class MapLibreBinding(
     private var manualForm: HTMLDivElement? = null
     private var manualNameInput: HTMLInputElement? = null
     private var manualCoordinatesInput: HTMLInputElement? = null
+    private var manualUnderstood: WebUnderstoodCoordinates? = null
     private var manualError: HTMLDivElement? = null
     private val selectionCard = WebMapSelectionCard(strings)
     private var attributionButton: HTMLButtonElement? = null
@@ -592,6 +593,7 @@ private class MapLibreBinding(
         manualForm = null
         manualNameInput = null
         manualCoordinatesInput = null
+        manualUnderstood = null
         manualError = null
         attributionButton = null
         attributionDetail = null
@@ -792,6 +794,8 @@ private class MapLibreBinding(
             manualInput("47.3769, 8.5417", strings.manualCoordinatesLabel, "manual-favorite-coordinates")
         manualNameInput = nameInput
         manualCoordinatesInput = coordinatesInput
+        val understood = WebUnderstoodCoordinates(coordinatesInput)
+        manualUnderstood = understood
         val help = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-map-manual-help"
             textContent = strings.manualCoordinatesHelp
@@ -819,6 +823,7 @@ private class MapLibreBinding(
             appendChild(heading)
             appendChild(nameInput)
             appendChild(coordinatesInput)
+            appendChild(understood.line)
             appendChild(help)
             appendChild(requireNotNull(manualError))
             appendChild(actions)
@@ -839,6 +844,7 @@ private class MapLibreBinding(
     private fun showManualForm() {
         manualNameInput?.value = ""
         manualCoordinatesInput?.value = ""
+        manualUnderstood?.update()
         manualError?.style?.display = "none"
         manualForm?.style?.display = "flex"
         manualNameInput?.focus()

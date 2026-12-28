@@ -107,6 +107,20 @@ class MapViewModelFavoriteFailureTest {
     }
 
     @Test
+    fun tapFarFromEveryFavorite_selectsTheBarePoint() = runTest {
+        val viewModel = createViewModel(saveSucceeds = true, favorites = listOf(PLACE))
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        runCurrent()
+
+        // More than 1 km north of the favorite.
+        viewModel.selectPoint(PLACE.latitude + 0.0108, PLACE.longitude)
+        runCurrent()
+
+        assertEquals(SavedPlace.fromCoordinates(47.6708, 11.52), viewModel.uiState.value.selectedPlace)
+        assertEquals("47.6708, 11.5200", viewModel.uiState.value.selectedPlace?.name)
+    }
+
+    @Test
     fun failedLaunchSiteLoad_isRetriedForTheSameBounds() = runTest {
         var requests = 0
         val viewModel = createViewModel(
