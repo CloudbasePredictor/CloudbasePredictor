@@ -47,6 +47,21 @@ class BundledNameIndexLoadTest {
         assertTrue(firstQueryTime.inWholeMilliseconds < BUDGET_MILLIS, "first query took $firstQueryTime")
     }
 
+    @Test
+    fun aSearchForTheRealNameFindsASiteTheSourceHoldsInABrokenEncoding() = runBlocking {
+        val index = LaunchSiteNameIndex.parse(File(BUNDLED_INDEX_PATH).readText())
+        val search = DefaultPlaceSearch(
+            favorites = { emptyList() },
+            launchSiteNames = { index },
+            towns = { _, _ -> emptyList() },
+            townsEnabled = { false },
+        )
+
+        val names = search.results(flowOf("Ötz")) { SearchOrigin(47.0, 11.0) }.last().results.map { it.name }
+
+        assertTrue("Gamskogl Ötztal" in names && "Ötz Mittelstation" in names, "$names")
+    }
+
     private companion object {
         const val BUNDLED_INDEX_PATH = "../app/src/main/assets/launch-sites/names.tsv"
         const val MINIMUM_NAMES = 10_000
