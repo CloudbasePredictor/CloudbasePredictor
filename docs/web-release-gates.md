@@ -22,7 +22,7 @@ optimization level or release artifact.
 
 `check-browser-release.mjs` needs Node.js 24. Without arguments it is the full gate: all
 scenarios of `scripts/web/scenarios/index.mjs`, in about 3 minutes on four
-free cores and 6 on a GitHub runner. To work on one of them:
+free cores. CI runs it in two shards on two runners. To work on one scenario:
 
 ```bash
 node scripts/web/check-browser-release.mjs --list
@@ -34,6 +34,8 @@ node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
   and network mocks, so it depends on no other one and sets up the state it needs.
 - As many run side by side as there are processors, at most 4; `--jobs N` or
   `WEB_GATE_JOBS=N` changes that. A scenario that measures time (`alone`) runs by itself.
+- `--shard 1/2` runs the first of two parts, balanced by the `seconds` in `index.mjs`; together
+  the parts are the full gate. For more shards in CI, extend `matrix.shard` of `web-verify.yml`.
 - A failed check does not end its scenario, and a wait that runs out ends only its own.
   Every failure is listed at the end, with a picture of the page in
   `webApp/build/reports/release-gates/screenshots/`.
@@ -49,7 +51,8 @@ node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
 - The clock of every page starts at 10:00 today at the forecast location, or at the
   `startTime` of its scenario, and goes on from there (`lib/page-clock.mjs`); the mocks date their answers by it.
 
-To add a scenario, write its function in `scripts/web/scenarios/` and add it to `index.mjs`.
+To add a scenario, write its function in `scripts/web/scenarios/` and add it to `index.mjs`
+with the `seconds` it takes on a GitHub runner.
 
 To check the gate itself on a busy machine, `WEB_GATE_CPU_THROTTLE=<rate>` (for
 example `4`) makes Chromium slow the page down by that factor
@@ -353,7 +356,8 @@ which presses whatever is on top at the control's place.
 
 All release gates write machine-readable reports under
 `webApp/build/reports/release-gates/`. CI uploads the reports even when a gate
-fails.
+fails, each job as an artifact of its own (`<reports-artifact>-bundle`, `-tests`,
+`-browser-1`, `-browser-2`, `-webkit`).
 
 ## Assert transitions, not states
 

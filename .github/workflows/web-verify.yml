@@ -32,14 +32,16 @@ on:
         type: string
         default: ""
       dist-artifact:
-        description: Artifact name for the verified production web distribution.
+        description: >
+          Artifact name for the production web distribution. It is uploaded before the gates run
+          against it, so use it only after this whole workflow has passed.
         type: string
         required: true
       dist-retention-days:
         type: number
         default: 14
       reports-artifact:
-        description: Artifact name for the verification reports.
+        description: Start of the artifact names of the verification reports; each job adds its own ending.
         type: string
         required: true
       webkit-runner:
@@ -54,7 +56,7 @@ on:
         description: >
           Outcome of building and validating the live launch-site snapshot, or "unavailable" when
           ParaglidingEarth did not answer.
-        value: ${{ jobs.verify-web.outputs.live-snapshot-outcome }}
+        value: ${{ jobs.build.outputs.live-snapshot-outcome }}
 
 env:
   BINARYEN_CORES: 1
@@ -62,11 +64,13 @@ env:
 permissions:
   contents: read
 
+# `build` and `tests` run side by side; the browser gates follow `build` and check its artifact. A caller
+# passes only when every job here did. Give no job an `if`: a skipped job would count as passed.
 jobs:
-  verify-web:
-    name: Verify Kotlin/Wasm web app
+  build:
+    name: Build web distribution
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     outputs:
       live-snapshot-outcome: ${{ steps.live_snapshot.outputs.source || steps.live_snapshot.outcome }}
       webkit-container: ${{ steps.webkit.outputs.container }}
@@ -88,11 +92,6 @@ jobs:
         with:
           node-version: "24"
 
-      # The tests of the repository scripts (scripts/**/*.test.mjs, node:test). Pure Node, no npm ci,
-      # so a broken script fails here in seconds, before the Gradle builds.
-      - name: Test repository scripts
-        run: npm test
-
       # The official image already holds WebKit and its system packages. Installing them on the runner
       # took from 20 seconds to over 15 minutes, depending on the Ubuntu mirror. The tag follows
       # package-lock.json, because each Playwright release starts only its own browser build.
@@ -109,13 +108,8 @@ jobs:
           esac
           echo "container=$container" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-
-      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      # Read only: the entry of the job `tests` holds all but the Binaryen archive (docs/ci.md, "Gradle cache").
       - name: Restore the Gradle cache
-        id: gradle-cache
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -127,26 +121,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: true
-
-      - name: Run shared tests (JVM, Android host and browser Wasm)
-        env:
-          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: ./gradlew :shared:allTests
-
-      - name: Run web browser tests
-        env:
-          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: ./gradlew :webApp:wasmJsBrowserTest
-
-      # Here, so that a later failure in this long job does not run it.
-      - name: List the failed tests
-        if: failure()
-        run: >
-          node scripts/ci/failed-tests.mjs shared/build/test-results webApp/build/test-results
-          >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Run shared and web static analysis
-        run: ./gradlew :shared:detekt :webApp:detekt
 
       # The snapshot is gitignored, so it must be generated before the distribution or the browser
       # release gate fails on the missing dataset. CI uses the committed fixture so the gates stay
@@ -202,35 +176,101 @@ jobs:
       - name: Check production bundle budgets
         run: node scripts/web/check-bundle.mjs
 
-      # A scenario that passed only at its second attempt is named in the job summary, like a failed one.
-      # The gate has a launch-site fixture of its own and looks at the snapshot above in one scenario.
-      - name: Run browser release gates
-        env:
-          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: node scripts/web/check-browser-release.mjs
-
-      - name: Upload web verification reports
+      - name: Upload bundle report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.reports-artifact }}
-          path: |
-            shared/build/reports/tests/
-            shared/build/reports/detekt/
-            webApp/build/reports/tests/
-            webApp/build/reports/detekt/
-            webApp/build/reports/release-gates/
+          name: ${{ inputs.reports-artifact }}-bundle
+          path: webApp/build/reports/release-gates/
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Upload verified production web distribution
-        if: success()
+      - name: Upload production web distribution
         uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.dist-artifact }}
           path: webApp/build/dist/wasmJs/productionExecutable/
           if-no-files-found: error
           retention-days: ${{ inputs.dist-retention-days }}
+
+  tests:
+    name: Web tests and static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      # The tests of the repository scripts (scripts/**/*.test.mjs, node:test). Pure Node, no npm ci,
+      # so a broken script fails here in seconds, before the Gradle builds.
+      - name: Test repository scripts
+        run: npm test
+
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+
+      # A cache of this job's own, saved by runs on master only (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-verify-web-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Run shared tests (JVM, Android host and browser Wasm)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: ./gradlew :shared:allTests
+
+      - name: Run web browser tests
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: ./gradlew :webApp:wasmJsBrowserTest
+
+      # Here, so that a later failure in this job does not run it.
+      - name: List the failed tests
+        if: failure()
+        run: >
+          node scripts/ci/failed-tests.mjs shared/build/test-results webApp/build/test-results
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run shared and web static analysis
+        run: ./gradlew :shared:detekt :webApp:detekt
+
+      - name: Upload test and analysis reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.reports-artifact }}-tests
+          path: |
+            shared/build/reports/tests/
+            shared/build/reports/detekt/
+            webApp/build/reports/tests/
+            webApp/build/reports/detekt/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Save the Gradle cache
         if: >-
@@ -243,13 +283,63 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
-  verify-webkit-input:
+  browser-gate:
+    name: Browser release gate (${{ matrix.shard }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # Every number from 1 to the number of shards; the scenarios divide themselves by their count.
+      matrix:
+        shard: [1, 2]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+
+      - name: Download production web distribution
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.dist-artifact }}
+          path: webApp/build/dist/wasmJs/productionExecutable
+
+      # A scenario that passed only at its second attempt is named in the job summary, like a failed one.
+      # The gate has a launch-site fixture of its own and looks at the snapshot of the distribution in one scenario.
+      - name: Run browser release gates
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          WEB_RELEASE_REPORT_DIR: webApp/build/reports/release-gates/shard-${{ matrix.shard }}
+        run: node scripts/web/check-browser-release.mjs --shard "$SHARD"
+
+      - name: Upload browser gate report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.reports-artifact }}-browser-${{ matrix.shard }}
+          path: webApp/build/reports/release-gates/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  webkit-input:
     name: Verify mobile WebKit input
-    needs: verify-web
+    needs: build
     runs-on: ${{ inputs.webkit-runner }}
     # Without a container (an empty name) the job installs WebKit itself, below. Pinned by tag, like the
     # actions: a digest would not follow the lock file.
-    container: ${{ needs.verify-web.outputs.webkit-container }} # zizmor: ignore[unpinned-images]
+    container: ${{ needs.build.outputs.webkit-container }} # zizmor: ignore[unpinned-images]
     timeout-minutes: 15
 
     steps:
@@ -268,11 +358,11 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install Playwright WebKit
-        if: needs.verify-web.outputs.webkit-container == ''
+        if: needs.build.outputs.webkit-container == ''
         run: npx playwright install webkit
 
-      # Runs against the exact bytes verify-web produced, so the gate and the deploy cannot diverge.
-      - name: Download verified production web distribution
+      # Runs against the exact bytes `build` produced, so the gate and the deploy cannot diverge.
+      - name: Download production web distribution
         uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.dist-artifact }}

@@ -1,14 +1,17 @@
-// How the browser gate chooses its scenarios, runs them side by side, tries a failed one again and tells what
-// happened. Nothing here knows the browser: check-browser-release.mjs gives runScenarios the way to run one.
+// How the browser gate chooses its scenarios, divides them into shards, runs them side by side, tries a failed one
+// again and tells what happened. Nothing here knows the browser: check-browser-release.mjs gives runScenarios the way
+// to run one.
 
 /** How often a scenario runs before it counts as failed. */
 export const MAXIMUM_ATTEMPTS = 2;
+// What a scenario without `seconds` counts for in a shard: about the average.
+const DEFAULT_SECONDS = 25;
 
-const USAGE = "Usage: check-browser-release.mjs [CONFIG] [--only NAME[,NAME...]] [--list] [--jobs N]";
+const USAGE = "Usage: check-browser-release.mjs [CONFIG] [--only NAME[,NAME...]] [--list] [--jobs N] [--shard I/N]";
 
 /** The options of the command line; anything it does not know is an error with the usage. */
 export function parseGateArguments(argv) {
-  const options = { configPath: undefined, only: [], list: false, jobs: undefined };
+  const options = { configPath: undefined, only: [], list: false, jobs: undefined, shard: undefined };
   const rest = [...argv];
   const valueOf = (option) => {
     const value = rest.shift();
@@ -25,6 +28,8 @@ export function parseGateArguments(argv) {
       options.only.push(...names);
     } else if (argument === "--jobs") {
       options.jobs = parseJobs(valueOf("--jobs"), "--jobs");
+    } else if (argument === "--shard") {
+      options.shard = parseShard(valueOf("--shard"));
     } else if (!argument.startsWith("-") && options.configPath === undefined) {
       options.configPath = argument;
     } else {
@@ -41,6 +46,13 @@ export function parseJobs(value, source) {
   return jobs;
 }
 
+/** Shard "1/2" is the first of two. */
+function parseShard(value) {
+  const [, index, count] = (/^(\d+)\/(\d+)$/u.exec(value) ?? []).map(Number);
+  if (!(index >= 1 && index <= count)) throw new Error(`--shard must be like 1/2, not ${value}.\n${USAGE}`);
+  return { index, count };
+}
+
 /** The scenarios of [all] that [names] ask for, in the order of [all]; all of them without names. */
 export function selectScenarios(all, names) {
   const known = new Set(all.map(({ name }) => name));
@@ -49,6 +61,21 @@ export function selectScenarios(all, names) {
     throw new Error(`Unknown scenario: ${unknown.join(", ")}. The scenarios are:\n${[...known].join("\n")}`);
   }
   return names.length === 0 ? [...all] : all.filter(({ name }) => names.includes(name));
+}
+
+/**
+ * The part of [scenarios] that shard [index] of [count] runs, in their order. The longest go first, each to the shard with
+ * the least to do so far, so the shards take about equally long and every scenario is in exactly one of them.
+ */
+export function selectShard(scenarios, { index, count }) {
+  const secondsOf = ({ seconds }) => seconds ?? DEFAULT_SECONDS;
+  const shards = Array.from({ length: count }, () => ({ seconds: 0, scenarios: new Set() }));
+  for (const scenario of [...scenarios].sort((first, second) => secondsOf(second) - secondsOf(first))) {
+    const shard = shards.reduce((least, one) => (one.seconds < least.seconds ? one : least));
+    shard.seconds += secondsOf(scenario);
+    shard.scenarios.add(scenario);
+  }
+  return scenarios.filter((scenario) => shards[index - 1].scenarios.has(scenario));
 }
 
 /**
