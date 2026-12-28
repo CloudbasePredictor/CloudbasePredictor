@@ -161,6 +161,7 @@ object NetworkModule {
         httpClient: HttpClient,
         placeRepository: PlaceRepository,
         @ApplicationScope scope: CoroutineScope,
+        clock: AppClock,
     ): TerrainHeightsRepository = TerrainHeightsRepository(
         storage = SharedPreferencesKeyValueStorage(
             context.getSharedPreferences("terrain_heights", Context.MODE_PRIVATE),
@@ -174,6 +175,8 @@ object NetworkModule {
         )::heightsAround,
         favoritePlaces = { placeRepository.observeFavoritePlaces().first() },
         scope = scope,
+        nowMillis = clock::nowMillis,
+        timeSource = clock.timeSource,
     )
 
     /**

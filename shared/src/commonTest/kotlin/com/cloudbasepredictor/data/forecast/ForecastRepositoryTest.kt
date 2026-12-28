@@ -125,6 +125,19 @@ class ForecastRepositoryTest {
     }
 
     @Test
+    fun onlyARealForecastSaysThatItsTerrainIsMissing() = runTest {
+        val fixture = fixture()
+        fixture.terrainAnswer.complete(null)
+        fixture.load()
+        runCurrent()
+        val snapshot = requireNotNull(fixture.repository.peek(PLACE, MODEL))
+
+        assertEquals(true, fixture.repository.withTerrain(PLACE, snapshot).first().hourlyData?.isTerrainMissing)
+        fixture.source.value = DataSourcePreference.SIMULATED
+        assertEquals(false, fixture.repository.withTerrain(PLACE, snapshot).first().hourlyData?.isTerrainMissing)
+    }
+
+    @Test
     fun clearDuringNetworkLoadPreventsMemoryAndDatabaseRepopulation() = runTest {
         val gate = Gate()
         val fixture = fixture(networkGate = gate)
@@ -841,6 +854,7 @@ class ForecastRepositoryTest {
                 },
                 favoritePlaces = { emptyList() },
                 scope = scope.backgroundScope,
+                nowMillis = { nowMillis },
             ),
             json = Json,
             nowMillis = { nowMillis },

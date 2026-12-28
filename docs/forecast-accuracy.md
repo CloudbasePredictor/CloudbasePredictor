@@ -14,7 +14,7 @@ behind the number did not record it; nothing is guessed.
 The thermic chart shows the thermal top, its strength, the hours with thermals and the cloud base. The formula in use
 since pull request #110 takes the terrain around the place into account. "Older formula" below means
 the one before it. The app still uses the older formula while it has no terrain heights for a place, for example
-offline or in the first seconds at a new place.
+offline or in the first seconds at a new place; after a failed download a mark under the altitude axis says so.
 
 ### What it was compared with
 

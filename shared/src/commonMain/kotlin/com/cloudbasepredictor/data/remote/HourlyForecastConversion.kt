@@ -106,6 +106,9 @@ data class HourlyForecastData(
      */
     @Transient
     val terrainHeightsM: List<Double>? = null,
+    /** True when the heights are not there because their download failed; it goes on being asked for. */
+    @Transient
+    val isTerrainMissing: Boolean = false,
 ) {
     /** Group hourly points by their date string (yyyy-MM-dd). */
     fun pointsByDate(): Map<String, List<HourlyPoint>> =

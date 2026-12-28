@@ -153,6 +153,9 @@ The browser gate verifies:
 - the terrain heights: two places in one cell of the terrain grid share the request
   for its file, a place does not ask again after a reload, and flat land takes no
   request;
+- a terrain file that does not load: the thermic chart has its mark and the message comes once,
+  neither over a loading forecast, a click on the mark opens the help that names the missing terrain, a hidden tab does not ask
+  again, and with the file the chart changes and mark and message go;
 - a phone in landscape, 740x360, with twelve favorites: the favorite editor, the
   model list and the favorites list keep their buttons at full size on screen,
   they take real mouse clicks, and the favorites list shows the first favorite

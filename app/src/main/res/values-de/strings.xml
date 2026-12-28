@@ -263,6 +263,8 @@
     <string name="chart_cloud_base">Wolkenbasis</string>
     <string name="chart_cumulus_possible_from">Cumulus möglich ab</string>
     <string name="chart_diagnostics">Diagnose</string>
+    <string name="chart_without_terrain">ohne Gelände</string>
+    <string name="chart_calculated_without_terrain">Thermik ohne umliegendes Gelände berechnet</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Hilfe zur Thermikvorhersage</string>
@@ -318,6 +320,8 @@
     <string name="help_model_label">Wettermodell</string>
     <string name="help_data_downloaded_label">Daten heruntergeladen</string>
     <string name="help_model_run_label">Modelllauf</string>
+    <string name="help_terrain_label">Umliegendes Gelände</string>
+    <string name="help_terrain_not_loaded">noch nicht geladen</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Datenbankfehler</string>

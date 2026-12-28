@@ -102,6 +102,9 @@ fun ThermicForecastView(
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
     foehnStrings: ForecastFoehnStrings = englishForecastFoehnStrings,
     onOpenFoehn: () -> Unit = {},
+    /** What a tap on the mark of missing terrain does, for screen readers. */
+    openHelp: String? = null,
+    onOpenHelp: () -> Unit = {},
 ) {
     val foehnHours = uiState.foehn?.selectedDayHours
     ForecastChartCard(
@@ -120,6 +123,7 @@ fun ThermicForecastView(
                 overlayBackHandler = overlayBackHandler,
                 description = description,
                 foehnHours = foehnHours,
+                terrainMark = strings.withoutTerrain.takeIf { uiState.lacksTerrainInThermals },
                 modifier = Modifier.fillMaxSize(),
             )
             foehnHours?.let { hours ->
@@ -137,6 +141,15 @@ fun ThermicForecastView(
                     labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
                     labelLevel = uiState.foehn?.selectedDayMark,
                     labelHours = uiState.foehn?.selectedDayLevelHours,
+                )
+            }
+            if (uiState.lacksTerrainInThermals) {
+                // Over the foehn strip, whose touch area reaches into the corner.
+                TerrainMarkButton(
+                    description = strings.calculatedWithoutTerrain,
+                    openHelp = openHelp,
+                    onClick = onOpenHelp,
+                    modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
             if (uiState.thermicChart.isDataMissing) {
@@ -162,6 +175,8 @@ private fun ThermicForecastGrid(
     modifier: Modifier = Modifier,
     overlayBackHandler: ForecastOverlayBackHandler,
     foehnHours: Map<Int, FoehnSignal>? = null,
+    /** Stands in the corner under the altitude axis; null for none. */
+    terrainMark: String? = null,
 ) {
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,6 +217,7 @@ private fun ThermicForecastGrid(
             fontFamily = FontFamily.Monospace,
         )
     }
+    val terrainMarkStyle = terrainMarkStyle()
     var chartSize by remember { mutableStateOf(IntSize.Zero) }
     var crosshairPos by remember { mutableStateOf<Offset?>(null) }
     var cursorPanelSize by remember { mutableStateOf(IntSize.Zero) }
@@ -599,6 +615,7 @@ private fun ThermicForecastGrid(
             ).verticalSpanAt(unitLabelBaseline)
 
             // Tick labels share one style and one line, so one sample gives every label's height.
+            var tickLabelsBottom = plotBottom + foehnStripHeightPx
             val tickLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
             ticksClearOfSpan(
                 ticks = majorAltitudeTicks,
@@ -613,7 +630,7 @@ private fun ThermicForecastGrid(
                     x = outerHorizontalPadding + 8.dp.toPx(),
                     baselineY = tickLabelBaseline(altitudeKm),
                     style = axisLabelStyle,
-                )
+                ).verticalSpanAt(tickLabelBaseline(altitudeKm)).let { tickLabelsBottom = max(tickLabelsBottom, it.endInclusive) }
             }
 
             val slots = displayChart.timeSlots
@@ -624,17 +641,25 @@ private fun ThermicForecastGrid(
                 labelWidth = textMeasurer.measureCanvasText("00:00", hourLabelStyle).size.width.toFloat(),
                 gap = TIME_LABEL_GAP.toPx(),
             )
+            var firstTimeLabelLeft = plotRight
             slots.forEachIndexed { index, startMinute ->
                 if (labelStep != slotMinutes && startMinute % labelStep != 0) return@forEachIndexed
 
-                drawCanvasText(
+                val labelCenter = plotLeft + (index * columnWidth) + (columnWidth / 2f)
+                val label = drawCanvasText(
                     textMeasurer = textMeasurer,
                     text = formatTimeLabel(startMinute),
-                    x = plotLeft + (index * columnWidth) + (columnWidth / 2f),
+                    x = labelCenter,
                     baselineY = plotBottom + foehnStripHeightPx + hourLabelStyle.fontSize.toPx() + 14.dp.toPx(),
                     style = hourLabelStyle,
                     anchor = CanvasTextAnchor.CENTER,
                 )
+                firstTimeLabelLeft = min(firstTimeLabelLeft, labelCenter - label.size.width / 2f)
+            }
+
+            terrainMark?.let { mark ->
+                val right = min(plotLeft, firstTimeLabelLeft - 1.dp.toPx())
+                drawTerrainMark(textMeasurer, mark, terrainMarkStyle, Rect(0f, tickLabelsBottom, right, size.height))
             }
 
             // ── Crosshair overlay ──────────────────────────────────
@@ -1099,7 +1124,7 @@ private const val THERMIC_MAJOR_TIME_STEP_MINUTES = 180
 private const val ALL_TIME_LABELS_SLOT_COUNT = 8
 private const val MIN_TIME_BUCKET_WIDTH_PX = 28f
 private const val MIN_ALTITUDE_BUCKET_HEIGHT_PX = 20f
-private val THERMIC_AXIS_WIDTH = 60.dp
+internal val THERMIC_AXIS_WIDTH = 60.dp
 private val THERMIC_BOTTOM_AXIS_HEIGHT = 38.dp
 private val THERMIC_CURSOR_PANEL_AVOID_RADIUS = 28.dp
 private val THERMIC_CURSOR_PANEL_MARGIN = 8.dp

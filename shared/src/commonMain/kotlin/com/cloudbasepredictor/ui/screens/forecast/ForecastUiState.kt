@@ -145,9 +145,14 @@ data class ForecastReadyUiState(
     val age: ForecastAge? = null,
     /** Foehn at the place, or null where and while none is shown. */
     val foehn: ForecastFoehnUiModel? = null,
+    /** True while the terrain heights around the place are missing after a failed download. */
+    val isTerrainMissing: Boolean = false,
 ) : ForecastUiState {
     override val selectedDate: String? get() = dayChips.getOrNull(selectedDayIndex)?.date
 
     /** True when the user must not take the forecast for the latest one. */
     val isOutdated: Boolean get() = isStale || refreshError != null
+
+    /** True when the thermic chart shows thermals calculated without the surrounding terrain. */
+    val lacksTerrainInThermals: Boolean get() = isTerrainMissing && !thermicChart.isDataMissing
 }

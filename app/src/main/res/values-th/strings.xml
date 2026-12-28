@@ -261,6 +261,8 @@
     <string name="chart_cloud_base">ฐานเมฆ</string>
     <string name="chart_cumulus_possible_from">อาจมีเมฆคิวมูลัสตั้งแต่</string>
     <string name="chart_diagnostics">วินิจฉัย</string>
+    <string name="chart_without_terrain">ไม่รวม ภูมิประเทศ</string>
+    <string name="chart_calculated_without_terrain">คำนวณกระแสอากาศร้อนโดยไม่รวมภูมิประเทศโดยรอบ</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">วิธีใช้การพยากรณ์กระแสอากาศร้อน</string>
@@ -316,6 +318,8 @@
     <string name="help_model_label">แบบจำลองสภาพอากาศ</string>
     <string name="help_data_downloaded_label">ดาวน์โหลดข้อมูลแล้ว</string>
     <string name="help_model_run_label">รอบการคำนวณของแบบจำลอง</string>
+    <string name="help_terrain_label">ภูมิประเทศโดยรอบ</string>
+    <string name="help_terrain_not_loaded">ยังไม่ได้โหลด</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">ข้อผิดพลาดฐานข้อมูล</string>

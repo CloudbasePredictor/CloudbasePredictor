@@ -124,6 +124,7 @@ class AndroidForecastRepositoryTest {
                 fetch = { _, _ -> null },
                 favoritePlaces = { emptyList() },
                 scope = CoroutineScope(Dispatchers.Unconfined),
+                nowMillis = { NOW },
             ),
             modelRunLookup = ModelRunLookup.NONE,
             databaseErrorManager = errors,

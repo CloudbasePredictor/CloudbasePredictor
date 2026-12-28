@@ -263,6 +263,8 @@
     <string name="chart_cloud_base">Cloud base</string>
     <string name="chart_cumulus_possible_from">Cumulus possible from</string>
     <string name="chart_diagnostics">Diag</string>
+    <string name="chart_without_terrain">without terrain</string>
+    <string name="chart_calculated_without_terrain">Thermals calculated without surrounding terrain</string>
 
     <!-- Help dialog - Thermic -->
     <string name="help_thermic_title">Thermic forecast help</string>
@@ -318,6 +320,8 @@
     <string name="help_model_label">Weather model</string>
     <string name="help_data_downloaded_label">Data downloaded</string>
     <string name="help_model_run_label">Model run</string>
+    <string name="help_terrain_label">Surrounding terrain</string>
+    <string name="help_terrain_not_loaded">not loaded yet</string>
 
     <!-- Database error dialog -->
     <string name="db_error_title">Database Error</string>
