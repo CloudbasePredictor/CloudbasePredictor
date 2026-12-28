@@ -3,7 +3,7 @@
 // of the emulator and answers the forecast requests to api.open-meteo.com from recordings:
 // - RECORDING is a file (scripts/ci/update-check.sh): that recording for every place, with the dates
 //   moved to today. Every other host and path is refused, so nothing goes out.
-// - RECORDING is a directory of *.json.gz (scripts/store/capture-pictures.sh): the recording of the
+// - RECORDING is a directory of *.json (scripts/store/capture-pictures.sh): the recording of the
 //   asked place with its own dates and values; a place without one is refused. The terrain heights of
 //   the project's site are passed through, everything else is refused.
 // The app must trust the CA that signed the certificate given here.
@@ -22,7 +22,6 @@ import path from 'node:path';
 import { Duplex } from 'node:stream';
 import tls from 'node:tls';
 import { pathToFileURL } from 'node:url';
-import { gunzipSync } from 'node:zlib';
 
 export const OPEN_METEO_HOST = 'api.open-meteo.com';
 const TERRAIN_HOST = 'cloudbasepredictor.github.io';
@@ -183,8 +182,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
   }
   const isDirectory = fs.statSync(recording).isDirectory();
   const recorded = isDirectory
-    ? fs.readdirSync(recording).filter((name) => name.endsWith('.json.gz'))
-      .map((name) => JSON.parse(gunzipSync(fs.readFileSync(path.join(recording, name)))))
+    ? fs.readdirSync(recording).filter((name) => name.endsWith('.json'))
+      .map((name) => JSON.parse(fs.readFileSync(path.join(recording, name), 'utf8')))
     : JSON.parse(fs.readFileSync(recording, 'utf8'));
   const server = createStandIn({
     cert: fs.readFileSync(cert),

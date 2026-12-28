@@ -98,7 +98,7 @@ internal const val CHART_TEXT_CACHE_SIZE = 256
 internal val CHART_TEXT_MIN_SIZE = 11.sp
 
 // Digits and capitals of the chart fonts are about 0.7 of the font size high.
-private const val CAP_HEIGHT_FRACTION = 0.7f
+internal const val CAP_HEIGHT_FRACTION = 0.7f
 
 /**
  * Altitude axis ticks: both bounds plus every multiple of [stepKm] between them. A multiple closer
