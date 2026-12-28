@@ -43,6 +43,14 @@ class ForecastCanvasDrawingTest {
     }
 
     @Test
+    fun lowestLabelStays_andThoseThatWouldOverlapItGo() {
+        // From the lowest up, on a canvas whose heights grow downwards.
+        val spans = mapOf(1.5f to 87f..100f, 2f to 85f..98f, 3f to 74f..87f, 4f to 62f..75f, 5f to 50f..63f)
+
+        assertEquals(listOf(1.5f, 3f, 5f), itemsWithoutOverlap(spans.keys.toList()) { spans.getValue(it) })
+    }
+
+    @Test
     fun altitudeTicksNearTheAxisBoundsAreLeftOut() {
         // Brauneck (1523 m) with the default 4.5 km view: 6.0 sits 23 m below the top.
         assertEquals(

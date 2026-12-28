@@ -608,13 +608,11 @@ private fun ThermicForecastGrid(
             // Tick labels share one style and one line, so one sample gives every label's height.
             var tickLabelsBottom = plotBottom + foehnStripHeightPx
             val tickLabelSample = textMeasurer.measureCanvasText("0", axisLabelStyle)
-            ticksClearOfSpan(
-                ticks = majorAltitudeTicks,
-                reservedSpan = unitLabelSpan,
-                gap = 2.dp.toPx(),
-            ) { altitudeKm ->
-                tickLabelSample.verticalSpanAt(tickLabelBaseline(altitudeKm))
-            }.forEach { altitudeKm ->
+            fun tickLabelSpan(altitudeKm: Float) = tickLabelSample.verticalSpanAt(tickLabelBaseline(altitudeKm))
+            itemsWithoutOverlap(
+                ticksClearOfSpan(majorAltitudeTicks, unitLabelSpan, gap = 2.dp.toPx(), labelSpan = ::tickLabelSpan),
+                verticalSpan = ::tickLabelSpan,
+            ).forEach { altitudeKm ->
                 drawCanvasText(
                     textMeasurer = textMeasurer,
                     text = formatAltitudeAxisValue(altitudeKm, displayUnits),
