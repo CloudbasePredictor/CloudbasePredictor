@@ -1,8 +1,10 @@
 package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.storage.KeyValueStorage
-import com.cloudbasepredictor.ui.screens.forecast.MAX_TOP_ALTITUDE_KM
-import com.cloudbasepredictor.ui.screens.forecast.MIN_TOP_ALTITUDE_KM
+
+const val DEFAULT_TOP_ALTITUDE_KM = 4.5f
+const val MIN_TOP_ALTITUDE_KM = 1.5f
+const val MAX_TOP_ALTITUDE_KM = 12.5f
 
 /**
  * Keeps the top altitude of the forecast charts between starts, on Android and in the browser. Heights
