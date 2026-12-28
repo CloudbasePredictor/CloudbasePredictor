@@ -78,9 +78,11 @@ fun parseManualFavoriteInput(
 
 private fun parseManualFavoriteCoordinates(coordinates: String): ManualFavoriteCoordinates? {
     val text = coordinates.trim()
-    return parseLabelledDecimalCoordinates(text)
-        ?: parseDirectionalCoordinates(text)
-        ?: parsePlainDecimalCoordinates(text)
+    val notation = if (DecimalPointRegex.containsMatchIn(text)) DecimalPoint else DecimalComma
+    if (notation.isAmbiguous(text)) return null
+    return parseLabelledDecimalCoordinates(text, notation)
+        ?: parseDirectionalCoordinates(text, notation)
+        ?: parsePlainDecimalCoordinates(text, notation)
 }
 
 private data class ManualFavoriteCoordinates(
@@ -106,17 +108,44 @@ private const val MINUTES_PER_DEGREE = 60.0
 private const val SECONDS_PER_DEGREE = 3600.0
 
 private val WhitespaceRegex = Regex("\\s+")
-private val CoordinateNumberRegex = Regex("""[+-]?\d+(?:[.,]\d+)?""")
-private val CoordinateTokenRegex = Regex("""[NSEWnsew]|[+-]?\d+(?:[.,]\d+)?""")
-private val LatitudeLabelRegex = Regex("""(?i)\b(?:lat|latitude)\b\s*[:=]?\s*([+-]?\d+(?:[.,]\d+)?)""")
-private val LongitudeLabelRegex = Regex("""(?i)\b(?:lon|lng|long|longitude)\b\s*[:=]?\s*([+-]?\d+(?:[.,]\d+)?)""")
+private val DecimalPointRegex = Regex("""\d\.\d""")
 
-private fun parseLabelledDecimalCoordinates(text: String): ManualFavoriteCoordinates? {
-    val latitude = LatitudeLabelRegex.find(text)
+/** How a text writes its numbers, with [separator] (a regex) as their decimal sign. */
+private class CoordinateNotation(
+    separator: String,
+    private val ambiguous: Regex,
+    private val exception: Regex? = null,
+) {
+    private val number = """[+-]?\d+(?:$separator\d+)?"""
+
+    // A label counts only with its whole number: "lat 47,8 lon 8.5" must not give the latitude 47.
+    private val labelledNumber = """\b\s*[:=]?\s*($number)(?![.,]?\d)"""
+
+    val numbers = Regex(number)
+    val tokens = Regex("[NSEWnsew]|$number")
+    val labelledLatitude = Regex("""(?i)\b(?:lat|latitude)$labelledNumber""")
+    val labelledLongitude = Regex("""(?i)\b(?:lon|lng|long|longitude)$labelledNumber""")
+
+    /** Whether the text can be split into numbers in more than one way. */
+    fun isAmbiguous(text: String): Boolean = ambiguous.containsMatchIn(text) && exception?.matches(text) != true
+}
+
+/** Every comma separates: "47,8.5" is 47 and 8.5. */
+private val DecimalPoint = CoordinateNotation(separator = """\.""", ambiguous = Regex("""\d\.\d+\.\d"""))
+
+/** "47,8,5" can be 47.8 and 5 or 47 and 8.5; "47,5,11,5" has two decimals only as 47.5 and 11.5. */
+private val DecimalComma = CoordinateNotation(
+    separator = ",",
+    ambiguous = Regex("""\d,\d+,\d"""),
+    exception = Regex("""[+-]?\d+,\d+,\d+,\d+"""),
+)
+
+private fun parseLabelledDecimalCoordinates(text: String, notation: CoordinateNotation): ManualFavoriteCoordinates? {
+    val latitude = notation.labelledLatitude.find(text)
         ?.groupValues
         ?.getOrNull(1)
         ?.toCoordinateDouble()
-    val longitude = LongitudeLabelRegex.find(text)
+    val longitude = notation.labelledLongitude.find(text)
         ?.groupValues
         ?.getOrNull(1)
         ?.toCoordinateDouble()
@@ -125,8 +154,8 @@ private fun parseLabelledDecimalCoordinates(text: String): ManualFavoriteCoordin
     return ManualFavoriteCoordinates(latitude = latitude, longitude = longitude)
 }
 
-private fun parsePlainDecimalCoordinates(text: String): ManualFavoriteCoordinates? {
-    val values = CoordinateNumberRegex.findAll(text)
+private fun parsePlainDecimalCoordinates(text: String, notation: CoordinateNotation): ManualFavoriteCoordinates? {
+    val values = notation.numbers.findAll(text)
         .mapNotNull { match -> match.value.toCoordinateDouble() }
         .toList()
 
@@ -134,8 +163,8 @@ private fun parsePlainDecimalCoordinates(text: String): ManualFavoriteCoordinate
     return ManualFavoriteCoordinates(latitude = values[0], longitude = values[1])
 }
 
-private fun parseDirectionalCoordinates(text: String): ManualFavoriteCoordinates? {
-    val tokens = CoordinateTokenRegex.findAll(text)
+private fun parseDirectionalCoordinates(text: String, notation: CoordinateNotation): ManualFavoriteCoordinates? {
+    val tokens = notation.tokens.findAll(text)
         .mapNotNull { match -> match.value.toCoordinateToken() }
         .toList()
     val cardinalIndices = tokens.withIndex()

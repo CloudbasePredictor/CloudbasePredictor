@@ -109,6 +109,78 @@ class ManualFavoriteInputTest {
         assertEquals(true, place.isFavorite)
     }
 
+    /** Both apps call this parser, so the table holds for the dialog on Android and for the form on the web. */
+    @Test
+    fun parseManualFavoriteInput_readsEveryNotation() {
+        val expected = mapOf(
+            // A decimal point somewhere: every comma separates.
+            "47,8.5" to (47.0 to 8.5),
+            "46,7.9" to (46.0 to 7.9),
+            "47.5,8" to (47.5 to 8.0),
+            "47.5,11.5" to (47.5 to 11.5),
+            "47.5, 11.5" to (47.5 to 11.5),
+            "47.5 11.5" to (47.5 to 11.5),
+            "47.5; 11.5" to (47.5 to 11.5),
+            "-47,-8.5" to (-47.0 to -8.5),
+            // Decimal commas.
+            "47,5 11,5" to (47.5 to 11.5),
+            "47,5, 11,5" to (47.5 to 11.5),
+            "47,5; 11,5" to (47.5 to 11.5),
+            "47,5;11,5" to (47.5 to 11.5),
+            "47,5,11,5" to (47.5 to 11.5),
+            "-47,5,-11,5" to (-47.5 to -11.5),
+            "47, 8,5" to (47.0 to 8.5),
+            "47,8 5" to (47.8 to 5.0),
+            // Whole degrees.
+            "47 8" to (47.0 to 8.0),
+            "47, 8" to (47.0 to 8.0),
+            "47,-8" to (47.0 to -8.0),
+            // Labels.
+            "lat=47,lon=8.5" to (47.0 to 8.5),
+            "lat=47,5 lon=11,5" to (47.5 to 11.5),
+            "Latitude: 47.5, Longitude: 11.5" to (47.5 to 11.5),
+            // Directions, also with minutes and seconds.
+            "47.5N,11.5E" to (47.5 to 11.5),
+            "47,5 N 11,5 E" to (47.5 to 11.5),
+            "47,5N,11,5E" to (47.5 to 11.5),
+            "N47.5,E11.5" to (47.5 to 11.5),
+            "S 47,5 W 11,5" to (-47.5 to -11.5),
+            "47°30'N 11°30'E" to (47.5 to 11.5),
+            "47°30'N,11°30.0'E" to (47.5 to 11.5),
+            "47° 30,0' N, 11° 30,0' E" to (47.5 to 11.5),
+            "47°30'36.0\"N 11°30'36.0\"E" to (47.51 to 11.51),
+            "47°30'36,0\"N 11°30'36,0\"E" to (47.51 to 11.51),
+        )
+
+        assertEquals(
+            expected.mapValues { (_, point) -> rounded(point.first, point.second) },
+            expected.mapValues { (text, _) -> read(text) },
+        )
+    }
+
+    @Test
+    fun parseManualFavoriteInput_refusesWhatCanBeReadInTwoWays() {
+        val texts = listOf(
+            "47,8", "47,8,5", "-47,8,5", "47,5,11,5,2", "47,22,36 N 8,32,30 E",
+            "47.5,11,5", "47.5 11,5", "47,5 11.5", "47.8.5", "lat 47,8 lon 8.5",
+        )
+
+        assertEquals(
+            texts.associateWith { ManualFavoriteInputError.COORDINATES_FORMAT.name },
+            texts.associateWith(::read),
+        )
+    }
+
+    /** The point of [coordinates], or the name of the error. */
+    private fun read(coordinates: String): String =
+        when (val result = parseManualFavoriteInput(name = "Place", coordinates = coordinates)) {
+            is ManualFavoriteInputResult.Valid -> rounded(result.input.latitude, result.input.longitude)
+            is ManualFavoriteInputResult.Invalid -> result.error.name
+        }
+
+    private fun rounded(latitude: Double, longitude: Double): String =
+        SavedPlace.fromCoordinates(latitude, longitude).name
+
     private fun validInput(name: String, coordinates: String): ManualFavoriteInput {
         val result = parseManualFavoriteInput(name = name, coordinates = coordinates)
         return (result as ManualFavoriteInputResult.Valid).input
