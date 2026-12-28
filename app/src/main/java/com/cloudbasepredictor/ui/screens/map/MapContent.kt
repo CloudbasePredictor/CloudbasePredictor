@@ -30,6 +30,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.map.MapDisplayOptions
 import com.cloudbasepredictor.ui.map.MapRasterBaseLayer
 import com.cloudbasepredictor.ui.map.mapBaseStyle
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -43,9 +44,7 @@ import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.SymbolLayer
-import org.maplibre.compose.map.MapOptions
 import org.maplibre.compose.map.MaplibreMap
-import org.maplibre.compose.map.OrnamentOptions
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.util.ClickResult
@@ -103,9 +102,7 @@ internal fun MapContent(
             modifier = Modifier.fillMaxSize(),
             baseStyle = mapBaseStyle(mapLayer),
             cameraState = cameraState,
-            options = MapOptions(
-                ornamentOptions = OrnamentOptions.AllDisabled,
-            ),
+            options = MapDisplayOptions,
             onMapLoadFailed = onMapLoadFailed,
             onMapLoadFinished = onMapLoadFinished,
             onMapClick = { position, offset ->

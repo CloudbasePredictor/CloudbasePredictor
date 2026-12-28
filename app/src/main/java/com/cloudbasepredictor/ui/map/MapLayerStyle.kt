@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,9 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import org.maplibre.compose.layers.RasterLayer
+import org.maplibre.compose.map.MapOptions
+import org.maplibre.compose.map.OrnamentOptions
+import org.maplibre.compose.map.RenderOptions
 import org.maplibre.compose.sources.TileSetOptions
 import org.maplibre.compose.sources.rememberRasterSource
 import org.maplibre.compose.style.BaseStyle
@@ -43,12 +47,30 @@ private const val ESRI_WORLD_IMAGERY_ATTRIBUTION_HTML =
         "AeroGRID, IGN, OpenStreetMap contributors, TomTom, Garmin, FAO, NOAA, and the GIS User Community"
 private const val ESRI_WORLD_IMAGERY_TILE_SIZE = 256
 
+/** The background of [OPENFREEMAP_STYLE_URL], which is the same in the light and the dark theme. */
+private const val MAP_BACKGROUND_RGB = 0xF8F4F0
+
+/** Every map of the app. Until its style is there the map has nothing to draw and would be black. */
+internal val MapDisplayOptions = MapOptions(
+    renderOptions = RenderOptions(foregroundLoadColor = Color(MAP_BACKGROUND_RGB).copy(alpha = 1f)),
+    ornamentOptions = OrnamentOptions.AllDisabled,
+)
+
+/** The raster layers bring no background of their own; the map would be black where a tile is missing. */
+private val RasterBaseStyle = BaseStyle.Json(
+    """
+    {"version": 8, "sources": {}, "layers": [
+      {"id": "background", "type": "background", "paint": {"background-color": "#${MAP_BACKGROUND_RGB.toString(16)}"}}
+    ]}
+    """.trimIndent(),
+)
+
 internal fun mapBaseStyle(layer: MapLayerPreference): BaseStyle {
     return when (layer) {
         MapLayerPreference.OPENFREEMAP -> BaseStyle.Uri(OPENFREEMAP_STYLE_URL)
-        MapLayerPreference.OPENTOPOMAP -> BaseStyle.Empty
-        MapLayerPreference.NASA_GIBS -> BaseStyle.Empty
-        MapLayerPreference.ESRI_WORLD_IMAGERY -> BaseStyle.Empty
+        MapLayerPreference.OPENTOPOMAP -> RasterBaseStyle
+        MapLayerPreference.NASA_GIBS -> RasterBaseStyle
+        MapLayerPreference.ESRI_WORLD_IMAGERY -> RasterBaseStyle
     }
 }
 
