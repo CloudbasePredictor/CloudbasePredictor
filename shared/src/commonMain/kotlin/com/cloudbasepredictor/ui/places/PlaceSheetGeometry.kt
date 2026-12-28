@@ -13,11 +13,11 @@ import kotlin.math.sqrt
 fun launchSiteSheetBounds(reference: PlaceLocation): LaunchSiteBounds {
     val longitudeRadius = (LAUNCH_SITE_SHEET_RADIUS_DEGREES / cos(reference.latitude.toRadians()))
         .coerceAtMost(MAX_LONGITUDE_RADIUS_DEGREES)
-    return LaunchSiteBounds(
-        north = (reference.latitude + LAUNCH_SITE_SHEET_RADIUS_DEGREES).coerceAtMost(MAX_LATITUDE),
-        south = (reference.latitude - LAUNCH_SITE_SHEET_RADIUS_DEGREES).coerceAtLeast(-MAX_LATITUDE),
-        west = (reference.longitude - longitudeRadius).coerceAtLeast(-MAX_LONGITUDE),
-        east = (reference.longitude + longitudeRadius).coerceAtMost(MAX_LONGITUDE),
+    return LaunchSiteBounds.around(
+        north = reference.latitude + LAUNCH_SITE_SHEET_RADIUS_DEGREES,
+        south = reference.latitude - LAUNCH_SITE_SHEET_RADIUS_DEGREES,
+        west = reference.longitude - longitudeRadius,
+        east = reference.longitude + longitudeRadius,
     )
 }
 
@@ -36,7 +36,5 @@ private fun Double.toRadians(): Double = this * PI / HALF_TURN_DEGREES
 const val LAUNCH_SITE_SHEET_RADIUS_DEGREES = 0.25
 
 private const val MAX_LONGITUDE_RADIUS_DEGREES = 1.0
-private const val MAX_LATITUDE = 90.0
-private const val MAX_LONGITUDE = 180.0
 private const val EARTH_RADIUS_METERS = 6_371_000.0
 private const val HALF_TURN_DEGREES = 180.0

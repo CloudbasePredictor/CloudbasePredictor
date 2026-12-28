@@ -16,14 +16,13 @@ internal fun NavBackStackEntry.forecastLocation(): PlaceLocation? {
     val moved by remember(this) { savedStateHandle.getStateFlow<ArrayList<String?>?>(MOVED_LOCATION_KEY, null) }
         .collectAsState()
     return remember(this, moved) {
-        moved?.let { (value, name) -> value?.let(PlaceLocation::fromRouteValue)?.copy(name = name) }
-            ?: placeLocationArgument()
+        moved?.toPlaceLocation() ?: placeLocationArgument()
     }
 }
 
 /** Survives the restart of the app with the back stack; [date] (yyyy-MM-dd) also selects that day. */
 internal fun NavBackStackEntry.moveForecastTo(location: PlaceLocation, date: String? = null) {
-    savedStateHandle[MOVED_LOCATION_KEY] = arrayListOf(location.toRouteValue(), location.name)
+    savedStateHandle[MOVED_LOCATION_KEY] = location.toSavedState()
     if (date != null) savedStateHandle[REQUESTED_DATE_KEY] = date
 }
 

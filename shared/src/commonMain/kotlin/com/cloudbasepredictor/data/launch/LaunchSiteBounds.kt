@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.launch
 
+import com.cloudbasepredictor.model.normalizedLongitude
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -7,6 +8,8 @@ import kotlin.math.roundToInt
 /**
  * Geographic bounding box used to query paragliding launch sites, normalized to a stable grid so
  * repeated map interactions reuse the same tile selection. Used by the Android and web maps.
+ *
+ * A box over the 180th meridian goes on beyond it: [west] is within -180 to 180, [east] can be above 180.
  */
 data class LaunchSiteBounds(
     val north: Double,
@@ -35,19 +38,20 @@ data class LaunchSiteBounds(
             north in MIN_LATITUDE..MAX_LATITUDE &&
             south in MIN_LATITUDE..MAX_LATITUDE &&
             west in MIN_LONGITUDE..MAX_LONGITUDE &&
-            east in MIN_LONGITUDE..MAX_LONGITUDE &&
             north > south &&
-            east > west
+            east > west &&
+            longitudeSpan <= FULL_TURN_DEGREES
     }
 
     /** True when the point lies inside this box (inclusive). Used for exact viewport filtering. */
     fun contains(latitude: Double, longitude: Double): Boolean {
-        return latitude in south..north && longitude in west..east
+        return latitude in south..north && (longitude in west..east || longitude + FULL_TURN_DEGREES in west..east)
     }
 
     /** True when this box overlaps [other]. Used to pick snapshot tiles that touch the viewport. */
     fun intersects(other: LaunchSiteBounds): Boolean {
-        val longitudesOverlap = west <= other.east && east >= other.west
+        val longitudesOverlap = listOf(-FULL_TURN_DEGREES, 0.0, FULL_TURN_DEGREES)
+            .any { turn -> west <= other.east + turn && east >= other.west + turn }
         val latitudesOverlap = south <= other.north && north >= other.south
         return longitudesOverlap && latitudesOverlap
     }
@@ -59,9 +63,21 @@ data class LaunchSiteBounds(
         private const val MAX_LATITUDE = 90.0
         private const val MIN_LONGITUDE = -180.0
         private const val MAX_LONGITUDE = 180.0
+        private const val FULL_TURN_DEGREES = 360.0
         const val MIN_MAP_ZOOM = 7.5
 
         private fun gridIndex(value: Double): Int = (value / GRID_SIZE_DEGREES).roundToInt()
+
+        /** The box between these edges, whose longitudes may count on over the 180th meridian. */
+        fun around(north: Double, south: Double, west: Double, east: Double): LaunchSiteBounds {
+            val normalizedWest = normalizedLongitude(west)
+            return LaunchSiteBounds(
+                north = north.coerceIn(MIN_LATITUDE, MAX_LATITUDE),
+                south = south.coerceIn(MIN_LATITUDE, MAX_LATITUDE),
+                west = normalizedWest,
+                east = east + (normalizedWest - west),
+            )
+        }
 
         fun normalizedForMap(
             north: Double,
@@ -70,12 +86,7 @@ data class LaunchSiteBounds(
             east: Double,
             zoom: Double,
         ): LaunchSiteBounds? {
-            val raw = LaunchSiteBounds(
-                north = north.coerceIn(MIN_LATITUDE, MAX_LATITUDE),
-                south = south.coerceIn(MIN_LATITUDE, MAX_LATITUDE),
-                west = west.coerceIn(MIN_LONGITUDE, MAX_LONGITUDE),
-                east = east.coerceIn(MIN_LONGITUDE, MAX_LONGITUDE),
-            )
+            val raw = around(north = north, south = south, west = west, east = east)
             val withinBudget = raw.isValid() &&
                 raw.latitudeSpan <= MAX_QUERY_SPAN_DEGREES &&
                 raw.longitudeSpan <= MAX_QUERY_SPAN_DEGREES

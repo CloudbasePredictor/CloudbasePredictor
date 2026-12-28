@@ -77,7 +77,10 @@ fun parseManualFavoriteInput(
 }
 
 private fun parseManualFavoriteCoordinates(coordinates: String): ManualFavoriteCoordinates? {
-    val text = coordinates.trim()
+    val typed = coordinates.trim().replace(MINUS_SIGN, '-')
+    if (ThreeCommaGroupsRegex.matches(typed)) return null
+    // Beside a decimal point the comma between two bare numbers is no decimal comma.
+    val text = if ('.' in typed && CommaSeparatedPairRegex.matches(typed)) typed.replace(',', ' ') else typed
     return parseLabelledDecimalCoordinates(text)
         ?: parseDirectionalCoordinates(text)
         ?: parsePlainDecimalCoordinates(text)
@@ -105,7 +108,17 @@ private const val MAX_LONGITUDE = 180.0
 private const val MINUTES_PER_DEGREE = 60.0
 private const val SECONDS_PER_DEGREE = 3600.0
 
+private const val MINUS_SIGN = '\u2212'
+
 private val WhitespaceRegex = Regex("\\s+")
+
+/** "47,8.5", also in brackets. */
+private val CommaSeparatedPairRegex =
+    Regex("""[(\[]?\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*[)\]]?""")
+
+/** "47,8,5" can be 47.8 and 5, or 47 and 8.5. */
+private val ThreeCommaGroupsRegex = Regex("""[(\[]?\s*[+-]?\d+,\d+,\d+\s*[)\]]?""")
+
 private val CoordinateNumberRegex = Regex("""[+-]?\d+(?:[.,]\d+)?""")
 private val CoordinateTokenRegex = Regex("""[NSEWnsew]|[+-]?\d+(?:[.,]\d+)?""")
 private val LatitudeLabelRegex = Regex("""(?i)\b(?:lat|latitude)\b\s*[:=]?\s*([+-]?\d+(?:[.,]\d+)?)""")

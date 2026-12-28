@@ -60,6 +60,8 @@ export const ANDROID_APP_BUTTON = "Get the Android app";
 export const DAY_CHIP = /^(?:Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\d/u;
 export const TOP_ALTITUDE_EXPRESSION =
   `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.forecast_visible_top_altitude_km ?? 0)`;
+export const STUVE_TOP_ALTITUDE_EXPRESSION =
+  `(JSON.parse(localStorage.getItem("${USER_STATE_STORAGE_KEY}") ?? "{}").floats?.forecast_stuve_top_altitude_km ?? 0)`;
 
 function resolveFromRepository(path) {
   return isAbsolute(path) ? resolve(path) : resolve(repositoryRoot, path);

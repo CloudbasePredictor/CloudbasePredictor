@@ -232,7 +232,7 @@ fun AboutScreen(
                             OpenMeteoUsageLines(
                                 usage = openMeteoUsage,
                                 strings = openMeteoUsageStrings(),
-                                formatDateTime = AndroidForecastScreenPlatform::formatDateTime,
+                                formatDateTime = AndroidForecastScreenPlatform.rememberDateTimeFormat(),
                                 modifier = Modifier.padding(start = 12.dp),
                             )
                         }

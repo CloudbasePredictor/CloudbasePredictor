@@ -25,6 +25,7 @@ import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
 import com.cloudbasepredictor.model.nearestWithinReach
 import com.cloudbasepredictor.model.planFavoritesImport
+import com.cloudbasepredictor.model.resolveForecastPlace
 import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
 import com.cloudbasepredictor.ui.places.recentPlaceKind
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -216,6 +218,23 @@ class MapViewModel @Inject constructor(
     fun selectLaunchSite(site: ParaglidingLaunchSite) {
         selectedPlaceDraft.value = null
         selectedLaunchSiteDraft.value = site
+    }
+
+    /**
+     * Selects the place of a forecast: its launch site if the map shows that as selected already, else its favorite
+     * or the point.
+     */
+    fun selectForecastPlace(place: PlaceLocation) {
+        val isSelectedSite = selectedLaunchSiteDraft.value?.let { place.isSameSite(it.latitude, it.longitude) } == true
+        if (isSelectedSite && userPreferences.showLaunchSites.value) return
+        // The state has no favorites yet when the app comes back on the forecast: the place shows at once, and its
+        // favorite takes its place once loaded, unless another selection came first.
+        val shown = place.resolveForecastPlace(uiState.value.favoritePlaces)
+        selectFavoritePlace(shown)
+        viewModelScope.launch {
+            val loaded = place.resolveForecastPlace(placeRepository.observeFavoritePlaces().first())
+            selectedPlaceDraft.compareAndSet(shown, loaded)
+        }
     }
 
     fun clearSelection() {

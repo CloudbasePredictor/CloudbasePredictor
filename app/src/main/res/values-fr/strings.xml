@@ -275,7 +275,8 @@
     <string name="help_thermic_cursor_info">Appuyez sur une cellule pour afficher l\'heure, l\'altitude, la plage d\'ascendance, la couche nuageuse, la confiance et les diagnostics du modèle.</string>
     <string name="help_thermic_typical_deviation">Par rapport aux radiosondages et aux vols, l\'écart du sommet thermique est typiquement de {typical}. Au-dessus des sommets, il est le plus souvent {summit} trop haut. Au-dessus des fonds de vallée, il peut s\'écarter dans les deux sens. En plaine, en novembre et décembre, il est le plus souvent {winter} trop bas.</string>
     <string name="help_thermic_dashed_lines_title">Lignes, bandes et diagnostics :</string>
-    <string name="help_thermic_dry_top_line">Hachures orange – incertitude du sommet thermique</string>
+    <string name="help_thermic_dry_top_line">Ligne orange – sommet thermique prévu</string>
+    <string name="help_thermic_top_uncertainty">Hachures orange – incertitude du sommet thermique</string>
     <string name="help_thermic_cumulus">Nuage gris – cumulus de la base au sommet du nuage, selon le calcul des thermiques de l\'app</string>
     <string name="help_thermic_cumulus_possible">Nuage en pointillés – cumulus possibles à partir de cette hauteur ; la base n\'est pas certaine et la hauteur dessinée n\'est pas une prévision</string>
     <string name="help_thermic_pressure_levels_line">Pointillés gris – niveaux de pression bruts</string>

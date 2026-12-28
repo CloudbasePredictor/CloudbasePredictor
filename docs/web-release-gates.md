@@ -224,7 +224,9 @@ The browser gate verifies:
   card are whole on screen at 320x568, the settings, About and back with real mouse clicks, and the favorites in reach
   without a place, while the forecast loads and after it failed;
 - a click on an empty place of the map at 360x740: the pin at that point, and one forecast
-  request for exactly the coordinates that the card names;
+  request for exactly the coordinates that the card names; near the 180th meridian a favorite
+  on each side of it, and a click behind it whose western longitude the card, the forecast and
+  a reload keep;
 - the map panel under the chart follows a finger, sent as real touch events in small steps, and opens again when
   the drag is interrupted;
 - real touch events at 360x740: two fingers on Thermic change the stored altitude range both
@@ -528,6 +530,13 @@ so the file keeps its attribution on its own. The index is derived from the tile
 (`scripts/launch-sites/name-index.mjs`): the build, the restore and the Android
 export all rebuild it, so a restored snapshot published before the index existed
 still gets one, and `verify-snapshot.mjs` rebuilds it to check the published file.
+
+ParaglidingEarth holds some names and descriptions in a broken encoding ("Ã–tztal"
+for "Ötztal"). The build and the restore repair them (`repair-encoding.mjs`), and
+`verify-snapshot.mjs` refuses a snapshot with one that
+the repair recognises; it leaves alone what could be sound. A restore that repairs
+gives new hashes to the changed tiles and moves `generatedAt` on by a second, because
+the Android app uses a stored name index only when it is newer than its own.
 
 `verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
 was produced, so a near-empty map cannot be published either way.

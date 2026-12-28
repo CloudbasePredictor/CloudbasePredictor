@@ -15,12 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.screens.forecast.views.ForecastOverlayBackHandler
+import com.cloudbasepredictor.ui.screens.map.rememberLocalTimeFormat
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -32,8 +34,15 @@ internal object AndroidForecastScreenPlatform : ForecastScreenPlatform {
         BackHandler(enabled = enabled, onBack = onBack)
     }
 
-    override fun formatDateTime(timestampMillis: Long): String =
-        SimpleDateFormat("dd.MM.yyyy h:mma", Locale.getDefault()).format(Date(timestampMillis))
+    @Composable
+    override fun rememberDateTimeFormat(): (Long) -> String {
+        val timeFormat = rememberLocalTimeFormat()
+        return remember(timeFormat) {
+            val date = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+            fun format(millis: Long) = "${date.format(Date(millis))} ${timeFormat.timeOfDay(millis)}"
+            ::format
+        }
+    }
 
     @Composable
     override fun Dialog(

@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.ForecastMapLocation
@@ -48,6 +49,8 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastScreenActions
 import com.cloudbasepredictor.ui.screens.forecast.ForecastUiState
 import com.cloudbasepredictor.ui.screens.forecast.LocalForecastFoehnStrings
 import com.cloudbasepredictor.ui.screens.forecast.formatForecastDayMonth
+import com.cloudbasepredictor.ui.screens.forecast.StuveAltitudeZoom
+import com.cloudbasepredictor.ui.screens.forecast.rememberStuveAltitudeZoom
 import com.cloudbasepredictor.ui.screens.forecast.views.forecastWheelZoom
 import com.cloudbasepredictor.web.UnavailableDay
 import com.cloudbasepredictor.web.WebRouteState
@@ -139,6 +142,7 @@ fun WebForecastDestination(
     placeListActions: WebPlaceListActions = WebPlaceListActions(),
     /** Moves the forecast with the map under it; it outlives that map. */
     mapLoader: RestingMapLoader = rememberWebRestingMapLoader(),
+    stuveZoom: StuveAltitudeZoom = rememberStuveAltitudeZoom(),
 ) {
     val location = routeState.location
     if (location == null) {
@@ -172,9 +176,11 @@ fun WebForecastDestination(
         visibleTopAltitudeKm = it
         onTopAltitudeChanged(it)
     }
-    // Like the refresh of the forecast, it stops in a hidden tab.
-    val foehn by remember(point, foehnStates) { foehnStates.observe(point.latitude, point.longitude) }
-        .collectAsStateWithLifecycle(null)
+    // Like the refresh of the forecast, it stops in a hidden tab. The key drops the foehn of the place before at
+    // once, not one composition later.
+    val foehn by key(point, foehnStates) {
+        remember { foehnStates.observe(point.latitude, point.longitude) }.collectAsStateWithLifecycle(null)
+    }
     val shown = remember(loadState.value, routeState.model) { loadState.value?.toWebForecastResult(routeState.model) }
     val readyState = shown?.let { loaded ->
         val result = rememberWithTerrain(loaded, point, terrainHeightsRepository)
@@ -251,6 +257,7 @@ fun WebForecastDestination(
                     onShareRequested(uiState.selectedDate, shownHour)
                 },
                 onRefresh = {
+                    foehnStates.retryFailed()
                     scope.launch {
                         // From another server than the forecast, which may be loading or have asked for a wait.
                         terrainHeightsRepository.askWithForecast(location.latitude, location.longitude)
@@ -263,7 +270,7 @@ fun WebForecastDestination(
                 },
                 onModelSelected = { model ->
                     onForecastModelSelected(model)
-                    onRouteChanged(routeState.copy(model = model, dayIndex = 0, selectedDate = null))
+                    onRouteChanged(routeState.copy(model = model))
                 },
                 onOpenMap = onOpenMap.takeUnless { layout.hasNavigationRail },
                 onClose = onClose,
@@ -305,7 +312,10 @@ fun WebForecastDestination(
                 }
             },
             controls = layout.forecastControls(VisiblePanes(forecast = true, map = isBesideMap)),
-            altitudeChartModifier = Modifier.forecastWheelZoom({ visibleTopAltitudeKm }, showTopAltitude),
+            altitudeChartModifier = Modifier.wheelZoomOf(
+                routeState.mode, stuveZoom, { visibleTopAltitudeKm }, showTopAltitude,
+            ),
+            stuveZoom = stuveZoom,
             dayRowScrollState = dayRowScrollState,
             dayRowModifier = Modifier.wheelScrollsSideways(dayRowScrollState),
             messages = { SnackbarHost(snackbarHostState) },
@@ -318,10 +328,22 @@ fun WebForecastDestination(
     }
 }
 
-/**
- * Tells the maps that the forecast is there. From [controller] itself: its collected state is that of the place before
- * for a moment.
- */
+/** The wheel zooms the Stüve diagram by its own top, the other charts by the one they share. */
+@Composable
+private fun Modifier.wheelZoomOf(
+    mode: ForecastMode,
+    stuveZoom: StuveAltitudeZoom,
+    sharedTopAltitudeKm: () -> Float,
+    onSharedTopAltitudeChanged: (Float) -> Unit,
+): Modifier {
+    val isStuve = mode == ForecastMode.STUVE
+    return forecastWheelZoom(
+        { if (isStuve) stuveZoom.topAltitudeKm else sharedTopAltitudeKm() },
+        { if (isStuve) stuveZoom.zoomByHand(it) else onSharedTopAltitudeChanged(it) },
+    )
+}
+
+/** Tells the maps that the forecast is there. */
 @Composable
 private fun ReportLoaded(
     controller: ForecastLoadController<ForecastSnapshot>,

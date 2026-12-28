@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,13 +27,14 @@ import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.StuveAltitudeZoom
+import com.cloudbasepredictor.ui.screens.forecast.stuveChartKey
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartStrings
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_RENDERER_DESCRIPTION
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_SELECTED_HOUR
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_TIME_SLIDER
 import com.cloudbasepredictor.ui.screens.forecast.ForecastTestTags.STUVE_VIEW
-import kotlin.math.abs
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -41,50 +43,20 @@ fun StuveForecastView(
     strings: ForecastChartStrings,
     modifier: Modifier = Modifier,
     description: String = STUVE_RENDERER_DESCRIPTION,
-    onVisibleTopAltitudeChange: (Float) -> Unit = {},
+    zoom: StuveAltitudeZoom = remember { StuveAltitudeZoom(uiState.chartViewport.visibleTopAltitudeKm) },
     onStuveHourChanged: (Int) -> Unit = {},
     overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack,
 ) {
     val stuveChart = uiState.stuveChart
-    val chartSessionKey = Triple(
-        uiState.selectedPlace?.id,
-        uiState.selectedDayIndex,
-        uiState.resolvedModel ?: uiState.selectedModel,
-    )
+    val chartSessionKey = uiState.stuveChartKey()
     val autoFitTopAltitudeKm = remember(stuveChart.temperatureProfile, stuveChart.windBarbs) {
         recommendedStuveTopAltitudeKm(stuveChart)
     }
-    val initialRequestedTopAltitudeKm = remember(chartSessionKey) {
-        uiState.chartViewport.visibleTopAltitudeKm
-    }
-    var effectiveTopAltitudeKm by remember(chartSessionKey) {
-        mutableFloatStateOf(
-            maxOf(
-                uiState.chartViewport.visibleTopAltitudeKm,
-                autoFitTopAltitudeKm,
-            ),
-        )
-    }
-
-    LaunchedEffect(chartSessionKey, autoFitTopAltitudeKm) {
-        val fittedTopAltitudeKm = maxOf(
-            uiState.chartViewport.visibleTopAltitudeKm,
-            autoFitTopAltitudeKm,
-        )
-        effectiveTopAltitudeKm = fittedTopAltitudeKm
-        if (abs(uiState.chartViewport.visibleTopAltitudeKm - fittedTopAltitudeKm) > 0.01f) {
-            onVisibleTopAltitudeChange(fittedTopAltitudeKm)
-        }
-    }
-
-    LaunchedEffect(uiState.chartViewport.visibleTopAltitudeKm, chartSessionKey, autoFitTopAltitudeKm) {
-        val requestedTopAltitudeKm = uiState.chartViewport.visibleTopAltitudeKm
-        val isInitialUnderZoomedRequest =
-            abs(requestedTopAltitudeKm - initialRequestedTopAltitudeKm) <= 0.01f &&
-                requestedTopAltitudeKm < autoFitTopAltitudeKm - 0.01f
-        if (!isInitialUnderZoomedRequest && abs(requestedTopAltitudeKm - effectiveTopAltitudeKm) > 0.01f) {
-            effectiveTopAltitudeKm = requestedTopAltitudeKm
-        }
+    // Every opening fits the diagram. The zoom is written after the composition, so the first frame computes the fit.
+    var isFitted by remember(zoom, chartSessionKey, autoFitTopAltitudeKm) { mutableStateOf(false) }
+    LaunchedEffect(zoom, chartSessionKey, autoFitTopAltitudeKm) {
+        zoom.fit(chartSessionKey, autoFitTopAltitudeKm)
+        isFitted = true
     }
 
     Column(
@@ -101,12 +73,13 @@ fun StuveForecastView(
             StuveDiagramCanvas(
                 chart = stuveChart,
                 strings = strings,
-                visibleTopAltitudeKm = effectiveTopAltitudeKm,
-                displayUnits = uiState.displayUnits,
-                onVisibleTopAltitudeChange = { topAltitudeKm ->
-                    effectiveTopAltitudeKm = topAltitudeKm
-                    onVisibleTopAltitudeChange(topAltitudeKm)
+                visibleTopAltitudeKm = if (isFitted) {
+                    zoom.topAltitudeKm
+                } else {
+                    zoom.fittedTopAltitudeKm(chartSessionKey, autoFitTopAltitudeKm)
                 },
+                displayUnits = uiState.displayUnits,
+                onVisibleTopAltitudeChange = zoom::zoomByHand,
                 overlayBackHandler = overlayBackHandler,
                 description = description,
                 modifier = Modifier.fillMaxSize(),

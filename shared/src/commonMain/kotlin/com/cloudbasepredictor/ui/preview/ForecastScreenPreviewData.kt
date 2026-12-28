@@ -78,7 +78,8 @@ internal val previewForecastScreenActions = ForecastScreenActions(
 internal object PreviewForecastScreenPlatform : ForecastScreenPlatform {
     override val overlayBackHandler: ForecastOverlayBackHandler = ignoreForecastOverlayBack
 
-    override fun formatDateTime(timestampMillis: Long) = "11.07.2026 10:00AM"
+    @Composable
+    override fun rememberDateTimeFormat(): (Long) -> String = { "11.07.2026 10:00" }
 
     @Composable
     override fun Dialog(

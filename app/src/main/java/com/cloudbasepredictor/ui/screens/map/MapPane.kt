@@ -51,9 +51,12 @@ data class MapPane(
         selectedLaunchSite = uiState.selectedLaunchSite?.takeIf { isAtForecast(it.latitude, it.longitude) },
     )
 
-    private fun isAtForecast(latitude: Double, longitude: Double): Boolean = place != null &&
-        forecastMapDistanceMeters(ForecastMapLocation(latitude, longitude), place.toMapLocation()) < SAME_SITE_METERS
+    private fun isAtForecast(latitude: Double, longitude: Double): Boolean =
+        place?.isSameSite(latitude, longitude) == true
 }
+
+internal fun PlaceLocation.isSameSite(latitude: Double, longitude: Double): Boolean =
+    forecastMapDistanceMeters(ForecastMapLocation(latitude, longitude), toMapLocation()) < SAME_SITE_METERS
 
 /** Moves the map with the forecast beside it, and the forecast with the center of the map once it rests. */
 @Composable

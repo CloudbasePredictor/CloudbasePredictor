@@ -7,10 +7,12 @@
 // succeed, including deploys of unrelated fixes. The site itself is the durable copy of the last
 // good dataset: every deploy publishes the snapshot under data/launch-sites/. This tool downloads
 // that published snapshot, checks every tile against the manifest (size and SHA-256), and writes it
-// where the web build expects it. The manifest keeps its original `generatedAt`, so the age of the
+// where the web build expects it. The manifest keeps its original `generatedAt`, but for the second
+// that a repair adds (below), so the age of the
 // dataset stays visible and check-deployed-freshness.mjs can report a dataset that is not refreshed.
 // The name index is rebuilt from the verified tiles (name-index.mjs), so a snapshot published before the
-// index existed, or with an older index format, still yields a complete snapshot.
+// index existed, or with an older index format, still yields a complete snapshot. Texts in a broken encoding are
+// repaired as in a new build (repair-encoding.mjs), with new hashes for their tiles and `generatedAt` a second later.
 //
 // Nothing is written unless the whole snapshot was downloaded and verified.
 
@@ -19,7 +21,7 @@ import crypto from "node:crypto";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
-import { writeSnapshot } from "./build-snapshot.mjs";
+import { repairSnapshot, writeSnapshot } from "./build-snapshot.mjs";
 import { withNameIndex } from "./name-index.mjs";
 
 const USER_AGENT =
@@ -148,7 +150,7 @@ async function fetchBytes(url, maxBytes, options) {
 
 /**
  * Downloads and verifies the snapshot published under `baseUrl`. Returns `{ manifest, tiles }` in the
- * shape `writeSnapshot` accepts. Throws when the manifest is unusable or any tile is missing or does
+ * shape `writeSnapshot` accepts, with the texts repaired. Throws when the manifest is unusable or any tile is missing or does
  * not match its manifest entry.
  */
 export async function restoreSnapshot(baseUrl, overrides = {}) {
@@ -197,7 +199,7 @@ export async function restoreSnapshot(baseUrl, overrides = {}) {
   const workerCount = Math.max(1, Math.min(options.concurrency, manifest.tiles.length));
   await Promise.all(Array.from({ length: workerCount }, worker));
 
-  return { manifest, tiles };
+  return repairSnapshot({ manifest, tiles });
 }
 
 function parseArgs(argv) {

@@ -908,12 +908,8 @@ private class MapLibreBinding(
             updateNorthReset(createdMap)
         }
         subscriptions += createdMap.on("click") { event ->
-            onMapTap(
-                PlaceLocation(
-                    latitude = eventLatitude(event),
-                    longitude = eventLongitude(event),
-                ),
-            )
+            val point = eventLngLat(event)
+            onMapTap(PlaceLocation(latitude = point.lat, longitude = point.longitude))
         }
         subscriptions += createdMap.on("error") {
             hasTileSinceError = false

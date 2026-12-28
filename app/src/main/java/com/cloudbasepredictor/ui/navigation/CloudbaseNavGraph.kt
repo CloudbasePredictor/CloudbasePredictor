@@ -61,6 +61,9 @@ class MapDestinationState internal constructor(
     val hasNavigationRail: Boolean,
     /** Null where the map has the page to itself. */
     val pane: MapPane?,
+    /** The place that the map is asked to go to and select, until [onPlaceShown]. */
+    val placeToShow: PlaceLocation? = null,
+    val onPlaceShown: () -> Unit = {},
 )
 
 /** What the forecast page or pane shows and leads to. */
@@ -107,6 +110,8 @@ fun CloudbaseNavGraph(
             onFavoritesClick = state.onFavoritesClick,
             hasNavigationRail = state.hasNavigationRail,
             pane = state.pane,
+            placeToShow = state.placeToShow,
+            onPlaceShown = state.onPlaceShown,
         )
     },
     forecastDestination: @Composable (ForecastDestinationState) -> Unit = { state ->
@@ -152,6 +157,8 @@ fun CloudbaseNavGraph(
                         onFavoritesClick = dialogs::open,
                         hasNavigationRail = layout.hasNavigationRail,
                         pane = pane,
+                        placeToShow = navigator.mapEntry?.placeToShowOnMap(),
+                        onPlaceShown = { navigator.mapEntry?.placeOnMapShown() },
                     ),
                 )
             },

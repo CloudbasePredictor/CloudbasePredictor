@@ -132,7 +132,7 @@ fun WebAboutDestination(
                         OpenMeteoUsageLines(
                             usage = usage,
                             strings = strings.aboutOpenMeteoUsage,
-                            formatDateTime = WebForecastScreenPlatform::formatDateTime,
+                            formatDateTime = WebForecastScreenPlatform.rememberDateTimeFormat(),
                         )
                     }
                 }

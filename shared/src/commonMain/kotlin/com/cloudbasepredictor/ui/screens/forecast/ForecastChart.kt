@@ -41,6 +41,7 @@ internal fun ForecastChart(
     overlayBackHandler: ForecastOverlayBackHandler,
     actions: ForecastScreenActions,
     altitudeChartModifier: Modifier = Modifier,
+    stuveZoom: StuveAltitudeZoom = rememberStuveAltitudeZoom(),
     onOpenFoehn: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
 ) {
@@ -76,7 +77,7 @@ internal fun ForecastChart(
                 uiState = uiState,
                 strings = strings.chart,
                 description = ownDescription ?: ForecastTestTags.STUVE_RENDERER_DESCRIPTION,
-                onVisibleTopAltitudeChange = actions.onVisibleTopAltitudeChanged,
+                zoom = stuveZoom,
                 onStuveHourChanged = actions.onStuveHourChanged,
                 overlayBackHandler = overlayBackHandler,
                 modifier = altitudeModifier,

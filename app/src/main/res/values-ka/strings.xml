@@ -273,7 +273,8 @@
     <string name="help_thermic_cursor_info">შეეხეთ უჯრას დროის, სიმაღლის, აწევის დიაპაზონის, ღრუბლის შრის, სანდოობისა და მოდელის დიაგნოსტიკის სანახავად.</string>
     <string name="help_thermic_typical_deviation">ზონდირებებთან და ფრენებთან შედარებით თერმიკის მწვერვალი ჩვეულებრივ {typical}-ით განსხვავდება. მთის მწვერვალებზე ის უმეტესად {summit}-ით მაღალია. ხეობების ძირზე გადახრა ორივე მიმართულებით შეიძლება იყოს. ვაკეზე ნოემბერსა და დეკემბერში ის უმეტესად {winter}-ით დაბალია.</string>
     <string name="help_thermic_dashed_lines_title">ხაზები, ზოლები და დიაგნოსტიკა:</string>
-    <string name="help_thermic_dry_top_line">ნარინჯისფერი დაშტრიხვა – თერმიკის მწვერვალის გაურკვევლობა</string>
+    <string name="help_thermic_dry_top_line">ნარინჯისფერი ხაზი – თერმიკის მოსალოდნელი მწვერვალი</string>
+    <string name="help_thermic_top_uncertainty">ნარინჯისფერი დაშტრიხვა – თერმიკის მწვერვალის გაურკვევლობა</string>
     <string name="help_thermic_cumulus">ნაცრისფერი ღრუბელი – გროვა ღრუბლები ფუძიდან მწვერვალამდე, აპის თერმიკების გათვლით</string>
     <string name="help_thermic_cumulus_possible">წყვეტილი ღრუბელი – გროვა ღრუბლები შესაძლებელია ამ სიმაღლიდან; ფუძე გარანტირებული არ არის, დახატული სიმაღლე პროგნოზი არ არის</string>
     <string name="help_thermic_pressure_levels_line">ნაცრისფერი წყვეტილი – წნევის დაუმუშავებელი დონეები</string>

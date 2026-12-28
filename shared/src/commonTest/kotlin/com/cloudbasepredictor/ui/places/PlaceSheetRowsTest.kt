@@ -136,6 +136,15 @@ class PlaceSheetRowsTest {
         assertFalse(bounds.contains(47.3, 11.0))
     }
 
+    @Test
+    fun sheetBounds_goOnOverThe180thMeridian() {
+        val bounds = launchSiteSheetBounds(PlaceLocation(latitude = -16.8, longitude = 179.9))
+
+        assertTrue(bounds.isValid())
+        assertTrue(bounds.contains(-16.8, 179.8))
+        assertTrue(bounds.contains(-16.8, -179.9))
+    }
+
     private fun site(
         id: String,
         latitude: Double,

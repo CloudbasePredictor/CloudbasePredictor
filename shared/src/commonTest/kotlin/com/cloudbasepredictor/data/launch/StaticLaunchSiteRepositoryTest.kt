@@ -28,6 +28,23 @@ class StaticLaunchSiteRepositoryTest {
     }
 
     @Test
+    fun boundsOverThe180thMeridian_giveTheNearestSitesOfBothSides() = runTest {
+        val bounds = requireNotNull(
+            LaunchSiteBounds.normalizedForMap(north = -16.6, south = -17.1, west = 179.4, east = 180.6, zoom = 10.0),
+        )
+
+        assertEquals(
+            listOf("3001", "3002", "4001"),
+            StaticLaunchSiteRepository(FakeSnapshotSource()).getLaunchSites(bounds).map { it.id },
+        )
+        // The middle of the box is the line itself, so the site right behind it comes before the farther one here.
+        assertEquals(
+            listOf("3002", "4001"),
+            StaticLaunchSiteRepository(FakeSnapshotSource(), maxResults = 2).getLaunchSites(bounds).map { it.id },
+        )
+    }
+
+    @Test
     fun filtersSitesOutsideExactBounds() = runTest {
         val source = FakeSnapshotSource()
         val repository = StaticLaunchSiteRepository(source)
@@ -195,7 +212,7 @@ class StaticLaunchSiteRepositoryTest {
             return LaunchSiteSnapshotManifest(
                 schemaVersion = 1,
                 datasetId = "test",
-                siteCount = 3,
+                siteCount = 6,
                 tileSizeDegrees = 2,
                 source = LaunchSiteSnapshotAttribution("ParaglidingEarth", "CC BY-SA 3.0"),
                 nameIndex = nameIndexFile,
@@ -216,6 +233,22 @@ class StaticLaunchSiteRepositoryTest {
                         north = 54.0,
                         east = 14.0,
                     ),
+                    LaunchSiteSnapshotTile(
+                        key = "36:179",
+                        path = WEST_OF_LINE_TILE,
+                        south = -18.0,
+                        west = 178.0,
+                        north = -16.0,
+                        east = 180.0,
+                    ),
+                    LaunchSiteSnapshotTile(
+                        key = "36:0",
+                        path = EAST_OF_LINE_TILE,
+                        south = -18.0,
+                        west = -180.0,
+                        north = -16.0,
+                        east = -178.0,
+                    ),
                 ),
             )
         }
@@ -228,6 +261,8 @@ class StaticLaunchSiteRepositoryTest {
             val features = when (relativePath) {
                 ALPS_TILE -> alpsFeatures
                 BERLIN_TILE -> listOf(feature("2001", 13.24, 52.49))
+                WEST_OF_LINE_TILE -> listOf(feature("3001", 179.5, -16.85), feature("3002", 179.9, -16.85))
+                EAST_OF_LINE_TILE -> listOf(feature("4001", -179.95, -16.85))
                 else -> emptyList()
             }
             return ParaglidingEarthFeatureCollection(features = features)
@@ -277,6 +312,8 @@ class StaticLaunchSiteRepositoryTest {
             "1001\t46.696\t7.7986\tch\tBeatenberg\n"
         const val ALPS_TILE = "tiles/68/93.json"
         const val BERLIN_TILE = "tiles/71/96.json"
+        const val WEST_OF_LINE_TILE = "tiles/36/179.json"
+        const val EAST_OF_LINE_TILE = "tiles/36/0.json"
         val alpsBounds = LaunchSiteBounds(north = 47.0, south = 46.0, west = 7.0, east = 8.0)
 
         fun feature(

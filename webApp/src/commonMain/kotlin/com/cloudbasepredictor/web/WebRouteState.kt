@@ -104,7 +104,7 @@ fun addsHistoryEntry(
 
 /** This earlier entry of the history with the model that was chosen on [left], the page after it. */
 fun WebRouteState.reenteredFrom(left: WebRouteState): WebRouteState =
-    if (model == left.model) this else copy(model = left.model, dayIndex = 0, selectedDate = null)
+    copy(model = left.model)
 
 object WebRouteStateCodec {
     const val PROJECT_BASE_PATH: String = "/CloudbasePredictor/"

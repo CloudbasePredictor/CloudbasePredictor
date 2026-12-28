@@ -6,6 +6,7 @@ package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapZoomLimits
+import com.cloudbasepredictor.model.normalizedLongitude
 import kotlin.js.JsAny
 import kotlin.js.Promise
 import kotlin.math.log2
@@ -30,11 +31,15 @@ internal external interface MapLibreSubscription : JsAny {
     fun unsubscribe()
 }
 
+/** MapLibre counts [lng] on over the 180th meridian; the app takes [longitude]. */
 internal external interface MapLibreLngLat : JsAny {
     val lng: Double
     val lat: Double
 }
 
+internal val MapLibreLngLat.longitude: Double get() = normalizedLongitude(lng)
+
+/** Its longitudes, too, count on over the 180th meridian. */
 internal external interface MapLibreBounds : JsAny {
     fun getNorth(): Double
     fun getSouth(): Double
@@ -122,9 +127,7 @@ internal fun zoomStepOptions(zoom: Double, durationMillis: Int): JsAny =
 // Reads a DOM KeyboardEvent's `key` across the wasmJs interop boundary without an external cast.
 internal fun isEscapeKey(event: JsAny): Boolean = js("event.key === 'Escape'")
 
-internal fun eventLongitude(event: JsAny): Double = js("event.lngLat.lng")
-
-internal fun eventLatitude(event: JsAny): Double = js("event.lngLat.lat")
+internal fun eventLngLat(event: JsAny): MapLibreLngLat = js("event.lngLat")
 
 /** True for the "data" event of a loaded tile. */
 internal fun isTileEvent(event: JsAny): Boolean = js("event.tile != null")
@@ -204,7 +207,7 @@ internal fun queryBrowserLocationPermission(onState: (String) -> Unit) {
 
 internal fun MapLibreMap.cameraPosition(): MapCameraPosition {
     val center = getCenter()
-    return MapCameraPosition(latitude = center.lat, longitude = center.lng, zoom = getZoom())
+    return MapCameraPosition(latitude = center.lat, longitude = center.longitude, zoom = getZoom())
 }
 
 /**

@@ -264,15 +264,15 @@ class WebRouteStateCodecTest {
     }
 
     @Test
-    fun goingBackFromTheSettingsKeepsTheModelChosenThere() {
+    fun goingBackFromTheSettingsKeepsTheModelChosenThereAndTheDay() {
         val location = PlaceLocation(latitude = 47.66, longitude = 11.52)
         val map = WebRouteState(WebDestination.Map, location, ForecastModel.GFS_SEAMLESS, dayIndex = 9)
         val settings = map.copy(destination = WebDestination.Settings)
 
         assertEquals(map, map.reenteredFrom(settings))
         assertEquals(
-            map.copy(model = ForecastModel.ICON_D2, dayIndex = 0),
-            map.reenteredFrom(settings.copy(model = ForecastModel.ICON_D2, dayIndex = 0)),
+            map.copy(model = ForecastModel.ICON_D2),
+            map.reenteredFrom(settings.copy(model = ForecastModel.ICON_D2)),
         )
     }
 

@@ -275,7 +275,8 @@
     <string name="help_thermic_cursor_info">Toca una celda para ver la hora, la altitud, el rango de ascendencia, la capa de nubes, la confianza y los diagnósticos del modelo.</string>
     <string name="help_thermic_typical_deviation">En comparación con radiosondeos y vuelos, la cima térmica se desvía normalmente {typical}. Sobre las cumbres suele quedar {summit} demasiado alta. Sobre los fondos de valle puede desviarse en ambos sentidos. En terreno llano, en noviembre y diciembre suele quedar {winter} demasiado baja.</string>
     <string name="help_thermic_dashed_lines_title">Líneas, bandas y diagnósticos:</string>
-    <string name="help_thermic_dry_top_line">Trama naranja: incertidumbre de la cima térmica</string>
+    <string name="help_thermic_dry_top_line">Línea naranja: cima térmica prevista</string>
+    <string name="help_thermic_top_uncertainty">Trama naranja: incertidumbre de la cima térmica</string>
     <string name="help_thermic_cumulus">Nube gris: cúmulos desde la base hasta la cima de la nube, según el cálculo de térmicas de la app</string>
     <string name="help_thermic_cumulus_possible">Nube discontinua: cúmulos posibles desde esta altura; la base no es segura y la altura dibujada no es un pronóstico</string>
     <string name="help_thermic_pressure_levels_line">Gris discontinuo: niveles de presión sin procesar</string>
