@@ -87,7 +87,7 @@ class ForecastViewModel(
     private val userPreferences: UserPreferences,
     private val forecastViewportRepository: ForecastViewportRepository,
     private val stuveHours: StuveHourStore,
-    foehnStates: FoehnStateSource,
+    private val foehnStates: FoehnStateSource,
     stringResources: AppStringResources,
     private val clock: AppClock,
     /** Lasts as long as the forecast is open, also when Android ends the app in the background. */
@@ -525,6 +525,7 @@ class ForecastViewModel(
      * and model only.
      */
     fun retryLoad() {
+        foehnStates.retryFailed()
         // From another server than the forecast, which may be loading or have asked for a wait.
         placeLocation.value?.toSavedPlace()?.let { viewModelScope.launch { forecastRepository.askForTerrain(it) } }
         userRefresh.update { last ->

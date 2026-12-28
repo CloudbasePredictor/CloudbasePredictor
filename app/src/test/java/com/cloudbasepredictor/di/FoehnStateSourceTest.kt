@@ -70,6 +70,18 @@ class FoehnStateSourceTest {
         assertEquals(2, realRequests)
     }
 
+    @Test
+    fun theUserCanAskTheNetworkAgainAfterAFailure() = runTest {
+        backgroundScope.launch { source.observe(BRAUNECK_LATITUDE, BRAUNECK_LONGITUDE).collect {} }
+        runCurrent()
+        assertEquals(1, realRequests)
+
+        source.retryFailed()
+        runCurrent()
+
+        assertEquals(2, realRequests)
+    }
+
     private companion object {
         const val BRAUNECK_LATITUDE = 47.66347
         const val BRAUNECK_LONGITUDE = 11.52365

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.datasource.DataSourcePreference
+import com.cloudbasepredictor.data.foehn.FoehnStateSource
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.forecast.ForecastCacheGeneration
@@ -101,6 +102,28 @@ class ForecastRefreshViewModelTest {
         advanceTimeBy(120_000)
         runCurrent()
         assertEquals("Success should restore the future model deadline", 2, repository.forceRefreshRequests.size)
+    }
+
+    @Test
+    fun aRefreshTheUserAsksForAlsoAsksForAFoehnThatFailed() = runTest {
+        var foehnRetries = 0
+        val viewModel = createViewModel(
+            RefreshRepository(),
+            foehnStates = object : FoehnStateSource {
+                override fun observe(latitude: Double, longitude: Double) = flowOf(null)
+                override fun retryFailed() {
+                    foehnRetries++
+                }
+            },
+        )
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        assertEquals(0, foehnRetries)
+
+        viewModel.retryLoad()
+
+        assertEquals(1, foehnRetries)
     }
 
     @Test
@@ -464,11 +487,13 @@ class ForecastRefreshViewModelTest {
         favoriteWritesSucceed: Boolean = true,
         clock: AppClock = clock(),
         savedState: SavedStateHandle = SavedStateHandle(),
+        foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     ): ForecastViewModel = forecastViewModel(
         repository = repository,
         clock = clock,
         savedState = savedState,
         favoriteWritesSucceed = favoriteWritesSucceed,
+        foehnStates = foehnStates,
     ).also { viewModelStore.put("forecast", it) }
 
     private class RefreshRepository : ForecastRepository {

@@ -30,10 +30,15 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -145,6 +150,13 @@ class FoehnRepository(
     private val mutex = Mutex()
     private val loaded = mutableMapOf<FoehnSector, SavedFoehnPressure>()
 
+    /** Only a place that waits after a failure listens, so nothing is kept for later. */
+    private val userRetries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun retryFailed() {
+        userRetries.tryEmit(Unit)
+    }
+
     /**
      * The foehn at a place: null outside the region or while the setting is off. Otherwise the result, preceded by
      * [FoehnState.Loading] only when a request is needed. While collected it checks again when the answer expires or
@@ -166,6 +178,7 @@ class FoehnRepository(
         var failures = 0
         while (true) {
             emit(result.state)
+            var isAsked = false
             failures = if (result.error != null) failures + 1 else 0
             // One long delay stands still while the device or the tab sleeps, so the wait follows the wall clock. A
             // retry also ends by the time waited; the check of an answer does not, so a clock set back by an hour
@@ -173,12 +186,18 @@ class FoehnRepository(
             if (result.error != null) {
                 val retryMillis = ForecastRefreshScheduler.retryDelayMillis(failures, result.error)
                 val wait = RetryWait(retryMillis, nowMillis, timeSource)
-                delayUntil(nowMillis) { now -> now + wait.remainingMillis }
+                isAsked = merge(
+                    flow {
+                        delayUntil(nowMillis) { now -> now + wait.remainingMillis }
+                        emit(false)
+                    },
+                    userRetries.map { true }.filter { result.error?.retryAfterMillis == null },
+                ).first()
             } else {
                 val checkAtMillis = maxOf(result.checkAtMillis, nowMillis() + MIN_CHECK_MILLIS)
                 delayUntil(nowMillis) { checkAtMillis }
             }
-            result = load(place)
+            result = load(place, isAsked)
         }
     }
 
@@ -193,16 +212,16 @@ class FoehnRepository(
     private suspend fun saved(sector: FoehnSector): SavedFoehnPressure? =
         loaded[sector] ?: readSaved(sector)?.also { loaded[sector] = it }
 
-    /** The saved answer when it is current, otherwise a request. */
+    /** The saved answer when it is current, otherwise a request; [isAsked] when the user asked for it. */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun load(place: FoehnPlace): Checked = mutex.withLock {
+    private suspend fun load(place: FoehnPlace, isAsked: Boolean = false): Checked = mutex.withLock {
         val sector = place.sector
         val saved = saved(sector)
         if (saved != null && saved.isCurrent(nowMillis())) return@withLock place.checkedOf(saved)
         try {
             // The foehn is a warning: only the renewal of an answer that can still be shown may be held back first.
             val canStillShow = saved?.isUsableOffline(nowMillis()) == true
-            val pressure = if (canStillShow) unaskedLoad { fetch(sector) } else fetch(sector)
+            val pressure = if (canStillShow && !isAsked) unaskedLoad { fetch(sector) } else fetch(sector)
             val fresh = SavedFoehnPressure.of(pressure, nowMillis())
             loaded[sector] = fresh
             save(sector, fresh)

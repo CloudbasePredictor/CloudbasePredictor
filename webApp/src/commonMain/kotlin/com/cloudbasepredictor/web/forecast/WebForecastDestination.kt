@@ -251,6 +251,7 @@ fun WebForecastDestination(
                     onShareRequested(uiState.selectedDate, shownHour)
                 },
                 onRefresh = {
+                    foehnStates.retryFailed()
                     scope.launch {
                         // From another server than the forecast, which may be loading or have asked for a wait.
                         terrainHeightsRepository.askWithForecast(location.latitude, location.longitude)

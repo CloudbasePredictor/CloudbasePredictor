@@ -14,6 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -36,12 +37,14 @@ class FoehnRepositoryTest {
     private var difference = 2.5
     private var humidity = 30.0
     private var failure: Exception? = null
+    private var answerDelayMillis = 0L
 
     private fun TestScope.repository() = FoehnRepository(
         store = store,
         fetch = { sector ->
             requests += sector
             unasked += currentCoroutineContext()[UnaskedLoad] != null
+            delay(answerDelayMillis)
             failure?.let { throw it }
             series(sector, difference)
         },
@@ -367,10 +370,65 @@ class FoehnRepositoryTest {
     }
 
     @Test
+    fun theUserCanAskAgainAfterAFailureButNotForACurrentAnswer() = runTest {
+        failure = IOException("offline")
+        val repository = repository()
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        // After a long outage the next try by itself is 5 minutes away.
+        advanceTimeBy(20 * 60_000)
+        runCurrent()
+        val failed = requests.size
+
+        failure = null
+        repository.retryFailed()
+        runCurrent()
+        assertIs<FoehnState.Ready>(states.last())
+        assertEquals(failed + 1, requests.size)
+
+        repository.retryFailed()
+        advanceTimeBy(60_000)
+        assertEquals(failed + 1, requests.size)
+    }
+
+    @Test
+    fun askingAgainWhileARequestRunsSendsNoOther() = runTest {
+        val repository = repository()
+        answerDelayMillis = 5_000
+        failure = IOException("offline")
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        repeat(3) { repository.retryFailed() }
+        advanceTimeBy(20_000)
+
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun theUserMayRenewAnAnswerThatCanStillBeShown() = runTest {
+        repository().observe(INNSBRUCK.first, INNSBRUCK.second).settled()
+        now += 6 * HOUR_MILLIS
+        failure = IOException("offline")
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        repository.retryFailed()
+        runCurrent()
+
+        assertEquals(listOf(false, true, false), unasked)
+    }
+
+    @Test
     fun aWaitTheServiceNamesIsKept() = runTest {
         failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
-        backgroundScope.launch { repository().observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
         advanceTimeBy(HOUR_MILLIS - 1)
+        runCurrent()
+        // Not even the user can ask earlier.
+        repository.retryFailed()
         runCurrent()
         assertEquals(1, requests.size)
 
