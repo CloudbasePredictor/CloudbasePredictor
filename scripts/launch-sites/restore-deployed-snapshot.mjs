@@ -2,10 +2,9 @@
 
 // Restores the launch-site snapshot that the deployed site is currently serving.
 //
-// The deploy normally rebuilds the snapshot from the live ParaglidingEarth dataset. That service is
-// run by volunteers and has been unavailable for weeks at a time; while it was, no deploy could
-// succeed, including deploys of unrelated fixes. The site itself is the durable copy of the last
-// good dataset: every deploy publishes the snapshot under data/launch-sites/. This tool downloads
+// Only the weekly refresh rebuilds the snapshot from ParaglidingEarth, a volunteer service that can be
+// unavailable for weeks. Every other deploy, and a refresh without usable data, takes the last good
+// dataset from the site itself: every deploy publishes it under data/launch-sites/. This tool downloads
 // that published snapshot, checks every tile against the manifest (size and SHA-256), and writes it
 // where the web build expects it. The manifest keeps its original `generatedAt`, but for the second
 // that a repair adds (below), so the age of the
@@ -231,8 +230,8 @@ async function main() {
     `Reused the deployed launch-site snapshot: ${manifest.siteCount} sites across ${manifest.tiles.length} tiles, ` +
     `generated ${manifest.generatedAt} (${ageDays} day(s) ago), datasetId=${manifest.datasetId}`;
   console.log(`${summary}\nWritten to ${outputDir}`);
-  if (process.env.GITHUB_ACTIONS === "true") {
-    // Surfaces on the run summary page, so a deploy that did not refresh the dataset is not silent.
+  if (process.env.REFRESH_FAILED === "true") {
+    // Surfaces on the run summary page, so a refresh that got no fresh dataset is not silent.
     console.log(`::warning title=Launch-site dataset was not refreshed::${summary}`);
   }
 }

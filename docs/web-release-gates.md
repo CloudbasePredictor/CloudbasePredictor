@@ -486,31 +486,31 @@ predicted. It allows a grace window (default 90 minutes) so an in-flight deploy 
 not reported as a stale site.
 
 The same check reads `data/launch-sites/manifest.json` from the live site and
-fails when the dataset is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) although
-ParaglidingEarth answers (one small request, only for an old dataset), or its
-manifest is missing or unreadable. Both conditions are evaluated independently,
-including when build metadata cannot be fetched, and either failure makes the
-job fail. See the next section for why a deploy can publish an old dataset.
+fails when its manifest is missing or unreadable, or when the dataset is older than
+`MAX_SNAPSHOT_AGE_DAYS` (default 45) and the weekly refresh no longer runs: GitHub
+lists no successful run of `web-snapshot-refresh.yml` in the last 14 days, or its
+answer is unreadable. It never asks ParaglidingEarth. The site and the dataset are
+evaluated independently, including when build metadata cannot be fetched, and either
+failure makes the job fail. See the next section for why a deploy can publish an old dataset.
 
-## When ParaglidingEarth is unavailable
+## Where the launch-site dataset comes from
 
-The deploy builds the launch-site snapshot from the live ParaglidingEarth
-dataset. That service is run by volunteers and has answered HTTP 503 for weeks
-at a time; while it did, every deploy failed, including deploys of unrelated
-fixes.
+ParaglidingEarth is a free service run by volunteers and can be down for weeks, so
+only the weekly refresh asks it: `web-snapshot-refresh.yml` starts `web-deploy.yml`
+with `refresh-launch-sites`. The concurrency group `pages` keeps one waiting run, so
+a push can displace a waiting refresh, which then comes a week later.
 
-A deploy therefore no longer depends on it. If the live fetch fails, or returns
-fewer sites than `min-sites`, `web-verify.yml` runs
-`restore-deployed-snapshot.mjs`, which downloads the snapshot the site already
-publishes, checks every tile against the manifest (size and SHA-256), and hands
-it to the build. The site is its own last-known-good copy: each deploy carries
-the dataset forward until a fresh one can be fetched. The step leaves a warning
-on the run. An outage opens no issue: the site works with its last good copy. The
-deploy opens `Fresh launch-site snapshot could not be built` only when
-ParaglidingEarth answered and its data could not be used, and closes it with the
-next deploy that publishes a fresh snapshot or meets an outage. The restored
-manifest keeps its original `generatedAt`, so the freshness check reports a dataset
-over 45 days once ParaglidingEarth answers again.
+Every other deploy runs `restore-deployed-snapshot.mjs`, which downloads the snapshot
+the site already publishes, checks every tile against the manifest (size and
+SHA-256), and hands it to the build. The restored manifest keeps its original
+`generatedAt`, so the age of the dataset stays visible.
+
+The refresh falls back to the same copy, with a warning on the run, when the live
+fetch fails or returns fewer sites than `min-sites`. An outage opens no issue. A
+refresh opens `Fresh launch-site snapshot could not be built` only when
+ParaglidingEarth answered and its data could not be used; the next refresh that
+publishes a fresh snapshot or meets an outage closes it. Other deploys leave the
+issue unchanged.
 
 ```bash
 node scripts/launch-sites/restore-deployed-snapshot.mjs \
@@ -555,7 +555,8 @@ The freshness check tracks two fixed issue titles independently:
 - `Deployed web site is behind the default branch`: the live commit differs
   beyond the grace window, or build metadata is unavailable or unreadable.
 - `Deployed launch-site dataset is stale`: the dataset is older than 45 days
-  although ParaglidingEarth answers, or its manifest is missing or unreadable.
+  and the weekly refresh had no successful run in the last 14 days (or its runs could
+  not be read), or the dataset manifest is missing or unreadable.
 
 When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
 the verified files under its own artifact name.
@@ -606,7 +607,8 @@ The callers differ only in inputs:
 | Workflow | Snapshot | `min-sites` | Publishes |
 | --- | --- | --- | --- |
 | `ci.yml`, `webkit-macos.yml` | fixture | 1 | nothing |
-| `web-deploy.yml` | live (ParaglidingEarth), else the published snapshot | 8000 | GitHub Pages |
+| `web-deploy.yml` | deployed (the published snapshot) | 8000 | GitHub Pages |
+| `web-deploy.yml` with `refresh-launch-sites` | live (ParaglidingEarth), else the published snapshot | 8000 | GitHub Pages |
 | `release.yml` | fixture | 1 | nothing (APK/AAB only; the result does not block them) |
 
 `min-sites` guards the unattended weekly refresh. `verify-snapshot.mjs` defaults to a

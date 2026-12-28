@@ -4,13 +4,18 @@ name: Deploy Web to GitHub Pages
 # after 60 days without repository activity, and a disabled workflow ignores pushes too: that is how
 # a merge to the default branch once stopped reaching the site without anything turning red. The
 # weekly dataset refresh lives in web-snapshot-refresh.yml, which starts this workflow through
-# `workflow_dispatch`.
+# `workflow_dispatch` with `refresh-launch-sites`.
 on:
   push:
     branches:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      refresh-launch-sites:
+        description: Ask ParaglidingEarth for a fresh launch-site dataset. Meant for the weekly refresh only.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,11 +25,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Fetches, validates, and tiles the live ParaglidingEarth dataset, then runs every web gate against
-  # the resulting distribution. If ParaglidingEarth is unreachable or the snapshot comes back
-  # degraded, the snapshot the site already publishes is reused, so a deploy never waits for a third
-  # party. If a gate fails, nothing is published and the previously deployed site stays live.
-  # The browser never contacts ParaglidingEarth; only GitHub Actions does.
+  # Runs every web gate against the distribution. ParaglidingEarth is a free volunteer service, so only
+  # the weekly refresh asks it for the dataset; every other deploy reuses the snapshot the site already
+  # publishes. The refresh reuses it too when ParaglidingEarth is unreachable or its data is degraded.
+  # If a gate fails, nothing is published and the previously deployed site stays live.
   verify:
     name: Verify web distribution
     if: github.ref_name == github.event.repository.default_branch
@@ -32,7 +36,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/web-verify.yml
     with:
-      snapshot: live
+      snapshot: ${{ inputs.refresh-launch-sites && 'live' || 'deployed' }}
       min-sites: 8000
       deployed-snapshot-url: https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites
       dist-artifact: pages-web-production
@@ -106,6 +110,7 @@ jobs:
           status: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.publish.result == 'success' && 'success' || 'skip') }}
           details: "Job results: verify `${{ needs.verify.result }}`, publish `${{ needs.publish.result }}`."
 
+      # The outcome is "skipped" in a deploy that did not ask ParaglidingEarth: the alert stays as it is.
       - name: Open or close the launch-site refresh alert
         if: always() && !cancelled()
         uses: ./.github/actions/ci-alert
@@ -115,7 +120,7 @@ jobs:
             ${{ needs.verify.outputs.live-snapshot-outcome == 'failure' && 'failure' ||
                 (contains(fromJSON('["success", "unavailable"]'), needs.verify.outputs.live-snapshot-outcome) &&
                  needs.publish.result == 'success' && 'success') || 'skip' }}
-          details: ParaglidingEarth answered, but building or validating its data failed. The deploy can reuse the last published snapshot. This alert closes once a deploy publishes a fresh snapshot, or the old one while ParaglidingEarth is down.
+          details: ParaglidingEarth answered, but building or validating its data failed. The deploy can reuse the last published snapshot. This alert closes once a weekly refresh publishes a fresh snapshot, or the old one while ParaglidingEarth is down.
 
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
   # the default branch is such activity, so this is the moment to switch the dataset refresh, the
