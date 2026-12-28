@@ -166,11 +166,7 @@ fun ForecastTopBar(
                     ForecastHelpButton(strings = strings, onClick = onHelpClick, enabled = isHelpEnabled)
                 }
                 ForecastRefreshButton(strings, isRefreshEnabled, isRefreshing, onClick = onRefresh)
-                if (onOpenMap != null) {
-                    IconButton(onClick = onOpenMap, modifier = Modifier.keepsFocus(FocusKey.MAP)) {
-                        Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
-                    }
-                }
+                if (onOpenMap != null) ForecastMapButton(strings, onClick = onOpenMap)
                 if (onClose != null) ForecastCloseButton(strings.closeForecast, onClick = onClose)
             }
 
@@ -414,6 +410,13 @@ internal fun ForecastRefreshButton(
                 contentDescription = null,
             )
         }
+    }
+}
+
+@Composable
+internal fun ForecastMapButton(strings: ForecastScreenStrings, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.keepsFocus(FocusKey.MAP)) {
+        Icon(imageVector = Icons.Outlined.Map, contentDescription = strings.openMap)
     }
 }
 

@@ -158,28 +158,14 @@ internal fun DrawScope.drawSkewTProfile(
     }
 }
 
-internal fun DrawScope.drawWindBarb(
-    centerX: Float,
-    centerY: Float,
-    speedKmh: Float,
-    directionDeg: Float,
-    barbSize: Float,
-    color: Color,
-) {
-    val geometry = buildWindBarbGeometry(
-        centerX = centerX,
-        centerY = centerY,
-        speedKmh = speedKmh,
-        directionDeg = directionDeg,
-        barbSize = barbSize,
-    )
+internal fun DrawScope.drawWindBarb(geometry: WindBarbGeometry, color: Color) {
     val strokeWidth = 1.5f
 
     if (geometry.calmRadius != null) {
         drawCircle(
             color = color,
             radius = geometry.calmRadius,
-            center = Offset(centerX, centerY),
+            center = geometry.shaft.start,
             style = Stroke(width = strokeWidth),
         )
         return
@@ -273,7 +259,16 @@ internal data class WindBarbGeometry(
     val flags: List<WindBarbFlag>,
     val feathers: List<WindBarbLine>,
     val calmRadius: Float?,
-)
+) {
+    /** From the top of the drawn barb to its bottom. */
+    val verticalSpan: ClosedFloatingPointRange<Float>
+        get() {
+            val radius = calmRadius ?: 0f
+            val ys = (feathers + shaft).flatMap { listOf(it.start.y, it.end.y) } +
+                flags.flatMap { flag -> flag.points.map { it.y } }
+            return ys.min() - radius..ys.max() + radius
+        }
+}
 
 internal fun windBarbSpeedParts(speedKmh: Float): WindBarbSpeedParts {
     val roundedKnots = (speedKmh.coerceAtLeast(0f) / KMH_PER_KNOT / 5f)

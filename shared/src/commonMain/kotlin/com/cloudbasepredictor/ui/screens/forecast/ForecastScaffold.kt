@@ -160,6 +160,7 @@ fun ForecastScaffold(
                         stuveZoom = stuveZoom,
                         onOpenFoehn = { openDialog = ForecastDialog.FOEHN },
                         onOpenHelp = { openDialog = ForecastDialog.HELP },
+                        isLow = controls != ForecastControls.AROUND_CHART,
                         // Beside the controls nothing above the chart keeps it from under the status bar.
                         topInsets = if (controls == ForecastControls.BESIDE_CHART) {
                             WindowInsets.statusBars
@@ -207,7 +208,7 @@ enum class ForecastControls {
 
     /**
      * One low row above the chart and the views in a strip beside it, for a screen that is too low for the
-     * bars and too narrow for the column.
+     * bars and too narrow for the column: beside the map of a phone on its side, or in a split screen.
      */
     ONE_ROW,
 }
@@ -299,6 +300,7 @@ private fun ForecastChartArea(
     stuveZoom: StuveAltitudeZoom,
     onOpenFoehn: () -> Unit,
     onOpenHelp: () -> Unit,
+    isLow: Boolean,
     /** What the system draws over the top of the chart area; the chart starts below it. */
     topInsets: WindowInsets,
     modifier: Modifier = Modifier,
@@ -331,6 +333,7 @@ private fun ForecastChartArea(
                     stuveZoom = stuveZoom,
                     onOpenFoehn = onOpenFoehn,
                     onOpenHelp = onOpenHelp,
+                    isLow = isLow,
                 )
             }
         }

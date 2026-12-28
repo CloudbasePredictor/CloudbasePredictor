@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.ui.panes
 
+import com.cloudbasepredictor.ui.screens.forecast.ForecastControls
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -43,6 +44,27 @@ class WindowLayoutTest {
             assertEquals(false, windowLayout(width, height).hasNavigationRail, "$width x $height")
         }
     }
+
+    @Test
+    fun splitScreenOfAPhoneHasTheControlsInOneRow() {
+        // Halves of phones of 731, 914, 800, 640 and 568 dp, and one beside a wider neighbour.
+        listOf(411f to 360f, 411f to 453f, 360f to 395f, 360f to 315f, 320f to 280f, 500f to 440f)
+            .forEach { (width, height) ->
+                assertEquals(ForecastControls.ONE_ROW, controls(width, height), "$width x $height")
+            }
+    }
+
+    @Test
+    fun phoneInPortraitHasTheControlsAroundTheChart_alsoInABrowser() {
+        // The last three leave out the bars of the browser.
+        listOf(320f to 568f, 360f to 640f, 411f to 731f, 411f to 560f, 320f to 454f, 375f to 548f, 360f to 512f)
+            .forEach { (width, height) ->
+                assertEquals(ForecastControls.AROUND_CHART, controls(width, height), "$width x $height")
+            }
+    }
+
+    private fun controls(width: Float, height: Float): ForecastControls =
+        windowLayout(width, height).forecastControls(VisiblePanes(forecast = true, map = false))
 
     @Test
     fun uprightTabletsStackThePanes() {

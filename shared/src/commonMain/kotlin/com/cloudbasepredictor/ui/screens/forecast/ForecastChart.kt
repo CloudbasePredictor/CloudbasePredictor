@@ -44,6 +44,8 @@ internal fun ForecastChart(
     stuveZoom: StuveAltitudeZoom = rememberStuveAltitudeZoom(),
     onOpenFoehn: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
+    /** The screen has little height for the chart. */
+    isLow: Boolean = false,
 ) {
     AnimatedContent(
         targetState = uiState.selectedForecastMode,
@@ -80,6 +82,7 @@ internal fun ForecastChart(
                 zoom = stuveZoom,
                 onStuveHourChanged = actions.onStuveHourChanged,
                 overlayBackHandler = overlayBackHandler,
+                spacesWindBarbs = isLow,
                 modifier = altitudeModifier,
             )
             ForecastMode.WIND -> WindForecastView(

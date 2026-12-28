@@ -55,7 +55,7 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * The place row of [ForecastTopBar] for a window too low for two rows: star, the name with the shown day,
- * the model button with the data source, refresh and Close. The views stand in [ForecastSideViews] beside
+ * the model button with the data source, refresh, the map and Close. The views stand in [ForecastSideViews] beside
  * the chart. The name with the day opens [ForecastDayList], which leads to the other days.
  */
 @Composable
@@ -80,7 +80,7 @@ internal fun ForecastCompactBar(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(horizontal = 4.dp, vertical = 2.dp),
         ) {
-            val buttons = 2 + listOfNotNull(actions.onClose).size
+            val buttons = 2 + listOfNotNull(actions.onOpenMap, actions.onClose).size
             val widths = rememberForecastHeaderWidths(
                 strings = strings,
                 name = uiState.selectedPlace?.name ?: strings.title,
@@ -122,6 +122,7 @@ internal fun ForecastCompactBar(
                     width = widths.blockWidth(arrangement, room).dp,
                 )
                 ForecastRefreshButton(strings, uiState.canRefresh, uiState.isRefreshing, onClick = actions.onRefresh)
+                actions.onOpenMap?.let { ForecastMapButton(strings, onClick = it) }
                 actions.onClose?.let { ForecastCloseButton(strings.closeForecast, onClick = it) }
             }
         }
