@@ -87,7 +87,7 @@ cd CloudbasePredictor
 ./gradlew :app:assembleDebug
 
 # Production Kotlin/Wasm site
-BINARYEN_CORES=1 ./gradlew :webApp:wasmJsBrowserDistribution
+BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution
 ```
 
 ## Testing
