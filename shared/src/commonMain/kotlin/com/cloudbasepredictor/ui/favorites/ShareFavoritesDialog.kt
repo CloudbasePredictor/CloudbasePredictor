@@ -77,6 +77,7 @@ fun ShareFavoritesDialog(
         confirmActions = {
             if (copyAction != null) {
                 val copy = {
+                    isCopied = null
                     copyAction.onCopy { isCopied = it }
                 }
                 if (onShareLink == null) {
