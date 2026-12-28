@@ -24,11 +24,13 @@ import { exerciseKeyboardRefresh } from "./keyboard-refresh.mjs";
 import { exerciseLanguage } from "./language.mjs";
 import { exerciseLaunchSites } from "./launch-sites.mjs";
 import { exerciseLicenseDialog } from "./licenses.mjs";
+import { exerciseLowMapPanes } from "./low-map-panes.mjs";
 import { exerciseMapChipsFit } from "./map-chips.mjs";
 import { exerciseMapLayersMenu } from "./map-layers.mjs";
 import { exerciseMapMoves } from "./map-moves.mjs";
 import { exerciseForecastMapPanel } from "./map-panel.mjs";
 import { exerciseMapSearch } from "./map-search.mjs";
+import { exerciseMapSheetsAndAddress } from "./map-sheets-address.mjs";
 import { exerciseMapTap } from "./map-tap.mjs";
 import { exerciseModelChoice } from "./model-choice.mjs";
 import { exerciseNarrowScreen } from "./narrow-screen.mjs";
@@ -212,6 +214,24 @@ export const SCENARIOS = Object.freeze([
     seconds: 23,
     throttled: true,
     run: ({ client, appUrl }) => exerciseMapLayersMenu(client, appUrl),
+  },
+  {
+    name: "low-map-panes",
+    seconds: 60,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 16),
+  },
+  {
+    // At 1.3 times the default font.
+    name: "low-map-panes-large-font",
+    seconds: 60,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLowMapPanes(client, appUrl, apiMocks, 21),
+  },
+  {
+    name: "map-sheets-address",
+    seconds: 28,
+    run: ({ client, appUrl, apiMocks }) => exerciseMapSheetsAndAddress(client, appUrl, apiMocks),
   },
   {
     name: "phone-landscape",

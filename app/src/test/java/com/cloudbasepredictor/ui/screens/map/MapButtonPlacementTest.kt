@@ -93,14 +93,46 @@ class MapButtonPlacementTest {
         assertNull(none.columnY)
     }
 
+    @Test
+    fun underACloseButton_theOthersStandInARow_whereTheColumnWouldClimbOverIt() {
+        val row = placeMapButtons(column, room(aboveAttribution = 150, rowTop = 68))
+        assertNull(row.columnY)
+        assertEquals(ZoomPlace.NONE, row.zoom)
+        assertEquals(150 - 16 - column.row, row.rowY)
+        // North takes its room beside the others, not above them.
+        val withNorth = MapButtonColumn(upper = 104, zoom = 104, lower = 48, gap = 8)
+        assertEquals(row, placeMapButtons(withNorth, room(aboveAttribution = 150, rowTop = 68)))
+
+        // The row does not climb over the close button either.
+        assertEquals(68, placeMapButtons(column, room(aboveAttribution = 125, rowTop = 68)).rowY)
+
+        // Above the chips' lower edge, but still under the close button.
+        val columnBesideTheChips = placeMapButtons(column, room(aboveAttribution = 190, top = 124, rowTop = 68))
+        assertNull(columnBesideTheChips.rowY)
+        assertEquals(190 - column.essential, columnBesideTheChips.columnY)
+    }
+
+    @Test
+    fun underACloseButton_theRowGivesWayToACard() {
+        listOf(false, true).forEach { isBesideCard ->
+            val room = room(aboveAttribution = 150, cardHeight = 140, hasCard = true, isBesideCard, rowTop = 68)
+            val placement = placeMapButtons(column, room)
+            assertNull(placement.columnY)
+            assertNull(placement.rowY)
+        }
+    }
+
     private fun room(
         aboveAttribution: Int,
         cardHeight: Int = 16,
         hasCard: Boolean = false,
         isBesideCard: Boolean = false,
         hasSideRoom: Boolean = true,
+        top: Int = 68,
+        rowTop: Int? = null,
     ) = MapButtonRoom(
-        top = 68,
+        top = top,
+        rowTop = rowTop,
         aboveAttribution = aboveAttribution,
         cardHeight = cardHeight,
         hasCard = hasCard,
