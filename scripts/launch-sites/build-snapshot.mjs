@@ -16,6 +16,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 import { buildNameIndex } from "./name-index.mjs";
+import { repairTexts } from "./repair-encoding.mjs";
 
 const LIVE_URL =
   "https://www.paragliding.earth/api/geojson/getBoundingBoxSites.php?north=90&south=-90&west=-180&east=180&style=detailled";
@@ -87,19 +88,52 @@ function stableIdFor(feature, lon, lat) {
 /**
  * Reduces a raw GeoJSON feature to the flat shape stored in the snapshot:
  * `{ id, geometry: { coordinates }, properties }`, dropping only the
- * top-level `type` and geometry `type`. `properties` is kept unchanged so
- * Kotlin and Node never diverge on field cleaning.
+ * top-level `type` and geometry `type`. Texts in a broken encoding are repaired
+ * (repair-encoding.mjs); otherwise `properties` is kept unchanged so Kotlin and
+ * Node never diverge on field cleaning.
  */
 function canonicalFeature(feature, lon, lat) {
   const out = {};
   if (feature.id !== undefined) out.id = feature.id;
   out.geometry = { coordinates: [lon, lat] };
-  out.properties = feature.properties !== undefined ? feature.properties : {};
+  out.properties = feature.properties !== undefined ? repairTexts(feature.properties) : {};
   return out;
 }
 
 function tileFileJson(features) {
   return `${JSON.stringify({ features }, null, 2)}\n`;
+}
+
+function sha256(text) {
+  return crypto.createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** An id of the stable tile content only (never generatedAt): identical tiles yield an identical id. */
+function datasetIdOf(tiles) {
+  return sha256(tiles.map((tile) => tile.json).join("\n")).slice(0, DATASET_ID_LENGTH);
+}
+
+/**
+ * Repairs the texts of a published snapshot `{ manifest, tiles }`, as `buildSnapshot` does with new data. The
+ * manifest then names the repaired tiles, and its `generatedAt` moves on by a second: the Android app uses a
+ * stored name index only when it is newer than the one of the APK, and the age of the data stays true. A sound
+ * snapshot is returned as it is.
+ */
+export function repairSnapshot(snapshot) {
+  const tiles = snapshot.tiles.map((tile) => {
+    const { features } = JSON.parse(tile.json);
+    const repaired = repairTexts(features);
+    return JSON.stringify(repaired) === JSON.stringify(features) ? tile : { ...tile, json: tileFileJson(repaired) };
+  });
+  if (tiles.every((tile, index) => tile === snapshot.tiles[index])) return snapshot;
+  const manifestTiles = snapshot.manifest.tiles.map((entry, index) => {
+    const { json } = tiles[index];
+    if (json === snapshot.tiles[index].json) return entry;
+    return { ...entry, bytes: Buffer.byteLength(json, "utf8"), sha256: sha256(json) };
+  });
+  const generatedAt = new Date(Date.parse(snapshot.manifest.generatedAt) + 1000).toISOString();
+  const manifest = { ...snapshot.manifest, datasetId: datasetIdOf(tiles), generatedAt, tiles: manifestTiles };
+  return { ...snapshot, manifest, tiles };
 }
 
 /**
@@ -149,7 +183,6 @@ export function buildSnapshot(featureCollection) {
     const features = sortedStableIds.map((id) => tile.entries.get(id));
     const json = tileFileJson(features);
     const bytes = Buffer.byteLength(json, "utf8");
-    const sha256 = crypto.createHash("sha256").update(json, "utf8").digest("hex");
     const bbox = tileBoundingBox(tile.latIndex, tile.lonIndex);
 
     siteCount += features.length;
@@ -161,20 +194,11 @@ export function buildSnapshot(featureCollection) {
       features,
       json,
       bytes,
-      sha256,
+      sha256: sha256(json),
       siteCount: features.length,
       ...bbox,
     });
   }
-
-  // datasetId is derived from stable tile content only (never generatedAt),
-  // so rebuilding identical input yields an identical datasetId.
-  const stableContent = tiles.map((tile) => tile.json).join("\n");
-  const datasetId = crypto
-    .createHash("sha256")
-    .update(stableContent, "utf8")
-    .digest("hex")
-    .slice(0, DATASET_ID_LENGTH);
 
   const nameIndex = buildNameIndex(
     tiles.map((tile) => tile.json),
@@ -183,7 +207,7 @@ export function buildSnapshot(featureCollection) {
 
   const manifest = {
     schemaVersion: 1,
-    datasetId,
+    datasetId: datasetIdOf(tiles),
     generatedAt: new Date().toISOString(),
     siteCount,
     tileSizeDegrees: TILE_SIZE_DEGREES,
