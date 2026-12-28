@@ -281,6 +281,7 @@ class WebLanguageTest {
             listOf(
                 "Clear sky",
                 "Partly cloudy",
+                "Overcast",
                 "Fog",
                 "Drizzle",
                 "Rain",

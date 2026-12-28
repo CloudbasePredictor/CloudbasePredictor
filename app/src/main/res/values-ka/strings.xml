@@ -166,6 +166,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">მოწმენდილი ცა</string>
     <string name="weather_partly_cloudy">ნაწილობრივ ღრუბლიანი</string>
+    <string name="weather_overcast">მოღრუბლული</string>
     <string name="weather_fog">ნისლი</string>
     <string name="weather_drizzle">ჟინჟღლი</string>
     <string name="weather_rain">წვიმა</string>

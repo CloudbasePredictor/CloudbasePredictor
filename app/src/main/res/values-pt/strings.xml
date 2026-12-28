@@ -167,6 +167,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Céu limpo</string>
     <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="weather_overcast">Encoberto</string>
     <string name="weather_fog">Nevoeiro</string>
     <string name="weather_drizzle">Chuvisco</string>
     <string name="weather_rain">Chuva</string>

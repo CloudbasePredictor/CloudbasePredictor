@@ -166,6 +166,7 @@
     <string name="forecast_summary_temperature_celsius">%1$s°C</string>
     <string name="weather_clear_sky">Klarer Himmel</string>
     <string name="weather_partly_cloudy">Teilweise bewölkt</string>
+    <string name="weather_overcast">Bedeckt</string>
     <string name="weather_fog">Nebel</string>
     <string name="weather_drizzle">Nieselregen</string>
     <string name="weather_rain">Regen</string>

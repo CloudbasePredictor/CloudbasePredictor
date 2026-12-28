@@ -8,6 +8,7 @@ data class WeatherCodePresentation(
 enum class WeatherCondition {
     CLEAR_SKY,
     PARTLY_CLOUDY,
+    OVERCAST,
     FOG,
     DRIZZLE,
     RAIN,
@@ -23,7 +24,8 @@ object WeatherCode {
 
     fun condition(code: Int): WeatherCondition = when (code) {
         0 -> WeatherCondition.CLEAR_SKY
-        1, 2, 3 -> WeatherCondition.PARTLY_CLOUDY
+        1, 2 -> WeatherCondition.PARTLY_CLOUDY
+        3 -> WeatherCondition.OVERCAST
         45, 48 -> WeatherCondition.FOG
         51, 53, 55, 56, 57 -> WeatherCondition.DRIZZLE
         61, 63, 65, 66, 67 -> WeatherCondition.RAIN
@@ -41,6 +43,7 @@ object WeatherCode {
     fun present(condition: WeatherCondition): WeatherCodePresentation = when (condition) {
         WeatherCondition.CLEAR_SKY -> WeatherCodePresentation(label = "Clear sky", shortLabel = "Clear")
         WeatherCondition.PARTLY_CLOUDY -> WeatherCodePresentation(label = "Partly cloudy", shortLabel = "Cloudy")
+        WeatherCondition.OVERCAST -> WeatherCodePresentation(label = "Overcast", shortLabel = "Overcast")
         WeatherCondition.FOG -> WeatherCodePresentation(label = "Fog", shortLabel = "Fog")
         WeatherCondition.DRIZZLE -> WeatherCodePresentation(label = "Drizzle", shortLabel = "Drizzle")
         WeatherCondition.RAIN -> WeatherCodePresentation(label = "Rain", shortLabel = "Rain")
