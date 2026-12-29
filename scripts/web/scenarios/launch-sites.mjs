@@ -254,5 +254,22 @@ async function exerciseOpenCard(client, appUrl) {
       JSON.stringify(opened),
     );
     await toggle("More", false);
+    const longName = await evaluate(client, `(() => {
+      const card = document.querySelector(".cloudbase-map-selection-card");
+      const label = card.querySelector(".cloudbase-map-selection-label");
+      const shortHeight = label.clientHeight;
+      label.textContent = "Startplatz ".repeat(28);
+      const area = card.getBoundingClientRect();
+      const more = card.querySelector(".cloudbase-launch-more");
+      more.scrollIntoView({ block: "center" });
+      const button = more.getBoundingClientRect();
+      const hit = document.elementFromPoint(button.left + 10, button.top + button.height / 2);
+      return { lines: label.clientHeight / shortHeight, inWindow: area.top >= 0 && area.bottom <= innerHeight, reached: hit === more };
+    })()`);
+    check(
+      `a very long launch name takes at most three lines at ${name}`,
+      longName.lines <= 3.1 && longName.inWindow && longName.reached,
+      JSON.stringify(longName),
+    );
   }
 }

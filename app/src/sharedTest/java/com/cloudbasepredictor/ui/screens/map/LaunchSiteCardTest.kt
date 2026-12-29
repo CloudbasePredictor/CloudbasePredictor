@@ -140,6 +140,18 @@ class LaunchSiteCardTest {
     }
 
     @Test
+    fun aVeryLongName_leavesTheTextsAndTheButtonsInView_andIsReadOutInFull() {
+        val name = "Startplatz ".repeat(28).take(300)
+        show(longText().copy(name = name), maxHeight = 660, fontScale = 2f)
+
+        composeRule.onNodeWithText(name).assertIsDisplayed()
+        assertButtonsShow()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performScrollTo().performClick()
+        composeRule.onNodeWithText("Last words.").performScrollTo().assertIsDisplayed()
+        assertButtonsShow()
+    }
+
+    @Test
     fun markupInATextStaysText() {
         val text = LaunchSiteText(LaunchSiteTopic.DESCRIPTION, "FFVL", null, "<b>Bold</b> &amp; [link](https://example.org)")
         show(LaunchSitePreviewData.twoSources.copy(texts = listOf(text)))

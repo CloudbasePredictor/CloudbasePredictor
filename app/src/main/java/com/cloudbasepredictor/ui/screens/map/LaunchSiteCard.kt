@@ -127,7 +127,13 @@ private fun CardHeader(content: LaunchSiteCardContent) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = content.title, style = MaterialTheme.typography.titleMedium)
+        // It stands outside the scroll: a name without end would take the room of the texts and the buttons.
+        Text(
+            text = content.title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = TITLE_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
         content.status?.let { LaunchSiteStatusChip(it) }
     }
 }
@@ -313,6 +319,7 @@ private fun LaunchSiteTopic.labelRes(): Int = when (this) {
 }
 
 private const val WARNING_SIGN = "⚠"
+private const val TITLE_MAX_LINES = 3
 private const val DARK_LUMINANCE = 0.5f
 private val WarningLight = Color(0xFFFDF0D5)
 private val OnWarningLight = Color(0xFF3A2A08)
