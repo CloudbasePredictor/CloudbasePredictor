@@ -275,12 +275,12 @@ private fun WindChartCanvas(
         val maxWidth = with(density) { (WIND_AXIS_WIDTH - WIND_GUST_LABEL_START - WIND_GUST_LABEL_END_MARGIN).toPx() }
         layoutAt(windGustLabelSize(maxWidth) { layoutAt(it).size.width.toFloat() })
     }
-    var crosshairPos by remember { mutableStateOf<Offset?>(null) }
+    var cursor by remember { mutableStateOf<ChartCursor?>(null) }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
 
     // Back dismisses the tap overlay (crosshair tooltip) first, before navigating away.
-    overlayBackHandler(crosshairPos != null) {
-        crosshairPos = null
+    overlayBackHandler(cursor != null) {
+        cursor = null
     }
 
     ChartCanvas(
@@ -288,18 +288,18 @@ private fun WindChartCanvas(
             .testTag(WIND_CHART_CANVAS)
             .semantics {
                 contentDescription = description
-                stateDescription = if (crosshairPos != null) "cursor" else "idle"
+                stateDescription = if (cursor != null) "cursor" else "idle"
             }
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        crosshairPos = down.position
+                        cursor = ChartCursor(down.position, size)
                         do {
                             val event = awaitPointerEvent()
                             val primary = event.changes.firstOrNull() ?: break
                             if (primary.pressed && event.changes.size == 1) {
-                                crosshairPos = primary.position
+                                cursor = ChartCursor(primary.position, size)
                             }
                         } while (event.changes.any { it.pressed })
                     }
@@ -775,7 +775,7 @@ private fun WindChartCanvas(
         }
 
         // ── Crosshair overlay ──────────────────────────────────
-        crosshairPos?.let { pos ->
+        cursor?.on(size, plotLeft, bottomHeight = size.height - plotBottom)?.let { pos ->
             // In the row and its gust strip the cursor reads the exact 10 m values of the hour; below them, as
             // before, the plot bottom.
             val inSurfaceRow = isInWindSurfaceRow(pos.y, plotBottom, gustSlotBottom)

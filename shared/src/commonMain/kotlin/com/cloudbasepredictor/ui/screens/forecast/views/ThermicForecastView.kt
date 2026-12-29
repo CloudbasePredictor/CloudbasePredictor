@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.altitudeAxisUnitLabel
 import com.cloudbasepredictor.data.units.formatAltitudeAxisValue
@@ -125,23 +127,24 @@ fun ThermicForecastView(
                 foehnHours = foehnHours,
                 terrainMark = strings.withoutTerrain.takeIf { uiState.lacksTerrainInThermals },
                 modifier = Modifier.fillMaxSize(),
-            )
-            foehnHours?.let { hours ->
-                ForecastFoehnStrip(
-                    signals = hours,
-                    columnsForWidth = { plotWidth -> thermicFoehnColumns(uiState.thermicChart, plotWidth) },
-                    strings = foehnStrings,
-                    plotStart = THERMIC_AXIS_WIDTH,
-                    onClick = onOpenFoehn,
-                    // All the extra touch height lies over the time axis: the plot keeps its taps and drags.
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA),
-                    touchBelow = FOEHN_STRIP_TOUCH_EXTRA,
-                    labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
-                    labelLevel = uiState.foehn?.selectedDayMark,
-                    labelHours = uiState.foehn?.selectedDayLevelHours,
-                )
+            ) {
+                foehnHours?.let { hours ->
+                    ForecastFoehnStrip(
+                        signals = hours,
+                        columnsForWidth = { plotWidth -> thermicFoehnColumns(uiState.thermicChart, plotWidth) },
+                        strings = foehnStrings,
+                        plotStart = THERMIC_AXIS_WIDTH,
+                        onClick = onOpenFoehn,
+                        // All the extra touch height lies over the time axis: the plot keeps its taps and drags.
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(bottom = THERMIC_BOTTOM_AXIS_HEIGHT - FOEHN_STRIP_TOUCH_EXTRA),
+                        touchBelow = FOEHN_STRIP_TOUCH_EXTRA,
+                        labels = uiState.foehn?.stripLabels(foehnStrings).orEmpty(),
+                        labelLevel = uiState.foehn?.selectedDayMark,
+                        labelHours = uiState.foehn?.selectedDayLevelHours,
+                    )
+                }
             }
             if (uiState.lacksTerrainInThermals) {
                 // Over the foehn strip, whose touch area reaches into the corner.
@@ -177,6 +180,8 @@ private fun ThermicForecastGrid(
     foehnHours: Map<Int, FoehnSignal>? = null,
     /** Stands in the corner under the altitude axis; null for none. */
     terrainMark: String? = null,
+    /** Lies over the chart and under the values of the cursor, which need its place in a low window. */
+    foehnStrip: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -219,13 +224,14 @@ private fun ThermicForecastGrid(
     }
     val terrainMarkStyle = terrainMarkStyle()
     var chartSize by remember { mutableStateOf(IntSize.Zero) }
-    var crosshairPos by remember { mutableStateOf<Offset?>(null) }
+    var cursor by remember { mutableStateOf<ChartCursor?>(null) }
     var cursorPanelSize by remember { mutableStateOf(IntSize.Zero) }
 
     // Back dismisses the tap overlay (crosshair + info panel) first, before navigating away.
-    overlayBackHandler(crosshairPos != null) {
-        crosshairPos = null
+    overlayBackHandler(cursor != null) {
+        cursor = null
     }
+    val crosshairPos = cursor?.on(chartSize.toSize(), axisWidthPx, bottomAxisHeightPx)
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
     val cursorInfo = remember(
         crosshairPos,
@@ -256,13 +262,14 @@ private fun ThermicForecastGrid(
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        crosshairPos = down.position
+                        // The foehn strip on the chart has consumed its own.
+                        val down = awaitFirstDown()
+                        cursor = ChartCursor(down.position, size)
                         do {
                             val event = awaitPointerEvent()
                             val primary = event.changes.firstOrNull() ?: break
                             if (primary.pressed && event.changes.size == 1) {
-                                crosshairPos = primary.position
+                                cursor = ChartCursor(primary.position, size)
                             }
                         } while (event.changes.any { it.pressed })
                     }
@@ -697,6 +704,8 @@ private fun ThermicForecastGrid(
                 }
             }
         }
+
+        foehnStrip()
 
         cursorInfo?.let { info ->
             ThermicCursorInfoPanel(
