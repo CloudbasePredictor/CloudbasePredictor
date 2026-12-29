@@ -22,8 +22,9 @@ internal class LaunchSiteOtherName(val name: String, val folded: String)
  * every named site of the snapshot with its coordinates. The file names its source and licence in its header,
  * as the manifest does; they are kept in [attribution] for the screens that credit the data.
  *
- * The names are cleaned like those of the tiles and folded for search ([foldForSearch]) once, while parsing, and kept in [foldedNames] in the
- * order of [entries]. [otherNames] has the further names of a site by its place in [entries].
+ * The names are cleaned like those of the tiles and folded for search ([foldForSearch]) once, while parsing. The
+ * folded ones are kept in [foldedNames] in the order of [entries]. [otherNames] has the further names of a site by
+ * its place in [entries].
  */
 class LaunchSiteNameIndex private constructor(
     val attribution: LaunchSiteSnapshotAttribution,
