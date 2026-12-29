@@ -72,7 +72,16 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         onUnreadable = favoritesStorageNotice::onFavoritesUnreadable,
     )
     val terrainScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val onStorageEvent: (Event) -> Unit = { event -> favoritePlaceStore.onStorageChanged((event as StorageEvent).key) }
+    val recentPlaces = RecentPlacesStore(
+        storage = BrowserLocalStorageKeyValueStorage(RECENT_PLACES_STORAGE_KEY, legacySettingsKey = null),
+        nowMillis = ::browserCurrentTimeMillis,
+    )
+    // What another tab has changed; without a key it has cleared everything.
+    val onStorageEvent: (Event) -> Unit = { event ->
+        val key = (event as StorageEvent).key
+        favoritePlaceStore.onStorageChanged(key)
+        if (key == null || key == RECENT_PLACES_STORAGE_KEY) recentPlaces.onStorageChanged()
+    }
     window.addEventListener("storage", onStorageEvent)
     val isPageVisible = MutableStateFlow(isDocumentVisible())
     val onVisibilityChange: (Event) -> Unit = { isPageVisible.value = isDocumentVisible() }
@@ -120,10 +129,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             BrowserLocalStorageKeyValueStorage(STUVE_HOURS_STORAGE_KEY, legacySettingsKey = null),
         ),
         panePreferences = PanePreferences(keyValueStorage),
-        recentPlaces = RecentPlacesStore(
-            storage = BrowserLocalStorageKeyValueStorage(RECENT_PLACES_STORAGE_KEY, legacySettingsKey = null),
-            nowMillis = ::browserCurrentTimeMillis,
-        ),
+        recentPlaces = recentPlaces,
         localTimeFormat = ::BrowserLocalTimeFormat,
         launchSiteRepository = launchSiteRepository,
         placeSearch = DefaultPlaceSearch(

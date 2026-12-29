@@ -317,7 +317,7 @@ The browser gate verifies:
   after 100 of them in 10 seconds, also for a page that is left meanwhile and for moves of
   the map, which still share one entry;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
-  in two tabs, and the message that a favorite was not stored;
+  and recent places opened in two tabs, and the message that a favorite was not stored;
 - the days half an hour after midnight at the forecast location, while the browser is still
   on the day before: they start with the local today;
 - "Today" in Favorites of a browser that is a day ahead of the place opens the forecast on
