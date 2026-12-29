@@ -10,6 +10,8 @@ import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.SharedPrefsForecastViewportRepository
 import com.cloudbasepredictor.data.launch.DefaultLaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.network.AndroidNetworkConnection
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DefaultPlaceRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.time.AppClock
@@ -47,6 +49,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract val SystemAppClock.bindAppClock: AppClock
+
+    @Binds
+    abstract val AndroidNetworkConnection.bindNetworkConnection: NetworkConnection
 
     @Binds
     abstract val AndroidStringResources.bindAppStringResources: AppStringResources

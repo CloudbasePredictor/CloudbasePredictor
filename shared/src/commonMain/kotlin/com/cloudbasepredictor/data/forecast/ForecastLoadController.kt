@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * One forecast target's load state. Platform adapters supply fetching, clocks, expiry, and the
@@ -128,6 +129,8 @@ class ForecastLoadController<T : Any>(
 
     /** Call when the network is back: loads once what failed without it, and nothing else. */
     suspend fun loadAfterOffline() {
+        // A load that started without the network may still be about to fail.
+        requestMutex.withLock { }
         if (mutableState.value.error == ForecastLoadError.Offline) unaskedLoad { load() }
     }
 

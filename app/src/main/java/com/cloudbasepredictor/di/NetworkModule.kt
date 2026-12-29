@@ -233,6 +233,7 @@ object NetworkModule {
 
             // The built-in series never fails.
             override fun retryFailed() = foehnRepository.retryFailed()
+            override fun retryAfterOffline() = foehnRepository.retryAfterOffline()
         }
     }
 }

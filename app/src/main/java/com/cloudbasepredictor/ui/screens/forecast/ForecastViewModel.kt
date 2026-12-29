@@ -24,6 +24,8 @@ import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.nextLocalMidnightMillis
 import com.cloudbasepredictor.data.forecast.refreshAtMillis
+import com.cloudbasepredictor.data.network.NetworkConnection
+import com.cloudbasepredictor.data.network.NetworkReturns
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
@@ -99,6 +101,7 @@ class ForecastViewModel(
     deviceLocationState: DeviceLocationState,
     val terrainMessages: TerrainMessages,
     private val recentPlaces: RecentPlacesStore,
+    networkConnection: NetworkConnection,
 ) : ViewModel() {
     /** The day the user chose as a calendar date, or null for today; see [selectedDayIndex]. */
     private val selectedDate = savedState.getMutableStateFlow<String?>("selected_date", null)
@@ -325,6 +328,11 @@ class ForecastViewModel(
     /** True while the screen is started: with the app in the background nothing loads. */
     private val isScreenStarted = MutableStateFlow(false)
 
+    private val networkReturns = NetworkReturns(networkConnection, clock.timeSource)
+
+    /** The network is back; the forecast on screen loads once if it failed without it. */
+    private val networkReturned = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     /** The list of places, with the time that tells which of its forecasts are out of date. */
     val placesOverview: StateFlow<ForecastPlacesOverview> = combine(
         placesOverviewController.state,
@@ -352,6 +360,15 @@ class ForecastViewModel(
 
     init {
         viewModelScope.launch { runPlacesOverview() }
+        viewModelScope.launch {
+            isScreenStarted.collectLatest { isStarted ->
+                if (!isStarted) return@collectLatest
+                networkReturns.watch().collect {
+                    networkReturned.tryEmit(Unit)
+                    foehnStates.retryAfterOffline()
+                }
+            }
+        }
         viewModelScope.launch {
             var previousGeneration: ForecastCacheGeneration? = null
             forecastTarget
@@ -386,8 +403,12 @@ class ForecastViewModel(
                     // A cancelled target, still finishing its load, must not show over the next one.
                     currentCoroutineContext().ensureActive()
                     targetLoad.value = TargetLoad(target, it)
+                    // The network is not watched in the background, where the first load goes on.
+                    if (it.error == ForecastLoadError.Offline && !isScreenStarted.value) networkReturns.noteLoss()
                 }
             }
+            // Like the first load, it goes on when the screen is left meanwhile.
+            launch { networkReturned.collect { controller.loadAfterOffline() } }
             launch { isObserved.collectLatest { observed -> if (observed) controller.runAutoRefresh() } }
             launch {
                 userRefresh.filterNotNull()

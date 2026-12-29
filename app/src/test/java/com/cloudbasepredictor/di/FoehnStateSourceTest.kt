@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 /** The foehn of Real data comes from the network only; Simulated and Fake data get the given series. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -29,7 +30,7 @@ class FoehnStateSourceTest {
         store = InMemoryForecastCacheStore(),
         fetch = {
             realRequests++
-            error("offline")
+            throw IOException("offline")
         },
         enabled = flowOf(true),
         nowMillis = { nowMillis },
@@ -77,6 +78,18 @@ class FoehnStateSourceTest {
         assertEquals(1, realRequests)
 
         source.retryFailed()
+        runCurrent()
+
+        assertEquals(2, realRequests)
+    }
+
+    @Test
+    fun aReturnOfTheNetworkAsksForAFoehnThatFailedWithoutIt() = runTest {
+        backgroundScope.launch { source.observe(BRAUNECK_LATITUDE, BRAUNECK_LONGITUDE).collect {} }
+        runCurrent()
+        assertEquals(1, realRequests)
+
+        source.retryAfterOffline()
         runCurrent()
 
         assertEquals(2, realRequests)
