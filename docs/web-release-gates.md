@@ -199,6 +199,11 @@ The browser gate verifies:
   forecast from 480 to 598 px wide, in English and Russian, and one of 260 px keep their
   controls apart and offer every layer in the menu of the layer button among the map
   buttons at the bottom right, which stays on the map;
+- a place opened on a map that stands alone, at 1280x800, 800x1280 and 740x360 and with reduced
+  motion: by a launch-site flag, an empty point, the list of favorites, the search, a link and
+  "Forecast" in the rail after a move of the map, the forecast that takes its room from the map
+  stays that of the place and the map stops there; a move of the user that interrupts the
+  flight to the place loads the forecast where the map stops;
 - the lowest and the narrowest map pane, 200 px high under the forecast and 214 px wide beside
   it, at the default font size of the browser and at 1.3 times that: no other control touches the close
   button of the map, also on a turned map and with the card of a launch site, the map

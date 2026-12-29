@@ -36,6 +36,7 @@ import { exerciseModelChoice } from "./model-choice.mjs";
 import { exerciseNarrowScreen } from "./narrow-screen.mjs";
 import { exerciseNearMe } from "./near-me.mjs";
 import { exerciseOffline } from "./offline.mjs";
+import { exerciseOpenedPlaces } from "./opened-places.mjs";
 import { exercisePanes } from "./panes.mjs";
 import { exercisePhoneLandscape } from "./phone-landscape.mjs";
 import { exercisePhonePortrait } from "./phone-portrait.mjs";
@@ -214,6 +215,12 @@ export const SCENARIOS = Object.freeze([
     seconds: 34,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseMapMoves(client, appUrl, apiMocks),
+  },
+  {
+    name: "opened-places",
+    seconds: 85,
+    throttled: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseOpenedPlaces(client, appUrl, apiMocks),
   },
   {
     name: "map-layers",

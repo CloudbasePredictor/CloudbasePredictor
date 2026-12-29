@@ -45,8 +45,11 @@ internal class WebMapForecastFollower(
     private var disc: WebForecastMapTimer? = null
     private var colors: WebMapColors? = null
 
-    /** Where the app itself is moving the map. */
-    private var flightTarget: ForecastMapLocation? = null
+    /** How the app itself is moving the map. */
+    private var flight: Flight? = null
+
+    /** Where the user stopped a flight without moving the map on. */
+    private var cutAt: ForecastMapLocation? = null
     private var isMoving = false
     private var isNewMap = true
 
@@ -73,10 +76,11 @@ internal class WebMapForecastFollower(
 
     /** [map] goes, and another one may come. While it moves it stops there, but not on its way to the forecast. */
     fun onMapGone(map: MapLibreMap?) {
-        val isOnItsWay = flightTarget != null && flightTarget == place
-        flightTarget = null
+        val isOnItsWay = flight != null && flight?.target == place
+        flight = null
         if (isMoving && map != null && !isOnItsWay) onMapIdle(map)
         isMoving = false
+        cutAt = null
         isNewMap = true
         clearMessage()
     }
@@ -105,18 +109,20 @@ internal class WebMapForecastFollower(
             if (map != null) isNewMap = false
             if (hasToMove && map != null) {
                 clearMessage()
-                if (flightTarget != target) {
-                    flightTarget = target
-                    val zoom = current.placeZoom(map.getZoom())
-                    WebForecastPanelInterop.flyTo(map, place.longitude, place.latitude, zoom)
-                }
+                if (flight?.target != target) flyTo(map, target, current.placeZoom(map.getZoom()))
             }
         }
     }
 
-    /** The map flies to [place] already, with a zoom of its own. */
-    fun expectFlightTo(place: PlaceLocation) {
-        flightTarget = place.toMapLocation()
+    /** Takes [map] to [target]; a forecast that opens there meanwhile needs no second flight. */
+    fun flyTo(map: MapLibreMap, target: ForecastMapLocation, zoom: Double) {
+        val next = Flight(target, zoom)
+        // The move before ends with a "moveend" of its own: no stop of the user, and not the end of this flight.
+        flight = next
+        stopMap(map)
+        flight = next
+        cutAt = null
+        WebForecastPanelInterop.flyTo(map, target.longitude, target.latitude, zoom)
     }
 
     /** Listens to the moves of [map]. */
@@ -126,6 +132,9 @@ internal class WebMapForecastFollower(
             loader?.onMapMove()
         },
         map.on("moveend") { onMapIdle(map) },
+        // A flight of MapLibre ends in the middle that the map had at its start. So a map that changes its size on the
+        // way, as when the forecast opens beside it, flies on from there anew.
+        map.on("resize") { flight?.let { flyTo(map, it.target, it.zoom) } },
         map.on("dragstart") { clearMessage() },
         map.on("zoomstart") { clearMessage() },
     )
@@ -133,10 +142,14 @@ internal class WebMapForecastFollower(
     private fun onMapIdle(map: MapLibreMap) {
         isMoving = false
         val center = map.centerLocation()
-        val target = flightTarget
-        flightTarget = null
+        val target = flight?.target
+        flight = null
         // A flight that the user or the next flight has cut short ends somewhere on the way.
-        if (target != null && forecastMapDistanceMeters(target, center) > ARRIVED_METERS) return
+        val isCut = target != null && forecastMapDistanceMeters(target, center) > ARRIVED_METERS
+        // It is no stop later either, when only the size of the map changes.
+        val isStillCut = target == null && cutAt?.let { forecastMapDistanceMeters(it, center) < ARRIVED_METERS } == true
+        cutAt = if (isCut) center else cutAt.takeIf { isStillCut }
+        if (isCut || isStillCut) return
         loader?.onMapIdle(center)
     }
 
@@ -157,6 +170,8 @@ internal class WebMapForecastFollower(
         message?.let { onMessageCleared(it) }
         message = null
     }
+
+    private class Flight(val target: ForecastMapLocation, val zoom: Double)
 }
 
 @Composable
@@ -181,6 +196,6 @@ internal fun PlaceLocation.isSamePoint(other: PlaceLocation?): Boolean =
 private fun MapLibreMap.centerLocation(): ForecastMapLocation =
     getCenter().let { ForecastMapLocation(it.lat, it.longitude) }
 
-private fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
+internal fun PlaceLocation.toMapLocation() = ForecastMapLocation(latitude, longitude)
 
 private const val ARRIVED_METERS = 5.0

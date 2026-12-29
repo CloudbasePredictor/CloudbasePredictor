@@ -29,7 +29,11 @@ class WebMapForecastFollowerTest {
     fun theForecastFollowsTheUserAndNotTheFlightsOfTheApp() = followerTest {
         follower.follow(place(2), map)
         assertEquals(1, map.flights())
+        map.moveTo(HOME.latitude + STEP / 2, HOME.longitude)
+        map.fire("resize")
+        assertEquals(2, map.flights(), "a map of another size flies on anew")
         map.land()
+        map.fire("resize")
         pass(LONG)
         assertTrue(loaded.isEmpty(), "the map flew to the forecast")
 
@@ -37,28 +41,44 @@ class WebMapForecastFollowerTest {
         pass(REST)
         assertEquals(listOf(place(1)), loaded)
         follower.follow(place(1), map)
-        assertEquals(1, map.flights(), "the map is there")
+        assertEquals(2, map.flights(), "the map is there")
     }
 
     @Test
     fun aFlightThatIsCutShortIsNoStop() = followerTest {
         follower.follow(place(2), map)
         map.moveTo(HOME.latitude + STEP / 2, HOME.longitude)
-        map.fire("moveend")
+        map.stop()
+        repeat(2) {
+            // As MapLibre tells of a new size.
+            map.fire("movestart")
+            map.fire("resize")
+            map.fire("moveend")
+        }
+        assertEquals(1, map.flights(), "it goes on no more")
         pass(LONG)
+        assertTrue(loaded.isEmpty(), "only the size of the map changed")
+
+        val cut = HOME.copy(latitude = HOME.latitude + STEP / 2)
+        userMovesTo(place(-1))
+        userMovesTo(cut)
+        pass(REST)
+        assertEquals(listOf(cut), loaded, "the user moved it away and back")
+        follower.follow(cut, map)
         follower.follow(place(1), map)
         follower.release(map)
         pass(LONG)
 
-        assertTrue(loaded.isEmpty())
+        assertEquals(listOf(cut), loaded, "it was on its way to the forecast")
     }
 
     @Test
     fun aTapThatFliesByItselfNeedsNoSecondFlight() = followerTest {
-        follower.expectFlightTo(place(2))
+        follower.flyTo(map, place(1).toMapLocation(), CLOSE_ZOOM)
+        follower.flyTo(map, place(2).toMapLocation(), CLOSE_ZOOM)
         follower.follow(place(2), map)
 
-        assertEquals(0, map.flights())
+        assertEquals(2, map.flights(), "the end of the first flight is not that of the second")
     }
 
     @Test
@@ -114,8 +134,7 @@ class WebMapForecastFollowerTest {
     @Test
     fun aMapThatGoesDuringAFlightToTheDeviceStopsThere() = followerTest {
         userMovesTo(place(1))
-        follower.expectFlightTo(place(-1))
-        map.fire("movestart")
+        follower.flyTo(map, place(-1).toMapLocation(), CLOSE_ZOOM)
         map.moveTo(place(2).latitude, place(2).longitude)
         follower.release(map)
         pass(REST)
@@ -183,6 +202,7 @@ class WebMapForecastFollowerTest {
     private companion object {
         val HOME = PlaceLocation(latitude = 47.0, longitude = 11.0)
         const val STEP = 0.1
+        const val CLOSE_ZOOM = 12.0
         const val A_FEW_METERS = 0.001
         const val REST = 1_000L
         const val LONG = 20_000L
@@ -196,19 +216,29 @@ private external interface FakeMap : MapLibreMap {
     fun moveTo(latitude: Double, longitude: Double)
     fun flights(): Int
 
-    /** Ends the last flight. */
+    /** Ends the last flight where it is. */
+    fun stop()
+
+    /** Ends the last flight at its target. */
     fun land()
 }
 
 @Suppress("UnusedParameter")
 private fun fakeMap(latitude: Double, longitude: Double): FakeMap = js(
     """({
-        listeners: {}, center: { lat: latitude, lng: longitude }, targets: [],
+        listeners: {}, center: { lat: latitude, lng: longitude }, targets: [], flying: false,
         on(type, listener) { this.listeners[type] = listener; return { unsubscribe() {} }; },
         fire(type) { if (this.listeners[type]) this.listeners[type]({}); },
         moveTo(lat, lng) { this.center = { lat: lat, lng: lng }; },
-        flyTo(options) { this.targets.push(options.center); this.fire("movestart"); return this; },
-        land() { const [lng, lat] = this.targets.at(-1); this.moveTo(lat, lng); this.fire("moveend"); },
+        flyTo(options) {
+            this.stop();
+            this.targets.push(options.center);
+            this.flying = true;
+            this.fire("movestart");
+            return this;
+        },
+        stop() { if (this.flying) { this.flying = false; this.fire("moveend"); } return this; },
+        land() { const [lng, lat] = this.targets.at(-1); this.moveTo(lat, lng); this.stop(); },
         flights() { return this.targets.length; },
         getCenter() { return this.center; },
         getZoom() { return 10; }
