@@ -231,7 +231,9 @@ private fun ThermicForecastGrid(
     overlayBackHandler(cursor != null) {
         cursor = null
     }
-    val crosshairPos = cursor?.on(chartSize.toSize(), axisWidthPx, bottomAxisHeightPx)
+    val crosshairPos = cursor?.on(chartSize.toSize(), axisWidthPx, bottomAxisHeightPx) { share, oldWidth, width ->
+        thermicCursorShare(share, chart.timeSlots.size, oldWidth, width)
+    }
     val latestVisibleTopAltitudeKm = rememberUpdatedState(visibleTopAltitudeKm)
     val cursorInfo = remember(
         crosshairPos,
@@ -985,6 +987,27 @@ private fun resolveTimeBucketSlotCount(
     return max(1, ceil(MIN_TIME_BUCKET_WIDTH_PX / rawColumnWidth).toInt())
 }
 
+/**
+ * Where the cursor at [share] of a plot [oldPlotWidth] wide lies in one [plotWidth] wide. Their columns can hold
+ * another number of slots, and the last one is as wide as the others with fewer of them, so the cursor goes to the
+ * slot that names its old column, as far inside as before.
+ */
+internal fun thermicCursorShare(share: Float, slotCount: Int, oldPlotWidth: Float, plotWidth: Float): Float {
+    if (slotCount <= 0 || plotWidth <= 0f) return share
+    val oldBucket = resolveTimeBucketSlotCount(oldPlotWidth, slotCount)
+    val bucket = resolveTimeBucketSlotCount(plotWidth, slotCount)
+    if (bucket == oldBucket) return share
+    val oldColumns = (slotCount + oldBucket - 1) / oldBucket
+    val oldColumn = (share * oldColumns).toInt().coerceIn(0, oldColumns - 1)
+    // Off the borders, where rounding would choose the neighbor.
+    val inside = (share * oldColumns - oldColumn).coerceIn(COLUMN_BORDER_SHARE, 1 - COLUMN_BORDER_SHARE)
+    val slot = oldColumn * oldBucket
+    val column = slot / bucket
+    val slotsInColumn = minOf(bucket, slotCount - column * bucket)
+    val columns = (slotCount + bucket - 1) / bucket
+    return (column + (slot % bucket + inside) / slotsInColumn) / columns
+}
+
 private fun resolveAltitudeBucketStepKm(
     plotHeight: Float,
     visibleTopAltitudeKm: Float,
@@ -1135,6 +1158,7 @@ private const val THERMIC_DATA_ALTITUDE_STEP_KM = 0.05f
 private const val THERMIC_MAJOR_TIME_STEP_MINUTES = 180
 private const val ALL_TIME_LABELS_SLOT_COUNT = 8
 private const val MIN_TIME_BUCKET_WIDTH_PX = 28f
+private const val COLUMN_BORDER_SHARE = 0.01f
 private const val MIN_ALTITUDE_BUCKET_HEIGHT_PX = 20f
 internal val THERMIC_AXIS_WIDTH = 60.dp
 private val THERMIC_BOTTOM_AXIS_HEIGHT = 38.dp

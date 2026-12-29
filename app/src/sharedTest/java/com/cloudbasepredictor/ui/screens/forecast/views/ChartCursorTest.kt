@@ -3,11 +3,13 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 import android.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.captureToImage
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,6 +48,9 @@ class ChartCursorTest {
     val chartTexts = ChartTexts()
 
     private var size by mutableStateOf(UPRIGHT)
+
+    /** Null for that of the device. */
+    private var density by mutableStateOf<Float?>(null)
     private val chart get() = composeRule.onNodeWithTag(CHART)
 
     @Test
@@ -87,6 +93,29 @@ class ChartCursorTest {
         turn()
 
         assertSameHourAndAltitude(upright, panelTexts().first())
+    }
+
+    /**
+     * A narrow plot holds several hours in a column, and the last column of an odd number of hours is as wide as the
+     * others. The densities are those of the web page and of two phones, whose plots hold 4, 2 and 1 hours a column.
+     */
+    @Test
+    fun thermic_keepsTheTimeWhenTheTurnedChartGroupsTheHoursInAnotherWay() {
+        showSimulated(ForecastMode.THERMIC)
+        val changed = mutableListOf<String>()
+        listOf(1f, 2.625f, 3.375f).forEach { value ->
+            density = value
+            // From the axis to the right edge, on borders of columns and between them.
+            for (percent in 30..99 step 3) {
+                size = UPRIGHT
+                tap(x = percent / 100f, y = 0.4f)
+                val upright = panelTexts().first().substringBefore(' ')
+                turn()
+                val turned = panelTexts().first().substringBefore(' ')
+                if (turned != upright) changed += "density $value, $percent %: $upright to $turned"
+            }
+        }
+        assertEquals(emptyList<String>(), changed)
     }
 
     /** In a low window the values need the height down to the time axis. */
@@ -140,12 +169,14 @@ class ChartCursorTest {
         val state = SimulatedTestData.forecastUiState(context, mode)
         val strings = ForecastPreviewData.chartStrings
         composeRule.setContent {
-            CloudbasePredictorTheme {
-                Box(Modifier.size(size).testTag(CHART)) {
-                    if (mode == ForecastMode.WIND) {
-                        WindForecastView(uiState = state, strings = strings)
-                    } else {
-                        ThermicForecastView(uiState = state, strings = strings, noThermalsMessage = "")
+            CompositionLocalProvider(LocalDensity provides (density?.let(::Density) ?: LocalDensity.current)) {
+                CloudbasePredictorTheme {
+                    Box(Modifier.size(size).testTag(CHART)) {
+                        if (mode == ForecastMode.WIND) {
+                            WindForecastView(uiState = state, strings = strings)
+                        } else {
+                            ThermicForecastView(uiState = state, strings = strings, noThermalsMessage = "")
+                        }
                     }
                 }
             }
