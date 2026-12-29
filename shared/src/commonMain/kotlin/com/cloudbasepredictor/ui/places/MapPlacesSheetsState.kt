@@ -12,6 +12,7 @@ import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.globeDistanceMeters
 
 /** The sheets that the chips and the search bar of the map open, besides the favorites. */
 enum class MapPlacesSheet {
@@ -295,7 +296,7 @@ private class LaunchSitesLoad(
 )
 
 private fun PlaceLocation.metersTo(other: PlaceLocation): Double =
-    distanceMeters(latitude, longitude, other.latitude, other.longitude)
+    globeDistanceMeters(latitude, longitude, other.latitude, other.longitude)
 
 /** How far the device moves before the launch sites near it are looked for again. */
 const val NEAR_ME_MOVE_METERS = 500.0

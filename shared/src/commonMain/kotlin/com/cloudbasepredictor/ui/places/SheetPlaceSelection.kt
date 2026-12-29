@@ -6,6 +6,7 @@ import com.cloudbasepredictor.model.COLOCATED_MARKER_THRESHOLD_METERS
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.globeDistanceMeters
 import com.cloudbasepredictor.model.nearestWithinReach
 
 /** What a tap on a row of a sheet selects on the map. */
@@ -26,7 +27,7 @@ sealed interface SheetPlaceSelection {
 fun PlaceSheetRow.selection(knownSites: List<ParaglidingLaunchSite>): SheetPlaceSelection {
     val site = launchSite ?: knownSites.firstOrNull { site ->
         site.name == location.name &&
-            distanceMeters(site.latitude, site.longitude, location.latitude, location.longitude) <=
+            globeDistanceMeters(site.latitude, site.longitude, location.latitude, location.longitude) <=
             COLOCATED_MARKER_THRESHOLD_METERS
     }
     val point = SavedPlace.fromCoordinates(location.latitude, location.longitude)
