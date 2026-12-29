@@ -16,7 +16,7 @@ name: Verify deployed site is current
 # It also keeps the launch sites current. Their data comes from the repository launch-sites, which is
 # published on its own schedule and cannot start a workflow here. When it has newer data than the site,
 # this workflow starts a deploy. It fails when a deploy did not bring that data, and when the data is
-# old and launch-sites no longer imports.
+# old and launch-sites no longer asks ParaglidingEarth.
 #
 # Each condition has its own tracking issue, closed only when that condition passes.
 #
@@ -88,4 +88,4 @@ jobs:
         with:
           title: Deployed launch-site dataset is stale
           status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
-          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or the data is older than 45 days and launch-sites had no import in the last 14 days, or a manifest or the list of runs could not be read. See the run log for details.
+          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or launch-sites has other data of the same date, or the data is older than 45 days and launch-sites does not ask ParaglidingEarth for new data, or an answer could not be read. See the run log for details.

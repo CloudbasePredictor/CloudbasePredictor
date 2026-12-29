@@ -12,7 +12,9 @@ const SCRIPT = fileURLToPath(new URL("./check-deployed-freshness.mjs", import.me
 const HEAD = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
 const DIFFERENT_COMMIT = "0".repeat(40);
 const DAY_MILLIS = 24 * 60 * 60 * 1000;
-const IMPORT_RUNS = "/repos/CloudbasePredictor/launch-sites/actions/workflows/import.yml/runs?";
+const IMPORT_RUNS = "/repos/CloudbasePredictor/launch-sites/actions/workflows/import.yml/runs?status=completed&per_page=20&event=schedule";
+const IMPORT_COMMIT = "/repos/CloudbasePredictor/launch-sites/commits?sha=master&path=sources/paraglidingearth/import.json";
+const SOURCE_SETTINGS = "/repos/CloudbasePredictor/launch-sites/contents/sources/paraglidingearth/source.json";
 const DEPLOY_RUNS = "/repos/owner/repo/actions/workflows/web-deploy.yml/runs?";
 const SOURCE_MANIFEST = "/launch-sites/manifest.json";
 
@@ -21,14 +23,16 @@ const daysAgo = (days) => new Date(Date.now() - days * DAY_MILLIS);
 function ran(...runs) {
   return { body: { workflow_runs: runs.map(([days, conclusion]) => ({ run_started_at: daysAgo(days).toISOString(), conclusion })) } };
 }
-/** The manifest that launch-sites published `publishedDaysAgo` days ago. */
-function source(ageDays, publishedDaysAgo) {
-  return { body: { generatedAt: daysAgo(ageDays).toISOString() }, headers: { "Last-Modified": daysAgo(publishedDaysAgo).toUTCString() } };
+/** The manifest of launch-sites; every publication there renews its Last-Modified. */
+function source(ageDays) {
+  return { body: { generatedAt: daysAgo(ageDays).toISOString() }, headers: { "Last-Modified": new Date().toUTCString() } };
 }
+const importedDaysAgo = (days) => ({ body: [{ commit: { committer: { date: daysAgo(days).toISOString() } } }] });
 
 /** Runs the real CLI against a local site and reads the statuses consumed by the workflow. */
 async function runCheck(t, {
   build, dataset, ageDays = 1, graceMinutes = 0, imports = ran([3, "success"]), deploys = ran([1, "success"]), newer,
+  imported = importedDaysAgo(0.5), schedule = "weekly",
 } = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "web-freshness-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -43,6 +47,8 @@ async function runCheck(t, {
   const server = createServer((request, response) => {
     requests.push(request.url);
     const route = request.url.startsWith(IMPORT_RUNS) ? imports
+      : request.url.startsWith(IMPORT_COMMIT) ? imported
+      : request.url === SOURCE_SETTINGS ? { body: { fetch: { schedule } } }
       : request.url.startsWith(DEPLOY_RUNS) ? deploys : routes.get(request.url);
     if (route?.disconnect) {
       request.socket.destroy();
@@ -87,21 +93,30 @@ const cases = [
   { name: "a site behind inside the grace window passes", site: "success", dataset: "success",
     options: { build: { body: { commit: DIFFERENT_COMMIT } }, graceMinutes: 1_000_000_000 } },
   { name: "newer data starts a deploy", site: "success", dataset: "success", update: true,
-    options: { ageDays: 8, newer: source(1, 0.5) } },
+    options: { ageDays: 8, newer: source(1) } },
   { name: "newer data starts a deploy when the last one is too recent to judge", site: "success", dataset: "success",
-    update: true, options: { ageDays: 8, newer: source(1, 0.5), deploys: ran([0.01, "success"]), graceMinutes: 90 } },
+    update: true, options: { ageDays: 8, newer: source(1), deploys: ran([0.01, "success"]), graceMinutes: 90 } },
   { name: "a deploy that did not bring newer data fails", site: "success", dataset: "failure", update: true,
-    options: { ageDays: 8, newer: source(1, 0.5), deploys: ran([0.2, "failure"]) }, message: /did not bring it/u },
+    options: { ageDays: 8, newer: source(1), deploys: ran([0.2, "failure"]) }, message: /did not bring it/u },
   { name: "a cancelled deploy says nothing about newer data", site: "success", dataset: "success", update: true,
-    options: { ageDays: 8, newer: source(1, 0.5), deploys: ran([0.2, "cancelled"], [1, "success"]) } },
+    options: { ageDays: 8, newer: source(1), deploys: ran([0.2, "cancelled"], [1, "success"]) } },
   { name: "newer data starts a deploy also when GitHub refuses the list of runs", site: "success", dataset: "failure",
-    update: true, options: { ageDays: 8, newer: source(1, 0.5), deploys: { status: 403 } }, message: /Cannot tell .* HTTP 403/u },
+    update: true, options: { ageDays: 8, newer: source(1), deploys: { status: 403 } }, message: /Cannot tell .* HTTP 403/u },
+  { name: "a deploy before the merge of a waiting import is no failure", site: "success", dataset: "success", update: true,
+    options: { ageDays: 8, newer: source(5), deploys: ran([1, "success"]) } },
+  { name: "an unreadable import date fails", site: "success", dataset: "failure", update: true,
+    options: { ageDays: 8, newer: source(1), imported: { body: [] } }, message: /no commit with a date/u },
+  { name: "other data of the same date fails", site: "success", dataset: "failure",
+    options: { dataset: { body: { generatedAt: "2026-12-01T00:00:00.000Z", datasetId: "a" } },
+      newer: { body: { generatedAt: "2026-12-01T00:00:00.000Z", datasetId: "b" } } }, message: /different data of the same date/u },
+  { name: "an old dataset fails while ParaglidingEarth is paused", site: "success", dataset: "failure",
+    options: { ageDays: 46, schedule: "paused" }, message: /does not ask ParaglidingEarth/u },
   { name: "unreadable data of launch-sites fails only the dataset check", site: "success", dataset: "failure",
     options: { newer: { status: 404 } }, message: /launch-sites\/manifest\.json returned HTTP 404/u },
   { name: "an old dataset passes while launch-sites imports", site: "success", dataset: "success",
     options: { ageDays: 46, imports: ran([13, "failure"]) } },
   { name: "an old dataset fails when the last import is too long ago", site: "success", dataset: "failure",
-    options: { ageDays: 46, imports: ran([1, "skipped"], [15, "success"]) }, message: /no import in the last 14 days/u },
+    options: { ageDays: 46, imports: ran([1, "skipped"], [15, "success"]) }, message: /no scheduled import in the last 14 days/u },
   { name: "an old dataset fails when there was no import", site: "success", dataset: "failure",
     options: { ageDays: 46, imports: ran() }, message: /last run: none/u },
   { name: "an old dataset fails when GitHub refuses the request", site: "success", dataset: "failure",

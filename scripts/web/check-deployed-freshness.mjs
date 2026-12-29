@@ -16,11 +16,12 @@
 //
 // It also compares the launch sites of the site with those of the repository launch-sites, where every deploy
 // takes them from. When there are newer ones, the output `dataset_update` makes web-freshness.yml start a deploy;
-// a deploy that ran after their publication and did not bring them is a failure. Old data passes while the weekly
-// import of launch-sites runs: a source that gives nothing new has an alert of its own there.
+// a deploy that ran after they reached its master and did not bring them is a failure. Old data passes while
+// launch-sites asks ParaglidingEarth every week: a source that gives nothing new has an alert of its own there.
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 
 const siteUrl = (process.env.SITE_URL ?? "https://cloudbasepredictor.github.io/CloudbasePredictor")
   .replace(/\/+$/u, "");
@@ -36,7 +37,8 @@ const maxSnapshotAgeDays = Number(process.env.MAX_SNAPSHOT_AGE_DAYS ?? 45);
 const maxImportAgeDays = 14;
 const dayMillis = 24 * 60 * 60 * 1000;
 const deployWorkflow = `${process.env.GITHUB_REPOSITORY ?? "CloudbasePredictor/CloudbasePredictor"}/actions/workflows/web-deploy.yml`;
-const importWorkflow = "CloudbasePredictor/launch-sites/actions/workflows/import.yml";
+const launchSitesRepository = "CloudbasePredictor/launch-sites";
+const sourceFolder = "sources/paraglidingearth";
 
 const expectedCommit = git("rev-parse", "HEAD");
 const expectedShort = expectedCommit.slice(0, 8);
@@ -120,8 +122,8 @@ async function findSiteProblem() {
 
 /**
  * Returns the lines of a failure message when the launch-site dataset on the live site is missing or unreadable,
- * when a deploy did not bring the newer one of launch-sites, or when it is old and launch-sites no longer imports;
- * otherwise logs its age and returns null.
+ * when a deploy did not bring the newer one of launch-sites, when that one differs but has the same date, or when it is
+ * old and launch-sites does not ask ParaglidingEarth; otherwise logs its age and returns null.
  */
 async function findSnapshotProblem() {
   let live;
@@ -132,18 +134,18 @@ async function findSnapshotProblem() {
     return [error.message];
   }
   const ageDays = Math.floor((Date.now() - live.generatedAt) / dayMillis);
-  console.log(`Launch sites:    ${live.siteCount} sites, dataset generated ${ageDays} day(s) ago`);
+  console.log(`Launch sites:    ${live.manifest.siteCount} sites, dataset generated ${ageDays} day(s) ago`);
 
   try {
     if (source.generatedAt > live.generatedAt) {
       writeOutput("dataset_update", "true");
-      const lastDeploy = await fetchLastRun(deployWorkflow);
+      const [lastDeploy, importedAt] = await Promise.all([fetchLastRun(deployWorkflow), fetchImportDate()]);
       // GitHub Pages can answer with the old manifest for ten minutes after a deploy.
       const isSettled = Date.now() - lastDeploy > graceMinutes * 60_000;
-      if (lastDeploy > source.publishedAt && isSettled) {
+      if (lastDeploy > importedAt && isSettled) {
         return [
           `launch-sites has data of ${isoDate(source.generatedAt)}, but the live site still serves that of ${isoDate(live.generatedAt)}.`,
-          `The deploy of ${isoDate(lastDeploy)} ran after its publication and did not bring it.`,
+          `The deploy of ${isoDate(lastDeploy)} ran after it reached master there (${isoDate(importedAt)}) and did not bring it.`,
           "",
           "Check the most recent 'Deploy Web to GitHub Pages' runs.",
         ];
@@ -151,30 +153,42 @@ async function findSnapshotProblem() {
       console.log("\nPASS  launch-sites has newer data. The next deploy brings it.");
       return null;
     }
+    if (source.generatedAt === live.generatedAt && !isDeepStrictEqual(source.manifest, live.manifest)) {
+      return [
+        `launch-sites and the live site have different data of the same date ${isoDate(live.generatedAt)}.`,
+        "Every deploy refuses it: installed apps take newer data only when generatedAt grows. Raise it in launch-sites.",
+      ];
+    }
     if (ageDays <= maxSnapshotAgeDays) {
-      console.log("\nPASS  The live launch-site dataset is the newest and within the age limit.");
+      console.log("\nPASS  launch-sites has no newer data, and the live dataset is within the age limit.");
       return null;
     }
-    const lastImport = await fetchLastRun(importWorkflow);
-    if (Date.now() - lastImport <= maxImportAgeDays * dayMillis) {
+    const [schedule, lastImport] = await Promise.all([
+      fetchSchedule(),
+      // A scheduled run asks every source that is not paused; one by hand asks another one perhaps.
+      fetchLastRun(`${launchSitesRepository}/actions/workflows/import.yml`, "&event=schedule"),
+    ]);
+    if (schedule !== "paused" && Date.now() - lastImport <= maxImportAgeDays * dayMillis) {
       console.log(
-        `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but launch-sites still imports ` +
-          `(last run ${isoDate(lastImport)}).`,
+        `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but launch-sites still asks ParaglidingEarth ` +
+          `(last scheduled run ${isoDate(lastImport)}).`,
       );
       return null;
     }
     return [
       `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`,
-      `launch-sites had no import in the last ${maxImportAgeDays} days (last run: ${lastImport ? isoDate(lastImport) : "none"}).`,
+      schedule === "paused"
+        ? `launch-sites does not ask ParaglidingEarth: its schedule in ${sourceFolder}/source.json is "paused".`
+        : `launch-sites had no scheduled import in the last ${maxImportAgeDays} days (last run: ${lastImport ? isoDate(lastImport) : "none"}).`,
       "",
-      "Check the 'Import' workflow of CloudbasePredictor/launch-sites: it may be disabled.",
+      `Check the 'Import' workflow of ${launchSitesRepository}.`,
     ];
   } catch (error) {
     return [`Cannot tell whether the launch-site dataset (${ageDays} days old) is kept current: ${error.message}`];
   }
 }
 
-/** Reads a manifest. `publishedAt` is when its site was last published. */
+/** Reads a manifest and its date. */
 async function fetchManifest(url) {
   const response = await fetch(url, {
     cache: "no-store",
@@ -187,32 +201,49 @@ async function fetchManifest(url) {
   const manifest = await response.json().catch(() => null);
   const generatedAt = Date.parse(manifest?.generatedAt);
   if (Number.isNaN(generatedAt)) throw new Error(`${url} has no readable generatedAt date.`);
-  return {
-    generatedAt,
-    publishedAt: Date.parse(response.headers.get("last-modified") ?? manifest.generatedAt),
-    siteCount: manifest.siteCount,
-  };
+  return { generatedAt, manifest };
 }
 
 /**
  * Returns when the newest finished run of a workflow (`<owner>/<repo>/actions/workflows/<file>`) started, or 0 without
  * one. Its result does not matter: a failed run has an alert of its own. Throws when GitHub gives no readable answer.
  */
-async function fetchLastRun(workflow) {
-  const url = `${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${workflow}/runs?status=completed&per_page=20`;
-  const token = process.env.GH_TOKEN;
-  const response = await fetch(url, {
-    headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    signal: AbortSignal.timeout(fetchTimeoutMillis),
-  });
-  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
-  const runs = (await response.json())?.workflow_runs;
+async function fetchLastRun(workflow, filter = "") {
+  const url = `${workflow}/runs?status=completed&per_page=20${filter}`;
+  const runs = (await fetchFromGitHub(url))?.workflow_runs;
   if (!Array.isArray(runs)) throw new Error(`${url} returned no list of runs`);
   const dates = runs
     .filter(({ conclusion }) => conclusion !== "cancelled" && conclusion !== "skipped")
     .map((run) => Date.parse(run.run_started_at));
   if (dates.some(Number.isNaN)) throw new Error(`${url} returned a run without a date`);
   return Math.max(0, ...dates);
+}
+
+/** When the newest data of ParaglidingEarth reached master of launch-sites; its import can wait in a pull request. */
+async function fetchImportDate() {
+  const url = `${launchSitesRepository}/commits?sha=master&path=${sourceFolder}/import.json&per_page=1`;
+  const date = Date.parse((await fetchFromGitHub(url))?.[0]?.commit?.committer?.date);
+  if (Number.isNaN(date)) throw new Error(`${url} returned no commit with a date`);
+  return date;
+}
+
+/** How often launch-sites asks ParaglidingEarth: "weekly" or "paused". */
+async function fetchSchedule() {
+  const url = `${launchSitesRepository}/contents/${sourceFolder}/source.json`;
+  const schedule = (await fetchFromGitHub(url, "application/vnd.github.raw+json"))?.fetch?.schedule;
+  if (typeof schedule !== "string") throw new Error(`${url} names no schedule`);
+  return schedule;
+}
+
+/** Reads the JSON answer of GitHub to a path below /repos/. */
+async function fetchFromGitHub(url, accept = "application/vnd.github+json") {
+  const token = process.env.GH_TOKEN;
+  const response = await fetch(`${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${url}`, {
+    headers: { Accept: accept, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    signal: AbortSignal.timeout(fetchTimeoutMillis),
+  });
+  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+  return response.json();
 }
 
 function isoDate(millis) {
