@@ -279,7 +279,8 @@ fun WebForecastDestination(
                     mapLoader.loads.placeOpened()
                     placeListActions.onOpened(place)
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
-                    onRouteChanged(routeForDate(other, date) ?: routeState.movedTo(other))
+                    // With its date also for today: at the other place it can be another day.
+                    onRouteChanged(routeForDate(other, date)?.copy(selectedDate = date) ?: routeState.movedTo(other))
                 },
                 onLoadPlaceForecast = { place -> placesOverview.load(place, routeState.model) },
                 onRenameFavorite = placeListActions.onRename,

@@ -320,6 +320,8 @@ The browser gate verifies:
   in two tabs, and the message that a favorite was not stored;
 - the days half an hour after midnight at the forecast location, while the browser is still
   on the day before: they start with the local today;
+- "Today" in Favorites of a browser that is a day ahead of the place opens the forecast on
+  that day;
 - in every scenario, on its own page: uncaught exceptions, errors logged to the console,
   requests that the mocks do not expect, and any request to ParaglidingEarth. Of the two
   scenarios with a further page, `broken-favorites` checks the exceptions and requests of

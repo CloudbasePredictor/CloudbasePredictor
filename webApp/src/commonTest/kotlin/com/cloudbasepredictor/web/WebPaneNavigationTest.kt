@@ -122,10 +122,14 @@ class WebPaneNavigationTest {
         assertEquals(3, route.dayIndex)
         assertEquals("2026-12-29", route.selectedDate)
 
-        // The first day is today, which the address does not name.
+        // The address does not name today, once the forecast tells that this is the first day.
         navigation().openForecast(place, WebForecastDay(index = 0, date = "2026-12-26"))
-        assertEquals(0, route.dayIndex)
-        assertEquals(null, route.selectedDate)
+        assertEquals(route.copy(dayIndex = 0, selectedDate = null), route.withSelectedDate("2026-12-26"))
+
+        // Where it is still yesterday, the today of the list is the second day.
+        val dated = route.withSelectedDate(firstDateWhenOpened = "2026-12-25")
+        assertEquals(1, dated.dayIndex)
+        assertEquals("2026-12-26", dated.selectedDate)
     }
 
     @Test

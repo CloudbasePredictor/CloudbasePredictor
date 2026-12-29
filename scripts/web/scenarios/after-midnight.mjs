@@ -2,7 +2,14 @@ import { dateAfter, dayLabel, findChart, forecastUrl, openWithFavorites, waitFor
 import { check, checkEventually } from "../lib/checks.mjs";
 import { DAY_CHIP, MOCK_LOCATION, config } from "../lib/config.mjs";
 import { pageNow } from "../lib/page-clock.mjs";
-import { accessibilitySnapshot, clickControlWithMouse, evaluate, waitForExpression } from "../lib/page.mjs";
+import {
+  accessibilitySnapshot,
+  clickAccessibleControl,
+  clickControlWithMouse,
+  evaluate,
+  waitForAccessibility,
+  waitForExpression,
+} from "../lib/page.mjs";
 
 /**
  * Half an hour after midnight at the forecast location the date in UTC, and that of a browser in UTC, is still the day
@@ -45,3 +52,33 @@ export async function exerciseAfterMidnight(client, appUrl, apiMocks) {
   await waitForExpression(client, `location.hash.includes("date=${tomorrow}")`, timeout, "address of the local tomorrow");
   return { today, days };
 }
+
+/**
+ * It is already tomorrow for the browser in Auckland while the forecast location is still on the day before: "Today" in
+ * Favorites is the day of the browser, and a click on it opens the forecast on that day, the second one there. The
+ * scenario starts the page clock at 14:00, which is after midnight in Auckland.
+ */
+export async function exerciseTodayOfBrowser(client, appUrl, apiMocks) {
+  const timeout = config.browser.interactionTimeoutMillis;
+  await client.send("Emulation.setTimezoneOverride", { timezoneId: "Pacific/Auckland" });
+  await openWithFavorites(client, forecastUrl(appUrl, MOCK_LOCATION, "thermic"), { width: 1280, height: 800 });
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast to save");
+  const tomorrow = dateAfter(apiMocks.today, 1);
+  const pageDate = await evaluate(client, "new Date(Date.now()).toLocaleDateString(\"en-CA\")");
+  check("the browser is already on the next day", pageDate === tomorrow, `${pageDate}, ${apiMocks.today} at the location`);
+  await clickAccessibleControl(client, "Favorites", timeout);
+  const cell = (await waitForAccessibility(
+    client, (nodes) => nodes.some(isTodayCell), timeout, "today of the favorite",
+  )).find(isTodayCell);
+  await clickAccessibleControl(client, cell.name.trim(), timeout);
+  const { rendererName } = config.browser.forecastModes.find(({ routeValue }) => routeValue === "thermic");
+  await checkEventually(
+    "today of the browser opens as the second day of a place that is a day behind",
+    async () => findChart(await accessibilitySnapshot(client), rendererName)?.name,
+    (name) => name?.startsWith(`${dayLabel(tomorrow)} in `),
+  );
+  await waitForExpression(client, `location.hash.includes("date=${tomorrow}")`, timeout, "address of today of the browser");
+  return { today: apiMocks.today, tomorrow, cell: cell.name };
+}
+
+const isTodayCell = ({ role, name }) => role === "button" && name.includes(MOCK_LOCATION.name) && name.includes("Today");

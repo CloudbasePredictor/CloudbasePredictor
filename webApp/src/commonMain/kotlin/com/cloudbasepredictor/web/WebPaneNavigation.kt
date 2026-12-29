@@ -66,7 +66,7 @@ internal class WebPaneNavigation(
         // A place opened from another page shows the hour chosen for it, not that of the link that opened the page.
         val from = if (isForecastPage || location == null) route else route.copy(hour = null)
         val shown = (location?.let(from::movedTo) ?: from).copy(destination = WebDestination.Forecast)
-        val next = if (day == null) shown else shown.copy(dayIndex = day.index, selectedDate = day.selectedDate)
+        val next = if (day == null) shown else shown.copy(dayIndex = day.index, selectedDate = day.date)
         if (next != route) onNavigate(next)
     }
 
@@ -106,7 +106,11 @@ internal fun startRoute(
 }
 
 /** The [index]th day of the forecast from today, on the calendar date [date] (yyyy-MM-dd). */
-internal class WebForecastDay(val index: Int, date: String) {
-    /** As [WebRouteState.selectedDate]: none for the first day. */
-    val selectedDate: String? = date.takeIf { index > 0 }
-}
+internal class WebForecastDay(
+    val index: Int,
+    /**
+     * Also for the today of the browser: at the place it can still be yesterday. Where it is the first day, the
+     * address drops it once the forecast is there, see [WebRouteState.withSelectedDate].
+     */
+    val date: String,
+)
