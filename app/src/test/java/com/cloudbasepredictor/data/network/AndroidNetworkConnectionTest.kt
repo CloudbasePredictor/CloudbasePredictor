@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -67,7 +69,7 @@ class AndroidNetworkConnectionTest {
 
     /** Android takes a VPN for checked also while no network carries it. */
     @Test
-    fun aVpnIsOnlineOnlyWithACheckedNetworkBelowIt() {
+    fun aVpnIsOnlineOnlyWithANetworkBelowIt() {
         val states = mutableListOf<Boolean>()
         val watch = NetworkWatch { states += it }
         val vpn = capabilities(isChecked = true).also {
@@ -83,6 +85,16 @@ class AndroidNetworkConnectionTest {
         expectAfter(listOf(false)) { watch.belowVpn.onLost(network) }
         expectAfter(listOf(true)) { watch.belowVpn.onAvailable(network) }
         expectAfter(listOf(false)) { watch.default.onBlockedStatusChanged(network, true) }
+    }
+
+    /** Where Android's own check is blocked, a VPN over that network can still work. */
+    @Test
+    fun aNetworkThatIsNotCheckedCanCarryAVpn() {
+        val request = AndroidNetworkConnection.NETWORK_BELOW_VPN
+
+        assertFalse(request.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+        assertTrue(request.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+        assertTrue("another VPN is no network below", request.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN))
     }
 
     /** Tells each registered callback of a change. */

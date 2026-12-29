@@ -20,7 +20,8 @@ fun interface NetworkConnection {
 
 /**
  * Watches the default network of the app; only one that Android has checked for internet access counts. Android takes
- * a VPN for checked even while no network carries it, so a VPN counts only together with a checked network below it.
+ * a VPN for checked even while no network carries it, so a VPN counts only together with a network below it. That one
+ * need not be checked: where Android's own check is blocked, the VPN can still work.
  */
 class AndroidNetworkConnection @Inject constructor(private val context: Context) : NetworkConnection {
     override fun isOnline(): Flow<Boolean> = callbackFlow {
@@ -28,7 +29,7 @@ class AndroidNetworkConnection @Inject constructor(private val context: Context)
         val watch = NetworkWatch { trySend(it) }
         val isWatchingBelow = guarded {
             // The first one registered is told first, so the default network finds the networks below a VPN known.
-            connectivity.registerNetworkCallback(CHECKED_NETWORK_BELOW_VPN, watch.belowVpn)
+            connectivity.registerNetworkCallback(NETWORK_BELOW_VPN, watch.belowVpn)
         }
         val isWatchingDefault = isWatchingBelow && guarded {
             // Without any network the callback says nothing at first.
@@ -54,18 +55,17 @@ class AndroidNetworkConnection @Inject constructor(private val context: Context)
         false
     }
 
-    private companion object {
+    internal companion object {
         /** A request leaves VPNs out by itself. */
-        val CHECKED_NETWORK_BELOW_VPN: NetworkRequest = NetworkRequest.Builder()
+        val NETWORK_BELOW_VPN: NetworkRequest = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             .build()
     }
 }
 
 /** Puts together what the two callbacks tell; Android calls both on one thread. */
 internal class NetworkWatch(private val onChange: (isOnline: Boolean) -> Unit) {
-    private val checkedBelowVpn = mutableSetOf<Network>()
+    private val networksBelowVpn = mutableSetOf<Network>()
 
     /** Null without a default network and until Android has told of it. */
     private var defaultCapabilities: NetworkCapabilities? = null
@@ -73,12 +73,12 @@ internal class NetworkWatch(private val onChange: (isOnline: Boolean) -> Unit) {
 
     val belowVpn = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            checkedBelowVpn += network
+            networksBelowVpn += network
             report()
         }
 
         override fun onLost(network: Network) {
-            checkedBelowVpn -= network
+            networksBelowVpn -= network
             report()
         }
     }
@@ -105,7 +105,7 @@ internal class NetworkWatch(private val onChange: (isOnline: Boolean) -> Unit) {
     private fun report() {
         val capabilities = defaultCapabilities ?: return
         val isCarried = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) ||
-            checkedBelowVpn.isNotEmpty()
+            networksBelowVpn.isNotEmpty()
         onChange(capabilities.hasCheckedInternet() && isCarried && !isBlocked)
     }
 }
