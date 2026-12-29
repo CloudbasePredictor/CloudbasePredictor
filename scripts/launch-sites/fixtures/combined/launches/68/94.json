@@ -1,0 +1,5 @@
+{
+  "launches": [
+    {"id": "pge:3003", "kind": "takeoff", "name": "Meiringen Hasliberg", "otherNames": [], "lat": 46.95, "lon": 8.01, "elevation": 1550, "country": "CH", "sports": ["paragliding"], "flying": [], "wind": {"good": ["S"], "possible": ["SW"]}, "members": ["pge:3003"], "links": [{"source": "pge", "url": "http://www.paragliding.earth/index.php?site=3003"}]}
+  ]
+}
