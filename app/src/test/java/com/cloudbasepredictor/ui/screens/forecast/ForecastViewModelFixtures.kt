@@ -8,6 +8,7 @@ import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastViewportRepository
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
@@ -82,6 +83,7 @@ internal object ForecastViewModelFixtures {
         stuveHours: StuveHourStore = StuveHourStore(InMemoryKeyValueStorage()),
         recentPlaces: RecentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
         foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
+        networkConnection: NetworkConnection = NetworkConnection { flowOf(true) },
         placeRepository: PlaceRepository = object : PlaceRepository {
             override fun observeFavoritePlaces() = flowOf(favorites)
             override suspend fun saveFavoritePlace(place: SavedPlace) = favoriteWritesSucceed
@@ -116,6 +118,7 @@ internal object ForecastViewModelFixtures {
         deviceLocationState = deviceLocationState,
         terrainMessages = TerrainMessages(),
         recentPlaces = recentPlaces,
+        networkConnection = networkConnection,
     )
 
     /** A forecast of [days] days from [firstDate] at [LOCATION], fetched at [now]. */

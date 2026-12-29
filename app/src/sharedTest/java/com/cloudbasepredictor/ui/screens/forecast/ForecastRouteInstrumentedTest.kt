@@ -198,6 +198,7 @@ class ForecastRouteInstrumentedTest {
         deviceLocationState = DeviceLocationState(),
         terrainMessages = TerrainMessages(),
         recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage(), System::currentTimeMillis),
+        networkConnection = { flowOf(true) },
     )
 
     /** A new repository has an empty memory cache, like a restarted app. */

@@ -11,8 +11,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
@@ -135,6 +137,30 @@ class ForecastLoadControllerTest {
         assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
         assertEquals(listOf(false, false, false), forced, "a forecast that is still current needs no download")
         assertEquals(listOf(false, true, true), unasked)
+    }
+
+    @Test
+    fun aReturnOfTheNetworkDuringALoadLoadsAgainOnlyWhenThatLoadFails() = runTest {
+        for (isFailing in listOf(true, false)) {
+            var calls = 0
+            val controller = ForecastLoadController(
+                fetch = { _: Boolean ->
+                    delay(10_000)
+                    if (++calls == 1 && isFailing) throw IOException("offline")
+                    "fresh"
+                },
+                refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+                nowMillis = { testScheduler.currentTime },
+            )
+            launch { controller.load() }
+            runCurrent()
+
+            repeat(2) { launch { controller.loadAfterOffline() } }
+            advanceUntilIdle()
+
+            assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+            assertEquals(if (isFailing) 2 else 1, calls)
+        }
     }
 
     @Test

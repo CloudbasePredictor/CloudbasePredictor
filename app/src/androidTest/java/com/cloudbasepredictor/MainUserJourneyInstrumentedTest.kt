@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -60,8 +61,8 @@ class MainUserJourneyInstrumentedTest {
         composeRule.onNodeWithText(string(R.string.label_coordinates)).performTextInput(PLACE_COORDINATES)
         composeRule.onNodeWithText(string(R.string.action_save)).performClick()
 
-        // Saving selects the new place on the map.
-        composeRule.onNodeWithText(PLACE_NAME).assertIsDisplayed()
+        // Saving selects the new place on the map; on a slow device the dialog and the keyboard go a moment later.
+        composeRule.waitUntil(INTERACTION_TIMEOUT_MILLIS) { composeRule.onNodeWithText(PLACE_NAME).isDisplayed() }
 
         // The saved place is listed in Favorites; picking it there opens its forecast.
         composeRule.onNodeWithTag(MapTestTags.FAVORITES_CHIP).performClick()

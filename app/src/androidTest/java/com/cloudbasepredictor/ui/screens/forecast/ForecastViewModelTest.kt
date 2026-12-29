@@ -146,6 +146,7 @@ class ForecastViewModelTest {
                     deviceLocationState = DeviceLocationState(),
                     terrainMessages = TerrainMessages(),
                     recentPlaces = RecentPlacesStore(InMemoryKeyValueStorage(), System::currentTimeMillis),
+                    networkConnection = { flowOf(true) },
                 ) as T
             }
         }
