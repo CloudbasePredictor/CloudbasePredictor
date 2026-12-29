@@ -56,6 +56,24 @@ class FavoriteLaunchSiteColocationTest {
     }
 
     @Test
+    fun favoriteBesideAMovedLaunchStaysAtItsPoint_andTheLaunchKeepsItsFlag() {
+        // Greolieres stands 549 m from where the earlier data had it and the favorite was saved.
+        val favorite = SavedPlace(
+            id = "favorite-greolieres",
+            name = "Greolieres",
+            latitude = 43.8022,
+            longitude = 6.96222,
+            isFavorite = true,
+        )
+        val moved = ParaglidingLaunchSite("pge:2553", "Greolieres", latitude = 43.8005, longitude = 6.9558)
+
+        val merged = mergeColocatedFavoriteLaunchSites(listOf(favorite), listOf(moved, otherLaunchSite))
+
+        assertEquals(emptyList(), merged)
+        assertNull(nearestColocatedLaunchSite(favorite, listOf(moved)))
+    }
+
+    @Test
     fun nonFavoritePlacesAreIgnored() {
         val savedButNotFavorite = launchSiteFavorite.copy(isFavorite = false)
 
