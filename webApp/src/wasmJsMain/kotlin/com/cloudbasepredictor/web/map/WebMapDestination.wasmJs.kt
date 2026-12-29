@@ -842,6 +842,7 @@ private class MapLibreBinding(
             autocomplete = "off"
             setAttribute("aria-label", label)
             setAttribute("data-testid", testId)
+            addEventListener("keydown", { event -> if (isEnterKey(event)) submitManualForm() })
         }
     }
 

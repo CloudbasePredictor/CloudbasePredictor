@@ -105,8 +105,8 @@ The browser gate verifies:
   startup (by stable name when available, otherwise by a MapLibre content
   marker after minification);
 - keyboard entry into the accessible manual-add form, saving the typed location
-  as a favorite, selecting it by tapping its map marker, and `Show forecast`
-  navigation;
+  with Enter as a favorite, selecting it by tapping its map marker, and
+  `Show forecast` navigation;
 - the help of all four views, each with its own title, opened with a real mouse
   click;
 - one mouse-wheel notch zooming the altitude range of Thermic by one step, and
