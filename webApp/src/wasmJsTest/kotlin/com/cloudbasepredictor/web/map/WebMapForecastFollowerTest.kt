@@ -49,14 +49,27 @@ class WebMapForecastFollowerTest {
         follower.follow(place(2), map)
         map.moveTo(HOME.latitude + STEP / 2, HOME.longitude)
         map.stop()
-        map.fire("resize")
+        repeat(2) {
+            // As MapLibre tells of a new size.
+            map.fire("movestart")
+            map.fire("resize")
+            map.fire("moveend")
+        }
         assertEquals(1, map.flights(), "it goes on no more")
         pass(LONG)
+        assertTrue(loaded.isEmpty(), "only the size of the map changed")
+
+        val cut = HOME.copy(latitude = HOME.latitude + STEP / 2)
+        userMovesTo(place(-1))
+        userMovesTo(cut)
+        pass(REST)
+        assertEquals(listOf(cut), loaded, "the user moved it away and back")
+        follower.follow(cut, map)
         follower.follow(place(1), map)
         follower.release(map)
         pass(LONG)
 
-        assertTrue(loaded.isEmpty())
+        assertEquals(listOf(cut), loaded, "it was on its way to the forecast")
     }
 
     @Test

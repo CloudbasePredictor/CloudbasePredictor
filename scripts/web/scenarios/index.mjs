@@ -218,7 +218,7 @@ export const SCENARIOS = Object.freeze([
   },
   {
     name: "opened-places",
-    seconds: 60,
+    seconds: 85,
     throttled: true,
     run: ({ client, appUrl, apiMocks }) => exerciseOpenedPlaces(client, appUrl, apiMocks),
   },

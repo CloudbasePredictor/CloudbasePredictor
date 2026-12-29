@@ -47,6 +47,9 @@ internal class WebMapForecastFollower(
 
     /** How the app itself is moving the map. */
     private var flight: Flight? = null
+
+    /** Where the user stopped a flight without moving the map on. */
+    private var cutAt: ForecastMapLocation? = null
     private var isMoving = false
     private var isNewMap = true
 
@@ -77,6 +80,7 @@ internal class WebMapForecastFollower(
         flight = null
         if (isMoving && map != null && !isOnItsWay) onMapIdle(map)
         isMoving = false
+        cutAt = null
         isNewMap = true
         clearMessage()
     }
@@ -117,6 +121,7 @@ internal class WebMapForecastFollower(
         flight = next
         stopMap(map)
         flight = next
+        cutAt = null
         WebForecastPanelInterop.flyTo(map, target.longitude, target.latitude, zoom)
     }
 
@@ -140,7 +145,11 @@ internal class WebMapForecastFollower(
         val target = flight?.target
         flight = null
         // A flight that the user or the next flight has cut short ends somewhere on the way.
-        if (target != null && forecastMapDistanceMeters(target, center) > ARRIVED_METERS) return
+        val isCut = target != null && forecastMapDistanceMeters(target, center) > ARRIVED_METERS
+        // It is no stop later either, when only the size of the map changes.
+        val isStillCut = target == null && cutAt?.let { forecastMapDistanceMeters(it, center) < ARRIVED_METERS } == true
+        cutAt = if (isCut) center else cutAt.takeIf { isStillCut }
+        if (isCut || isStillCut) return
         loader?.onMapIdle(center)
     }
 
