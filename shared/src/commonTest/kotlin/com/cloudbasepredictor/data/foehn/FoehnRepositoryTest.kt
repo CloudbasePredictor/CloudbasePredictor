@@ -424,6 +424,38 @@ class FoehnRepositoryTest {
     }
 
     @Test
+    fun aReturnOfTheNetworkAsksOnceForWhatFailedWithoutIt() = runTest {
+        failure = IOException("offline")
+        val repository = repository()
+        val states = mutableListOf<FoehnState?>()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).toList(states) }
+        runCurrent()
+
+        failure = null
+        repository.retryAfterOffline()
+        runCurrent()
+        assertIs<FoehnState.Ready>(states.last())
+        // Nobody asked for it, though there is nothing to show yet.
+        assertEquals(listOf(false, true), unasked)
+
+        repository.retryAfterOffline()
+        advanceTimeBy(60_000)
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aReturnOfTheNetworkLeavesTheBackoffAfterAnAnswerOfTheService() = runTest {
+        failure = RemoteApiException(503, "Unavailable")
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        repository.retryAfterOffline()
+        runCurrent()
+        assertEquals(1, requests.size)
+    }
+
+    @Test
     fun aWaitTheServiceNamesIsKept() = runTest {
         failure = RemoteApiException(429, "Too many requests", retryAfterMillis = HOUR_MILLIS)
         val repository = repository()

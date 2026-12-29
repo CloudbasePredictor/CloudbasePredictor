@@ -49,17 +49,18 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
   const recoveredNodes = await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after Retry");
   offlineState.recovered = !recoveredNodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR);
   check("Retry loads the forecast once the network is back", offlineState.recovered);
-  // Without the Retry the foehn waits half a minute for its next try.
-  await waitForAccessibility(
+  // By itself the foehn waits half a minute for its next try.
+  const waitForFoehn = (label) => waitForAccessibility(
     client,
     (nodes) => nodes.some(({ name }) =>
       name.trim().startsWith(config.browser.foehn.stripNamePrefix) && !name.includes("no data")),
     config.browser.interactionTimeoutMillis,
-    "foehn strip after Retry",
+    label,
   );
+  await waitForFoehn("foehn strip after Retry");
 
-  // The same without a tap: the forecast loads once when the browser has its network again, and not again at the
-  // next return, when it is there.
+  // The same without a tap: the forecast and its foehn load once when the browser has its network again, and not
+  // again at the next return, when they are there.
   await client.send("Page.navigate", { url: "about:blank" });
   await waitForExpression(client, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
   await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
@@ -73,6 +74,7 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
   );
   apiMocks.offline = false;
   const requestsBeforeReturn = apiMocks.forecastRequests;
+  const foehnRequestsBeforeReturn = apiMocks.foehnRequests.length;
   const returnNetwork = async () => {
     for (const offline of [true, false]) {
       await client.send("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
@@ -81,6 +83,7 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
   };
   await returnNetwork();
   await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the network returned");
+  await waitForFoehn("foehn strip after the network returned");
   await returnNetwork();
   await delay(1_500);
   offlineState.requestsAfterReturn = apiMocks.forecastRequests - requestsBeforeReturn;
@@ -88,6 +91,12 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
     "the return of the network loads the open forecast once",
     offlineState.requestsAfterReturn === 1,
     String(offlineState.requestsAfterReturn),
+  );
+  offlineState.foehnRequestsAfterReturn = apiMocks.foehnRequests.length - foehnRequestsBeforeReturn;
+  check(
+    "the return of the network loads the foehn once",
+    offlineState.foehnRequestsAfterReturn === 1,
+    String(offlineState.foehnRequestsAfterReturn),
   );
 
   // A forecast saved three hours ago is due for a refresh. Without a network the page must still

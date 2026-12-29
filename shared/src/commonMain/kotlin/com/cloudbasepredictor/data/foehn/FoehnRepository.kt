@@ -152,9 +152,14 @@ class FoehnRepository(
 
     /** Only a place that waits after a failure listens, so nothing is kept for later. */
     private val userRetries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val networkReturns = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     override fun retryFailed() {
         userRetries.tryEmit(Unit)
+    }
+
+    override fun retryAfterOffline() {
+        networkReturns.tryEmit(Unit)
     }
 
     /**
@@ -178,7 +183,7 @@ class FoehnRepository(
         var failures = 0
         while (true) {
             emit(result.state)
-            var isAsked = false
+            var isAsked: Boolean? = null
             failures = if (result.error != null) failures + 1 else 0
             // One long delay stands still while the device or the tab sleeps, so the wait follows the wall clock. A
             // retry also ends by the time waited; the check of an answer does not, so a clock set back by an hour
@@ -188,12 +193,13 @@ class FoehnRepository(
                 val wait = RetryWait(retryMillis, nowMillis, timeSource)
                 val serverWait = result.error.retryAfterMillis?.let { RetryWait(it, nowMillis, timeSource) }
                 isAsked = merge(
-                    flow {
+                    flow<Boolean?> {
                         delayUntil(nowMillis) { now -> now + wait.remainingMillis }
-                        emit(false)
+                        emit(null)
                     },
                     // The wait that the service named holds for the user too; the rest of the backoff does not.
                     userRetries.map { true }.filter { (serverWait?.remainingMillis ?: 0) <= 0 },
+                    networkReturns.map { false }.filter { result.error == ForecastLoadError.Offline },
                 ).first()
             } else {
                 val checkAtMillis = maxOf(result.checkAtMillis, nowMillis() + MIN_CHECK_MILLIS)
@@ -214,16 +220,20 @@ class FoehnRepository(
     private suspend fun saved(sector: FoehnSector): SavedFoehnPressure? =
         loaded[sector] ?: readSaved(sector)?.also { loaded[sector] = it }
 
-    /** The saved answer when it is current, otherwise a request; [isAsked] when the user asked for it. */
+    /**
+     * The saved answer when it is current, otherwise a request. [isAsked] is true when the user asked for it, false for
+     * a return of the network and null for a check by itself.
+     */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun load(place: FoehnPlace, isAsked: Boolean = false): Checked = mutex.withLock {
+    private suspend fun load(place: FoehnPlace, isAsked: Boolean? = null): Checked = mutex.withLock {
         val sector = place.sector
         val saved = saved(sector)
         if (saved != null && saved.isCurrent(nowMillis())) return@withLock place.checkedOf(saved)
         try {
-            // The foehn is a warning: only the renewal of an answer that can still be shown may be held back first.
-            val canStillShow = saved?.isUsableOffline(nowMillis()) == true
-            val pressure = if (canStillShow && !isAsked) unaskedLoad { fetch(sector) } else fetch(sector)
+            // The foehn is a warning: by itself only the renewal of an answer that can still be shown may be held back
+            // first.
+            val isUnasked = isAsked?.not() ?: (saved?.isUsableOffline(nowMillis()) == true)
+            val pressure = if (isUnasked) unaskedLoad { fetch(sector) } else fetch(sector)
             val fresh = SavedFoehnPressure.of(pressure, nowMillis())
             loaded[sector] = fresh
             save(sector, fresh)

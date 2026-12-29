@@ -165,9 +165,10 @@ fun WebForecastDestination(
     val stuveHour = remember(point, routeState.hour, stuveHours) { stuveHours.hourFor(point, routeState.hour) }
     val currentStuveHour by rememberUpdatedState(stuveHour)
     val controller = rememberForecastController(
-        point, currentRoute, repository, nowMillis, networkReturns,
+        point, currentRoute, repository, nowMillis,
         currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
+    LoadAfterOffline(controller, foehnStates, networkReturns)
     val loadState = controller.currentState()
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
@@ -414,14 +415,13 @@ private fun rememberPlacesOverview(
 /** How often the open list of places reads the saved forecasts again; reading downloads nothing. */
 private const val PLACES_OVERVIEW_READ_MILLIS = 5 * 60_000L
 
-/** Loads the forecast of [point] with the model of [routeState], again when it is due and once the network is back. */
+/** Loads the forecast of [point] with the model of [routeState], and again when it is due. */
 @Composable
 private fun rememberForecastController(
     point: PlaceLocation,
     routeState: WebRouteState,
     repository: ForecastRepository,
     nowMillis: () -> Long,
-    networkReturns: StateFlow<Int>,
     currentRoute: () -> WebRouteState,
     currentHour: () -> Int,
 ): ForecastLoadController<ForecastSnapshot> {
@@ -441,17 +441,30 @@ private fun rememberForecastController(
         // A hidden tab makes no requests; it catches up when it is shown again.
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
     }
-    LaunchedEffect(controller, lifecycle, networkReturns) {
+    return controller
+}
+
+/** Loads once what failed without the network when it is back: the forecast and the foehn on screen. */
+@Composable
+private fun LoadAfterOffline(
+    controller: ForecastLoadController<ForecastSnapshot>,
+    foehnStates: FoehnStateSource,
+    networkReturns: StateFlow<Int>,
+) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(controller, foehnStates, lifecycle, networkReturns) {
         var seen = networkReturns.value
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             networkReturns.collect { returns ->
-                // Like the first load, it goes on when the tab is hidden meanwhile.
-                if (returns != seen) this@LaunchedEffect.launch { controller.loadAfterOffline() }
+                if (returns != seen) {
+                    // Like the first load, it goes on when the tab is hidden meanwhile.
+                    this@LaunchedEffect.launch { controller.loadAfterOffline() }
+                    foehnStates.retryAfterOffline()
+                }
                 seen = returns
             }
         }
     }
-    return controller
 }
 
 /**
