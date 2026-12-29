@@ -43,6 +43,20 @@ class LaunchSiteNameIndexTest {
     }
 
     @Test
+    fun cleansTheNamesLikeThoseOfTheTiles() = runTest {
+        val index = LaunchSiteNameIndex.parse(
+            "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
+                "pge:23466\t12.0\t109.0\tvn\t\bNui Nghe\n" +
+                "pge:2\t46.0\t7.0\tch\t\u202EAlp  Nord\u202C\n" +
+                "pge:3\t46.0\t7.0\tch\t\u202E\b\n",
+        ).withOtherNames("id\tname\npge:2\t\u2067Alp\bette\u2069\npge:2\t\b\n")
+
+        assertEquals(listOf("Nui Nghe", "Alp Nord"), index.entries.map { it.name })
+        assertEquals("Alpette", index.otherNames.getValue(1).single().name)
+        assertEquals(listOf("nui nghe", "alp nord"), index.foldedNames)
+    }
+
+    @Test
     fun rejectsAnotherFormatOrVersion() = runTest {
         assertFailsWith<IllegalArgumentException> { LaunchSiteNameIndex.parse("") }
         assertFailsWith<IllegalArgumentException> { LaunchSiteNameIndex.parse("<!DOCTYPE html>\n") }

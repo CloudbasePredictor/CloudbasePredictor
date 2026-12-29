@@ -22,7 +22,7 @@ internal class LaunchSiteOtherName(val name: String, val folded: String)
  * every named site of the snapshot with its coordinates. The file names its source and licence in its header,
  * as the manifest does; they are kept in [attribution] for the screens that credit the data.
  *
- * The names are folded for search ([foldForSearch]) once, while parsing, and kept in [foldedNames] in the
+ * The names are cleaned like those of the tiles and folded for search ([foldForSearch]) once, while parsing, and kept in [foldedNames] in the
  * order of [entries]. [otherNames] has the further names of a site by its place in [entries].
  */
 class LaunchSiteNameIndex private constructor(
@@ -43,7 +43,7 @@ class LaunchSiteNameIndex private constructor(
         val names = HashMap<Int, List<LaunchSiteOtherName>>()
         for (line in lines) {
             val position = positions[line.substringBefore(SEPARATOR)]
-            val name = line.substringAfter(SEPARATOR, missingDelimiterValue = "").trim()
+            val name = line.substringAfter(SEPARATOR, missingDelimiterValue = "").cleanLine()
             if (position != null && name.isNotEmpty()) {
                 names[position] = names[position].orEmpty() + LaunchSiteOtherName(name, name.foldForSearch())
             }
@@ -103,7 +103,7 @@ class LaunchSiteNameIndex private constructor(
             val longitude = fields[LONGITUDE_COLUMN].toDoubleOrNull()
                 ?.takeIf { it.isFinite() && it in MINIMUM_LONGITUDE..MAXIMUM_LONGITUDE }
             val id = fields[ID_COLUMN].trim()
-            val name = fields[NAME_COLUMN].trim()
+            val name = fields[NAME_COLUMN].cleanLine()
             val country = fields[COUNTRY_COLUMN].trim().lowercase().ifEmpty { null }
             return if (latitude == null || longitude == null || "" in listOf(id, name)) {
                 null

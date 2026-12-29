@@ -135,7 +135,7 @@ private fun String.toSafeLink(): String? {
 }
 
 /** One line without control characters. */
-private fun String.cleanLine(): String = filterNot { it.isUnwanted() }.replace(WHITESPACE, " ").trim()
+internal fun String.cleanLine(): String = filterNot { it.isUnwanted() }.replace(WHITESPACE, " ").trim()
 
 /** Keeps the lines and at most one empty line between them. */
 private fun String.cleanText(): String = replace("\r\n", "\n")
