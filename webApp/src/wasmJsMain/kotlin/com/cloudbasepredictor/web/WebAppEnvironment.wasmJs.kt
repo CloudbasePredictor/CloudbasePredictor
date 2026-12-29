@@ -86,6 +86,9 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val isPageVisible = MutableStateFlow(isDocumentVisible())
     val onVisibilityChange: (Event) -> Unit = { isPageVisible.value = isDocumentVisible() }
     document.addEventListener("visibilitychange", onVisibilityChange)
+    val networkReturns = MutableStateFlow(0)
+    val onOnline: (Event) -> Unit = { networkReturns.value++ }
+    window.addEventListener("online", onOnline)
     val preferences = UserPreferences(keyValueStorage, offeredLanguages = WebLanguages.menuOptions)
     val terrainHeightsRepository = TerrainHeightsRepository(
         // A document of its own keeps the preferences small, which are read as a whole each time.
@@ -119,6 +122,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             ),
         ),
         isPageVisible = isPageVisible,
+        networkReturns = networkReturns,
         foehnRepository = foehnRepository(cacheStore, remoteDataSource, preferences, json),
         preferences = preferences,
         favoritePlaceStore = favoritePlaceStore,
@@ -143,6 +147,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         closeAction = {
             window.removeEventListener("storage", onStorageEvent)
             document.removeEventListener("visibilitychange", onVisibilityChange)
+            window.removeEventListener("online", onOnline)
             terrainScope.cancel()
             httpClient.close()
         },

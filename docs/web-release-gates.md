@@ -300,7 +300,8 @@ The browser gate verifies:
   right after a mouse click on its chip;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
-  network is back;
+  network is back; without a tap it loads once when the browser has its network again,
+  and the next return asks for nothing;
 - a forecast saved three hours earlier, opened with the network down: it is
   shown with its age and as outdated, a refresh in vain says so, and a refresh
   succeeds once the network is back;

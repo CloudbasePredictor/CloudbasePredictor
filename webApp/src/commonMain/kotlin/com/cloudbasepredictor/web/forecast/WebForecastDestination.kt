@@ -138,6 +138,8 @@ fun WebForecastDestination(
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     /** True while the page is seen; the list of places loads only then. */
     isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** Counts how often the network has come back; a forecast that failed without it loads then. */
+    networkReturns: StateFlow<Int> = MutableStateFlow(0),
     /** What the list of places does to a favorite other than the place on screen. */
     placeListActions: WebPlaceListActions = WebPlaceListActions(),
     /** Moves the forecast with the map under it; it outlives that map. */
@@ -163,7 +165,8 @@ fun WebForecastDestination(
     val stuveHour = remember(point, routeState.hour, stuveHours) { stuveHours.hourFor(point, routeState.hour) }
     val currentStuveHour by rememberUpdatedState(stuveHour)
     val controller = rememberForecastController(
-        point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
+        point, currentRoute, repository, nowMillis, networkReturns,
+        currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
     val loadState = controller.currentState()
     ReportLoaded(controller, point, mapLoader.loads)
@@ -411,13 +414,14 @@ private fun rememberPlacesOverview(
 /** How often the open list of places reads the saved forecasts again; reading downloads nothing. */
 private const val PLACES_OVERVIEW_READ_MILLIS = 5 * 60_000L
 
-/** Loads the forecast of [point] with the model of [routeState], and again when it is due. */
+/** Loads the forecast of [point] with the model of [routeState], again when it is due and once the network is back. */
 @Composable
 private fun rememberForecastController(
     point: PlaceLocation,
     routeState: WebRouteState,
     repository: ForecastRepository,
     nowMillis: () -> Long,
+    networkReturns: StateFlow<Int>,
     currentRoute: () -> WebRouteState,
     currentHour: () -> Int,
 ): ForecastLoadController<ForecastSnapshot> {
@@ -436,6 +440,16 @@ private fun rememberForecastController(
     LaunchedEffect(controller, lifecycle) {
         // A hidden tab makes no requests; it catches up when it is shown again.
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
+    }
+    LaunchedEffect(controller, lifecycle, networkReturns) {
+        var seen = networkReturns.value
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            networkReturns.collect { returns ->
+                // Like the first load, it goes on when the tab is hidden meanwhile.
+                if (returns != seen) this@LaunchedEffect.launch { controller.loadAfterOffline() }
+                seen = returns
+            }
+        }
     }
     return controller
 }

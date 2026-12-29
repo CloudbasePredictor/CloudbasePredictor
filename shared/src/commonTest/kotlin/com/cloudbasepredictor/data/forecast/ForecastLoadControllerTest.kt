@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.data.forecast
 
 import com.cloudbasepredictor.data.remote.RemoteApiException
+import com.cloudbasepredictor.data.remote.UnaskedLoad
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,11 +10,13 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
+import kotlinx.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ForecastLoadControllerTest {
@@ -103,6 +106,53 @@ class ForecastLoadControllerTest {
         online = true
         assertTrue(controller.load(forceRefresh = true))
         assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+    }
+
+    @Test
+    fun aReturnOfTheNetworkLoadsOnceWhatFailedWithoutIt() = runTest {
+        var failure: Throwable? = IOException("offline")
+        val forced = mutableListOf<Boolean>()
+        val unasked = mutableListOf<Boolean>()
+        val controller = ForecastLoadController(
+            fetch = { force: Boolean ->
+                forced += force
+                unasked += (currentCoroutineContext()[UnaskedLoad] != null)
+                failure?.let { throw it }
+                "fresh"
+            },
+            refreshAtMillis = { _: String, _: Long -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+        )
+        controller.load()
+        assertEquals(ForecastLoadError.Offline, controller.state.value.error)
+
+        // The first return is not one yet: the next one tries again, and then there is nothing left to load.
+        controller.loadAfterOffline()
+        assertEquals(2, forced.size)
+        failure = null
+        repeat(3) { controller.loadAfterOffline() }
+
+        assertEquals(ForecastLoadController.State(value = "fresh"), controller.state.value)
+        assertEquals(listOf(false, false, false), forced, "a forecast that is still current needs no download")
+        assertEquals(listOf(false, true, true), unasked)
+    }
+
+    @Test
+    fun aReturnOfTheNetworkChangesNothingAfterAnAnswerOfTheService() = runTest {
+        var calls = 0
+        val controller = ForecastLoadController<String>(
+            fetch = { _ ->
+                calls++
+                throw RemoteApiException(429, "Refused", retryAfterMillis = 60_000)
+            },
+            refreshAtMillis = { _, _ -> Long.MAX_VALUE },
+            nowMillis = { testScheduler.currentTime },
+        )
+        controller.load()
+
+        controller.loadAfterOffline()
+
+        assertEquals(1, calls)
     }
 
     @Test

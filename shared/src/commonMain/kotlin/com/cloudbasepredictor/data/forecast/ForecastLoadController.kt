@@ -126,6 +126,11 @@ class ForecastLoadController<T : Any>(
         mutableState.update { it.copy(value = saved) }
     }
 
+    /** Call when the network is back: loads once what failed without it, and nothing else. */
+    suspend fun loadAfterOffline() {
+        if (mutableState.value.error == ForecastLoadError.Offline) unaskedLoad { load() }
+    }
+
     /** Run in the platform lifecycle scope; leaving the target cancels delays and active requests. */
     suspend fun runAutoRefresh() {
         scheduledRefresh.filterNotNull().collectLatest { schedule ->

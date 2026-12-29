@@ -58,6 +58,38 @@ export async function exerciseOffline(client, origin, appUrl, apiMocks) {
     "foehn strip after Retry",
   );
 
+  // The same without a tap: the forecast loads once when the browser has its network again, and not again at the
+  // next return, when it is there.
+  await client.send("Page.navigate", { url: "about:blank" });
+  await waitForExpression(client, `location.href === "about:blank"`, config.browser.interactionTimeoutMillis, "leave app");
+  await client.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });
+  apiMocks.offline = true;
+  await client.send("Page.navigate", { url: `${appUrl}${SHAREABLE_HASH}` });
+  await waitForAccessibility(
+    client,
+    (nodes) => nodes.some((node) => node.name.trim() === FORECAST_LOAD_ERROR),
+    config.browser.forecastReadyTimeoutMillis,
+    "offline forecast error before the network returns",
+  );
+  apiMocks.offline = false;
+  const requestsBeforeReturn = apiMocks.forecastRequests;
+  const returnNetwork = async () => {
+    for (const offline of [true, false]) {
+      await client.send("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await delay(300);
+    }
+  };
+  await returnNetwork();
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "forecast after the network returned");
+  await returnNetwork();
+  await delay(1_500);
+  offlineState.requestsAfterReturn = apiMocks.forecastRequests - requestsBeforeReturn;
+  check(
+    "the return of the network loads the open forecast once",
+    offlineState.requestsAfterReturn === 1,
+    String(offlineState.requestsAfterReturn),
+  );
+
   // A forecast saved three hours ago is due for a refresh. Without a network the page must still
   // show it with its age, marked as outdated, and say so when the user refreshes in vain.
   const leaveApp = async () => {
