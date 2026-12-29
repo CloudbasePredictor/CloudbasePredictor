@@ -927,8 +927,11 @@ private class MapLibreBinding(
             val point = eventLngLat(event)
             onMapClick(PlaceLocation(latitude = point.lat, longitude = point.longitude))
         }
-        // A double click zooms and chooses no place. The second tap of a finger only shows by its zoom.
-        subscriptions += listOf("dblclick", "zoomstart").map { type -> createdMap.on(type) { waitingTap?.cancel() } }
+        // The next press wins, which can drag the map; its own click waits anew. A double click zooms and chooses no
+        // place; the second tap of a finger only shows by its zoom.
+        subscriptions += listOf("mousedown", "touchstart", "dblclick", "zoomstart").map { type ->
+            createdMap.on(type) { waitingTap?.cancel() }
+        }
         subscriptions += createdMap.on("error") {
             hasTileSinceError = false
             status.showMapError(strings.mapProviderError)

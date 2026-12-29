@@ -1,16 +1,73 @@
 import { forecastUrl, mapBounds, openWithFavorites, recentLatitudes, waitForForecastReady, waitForMap } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { MOCK_LOCATION, USER_STATE_STORAGE_KEY, config } from "../lib/config.mjs";
-import { clickPoint, dragMouse, evaluate, waitForExpression } from "../lib/page.mjs";
+import { clickPoint, dragMouse, evaluate, sendTouch, waitForExpression } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
+
+const readPlace = (client) => evaluate(client, `(() => {
+  const parameters = new URLSearchParams(location.hash.split("?")[1]);
+  return { latitude: Number(parameters.get("lat")), longitude: Number(parameters.get("lon")) };
+})()`);
+
+/** Until the map rests on the place of the forecast. */
+async function waitForRestingMap(client) {
+  await waitForExpression(client, `(() => {
+    const { strings } = JSON.parse(localStorage.getItem(${JSON.stringify(USER_STATE_STORAGE_KEY)}));
+    const parameters = new URLSearchParams(location.hash.split("?")[1]);
+    return Math.abs(strings.map_camera_latitude - parameters.get("lat")) < 0.0001 &&
+      Math.abs(strings.map_camera_longitude - parameters.get("lon")) < 0.0001;
+  })()`, config.browser.interactionTimeoutMillis, "map on the place of the forecast");
+}
+
+/** A drag right after a tap moves the map all the way, and the forecast opens where the map then is, not at the tap. */
+async function dragRightAfterTap(client, input) {
+  const { x, y, width, height } = await mapBounds(client);
+  const tap = { x: x + width / 2 - 110, y: y + height / 2 + 70 };
+  const from = { x: x + width / 2 + 60, y: y + height / 2 + 100 };
+  const distance = 120;
+  const to = { x: from.x - distance, y: from.y };
+  await waitForRestingMap(client);
+  const zoom = await readZoom(client);
+  const hash = await evaluate(client, "location.hash");
+  const before = await readPlace(client);
+  if (input === "mouse") {
+    await clickPoint(client, tap);
+    await delay(80);
+    await dragMouse(client, from, to);
+  } else {
+    await sendTouch(client, "touchStart", [tap]);
+    await sendTouch(client, "touchEnd", []);
+    await delay(80);
+    await sendTouch(client, "touchStart", [from]);
+    for (let step = 1; step <= 8; step++) {
+      await delay(40);
+      await sendTouch(client, "touchMove", [{ x: from.x + ((to.x - from.x) * step) / 8, y: from.y }]);
+    }
+    // Rest before the release so the map does not glide on.
+    await delay(300);
+    await sendTouch(client, "touchEnd", []);
+  }
+  const { interactionTimeoutMillis } = config.browser;
+  await waitForExpression(client, `location.hash !== ${JSON.stringify(hash)}`, interactionTimeoutMillis, `place after the ${input}`);
+  await waitForRestingMap(client);
+  const after = await readPlace(client);
+  const moved = ((after.longitude - before.longitude) * 512 * 2 ** zoom) / 360;
+  check(
+    `a drag right after a tap beside a forecast wins over the tap (${input})`,
+    Math.abs(moved - distance) < 15 && Math.abs(after.latitude - before.latitude) < 0.002,
+    JSON.stringify({ before, after, moved }),
+  );
+}
+
+const readZoom = (client) => evaluate(
+  client,
+  `Number(JSON.parse(localStorage.getItem(${JSON.stringify(USER_STATE_STORAGE_KEY)})).strings.map_camera_zoom)`,
+);
 
 /** A double click beside the pin zooms in around its point as the wheel does; that point is not chosen as the place. */
 async function zoomByDoubleClick(client) {
-  const readState = () => evaluate(client, `(() => {
-    const parameters = new URLSearchParams(location.hash.split("?")[1]);
-    const { strings } = JSON.parse(localStorage.getItem(${JSON.stringify(USER_STATE_STORAGE_KEY)}));
-    return { longitude: Number(parameters.get("lon")), zoom: Number(strings.map_camera_zoom) };
-  })()`);
+  const readState = async () => ({ ...await readPlace(client), zoom: await readZoom(client) });
+  await waitForRestingMap(client);
   const before = await readState();
   const { x, y, width, height } = await mapBounds(client);
   const offset = 120;
@@ -110,5 +167,7 @@ export async function exerciseMapMoves(client, appUrl, apiMocks) {
   const backAfterLimit = await historyState();
   check("the browser goes back to the place before the refused moves", backAfterLimit.url === beforeMoves.url, JSON.stringify(backAfterLimit));
   await zoomByDoubleClick(client);
+  await dragRightAfterTap(client, "mouse");
+  await dragRightAfterTap(client, "finger");
   apiMocks.location = MOCK_LOCATION;
 }

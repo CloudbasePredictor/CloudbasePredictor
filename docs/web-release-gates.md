@@ -319,7 +319,8 @@ The browser gate verifies:
 - the app and its address bar after the browser refused history calls, as Safari does
   after 100 of them in 10 seconds, also for a page that is left meanwhile and for moves of
   the map, which still share one entry;
-- a double click on the map beside a forecast zooms in and does not choose its point;
+- a double click on the map beside a forecast zooms in and does not choose its point, and
+  a drag right after a tap there, with the mouse or a finger, wins over the tap;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
   and recent places opened in two tabs, and the message that a favorite was not stored;
 - the days half an hour after midnight at the forecast location, while the browser is still
