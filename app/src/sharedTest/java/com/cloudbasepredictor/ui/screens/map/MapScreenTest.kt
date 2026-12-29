@@ -85,7 +85,7 @@ class MapScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Altitude 2972 ft").assertExists()
+        composeRule.onNodeWithText("5797 ft · paragliding, hang gliding").assertExists()
     }
 
     @Test

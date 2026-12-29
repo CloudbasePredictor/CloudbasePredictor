@@ -14,19 +14,43 @@ data class LaunchSiteName(
     val countryCode: String?,
 )
 
+/** A further name of a launch site, with its form for search ([foldForSearch]). */
+internal class LaunchSiteOtherName(val name: String, val folded: String)
+
 /**
  * The name index `names.tsv` of the launch-site snapshot, built in the repository launch-sites:
  * every named site of the snapshot with its coordinates. The file names its source and licence in its header,
  * as the manifest does; they are kept in [attribution] for the screens that credit the data.
  *
  * The names are folded for search ([foldForSearch]) once, while parsing, and kept in [foldedNames] in the
- * order of [entries].
+ * order of [entries]. [otherNames] has the further names of a site by its place in [entries].
  */
 class LaunchSiteNameIndex private constructor(
     val attribution: LaunchSiteSnapshotAttribution,
     val entries: List<LaunchSiteName>,
     internal val foldedNames: List<String>,
+    internal val otherNames: Map<Int, List<LaunchSiteOtherName>> = emptyMap(),
 ) {
+    /**
+     * This index with the names of [text], the file `other-names.tsv`: one row of a site id and a name for each. A
+     * row of an unknown site is skipped. Another text, such as an error page, throws [IllegalArgumentException].
+     */
+    fun withOtherNames(text: String): LaunchSiteNameIndex {
+        val lines = text.lineSequence().iterator()
+        require(lines.hasNext() && lines.next() == OTHER_NAMES_HEADER) { "Not a list of other launch-site names." }
+        val positions = HashMap<String, Int>(entries.size * 2)
+        entries.forEachIndexed { position, site -> positions[site.id] = position }
+        val names = HashMap<Int, List<LaunchSiteOtherName>>()
+        for (line in lines) {
+            val position = positions[line.substringBefore(SEPARATOR)]
+            val name = line.substringAfter(SEPARATOR, missingDelimiterValue = "").trim()
+            if (position != null && name.isNotEmpty()) {
+                names[position] = names[position].orEmpty() + LaunchSiteOtherName(name, name.foldForSearch())
+            }
+        }
+        return LaunchSiteNameIndex(attribution, entries, foldedNames, names)
+    }
+
     companion object {
         const val FORMAT = "launch-site-names"
         const val VERSION = 1
@@ -89,6 +113,7 @@ class LaunchSiteNameIndex private constructor(
         }
 
         private const val SEPARATOR = '\t'
+        private const val OTHER_NAMES_HEADER = "id\tname"
         private const val SOURCE_PREFIX = "#source\t"
         private const val LICENSE_PREFIX = "#license\t"
         private const val COLUMN_COUNT = 5

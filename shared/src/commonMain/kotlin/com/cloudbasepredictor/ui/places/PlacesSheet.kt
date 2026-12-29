@@ -279,6 +279,7 @@ private fun PlaceSheetRowItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                row.status?.let { LaunchSiteStatusChip(it) }
                 Text(
                     text = row.detail,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

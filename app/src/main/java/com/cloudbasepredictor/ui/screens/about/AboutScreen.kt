@@ -53,6 +53,7 @@ import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
+import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.ui.components.readableContentWidth
 import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -64,7 +65,6 @@ private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/Cloud
 private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
 private const val OPEN_METEO_URL = "https://open-meteo.com"
 private const val CC_BY_4_URL = "https://creativecommons.org/licenses/by/4.0/"
-private const val PARAGLIDINGEARTH_URL = "https://paragliding.earth"
 private const val OPENFREEMAP_URL = "https://openfreemap.org"
 private const val OPENTOPOMAP_URL = "https://opentopomap.org/about"
 private const val OPENMAPTILES_URL = "https://openmaptiles.org"
@@ -254,12 +254,23 @@ fun AboutScreen(
                 DataSourceGroup(
                     label = stringResource(R.string.about_launch_sites_label),
                     content = {
+                        LaunchSiteSources.all.forEach { source ->
+                            ProviderBlock(
+                                primaryLink = DataSourceLink(title = source.name, url = source.url),
+                                relatedLinks = listOf(DataSourceLink(title = source.licence, url = source.licenceUrl)),
+                                linkColor = linkColor,
+                                onOpenUrl = ::openUrl,
+                            )
+                        }
                         ProviderBlock(
                             primaryLink = DataSourceLink(
-                                title = stringResource(R.string.about_paraglidingearth),
-                                url = PARAGLIDINGEARTH_URL,
+                                title = LaunchSiteSources.LICENCE,
+                                url = LaunchSiteSources.LICENCE_URL,
                             ),
-                            detail = stringResource(R.string.about_paraglidingearth_detail),
+                            relatedLinks = listOf(
+                                DataSourceLink(LaunchSiteSources.NOTICE_NAME, LaunchSiteSources.NOTICE_URL),
+                            ),
+                            detail = stringResource(R.string.about_launch_sites_detail),
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )

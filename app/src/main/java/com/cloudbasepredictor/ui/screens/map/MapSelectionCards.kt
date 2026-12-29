@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -39,7 +38,6 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.components.readableContentWidth
-import com.cloudbasepredictor.ui.places.formatSiteAltitude
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import java.util.Locale
@@ -95,136 +93,6 @@ internal fun MapSelectionCards(
             }
         }
     }
-}
-
-@Composable
-internal fun LaunchSiteCard(
-    launchSite: ParaglidingLaunchSite,
-    favoritePlace: SavedPlace? = null,
-    onOpenForecast: (() -> Unit)?,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
-) {
-    val cardDisplay = launchSiteCardDisplay(
-        launchSite = launchSite,
-        favoritePlace = favoritePlace,
-    )
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
-    ) {
-        // The name and the details scroll on a short screen or at a large font scale; the buttons stay
-        // visible.
-        SelectionCardContent(
-            spacing = LAUNCH_SITE_CARD_SPACING,
-            onDismiss = onDismiss,
-            onOpenForecast = onOpenForecast,
-        ) {
-            SelectionCardTitle(title = cardDisplay.title)
-            cardDisplay.originalName?.let { originalName ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_original_name_format, originalName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = stringResource(R.string.map_launch_site_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-
-            launchSite.altitudeMeters?.let { altitudeMeters ->
-                Text(
-                    text = stringResource(
-                        R.string.map_launch_site_altitude_format,
-                        formatSiteAltitude(altitudeMeters, altitudeUnit),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.windSummary()?.let { windSummary ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_wind_format, windSummary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.activities.takeIf { it.isNotEmpty() }?.let { activities ->
-                Text(
-                    text = stringResource(
-                        R.string.map_launch_site_activity_format,
-                        activities.joinToString(", "),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.landingName?.let { landingName ->
-                Text(
-                    text = stringResource(R.string.map_launch_site_landing_format, landingName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            launchSite.cardDescription()?.let { description ->
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                )
-            }
-
-            Text(
-                text = String.format(
-                    Locale.US,
-                    stringResource(R.string.coordinates_lat_lon_format),
-                    launchSite.latitude,
-                    launchSite.longitude,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Text(
-                text = stringResource(R.string.map_launch_site_data_attribution),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-internal data class LaunchSiteCardDisplay(
-    val title: String,
-    val originalName: String?,
-)
-
-internal fun launchSiteCardDisplay(
-    launchSite: ParaglidingLaunchSite,
-    favoritePlace: SavedPlace?,
-): LaunchSiteCardDisplay {
-    val launchSiteName = launchSite.name.trim()
-    val favoriteName = favoritePlace?.name?.trim()?.takeIf { name -> name.isNotEmpty() }
-    if (favoriteName == null || favoriteName == launchSiteName) {
-        return LaunchSiteCardDisplay(
-            title = launchSite.name,
-            originalName = null,
-        )
-    }
-    return LaunchSiteCardDisplay(
-        title = favoriteName,
-        originalName = launchSite.name,
-    )
 }
 
 /**
@@ -385,32 +253,41 @@ private fun SelectionCardTitle(
 }
 
 /**
- * The [details] of a card, first the name, above its buttons. Where the card is too short for the buttons
- * under the first line of the name, as in the lowest map under the forecast, a lone Close button stands
- * beside the details, so the name keeps that line. Two buttons beside the name would leave it too little
- * width.
+ * The [details] of a card between its [header] and [footer], above its buttons. The details scroll on a short screen or
+ * at a large font scale; in a lower card the header and the footer scroll with them, so that the buttons stay visible.
+ * Where the card is too short for the buttons under the first line of the name, as in the lowest map under the
+ * forecast, a lone Close button stands beside the details, so the name keeps that line. Two buttons beside the name
+ * would leave it too little width.
  */
 @Composable
-private fun SelectionCardContent(
+internal fun SelectionCardContent(
     spacing: Dp,
     onDismiss: () -> Unit,
     onOpenForecast: (() -> Unit)?,
+    header: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {},
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val stackedHeight = selectionCardStackedMinHeight(spacing)
+    val pinnedHeight = PINNED_HEADER_CARD_HEIGHT * LocalDensity.current.fontScale
     BoxWithConstraints {
+        val isPinned = !constraints.hasBoundedHeight || maxHeight >= pinnedHeight
+        val scrolling = @Composable { scrollModifier: Modifier ->
+            Column(
+                modifier = scrollModifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(spacing),
+            ) {
+                if (!isPinned) header()
+                details()
+                if (!isPinned) footer()
+            }
+        }
         if (onOpenForecast == null && constraints.hasBoundedHeight && maxHeight < stackedHeight) {
             Row(
                 modifier = Modifier.padding(SELECTION_CARD_PADDING),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(spacing),
-                    content = details,
-                )
+                scrolling(Modifier.weight(1f))
                 SelectionCardActions(onDismiss = onDismiss, onOpenForecast = onOpenForecast, isBesideDetails = true)
             }
         } else {
@@ -418,21 +295,19 @@ private fun SelectionCardContent(
                 modifier = Modifier.padding(SELECTION_CARD_PADDING),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(spacing),
-                    content = details,
-                )
+                if (isPinned) header()
+                scrolling(Modifier.weight(1f, fill = false))
+                if (isPinned) footer()
                 SelectionCardActions(onDismiss = onDismiss, onOpenForecast = onOpenForecast)
             }
         }
     }
 }
 
+/** From this height, at the normal font, the header and the footer leave the details room to scroll between them. */
+private val PINNED_HEADER_CARD_HEIGHT = 320.dp
 private val SELECTION_CARD_PADDING = 16.dp
-private val LAUNCH_SITE_CARD_SPACING = 8.dp
+internal val LAUNCH_SITE_CARD_SPACING = 8.dp
 private val POINT_CARD_SPACING = 10.dp
 
 /** The larger spacing of the two cards, so that a least height without [spacing] holds either card. */
@@ -483,38 +358,6 @@ private fun SelectionCardActions(
     }
 }
 
-@Composable
-private fun ParaglidingLaunchSite.windSummary(): String? {
-    if (orientations.isEmpty()) return null
-    val best = orientations.filter { it.rating >= 2 }.map { it.direction }
-    val possible = orientations.filter { it.rating == 1 }.map { it.direction }
-    return when {
-        best.isNotEmpty() && possible.isNotEmpty() -> {
-            stringResource(
-                R.string.map_launch_site_wind_best_possible,
-                best.joinToString(", "),
-                possible.joinToString(", "),
-            )
-        }
-        best.isNotEmpty() -> best.joinToString(", ")
-        possible.isNotEmpty() -> possible.joinToString(", ")
-        else -> null
-    }
-}
-
-private fun ParaglidingLaunchSite.cardDescription(): String? {
-    val text = listOfNotNull(description, weather, flightRules).firstOrNull { it.isNotBlank() } ?: return null
-    return text.shortenForCard(maxLength = 220)
-}
-
-private fun String.shortenForCard(maxLength: Int): String {
-    if (length <= maxLength) return this
-    return take(maxLength)
-        .trimEnd()
-        .trimEnd('.', ',', ';', ':')
-        .plus("...")
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun SelectedPointCardPreview() {
@@ -535,32 +378,6 @@ private fun TappedPointCardPreview() {
             selectedPlace = PreviewData.tappedPoint,
             onOpenForecast = {},
             onDismiss = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun LaunchSiteCardPreview() {
-    CloudbasePredictorTheme {
-        LaunchSiteCard(
-            launchSite = PreviewData.paraglidingLaunchSite,
-            onOpenForecast = {},
-            onDismiss = {},
-        )
-    }
-}
-
-/** As in the lowest map under the forecast: the buttons stand beside the name. */
-@Preview(showBackground = true)
-@Composable
-private fun ShortLaunchSiteCardPreview() {
-    CloudbasePredictorTheme {
-        LaunchSiteCard(
-            launchSite = PreviewData.paraglidingLaunchSite,
-            onOpenForecast = null,
-            onDismiss = {},
-            modifier = Modifier.height(80.dp),
         )
     }
 }

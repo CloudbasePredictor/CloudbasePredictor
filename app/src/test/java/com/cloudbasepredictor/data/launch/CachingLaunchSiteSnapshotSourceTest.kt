@@ -18,6 +18,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -29,6 +30,7 @@ class CachingLaunchSiteSnapshotSourceTest {
     @get:Rule
     val cacheFolder = TemporaryFolder()
 
+    private val retiredCache by lazy { cacheFolder.newFolder("format-1") }
     private val json = Json { ignoreUnknownKeys = true }
     private val server = FakeSnapshotServer()
     private val refreshJob = SupervisorJob()
@@ -38,14 +40,14 @@ class CachingLaunchSiteSnapshotSourceTest {
     fun offlineAfterBrowsing_reusesStoredManifestAndTiles() = runBlocking {
         server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")))
         val online = source()
-        online.loadTile(online.loadManifest().tiles.single())
+        online.loadTile(online.loadManifest().launches.tiles.single())
 
         server.offline = true
         val offline = source()
         val manifest = offline.loadManifest()
 
-        assertEquals("v1", manifest.datasetId)
-        assertEquals("Beatenberg", offline.loadTile(manifest.tiles.single()).siteNames().single())
+        assertEquals("v1", manifest.launches.datasetId)
+        assertEquals("Beatenberg", offline.loadTile(manifest.launches.tiles.single()).siteNames().single())
     }
 
     @Test
@@ -53,19 +55,59 @@ class CachingLaunchSiteSnapshotSourceTest {
         val berlin = BERLIN to tileJson("Teufelsberg")
         server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg"), berlin))
         val first = source()
-        first.loadManifest().tiles.forEach { first.loadTile(it) }
+        first.loadManifest().launches.tiles.forEach { first.loadTile(it) }
 
         server.publish(dataset = "v2", tiles = mapOf(ALPS to tileJson("Niederhorn"), berlin))
         val second = source()
         val manifest = second.loadManifest()
-        val alps = second.loadTile(manifest.tiles.first { it.path == ALPS })
-        second.loadTile(manifest.tiles.first { it.path == BERLIN })
+        val alps = second.loadTile(manifest.launches.tiles.first { it.path == ALPS })
+        second.loadTile(manifest.launches.tiles.first { it.path == BERLIN })
 
         assertEquals("\"v1\"", server.lastIfNoneMatch)
-        assertEquals("v2", manifest.datasetId)
+        assertEquals("v2", manifest.launches.datasetId)
         assertEquals(listOf("Niederhorn"), alps.siteNames())
         assertEquals(2, server.tileRequests.count { it == ALPS })
         assertEquals(1, server.tileRequests.count { it == BERLIN })
+    }
+
+    @Test
+    fun unchangedTile_isNotDownloadedAgain() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"), BERLIN to tileJson("Teufelsberg"))
+        server.publish(dataset = "v2", tiles = tiles)
+        // The APK holds one of the two tiles, with an older manifest.
+        val bundled = bundledSnapshot("v1", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Beatenberg"))
+
+        repeat(2) { source(bundled).run { loadManifest().launches.tiles.forEach { loadTile(it) } } }
+
+        assertEquals(listOf(BERLIN), server.tileRequests)
+        assertEquals("one manifest for each start", 2, server.manifestRequests)
+    }
+
+    @Test
+    fun aManifestOfAnotherFormatOrWithoutTiles_leavesTheLocalCopyInUse() = runBlocking {
+        server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")))
+        source().loadManifest()
+
+        server.publish(dataset = "v2", tiles = emptyMap())
+        assertEquals("v1", source().loadManifest().launches.datasetId)
+        server.publish(dataset = "v3", tiles = mapOf(ALPS to tileJson("Niederhorn")), schemaVersion = 3)
+        assertEquals("v1", source().loadManifest().launches.datasetId)
+        val bundled = bundledSnapshot("v2", mapOf(ALPS to tileJson("Bundled")), namesTsv("Bundled"))
+        val manifest = source(bundled).loadManifest()
+        assertEquals("the newer local copy", "v2", manifest.launches.datasetId)
+    }
+
+    @Test
+    fun theCacheOfTheEarlierFormat_isDeletedAndNothingElse() = runBlocking {
+        File(retiredCache, "tiles/68").mkdirs()
+        File(retiredCache, "tiles/68/93.json").writeText("{}")
+        val other = cacheFolder.newFile("other.txt")
+        server.publish(dataset = "v2", tiles = mapOf(ALPS to tileJson("Beatenberg")))
+
+        source().loadManifest()
+
+        assertFalse(retiredCache.exists())
+        assertTrue(other.exists())
     }
 
     @Test
@@ -74,8 +116,8 @@ class CachingLaunchSiteSnapshotSourceTest {
         val manifest = source().loadManifest()
         server.publish(dataset = "v2", tiles = mapOf(ALPS to tileJson("Niederhorn")))
 
-        val first = source().loadTile(manifest.tiles.single())
-        source().loadTile(manifest.tiles.single())
+        val first = source().loadTile(manifest.launches.tiles.single())
+        source().loadTile(manifest.launches.tiles.single())
 
         assertEquals(listOf("Niederhorn"), first.siteNames())
         assertEquals(2, server.tileRequests.count { it == ALPS })
@@ -93,8 +135,8 @@ class CachingLaunchSiteSnapshotSourceTest {
 
         val manifest = source.loadManifest()
 
-        assertEquals("bundled", manifest.datasetId)
-        assertEquals(listOf("Beatenberg"), source.loadTile(manifest.tiles.single()).siteNames())
+        assertEquals("bundled", manifest.launches.datasetId)
+        assertEquals(listOf("Beatenberg"), source.loadTile(manifest.launches.tiles.single()).siteNames())
     }
 
     @Test
@@ -103,7 +145,7 @@ class CachingLaunchSiteSnapshotSourceTest {
         server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
         val source = source(bundledSnapshot("v1", tiles, namesTsv("Beatenberg")))
 
-        val index = source.loadNameIndex(source.loadManifest().nameIndex)
+        val index = source.loadNameIndex(source.loadManifest().launches)
         awaitRefresh()
 
         assertEquals(listOf("Beatenberg"), index?.siteNames())
@@ -128,6 +170,7 @@ class CachingLaunchSiteSnapshotSourceTest {
         val next = source(bundled).loadLocalNameIndex()
 
         assertEquals("the stored copy is newer than the bundled one", listOf("Beatenberg"), next?.siteNames())
+        assertEquals(otherNamesTsv(namesTsv("Beatenberg")), File(cacheFolder.root, "other-names.tsv").readText())
         assertEquals(1, server.tileRequests.count { it == NAMES })
     }
 
@@ -136,7 +179,7 @@ class CachingLaunchSiteSnapshotSourceTest {
         server.offline = true
         val source = source(bundledSnapshot("bundled", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Beatenberg")))
 
-        val index = source.loadNameIndex(source.loadManifest().nameIndex)
+        val index = source.loadNameIndex(source.loadManifest().launches)
 
         assertEquals(listOf("Beatenberg"), index?.siteNames())
     }
@@ -151,9 +194,9 @@ class CachingLaunchSiteSnapshotSourceTest {
         val upgraded = source(bundledSnapshot("v1", tiles, namesTsv("Beatenberg")))
 
         val manifest = upgraded.loadManifest()
-        val index = upgraded.loadNameIndex(manifest.nameIndex)
+        val index = upgraded.loadNameIndex(manifest.launches)
 
-        assertEquals(null, manifest.nameIndex)
+        assertEquals(null, manifest.launches.names)
         assertEquals(listOf("Beatenberg"), index?.siteNames())
     }
 
@@ -164,13 +207,13 @@ class CachingLaunchSiteSnapshotSourceTest {
         val manifest = source().loadManifest()
         server.namesBody = "<!DOCTYPE html><title>Hut Wi-Fi login</title>"
 
-        val withoutLocalCopy = runCatching { source().loadNameIndex(manifest.nameIndex) }
+        val withoutLocalCopy = runCatching { source().loadNameIndex(manifest.launches) }
         val withBundled = source(bundledSnapshot("v0", tiles, namesTsv("Old name"))).loadLocalNameIndex()
         awaitRefresh()
 
         assertEquals(IllegalArgumentException::class, withoutLocalCopy.exceptionOrNull()?.let { it::class })
         assertEquals(listOf("Old name"), withBundled?.siteNames())
-        assertFalse("the portal page is never stored", File(cacheFolder.root, NAMES).exists())
+        assertFalse("the portal page is never stored", File(cacheFolder.root, STORED_NAMES).exists())
     }
 
     @Test
@@ -197,7 +240,7 @@ class CachingLaunchSiteSnapshotSourceTest {
         val manifest = source.loadManifest()
         awaitRefresh()
 
-        assertEquals("v1", manifest.datasetId)
+        assertEquals("v1", manifest.launches.datasetId)
         assertEquals(1, server.manifestRequests)
     }
 
@@ -205,7 +248,7 @@ class CachingLaunchSiteSnapshotSourceTest {
     fun nameIndex_aNewerBundledIndexWinsOverAnOlderStoredOne() = runBlocking {
         server.offline = true
         val bundled = bundledSnapshot("2026-12-01", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Bundled"))
-        File(cacheFolder.root, NAMES).writeText(namesTsv("Stored"))
+        File(cacheFolder.root, STORED_NAMES).writeText(namesTsv("Stored"))
 
         File(cacheFolder.root, NAMES_DATE).writeText("2026-10-19")
         val olderStored = source(bundled).loadLocalNameIndex()
@@ -221,6 +264,7 @@ class CachingLaunchSiteSnapshotSourceTest {
             mapOf(
                 "manifest.json" to manifestJson(dataset, tiles, names).encodeToByteArray(),
                 NAMES to names.encodeToByteArray(),
+                OTHER_NAMES to otherNamesTsv(names).encodeToByteArray(),
             )
         return BundledLaunchSiteSnapshot { files[it] }
     }
@@ -233,14 +277,14 @@ class CachingLaunchSiteSnapshotSourceTest {
             cacheDir = cacheFolder.root,
             bundled = bundled,
             refreshScope = refreshScope,
+            retiredCacheDir = retiredCache,
         )
 
     private suspend fun awaitRefresh() = refreshJob.children.toList().joinAll()
 
     private fun LaunchSiteNameIndex.siteNames() = entries.map { it.name }
 
-    private fun com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection.siteNames() =
-        features.mapNotNull { it.properties?.name }
+    private fun LaunchSiteTileFile.siteNames() = launches.map { it.name }
 
     private class FakeSnapshotServer {
         var offline = false
@@ -254,10 +298,11 @@ class CachingLaunchSiteSnapshotSourceTest {
         private var manifest = ""
         private var tiles = emptyMap<String, String>()
 
-        fun publish(dataset: String, tiles: Map<String, String>, names: String? = null) {
+        fun publish(dataset: String, tiles: Map<String, String>, names: String? = null, schemaVersion: Int = 2) {
             this.dataset = dataset
-            this.tiles = if (names == null) tiles else tiles + (NAMES to names)
+            this.tiles = if (names == null) tiles else tiles + (NAMES to names) + (OTHER_NAMES to otherNamesTsv(names))
             manifest = manifestJson(dataset, tiles, names)
+                .replace("\"schemaVersion\":2", "\"schemaVersion\":$schemaVersion")
         }
 
         val engine = MockEngine { request ->
@@ -279,11 +324,13 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     private companion object {
-        const val BASE_PATH = "/data/launch-sites/"
+        const val BASE_PATH = "/v2/combined-by-sa/"
         const val BASE_URL = "https://snapshot.test$BASE_PATH"
-        const val ALPS = "tiles/68/93.json"
-        const val BERLIN = "tiles/71/96.json"
-        const val NAMES = "names.tsv"
+        const val ALPS = "launches/68/93.json"
+        const val BERLIN = "launches/71/96.json"
+        const val NAMES = "launches/names.tsv"
+        const val OTHER_NAMES = "launches/other-names.tsv"
+        const val STORED_NAMES = "names.tsv"
         const val NAMES_DATE = "names.generatedAt"
         const val LOCAL_ANSWER_BUDGET_MILLIS = 2_000L
         const val POLL_MILLIS = 10L
@@ -291,17 +338,23 @@ class CachingLaunchSiteSnapshotSourceTest {
         fun namesTsv(name: String): String =
             "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n$name\t46.7\t7.8\tch\t$name\n"
 
+        /** One other name for the site of [names]. */
+        fun otherNamesTsv(names: String): String =
+            names.lines().dropLast(1).last().substringBefore('\t').let { "id\tname\n$it\t$it Nord\n" }
+
         fun tileJson(name: String): String =
-            """{"features":[{"id":"$name","geometry":{"coordinates":[7.8,46.7]},""" +
-                """"properties":{"pge_site_id":"$name","name":"$name"}}]}"""
+            """{"launches":[{"id":"$name","name":"$name","lat":46.7,"lon":7.8}]}"""
 
         fun manifestJson(dataset: String, tiles: Map<String, String>, names: String? = null): String {
             val entries = tiles.entries.joinToString(",") { (path, body) ->
                 """{"path":"$path","sha256":"${sha256(body)}","south":46,"west":6,"north":48,"east":8}"""
             }
-            val nameIndex = names?.let { ""","nameIndex":{"path":"$NAMES","sha256":"${sha256(it)}"}""" }.orEmpty()
-            return """{"schemaVersion":1,"datasetId":"$dataset","generatedAt":"$dataset"""" +
-                """$nameIndex,"tiles":[$entries]}"""
+            val nameFiles = names?.let {
+                """"names":{"path":"$NAMES","sha256":"${sha256(it)}"},""" +
+                    """"otherNames":{"path":"$OTHER_NAMES","sha256":"${sha256(otherNamesTsv(it))}"},"""
+            }.orEmpty()
+            return """{"schemaVersion":2,"generatedAt":"$dataset",""" +
+                """"launches":{"datasetId":"$dataset",$nameFiles"tiles":[$entries]}}"""
         }
 
         fun sha256(body: String): String = MessageDigest.getInstance("SHA-256")

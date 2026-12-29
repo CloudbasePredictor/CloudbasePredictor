@@ -38,6 +38,8 @@ internal fun englishPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             yesterday = "yesterday, %s",
             bestDirections = "best %s",
             town = "Town",
+            restricted = "Restricted",
+            closed = "Closed",
         ),
         search = MapSearchStrings(
             placeholder = "Search places",
@@ -79,6 +81,8 @@ internal fun germanPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
             yesterday = "gestern, %s",
             bestDirections = "am besten %s",
             town = "Ort",
+            restricted = "Eingeschränkt",
+            closed = "Gesperrt",
         ),
         search = MapSearchStrings(
             placeholder = "Orte suchen",
@@ -120,6 +124,8 @@ internal fun spanishPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             yesterday = "ayer, %s",
             bestDirections = "mejor %s",
             town = "Localidad",
+            restricted = "Restringido",
+            closed = "Cerrado",
         ),
         search = MapSearchStrings(
             placeholder = "Buscar lugares",
@@ -161,6 +167,8 @@ internal fun frenchPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings
             yesterday = "hier, %s",
             bestDirections = "idéal %s",
             town = "Localité",
+            restricted = "Réglementé",
+            closed = "Fermé",
         ),
         search = MapSearchStrings(
             placeholder = "Rechercher des lieux",
@@ -202,6 +210,8 @@ internal fun portuguesePlacesSheetStrings(favorites: String) = WebPlacesSheetStr
             yesterday = "ontem, %s",
             bestDirections = "melhor %s",
             town = "Localidade",
+            restricted = "Restrito",
+            closed = "Fechado",
         ),
         search = MapSearchStrings(
             placeholder = "Procurar lugares",
@@ -243,6 +253,8 @@ internal fun russianPlacesSheetStrings(favorites: String) = WebPlacesSheetString
             yesterday = "вчера, %s",
             bestDirections = "лучше всего %s",
             town = "Населённый пункт",
+            restricted = "С ограничениями",
+            closed = "Закрыто",
         ),
         search = MapSearchStrings(
             placeholder = "Поиск мест",
@@ -284,6 +296,8 @@ internal fun georgianPlacesSheetStrings(favorites: String) = WebPlacesSheetStrin
             yesterday = "გუშინ, %s",
             bestDirections = "საუკეთესო %s",
             town = "დასახლება",
+            restricted = "შეზღუდული",
+            closed = "დახურული",
         ),
         search = MapSearchStrings(
             placeholder = "ადგილების ძებნა",
@@ -325,6 +339,8 @@ internal fun thaiPlacesSheetStrings(favorites: String) = WebPlacesSheetStrings(
             yesterday = "เมื่อวาน %s",
             bestDirections = "ดีที่สุด %s",
             town = "เมือง",
+            restricted = "มีข้อจำกัด",
+            closed = "ปิด",
         ),
         search = MapSearchStrings(
             placeholder = "ค้นหาสถานที่",
@@ -366,6 +382,8 @@ internal fun chinesePlacesSheetStrings(favorites: String) = WebPlacesSheetString
             yesterday = "昨天 %s",
             bestDirections = "最佳 %s",
             town = "城镇",
+            restricted = "受限",
+            closed = "已关闭",
         ),
         search = MapSearchStrings(
             placeholder = "搜索地点",

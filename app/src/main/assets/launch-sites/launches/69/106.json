@@ -1,0 +1,1 @@
+{"launches":[{"id":"pge:19630","kind":"winch","name":"Mlinok","lat":48.8705,"lon":33.6446,"elevation":55,"country":"UA","sports":["paragliding"],"wind":{"good":["SW","W","NW"],"bad":["N","NE","E","SE","S"]},"landings":["pge:landing-19630"],"links":[{"source":"pge","url":"http://www.paraglidingearth.com/?site=19630"}],"members":["pge:19630"],"from":{"*":"pge"}}]}

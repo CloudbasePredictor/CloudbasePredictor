@@ -37,6 +37,7 @@ import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.units.resolveDisplayUnits
+import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -137,6 +138,7 @@ internal actual fun WebMapDestination(
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
+        newLaunchSources = LaunchSiteSources.newNames(launchSites),
         altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
         showLaunchSites = showLaunchSites,
         showsNavigation = !LocalWindowLayout.current.hasNavigationRail,
@@ -508,6 +510,9 @@ private class MapLibreBinding(
     private var attributionButton: HTMLButtonElement? = null
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null
+
+    /** The sources of the shown launch sites that this version has no link for. */
+    private val newLaunchSources = document.createTextNode("")
     private var hasTileSinceError = false
     private var chipRow: WebMapChipRow? = null
     private val search = WebMapSearch(sheetCallbacks.search)
@@ -779,8 +784,13 @@ private class MapLibreBinding(
             setAttribute("data-testid", "launch-attribution")
             style.display = "none"
             appendChild(document.createTextNode(strings.launchSiteDataPrefix))
-            appendChild(domLink("ParaglidingEarth", PARAGLIDING_EARTH_HOME))
-            appendChild(document.createTextNode(strings.launchSiteLicenseSuffix))
+            LaunchSiteSources.all.forEachIndexed { index, source ->
+                if (index > 0) appendChild(document.createTextNode(", "))
+                appendChild(domLink(source.shortName, source.url))
+            }
+            appendChild(newLaunchSources)
+            appendChild(document.createTextNode(" · "))
+            appendChild(domLink(LaunchSiteSources.LICENCE, LaunchSiteSources.LICENCE_URL))
         }.also(credits::appendChild)
 
         (document.createElement("div") as HTMLDivElement).apply {
@@ -1045,6 +1055,7 @@ private class MapLibreBinding(
         if (nearMe != null) selectionCard.showNearMe(nearMe, state.nearMeStatus) else selectionCard.showSelection(state)
         attributionButton?.textContent = state.layer.attributionCompact
         attributionDetail?.textContent = state.layer.attributionFull
+        newLaunchSources.textContent = state.newLaunchSources.joinToString("") { ", $it" }
         launchAttribution?.style?.display = if (state.showLaunchSites) "block" else "none"
         chipRow?.showLaunchSites(state.showLaunchSites)
         root?.classList?.toggle("cloudbase-map-with-search", state.search != null)
@@ -1151,7 +1162,6 @@ private const val FAVORITE_MARKER_COLOR = "#ffc107"
 private const val LAUNCH_SITE_MARKER_COLOR = "#00796b"
 private const val LAUNCH_MARKER_CLASS = "cloudbase-launch-marker"
 private const val FAVORITE_MARKER_CLASS = "cloudbase-favorite-marker"
-internal const val PARAGLIDING_EARTH_HOME = "https://www.paragliding.earth"
 private const val INITIAL_MAP_ZOOM = 10.0
 private const val DEFAULT_MAP_ZOOM = 5.5
 private const val DEVICE_LOCATION_ZOOM = 12.0

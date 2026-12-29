@@ -6,7 +6,7 @@ import com.cloudbasepredictor.data.launch.DefaultLaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteName
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
-import com.cloudbasepredictor.data.launch.LaunchSiteNameIndexFile
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotAttribution
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
@@ -14,7 +14,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.remote.OpenMeteoGeocodingDataSource
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
+import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import com.cloudbasepredictor.data.search.TownSearchStatus
 import com.cloudbasepredictor.model.SavedPlace
@@ -78,14 +78,16 @@ class PlaceSearchWiringTest {
 
     private object LocalIndexSource : LaunchSiteSnapshotSource {
         override suspend fun loadManifest() = LaunchSiteSnapshotManifest(
-            tiles = listOf(
-                LaunchSiteSnapshotTile(path = "tiles/1/1.json", south = 47.0, west = 11.0, north = 48.0, east = 12.0),
+            launches = LaunchSiteSnapshotSection(
+                tiles = listOf(
+                    LaunchSiteSnapshotTile("launches/1/1.json", south = 47.0, west = 11.0, north = 48.0, east = 12.0),
+                ),
             ),
         )
 
-        override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = ParaglidingEarthFeatureCollection()
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = LaunchSiteTileFile()
 
-        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? = null
+        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? = null
 
         override suspend fun loadLocalNameIndex() = LaunchSiteNameIndex.of(
             listOf(LaunchSiteName("1", "Brauneck", 47.66, 11.52, "de")),

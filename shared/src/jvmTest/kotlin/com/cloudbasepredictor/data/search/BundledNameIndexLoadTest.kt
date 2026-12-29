@@ -39,12 +39,22 @@ class BundledNameIndexLoadTest {
             "Name index: ${file.length()} bytes, ${index.entries.size} names; parse and fold cold $coldParseTime, " +
                 "warm $warmParseTime; first query $firstQueryTime, next query $nextQueryTime",
         )
-        assertEquals("ParaglidingEarth", index.attribution.name)
-        assertEquals("CC BY-SA 3.0", index.attribution.license)
+        assertEquals("ParaglidingEarth, FFVL, HPGT flysteder", index.attribution.name)
+        assertEquals("CC BY-SA 4.0", index.attribution.license)
         assertTrue(index.entries.size > MINIMUM_NAMES, "${index.entries.size} names")
         assertEquals(DefaultPlaceSearch.MAX_LAUNCH_SITE_RESULTS, first.results.size)
         assertTrue(coldParseTime.inWholeMilliseconds < BUDGET_MILLIS, "parse took $coldParseTime")
         assertTrue(firstQueryTime.inWholeMilliseconds < BUDGET_MILLIS, "first query took $firstQueryTime")
+    }
+
+    @Test
+    fun theBundledOtherNamesFindTheirLaunch() = runBlocking {
+        val index = LaunchSiteNameIndex.parse(File(BUNDLED_INDEX_PATH).readText())
+            .withOtherNames(File(BUNDLED_OTHER_NAMES_PATH).readText())
+        val (id, names) = index.otherNames.entries.first()
+
+        val key = SearchQueryKey(names.first().name)
+        assertTrue(index.entries[id].id in index.search(key, null, 20).map { it.result.id }, names.first().name)
     }
 
     @Test
@@ -63,7 +73,8 @@ class BundledNameIndexLoadTest {
     }
 
     private companion object {
-        const val BUNDLED_INDEX_PATH = "../app/src/main/assets/launch-sites/names.tsv"
+        const val BUNDLED_INDEX_PATH = "../app/src/main/assets/launch-sites/launches/names.tsv"
+        const val BUNDLED_OTHER_NAMES_PATH = "../app/src/main/assets/launch-sites/launches/other-names.tsv"
         const val MINIMUM_NAMES = 10_000
         // Generous for a shared CI runner; a local run takes a fraction of it.
         const val BUDGET_MILLIS = 3_000L

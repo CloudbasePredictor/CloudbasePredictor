@@ -8,7 +8,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.cloudbasepredictor.data.place.RecentPlace
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.units.AltitudeUnit
-import com.cloudbasepredictor.model.LaunchSiteOrientation
+import com.cloudbasepredictor.model.LaunchSiteStatus
+import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.data.search.PlaceSearchResult
@@ -35,6 +36,8 @@ object PlacesSheetPreviewData {
         yesterday = "yesterday, %s",
         bestDirections = "best %s",
         town = "Town",
+        restricted = "Restricted",
+        closed = "Closed",
     )
 
     val strings = PlacesSheetStrings(
@@ -69,11 +72,14 @@ object PlacesSheetPreviewData {
     val mapCenter = PlaceLocation(latitude = 47.6650, longitude = 11.5300)
 
     val launchSites = listOf(
-        site("brauneck-sw", "Brauneck SW", 47.6650, 11.5180, 1520, "S" to 2, "SW" to 2, "W" to 1),
-        site("brauneck-n", "Brauneck Nord", 47.6680, 11.5230, 1500, "N" to 2, "NE" to 1),
-        site("blomberg", "Blomberg", 47.7330, 11.4930, 1200, "NE" to 2, "E" to 1),
-        site("wallberg", "Wallberg", 47.6640, 11.7920, 1620, "S" to 2, "SE" to 2),
-        site("jochberg", "Jochberg", 47.6200, 11.3830, 1565, "W" to 2),
+        site("brauneck-sw", "Brauneck SW", 47.6650, 11.5180, 1520, listOf("S", "SW"), listOf("W")),
+        site(
+            "brauneck-n", "Brauneck Nord", 47.6680, 11.5230, 1500,
+            listOf("N"), listOf("NE"), LaunchSiteStatus.RESTRICTED,
+        ),
+        site("blomberg", "Blomberg", 47.7330, 11.4930, 1200, listOf("NE"), listOf("E")),
+        site("wallberg", "Wallberg", 47.6640, 11.7920, 1620, listOf("SE", "S")),
+        site("jochberg", "Jochberg", 47.6200, 11.3830, 1565, listOf("W"), status = LaunchSiteStatus.CLOSED),
     )
 
     val launchSiteRows = launchSiteSheetRows(
@@ -184,14 +190,17 @@ object PlacesSheetPreviewData {
         latitude: Double,
         longitude: Double,
         altitudeMeters: Int,
-        vararg orientations: Pair<String, Int>,
+        good: List<String>,
+        possible: List<String> = emptyList(),
+        status: LaunchSiteStatus? = null,
     ) = ParaglidingLaunchSite(
         id = id,
         name = name,
         latitude = latitude,
         longitude = longitude,
         altitudeMeters = altitudeMeters,
-        orientations = orientations.map { (direction, rating) -> LaunchSiteOrientation(direction, rating) },
+        status = status,
+        wind = LaunchSiteWind(good, possible),
     )
 
     private const val DAY_MILLIS = 86_400_000L

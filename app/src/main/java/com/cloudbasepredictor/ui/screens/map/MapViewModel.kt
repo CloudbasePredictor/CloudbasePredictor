@@ -457,7 +457,7 @@ class MapViewModel @Inject constructor(
                 if (lastLaunchSiteBoundsKey == bounds.key) {
                     lastLaunchSiteBoundsKey = null
                 }
-                Timber.w(throwable, "Unable to load ParaglidingEarth launch sites")
+                Timber.w(throwable, "Unable to load launch sites")
             }
         }
     }

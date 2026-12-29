@@ -1,71 +1,175 @@
 package com.cloudbasepredictor.data.launch
 
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
+import com.cloudbasepredictor.model.LaunchSiteActivity
+import com.cloudbasepredictor.model.LaunchSiteCredit
+import com.cloudbasepredictor.model.LaunchSiteStatus
+import com.cloudbasepredictor.model.LaunchSiteText
+import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchSiteWind
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LaunchSiteSnapshotModelsTest {
     private val json = Json { ignoreUnknownKeys = true }
+    private val manifest = json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), MANIFEST_JSON)
 
     @Test
-    fun parsesManifestProducedByTheSnapshotGenerator() {
-        val manifest = json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), MANIFEST_JSON)
+    fun parsesThePublishedManifestAndLeavesTheLandingsOut() {
+        val launches = manifest.requireUsable().launches
 
-        assertEquals(1, manifest.schemaVersion)
-        assertEquals("eac7cebbdfe8b7d9f00f53f0b1a16b1d", manifest.datasetId)
-        assertEquals(4, manifest.siteCount)
-        assertEquals("ParaglidingEarth", manifest.source?.name)
-        assertEquals("CC BY-SA 3.0", manifest.source?.license)
-        assertEquals(1, manifest.tiles.size)
-
-        val tile = manifest.tiles.single()
-        assertEquals("tiles/68/93.json", tile.path)
-        val bounds = tile.bounds()
-        assertTrue(bounds.contains(latitude = 46.7, longitude = 7.5))
+        assertEquals("eac7cebbdfe8b7d9f00f53f0b1a16b1d", launches.datasetId)
+        assertEquals(LaunchSiteSnapshotFile("launches/names.tsv", "aa"), launches.names)
+        assertEquals("launches/other-names.tsv", launches.otherNames?.path)
+        assertEquals(listOf("launches/17/55.json"), launches.tiles.map { it.path })
+        assertTrue(launches.tiles.single().bounds().contains(latitude = 42.8, longitude = 0.6))
+        assertTrue(LaunchSiteSnapshotTile.PATH_PATTERN.matches(launches.tiles.single().path))
     }
 
     @Test
-    fun parsesTileFeatureCollectionWithRawGeometryAndProperties() {
-        val tile = json.decodeFromString(ParaglidingEarthFeatureCollection.serializer(), TILE_JSON)
-
-        val feature = tile.features.single()
-        assertEquals("1001", feature.properties?.pgeSiteId)
-        assertEquals(listOf(7.7986, 46.696), feature.geometry?.coordinates)
-        assertEquals("1200", feature.properties?.takeoffAltitude)
+    fun refusesAnotherFormatAndAnEmptySet() {
+        assertFailsWith<IllegalArgumentException> { manifest.copy(schemaVersion = 1).requireUsable() }
+        assertFailsWith<IllegalArgumentException> { manifest.copy(schemaVersion = 3).requireUsable() }
+        assertFailsWith<IllegalArgumentException> {
+            manifest.copy(launches = LaunchSiteSnapshotSection()).requireUsable()
+        }
+        assertFailsWith<IllegalArgumentException> {
+            json.decodeFromString<LaunchSiteSnapshotManifest>("{}").requireUsable()
+        }
     }
+
+    @Test
+    fun acceptsOnlyThePathsOfTheFormat() {
+        for (path in listOf("../secret.json", "launches/../1/5.json", "landings/17/55.json", "https://x/1/5.json")) {
+            assertTrue(!LaunchSiteSnapshotTile.PATH_PATTERN.matches(path), path)
+        }
+        for (path in listOf("names.tsv", "launches/../names.tsv", "landings/names.tsv")) {
+            assertTrue(!LaunchSiteSnapshotFile.PATH_PATTERN.matches(path), path)
+        }
+    }
+
+    @Test
+    fun aLaunchOfTwoSourcesKeepsItsTextsAndCredits() {
+        val site = assertNotNull(tile(TWO_SOURCES).single().toDomainModel(manifest.sources))
+
+        assertEquals("pge:2761", site.id)
+        assertEquals(listOf("pge:2761", "ffvl:529", "ffvl:530"), site.members)
+        assertTrue(site.hasRecord("ffvl:529"))
+        assertEquals(listOf("LUCHON"), site.otherNames, "the name itself and doubles are no other names")
+        assertEquals(1767, site.altitudeMeters)
+        assertEquals(LaunchSiteStatus.RESTRICTED, site.status)
+        assertEquals(LaunchSiteWind(good = listOf("N", "S"), possible = listOf("NE"), bad = listOf("W")), site.wind)
+        assertEquals(
+            listOf(
+                LaunchSiteActivity.PARAGLIDING, LaunchSiteActivity.HANG_GLIDING,
+                LaunchSiteActivity.THERMALS, LaunchSiteActivity.CROSS_COUNTRY,
+            ),
+            site.activities,
+        )
+        assertEquals(
+            listOf(
+                LaunchSiteText(LaunchSiteTopic.WARNINGS, "FFVL", "fr", "Lignes\n\nBrise"),
+                LaunchSiteText(LaunchSiteTopic.DESCRIPTION, "ParaglidingEarth", null, "<b>Grass</b> & more"),
+            ),
+            site.texts,
+        )
+        assertEquals(
+            listOf(
+                LaunchSiteCredit(
+                    "pge", "ParaglidingEarth", "© ParaglidingEarth, CC BY-SA 3.0",
+                    listOf("https://www.paraglidingearth.com/?site=2761"),
+                ),
+                LaunchSiteCredit(
+                    "ffvl", "FFVL", "© FFVL, 2026-12-28, Licence Ouverte 2.0",
+                    listOf("https://federation.ffvl.fr/terrain/529", "https://federation.ffvl.fr/terrain/530"),
+                ),
+            ),
+            site.credits,
+        )
+    }
+
+    @Test
+    fun aLinkThatIsNoWebPageLeadsToTheSource() {
+        val launch = """{"id":"ffvl:1","name":"A","lat":1,"lon":2,"members":["ffvl:1"],"links":[
+            {"source":"ffvl","url":"javascript:alert(1)"},{"source":"ffvl","url":"https://a b/"}]}"""
+
+        val credit = tile(launch).single().toDomainModel(manifest.sources)?.credits?.single()
+
+        assertEquals(listOf("https://www.data.gouv.fr/ffvl"), credit?.pages)
+    }
+
+    @Test
+    fun aSourceTheManifestDoesNotTellIsCreditedByItsKey() {
+        val launch = """{"id":"new:1","name":"A","lat":1,"lon":2,"status":"unheard"}"""
+
+        val site = assertNotNull(tile(launch).single().toDomainModel(manifest.sources))
+
+        assertEquals(LaunchSiteCredit("new", "new", "© new", emptyList()), site.credits.single())
+        assertNull(site.status)
+        assertTrue(!site.wind.isKnown)
+    }
+
+    @Test
+    fun aLaunchWithoutPlaceOrNameIsLeftOut() {
+        val launches = tile(
+            """{"id":"a","name":"A","lat":91,"lon":2},{"id":"b","name":"B","lon":2},
+               {"id":"c","name":" ","lat":1,"lon":2},{"id":"","name":"D","lat":1,"lon":2}""",
+        )
+
+        assertEquals(4, launches.size)
+        assertTrue(launches.all { it.toDomainModel(manifest.sources) == null })
+    }
+
+    private fun tile(launches: String): List<LaunchSiteRecord> =
+        json.decodeFromString(LaunchSiteTileFile.serializer(), """{"launches":[$launches]}""").launches
 
     private companion object {
         val MANIFEST_JSON = """
             {
-              "schemaVersion": 1,
-              "datasetId": "eac7cebbdfe8b7d9f00f53f0b1a16b1d",
-              "generatedAt": "2026-07-11T22:52:19.679Z",
-              "siteCount": 4,
-              "tileSizeDegrees": 2,
-              "source": { "name": "ParaglidingEarth", "license": "CC BY-SA 3.0" },
-              "tiles": [
-                {
-                  "key": "68:93",
-                  "path": "tiles/68/93.json",
-                  "south": 46, "west": 6, "north": 48, "east": 8,
-                  "siteCount": 2, "bytes": 1438, "sha256": "1f231b49"
-                }
-              ]
+              "schemaVersion": 2,
+              "generatedAt": "2026-12-29T09:43:57.000Z",
+              "source": { "name": "ParaglidingEarth, FFVL", "license": "CC BY-SA 4.0" },
+              "sources": [
+                { "key": "pge", "name": "ParaglidingEarth", "url": "https://paragliding.earth/",
+                  "licences": [{ "id": "CC-BY-SA-3.0" }], "attributionShort": "© ParaglidingEarth, CC BY-SA 3.0" },
+                { "key": "ffvl", "name": "FFVL", "url": "https://www.data.gouv.fr/ffvl",
+                  "attributionShort": "© FFVL, 2026-12-28, Licence Ouverte 2.0" }
+              ],
+              "launches": {
+                "datasetId": "eac7cebbdfe8b7d9f00f53f0b1a16b1d", "count": 2,
+                "names": { "path": "launches/names.tsv", "entryCount": 2, "bytes": 90, "sha256": "aa" },
+                "otherNames": { "path": "launches/other-names.tsv", "bytes": 30, "sha256": "bb" },
+                "tiles": [
+                  { "key": "17:55", "path": "launches/17/55.json", "south": 42, "west": 0, "north": 44, "east": 2,
+                    "count": 2, "bytes": 1438, "sha256": "1f231b49" }
+                ]
+              },
+              "landings": { "tiles": [{ "key": "17:55", "path": "landings/17/55.json" }] }
             }
         """.trimIndent()
 
-        val TILE_JSON = """
-            {
-              "features": [
-                {
-                  "id": "geojson-1",
-                  "geometry": { "coordinates": [7.7986, 46.696] },
-                  "properties": { "pge_site_id": "1001", "name": "Beatenberg", "takeoff_altitude": "1200" }
-                }
-              ]
-            }
+        val TWO_SOURCES = """
+            { "id": "pge:2761", "kind": "takeoff", "name": "Superbagneres",
+              "otherNames": [{ "source": "ffvl", "name": "LUCHON" }, { "source": "ffvl", "name": "LUCHON" },
+                { "source": "ffvl", "name": "Superbagneres" }],
+              "lat": 42.7681, "lon": 0.579722, "elevation": 1767, "country": "FR",
+              "sports": ["paragliding", "hanggliding"], "flying": ["xc", "thermal", "later"],
+              "wind": { "good": ["S", "N"], "possible": ["NE", "N"], "bad": ["W", "X"] },
+              "status": "restricted", "landings": ["pge:l1"],
+              "texts": {
+                "description": [{ "source": "pge", "lang": "und", "text": " <b>Grass</b> &  more " },
+                  { "source": "ffvl", "lang": "fr", "text": " " }],
+                "warnings": [{ "source": "ffvl", "lang": "fr", "text": "Lignes\r\n\n\n\nBr\u0007i\u202Ese" }],
+                "contact": [{ "source": "ffvl", "lang": "fr", "text": "Club" }]
+              },
+              "links": [{ "source": "pge", "url": "http://www.paraglidingearth.com/?site=2761" },
+                { "source": "ffvl", "url": "https://federation.ffvl.fr/terrain/529" },
+                { "source": "ffvl", "url": "https://federation.ffvl.fr/terrain/530" }],
+              "members": ["pge:2761", "ffvl:529", "ffvl:530"], "from": { "name": "pge" } }
         """.trimIndent()
     }
 }

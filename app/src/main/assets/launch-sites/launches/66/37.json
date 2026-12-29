@@ -1,0 +1,1 @@
+{"launches":[{"id":"pge:21676","kind":"takeoff","name":"Laramie Peak","lat":42.2682,"lon":-105.443,"elevation":3100,"country":"US","sports":["paragliding"],"wind":{"good":["E","SE"],"possible":["NE","S"],"bad":["N","SW","W","NW"]},"links":[{"source":"pge","url":"http://www.paraglidingearth.com/?site=21676"}],"members":["pge:21676"],"from":{"*":"pge"}}]}

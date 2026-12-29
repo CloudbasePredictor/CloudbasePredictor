@@ -142,7 +142,7 @@ published ones, to the newest commit of
 [launch-sites](https://github.com/CloudbasePredictor/launch-sites):
 
 ```bash
-node scripts/launch-sites/build-snapshot.mjs --compact --output app/src/main/assets/launch-sites
+node scripts/launch-sites/build-bundle.mjs --output app/src/main/assets/launch-sites
 ```
 
 The commit is recorded in `source.txt` there. CI builds the files from it again and compares.

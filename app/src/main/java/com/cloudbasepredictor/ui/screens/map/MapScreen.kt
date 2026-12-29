@@ -74,6 +74,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
+import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -354,11 +355,10 @@ fun MapScreen(
 
     val baseMapAttributionText = stringResource(mapLayerAttributionRes(uiState.mapLayer))
     val mapAttributionText = if (uiState.showLaunchSites) {
-        val launchSiteAttributionText = stringResource(R.string.map_attribution_paraglidingearth_compact)
         stringResource(
             R.string.map_attribution_combined_format,
             baseMapAttributionText,
-            launchSiteAttributionText,
+            LaunchSiteSources.shortCredit(uiState.launchSites),
         )
     } else {
         baseMapAttributionText
@@ -367,10 +367,9 @@ fun MapScreen(
         stringResource(detailRes)
     }
     val mapAttributionDetailText = if (uiState.showLaunchSites) {
-        val launchSiteAttributionDetailText = stringResource(R.string.map_attribution_paraglidingearth_full)
         listOfNotNull(
             baseMapAttributionDetailText,
-            launchSiteAttributionDetailText,
+            stringResource(R.string.map_attribution_launch_sites, LaunchSiteSources.fullCredit(uiState.launchSites)),
         ).joinToString("\n")
     } else {
         baseMapAttributionDetailText

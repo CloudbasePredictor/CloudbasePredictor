@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { openSharedForecast, turnLaunchSitesOff } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { config, distDirectory } from "../lib/config.mjs";
+import { config, distDirectory, launchSitesFixtureDirectory } from "../lib/config.mjs";
 import {
   accessibleControlHasExpectedState,
   clickAccessibleControl,
@@ -10,11 +10,10 @@ import {
   waitForAccessibility,
   waitForExpression,
 } from "../lib/page.mjs";
-import { transfers } from "../lib/run-state.mjs";
 import { waitForTransferQuiet } from "../lib/static-server.mjs";
 
-export async function exerciseLaunchSites(client, appUrl) {
-  // The build-time snapshot must be published in the same distribution and be structurally valid.
+export async function exerciseLaunchSites(client, appUrl, apiMocks) {
+  // Installed versions of the Android app read format 1 from the distribution, the web app does not.
   const launchManifestFile = join(distDirectory, "data", "launch-sites", "manifest.json");
   const launchSnapshotPresent = existsSync(launchManifestFile);
   check("launch-site snapshot is published in the distribution", launchSnapshotPresent);
@@ -33,16 +32,14 @@ export async function exerciseLaunchSites(client, appUrl) {
     );
   }
 
-  const transfersBefore = transfers.length;
   await openSharedForecast(client, appUrl);
   await waitForTransferQuiet();
-  const initialTransfers = transfers.slice(transfersBefore);
-  // Launch sites are on by default, but their data loads only with the map: nothing under
-  // data/launch-sites is requested while the forecast route starts up.
+  // Launch sites are on by default, but their data loads only with the map: nothing of it is
+  // requested while the forecast route starts up.
   check(
     "launch-site data is not requested during forecast startup",
-    initialTransfers.every((transfer) => !transfer.path.startsWith("data/launch-sites")),
-    initialTransfers.filter((transfer) => transfer.path.startsWith("data/launch-sites")).map((transfer) => transfer.path).join(", "),
+    apiMocks.launchSiteRequests.length === 0,
+    apiMocks.launchSiteRequests.join(", "),
   );
 
   // Turn "Show paragliding launch sites" off and on again; open the map (route is centered on the
@@ -56,7 +53,7 @@ export async function exerciseLaunchSites(client, appUrl) {
     config.browser.interactionTimeoutMillis,
     "launch sites turned on again",
   );
-  const launchTransfersStart = transfers.length;
+  const requestsBefore = apiMocks.launchSiteRequests.length;
   await clickAccessibleControl(client, "Back", config.browser.interactionTimeoutMillis);
   await waitForExpression(
     client,
@@ -96,7 +93,8 @@ export async function exerciseLaunchSites(client, appUrl) {
   const launchMarkerState = await evaluate(client, `({
     markerCount: document.querySelectorAll(".cloudbase-launch-marker").length,
     attributionVisible: document.querySelector(".cloudbase-map-launch-attribution")?.style.display === "block",
-    attributionText: document.querySelector(".cloudbase-map-launch-attribution")?.textContent ?? ""
+    attributionText: document.querySelector(".cloudbase-map-launch-attribution")?.textContent ?? "",
+    attributionLinks: [...document.querySelectorAll(".cloudbase-map-launch-attribution a")].map((link) => link.href)
   })`);
   check(
     "launch-site markers render after enabling the feature",
@@ -104,29 +102,85 @@ export async function exerciseLaunchSites(client, appUrl) {
     String(launchMarkerState.markerCount),
   );
   check(
-    "launch-site attribution is visible with ParaglidingEarth and CC BY-SA 3.0",
+    "launch-site attribution names and links every source and the licence of the set",
     launchMarkerState.attributionVisible &&
-      launchMarkerState.attributionText.includes("ParaglidingEarth") &&
-      launchMarkerState.attributionText.includes("CC BY-SA 3.0"),
-    launchMarkerState.attributionText,
+      launchMarkerState.attributionText === "Data: ParaglidingEarth, FFVL, HPGT · CC BY-SA 4.0" &&
+      launchMarkerState.attributionLinks.length === 4 &&
+      launchMarkerState.attributionLinks.every((url) => url.startsWith("https://")),
+    `${launchMarkerState.attributionText} ${launchMarkerState.attributionLinks.join(" ")}`,
   );
 
   await waitForTransferQuiet();
-  const launchDataTransfers = transfers
-    .slice(launchTransfersStart)
-    .filter((transfer) => transfer.path.startsWith("data/launch-sites"));
+  const launchRequests = apiMocks.launchSiteRequests.slice(requestsBefore);
+  const count = (matches) => launchRequests.filter(matches).length;
   check(
-    "launch-site manifest is fetched from the same-origin snapshot",
-    launchDataTransfers.some((transfer) => transfer.path === "data/launch-sites/manifest.json"),
-    launchDataTransfers.map((transfer) => transfer.path).join(", "),
+    "launch-site manifest is fetched once",
+    count((path) => path === "manifest.json") === 1,
+    launchRequests.join(", "),
   );
   check(
-    "launch-site tiles are fetched from the same-origin snapshot",
-    launchDataTransfers.some((transfer) => transfer.path.startsWith("data/launch-sites/tiles/")),
-    launchDataTransfers.map((transfer) => transfer.path).join(", "),
+    "only tiles of launches are fetched, each once",
+    count((path) => path.startsWith("launches/")) > 0 &&
+      count((path) => path.startsWith("landings")) === 0 &&
+      new Set(launchRequests).size === launchRequests.length,
+    launchRequests.join(", "),
   );
 
   // Clicking a launch marker opens a detailed selection card with attribution and Show forecast.
+  await openCard(client);
+  const launchCard = await evaluate(client, `({
+    label: document.querySelector(".cloudbase-map-selection-label")?.textContent ?? "",
+    detail: document.querySelector(".cloudbase-map-selection-detail")?.textContent ?? "",
+    source: document.querySelector(".cloudbase-map-selection-source")?.textContent ?? "",
+    status: document.querySelector(".cloudbase-launch-status")?.textContent ?? "",
+    rose: document.querySelector(".cloudbase-launch-rose")?.getAttribute("aria-label") ?? "",
+    sourceLinks: [...document.querySelectorAll(".cloudbase-map-selection-source a")].map((link) => link.href),
+    confirmLabel: document.querySelector(".cloudbase-map-confirm")?.textContent ?? "",
+    confirmEnabled: document.querySelector(".cloudbase-map-confirm")?.disabled === false
+  })`);
+  check("launch-site selection card shows the site name", launchCard.label.length > 0, launchCard.label);
+  check(
+    "launch-site selection card shows launch details",
+    /\d+ m/u.test(launchCard.detail),
+    launchCard.detail.slice(0, 300),
+  );
+  check(
+    "launch-site selection card credits its source with a link and the licence",
+    /^© .+, (CC BY|Licence Ouverte)/u.test(launchCard.source) &&
+      launchCard.sourceLinks.length > 0 &&
+      launchCard.sourceLinks.every((url) => url.startsWith("https://")),
+    `${launchCard.source} ${launchCard.sourceLinks.join(" ")}`,
+  );
+  check(
+    "launch-site selection exposes an enabled Show forecast control",
+    launchCard.confirmLabel === "Show forecast" && launchCard.confirmEnabled,
+    `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
+  );
+
+  if (apiMocks.launchSitesDirectory !== launchSitesFixtureDirectory) return;
+  check(
+    "launch-site selection card shows altitude, activities and wind",
+    launchCard.detail.includes("1520 m · paragliding") && launchCard.detail.includes("Wind: best N; possible NW"),
+    launchCard.detail.slice(0, 300),
+  );
+  check("launch-site selection card shows the status", launchCard.status === "Restricted", launchCard.status);
+  check(
+    "launch-site selection card reads out the wind rose",
+    launchCard.rose.includes("Good: N") && launchCard.rose.includes("Unsuitable: S, SW"),
+    launchCard.rose,
+  );
+  check(
+    "launch-site selection card credits both sources",
+    launchCard.source.includes("© ParaglidingEarth, CC BY-SA 3.0") &&
+      launchCard.source.includes("© FFVL, 2026-12-28, Licence Ouverte 2.0"),
+    launchCard.source,
+  );
+  // In a wide window a tapped launch opens its forecast at once.
+  apiMocks.location = null;
+  await exerciseOpenCard(client, appUrl);
+}
+
+async function openCard(client) {
   await evaluate(
     client,
     `document.querySelector(".cloudbase-launch-marker").dispatchEvent(new MouseEvent("click", { bubbles: true }))`,
@@ -137,27 +191,68 @@ export async function exerciseLaunchSites(client, appUrl) {
     config.browser.interactionTimeoutMillis,
     "launch-site selection card",
   );
-  const launchCard = await evaluate(client, `({
-    label: document.querySelector(".cloudbase-map-selection-label")?.textContent ?? "",
-    detail: document.querySelector(".cloudbase-map-selection-detail")?.textContent ?? "",
-    source: document.querySelector(".cloudbase-map-selection-source")?.textContent ?? "",
-    confirmLabel: document.querySelector(".cloudbase-map-confirm")?.textContent ?? "",
-    confirmEnabled: document.querySelector(".cloudbase-map-confirm")?.disabled === false
-  })`);
-  check("launch-site selection card shows the site name", launchCard.label.length > 0, launchCard.label);
-  check(
-    "launch-site selection card shows launch details",
-    /Altitude|Wind|Activities/u.test(launchCard.detail),
-    launchCard.detail.replace(/\n/gu, " | "),
-  );
-  check(
-    "launch-site selection card shows ParaglidingEarth attribution",
-    launchCard.source.includes("ParaglidingEarth") && launchCard.source.includes("CC BY-SA 3.0"),
-    launchCard.source,
-  );
-  check(
-    "launch-site selection exposes an enabled Show forecast control",
-    launchCard.confirmLabel === "Show forecast" && launchCard.confirmEnabled,
-    `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
-  );
+}
+
+/** All texts of a launch: under "More", by topic and source, scrolling above the credits and the button. */
+async function exerciseOpenCard(client, appUrl) {
+  const toggle = (label, isOpen) => evaluate(client, `document.querySelector(".cloudbase-launch-more").click()`).then(() =>
+    waitForExpression(
+      client,
+      `(() => {
+        const more = document.querySelector(".cloudbase-launch-more");
+        return more.textContent === ${JSON.stringify(label)} && more.getAttribute("aria-expanded") === "${isOpen}"
+          && document.activeElement === more;
+      })()`,
+      config.browser.interactionTimeoutMillis,
+      `launch-site card ${isOpen ? "opened" : "closed"}`,
+    ));
+
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 700 }, { width: 320, height: 420 }]) {
+    await client.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
+    // Without a place in its address the app starts on the map, where it was left.
+    await client.send("Page.navigate", { url: "about:blank" });
+    await client.send("Page.navigate", { url: appUrl });
+    await waitForExpression(
+      client,
+      `document.querySelector(".cloudbase-launch-marker") !== null`,
+      config.browser.mapMountTimeoutMillis,
+      `launch-site markers at ${size.width}x${size.height}`,
+    );
+    await openCard(client);
+    await toggle("Less", true);
+    const opened = await evaluate(client, `(() => {
+      const card = document.querySelector(".cloudbase-map-selection-card");
+      const text = card.querySelector(".cloudbase-map-selection-text");
+      const area = card.getBoundingClientRect();
+      const isInCard = (selector) => {
+        const rect = card.querySelector(selector).getBoundingClientRect();
+        return rect.top >= area.top - 1 && rect.bottom <= area.bottom + 1 && rect.height > 0;
+      };
+      const result = {
+        headings: [...card.querySelectorAll("h4")].map((heading) => heading.textContent),
+        plainText: text.textContent.includes("<b>Not bold.</b>") && text.querySelector("b") === null,
+        french: card.querySelector('p[lang="fr"]') !== null && text.textContent.includes("FFVL · French"),
+        scrolls: text.scrollHeight > text.clientHeight,
+        button: (${size.width} > 1000 || isInCard(".cloudbase-map-confirm"))
+          && isInCard(".cloudbase-map-selection-close"),
+        inWindow: area.top >= 0 && area.bottom <= innerHeight && area.left >= 0 && area.right <= innerWidth,
+      };
+      text.scrollTop = text.scrollHeight;
+      result.credits = isInCard(".cloudbase-map-selection-source");
+      return result;
+    })()`);
+    const name = `${size.width}x${size.height}`;
+    check(
+      `the open launch-site card shows its texts by topic and source at ${name}`,
+      opened.headings.join() === "⚠ Warnings,Description,Comments" && opened.french,
+      JSON.stringify(opened),
+    );
+    check(`markup in a launch-site text stays text at ${name}`, opened.plainText);
+    check(
+      `the texts of a launch site scroll with the buttons and credits in reach at ${name}`,
+      opened.scrolls && opened.button && opened.credits && opened.inWindow,
+      JSON.stringify(opened),
+    );
+    await toggle("More", false);
+  }
 }

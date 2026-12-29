@@ -1,19 +1,18 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { openWithFavorites, waitForForecastReady } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { MOCK_LOCATION, config, launchSitesFixtureDirectory } from "../lib/config.mjs";
 import { accessibilitySnapshot, evaluate, findAccessibleControl, waitForExpression } from "../lib/page.mjs";
-import { LAUNCH_SITES_PATH } from "../lib/static-server.mjs";
 import { delay } from "../lib/util.mjs";
 
 // A favorite must open as itself: from the flag it shares with a launch site, and from its own pin
 // although another favorite within reach comes first in the list.
 export async function exerciseFavoritesOnMap(client, appUrl, apiMocks) {
   const timeout = config.browser.interactionTimeoutMillis;
-  // From the server, which gives the page the same ones.
-  const readLaunchSites = async (path) => (await fetch(`${appUrl}${LAUNCH_SITES_PATH}/${path}`)).json();
-  const [tile] = (await readLaunchSites("manifest.json")).tiles;
-  const [site] = (await readLaunchSites(tile.path)).features;
-  const [longitude, siteLatitude] = site.geometry.coordinates;
+  const readLaunchSites = (path) => JSON.parse(readFileSync(join(launchSitesFixtureDirectory, path), "utf8")).launches;
+  const [site] = readLaunchSites(readLaunchSites("manifest.json").tiles[0].path);
+  const { lat: siteLatitude, lon: longitude } = site;
   const favorite = (name, metersNorth) => {
     const latitude = Number((siteLatitude + metersNorth / 111_195).toFixed(6));
     return { id: `place:${name}`, name, latitude, longitude, isFavorite: true };

@@ -1,0 +1,156 @@
+package com.cloudbasepredictor.ui.screens.map
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.model.LaunchSiteStatus
+import com.cloudbasepredictor.model.LaunchSiteText
+import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.places.LAUNCH_SITE_STATUS_TAG
+import com.cloudbasepredictor.ui.preview.LaunchSitePreviewData
+import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class LaunchSiteCardTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val opened = mutableListOf<String>()
+
+    private fun show(site: ParaglidingLaunchSite, maxHeight: Int = 560, fontScale: Float = 1f) {
+        composeRule.setContent {
+            CloudbasePredictorTheme {
+                val density = Density(LocalDensity.current.density, fontScale)
+                val links = object : UriHandler {
+                    override fun openUri(uri: String) {
+                        opened += uri
+                    }
+                }
+                CompositionLocalProvider(LocalDensity provides density, LocalUriHandler provides links) {
+                    Box(Modifier.width(340.dp).heightIn(max = maxHeight.dp)) {
+                        LaunchSiteCard(launchSite = site, onOpenForecast = {}, onDismiss = {})
+                    }
+                }
+            }
+        }
+    }
+
+    private fun assertButtonsShow() {
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_CLOSE_BUTTON).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_OPEN_BUTTON).assertIsDisplayed()
+    }
+
+    @Test
+    fun moreShowsAllTextsByTopic_withTheirSourceAndLanguage() {
+        show(LaunchSitePreviewData.twoSources)
+
+        composeRule.onNodeWithText("How to get there").assertDoesNotExist()
+        composeRule.onNodeWithText("SUPERBAGNERES - LUCHON").assertDoesNotExist()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performClick()
+
+        composeRule.onNodeWithText("SUPERBAGNERES - LUCHON").assertExists()
+        composeRule.onNodeWithText("By cable car from Luchon, or by road.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Ask the local club about the valley wind.").performScrollTo().assertIsDisplayed()
+        assertButtonsShow()
+
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performScrollTo().performClick()
+        composeRule.onNodeWithText("How to get there").assertDoesNotExist()
+    }
+
+    @Test
+    fun theRoseIsReadOut() {
+        show(LaunchSitePreviewData.twoSources)
+
+        composeRule
+            .onNodeWithContentDescription("Wind directions. Good: N, NE, E, SE, S, SW. Unsuitable: W, NW")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun theSourceLeadsToThePageOfTheLaunch() {
+        show(LaunchSitePreviewData.twoSources)
+
+        composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0")
+            .assertIsDisplayed()
+            .performFirstLinkClick()
+
+        assertEquals(listOf("https://federation.ffvl.fr/terrain/529"), opened)
+    }
+
+    @Test
+    fun aSparseLaunchHasNothingToOpen_andNoStatus() {
+        show(LaunchSitePreviewData.sparse)
+
+        composeRule.onNodeWithText("625 m · paragliding").assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).assertDoesNotExist()
+        composeRule.onNodeWithTag(LAUNCH_SITE_STATUS_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aClosedLaunchSaysSo() {
+        show(LaunchSitePreviewData.sparse.copy(status = LaunchSiteStatus.CLOSED))
+
+        composeRule.onNode(hasText("Closed")).assertIsDisplayed()
+    }
+
+    @Test
+    fun aVeryLongText_leavesTheButtonsAndTheCreditsInView() {
+        show(longText())
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performClick()
+
+        assertButtonsShow()
+        composeRule.onNodeWithText("© ParaglidingEarth, CC BY-SA 3.0").assertIsDisplayed()
+        composeRule.onNodeWithText("Last words.").performScrollTo().assertIsDisplayed()
+        assertButtonsShow()
+    }
+
+    @Test
+    fun aLowCardAtALargeFont_scrollsToTheCredits() {
+        show(longText(), maxHeight = 260, fontScale = 2f)
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performScrollTo().performClick()
+
+        assertButtonsShow()
+        composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Superbagneres").performScrollTo().assertIsDisplayed()
+        assertButtonsShow()
+    }
+
+    @Test
+    fun markupInATextStaysText() {
+        val text = LaunchSiteText(LaunchSiteTopic.DESCRIPTION, "FFVL", null, "<b>Bold</b> &amp; [link](https://example.org)")
+        show(LaunchSitePreviewData.twoSources.copy(texts = listOf(text)))
+
+        composeRule.onNodeWithText("<b>Bold</b>", substring = true)
+            .assertTextContains("<b>Bold</b> &amp; [link](https://example.org)")
+    }
+
+    private fun longText() = LaunchSitePreviewData.twoSources.let { site ->
+        val long = LaunchSiteText(LaunchSiteTopic.DESCRIPTION, "FFVL", "fr", "Une longue description. ".repeat(420))
+        val last = LaunchSiteText(LaunchSiteTopic.COMMENTS, "FFVL", "fr", "Last words.")
+        site.copy(texts = listOf(long, last))
+    }
+}

@@ -42,6 +42,8 @@ data class PlaceSearchResult(
     val longitude: Double,
     /** Distance from the origin, or null without one. */
     val distanceMeters: Double?,
+    /** The other name of a launch site that the text matched better than [name]; null when [name] did. */
+    val matchedName: String? = null,
 ) {
     fun toPlaceLocation(): PlaceLocation = PlaceLocation(latitude = latitude, longitude = longitude, name = name)
 }

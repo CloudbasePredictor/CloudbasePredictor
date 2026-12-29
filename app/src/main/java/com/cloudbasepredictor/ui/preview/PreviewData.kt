@@ -2,8 +2,6 @@ package com.cloudbasepredictor.ui.preview
 
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
-import com.cloudbasepredictor.model.LaunchSiteOrientation
-import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.SharedFavorite
 import com.cloudbasepredictor.model.SharedFavoritesSelection
@@ -95,27 +93,7 @@ object PreviewData {
     // Short sample label for the map favorite/launch-site label pill preview.
     const val launchSiteLabel = "Brauneck launch"
 
-    val paraglidingLaunchSite = ParaglidingLaunchSite(
-        id = "6176",
-        name = "Saint Hilaire du Touvet",
-        latitude = 45.3069,
-        longitude = 5.88806,
-        altitudeMeters = 906,
-        countryCode = "fr",
-        description = "Large grassy launch near the village and funicular station.",
-        weather = "Be careful with strong south wind.",
-        lastEdit = "2021-04-15",
-        link = "https://www.paraglidingearth.com/?site=6176",
-        orientations = listOf(
-            LaunchSiteOrientation(direction = "N", rating = 1),
-            LaunchSiteOrientation(direction = "E", rating = 2),
-            LaunchSiteOrientation(direction = "S", rating = 1),
-        ),
-        activities = listOf("Paragliding", "Hang gliding", "Thermals", "XC"),
-        landingName = "Lumbin",
-        landingLatitude = 45.302,
-        landingLongitude = 5.90612,
-    )
+    val paraglidingLaunchSite = LaunchSitePreviewData.twoSources
 
     fun forecastDayChips(days: Int = 7): List<ForecastDayChipUiModel> {
         return List(days) { index ->
@@ -206,7 +184,7 @@ object PreviewData {
     /** The map as close as it goes: + is off, − on. */
     internal val mapZoomAtClosest = MapZoomControls(canZoomIn = false, canZoomOut = true, onZoomIn = {}, onZoomOut = {})
 
-    const val mapAttributionText = "© OpenMapTiles · © OpenStreetMap · © ParaglidingEarth CC BY-SA"
+    const val mapAttributionText = "© OpenMapTiles · © OpenStreetMap · © ParaglidingEarth, FFVL, HPGT"
     const val mapAttributionDetailText = "Map service: OpenFreeMap\nVector tiles: © OpenMapTiles"
 
     private fun dateOffsetByDays(days: Int): String {

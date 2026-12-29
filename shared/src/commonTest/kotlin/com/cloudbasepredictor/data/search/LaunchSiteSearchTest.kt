@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotAttribution
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class LaunchSiteSearchTest {
     @Test
@@ -27,6 +28,24 @@ class LaunchSiteSearchTest {
         val ids = index.search(SearchQueryKey("monte"), origin = null, limit = LIMIT).map { it.result.id }
 
         assertEquals(sites.map { it.id }.sorted().take(LIMIT), ids)
+    }
+
+    @Test
+    fun aSiteIsFoundOnceByItsOwnOrItsOtherName() {
+        val sites = listOf(
+            LaunchSiteName("a", "Pyla", 45.0, 11.0, "fr"),
+            LaunchSiteName("b", "Superbagneres", 45.0, 11.0, "fr"),
+        )
+        val index = LaunchSiteNameIndex.of(sites, ATTRIBUTION)
+            .withOtherNames("id\tname\na\tDune du Pyla\na\tLa Corniche\nb\tBAGNERES DE LUCHON\ngone\tPyla\nb\t\n")
+        fun found(query: String) = index.search(SearchQueryKey(query), origin = null, limit = LIMIT)
+            .map { it.result.id to it.result.matchedName }
+
+        assertEquals(listOf("a" to null), found("pyla"), "its own name comes first")
+        assertEquals(listOf("a" to "Dune du Pyla"), found("dune"))
+        assertEquals(listOf("a" to "La Corniche"), found("cornich"))
+        assertEquals(listOf("b" to "BAGNERES DE LUCHON"), found("bagnères de"))
+        assertFailsWith<IllegalArgumentException> { index.withOtherNames("<!DOCTYPE html>\n") }
     }
 
     private fun allMatchesSorted(key: SearchQueryKey, origin: SearchOrigin?): List<String> =

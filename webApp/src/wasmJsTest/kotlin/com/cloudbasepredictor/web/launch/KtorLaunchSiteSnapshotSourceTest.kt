@@ -1,7 +1,9 @@
 package com.cloudbasepredictor.web.launch
 
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
-import com.cloudbasepredictor.data.launch.LaunchSiteNameIndexFile
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotFile
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -16,17 +18,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class KtorLaunchSiteSnapshotSourceTest {
+    private var manifest = MANIFEST
     private val requests = mutableListOf<String>()
     private val engine = MockEngine { request ->
         requests += request.url.encodedPath
         when (request.url.encodedPath) {
-            "/app/data/launch-sites/manifest.json" -> respond(
-                MANIFEST,
+            "/v2/manifest.json" -> respond(
+                manifest,
                 HttpStatusCode.OK,
                 headersOf(HttpHeaders.ContentType, "application/json"),
             )
-            "/app/data/launch-sites/names.tsv" -> respond(
-                NAMES,
+            "/v2/launches/names.tsv", "/v2/launches/other-names.tsv" -> respond(
+                if ("other" in request.url.encodedPath) OTHER_NAMES else NAMES,
                 HttpStatusCode.OK,
                 headersOf(HttpHeaders.ContentType, "text/tab-separated-values"),
             )
@@ -35,7 +38,7 @@ class KtorLaunchSiteSnapshotSourceTest {
     }
     private val source = KtorLaunchSiteSnapshotSource(
         httpClient = createCloudbaseHttpClient(engine, Json { ignoreUnknownKeys = true }),
-        baseUrl = "https://site.test/app/data/launch-sites",
+        baseUrl = "https://site.test/v2",
     )
 
     @Test
@@ -46,19 +49,29 @@ class KtorLaunchSiteSnapshotSourceTest {
         val index = repository.getNameIndex()
 
         assertEquals(listOf("Säntis"), index?.entries?.map { it.name }, "UTF-8 text")
-        assertEquals(listOf("/app/data/launch-sites/manifest.json", "/app/data/launch-sites/names.tsv"), requests)
+        assertEquals(listOf("/v2/manifest.json", "/v2/launches/names.tsv", "/v2/launches/other-names.tsv"), requests)
     }
 
     @Test
     fun aPathOutsideTheSnapshotIsRefused() = runTest {
         assertFailsWith<IllegalArgumentException> {
-            source.loadNameIndex(LaunchSiteNameIndexFile(path = "../secrets.tsv"))
+            source.loadNameIndex(LaunchSiteSnapshotSection(names = LaunchSiteSnapshotFile(path = "../secrets.tsv")))
         }
+        assertFailsWith<IllegalArgumentException> { source.loadTile(LaunchSiteSnapshotTile(path = "../1/1.json")) }
         assertEquals(emptyList(), requests)
     }
 
+    @Test
+    fun aManifestOfAnotherFormatIsRefused() = runTest {
+        manifest = manifest.replace("\"schemaVersion\":2", "\"schemaVersion\":1")
+
+        assertFailsWith<IllegalArgumentException> { source.loadManifest() }
+    }
+
     private companion object {
-        const val MANIFEST = """{"schemaVersion":1,"nameIndex":{"path":"names.tsv"},"tiles":[]}"""
+        const val MANIFEST = """{"schemaVersion":2,"launches":{"names":{"path":"launches/names.tsv"},""" +
+            """"otherNames":{"path":"launches/other-names.tsv"},"tiles":[{"path":"launches/1/1.json"}]}}"""
+        const val OTHER_NAMES = "id\tname\n5\tAlp\n"
         val NAMES = "#${LaunchSiteNameIndex.FORMAT}\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
             "5\t47.25\t9.34\tch\tSäntis\n"
     }

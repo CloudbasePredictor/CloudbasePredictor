@@ -1,5 +1,7 @@
 package com.cloudbasepredictor.web.i18n
 
+import com.cloudbasepredictor.model.LaunchSiteActivity
+import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.data.forecast.ForecastAge
 import com.cloudbasepredictor.data.forecast.ForecastAgeUnit
 import com.cloudbasepredictor.data.language.AppLanguage
@@ -194,7 +196,7 @@ class WebLanguageTest {
     }
 
     @Test
-    fun foehnAndLaunchSitesNameTheChosenUnitInEveryLanguage() {
+    fun foehnNamesTheChosenUnitInEveryLanguage() {
         val units = UnitPreset.AVIATION.resolveDisplayUnits()
         AppLanguage.entries.forEach { language ->
             val strings = webStringsFor(language)
@@ -204,8 +206,25 @@ class WebLanguageTest {
                 foehn.dangerText(5, aboutHalf = true, units),
                 foehn.ruleText("Bolzano", "Innsbruck", units),
             ).forEach { text -> assertTrue("22 kt" in text && '{' !in text && "40" !in text, "$language: $text") }
-            assertTrue(strings.launchDetailAltitude.endsWith("%s"), "$language: ${strings.launchDetailAltitude}")
         }
+    }
+
+    @Test
+    fun theLaunchSiteCardIsTranslated() {
+        val texts = AppLanguage.entries.filterNot { it == AppLanguage.SYSTEM }.map { webStringsFor(it).launchSiteCard }
+        texts.forEach { card ->
+            assertEquals(LaunchSiteActivity.entries.toSet(), card.activities.keys)
+            assertEquals(LaunchSiteTopic.entries.toSet(), card.topics.keys)
+            val templates = listOf(
+                card.originalName, card.wind, card.possibleDirections,
+                card.roseGood, card.rosePossible, card.roseBad, card.roseUnknown,
+            )
+            assertTrue(templates.all { it.split("%s").size == 2 }, "$templates")
+        }
+        assertEquals(texts.size, texts.map { it.more }.distinct().size)
+        assertEquals(texts.size, texts.map { it.languageTag }.distinct().size)
+        assertEquals("Data: ", webStringsFor(AppLanguage.ENGLISH).launchSiteDataPrefix)
+        assertEquals("Данные: ", webStringsFor(AppLanguage.RUSSIAN).launchSiteDataPrefix)
     }
 
     @Test

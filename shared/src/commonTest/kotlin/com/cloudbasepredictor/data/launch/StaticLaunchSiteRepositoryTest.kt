@@ -1,9 +1,5 @@
 package com.cloudbasepredictor.data.launch
 
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeature
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
-import com.cloudbasepredictor.data.remote.ParaglidingEarthGeometry
-import com.cloudbasepredictor.data.remote.ParaglidingEarthProperties
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -60,10 +56,10 @@ class StaticLaunchSiteRepositoryTest {
     @Test
     fun deduplicatesSitesById() = runTest {
         val source = FakeSnapshotSource(
-            alpsFeatures = listOf(
-                feature("1001", 7.7986, 46.696),
-                feature("1002", 7.75, 46.71),
-                feature("1001", 7.7986, 46.696, name = "Duplicate"),
+            alpsLaunches = listOf(
+                launch("1001", 7.7986, 46.696),
+                launch("1002", 7.75, 46.71),
+                launch("1001", 7.7986, 46.696, name = "Duplicate"),
             ),
         )
         val repository = StaticLaunchSiteRepository(source)
@@ -74,15 +70,11 @@ class StaticLaunchSiteRepositoryTest {
     }
 
     @Test
-    fun rejectsFeaturesWithInvalidCoordinates() = runTest {
+    fun rejectsLaunchesWithInvalidCoordinates() = runTest {
         val source = FakeSnapshotSource(
-            alpsFeatures = listOf(
-                feature("1001", 7.7986, 46.696),
-                ParaglidingEarthFeature(
-                    id = "bad",
-                    geometry = ParaglidingEarthGeometry(coordinates = listOf(400.0, 900.0)),
-                    properties = ParaglidingEarthProperties(name = "Broken", pgeSiteId = "bad"),
-                ),
+            alpsLaunches = listOf(
+                launch("1001", 7.7986, 46.696),
+                launch("bad", 400.0, 900.0),
             ),
         )
         val repository = StaticLaunchSiteRepository(source)
@@ -141,10 +133,10 @@ class StaticLaunchSiteRepositoryTest {
     @Test
     fun limitsResultsToNearestMaxMarkers() = runTest {
         val source = FakeSnapshotSource(
-            alpsFeatures = listOf(
-                feature("far", 6.10, 46.10),
-                feature("near", 7.00, 47.00),
-                feature("mid", 6.60, 46.60),
+            alpsLaunches = listOf(
+                launch("far", 6.10, 46.10),
+                launch("near", 7.00, 47.00),
+                launch("mid", 6.60, 46.60),
             ),
         )
         val repository = StaticLaunchSiteRepository(source, maxResults = 2)
@@ -185,12 +177,12 @@ class StaticLaunchSiteRepositoryTest {
     }
 
     private class FakeSnapshotSource(
-        private val alpsFeatures: List<ParaglidingEarthFeature> = listOf(
-            feature("1001", 7.7986, 46.696),
-            feature("1002", 7.75, 46.71),
+        private val alpsLaunches: List<LaunchSiteRecord> = listOf(
+            launch("1001", 7.7986, 46.696),
+            launch("1002", 7.75, 46.71),
         ),
         private val tileGate: CompletableDeferred<Unit>? = null,
-        private val nameIndexFile: LaunchSiteNameIndexFile? = LaunchSiteNameIndexFile(path = "names.tsv"),
+        private val nameIndexFile: LaunchSiteSnapshotFile? = LaunchSiteSnapshotFile(path = "launches/names.tsv"),
         var nameIndexText: () -> String = { NAME_INDEX_TEXT },
         private val localNameIndex: LaunchSiteNameIndex? = null,
         private val manifestGate: CompletableDeferred<Unit>? = null,
@@ -210,15 +202,9 @@ class StaticLaunchSiteRepositoryTest {
             if (failsManifest) error("offline")
             manifestGate?.await()
             return LaunchSiteSnapshotManifest(
-                schemaVersion = 1,
-                datasetId = "test",
-                siteCount = 6,
-                tileSizeDegrees = 2,
-                source = LaunchSiteSnapshotAttribution("ParaglidingEarth", "CC BY-SA 3.0"),
-                nameIndex = nameIndexFile,
-                tiles = listOf(
+                schemaVersion = 2,
+                launches = LaunchSiteSnapshotSection(names = nameIndexFile, tiles = listOf(
                     LaunchSiteSnapshotTile(
-                        key = "68:93",
                         path = ALPS_TILE,
                         south = 46.0,
                         west = 6.0,
@@ -226,7 +212,6 @@ class StaticLaunchSiteRepositoryTest {
                         east = 8.0,
                     ),
                     LaunchSiteSnapshotTile(
-                        key = "71:96",
                         path = BERLIN_TILE,
                         south = 52.0,
                         west = 12.0,
@@ -234,7 +219,6 @@ class StaticLaunchSiteRepositoryTest {
                         east = 14.0,
                     ),
                     LaunchSiteSnapshotTile(
-                        key = "36:179",
                         path = WEST_OF_LINE_TILE,
                         south = -18.0,
                         west = 178.0,
@@ -242,35 +226,34 @@ class StaticLaunchSiteRepositoryTest {
                         east = 180.0,
                     ),
                     LaunchSiteSnapshotTile(
-                        key = "36:0",
                         path = EAST_OF_LINE_TILE,
                         south = -18.0,
                         west = -180.0,
                         north = -16.0,
                         east = -178.0,
                     ),
-                ),
+                )),
             )
         }
 
-        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
             val relativePath = tile.path
             tileLoads[relativePath] = (tileLoads[relativePath] ?: 0) + 1
             tileGate?.await()
             if (failsTiles) error("offline")
-            val features = when (relativePath) {
-                ALPS_TILE -> alpsFeatures
-                BERLIN_TILE -> listOf(feature("2001", 13.24, 52.49))
-                WEST_OF_LINE_TILE -> listOf(feature("3001", 179.5, -16.85), feature("3002", 179.9, -16.85))
-                EAST_OF_LINE_TILE -> listOf(feature("4001", -179.95, -16.85))
+            val launches = when (relativePath) {
+                ALPS_TILE -> alpsLaunches
+                BERLIN_TILE -> listOf(launch("2001", 13.24, 52.49))
+                WEST_OF_LINE_TILE -> listOf(launch("3001", 179.5, -16.85), launch("3002", 179.9, -16.85))
+                EAST_OF_LINE_TILE -> listOf(launch("4001", -179.95, -16.85))
                 else -> emptyList()
             }
-            return ParaglidingEarthFeatureCollection(features = features)
+            return LaunchSiteTileFile(launches)
         }
 
-        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
+        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? {
             nameIndexLoads++
-            return file?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
+            return launches?.names?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
         }
 
         override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = localNameIndex
@@ -310,22 +293,17 @@ class StaticLaunchSiteRepositoryTest {
     private companion object {
         const val NAME_INDEX_TEXT = "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
             "1001\t46.696\t7.7986\tch\tBeatenberg\n"
-        const val ALPS_TILE = "tiles/68/93.json"
-        const val BERLIN_TILE = "tiles/71/96.json"
-        const val WEST_OF_LINE_TILE = "tiles/36/179.json"
-        const val EAST_OF_LINE_TILE = "tiles/36/0.json"
+        const val ALPS_TILE = "launches/68/93.json"
+        const val BERLIN_TILE = "launches/71/96.json"
+        const val WEST_OF_LINE_TILE = "launches/36/179.json"
+        const val EAST_OF_LINE_TILE = "launches/36/0.json"
         val alpsBounds = LaunchSiteBounds(north = 47.0, south = 46.0, west = 7.0, east = 8.0)
 
-        fun feature(
+        fun launch(
             id: String,
             longitude: Double,
             latitude: Double,
             name: String = "Site $id",
-        ): ParaglidingEarthFeature =
-            ParaglidingEarthFeature(
-                id = id,
-                geometry = ParaglidingEarthGeometry(coordinates = listOf(longitude, latitude)),
-                properties = ParaglidingEarthProperties(name = name, pgeSiteId = id),
-            )
+        ): LaunchSiteRecord = LaunchSiteRecord(id = id, name = name, lat = latitude, lon = longitude)
     }
 }

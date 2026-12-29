@@ -12,6 +12,7 @@ import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
 import com.cloudbasepredictor.data.launch.BundledLaunchSiteSnapshot
 import com.cloudbasepredictor.data.launch.CachingLaunchSiteSnapshotSource
+import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URL
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.DatabaseGuardedForecastCacheStore
@@ -114,10 +115,11 @@ object NetworkModule {
             CachingLaunchSiteSnapshotSource(
                 httpClient = httpClient,
                 json = json,
-                baseUrl = CachingLaunchSiteSnapshotSource.PUBLISHED_SNAPSHOT_URL,
-                cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.BUNDLED_ASSET_DIRECTORY),
+                baseUrl = PUBLISHED_LAUNCH_SITES_URL,
+                cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.CACHE_DIRECTORY),
                 bundled = bundled,
                 refreshScope = scope,
+                retiredCacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.RETIRED_CACHE_DIRECTORY),
             ),
         )
     }

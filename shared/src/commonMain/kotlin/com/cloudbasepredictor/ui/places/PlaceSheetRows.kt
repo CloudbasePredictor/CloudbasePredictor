@@ -4,6 +4,7 @@ import com.cloudbasepredictor.data.place.RecentPlace
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.COLOCATED_MARKER_THRESHOLD_METERS
+import com.cloudbasepredictor.model.LaunchSiteStatus
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -37,6 +38,8 @@ data class PlaceSheetRow(
      * the sites around it ([findSearchedLaunchSite]).
      */
     val searchedLaunchSiteId: String? = null,
+    /** A launch site that is restricted or closed. */
+    val status: LaunchSiteStatusLabel? = null,
 )
 
 /** The texts of the rows. [today], [yesterday] and [bestDirections] hold a `%s`. */
@@ -52,7 +55,21 @@ data class PlaceRowTexts(
     val bestDirections: String,
     /** What a town of the search is, in front of its region and country. */
     val town: String,
+    /** The labels of a launch site that may be used only under conditions, and of one that may not be used. */
+    val restricted: String,
+    val closed: String,
 )
+
+/** The label of a launch site that is not simply open. */
+data class LaunchSiteStatusLabel(val text: String, val isClosed: Boolean)
+
+/** Null for an open launch site and for one whose status no source tells. */
+fun launchSiteStatusLabel(site: ParaglidingLaunchSite, texts: PlaceRowTexts): LaunchSiteStatusLabel? =
+    when (site.status) {
+        LaunchSiteStatus.RESTRICTED -> LaunchSiteStatusLabel(texts.restricted, isClosed = false)
+        LaunchSiteStatus.CLOSED -> LaunchSiteStatusLabel(texts.closed, isClosed = true)
+        LaunchSiteStatus.OPEN, null -> null
+    }
 
 /** Local days and times for the recent list, from the platform: the shared code has no time zone. */
 interface LocalTimeFormat {
@@ -99,6 +116,7 @@ fun launchSiteSheetRows(
                 number = index + 1,
                 launchSite = site,
                 favorite = favorite,
+                status = launchSiteStatusLabel(site, texts),
             )
         }
 }
@@ -153,15 +171,11 @@ fun openedAtLabel(
     }
 }
 
-/** "best S, SW" for the directions rated best, else all directions; null without any. */
-fun bestDirectionsLabel(site: ParaglidingLaunchSite, texts: PlaceRowTexts): String? {
-    if (site.orientations.isEmpty()) return null
-    val best = site.orientations.filter { it.rating >= BEST_RATING }.map { it.direction }
-    return if (best.isNotEmpty()) {
-        texts.bestDirections.replace("%s", best.joinToString(", "))
-    } else {
-        site.orientations.joinToString(", ") { it.direction }
-    }
+/** "best S, SW" for the good directions, else the possible ones; null without any. */
+fun bestDirectionsLabel(site: ParaglidingLaunchSite, texts: PlaceRowTexts): String? = when {
+    site.wind.good.isNotEmpty() -> texts.bestDirections.replace("%s", site.wind.good.joinToString(", "))
+    site.wind.possible.isNotEmpty() -> site.wind.possible.joinToString(", ")
+    else -> null
 }
 
 /** "0.4 km" and "38 km"; "0.2 mi" and "24 mi" where heights are in feet. */
@@ -184,7 +198,7 @@ fun formatSiteAltitude(altitudeMeters: Int, altitudeUnit: AltitudeUnit): String 
     AltitudeUnit.FEET -> "${(altitudeMeters * FEET_PER_METER).roundToInt()} ft"
 }
 
-private fun coordinatesLabel(latitude: Double, longitude: Double): String =
+internal fun coordinatesLabel(latitude: Double, longitude: Double): String =
     "${latitude.toFixedDecimalString(COORDINATE_DECIMALS)}, ${longitude.toFixedDecimalString(COORDINATE_DECIMALS)}"
 
 /** The favorite saved on this place: a launch site and a favorite within 30 m are one flag on the map. */
@@ -199,7 +213,6 @@ const val LAUNCH_SITE_SHEET_LIMIT = 20
 
 private const val DETAIL_SEPARATOR = " · "
 private const val DAYS_IN_WEEK = 7L
-private const val BEST_RATING = 2
 private const val METERS_PER_KILOMETER = 1000.0
 private const val METERS_PER_MILE = 1609.344
 private const val FEET_PER_METER = 3.28084
