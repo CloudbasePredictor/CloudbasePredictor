@@ -14,15 +14,13 @@
 //
 // Requires the deployed build to expose build-info.json (emitted by :webApp generateWebBuildInfo).
 //
-// It also watches the age of the launch-site dataset the site serves. Only the weekly refresh renews it;
-// every other deploy reuses the published one (restore-deployed-snapshot.mjs), so a refresh that no
-// longer runs would let it age unnoticed. While the refresh runs, an old dataset is the best there is
-// and passes: ParaglidingEarth is down, or its unusable data has an alert of its own (web-deploy.yml).
+// It also compares the launch sites of the site with those of the repository launch-sites, where every deploy
+// takes them from. When there are newer ones, the output `dataset_update` makes web-freshness.yml start a deploy;
+// a deploy that ran after their publication and did not bring them is a failure. Old data passes while the weekly
+// import of launch-sites runs: a source that gives nothing new has an alert of its own there.
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
-
-import { snapshotAgeDays } from "../launch-sites/restore-deployed-snapshot.mjs";
 
 const siteUrl = (process.env.SITE_URL ?? "https://cloudbasepredictor.github.io/CloudbasePredictor")
   .replace(/\/+$/u, "");
@@ -31,13 +29,14 @@ const buildInfoUrl = `${siteUrl}/build-info.json`;
 const graceMinutes = Number(process.env.GRACE_MINUTES ?? 90);
 const fetchTimeoutMillis = Number(process.env.FETCH_TIMEOUT_MILLIS ?? 20000);
 const snapshotManifestUrl = `${siteUrl}/data/launch-sites/manifest.json`;
-// The dataset is refreshed weekly. Six missed refreshes in a row is an outage worth a look.
+const sourceManifestUrl =
+  process.env.LAUNCH_SITES_MANIFEST_URL ?? "https://cloudbasepredictor.github.io/launch-sites/v1/pge/manifest.json";
+// The data is imported weekly. Six weeks without new data are worth a look at the import.
 const maxSnapshotAgeDays = Number(process.env.MAX_SNAPSHOT_AGE_DAYS ?? 45);
-const maxRefreshAgeDays = 14;
-const refreshRunsUrl =
-  `${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/` +
-  `${process.env.GITHUB_REPOSITORY ?? "CloudbasePredictor/CloudbasePredictor"}` +
-  "/actions/workflows/web-snapshot-refresh.yml/runs?status=success&per_page=1";
+const maxImportAgeDays = 14;
+const dayMillis = 24 * 60 * 60 * 1000;
+const deployWorkflow = `${process.env.GITHUB_REPOSITORY ?? "CloudbasePredictor/CloudbasePredictor"}/actions/workflows/web-deploy.yml`;
+const importWorkflow = "CloudbasePredictor/launch-sites/actions/workflows/import.yml";
 
 const expectedCommit = git("rev-parse", "HEAD");
 const expectedShort = expectedCommit.slice(0, 8);
@@ -120,77 +119,104 @@ async function findSiteProblem() {
 }
 
 /**
- * Returns the lines of a failure message when the launch-site dataset on the live site is missing,
- * unreadable, or older than the limit while the weekly refresh does not run; otherwise logs its age
- * and returns null.
+ * Returns the lines of a failure message when the launch-site dataset on the live site is missing or unreadable,
+ * when a deploy did not bring the newer one of launch-sites, or when it is old and launch-sites no longer imports;
+ * otherwise logs its age and returns null.
  */
 async function findSnapshotProblem() {
-  let response;
+  let live;
+  let source;
   try {
-    response = await fetch(snapshotManifestUrl, {
-      cache: "no-store",
-      headers: { "Cache-Control": "no-cache" },
-      signal: AbortSignal.timeout(fetchTimeoutMillis),
-    });
+    [live, source] = await Promise.all([fetchManifest(snapshotManifestUrl), fetchManifest(sourceManifestUrl)]);
   } catch (error) {
-    return [`Could not reach ${snapshotManifestUrl}`, String(error)];
+    return [error.message];
   }
-  if (!response.ok) {
+  const ageDays = Math.floor((Date.now() - live.generatedAt) / dayMillis);
+  console.log(`Launch sites:    ${live.siteCount} sites, dataset generated ${ageDays} day(s) ago`);
+
+  try {
+    if (source.generatedAt > live.generatedAt) {
+      writeOutput("dataset_update", "true");
+      const lastDeploy = await fetchLastRun(deployWorkflow);
+      // GitHub Pages can answer with the old manifest for ten minutes after a deploy.
+      const isSettled = Date.now() - lastDeploy > graceMinutes * 60_000;
+      if (lastDeploy > source.publishedAt && isSettled) {
+        return [
+          `launch-sites has data of ${isoDate(source.generatedAt)}, but the live site still serves that of ${isoDate(live.generatedAt)}.`,
+          `The deploy of ${isoDate(lastDeploy)} ran after its publication and did not bring it.`,
+          "",
+          "Check the most recent 'Deploy Web to GitHub Pages' runs.",
+        ];
+      }
+      console.log("\nPASS  launch-sites has newer data. The next deploy brings it.");
+      return null;
+    }
+    if (ageDays <= maxSnapshotAgeDays) {
+      console.log("\nPASS  The live launch-site dataset is the newest and within the age limit.");
+      return null;
+    }
+    const lastImport = await fetchLastRun(importWorkflow);
+    if (Date.now() - lastImport <= maxImportAgeDays * dayMillis) {
+      console.log(
+        `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but launch-sites still imports ` +
+          `(last run ${isoDate(lastImport)}).`,
+      );
+      return null;
+    }
     return [
-      `The live site does not serve a launch-site dataset (HTTP ${response.status}).`,
-      "Expected: " + snapshotManifestUrl,
+      `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`,
+      `launch-sites had no import in the last ${maxImportAgeDays} days (last run: ${lastImport ? isoDate(lastImport) : "none"}).`,
+      "",
+      "Check the 'Import' workflow of CloudbasePredictor/launch-sites: it may be disabled.",
     ];
-  }
-  const manifest = await response.json().catch(() => null);
-  const ageDays = snapshotAgeDays(manifest);
-  if (ageDays === null) {
-    return [`${snapshotManifestUrl} has no readable generatedAt date.`];
-  }
-  console.log(`Launch sites:    ${manifest.siteCount} sites, dataset generated ${ageDays} day(s) ago`);
-  if (ageDays <= maxSnapshotAgeDays) {
-    console.log("\nPASS  The live launch-site dataset is within the age limit.");
-    return null;
-  }
-  const tooOld = `The launch-site dataset on the live site is ${ageDays} days old (limit ${maxSnapshotAgeDays}).`;
-  let lastRefresh;
-  try {
-    lastRefresh = await fetchLastRefresh();
   } catch (error) {
-    return [tooOld, `Cannot tell whether the weekly refresh still runs: ${error.message}`];
+    return [`Cannot tell whether the launch-site dataset (${ageDays} days old) is kept current: ${error.message}`];
   }
-  if (lastRefresh !== null && Date.now() - Date.parse(lastRefresh) <= maxRefreshAgeDays * 24 * 60 * 60 * 1000) {
-    console.log(
-      `\nPASS  The dataset is over the limit of ${maxSnapshotAgeDays} days, but the weekly refresh runs (last ` +
-        `success ${lastRefresh}): ParaglidingEarth is down, or its unusable data has an alert of its own.`,
-    );
-    return null;
-  }
-  return [
-    tooOld,
-    `The weekly refresh had no successful run in the last ${maxRefreshAgeDays} days (last success: ${lastRefresh ?? "none"}).`,
-    "Other deploys reuse the published dataset, so nothing else turns red.",
-    "",
-    "Check the 'Refresh launch-site snapshot' workflow: it may be disabled or failing.",
-  ];
+}
+
+/** Reads a manifest. `publishedAt` is when its site was last published. */
+async function fetchManifest(url) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: { "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(fetchTimeoutMillis),
+  }).catch((error) => {
+    throw new Error(`Could not reach ${url}: ${error}`);
+  });
+  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+  const manifest = await response.json().catch(() => null);
+  const generatedAt = Date.parse(manifest?.generatedAt);
+  if (Number.isNaN(generatedAt)) throw new Error(`${url} has no readable generatedAt date.`);
+  return {
+    generatedAt,
+    publishedAt: Date.parse(response.headers.get("last-modified") ?? manifest.generatedAt),
+    siteCount: manifest.siteCount,
+  };
 }
 
 /**
- * Returns when the newest successful run of the weekly refresh was created, or null without one.
- * Throws when GitHub gives no readable answer.
+ * Returns when the newest finished run of a workflow (`<owner>/<repo>/actions/workflows/<file>`) started, or 0 without
+ * one. Its result does not matter: a failed run has an alert of its own. Throws when GitHub gives no readable answer.
  */
-async function fetchLastRefresh() {
+async function fetchLastRun(workflow) {
+  const url = `${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${workflow}/runs?status=completed&per_page=20`;
   const token = process.env.GH_TOKEN;
-  const response = await fetch(refreshRunsUrl, {
+  const response = await fetch(url, {
     headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     signal: AbortSignal.timeout(fetchTimeoutMillis),
   });
-  if (!response.ok) throw new Error(`${refreshRunsUrl} returned HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
   const runs = (await response.json())?.workflow_runs;
-  if (!Array.isArray(runs)) throw new Error(`${refreshRunsUrl} returned no list of runs`);
-  if (runs.length === 0) return null;
-  const createdAt = runs[0]?.created_at;
-  if (Number.isNaN(Date.parse(createdAt))) throw new Error(`${refreshRunsUrl} returned a run without a date`);
-  return createdAt;
+  if (!Array.isArray(runs)) throw new Error(`${url} returned no list of runs`);
+  const dates = runs
+    .filter(({ conclusion }) => conclusion !== "cancelled" && conclusion !== "skipped")
+    .map((run) => Date.parse(run.run_started_at));
+  if (dates.some(Number.isNaN)) throw new Error(`${url} returned a run without a date`);
+  return Math.max(0, ...dates);
+}
+
+function isoDate(millis) {
+  return new Date(millis).toISOString();
 }
 
 async function fetchBuildInfo() {
@@ -231,10 +257,12 @@ function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" }).trim();
 }
 
+function writeOutput(name, value) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+}
+
 function reportResult(output, problem) {
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `${output}=${problem ? "failure" : "success"}\n`);
-  }
+  writeOutput(output, problem ? "failure" : "success");
   if (problem) {
     console.error(`\nFAIL  ${problem[0]}`);
     for (const line of problem.slice(1)) console.error(line ? `      ${line}` : "");
