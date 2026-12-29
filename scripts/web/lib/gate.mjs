@@ -1,9 +1,8 @@
 import { fork } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSnapshot, writeSnapshot } from "../../launch-sites/build-snapshot.mjs";
 import { SCENARIOS } from "../scenarios/index.mjs";
 import { removeTemporary } from "./chrome.mjs";
 import {
@@ -11,13 +10,11 @@ import {
   configPath,
   cpuThrottleRate,
   distDirectory,
-  launchSitesFixturePath,
   reportPath,
   repositoryRoot,
   screenshotDirectory,
 } from "./config.mjs";
 import { describeResults, parseJobs, runScenarios, selectScenarios, selectShard, summarizeForJob } from "./gate-runner.mjs";
-import { LAUNCH_SITES_PATH } from "./static-server.mjs";
 import { formatBytes, toPosix } from "./util.mjs";
 
 // As on a runner of GitHub. More pages at a time than processors only make each one slower.
@@ -67,11 +64,6 @@ export async function runGate(options) {
   const started = performance.now();
   let results;
   try {
-    // The same launch sites for a pull request as for a deployment, whose own ones change from day to day.
-    await writeSnapshot(
-      join(sharedDirectory, LAUNCH_SITES_PATH),
-      buildSnapshot(JSON.parse(readFileSync(launchSitesFixturePath, "utf8"))),
-    );
     results = await runScenarios(scenarios, {
       jobs,
       runAttempt: (scenario, number) => runInWorker(scenario, number, { sharedDirectory, signal: stop.signal }),

@@ -3,8 +3,8 @@ name: Deploy Web to GitHub Pages
 # This workflow has no `schedule` trigger on purpose. GitHub disables every workflow that has one
 # after 60 days without repository activity, and a disabled workflow ignores pushes too: that is how
 # a merge to the default branch once stopped reaching the site without anything turning red. The
-# weekly dataset refresh lives in web-snapshot-refresh.yml, which starts this workflow through
-# `workflow_dispatch` with `refresh-launch-sites`.
+# schedule is in web-freshness.yml, which starts this workflow through `workflow_dispatch` when there
+# are newer launch sites.
 on:
   push:
     branches:
@@ -12,10 +12,10 @@ on:
       - master
   workflow_dispatch:
     inputs:
-      refresh-launch-sites:
-        description: Ask ParaglidingEarth for a fresh launch-site dataset. Meant for the weekly refresh only.
-        type: boolean
-        default: false
+      launch-sites-ref:
+        description: Commit on master of CloudbasePredictor/launch-sites to take the launch sites from.
+        type: string
+        default: master
 
 permissions:
   contents: read
@@ -25,10 +25,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Runs every web gate against the distribution. ParaglidingEarth is a free volunteer service, so only
-  # the weekly refresh asks it for the dataset; every other deploy reuses the snapshot the site already
-  # publishes. The refresh reuses it too when ParaglidingEarth is unreachable or its data is degraded.
-  # If a gate fails, nothing is published and the previously deployed site stays live.
+  # Runs every web gate against the distribution, with the newest launch sites of the repository
+  # launch-sites, or with those that are live when the newest are not usable. If neither can be built,
+  # or if a gate fails, nothing is published and the previously deployed site stays live.
   verify:
     name: Verify web distribution
     if: github.ref_name == github.event.repository.default_branch
@@ -36,9 +35,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/web-verify.yml
     with:
-      snapshot: ${{ inputs.refresh-launch-sites && 'live' || 'deployed' }}
-      min-sites: 8000
-      deployed-snapshot-url: https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites
+      launch-sites-ref: ${{ inputs.launch-sites-ref || 'master' }}
       dist-artifact: pages-web-production
       dist-retention-days: 3
       reports-artifact: pages-web-verification-reports
@@ -110,22 +107,10 @@ jobs:
           status: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.publish.result == 'success' && 'success' || 'skip') }}
           details: "Job results: verify `${{ needs.verify.result }}`, publish `${{ needs.publish.result }}`."
 
-      # The outcome is "skipped" in a deploy that did not ask ParaglidingEarth: the alert stays as it is.
-      - name: Open or close the launch-site refresh alert
-        if: always() && !cancelled()
-        uses: ./.github/actions/ci-alert
-        with:
-          title: Fresh launch-site snapshot could not be built
-          status: >-
-            ${{ needs.verify.outputs.live-snapshot-outcome == 'failure' && 'failure' ||
-                (contains(fromJSON('["success", "unavailable"]'), needs.verify.outputs.live-snapshot-outcome) &&
-                 needs.publish.result == 'success' && 'success') || 'skip' }}
-          details: ParaglidingEarth answered, but building or validating its data failed. The deploy can reuse the last published snapshot. This alert closes once a weekly refresh publishes a fresh snapshot, or the old one while ParaglidingEarth is down.
-
   # Scheduled workflows are disabled by GitHub after 60 days without repository activity. A push to
-  # the default branch is such activity, so this is the moment to switch the dataset refresh, the
-  # freshness watchdog, the periodic checks, WebKit on macOS and CodeQL back on; otherwise they would
-  # stay off until someone remembered them. The same permission deletes superseded Gradle caches.
+  # the default branch is such activity, so this is the moment to switch the freshness
+  # watchdog, the periodic checks, WebKit on macOS and CodeQL back on; otherwise they would stay off
+  # until someone remembered them. The same permission deletes superseded Gradle caches.
   # Enabling an enabled workflow is a no-op. A failure here must not mark the deploy as failed.
   enable-scheduled-workflows:
     name: Re-enable scheduled workflows and prune Gradle caches
@@ -141,7 +126,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in web-snapshot-refresh.yml web-freshness.yml periodic.yml webkit-macos.yml open-meteo-check.yml codeql.yml; do
+          for workflow in web-freshness.yml periodic.yml webkit-macos.yml open-meteo-check.yml codeql.yml; do
             if gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/enable" --silent; then
               echo "Enabled ${workflow}"
             else

@@ -137,14 +137,15 @@ versionName = "<newVersion>"
 versionCode = <nextBaseCode>        // increment
 ```
 
-Refresh the launch-site snapshot bundled in the APK, which the app uses until it
-can download the published one (the tiles, the manifest and the name index `names.tsv`):
+Update the launch sites bundled in the APK, which the app uses until it can download the
+published ones, to the newest commit of
+[launch-sites](https://github.com/CloudbasePredictor/launch-sites):
 
 ```bash
-node scripts/launch-sites/export-android-snapshot.mjs \
-  --base-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites \
-  --output app/src/main/assets/launch-sites
+node scripts/launch-sites/build-snapshot.mjs --compact --output app/src/main/assets/launch-sites
 ```
+
+The commit is recorded in `source.txt` there. CI builds the files from it again and compares.
 
 ### 2. Add the store changelog
 
@@ -253,12 +254,9 @@ CHROME_BIN=/path/to/chrome ./gradlew :shared:allTests
 CHROME_BIN=/path/to/chrome ./gradlew :webApp:wasmJsBrowserTest
 ./gradlew :shared:detekt :webApp:detekt
 npm test
-node scripts/launch-sites/build-snapshot.mjs \
-  --input scripts/launch-sites/fixtures/sample.geojson \
-  --output webApp/src/wasmJsMain/resources/data/launch-sites
-node scripts/launch-sites/verify-snapshot.mjs \
-  webApp/src/wasmJsMain/resources/data/launch-sites \
-  --min-sites 1
+rm -rf webApp/src/wasmJsMain/resources/data/launch-sites
+mkdir -p webApp/src/wasmJsMain/resources/data/launch-sites
+cp -r scripts/launch-sites/fixtures/sample/. webApp/src/wasmJsMain/resources/data/launch-sites
 BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution
 node scripts/web/check-bundle.mjs
 # The full gate, 3 to 6 minutes; add --only <name> to repeat one scenario (docs/web-release-gates.md)

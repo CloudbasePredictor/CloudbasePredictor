@@ -1,20 +1,13 @@
-#!/usr/bin/env node
-
-// Verifies the integrity of a launch-sites snapshot produced by
-// build-snapshot.mjs: manifest shape, tile file hashes/sizes, dedup and
-// bounding-box consistency, no text in a broken encoding (repair-encoding.mjs),
-// and the name index (name-index.mjs): present, matching its manifest entry,
-// carrying the manifest's attribution and equal to the index rebuilt from the tiles.
+// Verifies a launch-site snapshot of format 1 against its own manifest: shape, sizes, hashes and site counts of the
+// tiles, unique ids, coordinates inside their tile, and the name index names.tsv.
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import process from "node:process";
-import { pathToFileURL } from "node:url";
 
-import { compactTileJson } from "./export-android-snapshot.mjs";
-import { buildNameIndex, NAME_INDEX_PATH, NAME_INDEX_VERSION, parseNameIndex } from "./name-index.mjs";
-import { repairTexts } from "./repair-encoding.mjs";
+const NAME_INDEX_PATH = "names.tsv";
+// The Android app refuses other paths.
+const TILE_PATH_PATTERN = /^tiles\/\d{1,3}\/\d{1,3}\.json$/u;
 
 const DEFAULT_MIN_SITES = 1;
 const DEFAULT_MAX_TILE_BYTES = 5_000_000;
@@ -25,10 +18,7 @@ function isFiniteNumber(value) {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-/**
- * Recomputes the same stable id used by build-snapshot.mjs, from an already
- * built (canonical) snapshot feature.
- */
+/** The id the apps give a site, or its position and name when it has none. */
 function stableIdFor(feature) {
   const properties = feature.properties || {};
   if (properties.pge_site_id !== undefined && properties.pge_site_id !== null && properties.pge_site_id !== "") {
@@ -76,20 +66,13 @@ function isWithinTileBounds(lon, lat, tileMeta) {
 }
 
 /**
- * Verifies a snapshot directory against its own manifest.
  * Returns `{ ok, errors }`; never throws for expected validation failures
  * (missing/corrupt files, mismatched counts, etc).
- *
- * `compactTiles: true` checks the copy the Android app ships (export-android-snapshot.mjs): its manifest is
- * the published one, so the tile sizes and sha256 values name the published tiles, not the compact files.
- * Each tile must then be exactly the compact form the export writes; the name index, rebuilt from the tiles
- * and checked against its manifest entry, ties the ids, names and coordinates to the published dataset.
  */
 export async function verifySnapshot(dir, options = {}) {
   const minSites = options.minSites ?? DEFAULT_MIN_SITES;
   const maxTileBytes = options.maxTileBytes ?? DEFAULT_MAX_TILE_BYTES;
   const maxNameIndexBytes = options.maxNameIndexBytes ?? DEFAULT_MAX_NAME_INDEX_BYTES;
-  const compactTiles = options.compactTiles ?? false;
   const errors = [];
 
   let manifest;
@@ -106,6 +89,10 @@ export async function verifySnapshot(dir, options = {}) {
   if (typeof manifest.datasetId !== "string" || manifest.datasetId.length === 0) {
     errors.push("datasetId must be a non-empty string");
   }
+  // The Android app compares the dates as texts, so all must have the same form.
+  if (Number.isNaN(Date.parse(manifest.generatedAt)) || new Date(manifest.generatedAt).toISOString() !== manifest.generatedAt) {
+    errors.push(`generatedAt must have the form 2026-01-31T00:00:00.000Z, got ${JSON.stringify(manifest.generatedAt)}`);
+  }
   if (!manifest.source || typeof manifest.source.name !== "string" || manifest.source.name.length === 0) {
     errors.push("source.name is required");
   }
@@ -120,9 +107,12 @@ export async function verifySnapshot(dir, options = {}) {
   const manifestTilePaths = new Set();
   const seenStableIds = new Map(); // stableId -> tile path where first seen
   let summedSiteCount = 0;
-  const tileJsons = [];
 
   for (const tileMeta of tiles) {
+    if (!TILE_PATH_PATTERN.test(tileMeta.path)) {
+      errors.push(`Tile path is not of the form tiles/<lat>/<lon>.json: ${JSON.stringify(tileMeta.path)}`);
+      continue;
+    }
     manifestTilePaths.add(tileMeta.path);
     const tileFilePath = path.join(dir, ...tileMeta.path.split("/"));
 
@@ -135,11 +125,11 @@ export async function verifySnapshot(dir, options = {}) {
     }
 
     const actualBytes = Buffer.byteLength(raw, "utf8");
-    if (!compactTiles && actualBytes !== tileMeta.bytes) {
+    if (actualBytes !== tileMeta.bytes) {
       errors.push(`Tile ${tileMeta.path} byte size mismatch: manifest says ${tileMeta.bytes}, actual ${actualBytes}`);
     }
     const actualSha256 = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
-    if (!compactTiles && actualSha256 !== tileMeta.sha256) {
+    if (actualSha256 !== tileMeta.sha256) {
       errors.push(`Tile ${tileMeta.path} sha256 mismatch: manifest says ${tileMeta.sha256}, actual ${actualSha256}`);
     }
     if (actualBytes > maxTileBytes) {
@@ -153,10 +143,6 @@ export async function verifySnapshot(dir, options = {}) {
       errors.push(`Tile ${tileMeta.path} is not valid JSON: ${error.message}`);
       continue;
     }
-    if (compactTiles && compactTileJson(raw) !== raw) {
-      errors.push(`Tile ${tileMeta.path} is not in the compact form export-android-snapshot.mjs writes`);
-    }
-    tileJsons.push(raw);
 
     const features = Array.isArray(tileData.features) ? tileData.features : [];
     summedSiteCount += features.length;
@@ -165,10 +151,6 @@ export async function verifySnapshot(dir, options = {}) {
     }
 
     for (const feature of features) {
-      if (JSON.stringify(repairTexts(feature)) !== JSON.stringify(feature)) {
-        errors.push(`Tile ${tileMeta.path} holds text in a broken encoding: site ${stableIdFor(feature ?? {})}`);
-      }
-
       const coordinates = feature?.geometry?.coordinates;
       const lon = coordinates?.[0];
       const lat = coordinates?.[1];
@@ -194,7 +176,7 @@ export async function verifySnapshot(dir, options = {}) {
     errors.push(`Sum of tile siteCounts (${summedSiteCount}) does not match manifest.siteCount (${manifest.siteCount})`);
   }
 
-  errors.push(...(await verifyNameIndex(dir, manifest, tileJsons, maxNameIndexBytes)));
+  errors.push(...(await verifyNameIndex(dir, manifest, maxNameIndexBytes)));
 
   const tilesDir = path.join(dir, "tiles");
   const onDiskTileFiles = await listFilesRecursive(tilesDir);
@@ -208,11 +190,8 @@ export async function verifySnapshot(dir, options = {}) {
   return { ok: errors.length === 0, errors };
 }
 
-/**
- * Checks the name index against its manifest entry and against the index rebuilt from the tiles that were
- * read. Returns the errors found.
- */
-async function verifyNameIndex(dir, manifest, tileJsons, maxNameIndexBytes) {
+/** Checks the name index against its manifest entry. Returns the errors found. */
+async function verifyNameIndex(dir, manifest, maxNameIndexBytes) {
   const entry = manifest.nameIndex;
   if (!entry || typeof entry !== "object") return ["nameIndex is required in the manifest"];
   if (entry.path !== NAME_INDEX_PATH) {
@@ -236,89 +215,13 @@ async function verifyNameIndex(dir, manifest, tileJsons, maxNameIndexBytes) {
   if (actualSha256 !== entry.sha256) {
     errors.push(`Name index sha256 mismatch: manifest says ${entry.sha256}, actual ${actualSha256}`);
   }
-  const parsed = parseNameIndex(raw);
-  errors.push(...parsed.errors.slice(0, 20).map((error) => `Name index: ${error}`));
-  if (parsed.version !== NAME_INDEX_VERSION) {
-    errors.push(`Name index version must be ${NAME_INDEX_VERSION}, got ${parsed.version}`);
+  const { name, license } = manifest.source ?? {};
+  if (!raw.startsWith(`#launch-site-names\t1\n#source\t${name}\n#license\t${license}\n`)) {
+    errors.push("Name index does not start with its format, source and licence");
   }
-  if (parsed.source !== manifest.source?.name || parsed.license !== manifest.source?.license) {
-    errors.push(
-      `Name index attribution (${parsed.source}, ${parsed.license}) does not match the manifest source ` +
-        `(${manifest.source?.name}, ${manifest.source?.license})`,
-    );
-  }
-  if (parsed.rows.length !== entry.entryCount) {
-    errors.push(`Name index entryCount mismatch: manifest says ${entry.entryCount}, actual ${parsed.rows.length}`);
-  }
-  const ids = new Set();
-  for (const row of parsed.rows) {
-    if (ids.has(row.id)) errors.push(`Name index lists site id "${row.id}" twice`);
-    ids.add(row.id);
-  }
-  // Only a complete set of readable tiles gives the index to compare with; the tile errors cover the rest.
-  if (tileJsons.length === (manifest.tiles ?? []).length) {
-    const rebuilt = buildNameIndex(tileJsons, manifest.source);
-    if (rebuilt.text !== raw) {
-      errors.push("Name index differs from the index built from the tiles");
-    }
+  const rowCount = raw.split("\n").filter((line) => line !== "" && !line.startsWith("#")).length;
+  if (rowCount !== entry.entryCount) {
+    errors.push(`Name index entryCount mismatch: manifest says ${entry.entryCount}, actual ${rowCount}`);
   }
   return errors;
-}
-
-function parseArgs(argv) {
-  if (argv.length === 0 || argv[0].startsWith("--")) {
-    throw new Error(
-      "Usage: verify-snapshot.mjs <snapshot-dir> [--min-sites <n>] [--max-tile-bytes <n>] [--compact-tiles]",
-    );
-  }
-  const dir = argv[0];
-  let minSites = DEFAULT_MIN_SITES;
-  let maxTileBytes = DEFAULT_MAX_TILE_BYTES;
-  let compactTiles = false;
-  for (let i = 1; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--min-sites") {
-      minSites = Number(argv[(i += 1)]);
-    } else if (arg === "--max-tile-bytes") {
-      maxTileBytes = Number(argv[(i += 1)]);
-    } else if (arg === "--compact-tiles") {
-      compactTiles = true;
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
-  }
-  return { dir, minSites, maxTileBytes, compactTiles };
-}
-
-async function main() {
-  const { dir, minSites, maxTileBytes, compactTiles } = parseArgs(process.argv.slice(2));
-  const resolvedDir = path.resolve(dir);
-  const result = await verifySnapshot(resolvedDir, { minSites, maxTileBytes, compactTiles });
-
-  if (!result.ok) {
-    console.error(`Snapshot verification FAILED for ${resolvedDir}:`);
-    for (const error of result.errors) {
-      console.error(`  - ${error}`);
-    }
-    process.exit(1);
-    return;
-  }
-
-  const manifest = JSON.parse(await readFile(path.join(resolvedDir, "manifest.json"), "utf8"));
-  const largestTile = manifest.tiles.reduce((max, tile) => (max === null || tile.bytes > max.bytes ? tile : max), null);
-
-  console.log(`Snapshot verification OK for ${resolvedDir}`);
-  console.log(`  siteCount:   ${manifest.siteCount}`);
-  console.log(`  tileCount:   ${manifest.tiles.length}`);
-  console.log(`  largestTile: ${largestTile ? `${largestTile.path} (${largestTile.bytes} bytes)` : "n/a"}`);
-  console.log(`  nameIndex:   ${manifest.nameIndex.entryCount} names (${manifest.nameIndex.bytes} bytes)`);
-  console.log(`  datasetId:   ${manifest.datasetId}`);
-}
-
-const isMainModule = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMainModule) {
-  main().catch((error) => {
-    console.error(error?.stack || error?.message || String(error));
-    process.exitCode = 1;
-  });
 }

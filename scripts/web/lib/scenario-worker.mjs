@@ -1,13 +1,12 @@
 // Runs one scenario for gate.mjs: a static server, a browser with a fresh profile, a page with the network mocks and
 // nothing stored. It sends the result to its parent, also when a wait ran out, with a picture of each failure.
 
-import { join } from "node:path";
 import { SCENARIOS } from "../scenarios/index.mjs";
 import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
 import { createPage, launchChrome, removeTemporary, stopChrome } from "./chrome.mjs";
-import { config, cpuThrottleRate } from "./config.mjs";
+import { config, cpuThrottleRate, launchSitesFixtureDirectory } from "./config.mjs";
 import { parseGateArguments } from "./gate-runner.mjs";
 import { installPageClock, startPageClockAt } from "./page-clock.mjs";
 import { INTERACTIVE_ROLES, accessibilitySnapshot, evaluate, waitForExpression } from "./page.mjs";
@@ -22,7 +21,7 @@ import {
   transfers,
 } from "./run-state.mjs";
 import { finishScreenshots, saveScreenshot, startScreenshots } from "./screenshots.mjs";
-import { LAUNCH_SITES_PATH, normalizeBasePath, startStaticServer } from "./static-server.mjs";
+import { normalizeBasePath, startStaticServer } from "./static-server.mjs";
 import { delay } from "./util.mjs";
 
 // Several times the longest scenario. A command that the browser never answers would otherwise hold up the job.
@@ -50,7 +49,7 @@ async function runScenario() {
   try {
     server = await startStaticServer({
       gzipDirectory: sharedDirectory,
-      launchSitesDirectory: scenario.publishedLaunchSites ? undefined : join(sharedDirectory, LAUNCH_SITES_PATH),
+      launchSitesDirectory: scenario.publishedLaunchSites ? undefined : launchSitesFixtureDirectory,
     });
     chrome = await launchChrome(scenario.chromeArguments);
     const run = async () => {

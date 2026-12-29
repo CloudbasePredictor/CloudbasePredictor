@@ -15,7 +15,7 @@ data class LaunchSiteName(
 )
 
 /**
- * The name index `names.tsv` of the launch-site snapshot, written by `scripts/launch-sites/name-index.mjs`:
+ * The name index `names.tsv` of the launch-site snapshot, built in the repository launch-sites:
  * every named site of the snapshot with its coordinates. The file names its source and licence in its header,
  * as the manifest does; they are kept in [attribution] for the screens that credit the data.
  *

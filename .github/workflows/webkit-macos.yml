@@ -28,7 +28,6 @@ jobs:
     name: Web
     uses: ./.github/workflows/web-verify.yml
     with:
-      snapshot: fixture
       dist-artifact: webkit-macos-production
       dist-retention-days: 3
       reports-artifact: webkit-macos-reports

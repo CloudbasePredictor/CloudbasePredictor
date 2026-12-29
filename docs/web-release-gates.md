@@ -46,7 +46,7 @@ node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
 - After 12 minutes the gate stops, reports the scenarios that did not run as failed and
   ends with code 1, before the job limit cuts off its report. It also stops its scenarios
   and their browsers on Ctrl+C and SIGTERM.
-- All scenarios see the launch sites of `scripts/launch-sites/fixtures/sample.geojson`, one
+- All scenarios see the launch sites of `scripts/launch-sites/fixtures/sample`, one
   of them 120 m from the test favorite, whatever the distribution contains. Only
   `published-launch-sites` sees those of the distribution, which are live data in a deployment.
 - The clock of every page starts at 10:00 today at the forecast location, or at the
@@ -490,67 +490,64 @@ deploy, a broken cron, a Pages outage — so it also catches failure modes nobod
 predicted. It allows a grace window (default 90 minutes) so an in-flight deploy is
 not reported as a stale site.
 
-The same check reads `data/launch-sites/manifest.json` from the live site and
-fails when its manifest is missing or unreadable, or when the dataset is older than
-`MAX_SNAPSHOT_AGE_DAYS` (default 45) and the weekly refresh no longer runs: GitHub
-lists no successful run of `web-snapshot-refresh.yml` in the last 14 days, or its
-answer is unreadable. It never asks ParaglidingEarth. The site and the dataset are
-evaluated independently, including when build metadata cannot be fetched, and either
-failure makes the job fail. See the next section for why a deploy can publish an old dataset.
+The same check watches the launch sites of the live site, see the next section. The site
+and the dataset are evaluated independently, including when build metadata cannot be
+fetched, and either failure makes the job fail.
 
-## Where the launch-site dataset comes from
+## Where the launch sites come from
 
-ParaglidingEarth is a free service run by volunteers and can be down for weeks, so
-only the weekly refresh asks it: `web-snapshot-refresh.yml` starts `web-deploy.yml`
-with `refresh-launch-sites`. The concurrency group `pages` keeps one waiting run, so
-a push can displace a waiting refresh, which then comes a week later.
-
-Every other deploy runs `restore-deployed-snapshot.mjs`, which downloads the snapshot
-the site already publishes, checks every tile against the manifest (size and
-SHA-256), and hands it to the build. The restored manifest keeps its original
-`generatedAt`, so the age of the dataset stays visible.
-
-The refresh falls back to the same copy, with a warning on the run, when the live
-fetch fails or returns fewer sites than `min-sites`. An outage opens no issue. A
-refresh opens `Fresh launch-site snapshot could not be built` only when
-ParaglidingEarth answered and its data could not be used; the next refresh that
-publishes a fresh snapshot or meets an outage closes it. Other deploys leave the
-issue unchanged.
+The data and the script that builds its files are in the public repository
+[launch-sites](https://github.com/CloudbasePredictor/launch-sites), which also asks the
+source, ParaglidingEarth, for new data. Nothing here does. Every deploy runs
 
 ```bash
-node scripts/launch-sites/restore-deployed-snapshot.mjs \
-  --base-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites \
+node scripts/launch-sites/build-snapshot.mjs \
+  --published-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites \
   --output webApp/src/wasmJsMain/resources/data/launch-sites
 ```
+
+It checks out the newest commit of launch-sites, builds its format 1 and publishes that
+under `data/launch-sites/`, with the commit in `source.txt`. It refuses a commit when
+`verify-snapshot.mjs` finds fewer than 8,000 sites, a wrong size, hash or number of sites,
+an id twice or a site outside its tile, and when the site already serves newer data, or
+other data of the same date. So that a change here never waits for launch-sites, the deploy
+then warns and builds the commit named in the `source.txt` of the site. It fails only when
+that is not possible either. A deploy with a commit of your choice, which must be on master:
+
+```bash
+gh workflow run web-deploy.yml --ref master -f launch-sites-ref=<commit>
+```
+
+New data needs no change here. launch-sites cannot start a workflow of this repository, so
+`web-freshness.yml` compares the published manifests every six hours and starts a deploy
+when launch-sites has newer data. It opens the dataset alert when
+
+- a deploy ran after newer data reached master of launch-sites and did not bring it;
+- launch-sites has other data of the same date, or went back to older data, such as after the
+  revert of a bad import. Every deploy refuses both and keeps the live data, so launch-sites
+  must raise `generatedAt`;
+- the data is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) and launch-sites does not ask
+  ParaglidingEarth: it is `paused` in its `source.json`, or the import had no scheduled run in
+  the last 14 days. While it is asked, old data passes: launch-sites has an issue of its own
+  for a source that is down or gives unusable data;
+- an answer cannot be read.
 
 The Android app reads the same published `data/launch-sites/` manifest and tiles
 at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the
 manifest format (`schemaVersion` 1, tile `sha256`) are a contract with installed apps.
+They use a stored name index only when `generatedAt` is newer than that of their own copy,
+so it must grow with every change of the data.
 
 The snapshot also holds `names.tsv`, the name index that search reads offline:
 one tab-separated row per named site (id, latitude, longitude, country code,
 name), listed in the manifest as `nameIndex` with its size, SHA-256 and row count.
 Its header lines repeat the manifest `source` (ParaglidingEarth, CC BY-SA 3.0),
-so the file keeps its attribution on its own. The index is derived from the tiles
-(`scripts/launch-sites/name-index.mjs`): the build, the restore and the Android
-export all rebuild it, so a restored snapshot published before the index existed
-still gets one, and `verify-snapshot.mjs` rebuilds it to check the published file.
-
-ParaglidingEarth holds some names and descriptions in a broken encoding ("Ã–tztal"
-for "Ötztal"). The build and the restore repair them (`repair-encoding.mjs`), and
-`verify-snapshot.mjs` refuses a snapshot with one that
-the repair recognises; it leaves alone what could be sound. A restore that repairs
-gives new hashes to the changed tiles and moves `generatedAt` on by a second, because
-the Android app uses a stored name index only when it is newer than its own.
-
-`verify-snapshot.mjs --min-sites` still has the last word on whichever snapshot
-was produced, so a near-empty map cannot be published either way.
+so the file keeps its attribution on its own.
 
 ## Failures open an issue
 
 A failed gate skips the publish job instead of failing it, and a failed
-scheduled run is visible only on the Actions tab. The deploy, the weekly
-refresh, the freshness check and the release workflow therefore report through
+scheduled run is visible only on the Actions tab. The deploy, the freshness check and the release workflow therefore report through
 `.github/actions/ci-alert`: the first failing run opens one issue labelled
 `ci-alert`, later failures refresh its text without adding comments, and the
 next successful run closes it. Cancelled runs leave issues unchanged.
@@ -559,9 +556,8 @@ The freshness check tracks two fixed issue titles independently:
 
 - `Deployed web site is behind the default branch`: the live commit differs
   beyond the grace window, or build metadata is unavailable or unreadable.
-- `Deployed launch-site dataset is stale`: the dataset is older than 45 days
-  and the weekly refresh had no successful run in the last 14 days (or its runs could
-  not be read), or the dataset manifest is missing or unreadable.
+- `Deployed launch-site dataset is stale`: see [Where the launch sites come
+  from](#where-the-launch-sites-come-from).
 
 When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
 the verified files under its own artifact name.
@@ -576,20 +572,17 @@ without repository activity, and a disabled workflow does not run for pushes
 either. Both the deploy and the freshness check were switched off this way,
 which would have left the next merge undeployed and unreported.
 
-- `web-deploy.yml` has no `schedule` trigger, so GitHub never disables it. The
-  weekly dataset refresh is `web-snapshot-refresh.yml`, which only starts the
-  deploy through `workflow_dispatch`.
-- On every push to the default branch the deploy enables
-  `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml`,
+- `web-deploy.yml` has no `schedule` trigger, so GitHub never disables it. For
+  new launch sites `web-freshness.yml` starts it through `workflow_dispatch`.
+- On every push to the default branch the deploy enables `web-freshness.yml`, `periodic.yml`,
   `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again. Repository activity
   is exactly what ends the inactivity, so this is when they should resume.
 - Do not add a keep-alive that fakes activity: it defeats a GitHub limit and is
-  not needed. In a quiet repository only the weekly refresh pauses.
+  not needed. In a quiet repository only the scheduled checks and new launch sites pause.
 
 To switch a workflow back on by hand:
 
 ```bash
-gh workflow enable web-snapshot-refresh.yml
 gh workflow enable web-freshness.yml
 gh workflow enable periodic.yml
 gh workflow enable webkit-macos.yml
@@ -609,16 +602,11 @@ runs on tags.
 
 The callers differ only in inputs:
 
-| Workflow | Snapshot | `min-sites` | Publishes |
-| --- | --- | --- | --- |
-| `ci.yml`, `webkit-macos.yml` | fixture | 1 | nothing |
-| `web-deploy.yml` | deployed (the published snapshot) | 8000 | GitHub Pages |
-| `web-deploy.yml` with `refresh-launch-sites` | live (ParaglidingEarth), else the published snapshot | 8000 | GitHub Pages |
-| `release.yml` | fixture | 1 | nothing (APK/AAB only; the result does not block them) |
-
-`min-sites` guards the unattended weekly refresh. `verify-snapshot.mjs` defaults to a
-floor of 1, so a truncated ParaglidingEarth response would otherwise publish a
-near-empty map with every gate green; the live dataset carries ~11.5k sites.
+| Workflow | Launch sites | Publishes |
+| --- | --- | --- |
+| `ci.yml`, `webkit-macos.yml` | committed sample | nothing |
+| `web-deploy.yml` | newest commit of launch-sites, or `launch-sites-ref` | GitHub Pages |
+| `release.yml` | committed sample | nothing (APK/AAB only; the result does not block them) |
 
 Note that `env` does **not** propagate from a calling workflow into a reusable
 one, so `BINARYEN_CORES` is set inside `web-verify.yml`.

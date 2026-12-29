@@ -14,23 +14,10 @@ name: Verify web distribution
 on:
   workflow_call:
     inputs:
-      snapshot:
+      launch-sites-ref:
         description: >
-          Launch-site snapshot to build: "fixture" (committed sample), "deployed" (the one the live site
-          serves) or "live" (ParaglidingEarth, for the weekly refresh only).
-        type: string
-        default: fixture
-      min-sites:
-        description: >
-          Minimum launch-site count the snapshot must contain. The live dataset carries ~11.5k sites;
-          verify-snapshot defaults to a floor of 1, which would happily publish a truncated response.
-        type: number
-        default: 1
-      deployed-snapshot-url:
-        description: >
-          Base URL of the launch-site snapshot the live site serves. Required with snapshot "deployed".
-          With "live" it is the fallback when ParaglidingEarth is unreachable or returns a degraded
-          dataset; leave it empty to fail in that case.
+          Commit on master of CloudbasePredictor/launch-sites whose launch sites the distribution gets.
+          Empty for the committed sample.
         type: string
         default: ""
       dist-artifact:
@@ -53,12 +40,6 @@ on:
           closer to Safari.
         type: string
         default: ubuntu-latest
-    outputs:
-      live-snapshot-outcome:
-        description: >
-          Outcome of building and validating the live launch-site snapshot, "unavailable" when
-          ParaglidingEarth did not answer, or "skipped" when it was not asked.
-        value: ${{ jobs.build.outputs.live-snapshot-outcome }}
 
 # The threads of wasm-opt. The build script cannot set them: the Kotlin plugin does not pass the environment
 # of its task on. More than one needs Binaryen 130 or newer, whose Linux binaries give a thread a stack of
@@ -77,7 +58,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
-      live-snapshot-outcome: ${{ steps.live_snapshot.outputs.source || steps.live_snapshot.outcome }}
       webkit-container: ${{ steps.webkit.outputs.container }}
 
     steps:
@@ -127,52 +107,26 @@ jobs:
         with:
           cache-disabled: true
 
-      # The snapshot is gitignored, so it must be generated before the distribution or the browser
-      # release gate fails on the missing dataset. CI uses the committed fixture so the gates stay
-      # deterministic and offline; only the weekly refresh fetches the live ParaglidingEarth dataset. Whatever
-      # the source, --min-sites has the last word below — before any artifact is published — so a
-      # near-empty map can never be deployed.
-      - name: Build fixture launch-site snapshot
-        if: inputs.snapshot == 'fixture'
+      # The launch sites are gitignored, so they must be there before the distribution is built or the browser
+      # release gate fails on the missing dataset. Pull requests use the committed sample, so the gates stay
+      # deterministic; only a deployment takes the real data.
+      - name: Copy the sample launch sites
+        if: inputs.launch-sites-ref == ''
+        run: |
+          mkdir -p webApp/src/wasmJsMain/resources/data
+          cp -r scripts/launch-sites/fixtures/sample webApp/src/wasmJsMain/resources/data/launch-sites
+
+      # Refuses fewer than 8,000 sites, damaged data and data older than the site serves. When the newest
+      # commit is refused, it warns and builds the one that is live.
+      - name: Build the launch sites
+        if: inputs.launch-sites-ref != ''
+        env:
+          LAUNCH_SITES_REF: ${{ inputs.launch-sites-ref }}
         run: >
           node scripts/launch-sites/build-snapshot.mjs
-          --input scripts/launch-sites/fixtures/sample.geojson
+          --ref "$LAUNCH_SITES_REF"
+          --published-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites
           --output webApp/src/wasmJsMain/resources/data/launch-sites
-
-      # The live dataset is checked against the floor right here, so a truncated answer counts as a
-      # failed fetch and takes the same fallback as an unreachable service.
-      - name: Build ParaglidingEarth launch-site snapshot
-        id: live_snapshot
-        if: inputs.snapshot == 'live'
-        continue-on-error: ${{ inputs.deployed-snapshot-url != '' }}
-        env:
-          MIN_SITES: ${{ inputs.min-sites }}
-        run: |
-          node scripts/launch-sites/build-snapshot.mjs \
-            --output webApp/src/wasmJsMain/resources/data/launch-sites
-          node scripts/launch-sites/verify-snapshot.mjs \
-            webApp/src/wasmJsMain/resources/data/launch-sites \
-            --min-sites "$MIN_SITES"
-
-      # The site publishes the last good dataset, and that copy is carried forward: by every ordinary
-      # deploy, and by a refresh that got no usable data, which then leaves a warning on the run.
-      - name: Reuse the deployed launch-site snapshot
-        if: inputs.snapshot == 'deployed' || steps.live_snapshot.outcome == 'failure'
-        env:
-          REFRESH_FAILED: ${{ steps.live_snapshot.outcome == 'failure' }}
-          DEPLOYED_SNAPSHOT_URL: ${{ inputs.deployed-snapshot-url }}
-        run: >
-          node scripts/launch-sites/restore-deployed-snapshot.mjs
-          --base-url "$DEPLOYED_SNAPSHOT_URL"
-          --output webApp/src/wasmJsMain/resources/data/launch-sites
-
-      - name: Verify launch-site snapshot
-        env:
-          MIN_SITES: ${{ inputs.min-sites }}
-        run: >
-          node scripts/launch-sites/verify-snapshot.mjs
-          webApp/src/wasmJsMain/resources/data/launch-sites
-          --min-sites "$MIN_SITES"
 
       - name: Build production web distribution
         run: ./gradlew :webApp:wasmJsBrowserDistribution
