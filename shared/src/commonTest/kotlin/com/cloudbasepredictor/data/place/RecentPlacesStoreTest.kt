@@ -55,6 +55,20 @@ class RecentPlacesStoreTest {
     }
 
     @Test
+    fun record_keepsWhatAnotherTabHasStored() {
+        val otherTab = RecentPlacesStore(storage) { now }
+        otherTab.record(PlaceLocation(47.0, 11.0, "Brauneck"), RecentPlaceKind.FAVORITE)
+
+        store.record(PlaceLocation(46.0, 10.0, "Fiesch"), RecentPlaceKind.LAUNCH_SITE)
+
+        assertEquals(listOf("Fiesch", "Brauneck"), store.places.value.map { it.name })
+        assertEquals(store.places.value, RecentPlacesStore(storage) { now }.places.value)
+
+        otherTab.onStorageChanged()
+        assertEquals(store.places.value, otherTab.places.value)
+    }
+
+    @Test
     fun brokenStoredText_givesAnEmptyList() {
         storage.putString(RecentPlacesStore.STORAGE_KEY, "{not json")
 

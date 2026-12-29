@@ -1,9 +1,17 @@
-import { forecastUrl, openWithFavorites, saveShownPlace, waitForForecastReady } from "../lib/app.mjs";
+import {
+  closeStorageNotice,
+  forecastUrl,
+  openWithFavorites,
+  recentLatitudes,
+  saveShownPlace,
+  waitForForecastReady,
+} from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
 import { openMockedPage } from "../lib/chrome.mjs";
 import { FAVORITES_STORAGE_KEY, MOCK_FAVORITE, MOCK_LOCATION, config } from "../lib/config.mjs";
 import {
   accessibilitySnapshot,
+  clickAccessibleControl,
   clickControlWithMouse,
   evaluate,
   reloadCurrentPage,
@@ -41,6 +49,19 @@ export async function exerciseBrokenFavorites(client, appUrl, apiMocks, debugger
   await waitForAccessibleControl(client, MOCK_LOCATION.name, timeout, "favorite of the other tab");
   const stored = await evaluate(client, `JSON.parse(localStorage.getItem(${JSON.stringify(FAVORITES_STORAGE_KEY)})).places.map((p) => p.name)`);
   check("two tabs keep each other's favorites", stored.join() === `${MOCK_LOCATION.name},Good hill`, stored.join());
+
+  // The first tab opens another place: it keeps the one of the second tab, which shows both at once.
+  apiMocks.location = null;
+  await clickControlWithMouse(client, good.name, timeout);
+  await waitForForecastReady(client, config.browser.forecastReadyTimeoutMillis, "place opened in the first tab");
+  const recent = await recentLatitudes(client);
+  check("two tabs keep each other's recent places", recent.join() === `${good.latitude},${MOCK_LOCATION.latitude}`, recent.join());
+  await otherTab.send("Page.bringToFront");
+  await closeStorageNotice(otherTab, timeout, "second tab after its first favorite");
+  await clickControlWithMouse(otherTab, "Open map", timeout);
+  await clickAccessibleControl(otherTab, "Recent", timeout);
+  await waitForAccessibleControl(otherTab, good.name, timeout, "recent place of the first tab");
+  check("a tab shows the recent places of another one", true);
 
   const errors = [...runtimeExceptions, ...otherErrors];
   const mockFailures = [...apiMocks.failures, ...otherMocks.failures];

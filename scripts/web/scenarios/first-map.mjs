@@ -18,6 +18,7 @@ import {
   findAccessibleControl,
   findAccessibleTextInput,
   localStorageHas,
+  pressKey,
   waitForAccessibility,
   waitForExpression,
 } from "../lib/page.mjs";
@@ -167,7 +168,14 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
     JSON.stringify({ lineBefore, lineAfter }),
   );
 
-  await clickAccessibleControl(client, "Save", config.browser.interactionTimeoutMillis);
+  // Enter saves as the button does, but not the Enter of an input method that only confirms its text.
+  await evaluate(client, `document.querySelector("[data-testid=manual-favorite-coordinates]")
+    .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }))`);
+  check(
+    "Enter of an input method leaves the manual-favorite form open",
+    await evaluate(client, `document.querySelector("[data-testid=manual-favorite-form]").style.display === "flex"`),
+  );
+  await pressKey(client, "Enter", 13);
   const favoriteMarkerSelector =
     `.cloudbase-map-canvas [aria-label=${JSON.stringify(MOCK_LOCATION.name)}]`;
   await waitForExpression(

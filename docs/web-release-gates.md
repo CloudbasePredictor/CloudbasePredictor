@@ -105,8 +105,8 @@ The browser gate verifies:
   startup (by stable name when available, otherwise by a MapLibre content
   marker after minification);
 - keyboard entry into the accessible manual-add form, saving the typed location
-  as a favorite, selecting it by tapping its map marker, and `Show forecast`
-  navigation;
+  with Enter as a favorite, selecting it by tapping its map marker, and
+  `Show forecast` navigation;
 - the help of all four views, each with its own title, opened with a real mouse
   click;
 - one mouse-wheel notch zooming the altitude range of Thermic by one step, and
@@ -146,8 +146,9 @@ The browser gate verifies:
   deleting only after a question, whose Cancel keeps the favorite and the typed
   name, and saving again;
 - the map panel under the chart: the chart shrinks and ends above the open map,
-  the crosshair is visible in screenshot pixels, favorites are labeled, the
-  attribution is shown, and an ignored short move is explained;
+  the crosshair is visible in screenshot pixels, favorites are labeled, a screen
+  reader hears every point by its name, the attribution is shown, and an ignored
+  short move is explained;
 - the Favorites sheet that opens by itself over the start map, at 390x844 and
   1280x800: it is the list of places with every favorite by name, it changes the
   pixels above the map, `Close` and the name of a favorite take real mouse
@@ -280,8 +281,9 @@ The browser gate verifies:
   forecast" opening the forecast there);
 - a favorite on the map opening as itself, from the flag it shares with a launch
   site and from its pin beside another favorite;
-- the map panel without GPU compositing, in a second Chromium: the days start
-  right below the map;
+- the map without GPU compositing, in a second Chromium: the days start right below
+  the map panel, and in the dark theme of an upright tablet the forecast above the map
+  is drawn;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - the notice after the first saved favorite that says where favorites are stored:
@@ -303,7 +305,8 @@ The browser gate verifies:
   right after a mouse click on its chip;
 - with the forecast cache cleared and the network down, the forecast route
   showing the load error with Retry, and Retry loading the forecast once the
-  network is back;
+  network is back; without a tap it and the foehn load once when the browser has its network again,
+  and the next return asks for nothing;
 - a forecast saved three hours earlier, opened with the network down: it is
   shown with its age and as outdated, a refresh in vain says so, and a refresh
   succeeds once the network is back;
@@ -321,10 +324,14 @@ The browser gate verifies:
 - the app and its address bar after the browser refused history calls, as Safari does
   after 100 of them in 10 seconds, also for a page that is left meanwhile and for moves of
   the map, which still share one entry;
+- a double click on the map beside a forecast zooms in and does not choose its point, and
+  a drag right after a tap there, with the mouse or a finger, wins over the tap;
 - favorites beside one that cannot be read, with a message about it once, favorites saved
-  in two tabs, and the message that a favorite was not stored;
+  and recent places opened in two tabs, and the message that a favorite was not stored;
 - the days half an hour after midnight at the forecast location, while the browser is still
   on the day before: they start with the local today;
+- "Today" in Favorites of a browser that is a day ahead of the place opens the forecast on
+  that day;
 - in every scenario, on its own page: uncaught exceptions, errors logged to the console,
   requests that the mocks do not expect, and any request to ParaglidingEarth. Of the two
   scenarios with a further page, `broken-favorites` checks the exceptions and requests of

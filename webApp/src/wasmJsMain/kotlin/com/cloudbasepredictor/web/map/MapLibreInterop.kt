@@ -127,6 +127,10 @@ internal fun zoomStepOptions(zoom: Double, durationMillis: Int): JsAny =
 // Reads a DOM KeyboardEvent's `key` across the wasmJs interop boundary without an external cast.
 internal fun isEscapeKey(event: JsAny): Boolean = js("event.key === 'Escape'")
 
+/** Not the Enter that only confirms the text of an input method. */
+internal fun isEnterKey(event: JsAny): Boolean =
+    js("event.key === 'Enter' && !event.isComposing && event.keyCode !== 229")
+
 internal fun eventLngLat(event: JsAny): MapLibreLngLat = js("event.lngLat")
 
 /** True for the "data" event of a loaded tile. */

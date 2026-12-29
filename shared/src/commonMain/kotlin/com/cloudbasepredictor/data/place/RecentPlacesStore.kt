@@ -34,13 +34,14 @@ data class RecentPlace(
 
 /**
  * The places whose forecast was opened, newest first, on Android and in the browser. Only the last
- * [MAX_RECENT_PLACES] stay. A storage that fails keeps the list for this session.
+ * [MAX_RECENT_PLACES] stay. A storage that fails keeps the list for this session. Every change starts from the
+ * stored list, so that two open tabs do not overwrite each other's places.
  */
 class RecentPlacesStore(
     private val storage: KeyValueStorage,
     private val nowMillis: () -> Long,
 ) {
-    private val state = MutableStateFlow(read())
+    private val state = MutableStateFlow(read().orEmpty())
 
     val places: StateFlow<List<RecentPlace>> = state.asStateFlow()
 
@@ -52,7 +53,7 @@ class RecentPlacesStore(
             kind = kind,
             openedAtMillis = nowMillis(),
         )
-        val next = (listOf(entry) + state.value.filterNot { it.id == entry.id }).take(MAX_RECENT_PLACES)
+        val next = (listOf(entry) + (read() ?: state.value).filterNot { it.id == entry.id }).take(MAX_RECENT_PLACES)
         state.value = next
         write(next)
     }
@@ -62,12 +63,19 @@ class RecentPlacesStore(
         runCatching { storage.remove(STORAGE_KEY) }
     }
 
-    private fun read(): List<RecentPlace> {
-        val text = runCatching { storage.getString(STORAGE_KEY) }.getOrNull() ?: return emptyList()
-        return runCatching { json.decodeFromString<List<RecentPlace>>(text) }
+    /** Shows what another tab has changed. */
+    fun onStorageChanged() {
+        read()?.let { state.value = it }
+    }
+
+    /** The stored places, or null when the storage fails. */
+    private fun read(): List<RecentPlace>? =
+        runCatching { storage.getString(STORAGE_KEY) }.map { it?.let(::decode).orEmpty() }.getOrNull()
+
+    private fun decode(text: String): List<RecentPlace> =
+        runCatching { json.decodeFromString<List<RecentPlace>>(text) }
             .getOrDefault(emptyList())
             .take(MAX_RECENT_PLACES)
-    }
 
     private fun write(places: List<RecentPlace>) {
         runCatching { storage.putString(STORAGE_KEY, json.encodeToString(places)) }

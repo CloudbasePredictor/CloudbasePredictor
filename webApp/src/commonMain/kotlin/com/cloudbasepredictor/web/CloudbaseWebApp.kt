@@ -448,6 +448,7 @@ private fun WebPanes(content: WebAppContent) {
                 placesOverviewSource = environment.placesOverviewSource,
                 deviceLocation = content.mapPlaces.deviceLocation,
                 isPageVisible = environment.isPageVisible,
+                networkReturns = environment.networkReturns,
                 preferences = content.preferences,
                 favoritePlaces = content.favoritePlaces,
                 onRouteChanged = navigation.onNavigate,

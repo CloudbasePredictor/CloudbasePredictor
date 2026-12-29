@@ -68,7 +68,7 @@ private fun colocationCandidate(
     launchSite: ParaglidingLaunchSite,
     thresholdMeters: Double,
 ): ColocationCandidate? {
-    val distanceMeters = flatDistanceMeters(
+    val distanceMeters = globeDistanceMeters(
         latitude1 = favorite.latitude,
         longitude1 = favorite.longitude,
         latitude2 = launchSite.latitude,

@@ -59,6 +59,8 @@ class WebAppEnvironment(
     val placesOverviewSource: PlacesOverviewSource = NoPlacesOverviewSource,
     /** True while the page is seen, not in a hidden tab: only then the list of places loads. */
     val isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** Counts how often the browser has got its network back. */
+    val networkReturns: StateFlow<Int> = MutableStateFlow(0),
     /** The pace of all maps that load forecasts, until the page is loaded again. */
     val forecastMapPace: ForecastMapPace = ForecastMapPace(),
 ) {

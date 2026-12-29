@@ -138,6 +138,8 @@ fun WebForecastDestination(
     foehnStates: FoehnStateSource = FoehnStateSource { _, _ -> flowOf(null) },
     /** True while the page is seen; the list of places loads only then. */
     isPageVisible: StateFlow<Boolean> = MutableStateFlow(true),
+    /** Counts how often the network has come back; a forecast that failed without it loads then. */
+    networkReturns: StateFlow<Int> = MutableStateFlow(0),
     /** What the list of places does to a favorite other than the place on screen. */
     placeListActions: WebPlaceListActions = WebPlaceListActions(),
     /** Moves the forecast with the map under it; it outlives that map. */
@@ -163,8 +165,10 @@ fun WebForecastDestination(
     val stuveHour = remember(point, routeState.hour, stuveHours) { stuveHours.hourFor(point, routeState.hour) }
     val currentStuveHour by rememberUpdatedState(stuveHour)
     val controller = rememberForecastController(
-        point, currentRoute, repository, nowMillis, currentRoute = { currentRoute }, currentHour = { currentStuveHour },
+        point, currentRoute, repository, nowMillis,
+        currentRoute = { currentRoute }, currentHour = { currentStuveHour },
     )
+    LoadAfterOffline(controller, foehnStates, networkReturns)
     val loadState = controller.currentState()
     ReportLoaded(controller, point, mapLoader.loads)
     val scope = key(controller) { rememberCoroutineScope() }
@@ -279,7 +283,8 @@ fun WebForecastDestination(
                     mapLoader.loads.placeOpened()
                     placeListActions.onOpened(place)
                     val other = PlaceLocation(place.latitude, place.longitude, place.name)
-                    onRouteChanged(routeForDate(other, date) ?: routeState.movedTo(other))
+                    // With its date also for today: at the other place it can be another day.
+                    onRouteChanged(routeForDate(other, date)?.copy(selectedDate = date) ?: routeState.movedTo(other))
                 },
                 onLoadPlaceForecast = { place -> placesOverview.load(place, routeState.model) },
                 onRenameFavorite = placeListActions.onRename,
@@ -437,6 +442,29 @@ private fun rememberForecastController(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { controller.runAutoRefresh() }
     }
     return controller
+}
+
+/** Loads once what failed without the network when it is back: the forecast and the foehn on screen. */
+@Composable
+private fun LoadAfterOffline(
+    controller: ForecastLoadController<ForecastSnapshot>,
+    foehnStates: FoehnStateSource,
+    networkReturns: StateFlow<Int>,
+) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(controller, foehnStates, lifecycle, networkReturns) {
+        var seen = networkReturns.value
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            networkReturns.collect { returns ->
+                if (returns != seen) {
+                    // Like the first load, it goes on when the tab is hidden meanwhile.
+                    this@LaunchedEffect.launch { controller.loadAfterOffline() }
+                    foehnStates.retryAfterOffline()
+                }
+                seen = returns
+            }
+        }
+    }
 }
 
 /**

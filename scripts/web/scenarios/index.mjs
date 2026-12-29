@@ -1,7 +1,7 @@
 import { forecastUrl, mapUrlOf, openSharedForecast } from "../lib/app.mjs";
 import { MOCK_LOCATION } from "../lib/config.mjs";
 import { exerciseAboutLinks, exerciseAboutScreen } from "./about.mjs";
-import { exerciseAfterMidnight } from "./after-midnight.mjs";
+import { exerciseAfterMidnight, exerciseTodayOfBrowser } from "./after-midnight.mjs";
 import { exerciseBrokenFavorites } from "./broken-favorites.mjs";
 import { exerciseChartControls } from "./chart-controls.mjs";
 import { exerciseDayLinks } from "./day-links.mjs";
@@ -325,6 +325,12 @@ export const SCENARIOS = Object.freeze([
     seconds: 11,
     startTime: "00:30",
     run: ({ client, appUrl, apiMocks }) => exerciseAfterMidnight(client, appUrl, apiMocks),
+  },
+  {
+    name: "today-of-browser",
+    seconds: 9,
+    startTime: "14:00",
+    run: ({ client, appUrl, apiMocks }) => exerciseTodayOfBrowser(client, appUrl, apiMocks),
   },
   {
     name: "history-limit",

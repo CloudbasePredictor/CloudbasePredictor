@@ -7,6 +7,7 @@ import com.cloudbasepredictor.model.COLOCATED_MARKER_THRESHOLD_METERS
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.model.globeDistanceMeters
 import com.cloudbasepredictor.util.toFixedDecimalString
 import kotlin.math.roundToInt
 
@@ -79,7 +80,7 @@ fun launchSiteSheetRows(
 ): List<PlaceSheetRow> {
     return sites
         .distinctBy { it.id }
-        .map { site -> site to distanceMeters(reference.latitude, reference.longitude, site.latitude, site.longitude) }
+        .map { it to globeDistanceMeters(reference.latitude, reference.longitude, it.latitude, it.longitude) }
         .sortedWith(compareBy<Pair<ParaglidingLaunchSite, Double>> { it.second }.thenBy { it.first.name })
         .take(limit)
         .mapIndexed { index, (site, distance) ->
@@ -188,7 +189,7 @@ private fun coordinatesLabel(latitude: Double, longitude: Double): String =
 
 /** The favorite saved on this place: a launch site and a favorite within 30 m are one flag on the map. */
 private fun List<SavedPlace>.nearestWithin(latitude: Double, longitude: Double, reachMeters: Double): SavedPlace? =
-    map { it to distanceMeters(latitude, longitude, it.latitude, it.longitude) }
+    map { it to globeDistanceMeters(latitude, longitude, it.latitude, it.longitude) }
         .filter { it.second <= reachMeters }
         .minByOrNull { it.second }
         ?.first

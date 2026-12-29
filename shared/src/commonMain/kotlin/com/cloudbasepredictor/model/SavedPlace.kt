@@ -17,7 +17,7 @@ data class SavedPlace(
         distanceMetersTo(lat, lon) <= thresholdMeters
 
     internal fun distanceMetersTo(lat: Double, lon: Double): Double =
-        flatDistanceMeters(latitude, longitude, lat, lon)
+        globeDistanceMeters(latitude, longitude, lat, lon)
 
     companion object {
         fun fromCoordinates(
