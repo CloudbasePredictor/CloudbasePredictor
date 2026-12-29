@@ -222,6 +222,11 @@ internal fun MapLibreMap.zoomLimits(): MapZoomLimits {
 /** Whether the map still eases to the end of a step; with reduced motion MapLibre jumps there at once. */
 internal fun MapLibreMap.isEasing(): Boolean = mapIsEasing(this)
 
+/** Ends what moves the map, with a "moveend" where it is then. */
+internal fun stopMap(map: MapLibreMap) {
+    js("map.stop()")
+}
+
 private fun mapMinZoom(map: MapLibreMap): Double = js("map.getMinZoom()")
 
 private fun mapMaxZoom(map: MapLibreMap): Double = js("map.getMaxZoom()")

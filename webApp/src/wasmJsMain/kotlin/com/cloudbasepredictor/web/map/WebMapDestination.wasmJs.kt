@@ -606,9 +606,7 @@ private class MapLibreBinding(
 
     /** Shows a place of a sheet like a tapped favorite: in the middle, close enough to see the ground. */
     fun flyTo(location: PlaceLocation) {
-        val currentMap = map ?: return
-        follower.expectFlightTo(location)
-        flyToMarker(currentMap, location)
+        map?.let { flyToMarker(it, location) }
     }
 
     private fun buildDom(host: HTMLDivElement) {
@@ -1010,13 +1008,7 @@ private class MapLibreBinding(
     }
 
     private fun flyToMarker(currentMap: MapLibreMap, location: PlaceLocation) {
-        currentMap.flyTo(
-            flyToOptions(
-                longitude = location.longitude,
-                latitude = location.latitude,
-                zoom = maxOf(currentMap.getZoom(), DEVICE_LOCATION_ZOOM),
-            ),
-        )
+        follower.flyTo(currentMap, location.toMapLocation(), maxOf(currentMap.getZoom(), DEVICE_LOCATION_ZOOM))
     }
 
     private fun renderState(state: WebMapRenderState) {
