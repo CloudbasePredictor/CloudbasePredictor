@@ -362,8 +362,13 @@ class ForecastViewModel(
         viewModelScope.launch { runPlacesOverview() }
         viewModelScope.launch {
             isScreenStarted.collectLatest { isStarted ->
-                if (!isStarted) return@collectLatest
-                networkReturns.watch().collect {
+                if (!isStarted) {
+                    // A loss and a return in the background can still let the running load fail after them.
+                    if (targetLoad.value.state.isLoading) networkReturns.noteLoss()
+                    return@collectLatest
+                }
+                // Waiting for a running load here, it starts no new one after the screen was left.
+                networkReturns.watch(awaitIdle = { targetLoad.first { !it.state.isLoading } }).collect {
                     networkReturned.tryEmit(Unit)
                     foehnStates.retryAfterOffline()
                 }
@@ -402,9 +407,9 @@ class ForecastViewModel(
                 controller.state.collect {
                     // A cancelled target, still finishing its load, must not show over the next one.
                     currentCoroutineContext().ensureActive()
+                    // Before the state is out: a return that waits for the end of this load covers the failure.
+                    if (it.error == ForecastLoadError.Offline && !it.isLoading) networkReturns.noteLoss()
                     targetLoad.value = TargetLoad(target, it)
-                    // The network is not watched in the background, where the first load goes on.
-                    if (it.error == ForecastLoadError.Offline && !isScreenStarted.value) networkReturns.noteLoss()
                 }
             }
             // Like the first load, it goes on when the screen is left meanwhile.
