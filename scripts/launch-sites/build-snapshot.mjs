@@ -7,11 +7,12 @@
 // published one, so the app can tell from the sha256 values whether a bundled tile is still current.
 // source.txt names the commit. Nothing is written unless the whole snapshot passes verify-snapshot.mjs.
 //
-// Usage: node scripts/launch-sites/build-snapshot.mjs --output <dir> [--ref <branch or commit>] [--compact]
+// Usage: node scripts/launch-sites/build-snapshot.mjs --output <dir> [--ref <commit on master>] [--compact]
 //          [--published-url <url>] [--repository <url or path>]
 //
 // --published-url: address of the snapshot that is live. The build fails when it would replace that one with older
-// data, or with other data of the same date: installed apps take newer data only when `generatedAt` grows.
+// data, or with other data of the same date: installed apps take newer data only when `generatedAt` grows. When the
+// newest commit is unusable, it builds the commit that is live, with a warning.
 
 import { execFileSync } from "node:child_process";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -40,13 +41,58 @@ async function retry(action) {
   }
 }
 
-/** Checks out `ref` into the new folder `dir` and returns its commit. */
+/** Checks out `ref`, which must be on master, into the new folder `dir` and returns its commit. */
 async function checkOut(repository, ref, dir) {
-  execFileSync("git", ["init", "--quiet", dir]);
+  await retry(() => execFileSync("git", [
+    "clone", "--quiet", "--no-checkout", "--single-branch", "--branch", "master", "--", repository, dir,
+  ]));
   const git = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
-  await retry(() => git("fetch", "--quiet", "--depth", "1", "--", repository, ref));
-  git("checkout", "--quiet", "FETCH_HEAD");
-  return git("rev-parse", "HEAD");
+  const commit = git("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`);
+  // GitHub also serves commits of pull requests that were never merged.
+  try {
+    git("merge-base", "--is-ancestor", commit, "origin/master");
+  } catch {
+    throw new Error(`${commit} is not on the master branch of ${repository}`);
+  }
+  git("checkout", "--quiet", "--detach", commit);
+  return commit;
+}
+
+/** Builds and checks the files of `ref` in the new folder `dir`. */
+async function build({ repository, ref, publishedUrl }, dir) {
+  const checkout = path.join(dir, "repository");
+  const built = path.join(dir, "built");
+  const commit = await checkOut(repository, ref, checkout);
+  execFileSync(
+    process.execPath,
+    [path.join(checkout, "src/build.mjs"), path.join(checkout, "sources/paraglidingearth"), built],
+    { stdio: "inherit" },
+  );
+  const { errors } = await verifySnapshot(built, { minSites: MIN_SITES });
+  if (errors.length > 0) throw new Error(`The built launch sites are not usable:\n  - ${errors.join("\n  - ")}`);
+  const manifest = JSON.parse(await readFile(path.join(built, "manifest.json"), "utf8"));
+  if (publishedUrl) await assertReplaces(manifest, publishedUrl);
+  return { built, commit, manifest };
+}
+
+/** The commit that the published launch sites were built from. */
+async function publishedCommit(url) {
+  const response = await retry(() => fetch(`${url}/source.txt`, { cache: "no-store", signal: AbortSignal.timeout(20_000) }));
+  const commit = response.ok && /\/tree\/([0-9a-f]{40})\s*$/u.exec(await response.text())?.[1];
+  if (!commit) throw new Error(`${url}/source.txt names no commit (HTTP ${response.status})`);
+  return commit;
+}
+
+/** Builds `ref`. When the newest commit is unusable, builds the published one again: other changes must still deploy. */
+async function buildUsable({ ref, ...options }, workDir) {
+  try {
+    return await build({ ref, ...options }, path.join(workDir, "wanted"));
+  } catch (error) {
+    if (ref !== "master" || !options.publishedUrl) throw error;
+    console.log(`::warning title=Newest launch sites not used::${error.message.replaceAll("\n", " ")}`);
+    const commit = await publishedCommit(options.publishedUrl);
+    return build({ ref: commit, ...options }, path.join(workDir, "published"));
+  }
 }
 
 /** Throws when `manifest` must not replace the one published at `url`. */
@@ -85,20 +131,8 @@ async function main() {
 
   const workDir = await mkdtemp(path.join(os.tmpdir(), "launch-sites-"));
   try {
-    const checkout = path.join(workDir, "repository");
-    const built = path.join(workDir, "built");
-    const commit = await checkOut(values.repository, values.ref, checkout);
-    execFileSync(
-      process.execPath,
-      [path.join(checkout, "src/build.mjs"), path.join(checkout, "sources/paraglidingearth"), built],
-      { stdio: "inherit" },
-    );
-
-    const { errors } = await verifySnapshot(built, { minSites: MIN_SITES });
-    if (errors.length > 0) throw new Error(`The built launch sites are not usable:\n  - ${errors.join("\n  - ")}`);
-    const manifest = JSON.parse(await readFile(path.join(built, "manifest.json"), "utf8"));
-    if (values["published-url"]) await assertReplaces(manifest, values["published-url"]);
-
+    const { repository, ref } = values;
+    const { built, commit, manifest } = await buildUsable({ repository, ref, publishedUrl: values["published-url"] }, workDir);
     if (values.compact) {
       for (const tile of manifest.tiles) {
         const file = path.join(built, tile.path);

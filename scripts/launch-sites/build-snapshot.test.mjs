@@ -49,8 +49,6 @@ async function setUp(t, ...versions) {
     "-C", repository, "-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false", ...args,
   ], { encoding: "utf8" }).trim();
   execFileSync("git", ["init", "--quiet", "--initial-branch=master", repository]);
-  // GitHub serves any commit, a local repository only on request.
-  git("config", "uploadpack.allowAnySHA1InWant", "true");
   const commits = [];
   for (const files of versions) {
     for (const [file, text] of Object.entries({ "src/build.mjs": BUILD_SCRIPT, ...prefixed(files) })) {
@@ -69,15 +67,20 @@ async function setUp(t, ...versions) {
       (error, stdout, stderr) => resolve({ exitCode: error?.code ?? 0, stdout, stderr }));
   });
   const read = (file) => readFile(path.join(output, file), "utf8");
-  return { commits, repository, output, run, read };
+  return { commits, git, repository, output, run, read };
 }
 
 function prefixed(files) {
   return Object.fromEntries(Object.entries(files).map(([file, text]) => [`sources/paraglidingearth/${file}`, text]));
 }
 
-async function serve(t, body, status = 200) {
-  const server = createServer((_, response) => response.writeHead(status).end(body));
+/** Serves the manifest, and a source.txt that names `commit`, if any. */
+async function serve(t, body, status = 200, commit) {
+  const server = createServer((request, response) => {
+    if (request.url !== "/source.txt") response.writeHead(status).end(body);
+    else if (commit) response.end(`https://example.org/launch-sites/tree/${commit}\n`);
+    else response.writeHead(404).end();
+  });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
   return `http://127.0.0.1:${server.address().port}`;
@@ -128,6 +131,40 @@ test("an unknown commit fails", async (t) => {
   assert.deepEqual(await readdir(output), ["old.txt"]);
 });
 
+test("a commit that is not on master fails", async (t) => {
+  const { git, output, run } = await setUp(t, snapshotFiles());
+  git("checkout", "--quiet", "-b", "proposal");
+  git("commit", "--quiet", "--allow-empty", "--message", "Proposal");
+  const { exitCode, stderr } = await run("--ref", git("rev-parse", "HEAD"));
+  assert.equal(exitCode, 1, stderr);
+  assert.deepEqual(await readdir(output), ["old.txt"]);
+});
+
+const DAMAGED = { ...snapshotFiles({ generatedAt: "2026-12-08T00:00:00.000Z" }), [TILE]: "{" };
+
+test("the live commit is built again when the newest one is unusable", async (t) => {
+  const live = snapshotFiles();
+  const { commits, run, read } = await setUp(t, live, DAMAGED);
+  const url = await serve(t, live["manifest.json"], 200, commits[0]);
+  const { exitCode, stdout, stderr } = await run("--published-url", url);
+  assert.equal(exitCode, 0, stderr);
+  assert.match(stdout, /::warning title=Newest launch sites not used::.*sha256 mismatch/u);
+  assert.equal(await read("manifest.json"), live["manifest.json"]);
+  assert.ok((await read("source.txt")).endsWith(`/tree/${commits[0]}\n`));
+});
+
+test("an unusable newest commit fails when the site names no commit, and so does one named by hand", async (t) => {
+  const live = snapshotFiles();
+  const { commits, output, run } = await setUp(t, live, DAMAGED);
+  const first = await run("--published-url", await serve(t, live["manifest.json"]));
+  assert.equal(first.exitCode, 1);
+  assert.match(first.stderr, /source\.txt names no commit/u);
+  const named = await run("--ref", commits[1], "--published-url", await serve(t, live["manifest.json"], 200, commits[0]));
+  assert.equal(named.exitCode, 1);
+  assert.match(named.stderr, /sha256 mismatch/u);
+  assert.deepEqual(await readdir(output), ["old.txt"]);
+});
+
 const manifestWith = (change) => JSON.stringify({ ...JSON.parse(snapshotFiles()["manifest.json"]), ...change });
 for (const { name, published, status, message } of [
   { name: "the same data", published: manifestWith({}) },
@@ -140,7 +177,7 @@ for (const { name, published, status, message } of [
     const { run } = await setUp(t, snapshotFiles());
     const { exitCode, stdout, stderr } = await run("--published-url", await serve(t, published, status));
     assert.equal(exitCode, message ? 1 : 0, stderr);
-    if (message) assert.match(stderr, message);
+    if (message) assert.match(stdout, message);
     if (status === 404) assert.match(stdout, /::warning/u);
   });
 }

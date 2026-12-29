@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       launch-sites-ref:
-        description: Branch or commit of CloudbasePredictor/launch-sites to take the launch sites from.
+        description: Commit on master of CloudbasePredictor/launch-sites to take the launch sites from.
         type: string
         default: master
 
@@ -26,8 +26,8 @@ concurrency:
 
 jobs:
   # Runs every web gate against the distribution, with the newest launch sites of the repository
-  # launch-sites. If they cannot be fetched or are not usable, or if a gate fails, nothing is published
-  # and the previously deployed site stays live.
+  # launch-sites, or with those that are live when the newest are not usable. If neither can be built,
+  # or if a gate fails, nothing is published and the previously deployed site stays live.
   verify:
     name: Verify web distribution
     if: github.ref_name == github.event.repository.default_branch

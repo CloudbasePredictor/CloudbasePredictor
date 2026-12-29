@@ -502,12 +502,12 @@ node scripts/launch-sites/build-snapshot.mjs \
 ```
 
 It checks out the newest commit of launch-sites, builds its format 1 and publishes that
-under `data/launch-sites/`, with the commit in `source.txt`. The deploy fails, and the site
-stays as it is, when launch-sites cannot be fetched and when `verify-snapshot.mjs` finds
-fewer than 8,000 sites, a wrong size, hash or number of sites, an id twice or a site
-outside its tile. It also fails when the site already serves newer data, or other data of
-the same date. To deploy while the newest commit of launch-sites is unusable, name an
-older one that has the data of the site:
+under `data/launch-sites/`, with the commit in `source.txt`. It refuses a commit when
+`verify-snapshot.mjs` finds fewer than 8,000 sites, a wrong size, hash or number of sites,
+an id twice or a site outside its tile, and when the site already serves newer data, or
+other data of the same date. So that a change here never waits for launch-sites, the deploy
+then warns and builds the commit named in the `source.txt` of the site. It fails only when
+that is not possible either. A deploy with a commit of your choice, which must be on master:
 
 ```bash
 gh workflow run web-deploy.yml --ref master -f launch-sites-ref=<commit>
@@ -517,11 +517,13 @@ New data needs no change here. launch-sites cannot start a workflow of this repo
 `web-freshness.yml` compares the published manifests every six hours and starts a deploy
 when launch-sites has newer data. It opens the dataset alert when
 
-- a deploy ran after the publication of newer data and did not bring it;
-- the data is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) and the import workflow of
-  launch-sites had no run in the last 14 days. While it runs, old data passes: a source
-  that is down or gives unusable data has an issue there;
-- a manifest or the list of runs cannot be read.
+- a deploy ran after newer data reached master of launch-sites and did not bring it;
+- launch-sites has other data of the same date, which every deploy refuses;
+- the data is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) and launch-sites does not ask
+  ParaglidingEarth: it is `paused` in its `source.json`, or the import had no scheduled run in
+  the last 14 days. While it is asked, old data passes: launch-sites has an issue of its own
+  for a source that is down or gives unusable data;
+- an answer cannot be read.
 
 The Android app reads the same published `data/launch-sites/` manifest and tiles
 at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the

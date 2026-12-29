@@ -254,6 +254,7 @@ CHROME_BIN=/path/to/chrome ./gradlew :shared:allTests
 CHROME_BIN=/path/to/chrome ./gradlew :webApp:wasmJsBrowserTest
 ./gradlew :shared:detekt :webApp:detekt
 npm test
+rm -rf webApp/src/wasmJsMain/resources/data/launch-sites
 mkdir -p webApp/src/wasmJsMain/resources/data/launch-sites
 cp -r scripts/launch-sites/fixtures/sample/. webApp/src/wasmJsMain/resources/data/launch-sites
 BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution

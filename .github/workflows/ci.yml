@@ -68,7 +68,7 @@ jobs:
         run: node scripts/release/verify-version.mjs --remote-tags
 
       # The launch sites in the APK are committed (RELEASE.md updates them) and must be exactly those of the
-      # commit of launch-sites that they name.
+      # commit of launch-sites that they name, which must be on its master.
       - name: Compare the launch sites of the APK with their source
         run: |
           commit="$(sed 's|.*/||' app/src/main/assets/launch-sites/source.txt)"

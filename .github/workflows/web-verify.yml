@@ -16,7 +16,7 @@ on:
     inputs:
       launch-sites-ref:
         description: >
-          Branch or commit of CloudbasePredictor/launch-sites whose launch sites the distribution gets.
+          Commit on master of CloudbasePredictor/launch-sites whose launch sites the distribution gets.
           Empty for the committed sample.
         type: string
         default: ""
@@ -116,7 +116,8 @@ jobs:
           mkdir -p webApp/src/wasmJsMain/resources/data
           cp -r scripts/launch-sites/fixtures/sample webApp/src/wasmJsMain/resources/data/launch-sites
 
-      # Fails without at least 8,000 sound sites, and when the site already serves newer data.
+      # Refuses fewer than 8,000 sites, damaged data and data older than the site serves. When the newest
+      # commit is refused, it warns and builds the one that is live.
       - name: Build the launch sites
         if: inputs.launch-sites-ref != ''
         env:
