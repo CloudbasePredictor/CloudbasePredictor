@@ -11,13 +11,13 @@ import kotlinx.serialization.Serializable
 
 /** A tile of the combined launch-site database: the launches of 2 by 2 degrees. */
 @Serializable
-data class LaunchSiteTileFile(
+class LaunchSiteTileFile(
     val launches: List<LaunchSiteRecord> = emptyList(),
 )
 
 /** A launch as the data has it. Fields that the apps do not show are left unread. */
 @Serializable
-data class LaunchSiteRecord(
+class LaunchSiteRecord(
     val id: String = "",
     /** `takeoff` or `winch`. */
     val kind: String = "",
@@ -38,20 +38,20 @@ data class LaunchSiteRecord(
 )
 
 @Serializable
-data class LaunchSiteRecordName(val name: String = "")
+class LaunchSiteRecordName(val name: String = "")
 
 @Serializable
-data class LaunchSiteRecordWind(
+class LaunchSiteRecordWind(
     val good: List<String> = emptyList(),
     val possible: List<String> = emptyList(),
     val bad: List<String> = emptyList(),
 )
 
 @Serializable
-data class LaunchSiteRecordText(val source: String = "", val lang: String = "", val text: String = "")
+class LaunchSiteRecordText(val source: String = "", val lang: String = "", val text: String = "")
 
 @Serializable
-data class LaunchSiteRecordLink(val source: String = "", val url: String = "")
+class LaunchSiteRecordLink(val source: String = "", val url: String = "")
 
 /**
  * The launch for the apps, credited by [sources]; null without an id, a name or a valid position. The texts are

@@ -23,7 +23,8 @@ class LaunchSiteSnapshotModelsTest {
         val launches = manifest.requireUsable().launches
 
         assertEquals("eac7cebbdfe8b7d9f00f53f0b1a16b1d", launches.datasetId)
-        assertEquals(LaunchSiteSnapshotFile("launches/names.tsv", "aa"), launches.names)
+        assertEquals("launches/names.tsv", launches.names?.path)
+        assertEquals("aa", launches.names?.sha256)
         assertEquals("launches/other-names.tsv", launches.otherNames?.path)
         assertEquals(listOf("launches/17/55.json"), launches.tiles.map { it.path })
         assertTrue(launches.tiles.single().bounds().contains(latitude = 42.8, longitude = 0.6))
@@ -32,11 +33,12 @@ class LaunchSiteSnapshotModelsTest {
 
     @Test
     fun refusesAnotherFormatAndAnEmptySet() {
-        assertFailsWith<IllegalArgumentException> { manifest.copy(schemaVersion = 1).requireUsable() }
-        assertFailsWith<IllegalArgumentException> { manifest.copy(schemaVersion = 3).requireUsable() }
-        assertFailsWith<IllegalArgumentException> {
-            manifest.copy(launches = LaunchSiteSnapshotSection()).requireUsable()
+        for (version in listOf(1, 3)) {
+            assertFailsWith<IllegalArgumentException> {
+                LaunchSiteSnapshotManifest(schemaVersion = version, launches = manifest.launches).requireUsable()
+            }
         }
+        assertFailsWith<IllegalArgumentException> { LaunchSiteSnapshotManifest(schemaVersion = 2).requireUsable() }
         assertFailsWith<IllegalArgumentException> {
             json.decodeFromString<LaunchSiteSnapshotManifest>("{}").requireUsable()
         }

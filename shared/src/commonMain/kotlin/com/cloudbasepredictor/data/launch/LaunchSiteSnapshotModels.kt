@@ -11,7 +11,7 @@ const val PUBLISHED_LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/lau
  * current. The landing places of the format are left unread.
  */
 @Serializable
-data class LaunchSiteSnapshotManifest(
+class LaunchSiteSnapshotManifest(
     val schemaVersion: Int = 0,
     val generatedAt: String = "",
     val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
@@ -29,7 +29,7 @@ data class LaunchSiteSnapshotManifest(
 }
 
 @Serializable
-data class LaunchSiteSnapshotSection(
+class LaunchSiteSnapshotSection(
     val datasetId: String = "",
     val count: Int = 0,
     /** The name index ([LaunchSiteNameIndex]). */
@@ -40,7 +40,7 @@ data class LaunchSiteSnapshotSection(
 )
 
 @Serializable
-data class LaunchSiteSnapshotFile(
+class LaunchSiteSnapshotFile(
     val path: String = "",
     val sha256: String = "",
 ) {
@@ -51,7 +51,7 @@ data class LaunchSiteSnapshotFile(
 }
 
 @Serializable
-data class LaunchSiteSnapshotSourceInfo(
+class LaunchSiteSnapshotSourceInfo(
     val key: String = "",
     val name: String = "",
     val url: String = "",
@@ -66,7 +66,7 @@ data class LaunchSiteSnapshotAttribution(
 )
 
 @Serializable
-data class LaunchSiteSnapshotTile(
+class LaunchSiteSnapshotTile(
     val path: String = "",
     val south: Double = 0.0,
     val west: Double = 0.0,
