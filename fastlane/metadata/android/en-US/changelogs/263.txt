@@ -1,0 +1,10 @@
+New in 1.12.1:
+
+- The map button of a forecast opens the map at that place.
+- Typed coordinates show how they were understood.
+- Launch site names with broken letters are repaired.
+- Charts stay readable in a split screen.
+- No black map while it loads.
+- Foehn values follow your units; Retry also loads the foehn again.
+- The app remembers the open chart after a restart by the system.
+- Deleted and renamed favorites are right on the map at once.
